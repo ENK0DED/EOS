@@ -2,11 +2,12 @@
 //! feed-in tariff.
 
 use eos_data::DataError;
+use eos_data::pyjson::{float, item};
 use eos_data::sequence::DataSequence;
 use eos_data::series::{Column, Series};
 use eos_pricefeed::RequestCache;
 use eos_pricefeed::priceabc::{FEE_INTERVAL_US, PriceKeys};
-use eos_pydantic::value::{Int, Value};
+use eos_pydantic::value::Value;
 use eos_pydantic_time::value::to_input;
 use eos_requests::{Arguments, Seconds, Timeout, Transport};
 use eos_time::datetimeutil::Input;
@@ -20,6 +21,8 @@ use crate::store::key_from_price_series;
 
 /// `FeedInTariffDvhubOnline.provider_id()`.
 pub const PROVIDER_ID: &str = "FeedInTariffDvhubOnline";
+
+const MODULE: &str = "prediction.feedintariffdvhubonline";
 
 /// `FeedInTariffDvhubOnline.historic_hours_min()`.
 pub const HISTORIC_HOURS_MIN: i64 = 48;
@@ -69,7 +72,13 @@ pub fn request_forecast(
         timeout: Timeout::pair(Some(Seconds::Int(5)), Some(Seconds::Int(60))),
         ..Arguments::default()
     };
-    let data = get_with_retries(transport, &url, &arguments, sleep, |response| {
+    let failed = |attempt, error: &str| {
+        eos_log::warning!(
+            MODULE,
+            "dvhub.online price request attempt {attempt}/3 failed: {error}"
+        );
+    };
+    let data = get_with_retries(transport, &url, &arguments, sleep, failed, |response| {
         check_body(&response.content)?;
         let data = response.json().map_err(|e| request_error(&e))?;
         let shaped = match &data {
@@ -87,30 +96,6 @@ pub fn request_forecast(
     })?;
     state.update_datetime = Some(now_in(&inputs.horizon.zone_input())?);
     Ok(data)
-}
-
-/// `float(value)` of a JSON value: `None` for the `TypeError` and `ValueError` the provider
-/// skips.
-fn py_float(value: &Value) -> Result<Option<f64>> {
-    Ok(match value {
-        Value::Float(f) => Some(*f),
-        Value::Bool(b) => Some(if *b { 1.0 } else { 0.0 }),
-        #[allow(clippy::cast_precision_loss)]
-        Value::Int(Int::Small(i)) => Some(*i as f64),
-        Value::Int(Int::Big(big)) => {
-            // Correctly rounded, as `float(int)`; beyond the floats an `OverflowError`.
-            let f: f64 = big.to_string().parse().unwrap_or(f64::INFINITY);
-            if f.is_infinite() {
-                return Err(DataError::new(
-                    "OverflowError",
-                    "int too large to convert to float",
-                ));
-            }
-            Some(f)
-        }
-        Value::Str(text) => eos_time::pystr::float(text).ok(),
-        _ => None,
-    })
 }
 
 /// The input of `to_datetime(entry["ts"])`. A list or dict is refused by `to_datetime`
@@ -141,29 +126,27 @@ pub fn parse_data(data: &Value, horizon: &Horizon) -> Result<PriceSeries> {
         },
         _ => &[],
     };
+    let price_of = |entry: &Value| -> Result<_> {
+        let start = datetime_of(&ts_input(item(entry, "ts")?), &zone)?;
+        Ok((start, float(item(entry, "price")?)?))
+    };
     for entry in entries {
-        let Value::Dict(entry) = entry else {
-            continue;
-        };
-        let Some(ts) = entry.get(&Value::Str("ts".into())) else {
-            continue;
-        };
-        let orig_datetime = match datetime_of(&ts_input(ts), &zone) {
-            Ok(dt) => dt,
+        match price_of(entry) {
+            Ok((start, price_eur_per_mwh)) => {
+                series.set(start, price_eur_per_mwh / 1_000_000.0)?;
+            }
             Err(error)
                 if error.is_value_error() || error.is_type_error() || error.is_key_error() =>
             {
-                continue;
+                eos_log::warning!(
+                    MODULE,
+                    "Skipping malformed dvhub.online price entry {}: {}",
+                    entry.str(),
+                    error.py_str()
+                );
             }
             Err(error) => return Err(error),
-        };
-        let Some(price) = entry.get(&Value::Str("price".into())) else {
-            continue;
-        };
-        let Some(price_eur_per_mwh) = py_float(price)? else {
-            continue;
-        };
-        series.set(orig_datetime, price_eur_per_mwh / 1_000_000.0)?;
+        }
     }
     Ok(series)
 }

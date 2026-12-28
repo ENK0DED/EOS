@@ -99,6 +99,12 @@ pub fn update_feedintarifffixed(
 ) -> Result<()> {
     let start = ems_start(&inputs.horizon)?;
     let end = add_hours(start, inputs.horizon.hours)?;
+    if inputs.windows.windows.is_empty() {
+        eos_log::warning!(
+            "prediction.feedintarifffixed",
+            "No time windows configured for `{RAW_KEY}`, defaulting to 0."
+        );
+    }
     let (index, mut values) = window_series(&inputs.windows, start, &end, false)?;
     for value in &mut values {
         *value /= 1000.0;

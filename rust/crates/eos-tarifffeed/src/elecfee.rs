@@ -103,6 +103,12 @@ pub(crate) fn window_series(
 // WAITING (eos-data provider): `update(sequence, inputs)` of the provider trait.
 pub fn update_elecfeefixed(sequence: &mut DataSequence, inputs: &ElecFeeFixedInputs) -> Result<()> {
     for (key, windows) in ELEC_FEE_KEYS.iter().zip(&inputs.windows) {
+        if windows.windows.is_empty() {
+            eos_log::warning!(
+                "prediction.elecfeefixed",
+                "No time windows configured for `{key}`, defaulting to 0."
+            );
+        }
         let start = ems_start(&inputs.horizon)?;
         let end = add_hours(start, inputs.horizon.hours)?;
         let (index, mut values) = window_series(windows, start, &end, true)?;

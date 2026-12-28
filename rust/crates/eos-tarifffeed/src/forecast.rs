@@ -3,7 +3,8 @@
 use eos_data::DataError;
 use eos_data::sequence::DataSequence;
 use eos_data::series::{Column, Series};
-use eos_data::timestamp::{floor_div, instant_us};
+use eos_data::timestamp::{floor_div, instant_us, to_local};
+use eos_pricefeed::priceabc::optional_str;
 use eos_pricefeed::training::Extrapolation;
 use eos_time::datetime::DateTime;
 
@@ -18,17 +19,29 @@ pub(crate) fn start(horizon: &Horizon) -> Result<&DateTime> {
         .ok_or_else(|| DataError::value("Start DateTime not set: None"))
 }
 
+/// The provider of a fetch, for its messages.
+pub(crate) enum Source<'a> {
+    Akkudoktor,
+    Tibber,
+    /// Energy-Charts and SMARD, with the market of the prices.
+    EnergyCharts(&'a str),
+}
+
 /// Publish a successful fetch and widen the fee window. An outage retains the old
 /// high-water mark, so the caller can still extrapolate from the existing records.
-/// Energy-Charts and SMARD (`market`) remember the market of the prices and pause the
+/// Energy-Charts and SMARD remember the market of the prices and pause the
 /// requests after an outage.
 pub(crate) fn accept(
     sequence: &mut DataSequence,
     state: &mut ProviderState,
     start: &DateTime,
     fetched: Result<PriceSeries>,
-    market: Option<&str>,
+    source: Source<'_>,
 ) -> Result<DateTime> {
+    let market = match source {
+        Source::EnergyCharts(market) => Some(market),
+        _ => None,
+    };
     let store = || -> Result<DateTime> {
         let series = fetched?;
         let (Some(first), Some(last)) = (series.min_date(), series.max_date()) else {
@@ -44,7 +57,10 @@ pub(crate) fn accept(
         {
             return Err(DataError::not_supported("sparse published tariff series"));
         }
-        state.highest_orig_datetime = Some(last.clone());
+        state.highest_orig_datetime = Some(match source {
+            Source::EnergyCharts(_) => to_local(last)?,
+            _ => last.clone(),
+        });
         if let Some(market) = market {
             state.source.updated(market, true);
         }
@@ -58,8 +74,26 @@ pub(crate) fn accept(
     };
     match store() {
         Err(e) if e.class != "NotSupported" && state.highest_orig_datetime.is_some() => {
-            if market.is_some() {
-                state.source.pause(&e);
+            let error = e.log_str();
+            match source {
+                Source::Akkudoktor => eos_log::warning!(
+                    "prediction.feedintariffakkudoktor",
+                    "Akkudoktor feed-in tariff update failed ({error}); retaining existing data."
+                ),
+                Source::Tibber => eos_log::warning!(
+                    "prediction.feedintarifftibber",
+                    "Tibber feed-in tariff update failed ({error}); retaining existing 15-minute \
+                     data."
+                ),
+                Source::EnergyCharts(_) => {
+                    state.source.pause(&e);
+                    eos_log::warning!(
+                        "prediction.feedintariffenergycharts",
+                        "Energy-Charts feed-in tariff update failed ({error}); keeping existing \
+                         history until {} and extrapolating the remaining slots via ETS.",
+                        optional_str(state.highest_orig_datetime.as_ref())?
+                    );
+                }
             }
             Ok(start.clone())
         }
@@ -112,6 +146,15 @@ pub(crate) fn finish(
     })?;
     let needed = hours.saturating_mul(per_hour).saturating_sub(covered);
     if needed <= 0 {
+        if let Market::EnergyCharts(_) = market {
+            eos_log::warning!(
+                "prediction.feedintariffenergycharts",
+                "No feed-in tariff prediction needed. needed_slots={needed}, hours={hours}, \
+                 resolution_seconds={seconds}, highest_orig_datetime={}, start_datetime={}",
+                last.str()?,
+                start(horizon)?.str()?
+            );
+        }
         return store_gross(sequence, fees, first, last);
     }
     let values = training.forecast(
@@ -121,7 +164,7 @@ pub(crate) fn finish(
         seconds,
         needed,
         if matches!(market, Market::Tibber) {
-            eos_pricefeed::training::Market::Tibber
+            eos_pricefeed::training::Market::Tibber(None)
         } else {
             eos_pricefeed::training::Market::Exchange
         },
@@ -154,13 +197,19 @@ mod tests {
             }
             Ok(rows)
         };
-        accept(&mut sequence, &mut state, &start, series(0), Some("DE-LU"))?;
+        accept(
+            &mut sequence,
+            &mut state,
+            &start,
+            series(0),
+            Source::EnergyCharts("DE-LU"),
+        )?;
         accept(
             &mut sequence,
             &mut state,
             &start,
             series(450),
-            Some("DE-LU"),
+            Source::EnergyCharts("DE-LU"),
         )?;
         let previous = instant_us(state.highest_orig_datetime.as_ref().unwrap())?;
         let error = accept(
@@ -168,7 +217,7 @@ mod tests {
             &mut state,
             &start,
             Err(DataError::not_supported("input too large")),
-            Some("DE-LU"),
+            Source::EnergyCharts("DE-LU"),
         )
         .expect_err("a provider limit must propagate");
         assert_eq!(error.class, "NotSupported");
