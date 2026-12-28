@@ -227,9 +227,9 @@ fn value(given: &Json) -> Option<Value> {
     (!given.is_null()).then(|| pyjson::loads(&given.to_string()).unwrap())
 }
 
-fn replay(part: &str) -> Result<(), Error> {
+fn replay(name: &str) -> Result<(), Error> {
     let mut report = Report::new();
-    let case = Case::load(&format!("predictionoverview/{part}/prediction_overview"))?;
+    let case = Case::load(name)?;
     for call in &case.calls {
         let given: Json = serde_json::from_str(call.arg("scenario")?.as_str()?).unwrap();
         let mut stored = Stored {
@@ -261,25 +261,25 @@ fn replay(part: &str) -> Result<(), Error> {
 
 #[test]
 fn days() -> Result<(), Error> {
-    replay("days")
+    replay("predictionoverview/days/prediction_overview")
 }
 
 #[test]
 fn sections() -> Result<(), Error> {
-    replay("sections")
+    replay("predictionoverview/sections/prediction_overview")
 }
 
 #[test]
 fn prices() -> Result<(), Error> {
-    replay("prices")
+    replay("predictionoverview/prices/prediction_overview")
 }
 
 #[test]
 fn plans() -> Result<(), Error> {
-    replay("plans")
+    replay("predictionoverview/plans/prediction_overview")
 }
 
 #[test]
 fn heat() -> Result<(), Error> {
-    replay("heat")
+    replay("predictionoverview/heat/prediction_overview")
 }
