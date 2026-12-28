@@ -2323,8 +2323,8 @@ the end exist only in the harness and in a server under test with
 | `GET /v1/prediction/dataframe` | fastapi_prediction_dataframe_get `src/akkudoktoreos/server/eos.py:1474` | keys*, start_datetime, end_datetime, interval, fill_method, resample_method, dropna, boundary, align_to_interval | - | PydanticDateTimeDataFrame | 200, 400, 404, 422, 500 | a/prediction, b/prediction, d/prediction, d/prediction_reads |
 | `GET /v1/prediction/list` | fastapi_prediction_list_get `src/akkudoktoreos/server/eos.py:1595` | key*, start_datetime, end_datetime, interval, fill_method, resample_method, dropna, boundary, align_to_interval | - | list[any] | 200, 400, 404, 422 | a/prediction, b/prediction, d/prediction, d/prediction_reads ... |
 | `PUT /v1/prediction/import/{provider_id}` | fastapi_prediction_import_provider `src/akkudoktoreos/server/eos.py:1760` | provider_id*, force_enable | PydanticDateTimeDataFrame \| PydanticDateTimeData \| object \| null (optional) | empty | 200, 400, 404, 422, 500 | a/prediction, b/prediction, d/prediction, d/prediction_reads ... |
-| `POST /v1/prediction/update` | fastapi_prediction_update `src/akkudoktoreos/server/eos.py:1816` | force_update, force_enable | - | empty | 200, 422 | a/prediction, b/prediction, d/update |
-| `POST /v1/prediction/update/{provider_id}` | fastapi_prediction_update_provider `src/akkudoktoreos/server/eos.py:1838` | provider_id*, force_update, force_enable | - | empty | 200, 404, 422 | a/prediction, b/prediction, d/update, d/update_pv |
+| `POST /v1/prediction/update` | fastapi_prediction_update `src/akkudoktoreos/server/eos.py:1816` | force_update, force_enable | - | empty | 200, 422, 503 | a/prediction, b/prediction, d/update, d/update_failure |
+| `POST /v1/prediction/update/{provider_id}` | fastapi_prediction_update_provider `src/akkudoktoreos/server/eos.py:1838` | provider_id*, force_update, force_enable | - | empty | 200, 404, 422, 503 | a/prediction, b/prediction, d/update, d/update_failure, d/update_pv |
 | `DELETE /v1/prediction/range` | fastapi_prediction_range_delete `src/akkudoktoreos/server/eos.py:1871` | key*, start_datetime, end_datetime | - | PydanticDateTimeSeries | 200, 400, 404, 422 | a/prediction, b/prediction, d/prediction, d/prediction_reads |
 | `GET /v1/prediction/pvforecast/pvlib/modules` | fastapi_prediction_pvforecast_modules_get `src/akkudoktoreos/server/eos.py:1930` | - | - | list[string] | 200 | a/prediction |
 | `GET /v1/prediction/pvforecast/pvlib/inverters` | fastapi_prediction_pvforecast_inverters_get `src/akkudoktoreos/server/eos.py:1936` | - | - | list[string] | 200 | a/prediction |
@@ -2337,10 +2337,10 @@ the end exist only in the harness and in a server under test with
 | `GET /v1/energy-management/plan` | fastapi_energy_management_plan_get `src/akkudoktoreos/server/eos.py:2055` | - | - | EnergyManagementPlan | 200, 404 | a/energy_management, e/compatibility, e/configured, e/run ... |
 | `GET /v1/energy-management/thermal-plan` | fastapi_energy_management_thermal_plan_get `src/akkudoktoreos/server/eos.py:2073` | - | - | list[ThermalPlan] | 200, 404 | a/energy_management, e/compatibility, e/configured, e/run ... |
 | `POST /v1/energy-management/run` | fastapi_energy_management_run_post `src/akkudoktoreos/server/eos.py:2094` | - | EnergyManagementRunRequest (optional) | EnergyManagementPlan | 200, 422 | a/energy_management, b/energy_management, e/compatibility, e/configured ... |
-| `GET /strompreis` | fastapi_strompreis `src/akkudoktoreos/server/eos.py:2130` | - | - | list[number] | 200, 500 | a/legacy, f/strompreis |
-| `POST /gesamtlast` | fastapi_gesamtlast `src/akkudoktoreos/server/eos.py:2182` | - | GesamtlastRequest | list[number] | 200, 400, 404, 422 | a/legacy, b/legacy, f/load |
+| `GET /strompreis` | fastapi_strompreis `src/akkudoktoreos/server/eos.py:2130` | - | - | list[number] | 200, 503 | a/legacy, f/strompreis |
+| `POST /gesamtlast` | fastapi_gesamtlast `src/akkudoktoreos/server/eos.py:2182` | - | GesamtlastRequest | list[number] | 200, 400, 422 | a/legacy, b/legacy, f/load |
 | `GET /gesamtlast_simple` | fastapi_gesamtlast_simple `src/akkudoktoreos/server/eos.py:2269` | year_energy* | - | list[number] | 200, 422 | a/legacy, b/legacy, f/load |
-| `GET /pvforecast` | fastapi_pvforecast `src/akkudoktoreos/server/eos.py:2339` | - | - | ForecastResponse | 200, 500 | a/legacy, f/pvforecast |
+| `GET /pvforecast` | fastapi_pvforecast `src/akkudoktoreos/server/eos.py:2339` | - | - | ForecastResponse | 200, 503 | a/legacy, f/pvforecast |
 | `POST /v1/optimize` | fastapi_optimize_config `src/akkudoktoreos/server/eos.py:2407` | - | ConfigOptimizationRequest (optional) | ConfigOptimizationResponse | 200, 422, 503 | a/optimize, b/energy_management, e/compatibility |
 | `POST /optimize` | fastapi_optimize `src/akkudoktoreos/server/eos.py:2474` | start_hour, ngen | HourlyOptimizationRequest | HourlyOptimizationResponse | 200, 422 | a/optimize, b/energy_management, e/sequence, f/optimize |
 | `GET /visualization_results.pdf` | get_pdf `src/akkudoktoreos/server/eos.py:2509` | - | - | PDF | 200, 404 | a/optimize, e/sequence, f/optimize |
@@ -2365,7 +2365,7 @@ nothing is written to disk unless the line says so.
 | Area | Operations | Reads | Writes |
 |---|---|---|---|
 | Configuration | `/v1/config*` | the settings in memory, `EOS.config.json`, its backups `EOS.config.<YYYYMMDDHHmmss>`, `EOS_*` variables | memory; `PUT /v1/config/file` writes `EOS.config.json` (`c/lifecycle`); the automatic save job writes it too (`c/first_step`, run by the step of the control); a migration at the start writes the backup (`c/migration`); revert replaces the settings by a backup; reset (`reset_settings`) drops the changes made in memory and returns to the file, which an automatic save may have written |
-| Server | health, restart, shutdown | process start time, process id, the start and the last run of energy management, the version | restart and shutdown save the state (`save_eos_state`) and end the process; restart first starts a new one |
+| Server | health, restart, shutdown | process start time, process id, the start and the last run of energy management, the version | restart and shutdown answer, then save the state (`save_eos_state`) and end the process; restart starts a new one (in a container the reference replaces the process, Wattwerk always does) |
 | Cache | `/v1/admin/cache*` | the file cache in the data folder | clear, clear expired, save, load |
 | Databases | `/v1/admin/database/*` | the measurement and prediction databases | save, vacuum |
 | Logging | `GET /v1/logging/log` | `output/eos.log` (JSON lines) | nothing |
@@ -2377,17 +2377,17 @@ nothing is written to disk unless the line says so.
 | Presence | `/v1/thermal/absences*` | the absence store of the `PresenceHistory` prediction provider | absences; ids are random (`uuid4`) |
 | Profiles | `/v1/profile*` | `profile/<kind>/*.json` in the data folder, the bundled profiles | `profile/<kind>/<name>.json` (`a/profile` watches them); a user profile with a packaged name overrides it until deleted |
 | Energy management | `/v1/energy-management/*`, `/v1/optimize`, `/optimize`, `/visualization_results.pdf` | the last plan, solutions and report | run: predictions, optimization, plan (instruction ids random, `uuid4`); a failed run keeps the last plan and solutions (`e/sequence`) |
-| Legacy | `/strompreis`, `/gesamtlast`, `/gesamtlast_simple`, `/pvforecast` | settings, predictions | they change the settings: `/strompreis` selects `ElecPriceAkkudoktor`, `/pvforecast` the Akkudoktor PV provider, `/gesamtlast` `LoadAkkudoktorAdjusted` and writes the measurement `gesamtlast_emr`, `/gesamtlast_simple` `LoadAkkudoktor` (`f/strompreis`, `f/load`) |
+| Legacy | `/strompreis`, `/gesamtlast`, `/gesamtlast_simple`, `/pvforecast` | settings, predictions | `/strompreis` updates the selected fee provider and `ElecPriceAkkudoktor`, `/pvforecast` `PVForecastAkkudoktor`; `/gesamtlast` writes the measurement `gesamtlast_emr` if it is a configured key (`f/strompreis`, `f/load`) |
 
 ### Rules of the framework
 
 | Rule | Case |
 |---|---|
 | Every error the application raises is a problem document, content type `application/problem+json`, keys in the order `type`, `title`, `status`, `detail`, `instance`; `instance` is the path without the query. | `b/*` |
-| A request that fails validation (body, query, path) is 422 with type `/problems/validation`, title `Validation Error`, detail `Request validation failed.`: **the pydantic errors are not in the body** (only in the log). Malformed JSON, JSON of another type, a wrong or missing content type, a missing field, a wrong type, no body and `{}` give this answer for a body model. An extra field depends on the model: series of measurements, the resource status, the prediction import and `/gesamtlast` accept it with 200. | `b/presence_profile`, `b/measurement`, `b/config`, `b/resource`, `b/prediction`, `b/legacy` |
-| `HTTPException` raised by a handler is a problem document with type `about:blank`, title `HTTP Error` and `str(detail)`. | `a/resource` (`Key 'resource_id=…' is not available.`), `d/battery_capacity` |
+| A request that fails validation (body, query, path) is 422 with type `/problems/validation`, title `Validation Error`, detail `<loc>: <msg>` of each pydantic error on its own line (`query.value: Field required`). **The input of an error is neither in the body nor in the log**, it may be a credential; the message of an own validator can still hold it. Malformed JSON, JSON of another type, a wrong or missing content type, a missing field, a wrong type, no body and `{}` give this answer for a body model. An extra field depends on the model: series of measurements, the resource status, the prediction import and `/gesamtlast` accept it with 200. | `b/presence_profile`, `b/measurement`, `b/config`, `b/resource`, `b/prediction`, `b/legacy` |
+| `HTTPException` raised by a handler is a problem document with type `about:blank`, title `HTTP Error` and `str(detail)`. The 404 of the resource status is an `EOSProblem` titled `Resource status not found`. | `a/resource` (`Key 'resource_id=…' is not available.`) |
 | `EOSProblem` is a problem document with its own title and type (`about:blank` by default). | `a/logging_file` (`Error on log retrieval`), `e/compatibility` (503) |
-| Any other exception is 500 with type `/problems/internal-server-error`, title `Internal Server Error`, detail `An unexpected error occurred.` | `a/logging` (no log file), `a/config` (revert to a backup id that does not exist), `a/legacy` (`/strompreis` without network) |
+| Any other exception is 500 with type `/problems/internal-server-error`, title `Internal Server Error`, detail `An unexpected error occurred.` | `a/logging` (no log file), `a/config` (revert to a backup id that does not exist) |
 | Errors of handlers that validate by hand carry the pydantic text, with its `errors.pydantic.dev` link and the input repr. | `b/presence_profile` (absence ending before it starts, the profile errors) |
 | `GET`, `POST`, `PUT`, `DELETE` on a path that no route serves are caught by the catch-all routes: 404 with an HTML error page (`text/html; charset=utf-8`) that names the URL and links to EOSdash, also for `POST /v1/health` (the catch-all of `POST` matches after the `GET` route). A trailing slash on a fixed path is such a path (no redirect); below a greedy path parameter it is part of the parameter (`GET /v1/config/general/latitude/` answers the value). | `a/docs`, `a/wire` |
 | The catch-all page for a request whose `host` is not trusted names the host and tells to set `server.eosdash_public_url`; the replay sends the recorded `host`. | `a/docs` (unknown path from untrusted host) |
@@ -2403,7 +2403,7 @@ nothing is written to disk unless the line says so.
 | Setting latitude or longitude recomputes `general.timezone` (45.5 → `Europe/Zagreb`, 10.0 → `Africa/Douala`, 47.0 → `Europe/Vienna`). | `c/environment`, `c/migration`, `c/first_step` |
 | `GET /v1/config/backup` answers the modification time of each backup file as `date_time` (the replay sets it to the instant of the case) and the backups in the order of the directory listing. | `c/migration` |
 | `GET /v1/logging/log?tail=true&limit=n` reads the last `5 n` lines and returns the first `n` matches of them, not the last `n`. | `a/logging_file` |
-| `/strompreis`, `/pvforecast`, `/gesamtlast` and `/gesamtlast_simple` change the settings (provider selection) for the rest of the process. | `f/strompreis`, `f/pvforecast`, `f/load` |
+| `/strompreis`, `/pvforecast`, `/gesamtlast` and `/gesamtlast_simple` change neither the settings nor the other forecasts. They answer 48 elapsed hours from midnight of the location. `/strompreis` and `/pvforecast` update their own provider and answer its former data if that fails, 503 without data; the load is calculated from the request alone. | `f/strompreis`, `f/pvforecast`, `f/load`, `a/legacy` |
 | Health, plan and solutions carry the instant of their run: `last_run_datetime` and `generated_at` are the clock at the run, `start_datetime` its start rounded down to the slot. Plan instruction ids are `<resource>@<uuid4>`, absence ids the first 12 hex digits of a `uuid4`; the harness draws them as `parity_uuid(kind, n)` (`parity/README.md`). | `e/sequence`, `e/configured`, `a/presence` |
 
 ### Not pinned by a case
@@ -2424,8 +2424,8 @@ them; add a case before relying on them.
   no plan) and of `GET /v1/energy-management/optimization/solution`
   (`src/akkudoktoreos/server/eos.py:1942`): not reachable with the cases' settings.
 - A skipped DST hour in the hourly run (`POST /optimize`,
-  `src/akkudoktoreos/server/eos.py:2474`) and DST day lengths in the legacy load
-  (`POST /gesamtlast`, `src/akkudoktoreos/server/eos.py:2182`).
+  `src/akkudoktoreos/server/eos.py:2474`). The 48 hours of the legacy endpoints over a
+  clock change are in `legacy_hours_are_48_from_midnight_of_the_location`.
 - The configuration: a failed migration that blocks save (409) and planning, masked
   credentials written back through `PUT /v1/config`, explicit clearing of a secret,
   a secret in the environment against one in the file after a reload, a save and a
@@ -2445,11 +2445,8 @@ them; add a case before relying on them.
   (`src/akkudoktoreos/server/rest/presence.py:24`–`91`).
 - Profiles: a profile in use (409), a damaged document, a failing save (500)
   (`src/akkudoktoreos/server/rest/profile.py:96`, `:122`).
-- The legacy endpoints: a `hours` other than 48, the scaling by `year_energy`, zero
-  and invalid limits, changed charges, a missing time and duplicate readings, the old
-  meter read right after a failing `/gesamtlast` (deletion comes before parsing),
-  a failing PV HTTP exchange of `/pvforecast`, their update and retrieval 404s
-  (`src/akkudoktoreos/server/eos.py:2130`–`2404`).
+- The legacy endpoints: a `hours` other than 48, zero and invalid limits and a missing
+  time (`src/akkudoktoreos/server/eos.py:2130`–`2404`).
 - The logging with more lines than `5 × limit`, so that `tail=false` and `tail=true`
   differ (`src/akkudoktoreos/server/eos.py:778`).
 - Household balances with the default interval (`d/household` succeeds only with a
@@ -2529,12 +2526,9 @@ The cases record these as the reference answers them; a port answers the same.
 - An invalid key in a request masks its parameter errors: `b/prediction` sends
   `key=x` and gets 404 before any parameter is checked; `d/prediction_reads` checks
   the parameters with a known key.
-- `/strompreis`, `/pvforecast`,
-  `/gesamtlast` and `/gesamtlast_simple` change the provider settings for the rest of
-  the process.
 - Reads depend on earlier requests of the process: the last plan, the hourly
   snapshot of `/optimize` (GENETIC0 answers it until a newer configured run,
-  `e/sequence`), the provider selection of the legacy endpoints.
+  `e/sequence`).
 - `GET /v1/logging/log?tail=true&limit=n` reads the file from its end and returns the last
   `n` matches in the order of the file.
 - An index past the end of a list in `PUT /v1/config/{path}` is 200 (`c/lifecycle`).
@@ -10649,7 +10643,7 @@ providers, which `core/ems.py:321` logs as `Prediction update failed - phase ...
 Both hold `str(e)` of the exception and a Python traceback (frames and source lines of the
 reference), which no port reproduces. So the text of an exception of `requests` reaches
 the log (and through it `GET /v1/logging/log`), never a REST answer: the answers of the
-REST interface after a failed update are the generic 500 (`/strompreis` without network,
+REST interface after a failed update are 503 (`/strompreis` without network,
 `a/legacy`) or the data that is left.
 
 ### Building the request (`requests/client/prepare_request`)
@@ -11470,8 +11464,8 @@ See `paired_accuracy_survives_prune_reset_and_restart` and
 
 ## The HTTP layer (`eos-http`)
 
-The layer below the handlers of the REST interface: uvicorn 0.54.0 with httptools 0.8.0
-(llhttp) and uvloop 0.22.1, Starlette 1.7.0 and FastAPI 0.162.0 as
+The layer below the handlers of the REST interface: uvicorn 0.58.0 with httptools 0.8.0
+(llhttp) and uvloop 0.22.1, Starlette 1.7.0 and FastAPI 0.168.4 as
 `akkudoktoreos.server.eos` runs them (`run_eos`: proxy headers with
 `forwarded_allow_ips="*"`, keep-alive 5 s, no limits), `server/rest/error.py`, the
 retention manager, the command line and the container health check. A handler crate
@@ -11532,13 +11526,13 @@ reply and answers what is raised.
 | `connection: close` is added unless the request keeps the connection alive: HTTP/1.1 without `connection: close`, HTTP/1.0 never (also with `keep-alive`), HTTP/0.9 and 2.0 only with `connection: keep-alive`; the connection closes after the answer. | probes `connection close`, `http 1.0 keep-alive`, `http 2.0`, `http 0.9` |
 | `transfer-encoding: chunked` is added to an answer without `content-length` (not for `HEAD`, 204, 304); the body of `HEAD` is not sent, its headers are those of `GET`. | probes `head`, `head of a 404 page` |
 | A request llhttp refuses is answered `400 Bad Request` with `content-type: text/plain; charset=utf-8`, `content-length: 30`, `connection: close` and `Invalid HTTP request received.`, then closed, with that warning in the log. Refused: an unknown or lower-case method, `PRI`, the RTSP methods, `CONNECT` with an authority target, a version other than 0.9, 1.0, 1.1, 2.0 (also `1.10`, `http/1.1`), a space in or before the colon of a header name, a header without a colon, bare LF or CR, obs-fold, a control character in a value, non-ASCII, tab or DEL in the target, a target that is not `/`, `*` or an absolute URL with a path, a target over 65 535 bytes, an invalid, negative, signed, huge or repeated `content-length`, `transfer-encoding` with `content-length`, a last coding other than `chunked`, a chunk size that is not hex or has a space, chunk data without CR LF. | probes of each |
-| Accepted: `PROPFIND`, `QUERY`, `SOURCE`, `M-SEARCH`, `TRACE` (405 or the catch-all), two spaces after the method, `content-length` with spaces around it, `transfer-encoding: CHUNKED` and `gzip, chunked`, chunk extensions and trailers, latin-1 header values, 100 KB headers, 300 headers, brackets, quotes and `^` in the target, leading CR LF before a request. | probes of each |
+| Accepted: `PROPFIND`, `QUERY`, `SOURCE`, `M-SEARCH`, `TRACE` (405 or the catch-all), two spaces after the method, `content-length` with spaces around it, `transfer-encoding: CHUNKED` and `gzip, chunked`, chunk extensions and trailers, latin-1 header values, blanks and tabs after a value (removed, with those before it), 100 KB headers, 300 headers, brackets, quotes and `^` in the target, leading CR LF before a request. | probes of each |
 | Every chunk read is parsed to its end before the application runs: an invalid request later in the same data answers 400 before the answers of the requests before it, which are still run (their answers go nowhere). | probe `pipelined after garbage` |
 | Pipelined requests are answered in order; reading pauses while one is pending. After a request without keep-alive, every further byte is ignored (also garbage). | probes `pipelined`, `pipelined two gets`, `request after connection close`, `garbage after connection close` |
 | `100 Continue` is sent only when the route reads the body (an operation with a body parameter) and the request has `expect: 100-continue`, before the body is read; a route without body parameter answers without it and its body is discarded. | probes `expect continue with a body route`, `expect continue on a 405`, `expect continue, no body read` |
 | A WebSocket upgrade (the last `connection` names `upgrade`, `upgrade: websocket`) goes to `websockets` 17.1: without `Sec-WebSocket-Key` 400 `Failed to open a WebSocket connection: missing Sec-WebSocket-Key header.`, with a valid handshake 403 with an empty body (the application has no WebSocket route); `Date`, `Connection: close`, `Content-Length`, `Content-Type` in this spelling, no `server`. Another upgrade (`h2c`) is served as HTTP, then the connection takes no more bytes. | probes `upgrade websocket`, `websocket with key`, `upgrade h2c`; `websocket::tests` for the base64 check |
 | The URL of a request: the scheme from the last `x-forwarded-proto` (stripped, if `http`, `https`, `ws`, `wss`), the client from the first entry of the `x-forwarded-for` values joined, with its port (`0` without one); the first `host` header if it is a valid host (a port of digits, `0` too, as Starlette's pattern accepts it; IPv6 in brackets), else the address the server listens on; `x-forwarded-host` is ignored. The path is decoded (UTF-8 with replacement) only if it holds `%`. | probes `forwarded proto`, `forwarded host`, `two hosts`, `invalid host`, `tab and spaces around value`, `http 1.0 without host`, `percent forms` |
-| Access log (`ServerConfig::access_log`, on by default as `eos.py` runs uvicorn, off in `eos-http-parity` as `parity/rest/serve.py`): an INFO line of `uvicorn.access` when an answer starts, `<client> - "<method> <quote(path)>[?<raw query>] HTTP/<version>" <status>`, the client after the proxy headers (`203.0.113.7:0`); none for a request the parser refuses; a pending answer that the server's close keeps from going out is logged too, not after the client closed. | `access::access_lines` (golden `http/access/access`, `parity/targets/httpaccess.py`: real uvicorn with `access_log=True`) |
+| Access log (`ServerConfig::access_log`, on by default as `eos.py` runs uvicorn, off in `eos-http-parity` as `parity/rest/serve.py`): an INFO line of `uvicorn.access` when an answer starts, `<client> - "<method> <raw path>[?<raw query>] HTTP/<version>" <status>` with each `"` of the target as `%22` (uvicorn 0.58 logs the path as it was sent), the client after the proxy headers (`203.0.113.7:0`); none for a request the parser refuses; a pending answer that the server's close keeps from going out is logged too, not after the client closed. | `access::access_lines` (golden `http/access/access`, `parity/targets/httpaccess.py`: real uvicorn with `access_log=True`) |
 | Keep-alive: an idle connection closes 5 s after its last answer; the separate head timer covers a new connection. | `wire::Connection` (no probe: the probes end after 0.6 s of silence) |
 | SIGTERM or SIGINT: the server stops accepting, idle connections close, a pending answer gets `connection: close`, the server drains connections until the shutdown deadline. | `robust::shutdown_drops_a_connection_blocked_on_a_write` |
 
@@ -11626,7 +11620,7 @@ it), replayed by `tests/requests.rs`: every request of `http/requests/answer_que
 | The body is read only for an operation with a body parameter. No bytes: missing. JSON when the content type (as `email.message` reads it: before `;`, stripped, lower case, exactly one `/`) is `application/json` or `application/<x>+json`; any other type, or none (`strict_content_type`), passes the bytes to validation. | `model text plain`, `model no content type`, `model two slashes`, `model json-seq`, `model text json`, `any form` |
 | JSON as `json.loads` of bytes: the encoding by BOM or zero bytes (UTF-8, UTF-8 with BOM, UTF-16 and UTF-32 of both orders), `NaN`, big integers, the last of duplicate keys. Malformed JSON: at once a 422 with the single error `json_invalid`, `loc` `('body', <char position>)`, `ctx` the message of `JSONDecodeError`. Bytes that do not decode and every other failure of the parser (the `ValueError` of an int of more than 4300 digits, the `RecursionError` of nesting deeper than CPython's 10,000 levels; eos-coremodel raises it beyond 500): Starlette's `HTTPException` 400, which FastAPI's own handler answers as `{"detail":"There was an error parsing the body"}` (not the EOS problem document). | `model malformed`, `model malformed later`, `model trailing data`, `model utf-*`, `model invalid utf-8`, `* int of too many digits`, `any nested too deep`, `any *` |
 | A model body from a non-dict: `model_attributes_type` (FastAPI validates `from_attributes=True`). | `model array`, `model null`, `model text plain` |
-| The text of the log line (`str(exc)`): `N validation error(s):`, the `repr` of each error, then `Endpoint: <METHOD> <path>` (FastAPI's form when it has no source file and line, which a Rust handler does not have; the reference names the file, line and function of the Python handler). | `tests/requests.rs` compares the error lines |
+| `str(exc)`: `N validation error(s):`, the `repr` of each error, then `Endpoint: <METHOD> <path>` (FastAPI's form when it has no source file and line, which a Rust handler does not have; the reference names the file, line and function of the Python handler). Only a `ResponseValidationError` is logged with it. The answer to a `RequestValidationError` holds `validation_detail`. | `tests/requests.rs` compares the `repr` of each error and asserts that nothing is logged |
 
 ### Rules of responses and of `error.py`
 
@@ -11642,7 +11636,7 @@ pages of `create_error_page` match. `server/rest/error.py` is ported in full
 | No response model (`response_model=None`, or a handler that returns a `Response`): `jsonable_encoder` (models by alias in JSON mode, enums by value, tuples, sets and frozensets as lists, bytes as UTF-8 text, keys starting with `_sa` dropped, keys encoded too), then `json.dumps(ensure_ascii=False, allow_nan=False, separators=(",", ":"))`: floats as `repr`, `1e+16`, `-0.0`, big ints, keys `1`, `null`, `1.5` as text, non-ASCII unescaped, controls as `\u00XX`. `NaN`, infinities and bytes that are no UTF-8 raise (`ValueError`, `UnicodeDecodeError`): 500. | `answer_json` |
 | A response model (explicit or from the return annotation, routes listed below): `validate_python(content, from_attributes=True)` with errors `loc` `('response', ...)`, invalid content raises `ResponseValidationError` (500, logged with the errors); then pydantic's JSON by alias: floats as pydantic writes them (`1e-7`, `0.000025`, `1e+16`), `NaN` and infinities as `null`, an instance of a subclass dumped with the fields of the declared model, a dict validated by alias only. `application/json` without charset. | `answer_model` |
 | Headers in the order of Starlette's `init_headers`: the given ones in lower case, then `content-length` (not below 200, 204, 304), then `content-type` (`; charset=utf-8` added to `text/`); a redirect has `content-length: 0`, then `location` quoted with `safe=":/%#?=@[]!$&'()*+,;"`. | `answer_classes` |
-| `EOSProblem`: the problem document of its fields; a cause is logged with `logger.exception(cause)`: message `str(cause)`, the exception the one being handled (`EOSProblem`). `fastapi.HTTPException`: title `HTTP Error`, detail `str(detail)` (`{'a': 1}`, the phrase when none), the headers of the exception dropped, logged as `<status>: <detail>`. Starlette's `HTTPException` (the router's, the 400 of the body): FastAPI's handler, `{"detail": ...}` with the headers. Any other exception: 500 `/problems/internal-server-error`, logged, raised again (the connection closes). The same for `async def` and `def` handlers. `instance` is the decoded path. | `answer_raise` |
+| `EOSProblem`: the problem document of its fields; a cause is logged with `logger.exception(cause)`: message `str(cause)`, the exception the one being handled (`EOSProblem`); a `report_id` is the last key of the document. `fastapi.HTTPException`: title `HTTP Error`, detail `str(detail)` (`{'a': 1}`, the phrase when none), the headers of the exception dropped, logged as `<status>: <detail>` only from status 500 on. Starlette's `HTTPException` (the router's, the 400 of the body): FastAPI's handler, `{"detail": ...}` with the headers. Any other exception: 500 `/problems/internal-server-error`, logged, raised again (the connection closes). The same for `async def` and `def` handlers. `instance` is the decoded path. | `answer_raise` |
 | `create_error_page`: the link (escaped) first, then `STATUS_CODE`, `ERROR_TITLE` (not escaped), `ERROR_MESSAGE` and `ERROR_DETAILS` (escaped with quotes), each replacing in the page as it stands, so placeholder names inside inserted text are replaced by later steps; an empty `link_url` gives no link. | `create_error_page` |
 
 Routes of the reference with a response model (`route.response_model`):
@@ -11731,18 +11725,18 @@ calls the hook, sets `is_running` false and the next due tick runs the job again
 (`retention::panicking_jobs_and_hooks_run_the_finally_of_run_job`); the getter's panic
 is the `ValueError` of `register` or the warning of `interval()`, the condition's the
 logged exception of `run` (`retention::a_panicking_getter_or_condition_is_an_exception`).
-Proof: the golden case `http/retention/scenario` (`parity/targets/retention.py`, 10
+Proof: the golden case `http/retention/scenario` (`parity/targets/retention.py`, 12
 scenarios) replayed by `tests/retention.rs`; every call matches.
 
 | Rule | Proof (call of `http/retention/scenario`) |
 |---|---|
 | `register` logs `registered job '<name>' (config: <attr>)` at INFO; a name registered twice raises `ValueError: RetentionManager: job '<name>' is already registered`; a getter that raises `KeyError` or `IndexError` for the key logs a warning and registers, any other exception raises `ValueError: ... is not accessible via config_getter: <exc>`. | `registration` |
 | `interval()`: the getter's exception logs the warning `config key '<attr>' failed with <repr(exc)>, using fallback <fallback>s`; `None` disables the job; a falsy value (`0`, `0.0`, `""`, `False`) is the fallback as given (an `int` stays an `int` in the text); else `float(value)`. | `registration`, `ticks` |
-| `tick()` starts each job that is not running and is due (`monotonic() - last_run_at >= interval`, `last_run_at` 0.0 before the first run; a disabled job never) as a task, after the debug line `<n> job(s) due this tick`; nothing is logged when none is due. | `ticks`, `running job skipped and shutdown timeout` |
+| `tick()` starts each job that is not running and is due as a task: `monotonic() - last_run_at >= interval`; a job that never ran is due at once, whatever the uptime of the host, or `startup_delay_attr` seconds after the loop started; a disabled job never, after the debug line `<n> job(s) due this tick`; nothing is logged when none is due. | `ticks`, `running job skipped and shutdown timeout`, `run with a startup delay` |
 | `_run_job`: debug `starting job`, then `completed in {:.3f}s` or the exception logged at ERROR with its class, `last_error = str(exc)`, then the `on_exception` hook (sync in the thread pool, async awaited); an exception of the hook propagates out of the job. `last_duration`, `last_run_at`, `run_count` are set in any case. | `failures`, `slow job` |
 | The summary of a job: `name`, `interval_attr`, `interval_s` (`interval()` again), `last_run_at`, `last_duration_s` (`round(.., 4)`), `last_error`, `run_count`, `is_running`. | `ticks`, `failures` |
 | `shutdown()`: returns at once without running tasks; else logs how many it waits for, waits up to `shutdown_timeout`, then logs the error with the names of the jobs still running (not cancelled) or `all tasks finished, shutdown complete`, and forgets the tasks. | `running job skipped and shutdown timeout` |
-| `run(tick_interval, activation_condition, check_interval)`: without a condition the loop starts at once; with one it sleeps `check_interval` until the condition is true, logging the wait. A condition that raises on its first call ends the run with `UnboundLocalError: cannot access local variable 'ready' where it is not associated with a value` (a bug of the reference, kept); one that raises later logs the error and keeps waiting. Cancelled while waiting: no shutdown; cancelled in the tick loop: `tick loop cancelled, shutting down...`, `shutdown()`, cancelled again. | `run without condition`, `run with condition`, `run condition raises first`, `run condition raises later`, `run cancelled while waiting` |
+| `run(tick_interval, activation_condition, check_interval)`: without a condition the loop starts at once; with one it sleeps `check_interval` until the condition is true, logging the wait. A condition that raises logs the error and counts as not ready, on the first call too. A tick that raises (a startup delay that is no number) is logged and the loop goes on. Cancelled while waiting: no shutdown; cancelled in the tick loop: `tick loop cancelled, shutting down...`, `shutdown()`, cancelled again. | `run without condition`, `run with condition`, `run condition raises first`, `run condition raises later`, `startup delay that is no number`, `run cancelled while waiting` |
 
 ### Rules of the set-up contract and the control routes
 
@@ -11773,11 +11767,11 @@ requests of the REST cases `e/sequence` and `c/first_step` in `tests/rest.rs`.
 `eos_http::cli::cli_parse_args(argv0, argv, terminal)`: `cli_argument_parser()` and
 `parse_known_args` of Python 3.13's argparse for this parser (seven optionals, no
 positionals). Proof: the golden case `http/cli/cli_parse_args`
-(`parity/targets/restcli.py`, 94 calls) replayed by `tests/cli.rs`; every call matches.
+(`parity/targets/restcli.py`, 99 calls) replayed by `tests/cli.rs`; every call matches.
 
 | Rule | Proof (calls of `http/cli/cli_parse_args`) |
 |---|---|
-| Options and defaults: `--host` (`str`, `None`), `--port` (`int`, `None`), `--log_level` (`str`, `"none"`), `--reload` (`str2bool`, `False`), `--startup_eosdash` (`str2bool`, `None`), `--run_as_user` (`str`, `None`), `-h/--help`; the last of a repeated option wins. | `no arguments`, `all options`, `repeated port` |
+| Options and defaults: `--host` (`str`, `None`), `--port` (`int`, `None`), `--log_level` or `--log-level` (`str`, `"none"`), `--reload` (`str2bool`, `None`: only a given one replaces `server.reload`), `--startup_eosdash` (`str2bool`, `None`), `--run_as_user` (`str`, `None`), `-h/--help`; the last of a repeated option wins. | `no arguments`, `all options`, `repeated port`, `log level with a dash*` |
 | `--opt value` and `--opt=value` (also empty, also with `=` in the value); a long option abbreviated to any unique prefix; an ambiguous one is the error `ambiguous option: <arg> could match <options>` in the order of the parser (`--help, --host`). | `port with equals`, `empty host with equals`, `host with equals in value`, `abbreviated *`, `ambiguous *` |
 | An argument starting with `-` is an option unless it is a negative number (`-5`, `-.5`, `-1.5`) or holds a space; an option without its argument is `argument --port: expected one argument`; `--` makes the rest arguments. | `host like *`, `host with a space`, `port without value`, `port before an option`, `host before double dash`, `double dash *` |
 | Unknown arguments (positionals, unknown options with or without `=`, `-`, `---port`, `-p`, everything after `--` with the `--`) are returned in their order. | `unknown *`, `positionals around`, `two double dashes`, `single dash`, `triple dash`, `short p`, `negative number alone` |
@@ -11815,8 +11809,8 @@ the condition on tokio's paused clock.
 
 | Rule | Proof |
 |---|---|
-| Startup: `setup_eos_config` only when `config_initialized()` is false, then `set_cache_folder` (its argument is computed by the hook: `None` or `<cache path>/numba`), `singletons_init`, `load_eos_state`; the manager with `shutdown_timeout=10`; the six jobs in the order `supervise_eosdash` (`server/eosdash_supervise_interval_sec`, fallback 5.0), `autosave_config`, `cache_clear`, `save_eos_database`, `compact_eos_database`, `manage_energy` (function `ems_manage_energy`), fallback 300.0, no hooks; the tick loop with `tick_interval=5.0`, `activation_check_interval=5.0`, `activation_condition=config_eos_ready`, started when the startup yields. | `configuration made by run_eos`, `configuration made here` |
-| Shutdown: the tick loop cancelled and awaited (`tick loop cancelled, shutting down...`), then `save_eos_state`, then `stop_eosdash`. A failing step ends the startup or the shutdown there with its exception. A loop whose task has not run when the shutdown begins never starts: no condition, no job, no line (`asyncio` cancels a task before its first step). | every call, `* fails`; `lifespan::an_immediate_shutdown_starts_no_job` |
+| Startup: `setup_eos_config` only when `config_initialized()` is false, then `set_cache_folder` (its argument is computed by the hook: `None` or `<cache path>/numba`), `singletons_init`, `load_eos_state`; the manager with `shutdown_timeout=10`; the seven jobs in the order `supervise_eosdash` (`server/eosdash_supervise_interval_sec`, fallback 5.0), `autosave_config`, `cache_clear`, `save_measurements`, `save_predictions`, `compact_eos_database`, `manage_energy` (function `ems_manage_energy`, startup delay `ems/startup_delay`), fallback 300.0, no hooks; the tick loop with `tick_interval=5.0`, `activation_check_interval=5.0`, `activation_condition=config_eos_ready`, started when the startup yields. | `configuration made by run_eos`, `configuration made here` |
+| Shutdown: the tick loop cancelled and awaited (`tick loop cancelled, shutting down...`), then `save_eos_state`, then `stop_eosdash`, also after a failed save, whose exception is raised after it. Any other failing step ends the startup or the shutdown there with its exception. The reference also restarts EOS here when the process is PID 1; Wattwerk always replaces itself, see "Server startup and maintenance". A loop whose task has not run when the shutdown begins never starts: no condition, no job, no line (`asyncio` cancels a task before its first step). | every call, `* fails`; `lifespan::an_immediate_shutdown_starts_no_job` |
 | uvicorn around it (`serve_with_lifespan`): `Waiting for application startup.`, `Application startup complete.` or the exception and `Application startup failed. Exiting.` with exit status 3 (`STARTUP_FAILURE`) before the server starts; after the server `Waiting for application shutdown.` and `Application shutdown complete.` or `Application shutdown failed. Exiting.`. With `Pins` the manager goes to the control routes and its loop does not run. | `lifespan::serve_with_lifespan` (from `uvicorn/lifespan/on.py` and `server.py`, not recorded) |
 
 ### Deliberate changes and the case that catches them
@@ -11857,7 +11851,7 @@ Each change was made in the source, `cargo test -p eos-http` run, and the file r
 | A falsy `int` interval not replaced by the fallback | `retention::retention_manager_scenarios` (`registration`) |
 | The warning `failed: <exc>` instead of `failed with <exc>` | `retention::retention_manager_scenarios` (`registration`) |
 | `completed in {:.2f}s` | `control::step_route` (`jobs`), `retention::retention_manager_scenarios` |
-| A condition raising on its first call ends with `RuntimeError` instead of `UnboundLocalError` | `retention::retention_manager_scenarios` (`run condition raises first`) |
+| A condition raising on its first call ends the run | `retention::retention_manager_scenarios` (`run condition raises first`) |
 | The step runs `supervise_eosdash` | `control::step_route` (`jobs`) |
 | The step runs jobs whose interval is `None` | `control::step_route` (`jobs`) |
 | A failed job named `"<name>: error"` | `control::step_route` (`jobs`) |
@@ -11872,7 +11866,7 @@ Each change was made in the source, `cargo test -p eos-http` run, and the file r
 | 204 counted healthy | `healthcheck::probe` (`another success`) |
 | The tick loop started although the shutdown began before its task ran | `lifespan::an_immediate_shutdown_starts_no_job` |
 | `save_eos_state` before the tick loop is cancelled | `lifespan::order_of_the_lifespan` |
-| The six functions registered in reverse order | `lifespan::order_of_the_lifespan` |
+| The seven functions registered in reverse order | `lifespan::order_of_the_lifespan` |
 | A tick interval of 55 s passed to `run` | `lifespan::order_of_the_lifespan` |
 | Fallback of `supervise_eosdash` 300.0 | `lifespan::order_of_the_lifespan` |
 | `setup_eos_config` also when the configuration exists | `lifespan::order_of_the_lifespan` (`configuration made by run_eos`) |
@@ -12006,7 +12000,7 @@ following it can read the new plan. The blocked-provider test in
 `eos-server/src/runtime/tests.rs` uses the imports from `e/configured`.
 
 Health reports the live slot and the completion time of the published plan.
-Before the first completion the latter still means now. The first read by health
+Before the first completion the latter is `null`. The first read by health
 or a forecast import sets the slot using the interval configured at that moment.
 In `e/configured` the first PUT changes it to 900 seconds before importing
 forecasts. Rounding at application startup would move them back 15 minutes.
@@ -12055,7 +12049,9 @@ tests include the provider list in REST case `a/prediction`.
 ## Server startup and maintenance (`eos-server`)
 
 The Linux CLI source (`eos_server::startup`) passes the known server options
-to the config layer, including the default `reload=false`. The user directory
+to the config layer, `reload` only if it was given. Arguments it does not know log
+one warning without their text (the reference logs them; they can hold a secret).
+The user directory
 fallbacks follow XDG. `WATTWERK_PACKAGE_ROOT` selects the directory containing
 the installed EOS data, and `WATTWERK_WEB_ROOT` selects the production build.
 An empty web root disables the dashboard. The development defaults use the
@@ -12101,8 +12097,13 @@ Set `package_root` to the package data root and share the cache registry and
 presence history with providers. `Services` supplies adapter and prediction
 updates and queues notifications. A failed plan or compatibility conversion
 leaves the previous outcome, warm start and completion time available.
+A run updates the predictions once. Only after a failed update does planning try
+again, if it needs a series that the request does not bring. A requested
+prediction run then fails with `PredictionUpdateError`, a configured one only logs
+it. `update_prediction_provider` updates one provider, no other and no adapter.
+Adapters are never forced. See `predictions_are_updated_once_per_run_and_a_provider_alone`.
 `Schedule::tick_mut` reads the interval on every tick and records failed
-attempts too. The server can instead register the run with its retention manager.
+attempts too. Its first run is due at once. The server can instead register the run with its retention manager.
 
 The offline tests replay the EMS exchanges of `e/run`, `e/configured` and
 `e/sequence` with a frozen search clock. They check stored forecasts, runtime
@@ -12369,13 +12370,16 @@ responses require one extra read.
 ## Prediction HTTP routes (`eos-predictionrest`)
 
 `handle` borrows the worker's live configuration, forecast registry and measurements.
-The worker supplies the EMS start and run, measurement refresh and CEC catalog
-callbacks. Both update routes run the full prediction cycle after any provider ID
-check (`d/update`). A direct import stamps the provider only on success. Raw series
+The worker supplies the EMS start, its updates and the CEC catalog callbacks.
+`/v1/prediction/update` runs the full prediction cycle, `/v1/prediction/update/{id}`
+updates one provider alone. A failure is 503 without its cause (`d/update_failure`).
+A direct import stamps the provider only on success. Raw series
 use UTC indexes, dataframes use the site zone and resampling the `date_time` key
-uses epoch microseconds. The legacy forecasts cover two process-local calendar
-days. Only `gesamtlast_simple` converts the yearly input from Wh to kWh. The
-adjusted route replaces its meter before parsing individual readings (`f/load`).
+uses epoch microseconds. The legacy forecasts cover 48 elapsed hours from midnight
+of the location. Only `gesamtlast_simple` converts the yearly input from Wh to kWh.
+The load of both routes comes from `eos_loadfeed::legacyload`, which reads neither
+settings nor stored forecasts. An invalid reading is 400 and changes nothing
+(`f/load`).
 
 ### Outside the parity bar
 
@@ -12508,13 +12512,19 @@ IPv6 wildcard listener. The process start and revision
 identify the published configuration and plan. A mixed read is discarded.
 This is not a transaction over optional live series. After a disconnect,
 a queued read can be skipped. Accepted writes run until completion unless
-shutdown has fenced the queue. An administrator restart first saves state
-on the owner. A failed save keeps the process serving requests. Restart and
+shutdown has fenced the queue. A restart and a stop answer at once, also while an
+optimization runs, and refuse new operations. The server then ends its open answers
+(at most 30 s), waits for the running job (10 s) and saves configuration, measurements,
+predictions and cache in this order (15 s together, a failed part does not keep the
+others from being saved). That stays below the 60 s that the Home Assistant app gives a
+stop. A stop replaces a pending restart; a restart after a stop answers 503. SIGTERM
+does the same as the shutdown, at any time of the process. An accepted operation that
+did not start before the stop answers 503. Restart and
 shutdown flush pending automatic edits without rewriting an untouched
 configuration or persisting manual changes. As in the Python recording
 harness, the parity executable disables automatic jobs, including the exit
 flush of settings. The restart test exercises the ordinary process mode. See
-`restart_saves_pending_automatic_settings_only` and
+`restart_saves_automatic_settings_only` and
 `probe_readiness_matches_dual_stack_listeners`.
 
 A write can include an `Idempotency-Key` of 8–80 ASCII letters, digits,
@@ -12538,7 +12548,8 @@ The range DELETE handlers prepare the response before mutation, or accept
 `Prefer: return=minimal` for a small receipt. A native numeric frame can
 require a writable key with `X-Wattwerk-Column`. See
 `numeric_transfer_checks_destination_before_importing`,
-`restart_waits_for_active_work_and_a_successful_save` and
+`restart_answers_at_once_and_saves_after_the_accepted_work`,
+`a_stop_replaces_a_restart_but_not_the_other_way_round` and
 `broken_backup_does_not_hide_restorable_settings`.
 
 ## Observational heating evaluation (`eos-thermal`, `eos-server`)

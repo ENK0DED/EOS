@@ -7,9 +7,9 @@
 //! | Raised | Python class | Handler | Answer |
 //! |---|---|---|---|
 //! | [`Raised::Starlette`] | `starlette.exceptions.HTTPException` (404 and 405 of the router) | FastAPI's `http_exception_handler` | `{"detail": ...}` as `application/json`, the exception's headers |
-//! | [`Raised::Http`] | `fastapi.HTTPException` | `error.http_exception_handler` | problem document, title `HTTP Error`, `str(detail)`; the exception's headers are dropped |
+//! | [`Raised::Http`] | `fastapi.HTTPException` | `error.http_exception_handler` | problem document, title `HTTP Error`, `str(detail)`; the exception's headers are dropped; logged from status 500 |
 //! | [`Raised::Problem`] | `EOSProblem` | `eos_problem_handler` | problem document of its fields |
-//! | [`Raised::Validation`] | `RequestValidationError` | `validation_handler` | 422 problem document |
+//! | [`Raised::Validation`] | `RequestValidationError` | `validation_handler` | 422 problem document with [`validation_detail`], not logged |
 //! | [`Raised::Other`] | any other exception, a panic | `unexpected_exception_handler` in `ServerErrorMiddleware` | 500 problem document; the connection is closed |
 
 use eos_coremodel::pyjson::{self, DumpsOptions};
@@ -53,6 +53,8 @@ pub struct EosProblem {
     pub type_: String,
     /// `cause`: logged with `logger.exception` when set.
     pub cause: Option<Exception>,
+    /// `report_id`: the UUID of the report of a failed energy management run.
+    pub report_id: Option<String>,
 }
 
 impl EosProblem {
@@ -64,6 +66,7 @@ impl EosProblem {
             detail: detail.to_owned(),
             type_: "about:blank".to_owned(),
             cause: None,
+            report_id: None,
         }
     }
 }
@@ -126,35 +129,62 @@ pub struct RequestValidationError {
     /// The errors, each a dict as FastAPI collects them (`type`, `loc`, `msg`, `input`,
     /// `ctx`, ...).
     pub errors: Vec<Value>,
-    /// `str(exc)`: the text the log line shows ([`RequestValidationError::new`] writes it).
-    pub text: String,
+    /// The endpoint `"<METHOD> <path>"` the request was sent to.
+    pub endpoint: String,
 }
 
 impl RequestValidationError {
     /// The error of `errors` raised for the endpoint `"<METHOD> <path>"`.
-    ///
-    /// `text` is `str(exc)` without the file, line and function of the Python handler,
-    /// which a Rust handler does not have: FastAPI's form for that case,
-    /// `"\n  Endpoint: <METHOD> <path>"`.
     #[must_use]
     pub fn new(errors: Vec<Value>, endpoint: &str) -> Self {
+        Self {
+            errors,
+            endpoint: endpoint.to_owned(),
+        }
+    }
+
+    /// `str(exc)` without the file, line and function of the Python handler, which a Rust
+    /// handler does not have: FastAPI's form for that case,
+    /// `"\n  Endpoint: <METHOD> <path>"`. It holds the input of the request.
+    #[must_use]
+    pub fn text(&self) -> String {
         let mut text = format!(
             "{} validation error{}:\n",
-            errors.len(),
-            if errors.len() == 1 { "" } else { "s" }
+            self.errors.len(),
+            if self.errors.len() == 1 { "" } else { "s" }
         );
-        for error in &errors {
+        for error in &self.errors {
             text.push_str("  ");
             text.push_str(&error.repr());
             text.push('\n');
         }
-        if !endpoint.is_empty() {
+        if !self.endpoint.is_empty() {
             text.push_str("\n  Endpoint: ");
-            text.push_str(endpoint);
+            text.push_str(&self.endpoint);
         }
         text.truncate(text.trim_end_matches(char::is_whitespace).len());
-        Self { errors, text }
+        text
     }
+}
+
+/// `validation_detail`: `<loc joined with dots>: <msg>` of each error, one per line. The
+/// `input` of an error is left out, it may be a credential.
+#[must_use]
+pub fn validation_detail(errors: &[Value]) -> String {
+    let line = |error: &Value| {
+        let Value::Dict(error) = error else {
+            return String::new();
+        };
+        let loc = match error.get_str("loc") {
+            Some(Value::Tuple(parts) | Value::List(parts)) => {
+                parts.iter().map(Value::str).collect::<Vec<_>>().join(".")
+            }
+            _ => String::new(),
+        };
+        let msg = error.get_str("msg").map(Value::str).unwrap_or_default();
+        format!("{loc}: {msg}")
+    };
+    errors.iter().map(line).collect::<Vec<_>>().join("\n")
 }
 
 /// What a handler raises (boxed: a result of a handler stays small).
@@ -230,7 +260,12 @@ pub fn render_json(content: &Value) -> Result<Vec<u8>, Exception> {
 
 /// `_problem_response`: the problem document, keys in the order `type`, `title`,
 /// `status`, `detail`, `instance` (the path of `request.url`, without the query), as
-/// `application/problem+json`; `logger.exception(cause)` first if there is a cause.
+/// `application/problem+json`; `logger.exception(cause)` first if there is a cause. A
+/// `report_id` is the last key.
+#[allow(
+    clippy::too_many_arguments,
+    reason = "the arguments of the reference's function"
+)]
 pub fn problem_response(
     request: &Request,
     status: u16,
@@ -238,9 +273,10 @@ pub fn problem_response(
     detail: &str,
     type_: &str,
     cause: Option<LogRecord>,
+    report_id: Option<&str>,
     log: &dyn LogSink,
 ) -> Response {
-    let body = Dict::from_str_pairs(vec![
+    let mut body = Dict::from_str_pairs(vec![
         ("type".to_owned(), Value::Str(type_.to_owned())),
         ("title".to_owned(), Value::Str(title.to_owned())),
         ("status".to_owned(), Value::from(i64::from(status))),
@@ -249,6 +285,9 @@ pub fn problem_response(
     ]);
     if let Some(cause) = cause {
         log.log(cause);
+    }
+    if let Some(report_id) = report_id {
+        body.insert(Value::from("report_id"), Value::from(report_id));
     }
     // A dict of str and int values always renders.
     let rendered = render_json(&Value::Dict(body)).unwrap_or_default();
@@ -286,10 +325,10 @@ pub fn handle(raised: &Raised, request: &Request, log: &dyn LogSink) -> Response
             "HTTP Error",
             &error.detail_text(),
             "about:blank",
-            Some(LogRecord::exception(
-                "HTTPException",
-                &http_exception_str(error),
-            )),
+            // A client error is not logged: its answer says all there is.
+            (error.status >= 500)
+                .then(|| LogRecord::exception("HTTPException", &http_exception_str(error))),
+            None,
             log,
         ),
         Raised::Problem(problem) => problem_response(
@@ -301,20 +340,20 @@ pub fn handle(raised: &Raised, request: &Request, log: &dyn LogSink) -> Response
             problem.cause.as_ref().map(|cause| {
                 LogRecord::exception_while(&cause.message, "EOSProblem", &problem.detail)
             }),
+            problem.report_id.as_deref(),
             log,
         ),
-        Raised::Validation(error) => {
-            log.exception("RequestValidationError", &error.text);
-            problem_response(
-                request,
-                422,
-                "Validation Error",
-                "Request validation failed.",
-                "/problems/validation",
-                None,
-                log,
-            )
-        }
+        // Not logged, as the errors hold the input of the client.
+        Raised::Validation(error) => problem_response(
+            request,
+            422,
+            "Validation Error",
+            &validation_detail(&error.errors),
+            "/problems/validation",
+            None,
+            None,
+            log,
+        ),
         Raised::Other(error) => {
             let mut response = problem_response(
                 request,
@@ -323,6 +362,7 @@ pub fn handle(raised: &Raised, request: &Request, log: &dyn LogSink) -> Response
                 "An unexpected error occurred.",
                 "/problems/internal-server-error",
                 Some(LogRecord::exception(&error.class, &error.message)),
+                None,
                 log,
             );
             // ServerErrorMiddleware raises the exception again; uvicorn logs it and,

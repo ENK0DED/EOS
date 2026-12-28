@@ -16,7 +16,8 @@ Hooks (``on_exception``): ``hook``, ``async-hook`` note ``hook <name> <repr(exc)
 ``hook-fail`` raises ``KeyError('hook')``. The configuration is a dict; the values
 ``"<KeyError>"``, ``"<IndexError>"`` and ``"<RuntimeError>"`` make the getter raise.
 
-Steps: ``config key value``, ``time t``, ``register name kind attr fallback hook``,
+Steps: ``config key value``, ``time t``, ``register name kind attr fallback hook`` and
+optionally the key of the startup delay,
 ``unregister name``, ``tick`` (and wait for the jobs it started), ``tick-nowait``,
 ``release``, ``status``, ``run_job name`` (what the control route ``step`` calls),
 ``shutdown``, ``run tick_interval activation check_interval sleeps`` (``activation``: a
@@ -162,6 +163,7 @@ async def _scenario(
 
         async def fake_sleep(delay: float) -> None:
             events.append(f"sleep {delay!r}")
+            clock.now += delay
             count[0] += 1
             await real_sleep(0)
             await real_sleep(0)
@@ -204,12 +206,14 @@ async def _scenario(
         elif op == "time":
             clock.now = step[1]
         elif op == "register":
-            name, kind, attr, fallback, hook_kind = step[1:]
+            name, kind, attr, fallback, hook_kind, *delay = step[1:]
             kwargs: dict[str, Any] = {"interval_attr": attr}
             if fallback is not None:
                 kwargs["fallback_interval"] = fallback
             if hook_kind is not None:
                 kwargs["on_exception"] = hook(name, hook_kind)
+            if delay:
+                kwargs["startup_delay_attr"] = delay[0]
             try:
                 manager.register(name, job(name, kind), **kwargs)
                 result = ["ok"]
@@ -426,7 +430,7 @@ def record() -> list[Case]:
         [
             ["config", "k", 1],
             ["register", "a", "async-ok", "k", None, None],
-            ["run", 5.0, ["raise"], 5.0, 3],
+            ["run", 5.0, ["raise", True], 5.0, 3],
         ],
     )
     case.call(
@@ -436,6 +440,36 @@ def record() -> list[Case]:
             ["config", "k", 1],
             ["register", "a", "async-ok", "k", None, None],
             ["run", 5.0, [False, "raise", True], 1.5, 4],
+        ],
+    )
+    case.call(
+        "run with a startup delay",
+        30.0,
+        [
+            ["config", "k", 1000],
+            ["config", "delay", 12],
+            ["register", "a", "async-ok", "k", None, None, "delay"],
+            ["register", "b", "async-ok", "k", None, None],
+            ["time", 500.0],
+            ["run", 5.0, None, 5.0, 5],
+            ["status"],
+            ["time", 1500.0],
+            ["tick"],
+            ["time", 1515.0],
+            ["tick"],
+        ],
+    )
+    case.call(
+        "startup delay that is no number",
+        30.0,
+        [
+            ["config", "k", 10],
+            ["config", "delay", "abc"],
+            ["register", "a", "async-ok", "k", None, None],
+            ["register", "b", "async-ok", "k", None, None, "delay"],
+            ["time", 500.0],
+            ["run", 5.0, None, 5.0, 2],
+            ["status"],
         ],
     )
     case.call(

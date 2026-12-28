@@ -11,7 +11,7 @@ use eos_http::{
     app::{HandlerResult, Reply},
     eosroutes::RouteRow,
     params::{Arguments, Default as ParamDefault, Location, Param, Signature},
-    problem::{EosProblem, HttpException, Raised},
+    problem::{EosProblem, Raised},
     request::Request,
     response::Response,
 };
@@ -315,9 +315,8 @@ fn hourly(row: &RouteRow, request: &Request, state: &mut State<'_>) -> HandlerRe
         .config
         .get_nested_value("general/timezone")
         .map_err(|_| Raised::other("RuntimeError", "Cannot read configured time zone"))?;
-    let zone = zone
-        .as_str_like()
-        .map_or(TzArg::Local, |s| TzArg::Name(s.into()));
+    // `_location_timezone()`: UTC without a location, whatever the zone of the host.
+    let zone = TzArg::Name(zone.as_str_like().unwrap_or("UTC").into());
     let now = DateTime::now(&zone).map_err(|error| unexpected(error.into()))?;
     let value = state
         .legacy
@@ -356,35 +355,30 @@ fn resource(row: &RouteRow, request: &Request, resources: &mut ResourceRegistry)
         resource_id: resource.str(),
         actuator_id: actuator.as_str_like().map(str::to_owned),
     };
-    let display = || {
-        format!(
-            "resource_id={} actuator_id={}",
-            resource.repr(),
-            actuator.repr()
+    let missing = |problem: &str| {
+        EosProblem::new(
+            404,
+            "Resource status not found",
+            &format!(
+                "Key 'resource_id={} actuator_id={}' {problem}.",
+                resource.repr(),
+                actuator.repr()
+            ),
         )
     };
     if let Some(status) = args.get("status") {
         let now = DateTime::now(&TzArg::Local).map_err(|error| unexpected(error.into()))?;
         resources
             .update_status(key.clone(), status, &now)
-            .map_err(|error| {
-                HttpException::new(
-                    400,
-                    &format!(
-                        "Error on resource status update key='{}', status='{}': {error}",
-                        display(),
-                        status.str()
-                    ),
-                )
-            })?;
+            .map_err(unexpected)?;
     } else if !resources.status_exists(&key) {
-        return Err(
-            HttpException::new(404, &format!("Key '{}' is not available.", display())).into(),
-        );
+        return Err(missing("is not available").into());
     }
-    json(resources.status_latest(&key).ok_or_else(|| {
-        HttpException::new(404, &format!("Key '{}' does not have a status.", display()))
-    })?)
+    json(
+        resources
+            .status_latest(&key)
+            .ok_or_else(|| missing("does not have a status"))?,
+    )
 }
 
 #[cfg(test)]

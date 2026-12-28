@@ -2,7 +2,7 @@
  "format": "eos-golden/3",
  "case": "http/access/access",
  "function": "parity.targets.httpaccess:access",
- "description": "uvicorn's access line: client, method, quoted path with the raw query, HTTP version, status; for 404, 405, 500, HEAD, a forwarded client, pipelined requests, and a request the parser refuses.",
+ "description": "uvicorn's access line: client, method, path and query as sent (a quote as %22), HTTP version, status; for 404, 405, 500, HEAD, a forwarded client, pipelined requests, and a request the parser refuses.",
  "reference": {
   "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
   "python": "3.13.13",
@@ -74,6 +74,40 @@
      ["INFO", "127.0.0.1:{client} - \"GET /a%20b/%C3%A9/%2F HTTP/1.1\" 404"]
     ],
     "status": ["HTTP/1.1 404 Not Found"]
+   }
+  },
+  {
+   "label": "quotes",
+   "args": {
+    "raw": {"$bytes": "R0VUIC9vayI/eD0iMSIgSFRUUC8xLjENCkhvc3Q6IGxvY2FsaG9zdDo4NTAzDQoNCg=="}
+   },
+   "result": {
+    "lines": [
+     ["INFO", "127.0.0.1:{client} - \"GET /ok%22?x=%221%22 HTTP/1.1\" 404"]
+    ],
+    "status": ["HTTP/1.1 404 Not Found"]
+   }
+  },
+  {
+   "label": "bytes above ascii",
+   "args": {
+    "raw": {"$bytes": "R0VUIC9va8OpIEhUVFAvMS4xDQpIb3N0OiBsb2NhbGhvc3Q6ODUwMw0KDQo="}
+   },
+   "result": {
+    "lines": [],
+    "status": ["HTTP/1.1 400 Bad Request"]
+   }
+  },
+  {
+   "label": "white space after a value",
+   "args": {
+    "raw": {"$bytes": "R0VUIC9oZWFkZXIgSFRUUC8xLjENCkhvc3Q6IGxvY2FsaG9zdDo4NTAzDQpYLVByb2JlOiBhIGIgCSANCg0K"}
+   },
+   "result": {
+    "lines": [
+     ["INFO", "127.0.0.1:{client} - \"GET /header HTTP/1.1\" 200"]
+    ],
+    "status": ["HTTP/1.1 200 OK"]
    }
   },
   {

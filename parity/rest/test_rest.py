@@ -691,7 +691,7 @@ class TestShutdownTask:
 # Records a case with a server weakened in one way and prints the labels of the exchanges
 # that differ from the recording: a case that pins the behaviour must show a difference.
 WEAKENED = """
-import os, pathlib, sys, tempfile
+import contextlib, os, pathlib, sys, tempfile
 from parity import record
 from parity.rest import cases, format as fmt, harness, scenario
 if os.environ.get("EOS_PARITY_PINNED") != "1":
@@ -719,7 +719,9 @@ def weakened(in_process):
             return await original_import(self, json_str, *args, **kwargs)
         except Exception:
             if mutation == "discard":
-                await get_prediction().key_delete_by_datetime(key="loadforecast_power_w")
+                # The first failure comes before any load is stored.
+                with contextlib.suppress(KeyError):
+                    await get_prediction().key_delete_by_datetime(key="loadforecast_power_w")
             raise
 
     async def key_delete_by_datetime(self, key, start_datetime=None, end_datetime=None):

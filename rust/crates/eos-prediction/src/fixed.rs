@@ -3,7 +3,7 @@
 
 use crate::{Prediction, Update};
 use eos_cache::log::Level;
-use eos_config::base::attr;
+use eos_config::{base::attr, config::ConfigEos};
 use eos_data::{
     DataError, Result,
     series::{Column, Series},
@@ -47,14 +47,27 @@ fn check_work(schedule: &Value, hours: Option<i64>) -> Result<()> {
 }
 
 fn windows(u: &Update<'_, '_>, section: &str, key: &str) -> Result<ValueTimeWindowSequence> {
-    let config = u.inputs.config;
+    fixed_schedule(u.inputs.config, section, key, u.window.hours)
+}
+
+/// The configured time windows of a fixed schedule (`config.<section>.<section>fixed.<key>`),
+/// checked for the work of `hours` in quarter hours.
+///
+/// # Errors
+/// Missing or invalid windows and a schedule with too many comparisons.
+pub fn fixed_schedule(
+    config: &ConfigEos,
+    section: &str,
+    key: &str,
+    hours: Option<i64>,
+) -> Result<ValueTimeWindowSequence> {
     let fixed = format!("{section}fixed");
     let field = |value| attr(value, &fixed).and_then(|v| attr(v, key));
     let schedule = config
         .section(section)
         .and_then(field)
         .ok_or_else(|| DataError::value(format!("Missing schedule for {key}")))?;
-    check_work(schedule, u.window.hours)?;
+    check_work(schedule, hours)?;
     let Value::Model(m) = schedule else {
         return Err(DataError::type_error(format!(
             "Expected a time window sequence for {key}"

@@ -1,5 +1,6 @@
 //! Replays the golden case of `parity/targets/httpaccess.py`: uvicorn's access line for
-//! the answers of a small application (`GET /ok` answers, `GET /boom` raises), sent on
+//! the answers of a small application (`GET /ok` answers, `GET /boom` raises,
+//! `GET /header` answers 200 if `X-Probe` is `a b`), sent on
 //! one connection to the server in process.
 
 mod common;
@@ -11,6 +12,7 @@ use std::time::{Duration, Instant};
 use eos_http::app::{App, Handler, Reply};
 use eos_http::log::{Level, MemoryLog};
 use eos_http::problem::Raised;
+use eos_http::response::Response;
 use eos_parity::{Case, Error, Report, Value as Golden};
 use eos_pydantic::value::{Dict, Value};
 
@@ -33,6 +35,22 @@ fn application(log: Arc<MemoryLog>) -> App {
         "/boom",
         "boom",
         Handler::asynchronous(|_request| async { Err(Raised::other("RuntimeError", "boom")) }),
+    )
+    .unwrap_or_else(|error| panic!("{error}"));
+    app.route(
+        "GET",
+        "/header",
+        "header",
+        Handler::asynchronous(|request| async move {
+            let expected = request.header("x-probe").as_deref() == Some("a b");
+            let status = if expected { 200 } else { 417 };
+            Ok(Reply::Response(Response::new(
+                status,
+                Vec::new(),
+                None,
+                &[],
+            )))
+        }),
     )
     .unwrap_or_else(|error| panic!("{error}"));
     app

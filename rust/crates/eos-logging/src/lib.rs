@@ -242,6 +242,12 @@ impl Logger {
                 (Level::Error, "Adapter update failed")
             } else if message.starts_with("Tail forecast shortened:") {
                 (Level::Warning, "Tail forecast shortened")
+            } else if message.starts_with("The thermal plan is valid for") {
+                (
+                    Level::Warning,
+                    "The thermal plan can end before the next run. Set thermal.plan_ttl_seconds \
+                     higher than ems.interval plus the duration of two runs.",
+                )
             } else {
                 (Level::Warning, "EMS planning diagnostic")
             };

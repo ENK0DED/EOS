@@ -1,8 +1,9 @@
 """Golden cases of uvicorn's access log, as ``eos.py`` runs uvicorn (``access_log=True``).
 
-``access`` starts uvicorn 0.54 (httptools, ``proxy_headers=True``,
+``access`` starts uvicorn 0.58 (httptools, ``proxy_headers=True``,
 ``forwarded_allow_ips="*"``, as ``eos.py`` passes them) on a small FastAPI application
-(``GET /ok`` answers, ``GET /boom`` raises), sends ``raw`` on one connection and records
+(``GET /ok`` answers, ``GET /boom`` raises, ``GET /header`` answers 200 only if the field
+``X-Probe`` has the value ``a b``), sends ``raw`` on one connection and records
 the lines of the ``uvicorn.access`` logger (level and message, the client port written
 ``{client}``) and the status lines of the answers.
 """
@@ -14,7 +15,7 @@ import time
 from typing import Any
 
 import uvicorn
-from fastapi import FastAPI
+from fastapi import FastAPI, Request, Response
 
 from parity.case import Case
 
@@ -29,6 +30,10 @@ def _app() -> FastAPI:
     @app.get("/boom")
     async def boom() -> None:
         raise RuntimeError("boom")
+
+    @app.get("/header")
+    async def header(request: Request) -> Response:
+        return Response(status_code=200 if request.headers.get("x-probe") == "a b" else 417)
 
     return app
 
@@ -123,7 +128,7 @@ def record() -> list[Case]:
     case = Case(
         "http/access/access",
         access,
-        "uvicorn's access line: client, method, quoted path with the raw query, HTTP "
+        "uvicorn's access line: client, method, path and query as sent (a quote as %22), HTTP "
         "version, status; for 404, 405, 500, HEAD, a forwarded client, pipelined "
         "requests, and a request the parser refuses.",
     )
@@ -132,6 +137,9 @@ def record() -> list[Case]:
         ("ok", b"GET /ok HTTP/1.1\r\n" + host + b"\r\n"),
         ("query", b"GET /ok?x=1&y=%20&z=%C3%A9 HTTP/1.1\r\n" + host + b"\r\n"),
         ("encoded path", b"GET /a%20b/%C3%A9/%2F HTTP/1.1\r\n" + host + b"\r\n"),
+        ("quotes", b'GET /ok"?x="1" HTTP/1.1\r\n' + host + b"\r\n"),
+        ("bytes above ascii", b"GET /ok\xc3\xa9 HTTP/1.1\r\n" + host + b"\r\n"),
+        ("white space after a value", b"GET /header HTTP/1.1\r\n" + host + b"X-Probe: a b \t \r\n\r\n"),
         ("head", b"HEAD /ok HTTP/1.1\r\n" + host + b"\r\n"),
         ("post", b"POST /ok HTTP/1.1\r\n" + host + b"Content-Length: 2\r\n\r\n{}"),
         ("raises", b"GET /boom HTTP/1.1\r\n" + host + b"\r\n"),

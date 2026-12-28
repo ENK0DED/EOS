@@ -11,7 +11,10 @@
 //!   [`LIFESPAN_JOBS`] in their order, `asyncio.create_task(manager.run(
 //!   activation_condition=config_eos_ready))`;
 //! - shutdown: the task cancelled and awaited (its exception ignored),
-//!   `await save_eos_state()`, `await stop_eosdash()`.
+//!   `await save_eos_state()`, and `await stop_eosdash()` even if that failed.
+//!
+//! The announcement on the network (`MdnsAnnouncement`) and the restart in the same process
+//! at the very end (`restart_in_place`) are the server's, not steps of this module.
 //!
 //! With [`Pins`] (a frozen test server) the manager is handed to the control routes and
 //! its tick loop does not run (`QuietRetentionManager` of `parity/rest/harness.py`).
@@ -29,31 +32,52 @@ use crate::retention::{
     tokio_sleeper,
 };
 
-/// The jobs `lifespan` registers, in their order: name, interval setting and the
-/// fallback interval (`300.0` where the reference passes none).
-pub const LIFESPAN_JOBS: [(&str, &str, PyNum); 6] = [
+/// The jobs `lifespan` registers, in their order: name, interval setting, the fallback
+/// interval (`300.0` where the reference passes none) and the setting of the delay of the
+/// first run.
+pub const LIFESPAN_JOBS: [(&str, &str, PyNum, Option<&str>); 7] = [
     (
         "supervise_eosdash",
         "server/eosdash_supervise_interval_sec",
         PyNum::Float(5.0),
+        None,
     ),
     (
         "autosave_config",
         "general/config_save_interval_sec",
         PyNum::Float(300.0),
+        None,
     ),
-    ("cache_clear", "cache/cleanup_interval", PyNum::Float(300.0)),
     (
-        "save_eos_database",
+        "cache_clear",
+        "cache/cleanup_interval",
+        PyNum::Float(300.0),
+        None,
+    ),
+    (
+        "save_measurements",
         "database/autosave_interval_sec",
         PyNum::Float(300.0),
+        None,
+    ),
+    (
+        "save_predictions",
+        "database/autosave_interval_sec",
+        PyNum::Float(300.0),
+        None,
     ),
     (
         "compact_eos_database",
         "database/compaction_interval_sec",
         PyNum::Float(300.0),
+        None,
     ),
-    ("manage_energy", "ems/interval", PyNum::Float(300.0)),
+    (
+        "manage_energy",
+        "ems/interval",
+        PyNum::Float(300.0),
+        Some("ems/startup_delay"),
+    ),
 ];
 
 /// `RetentionManager(..., shutdown_timeout=10)`.
@@ -81,7 +105,7 @@ pub struct Lifespan {
     /// `get_config().get_nested_value`.
     pub config_getter: ConfigGetter,
     /// The functions of [`LIFESPAN_JOBS`], in that order.
-    pub jobs: [JobFn; 6],
+    pub jobs: [JobFn; 7],
     /// `config_eos_ready`.
     pub config_eos_ready: Condition,
     /// `await save_eos_state()`.
@@ -102,7 +126,7 @@ pub struct Started {
     /// The retention manager.
     pub manager: RetentionManager,
     stop: watch::Sender<bool>,
-    task: Option<JoinHandle<Result<RunEnd, PyException>>>,
+    task: Option<JoinHandle<RunEnd>>,
 }
 
 /// The startup of `lifespan` (up to its `yield`).
@@ -124,9 +148,9 @@ pub async fn startup(
     step(&lifespan.load_eos_state).await?;
     let manager =
         RetentionManager::new(lifespan.config_getter.clone(), SHUTDOWN_TIMEOUT, clock, log);
-    for ((name, attr, fallback), func) in LIFESPAN_JOBS.iter().zip(lifespan.jobs.iter()) {
+    for ((name, attr, fallback, delay), func) in LIFESPAN_JOBS.iter().zip(lifespan.jobs.iter()) {
         manager
-            .register(name, func.clone(), attr, *fallback, None)
+            .register(name, func.clone(), attr, *fallback, None, *delay)
             .map_err(|error| error.error)?;
     }
     let (stop, stopped) = watch::channel(false);
@@ -141,7 +165,7 @@ pub async fn startup(
         Some(tokio::spawn(async move {
             // A task cancelled before it first runs never enters `manager.run`.
             if *cancelled.borrow() {
-                return Ok(RunEnd::Cancelled);
+                return RunEnd::Cancelled;
             }
             running
                 .run(
@@ -165,15 +189,16 @@ pub async fn startup(
 ///
 /// # Errors
 ///
-/// The exception of `save_eos_state` or `stop_eosdash`.
+/// The exception of `stop_eosdash`, else of `save_eos_state`.
 pub async fn shutdown(started: Started, lifespan: &Lifespan) -> Result<(), PyException> {
     let _ = started.stop.send(true);
     if let Some(task) = started.task {
         // `asyncio.gather(task, return_exceptions=True)`.
         let _ = task.await;
     }
-    step(&lifespan.save_eos_state).await?;
-    step(&lifespan.stop_eosdash).await
+    let saved = step(&lifespan.save_eos_state).await;
+    step(&lifespan.stop_eosdash).await?;
+    saved
 }
 
 /// `uvicorn.config.STARTUP_FAILURE`: the exit status after a failed startup.
