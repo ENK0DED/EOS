@@ -114,7 +114,7 @@ it."#
         "EfficiencyCurve" => {
             r#"Battery charge or discharge efficiency as a function of C-rate.
 
-C-rate is based on the effective nominal battery capacity: the capacity
+Unless the profile sets an efficiency reference capacity, C-rate uses the capacity
 configured on the device if set, else the nominal capacity of the profile.
 Efficiency is expressed as a fraction in the range (0, 1]."#
         }
