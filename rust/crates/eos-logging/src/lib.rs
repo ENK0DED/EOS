@@ -264,6 +264,12 @@ impl Logger {
         };
         self.emit("ERROR", "ems", &message);
     }
+
+    /// Name the report of a failed EMS run by its id, a random UUID.
+    pub fn ems_report(&self, id: eos_pydantic::uuid::Uuid) {
+        let message = format!("EMS diagnostic report {}", id.hyphenated());
+        self.emit("ERROR", "ems", &message);
+    }
 }
 
 impl LogSink for Logger {

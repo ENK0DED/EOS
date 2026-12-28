@@ -1,0 +1,685 @@
+{
+ "format": "eos-rest/1",
+ "case": "a/reports",
+ "description": "The saved reports, newest first and without damaged and other files. One report for review and for download, unknown and invalid ids, names that lead elsewhere.",
+ "reference": {
+  "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
+  "python": "3.13.13",
+  "lock": "f4308e1a7c924b50e665dd134cec9d59c572392790a48d5d74553b9fb1c0676f",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.2",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.2",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.168.4"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "setup": {
+  "now": "2026-09-16T08:20:30.123456+00:00",
+  "environment": {},
+  "files": {
+   "output/ems-reports/00000000-0000-4000-8000-000000000001.json": {
+    "text": "{\n  \"report_id\": \"00000000-0000-4000-8000-000000000001\",\n  \"timestamp\": \"2026-09-14T12:00:00Z\",\n  \"error\": \"RuntimeError\"\n}"
+   },
+   "output/ems-reports/00000000-0000-4000-8000-000000000002.json": {
+    "text": "{\n  \"report_id\": \"00000000-0000-4000-8000-000000000002\",\n  \"timestamp\": \"2026-09-16T08:00:00.250000+02:00\",\n  \"error\": \"KeyError\",\n  \"config\": {\n    \"a\": [\n      1.0\n    ]\n  }\n}"
+   },
+   "output/ems-reports/00000000-0000-4000-8000-000000000003.json": {
+    "text": "{"
+   },
+   "output/ems-reports/00000000-0000-4000-8000-000000000004.json": {
+    "text": "{\n  \"report_id\": \"00000000-0000-4000-8000-000000000004\",\n  \"timestamp\": \"2026-09-15\"\n}"
+   },
+   "output/ems-reports/00000000-0000-4000-8000-000000000abc.json": {
+    "text": "{\n  \"report_id\": \"00000000-0000-4000-8000-000000000abc\",\n  \"timestamp\": \"2026-09-15T12:00:00Z\"\n}"
+   },
+   "output/ems-reports/other.json": {
+    "text": "{}"
+   }
+  },
+  "fixtures": [],
+  "watch": ["EOS.config.json", "EOS.config.*"]
+ },
+ "startup": {
+  "files": {
+   "EOS.config.json": {
+    "text": "{ \"general\": { \"version\": \"0.4.2.dev2612280362093933\" } }"
+   }
+  },
+  "outgoing": []
+ },
+ "exchanges": [
+  {
+   "label": "list",
+   "request": {
+    "method": "GET",
+    "target": "/v1/energy-management/reports",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     ["content-length", "272"],
+     ["content-type", "application/json"],
+     ["cache-control", "no-store"]
+    ],
+    "body": {
+     "text": "[{\"report_id\":\"00000000-0000-4000-8000-000000000002\",\"timestamp\":\"2026-09-16T06:00:00.250000Z\"},{\"report_id\":\"00000000-0000-4000-8000-000000000abc\",\"timestamp\":\"2026-09-15T12:00:00Z\"},{\"report_id\":\"00000000-0000-4000-8000-000000000001\",\"timestamp\":\"2026-09-14T12:00:00Z\"}]"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "list with a query",
+   "request": {
+    "method": "GET",
+    "target": "/v1/energy-management/reports?limit=1",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     ["content-length", "272"],
+     ["content-type", "application/json"],
+     ["cache-control", "no-store"]
+    ],
+    "body": {
+     "text": "[{\"report_id\":\"00000000-0000-4000-8000-000000000002\",\"timestamp\":\"2026-09-16T06:00:00.250000Z\"},{\"report_id\":\"00000000-0000-4000-8000-000000000abc\",\"timestamp\":\"2026-09-15T12:00:00Z\"},{\"report_id\":\"00000000-0000-4000-8000-000000000001\",\"timestamp\":\"2026-09-14T12:00:00Z\"}]"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "report",
+   "request": {
+    "method": "GET",
+    "target": "/v1/energy-management/reports/00000000-0000-4000-8000-000000000002",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     ["cache-control", "no-store"],
+     ["content-length", "177"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": "{\n  \"report_id\": \"00000000-0000-4000-8000-000000000002\",\n  \"timestamp\": \"2026-09-16T08:00:00.250000+02:00\",\n  \"error\": \"KeyError\",\n  \"config\": {\n    \"a\": [\n      1.0\n    ]\n  }\n}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "download",
+   "request": {
+    "method": "GET",
+    "target": "/v1/energy-management/reports/00000000-0000-4000-8000-000000000002?download=true",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     ["cache-control", "no-store"],
+     ["content-disposition", "attachment; filename=\"00000000-0000-4000-8000-000000000002.json\""],
+     ["content-length", "177"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": "{\n  \"report_id\": \"00000000-0000-4000-8000-000000000002\",\n  \"timestamp\": \"2026-09-16T08:00:00.250000+02:00\",\n  \"error\": \"KeyError\",\n  \"config\": {\n    \"a\": [\n      1.0\n    ]\n  }\n}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "no download",
+   "request": {
+    "method": "GET",
+    "target": "/v1/energy-management/reports/00000000-0000-4000-8000-000000000002?download=0",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     ["cache-control", "no-store"],
+     ["content-length", "177"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": "{\n  \"report_id\": \"00000000-0000-4000-8000-000000000002\",\n  \"timestamp\": \"2026-09-16T08:00:00.250000+02:00\",\n  \"error\": \"KeyError\",\n  \"config\": {\n    \"a\": [\n      1.0\n    ]\n  }\n}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "download wrong",
+   "request": {
+    "method": "GET",
+    "target": "/v1/energy-management/reports/00000000-0000-4000-8000-000000000002?download=maybe",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "237"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"query.download: Input should be a valid boolean, unable to interpret input\",\"instance\":\"/v1/energy-management/reports/00000000-0000-4000-8000-000000000002\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "id in capitals",
+   "request": {
+    "method": "GET",
+    "target": "/v1/energy-management/reports/00000000-0000-4000-8000-000000000ABC",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     ["cache-control", "no-store"],
+     ["content-length", "96"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": "{\n  \"report_id\": \"00000000-0000-4000-8000-000000000abc\",\n  \"timestamp\": \"2026-09-15T12:00:00Z\"\n}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "id without hyphens",
+   "request": {
+    "method": "GET",
+    "target": "/v1/energy-management/reports/00000000000040008000000000000002",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     ["cache-control", "no-store"],
+     ["content-length", "177"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": "{\n  \"report_id\": \"00000000-0000-4000-8000-000000000002\",\n  \"timestamp\": \"2026-09-16T08:00:00.250000+02:00\",\n  \"error\": \"KeyError\",\n  \"config\": {\n    \"a\": [\n      1.0\n    ]\n  }\n}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "damaged report",
+   "request": {
+    "method": "GET",
+    "target": "/v1/energy-management/reports/00000000-0000-4000-8000-000000000003",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     ["cache-control", "no-store"],
+     ["content-length", "1"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": "{"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "unknown id",
+   "request": {
+    "method": "GET",
+    "target": "/v1/energy-management/reports/00000000-0000-4000-8000-000000000009",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 404,
+    "headers": [
+     ["content-length", "192"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"about:blank\",\"title\":\"Report unavailable\",\"status\":404,\"detail\":\"00000000-0000-4000-8000-000000000009\",\"instance\":\"/v1/energy-management/reports/00000000-0000-4000-8000-000000000009\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "unknown id, download",
+   "request": {
+    "method": "GET",
+    "target": "/v1/energy-management/reports/00000000-0000-4000-8000-000000000009?download=true",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 404,
+    "headers": [
+     ["content-length", "192"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"about:blank\",\"title\":\"Report unavailable\",\"status\":404,\"detail\":\"00000000-0000-4000-8000-000000000009\",\"instance\":\"/v1/energy-management/reports/00000000-0000-4000-8000-000000000009\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "no id",
+   "request": {
+    "method": "GET",
+    "target": "/v1/energy-management/reports/other",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "211"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"path.report_id: Input should be a valid UUID, invalid character: found `o` at 0\",\"instance\":\"/v1/energy-management/reports/other\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "no id, download wrong",
+   "request": {
+    "method": "GET",
+    "target": "/v1/energy-management/reports/other?download=maybe",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "287"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"path.report_id: Input should be a valid UUID, invalid character: found `o` at 0\\nquery.download: Input should be a valid boolean, unable to interpret input\",\"instance\":\"/v1/energy-management/reports/other\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "path in the id",
+   "request": {
+    "method": "GET",
+    "target": "/v1/energy-management/reports/..%2F..%2FEOS.config.json",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 404,
+    "headers": [
+     ["content-length", "2449"],
+     ["content-type", "text/html; charset=utf-8"]
+    ],
+    "body": {
+     "text": "\n<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>Energy Optimization System (EOS) Error</title>\n    <style>\n        body {\n            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;\n            background-color: #f5f5f5;\n            display: flex;\n            justify-content: center;\n            align-items: center;\n            height: 100vh;\n            margin: 0;\n            padding: 20px;\n            box-sizing: border-box;\n        }\n        .error-container {\n            background: white;\n            padding: 2rem;\n            border-radius: 8px;\n            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);\n            max-width: 500px;\n            width: 100%;\n            text-align: center;\n        }\n        .error-code {\n            font-size: 4rem;\n            font-weight: bold;\n            color: #e53e3e;\n            margin: 0;\n        }\n        .error-title {\n            font-size: 1.5rem;\n            color: #2d3748;\n            margin: 1rem 0;\n        }\n        .error-message {\n            color: #4a5568;\n            margin-bottom: 1.5rem;\n        }\n        .error-details {\n            background: #f7fafc;\n            padding: 1rem;\n            border-radius: 4px;\n            margin-bottom: 1.5rem;\n            text-align: center;\n            font-family: monospace;\n            white-space: pre-wrap;\n            word-break: break-word;\n        }\n        .back-button {\n            background: #3182ce;\n            color: white;\n            border: none;\n            padding: 0.75rem 1.5rem;\n            border-radius: 4px;\n            text-decoration: none;\n            display: inline-block;\n            transition: background-color 0.2s;\n        }\n        .back-button:hover {\n            background: #2c5282;\n        }\n    </style>\n</head>\n<body>\n    <div class=\"error-container\">\n        <h1 class=\"error-code\">404</h1>\n        <h2 class=\"error-title\">Page Not Found</h2>\n        <p class=\"error-message\">URL is unknown: &#x27;http://localhost:8503/v1/energy-management/reports/../../EOS.config.json&#x27;. Did you want to connect to EOSdash?</p>\n        <div class=\"error-details\">Unknown URL</div>\n        <a href=\"http://localhost:8504/\" class=\"back-button\">Open EOSdash</a>\n        <a href=\"/docs\" class=\"back-button\">Back to Home</a>\n    </div>\n</body>\n</html>\n"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "path below the id",
+   "request": {
+    "method": "GET",
+    "target": "/v1/energy-management/reports/00000000-0000-4000-8000-000000000002/config",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 404,
+    "headers": [
+     ["content-length", "2471"],
+     ["content-type", "text/html; charset=utf-8"]
+    ],
+    "body": {
+     "text": "\n<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>Energy Optimization System (EOS) Error</title>\n    <style>\n        body {\n            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;\n            background-color: #f5f5f5;\n            display: flex;\n            justify-content: center;\n            align-items: center;\n            height: 100vh;\n            margin: 0;\n            padding: 20px;\n            box-sizing: border-box;\n        }\n        .error-container {\n            background: white;\n            padding: 2rem;\n            border-radius: 8px;\n            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);\n            max-width: 500px;\n            width: 100%;\n            text-align: center;\n        }\n        .error-code {\n            font-size: 4rem;\n            font-weight: bold;\n            color: #e53e3e;\n            margin: 0;\n        }\n        .error-title {\n            font-size: 1.5rem;\n            color: #2d3748;\n            margin: 1rem 0;\n        }\n        .error-message {\n            color: #4a5568;\n            margin-bottom: 1.5rem;\n        }\n        .error-details {\n            background: #f7fafc;\n            padding: 1rem;\n            border-radius: 4px;\n            margin-bottom: 1.5rem;\n            text-align: center;\n            font-family: monospace;\n            white-space: pre-wrap;\n            word-break: break-word;\n        }\n        .back-button {\n            background: #3182ce;\n            color: white;\n            border: none;\n            padding: 0.75rem 1.5rem;\n            border-radius: 4px;\n            text-decoration: none;\n            display: inline-block;\n            transition: background-color 0.2s;\n        }\n        .back-button:hover {\n            background: #2c5282;\n        }\n    </style>\n</head>\n<body>\n    <div class=\"error-container\">\n        <h1 class=\"error-code\">404</h1>\n        <h2 class=\"error-title\">Page Not Found</h2>\n        <p class=\"error-message\">URL is unknown: &#x27;http://localhost:8503/v1/energy-management/reports/00000000-0000-4000-8000-000000000002/config&#x27;. Did you want to connect to EOSdash?</p>\n        <div class=\"error-details\">Unknown URL</div>\n        <a href=\"http://localhost:8504/\" class=\"back-button\">Open EOSdash</a>\n        <a href=\"/docs\" class=\"back-button\">Back to Home</a>\n    </div>\n</body>\n</html>\n"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "empty id",
+   "request": {
+    "method": "GET",
+    "target": "/v1/energy-management/reports/",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 404,
+    "headers": [
+     ["content-length", "2428"],
+     ["content-type", "text/html; charset=utf-8"]
+    ],
+    "body": {
+     "text": "\n<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>Energy Optimization System (EOS) Error</title>\n    <style>\n        body {\n            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;\n            background-color: #f5f5f5;\n            display: flex;\n            justify-content: center;\n            align-items: center;\n            height: 100vh;\n            margin: 0;\n            padding: 20px;\n            box-sizing: border-box;\n        }\n        .error-container {\n            background: white;\n            padding: 2rem;\n            border-radius: 8px;\n            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);\n            max-width: 500px;\n            width: 100%;\n            text-align: center;\n        }\n        .error-code {\n            font-size: 4rem;\n            font-weight: bold;\n            color: #e53e3e;\n            margin: 0;\n        }\n        .error-title {\n            font-size: 1.5rem;\n            color: #2d3748;\n            margin: 1rem 0;\n        }\n        .error-message {\n            color: #4a5568;\n            margin-bottom: 1.5rem;\n        }\n        .error-details {\n            background: #f7fafc;\n            padding: 1rem;\n            border-radius: 4px;\n            margin-bottom: 1.5rem;\n            text-align: center;\n            font-family: monospace;\n            white-space: pre-wrap;\n            word-break: break-word;\n        }\n        .back-button {\n            background: #3182ce;\n            color: white;\n            border: none;\n            padding: 0.75rem 1.5rem;\n            border-radius: 4px;\n            text-decoration: none;\n            display: inline-block;\n            transition: background-color 0.2s;\n        }\n        .back-button:hover {\n            background: #2c5282;\n        }\n    </style>\n</head>\n<body>\n    <div class=\"error-container\">\n        <h1 class=\"error-code\">404</h1>\n        <h2 class=\"error-title\">Page Not Found</h2>\n        <p class=\"error-message\">URL is unknown: &#x27;http://localhost:8503/v1/energy-management/reports/&#x27;. Did you want to connect to EOSdash?</p>\n        <div class=\"error-details\">Unknown URL</div>\n        <a href=\"http://localhost:8504/\" class=\"back-button\">Open EOSdash</a>\n        <a href=\"/docs\" class=\"back-button\">Back to Home</a>\n    </div>\n</body>\n</html>\n"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "head",
+   "request": {
+    "method": "HEAD",
+    "target": "/v1/energy-management/reports",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 405,
+    "headers": [
+     ["allow", "GET"],
+     ["content-length", "31"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "delete",
+   "request": {
+    "method": "DELETE",
+    "target": "/v1/energy-management/reports/00000000-0000-4000-8000-000000000002",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 404,
+    "headers": [
+     ["content-length", "2464"],
+     ["content-type", "text/html; charset=utf-8"]
+    ],
+    "body": {
+     "text": "\n<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>Energy Optimization System (EOS) Error</title>\n    <style>\n        body {\n            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;\n            background-color: #f5f5f5;\n            display: flex;\n            justify-content: center;\n            align-items: center;\n            height: 100vh;\n            margin: 0;\n            padding: 20px;\n            box-sizing: border-box;\n        }\n        .error-container {\n            background: white;\n            padding: 2rem;\n            border-radius: 8px;\n            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);\n            max-width: 500px;\n            width: 100%;\n            text-align: center;\n        }\n        .error-code {\n            font-size: 4rem;\n            font-weight: bold;\n            color: #e53e3e;\n            margin: 0;\n        }\n        .error-title {\n            font-size: 1.5rem;\n            color: #2d3748;\n            margin: 1rem 0;\n        }\n        .error-message {\n            color: #4a5568;\n            margin-bottom: 1.5rem;\n        }\n        .error-details {\n            background: #f7fafc;\n            padding: 1rem;\n            border-radius: 4px;\n            margin-bottom: 1.5rem;\n            text-align: center;\n            font-family: monospace;\n            white-space: pre-wrap;\n            word-break: break-word;\n        }\n        .back-button {\n            background: #3182ce;\n            color: white;\n            border: none;\n            padding: 0.75rem 1.5rem;\n            border-radius: 4px;\n            text-decoration: none;\n            display: inline-block;\n            transition: background-color 0.2s;\n        }\n        .back-button:hover {\n            background: #2c5282;\n        }\n    </style>\n</head>\n<body>\n    <div class=\"error-container\">\n        <h1 class=\"error-code\">404</h1>\n        <h2 class=\"error-title\">Page Not Found</h2>\n        <p class=\"error-message\">URL is unknown: &#x27;http://localhost:8503/v1/energy-management/reports/00000000-0000-4000-8000-000000000002&#x27;. Did you want to connect to EOSdash?</p>\n        <div class=\"error-details\">Unknown URL</div>\n        <a href=\"http://localhost:8504/\" class=\"back-button\">Open EOSdash</a>\n        <a href=\"/docs\" class=\"back-button\">Back to Home</a>\n    </div>\n</body>\n</html>\n"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "post",
+   "request": {
+    "method": "POST",
+    "target": "/v1/energy-management/reports",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Content-Length", "0"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 404,
+    "headers": [
+     ["content-length", "2427"],
+     ["content-type", "text/html; charset=utf-8"]
+    ],
+    "body": {
+     "text": "\n<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>Energy Optimization System (EOS) Error</title>\n    <style>\n        body {\n            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;\n            background-color: #f5f5f5;\n            display: flex;\n            justify-content: center;\n            align-items: center;\n            height: 100vh;\n            margin: 0;\n            padding: 20px;\n            box-sizing: border-box;\n        }\n        .error-container {\n            background: white;\n            padding: 2rem;\n            border-radius: 8px;\n            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);\n            max-width: 500px;\n            width: 100%;\n            text-align: center;\n        }\n        .error-code {\n            font-size: 4rem;\n            font-weight: bold;\n            color: #e53e3e;\n            margin: 0;\n        }\n        .error-title {\n            font-size: 1.5rem;\n            color: #2d3748;\n            margin: 1rem 0;\n        }\n        .error-message {\n            color: #4a5568;\n            margin-bottom: 1.5rem;\n        }\n        .error-details {\n            background: #f7fafc;\n            padding: 1rem;\n            border-radius: 4px;\n            margin-bottom: 1.5rem;\n            text-align: center;\n            font-family: monospace;\n            white-space: pre-wrap;\n            word-break: break-word;\n        }\n        .back-button {\n            background: #3182ce;\n            color: white;\n            border: none;\n            padding: 0.75rem 1.5rem;\n            border-radius: 4px;\n            text-decoration: none;\n            display: inline-block;\n            transition: background-color 0.2s;\n        }\n        .back-button:hover {\n            background: #2c5282;\n        }\n    </style>\n</head>\n<body>\n    <div class=\"error-container\">\n        <h1 class=\"error-code\">404</h1>\n        <h2 class=\"error-title\">Page Not Found</h2>\n        <p class=\"error-message\">URL is unknown: &#x27;http://localhost:8503/v1/energy-management/reports&#x27;. Did you want to connect to EOSdash?</p>\n        <div class=\"error-details\">Unknown URL</div>\n        <a href=\"http://localhost:8504/\" class=\"back-button\">Open EOSdash</a>\n        <a href=\"/docs\" class=\"back-button\">Back to Home</a>\n    </div>\n</body>\n</html>\n"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  }
+ ],
+ "shutdown": {
+  "files": {
+   "EOS.config.json": {
+    "text": "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"version\": \"0.4.2.dev2612280362093933\"\n    },\n    \"pvforecast\": {\n        \"adaptive\": {\n            \"weather_models\": [\n                \"best_match\",\n                \"icon_d2\"\n            ]\n        }\n    }\n}"
+   }
+  },
+  "outgoing": []
+ }
+}

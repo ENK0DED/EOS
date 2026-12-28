@@ -193,14 +193,14 @@ def _models(document: dict[str, Any]) -> None:
             "description": description,
             "content": {
                 "application/problem+json": {
-                    "schema": _object(status={"type": "integer"}, title=text, detail=text)
+                    "schema": {"$ref": "#/components/schemas/ProblemDetails"}
                 }
             },
         }
 
     for path in ("/v1/prediction/update", "/v1/prediction/update/{provider_id}"):
         document["paths"][path]["post"]["responses"]["503"] = problem(
-            "Weather forecast unavailable after configured alternatives"
+            "Prediction update failed, also with the configured weather alternatives"
         )
     document["paths"]["/v1/models"] = {
         "get": {"summary": "Inspect forecast models", "responses": {"200": response}}

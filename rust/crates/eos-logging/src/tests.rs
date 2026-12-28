@@ -254,7 +254,7 @@ fn sensitive_details_never_reach_the_sinks_or_readback() {
         .lines()
         .map(|line| serde_json::from_str(line).unwrap())
         .collect();
-    assert_eq!(records.len(), 15);
+    assert_eq!(records.len(), 16);
     assert_eq!(
         serde_json::from_str::<Vec<Json>>(&returned).unwrap(),
         records

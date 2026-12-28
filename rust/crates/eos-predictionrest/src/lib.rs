@@ -2,6 +2,7 @@
 //! registry and installation state for one request at a time.
 
 mod legacy;
+pub mod overview;
 mod query;
 
 use eos_config::{base::attr, config::ConfigEos};
@@ -64,6 +65,13 @@ pub trait Runtime {
         force_enable: bool,
         force_update: bool,
     ) -> DataResult<()>;
+
+    /// What the overview shows besides the stored forecasts and measurements. It must not
+    /// store, create or download anything.
+    fn overview(&mut self, config: &ConfigEos, now: &DateTime) -> overview::Extras {
+        let _ = (config, now);
+        overview::Extras::default()
+    }
 }
 
 /// Worker-owned inputs to the prediction endpoints.
@@ -399,6 +407,7 @@ pub fn handle(row: &RouteRow, request: Request, state: &mut State<'_>) -> Handle
         }
         "fastapi_prediction_series_get" => query::read(row, &request, state, query::Read::Series),
         "fastapi_prediction_list_get" => query::read(row, &request, state, query::Read::List),
+        "fastapi_prediction_overview_get" => overview::stores::read(row, &request, state),
         "fastapi_prediction_dataframe_get" => query::read(row, &request, state, query::Read::Frame),
         "fastapi_prediction_range_delete" => query::delete(row, &request, state),
         "fastapi_prediction_import_provider" => import(row, &request, state),

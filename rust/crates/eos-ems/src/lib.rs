@@ -85,6 +85,55 @@ impl Stage {
     }
 }
 
+/// `DiagnosticEvent` of `core/emsdiagnostics.py`: what happened in a run, for its report.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Event {
+    /// The run has started.
+    RunStarted,
+    /// The adapters failed before planning.
+    AcquisitionFailed,
+    /// The predictions are being updated.
+    PredictionStarted,
+    /// An enabled provider failed.
+    PredictionFailed,
+    /// The planning has started.
+    OptimizationStarted,
+    /// The planning task was built from settings, measurements and forecasts.
+    TaskResolved,
+    /// The planning failed.
+    OptimizationFailed,
+    /// The adapters failed to take the new plan.
+    DispatchFailed,
+}
+impl Event {
+    /// The text in a report.
+    #[must_use]
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::RunStarted => "Starting energy management run.",
+            Self::AcquisitionFailed => "DATA_AQUISITION update failed.",
+            Self::PredictionStarted => "Starting energy management prediction update.",
+            Self::PredictionFailed => "FORECAST_RETRIEVAL update failed.",
+            Self::OptimizationStarted => "Starting energy management optimization.",
+            Self::TaskResolved => "Planning task resolved.",
+            Self::OptimizationFailed => "Energy management optimization failed.",
+            Self::DispatchFailed => "CONTROL_DISPATCH update failed.",
+        }
+    }
+}
+
+/// What a failed run leaves for its report. Only `error.message` may hold values of the
+/// installation; a report names the class alone.
+#[derive(Clone, Debug)]
+pub struct Failure {
+    /// The stage in which the run failed.
+    pub stage: Stage,
+    /// The events of the run in their order.
+    pub events: Vec<Event>,
+    /// The error the caller got.
+    pub error: Error,
+}
+
 /// Class of the error of an update that a client asked for (`PredictionUpdateError`). Its
 /// message names no cause, which may hold credentials.
 pub const PREDICTION_UPDATE_ERROR: &str = "PredictionUpdateError";
@@ -385,6 +434,8 @@ pub struct EnergyManagement {
     published: Option<Published>,
     previous: Option<WarmStart>,
     notify_failing: bool,
+    events: Vec<Event>,
+    failure: Option<Failure>,
     /// Services and the EMS share a cache registry.
     pub cache: Arc<Registry>,
     /// Shared with presence prediction and the runtime absence service.
@@ -401,6 +452,16 @@ impl EnergyManagement {
     /// Share the health timestamps without sharing the planner.
     pub fn run_times(&self) -> RunTimes {
         self.times.clone()
+    }
+
+    /// What the latest run left if it failed.
+    pub fn failure(&self) -> Option<&Failure> {
+        self.failure.as_ref()
+    }
+
+    /// What the latest run left if it failed, once.
+    pub fn take_failure(&mut self) -> Option<Failure> {
+        self.failure.take()
     }
 
     /// Current management phase.
@@ -543,6 +604,8 @@ impl EnergyManagement {
         options: &RunOptions,
     ) -> Result<Option<&Published>> {
         self.log.clear();
+        self.failure = None;
+        self.events.clear();
         let mode = match options.mode {
             Some(mode) => mode,
             None => field(section(access.config(), "ems")?, "mode")
@@ -554,8 +617,21 @@ impl EnergyManagement {
         }
         let result = {
             let _active = ActiveRun(self.times.clone());
+            self.events.push(Event::RunStarted);
             self.times.set_stage(Stage::DataAcquisition);
-            self.execute(access, measurement, services, options, mode)
+            let result = self.execute(access, measurement, services, options, mode);
+            if let Err(error) = &result {
+                let stage = self.stage();
+                if stage == Stage::Optimization {
+                    self.events.push(Event::OptimizationFailed);
+                }
+                self.failure = Some(Failure {
+                    stage,
+                    events: std::mem::take(&mut self.events),
+                    error: error.clone(),
+                });
+            }
+            result
         };
         if let Err(error) = &result {
             self.log
@@ -613,6 +689,7 @@ impl EnergyManagement {
             None
         };
         self.times.set_stage(Stage::ForecastRetrieval);
+        self.events.push(Event::PredictionStarted);
         let update = services.update_prediction_with_config(
             config,
             &start,
@@ -621,6 +698,7 @@ impl EnergyManagement {
             options.force_update,
         );
         if let Err(e) = &update {
+            self.events.push(Event::PredictionFailed);
             self.log.push(format!(
                 "Prediction update failed - phase {}:\n{e}",
                 self.stage().as_str()
@@ -638,6 +716,7 @@ impl EnergyManagement {
             return Ok(false);
         };
         self.times.set_stage(Stage::Optimization);
+        self.events.push(Event::OptimizationStarted);
         let began = DateTime::now(&TzArg::Local)?;
         let device_settings = section(config, "devices")?;
         if options.binary_discharge {
@@ -723,6 +802,8 @@ impl EnergyManagement {
         let task = request.resolve(&mut prediction, &mut self.log)?;
         services.before_planning(&task)?;
         check_stop(services)?;
+        // After the last check of the inputs: what fails from here on is not the user's error.
+        self.events.push(Event::TaskResolved);
         let outcome = run_planning(task, run)?;
         check_stop(services)?;
         self.log.extend(outcome.task.warnings.iter().map(|warning| {
@@ -815,6 +896,10 @@ impl EnergyManagement {
             ),
         };
         if let Err(e) = result {
+            self.events.push(match self.stage() {
+                Stage::ControlDispatch => Event::DispatchFailed,
+                _ => Event::AcquisitionFailed,
+            });
             self.log.push(format!(
                 "Adapter update failed - phase {}:\n{e}",
                 self.stage().as_str()

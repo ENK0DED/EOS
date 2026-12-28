@@ -1,0 +1,94 @@
+{
+ "format": "eos-golden/3",
+ "case": "emsdiagnostics/report_text",
+ "function": "parity.targets.emsdiagnostics:report_text",
+ "description": "The file of a report: keys, order, indentation, and what is left out.",
+ "reference": {
+  "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
+  "python": "3.13.13",
+  "lock": "f4308e1a7c924b50e665dd134cec9d59c572392790a48d5d74553b9fb1c0676f",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.2",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.2",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.168.4"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "before planning",
+   "args": {
+    "stage": "DATA_AQUISITION",
+    "error": "KeyError",
+    "events": ["Starting energy management run.", "DATA_AQUISITION update failed."],
+    "coverage": null
+   },
+   "result": "{\n  \"report_id\": \"*\",\n  \"timestamp\": \"*\",\n  \"eos\": \"*\",\n  \"python\": \"*\",\n  \"os\": \"*\",\n  \"os_release\": \"*\",\n  \"operation\": \"energy-management\",\n  \"stage\": \"DATA_AQUISITION\",\n  \"error\": \"KeyError\",\n  \"events\": [\n    \"Starting energy management run.\",\n    \"DATA_AQUISITION update failed.\"\n  ],\n  \"config\": *\n  \"traceback\": [\n    {\n      \"error\": \"KeyError\",\n      \"frames\": []\n    }\n  ]\n}"
+  },
+  {
+   "label": "planning",
+   "args": {
+    "stage": "OPTIMIZATION",
+    "error": "ValueError",
+    "events": ["Starting energy management run.", "Starting energy management prediction update.", "Starting energy management optimization.", "Planning task resolved.", "Energy management optimization failed."],
+    "coverage": null
+   },
+   "result": "{\n  \"report_id\": \"*\",\n  \"timestamp\": \"*\",\n  \"eos\": \"*\",\n  \"python\": \"*\",\n  \"os\": \"*\",\n  \"os_release\": \"*\",\n  \"operation\": \"energy-management\",\n  \"stage\": \"OPTIMIZATION\",\n  \"error\": \"ValueError\",\n  \"events\": [\n    \"Starting energy management run.\",\n    \"Starting energy management prediction update.\",\n    \"Starting energy management optimization.\",\n    \"Planning task resolved.\",\n    \"Energy management optimization failed.\"\n  ],\n  \"config\": *\n  \"traceback\": [\n    {\n      \"error\": \"ValueError\",\n      \"frames\": []\n    }\n  ],\n  \"algorithm\": \"OHMRAKEL42\",\n  \"horizon_hours\": 24,\n  \"interval_seconds\": 3600\n}"
+  },
+  {
+   "label": "gap",
+   "args": {
+    "stage": "OPTIMIZATION",
+    "error": "RuntimeError",
+    "events": ["Starting energy management run.", "Starting energy management prediction update.", "Starting energy management optimization.", "Energy management optimization failed."],
+    "coverage": [4, 3, 3, 4, 4, 2, 2, 0, 2, 2]
+   },
+   "result": "{\n  \"report_id\": \"*\",\n  \"timestamp\": \"*\",\n  \"eos\": \"*\",\n  \"python\": \"*\",\n  \"os\": \"*\",\n  \"os_release\": \"*\",\n  \"operation\": \"energy-management\",\n  \"stage\": \"OPTIMIZATION\",\n  \"error\": \"RuntimeError\",\n  \"events\": [\n    \"Starting energy management run.\",\n    \"Starting energy management prediction update.\",\n    \"Starting energy management optimization.\",\n    \"Energy management optimization failed.\"\n  ],\n  \"config\": *\n  \"traceback\": [\n    {\n      \"error\": \"RuntimeError\",\n      \"frames\": []\n    }\n  ],\n  \"algorithm\": \"OHMRAKEL42\",\n  \"horizon_hours\": 24,\n  \"interval_seconds\": 3600,\n  \"forecast_coverage\": {\n    \"control\": {\n      \"requested_slots\": 4,\n      \"pv\": 3,\n      \"load\": 3,\n      \"import_price\": 4,\n      \"feed_in_tariff\": 4\n    },\n    \"tail\": {\n      \"requested_slots\": 2,\n      \"pv\": 2,\n      \"load\": 0,\n      \"import_price\": 2,\n      \"feed_in_tariff\": 2\n    }\n  }\n}"
+  },
+  {
+   "label": "no events",
+   "args": {
+    "stage": "IDLE",
+    "error": "RuntimeError",
+    "events": [],
+    "coverage": null
+   },
+   "result": "{\n  \"report_id\": \"*\",\n  \"timestamp\": \"*\",\n  \"eos\": \"*\",\n  \"python\": \"*\",\n  \"os\": \"*\",\n  \"os_release\": \"*\",\n  \"operation\": \"energy-management\",\n  \"stage\": \"IDLE\",\n  \"error\": \"RuntimeError\",\n  \"events\": [],\n  \"config\": *\n  \"traceback\": [\n    {\n      \"error\": \"RuntimeError\",\n      \"frames\": []\n    }\n  ]\n}"
+  },
+  {
+   "label": "all events",
+   "args": {
+    "stage": "CONTROL_DISPATCH",
+    "error": "RuntimeError",
+    "events": ["Starting energy management run.", "DATA_AQUISITION update failed.", "Starting energy management prediction update.", "FORECAST_RETRIEVAL update failed.", "Starting energy management optimization.", "Planning task resolved.", "Energy management optimization failed.", "CONTROL_DISPATCH update failed."],
+    "coverage": null
+   },
+   "result": "{\n  \"report_id\": \"*\",\n  \"timestamp\": \"*\",\n  \"eos\": \"*\",\n  \"python\": \"*\",\n  \"os\": \"*\",\n  \"os_release\": \"*\",\n  \"operation\": \"energy-management\",\n  \"stage\": \"CONTROL_DISPATCH\",\n  \"error\": \"RuntimeError\",\n  \"events\": [\n    \"Starting energy management run.\",\n    \"DATA_AQUISITION update failed.\",\n    \"Starting energy management prediction update.\",\n    \"FORECAST_RETRIEVAL update failed.\",\n    \"Starting energy management optimization.\",\n    \"Planning task resolved.\",\n    \"Energy management optimization failed.\",\n    \"CONTROL_DISPATCH update failed.\"\n  ],\n  \"config\": *\n  \"traceback\": [\n    {\n      \"error\": \"RuntimeError\",\n      \"frames\": []\n    }\n  ]\n}"
+  }
+ ]
+}

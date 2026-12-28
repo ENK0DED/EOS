@@ -37,6 +37,7 @@ eos-pandas = { path = "crates/eos-pandas" }
 eos-pydantic = { path = "crates/eos-pydantic" }
 eos-profile = { path = "crates/eos-profile" }
 eos-devsettings = { path = "crates/eos-devsettings" }
+eos-diagnostics = { path = "crates/eos-diagnostics" }
 eos-settings = { path = "crates/eos-settings" }
 eos-coremodel = { path = "crates/eos-coremodel" }
 eos-pydantic-schema = { path = "crates/eos-pydantic-schema" }
