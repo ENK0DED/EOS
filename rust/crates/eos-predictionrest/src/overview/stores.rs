@@ -4,7 +4,6 @@
 use std::io::Read as _;
 use std::path::PathBuf;
 
-use eos_commonsettings::runtime;
 use eos_config::{base::attr, config::ConfigEos};
 use eos_data::{Result as DataResult, measurement::Measurement, series::Series};
 use eos_http::{
@@ -183,7 +182,7 @@ impl Source for Stores<'_> {
     }
 
     fn learning(&mut self) -> Option<Value> {
-        self.runtime.pv_learning(self.config)
+        self.runtime.pv_learning()
     }
 
     fn absences(&mut self) -> Option<Value> {
@@ -191,8 +190,7 @@ impl Source for Stores<'_> {
     }
 
     fn warn(&mut self, message: &str) {
-        let log = self.config.scoped(|| runtime::current().log.clone());
-        log.log("WARNING", message);
+        eos_log::warning!("server.rest.predictionoverview", "{message}");
     }
 }
 
@@ -230,7 +228,7 @@ pub(crate) fn read(row: &RouteRow, request: &Request, state: &mut State<'_>) -> 
         .solve(request)?;
     let settings = Settings::read(state.config, crate::location_timezone(state.config)?);
     let now = eos_data::timestamp::datetime_utc(now_us()).map_err(internal)?;
-    let plan = state.runtime.plan(state.config);
+    let plan = state.runtime.plan();
     let mut stores = Stores {
         config: state.config,
         measurement: state.measurement,

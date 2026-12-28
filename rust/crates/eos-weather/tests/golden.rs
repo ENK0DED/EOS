@@ -58,8 +58,8 @@ fn records(seq: &mut DataSequence) -> Golden {
     Golden::Map(result)
 }
 
-fn error(e: DataError) -> Golden {
-    let msg = e.py_str();
+/// The message without the parts of the page the reference puts in it.
+fn short(msg: String) -> Golden {
     let msg = if let Some((head, _)) = msg.split_once("Table is") {
         head.to_owned()
     } else if let Some((_, tail)) = msg.split_once("of 'ul'") {
@@ -67,7 +67,12 @@ fn error(e: DataError) -> Golden {
     } else {
         msg
     };
-    Golden::list([Golden::Str(e.class), Golden::Str(msg)])
+    Golden::Str(msg)
+}
+
+fn error(e: DataError) -> Golden {
+    let msg = short(e.py_str());
+    Golden::list([Golden::Str(e.class), msg])
 }
 
 fn run(call: &Call, id: &str) -> Result<Golden, Error> {
@@ -129,9 +134,10 @@ fn run(call: &Call, id: &str) -> Result<Golden, Error> {
             .unwrap();
     }
     let mut errors = vec![];
+    let mut messages = vec![];
     for force in call.arg("forces")?.as_list()? {
         inputs.force_update = force.as_bool()?;
-        let result = match id {
+        let (result, entries) = eos_log::capture(eos_log::Level::Info, || match id {
             weatherbrightsky::PROVIDER_ID => {
                 weatherbrightsky::update(&mut seq, &inputs, &transport)
             }
@@ -142,7 +148,14 @@ fn run(call: &Call, id: &str) -> Result<Golden, Error> {
                 weatherclearoutside::update(&mut seq, &inputs, &transport)
             }
             _ => panic!("unknown provider"),
-        };
+        });
+        messages.push(Golden::list(entries.into_iter().map(|e| {
+            Golden::list([
+                Golden::from(e.level.name()),
+                Golden::from(e.module),
+                short(e.message),
+            ])
+        })));
         errors.push(result.err().map_or(Golden::Null, error));
     }
     assert!(
@@ -164,6 +177,7 @@ fn run(call: &Call, id: &str) -> Result<Golden, Error> {
             Golden::list(transport.outgoing().into_iter().map(Golden::Str)),
         ),
         ("errors", Golden::list(errors)),
+        ("messages", Golden::list(messages)),
         ("updated", Golden::Bool(updated.take().is_some())),
         ("records", records(&mut seq)),
     ]))

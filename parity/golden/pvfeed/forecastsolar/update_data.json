@@ -123,7 +123,8 @@
       "none": {"$shared": "s3"}
      }
     },
-    "outgoing": ["GET https://api.forecast.solar/estimate/52.5/13.4/30.0/0.0/5.0"]
+    "outgoing": ["GET https://api.forecast.solar/estimate/52.5/13.4/30.0/0.0/5.0"],
+    "messages": []
    }
   },
   {
@@ -184,7 +185,8 @@
       "none": {"$shared": "s7"}
      }
     },
-    "outgoing": ["GET https://api.forecast.solar/secret/estimate/52.5/13.4/30.0/0.0/5.0"]
+    "outgoing": ["GET https://api.forecast.solar/secret/estimate/52.5/13.4/30.0/0.0/5.0"],
+    "messages": []
    }
   },
   {
@@ -259,7 +261,8 @@
       "none": {"$shared": "s7"}
      }
     },
-    "outgoing": ["GET https://api.forecast.solar/estimate/52.5/13.4/30.0/-90.0/3.0", "GET https://api.forecast.solar/estimate/52.5/13.4/25.5/90.0/3.25"]
+    "outgoing": ["GET https://api.forecast.solar/estimate/52.5/13.4/30.0/-90.0/3.0", "GET https://api.forecast.solar/estimate/52.5/13.4/25.5/90.0/3.25"],
+    "messages": []
    }
   },
   {
@@ -334,7 +337,8 @@
       "none": {"$shared": "s3"}
      }
     },
-    "outgoing": ["GET https://api.forecast.solar/estimate/52.5/13.4/30.0/-90.0/3.0", "GET https://api.forecast.solar/estimate/52.5/13.4/25.5/90.0/3.25"]
+    "outgoing": ["GET https://api.forecast.solar/estimate/52.5/13.4/30.0/-90.0/3.0", "GET https://api.forecast.solar/estimate/52.5/13.4/25.5/90.0/3.25"],
+    "messages": []
    }
   },
   {
@@ -395,7 +399,8 @@
       "none": {"$shared": "s7"}
      }
     },
-    "outgoing": ["GET https://api.forecast.solar/estimate/52.5/13.4/30.0/0.0/5.0"]
+    "outgoing": ["GET https://api.forecast.solar/estimate/52.5/13.4/30.0/0.0/5.0"],
+    "messages": []
    }
   },
   {
@@ -456,7 +461,8 @@
       "none": {"$shared": "s7"}
      }
     },
-    "outgoing": ["GET https://api.forecast.solar/estimate/52.5/13.4/30.0/0.0/5.0"]
+    "outgoing": ["GET https://api.forecast.solar/estimate/52.5/13.4/30.0/0.0/5.0"],
+    "messages": []
    }
   },
   {
@@ -517,7 +523,8 @@
       "none": {"$shared": "s7"}
      }
     },
-    "outgoing": ["GET https://api.forecast.solar/estimate/52.5/13.4/30.0/0.0/5.0"]
+    "outgoing": ["GET https://api.forecast.solar/estimate/52.5/13.4/30.0/0.0/5.0"],
+    "messages": []
    }
   },
   {
@@ -578,7 +585,8 @@
       "none": {"$shared": "s7"}
      }
     },
-    "outgoing": ["GET https://api.forecast.solar/estimate/52.5/13.4/30.0/0.0/5.0"]
+    "outgoing": ["GET https://api.forecast.solar/estimate/52.5/13.4/30.0/0.0/5.0"],
+    "messages": []
    }
   },
   {
@@ -639,7 +647,8 @@
       "none": {"$shared": "s7"}
      }
     },
-    "outgoing": ["GET https://api.forecast.solar/estimate/52.5/13.4/30.0/0.0/5.0"]
+    "outgoing": ["GET https://api.forecast.solar/estimate/52.5/13.4/30.0/0.0/5.0"],
+    "messages": []
    }
   },
   {
@@ -700,7 +709,8 @@
       "none": {"$shared": "s7"}
      }
     },
-    "outgoing": ["GET https://api.forecast.solar/estimate/52.5/13.4/30.0/0.0/5.0"]
+    "outgoing": ["GET https://api.forecast.solar/estimate/52.5/13.4/30.0/0.0/5.0"],
+    "messages": []
    }
   },
   {
@@ -761,7 +771,8 @@
       "none": {"$shared": "s7"}
      }
     },
-    "outgoing": ["GET https://api.forecast.solar/estimate/52.5/13.4/30.0/0.0/5.0"]
+    "outgoing": ["GET https://api.forecast.solar/estimate/52.5/13.4/30.0/0.0/5.0"],
+    "messages": []
    }
   },
   {
@@ -822,7 +833,11 @@
       "none": {"$shared": "s7"}
      }
     },
-    "outgoing": ["GET https://api.forecast.solar/estimate/52.5/13.4/30.0/0.0/5.0"]
+    "outgoing": ["GET https://api.forecast.solar/estimate/52.5/13.4/30.0/0.0/5.0"],
+    "messages": [
+     ["WARNING", "prediction.pvforecastforecastsolar", "Forecast.Solar: skipping unparseable timestamp 'not a date': Unable to parse string [not a date]"],
+     ["WARNING", "prediction.pvforecastforecastsolar", "Forecast.Solar: skipping unparseable timestamp '2025-13-01 12:00:00': Unable to parse string [2025-13-01 12:00:00]"]
+    ]
    }
   },
   {
@@ -883,7 +898,8 @@
       "none": {"$shared": "s7"}
      }
     },
-    "outgoing": ["GET https://api.forecast.solar/estimate/52.5/13.4/30.0/0.0/5.0"]
+    "outgoing": ["GET https://api.forecast.solar/estimate/52.5/13.4/30.0/0.0/5.0"],
+    "messages": []
    }
   },
   {
@@ -944,7 +960,8 @@
       "none": {"$shared": "s7"}
      }
     },
-    "outgoing": ["GET https://api.forecast.solar/estimate/52.5/13.4/30.0/0.0/5.0"]
+    "outgoing": ["GET https://api.forecast.solar/estimate/52.5/13.4/30.0/0.0/5.0"],
+    "messages": []
    }
   },
   {
@@ -1005,7 +1022,8 @@
       "none": {"$shared": "s7"}
      }
     },
-    "outgoing": ["GET https://api.forecast.solar/estimate/52.5/13.4/30.0/0.0/5.0"]
+    "outgoing": ["GET https://api.forecast.solar/estimate/52.5/13.4/30.0/0.0/5.0"],
+    "messages": []
    }
   },
   {
@@ -1066,7 +1084,20 @@
       "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
      }
     },
-    "outgoing": ["GET https://api.forecast.solar/estimate/52.5/13.4/30.0/0.0/5.0"]
+    "outgoing": ["GET https://api.forecast.solar/estimate/52.5/13.4/30.0/0.0/5.0"],
+    "messages": [
+     ["WARNING", "prediction.pvforecastforecastsolar", "Forecast.Solar: skipping unparseable timestamp '2025-01-01 07:41:12': Mars/Base"],
+     ["WARNING", "prediction.pvforecastforecastsolar", "Forecast.Solar: skipping unparseable timestamp '2025-01-01 08:00:00': Mars/Base"],
+     ["WARNING", "prediction.pvforecastforecastsolar", "Forecast.Solar: skipping unparseable timestamp '2025-01-01 09:00:00': Mars/Base"],
+     ["WARNING", "prediction.pvforecastforecastsolar", "Forecast.Solar: skipping unparseable timestamp '2025-01-01 10:00:00': Mars/Base"],
+     ["WARNING", "prediction.pvforecastforecastsolar", "Forecast.Solar: skipping unparseable timestamp '2025-01-01 11:00:00': Mars/Base"],
+     ["WARNING", "prediction.pvforecastforecastsolar", "Forecast.Solar: skipping unparseable timestamp '2025-01-01 12:00:00': Mars/Base"],
+     ["WARNING", "prediction.pvforecastforecastsolar", "Forecast.Solar: skipping unparseable timestamp '2025-01-01 13:00:00': Mars/Base"],
+     ["WARNING", "prediction.pvforecastforecastsolar", "Forecast.Solar: skipping unparseable timestamp '2025-01-01 14:00:00': Mars/Base"],
+     ["WARNING", "prediction.pvforecastforecastsolar", "Forecast.Solar: skipping unparseable timestamp '2025-01-01 15:00:00': Mars/Base"],
+     ["WARNING", "prediction.pvforecastforecastsolar", "Forecast.Solar: skipping unparseable timestamp '2025-01-01 16:00:00': Mars/Base"],
+     ["WARNING", "prediction.pvforecastforecastsolar", "Forecast.Solar: skipping unparseable timestamp '2025-01-01 16:52:40': Mars/Base"]
+    ]
    }
   },
   {
@@ -1127,7 +1158,8 @@
       "none": {"$shared": "s7"}
      }
     },
-    "outgoing": ["GET https://api.forecast.solar/estimate/52.5/13.4/30.0/0.0/5.0"]
+    "outgoing": ["GET https://api.forecast.solar/estimate/52.5/13.4/30.0/0.0/5.0"],
+    "messages": []
    }
   },
   {
@@ -1188,7 +1220,8 @@
       "none": {"$shared": "s7"}
      }
     },
-    "outgoing": ["GET https://api.forecast.solar/estimate/52.5/13.4/30.0/0.0/5.0"]
+    "outgoing": ["GET https://api.forecast.solar/estimate/52.5/13.4/30.0/0.0/5.0"],
+    "messages": []
    }
   },
   {
@@ -1249,7 +1282,8 @@
       "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
      }
     },
-    "outgoing": ["GET https://api.forecast.solar/estimate/52.5/13.4/30.0/0.0/5.0"]
+    "outgoing": ["GET https://api.forecast.solar/estimate/52.5/13.4/30.0/0.0/5.0"],
+    "messages": []
    }
   },
   {
@@ -1310,7 +1344,8 @@
       "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
      }
     },
-    "outgoing": ["GET https://api.forecast.solar/estimate/52.5/13.4/30.0/0.0/5.0"]
+    "outgoing": ["GET https://api.forecast.solar/estimate/52.5/13.4/30.0/0.0/5.0"],
+    "messages": []
    }
   },
   {
@@ -1371,7 +1406,8 @@
       "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
      }
     },
-    "outgoing": ["GET https://api.forecast.solar/estimate/52.5/13.4/30.0/0.0/5.0"]
+    "outgoing": ["GET https://api.forecast.solar/estimate/52.5/13.4/30.0/0.0/5.0"],
+    "messages": []
    }
   },
   {
@@ -1432,7 +1468,8 @@
       "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
      }
     },
-    "outgoing": ["GET https://api.forecast.solar/estimate/52.5/13.4/30.0/0.0/5.0"]
+    "outgoing": ["GET https://api.forecast.solar/estimate/52.5/13.4/30.0/0.0/5.0"],
+    "messages": []
    }
   },
   {
@@ -1493,7 +1530,8 @@
       "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
      }
     },
-    "outgoing": ["GET https://api.forecast.solar/estimate/52.5/13.4/30.0/0.0/5.0"]
+    "outgoing": ["GET https://api.forecast.solar/estimate/52.5/13.4/30.0/0.0/5.0"],
+    "messages": []
    }
   },
   {
@@ -1554,7 +1592,8 @@
       "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
      }
     },
-    "outgoing": ["GET https://api.forecast.solar/estimate/52.5/13.4/30.0/0.0/5.0"]
+    "outgoing": ["GET https://api.forecast.solar/estimate/52.5/13.4/30.0/0.0/5.0"],
+    "messages": []
    }
   },
   {
@@ -1615,7 +1654,8 @@
       "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
      }
     },
-    "outgoing": ["GET https://api.forecast.solar/estimate/52.5/13.4/30.0/0.0/5.0"]
+    "outgoing": ["GET https://api.forecast.solar/estimate/52.5/13.4/30.0/0.0/5.0"],
+    "messages": []
    }
   },
   {
@@ -1676,7 +1716,8 @@
       "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
      }
     },
-    "outgoing": ["GET https://api.forecast.solar/estimate/52.5/13.4/30.0/0.0/5.0"]
+    "outgoing": ["GET https://api.forecast.solar/estimate/52.5/13.4/30.0/0.0/5.0"],
+    "messages": []
    }
   },
   {
@@ -1737,7 +1778,10 @@
       "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
      }
     },
-    "outgoing": ["GET https://api.forecast.solar/estimate/52.5/13.4/30.0/0.0/5.0"]
+    "outgoing": ["GET https://api.forecast.solar/estimate/52.5/13.4/30.0/0.0/5.0"],
+    "messages": [
+     ["ERROR", "prediction.pvforecastforecastsolar", "Failed to fetch pvforecast from Forecast.Solar: HTTP status 429"]
+    ]
    }
   },
   {
@@ -1798,7 +1842,10 @@
       "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
      }
     },
-    "outgoing": ["GET https://api.forecast.solar/secret/estimate/52.5/13.4/30.0/0.0/5.0"]
+    "outgoing": ["GET https://api.forecast.solar/secret/estimate/52.5/13.4/30.0/0.0/5.0"],
+    "messages": [
+     ["ERROR", "prediction.pvforecastforecastsolar", "Failed to fetch pvforecast from Forecast.Solar: HTTP status 500"]
+    ]
    }
   },
   {
@@ -1855,7 +1902,10 @@
       "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
      }
     },
-    "outgoing": ["GET https://api.forecast.solar/estimate/52.5/13.4/30.0/0.0/5.0"]
+    "outgoing": ["GET https://api.forecast.solar/estimate/52.5/13.4/30.0/0.0/5.0"],
+    "messages": [
+     ["ERROR", "prediction.pvforecastforecastsolar", "Failed to fetch pvforecast from Forecast.Solar: ConnectionError"]
+    ]
    }
   },
   {
@@ -1906,7 +1956,10 @@
       "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
      }
     },
-    "outgoing": ["GET https://api.forecast.solar/estimate/52.5/13.4/30.0/0.0/5.0"]
+    "outgoing": ["GET https://api.forecast.solar/estimate/52.5/13.4/30.0/0.0/5.0"],
+    "messages": [
+     ["ERROR", "prediction.pvforecastforecastsolar", "Failed to fetch pvforecast from Forecast.Solar: ConnectionError"]
+    ]
    }
   },
   {
@@ -1951,7 +2004,8 @@
       "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
      }
     },
-    "outgoing": []
+    "outgoing": [],
+    "messages": []
    }
   },
   {
@@ -2001,7 +2055,8 @@
       "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
      }
     },
-    "outgoing": []
+    "outgoing": [],
+    "messages": []
    }
   },
   {
@@ -2062,7 +2117,8 @@
       "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
      }
     },
-    "outgoing": []
+    "outgoing": [],
+    "messages": []
    }
   },
   {
@@ -2123,7 +2179,8 @@
       "none": {"$shared": "s20"}
      }
     },
-    "outgoing": ["GET https://api.forecast.solar/estimate/52.5/13.4/30.0/0.0/5.0"]
+    "outgoing": ["GET https://api.forecast.solar/estimate/52.5/13.4/30.0/0.0/5.0"],
+    "messages": []
    }
   },
   {
@@ -2184,7 +2241,8 @@
       "none": {"$shared": "s22"}
      }
     },
-    "outgoing": ["GET https://api.forecast.solar/estimate/52.5/13.4/30.0/0.0/5.0"]
+    "outgoing": ["GET https://api.forecast.solar/estimate/52.5/13.4/30.0/0.0/5.0"],
+    "messages": []
    }
   },
   {
@@ -2271,7 +2329,8 @@
       "none": {"$nd": {"dtype": "|b1", "shape": [97], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}}
      }
     },
-    "outgoing": ["GET https://api.forecast.solar/estimate/52.5/13.4/30.0/0.0/5.0"]
+    "outgoing": ["GET https://api.forecast.solar/estimate/52.5/13.4/30.0/0.0/5.0"],
+    "messages": []
    }
   },
   {
@@ -2364,7 +2423,8 @@
       "none": {"$shared": "s7"}
      }
     },
-    "outgoing": ["GET https://api.forecast.solar/estimate/52.5/13.4/30.0/0.0/5.0"]
+    "outgoing": ["GET https://api.forecast.solar/estimate/52.5/13.4/30.0/0.0/5.0"],
+    "messages": []
    }
   },
   {
@@ -2432,7 +2492,8 @@
       "none": {"$shared": "s7"}
      }
     },
-    "outgoing": ["GET https://api.forecast.solar/estimate/52.5/13.4/30.0/0.0/5.0"]
+    "outgoing": ["GET https://api.forecast.solar/estimate/52.5/13.4/30.0/0.0/5.0"],
+    "messages": []
    }
   },
   {
@@ -2519,7 +2580,8 @@
       "none": {"$nd": {"dtype": "|b1", "shape": [4], "b64": "AAAAAA=="}}
      }
     },
-    "outgoing": ["GET https://api.forecast.solar/estimate/52.5/13.4/30.0/0.0/5.0"]
+    "outgoing": ["GET https://api.forecast.solar/estimate/52.5/13.4/30.0/0.0/5.0"],
+    "messages": []
    }
   }
  ]

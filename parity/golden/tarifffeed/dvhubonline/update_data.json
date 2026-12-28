@@ -111,7 +111,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": [{\\\"ts\\\": 1733786100, \\\"price\\\": -73.32290962344878}, {\\\"ts\\\": 1733784300, \\\"price\\\": -120.3004465794968}, {\\\"ts\\\": 1733783400, \\\"price\\\": 201.77344676218542}, {\\\"ts\\\": 1733786100, \\\"price\\\": 91.25}]}\"}]"
    },
@@ -161,7 +162,10 @@
     "highest": 1733786100000000,
     "updated": 1733785200000000,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-12-07&end=2024-12-10&zone=AT"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:15:00', '0 days 00:30:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid keeping gaps"]
+    ]
    }
   },
   {
@@ -186,7 +190,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": [{\\\"ts\\\": 1711841400, \\\"price\\\": -59.17248375009362}, {\\\"ts\\\": 1711842300, \\\"price\\\": 99.43361911475367}, {\\\"ts\\\": 1711843200, \\\"price\\\": -110.79140352429046}, {\\\"ts\\\": 1711844100, \\\"price\\\": 197.93723325936645}, {\\\"ts\\\": 1711845000, \\\"price\\\": -131.72000550536762}]}\"}]"
    },
@@ -247,7 +252,8 @@
     "highest": 1711845000000000,
     "updated": 1711843200000000,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-03-29&end=2024-03-31&zone=DE-LU"],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -272,7 +278,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": [{\\\"ts\\\": 1729985400, \\\"price\\\": 101.12304399081168}, {\\\"ts\\\": 1729986300, \\\"price\\\": -57.943949245825124}, {\\\"ts\\\": 1729987200, \\\"price\\\": -4.608538099891888}, {\\\"ts\\\": 1729988100, \\\"price\\\": 245.60681606487822}, {\\\"ts\\\": 1729989000, \\\"price\\\": 263.3570840554025}, {\\\"ts\\\": 1729989900, \\\"price\\\": 254.19366076976922}]}\"}]"
    },
@@ -344,7 +351,8 @@
     "highest": 1729989900000000,
     "updated": 1729987200000000,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-10-25&end=2024-10-27&zone=DE-LU"],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -418,7 +426,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": [{\\\"ts\\\": 1733783400, \\\"price\\\": 29.028616779672177}, {\\\"ts\\\": 1733784300, \\\"price\\\": 278.3481175092887}, {\\\"ts\\\": 1733785200, \\\"price\\\": 70.61538812351921}, {\\\"ts\\\": 1733786100, \\\"price\\\": 184.23404742787739}, {\\\"ts\\\": 1733787000, \\\"price\\\": -114.73451787315953}, {\\\"ts\\\": 1733787900, \\\"price\\\": -28.55470114833878}, {\\\"ts\\\": 1733788800, \\\"price\\\": -44.00959454124131}]}\"}]"
    },
@@ -501,7 +510,8 @@
     "highest": 1733788800000000,
     "updated": 1733785200000000,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-12-07&end=2024-12-10&zone=DE-LU"],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -526,7 +536,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": [{\\\"ts\\\": 1711841400, \\\"price\\\": -105.02377297247963}, {\\\"ts\\\": 1711842300, \\\"price\\\": -13.82067557180514}, {\\\"ts\\\": 1711844100, \\\"price\\\": 282.0225112723129}, {\\\"ts\\\": 1711845000, \\\"price\\\": 245.74899594783665}, {\\\"ts\\\": 1711845900, \\\"price\\\": 104.27296973454389}, {\\\"ts\\\": 1711846800, \\\"price\\\": -35.77346068538661}, {\\\"ts\\\": 1711847700, \\\"price\\\": -15.085247439656342}]}\"}]"
    },
@@ -600,7 +611,10 @@
     "highest": 1711847700000000,
     "updated": 1711843200000000,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-03-29&end=2024-03-31&zone=DE-LU"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:15:00', '0 days 00:30:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid keeping gaps"]
+    ]
    }
   },
   {
@@ -625,7 +639,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": [{\\\"ts\\\": 1729992600, \\\"price\\\": 277.9392797912277}, {\\\"ts\\\": 1729991700, \\\"price\\\": -106.42722348815064}, {\\\"ts\\\": 1729990800, \\\"price\\\": -132.07359856699082}, {\\\"ts\\\": 1729989900, \\\"price\\\": 50.37199234867441}, {\\\"ts\\\": 1729989000, \\\"price\\\": 137.9595508966566}, {\\\"ts\\\": 1729988100, \\\"price\\\": 81.529474251907}, {\\\"ts\\\": 1729987200, \\\"price\\\": -70.02711098583069}, {\\\"ts\\\": 1729986300, \\\"price\\\": 42.712889606034395}, {\\\"ts\\\": 1729985400, \\\"price\\\": 159.5805568362348}]}\"}]"
    },
@@ -710,7 +725,8 @@
     "highest": 1729992600000000,
     "updated": 1729987200000000,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-10-25&end=2024-10-27&zone=AT"],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -784,7 +800,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": [{\\\"ts\\\": 1733783400, \\\"price\\\": 213.1654319801848}, {\\\"ts\\\": 1733784300, \\\"price\\\": 44.48169747137362}, {\\\"ts\\\": 1733785200, \\\"price\\\": 262.3712360573764}, {\\\"ts\\\": 1733786100, \\\"price\\\": 55.780094570223724}, {\\\"ts\\\": 1733787000, \\\"price\\\": -55.93907102439556}, {\\\"ts\\\": 1733787900, \\\"price\\\": 269.5647161414088}, {\\\"ts\\\": 1733788800, \\\"price\\\": -88.07542969851161}, {\\\"ts\\\": 1733789700, \\\"price\\\": 135.85026252228005}, {\\\"ts\\\": 1733790600, \\\"price\\\": 201.31041600303553}, {\\\"ts\\\": 1733791500, \\\"price\\\": -85.42074749953305}, {\\\"ts\\\": 1733783400, \\\"price\\\": 91.25}]}\"}]"
    },
@@ -880,7 +897,8 @@
     "highest": 1733791500000000,
     "updated": 1733785200000000,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-12-07&end=2024-12-10&zone=DE-LU"],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -905,7 +923,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": [{\\\"ts\\\": 1711841400, \\\"price\\\": 113.28887489291037}, {\\\"ts\\\": 1711842300, \\\"price\\\": 232.71093659658254}, {\\\"ts\\\": 1711843200, \\\"price\\\": 216.70445795914418}, {\\\"ts\\\": 1711844100, \\\"price\\\": 91.1040076670873}, {\\\"ts\\\": 1711845000, \\\"price\\\": 142.05600885779512}, {\\\"ts\\\": 1711845900, \\\"price\\\": -141.35657541131548}, {\\\"ts\\\": 1711846800, \\\"price\\\": 152.00812631909287}, {\\\"ts\\\": 1711847700, \\\"price\\\": -82.17422282397442}, {\\\"ts\\\": 1711848600, \\\"price\\\": -14.587978569789982}, {\\\"ts\\\": 1711849500, \\\"price\\\": -60.49299211377928}, {\\\"ts\\\": 1711850400, \\\"price\\\": 111.69240418945219}]}\"}]"
    },
@@ -1012,7 +1031,8 @@
     "highest": 1711850400000000,
     "updated": 1711843200000000,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-03-29&end=2024-03-31&zone=DE-LU"],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -1037,7 +1057,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": [{\\\"ts\\\": 1729985400, \\\"price\\\": 18.814215684432725}, {\\\"ts\\\": 1729986300, \\\"price\\\": 246.03448433988547}, {\\\"ts\\\": 1729988100, \\\"price\\\": 77.82366545144592}, {\\\"ts\\\": 1729989000, \\\"price\\\": -27.271896597161998}, {\\\"ts\\\": 1729989900, \\\"price\\\": 135.29341781329174}, {\\\"ts\\\": 1729990800, \\\"price\\\": 131.14208531382502}, {\\\"ts\\\": 1729991700, \\\"price\\\": 97.5556215274799}, {\\\"ts\\\": 1729992600, \\\"price\\\": 55.38624858584271}, {\\\"ts\\\": 1729993500, \\\"price\\\": 22.17660555137911}, {\\\"ts\\\": 1729994400, \\\"price\\\": 74.94734944732602}, {\\\"ts\\\": 1729995300, \\\"price\\\": 120.19020379094133}]}\"}]"
    },
@@ -1135,7 +1156,10 @@
     "highest": 1729995300000000,
     "updated": 1729987200000000,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-10-25&end=2024-10-27&zone=DE-LU"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:15:00', '0 days 00:30:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid keeping gaps"]
+    ]
    }
   },
   {
@@ -1209,7 +1233,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": [{\\\"ts\\\": 1733783400, \\\"price\\\": 9.518118663175358}, {\\\"ts\\\": 1733784300, \\\"price\\\": 225.94248977520238}, {\\\"ts\\\": 1733785200, \\\"price\\\": -12.404857465802422}, {\\\"ts\\\": 1733786100, \\\"price\\\": -55.46543270040084}, {\\\"ts\\\": 1733787000, \\\"price\\\": -99.2792314730716}, {\\\"ts\\\": 1733787900, \\\"price\\\": -113.26363391214366}, {\\\"ts\\\": 1733788800, \\\"price\\\": -87.92235175772655}, {\\\"ts\\\": 1733789700, \\\"price\\\": 244.46862302126}, {\\\"ts\\\": 1733790600, \\\"price\\\": -89.92259980518527}, {\\\"ts\\\": 1733791500, \\\"price\\\": -95.54601771956933}, {\\\"ts\\\": 1733792400, \\\"price\\\": -81.93828877223687}, {\\\"ts\\\": 1733793300, \\\"price\\\": -15.288689497146635}, {\\\"ts\\\": 1733794200, \\\"price\\\": 75.11403703210857}]}\"}]"
    },
@@ -1318,7 +1343,8 @@
     "highest": 1733794200000000,
     "updated": 1733785200000000,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-12-07&end=2024-12-10&zone=DE-LU"],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -1343,7 +1369,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": [{\\\"ts\\\": 1711844100, \\\"price\\\": 67.17413600120463}, {\\\"ts\\\": 1711843200, \\\"price\\\": 64.53916056980736}, {\\\"ts\\\": 1711842300, \\\"price\\\": -5.821932090180127}, {\\\"ts\\\": 1711841400, \\\"price\\\": -140.78750868499048}]}\"}]"
    },
@@ -1403,7 +1430,8 @@
     "highest": 1711844100000000,
     "updated": 1711843200000000,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-03-29&end=2024-03-31&zone=AT"],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -1428,7 +1456,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": [{\\\"ts\\\": 1729985400, \\\"price\\\": 192.67546923861846}, {\\\"ts\\\": 1729986300, \\\"price\\\": 68.51760535780039}, {\\\"ts\\\": 1729987200, \\\"price\\\": -14.76880592096171}, {\\\"ts\\\": 1729988100, \\\"price\\\": 36.71543736456445}, {\\\"ts\\\": 1729989000, \\\"price\\\": 62.14035223028341}]}\"}]"
    },
@@ -1499,7 +1528,8 @@
     "highest": 1729989000000000,
     "updated": 1729987200000000,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-10-25&end=2024-10-27&zone=DE-LU"],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -1573,7 +1603,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": [{\\\"ts\\\": 1733783400, \\\"price\\\": 237.36096510657944}, {\\\"ts\\\": 1733784300, \\\"price\\\": -92.1662776392554}, {\\\"ts\\\": 1733786100, \\\"price\\\": 135.6864813805687}, {\\\"ts\\\": 1733787000, \\\"price\\\": 143.46891075639292}, {\\\"ts\\\": 1733787900, \\\"price\\\": 147.3273214602542}, {\\\"ts\\\": 1733783400, \\\"price\\\": 91.25}]}\"}]"
    },
@@ -1635,7 +1666,10 @@
     "highest": 1733787900000000,
     "updated": 1733785200000000,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-12-07&end=2024-12-10&zone=DE-LU"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:15:00', '0 days 00:30:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid keeping gaps"]
+    ]
    }
   },
   {
@@ -1660,7 +1694,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": [{\\\"ts\\\": 1711841400, \\\"price\\\": 24.116250984030387}, {\\\"ts\\\": 1711842300, \\\"price\\\": -100.62100206555257}, {\\\"ts\\\": 1711843200, \\\"price\\\": -72.19204937694919}, {\\\"ts\\\": 1711844100, \\\"price\\\": 114.4597536432363}, {\\\"ts\\\": 1711845000, \\\"price\\\": 176.26153542641168}, {\\\"ts\\\": 1711845900, \\\"price\\\": -139.03300279713002}, {\\\"ts\\\": 1711846800, \\\"price\\\": -10.818552716504314}]}\"}]"
    },
@@ -1733,7 +1768,8 @@
     "highest": 1711846800000000,
     "updated": 1711843200000000,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-03-29&end=2024-03-31&zone=DE-LU"],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -1758,7 +1794,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": [{\\\"ts\\\": 1729985400, \\\"price\\\": 112.1569772717416}, {\\\"ts\\\": 1729986300, \\\"price\\\": 235.86906889985568}, {\\\"ts\\\": 1729987200, \\\"price\\\": -82.7288459778572}, {\\\"ts\\\": 1729988100, \\\"price\\\": 284.8349994474099}, {\\\"ts\\\": 1729989000, \\\"price\\\": 204.62347219532336}, {\\\"ts\\\": 1729989900, \\\"price\\\": 201.5476915810034}, {\\\"ts\\\": 1729990800, \\\"price\\\": -106.70951204027014}, {\\\"ts\\\": 1729991700, \\\"price\\\": 289.0007756961131}]}\"}]"
    },
@@ -1842,7 +1879,8 @@
     "highest": 1729991700000000,
     "updated": 1729987200000000,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-10-25&end=2024-10-27&zone=DE-LU"],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -1916,7 +1954,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": [{\\\"ts\\\": 1733790600, \\\"price\\\": -42.39368397827525}, {\\\"ts\\\": 1733789700, \\\"price\\\": -119.3811994088874}, {\\\"ts\\\": 1733788800, \\\"price\\\": 293.94660501615476}, {\\\"ts\\\": 1733787900, \\\"price\\\": 156.85484895342438}, {\\\"ts\\\": 1733787000, \\\"price\\\": 28.93679336050178}, {\\\"ts\\\": 1733786100, \\\"price\\\": -79.1118801072389}, {\\\"ts\\\": 1733785200, \\\"price\\\": 186.00808859442935}, {\\\"ts\\\": 1733784300, \\\"price\\\": 203.2598575236562}, {\\\"ts\\\": 1733783400, \\\"price\\\": -40.41681930440164}]}\"}]"
    },
@@ -2011,7 +2050,8 @@
     "highest": 1733790600000000,
     "updated": 1733785200000000,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-12-07&end=2024-12-10&zone=AT"],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -2036,7 +2076,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": [{\\\"ts\\\": 1711841400, \\\"price\\\": 124.5838335802905}, {\\\"ts\\\": 1711842300, \\\"price\\\": 272.73687609993914}, {\\\"ts\\\": 1711844100, \\\"price\\\": 272.2166209224119}, {\\\"ts\\\": 1711845000, \\\"price\\\": 215.23643911566654}, {\\\"ts\\\": 1711845900, \\\"price\\\": -100.63255292625087}, {\\\"ts\\\": 1711846800, \\\"price\\\": 54.70724299700882}, {\\\"ts\\\": 1711847700, \\\"price\\\": -89.04790261401824}, {\\\"ts\\\": 1711848600, \\\"price\\\": -134.10412853092734}, {\\\"ts\\\": 1711849500, \\\"price\\\": 151.3175363417776}]}\"}]"
    },
@@ -2122,7 +2163,10 @@
     "highest": 1711849500000000,
     "updated": 1711843200000000,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-03-29&end=2024-03-31&zone=DE-LU"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:15:00', '0 days 00:30:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid keeping gaps"]
+    ]
    }
   },
   {
@@ -2147,7 +2191,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": [{\\\"ts\\\": 1729985400, \\\"price\\\": -127.2637759763586}, {\\\"ts\\\": 1729986300, \\\"price\\\": 26.462722167566767}, {\\\"ts\\\": 1729987200, \\\"price\\\": 84.01458476507253}, {\\\"ts\\\": 1729988100, \\\"price\\\": 63.54780988202282}, {\\\"ts\\\": 1729989000, \\\"price\\\": 115.49116653923795}, {\\\"ts\\\": 1729989900, \\\"price\\\": -1.3376837754117332}, {\\\"ts\\\": 1729990800, \\\"price\\\": 245.7537740187031}, {\\\"ts\\\": 1729991700, \\\"price\\\": -116.03990498535549}, {\\\"ts\\\": 1729992600, \\\"price\\\": 36.40320552496459}, {\\\"ts\\\": 1729993500, \\\"price\\\": -65.71222185932574}, {\\\"ts\\\": 1729994400, \\\"price\\\": 75.08867928052547}]}\"}]"
    },
@@ -2244,7 +2289,8 @@
     "highest": 1729994400000000,
     "updated": 1729987200000000,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-10-25&end=2024-10-27&zone=DE-LU"],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -2318,7 +2364,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": [{\\\"ts\\\": 1733783400, \\\"price\\\": 45.554210754436355}, {\\\"ts\\\": 1733784300, \\\"price\\\": 223.66861988844164}, {\\\"ts\\\": 1733785200, \\\"price\\\": 167.3244970329195}, {\\\"ts\\\": 1733786100, \\\"price\\\": 161.57349993861175}, {\\\"ts\\\": 1733787000, \\\"price\\\": 93.96086753076318}, {\\\"ts\\\": 1733787900, \\\"price\\\": 271.5568236948345}, {\\\"ts\\\": 1733788800, \\\"price\\\": 268.97545580451674}, {\\\"ts\\\": 1733789700, \\\"price\\\": 225.07691161640474}, {\\\"ts\\\": 1733790600, \\\"price\\\": 64.6580672724564}, {\\\"ts\\\": 1733791500, \\\"price\\\": 59.66941713090685}, {\\\"ts\\\": 1733792400, \\\"price\\\": 271.5419677793176}, {\\\"ts\\\": 1733793300, \\\"price\\\": 143.39699136286225}, {\\\"ts\\\": 1733783400, \\\"price\\\": 91.25}]}\"}]"
    },
@@ -2426,7 +2473,8 @@
     "highest": 1733793300000000,
     "updated": 1733785200000000,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-12-07&end=2024-12-10&zone=DE-LU"],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -2451,7 +2499,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": [{\\\"ts\\\": 1711841400, \\\"price\\\": 37.640858559793}, {\\\"ts\\\": 1711842300, \\\"price\\\": 171.10484579987116}, {\\\"ts\\\": 1711843200, \\\"price\\\": -58.8644057212686}, {\\\"ts\\\": 1711844100, \\\"price\\\": 107.75292037776973}, {\\\"ts\\\": 1711845000, \\\"price\\\": 280.59706260864476}, {\\\"ts\\\": 1711845900, \\\"price\\\": 226.26027448182492}, {\\\"ts\\\": 1711846800, \\\"price\\\": 95.74447238036632}, {\\\"ts\\\": 1711847700, \\\"price\\\": 49.200342487771735}, {\\\"ts\\\": 1711848600, \\\"price\\\": 39.03101377472572}, {\\\"ts\\\": 1711849500, \\\"price\\\": 120.92094093948265}, {\\\"ts\\\": 1711850400, \\\"price\\\": -125.42475423494626}, {\\\"ts\\\": 1711851300, \\\"price\\\": 261.1292547012413}, {\\\"ts\\\": 1711852200, \\\"price\\\": 47.033839026062765}]}\"}]"
    },
@@ -2570,7 +2619,8 @@
     "highest": 1711852200000000,
     "updated": 1711843200000000,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-03-29&end=2024-03-31&zone=DE-LU"],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -2595,7 +2645,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": [{\\\"ts\\\": 1729988100, \\\"price\\\": 263.2196901087604}, {\\\"ts\\\": 1729986300, \\\"price\\\": 221.80681263609694}, {\\\"ts\\\": 1729985400, \\\"price\\\": 106.90437701757537}]}\"}]"
    },
@@ -2645,7 +2696,10 @@
     "highest": 1729988100000000,
     "updated": 1729987200000000,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-10-25&end=2024-10-27&zone=AT"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:15:00', '0 days 00:30:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid keeping gaps"]
+    ]
    }
   },
   {
@@ -2719,7 +2773,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": [{\\\"ts\\\": 1733783400, \\\"price\\\": 245.71485700290248}, {\\\"ts\\\": 1733784300, \\\"price\\\": -122.83809371255609}, {\\\"ts\\\": 1733785200, \\\"price\\\": 36.13558606165074}, {\\\"ts\\\": 1733786100, \\\"price\\\": 222.78112788081614}, {\\\"ts\\\": 1733787000, \\\"price\\\": 87.75215079051083}]}\"}]"
    },
@@ -2780,7 +2835,8 @@
     "highest": 1733787000000000,
     "updated": 1733785200000000,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-12-07&end=2024-12-10&zone=DE-LU"],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -2805,7 +2861,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": [{\\\"ts\\\": 1711841400, \\\"price\\\": 42.92367293695935}, {\\\"ts\\\": 1711842300, \\\"price\\\": -123.77528547271972}, {\\\"ts\\\": 1711843200, \\\"price\\\": -59.35376726481806}, {\\\"ts\\\": 1711844100, \\\"price\\\": 102.79327880553663}, {\\\"ts\\\": 1711845000, \\\"price\\\": 292.1971396644725}, {\\\"ts\\\": 1711845900, \\\"price\\\": 293.12520377727316}]}\"}]"
    },
@@ -2877,7 +2934,8 @@
     "highest": 1711845900000000,
     "updated": 1711843200000000,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-03-29&end=2024-03-31&zone=DE-LU"],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -2902,7 +2960,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": [{\\\"ts\\\": 1729985400, \\\"price\\\": 6.844628247020552}, {\\\"ts\\\": 1729986300, \\\"price\\\": -137.68418237853948}, {\\\"ts\\\": 1729987200, \\\"price\\\": 10.958798899743158}, {\\\"ts\\\": 1729988100, \\\"price\\\": 285.164226504}, {\\\"ts\\\": 1729989000, \\\"price\\\": 284.49638618791516}, {\\\"ts\\\": 1729989900, \\\"price\\\": 187.05804274852488}, {\\\"ts\\\": 1729990800, \\\"price\\\": 188.8934315816196}]}\"}]"
    },
@@ -2985,7 +3044,8 @@
     "highest": 1729990800000000,
     "updated": 1729987200000000,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-10-25&end=2024-10-27&zone=DE-LU"],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -3059,7 +3119,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": [{\\\"ts\\\": 1733783400, \\\"price\\\": -22.25908966521098}, {\\\"ts\\\": 1733784300, \\\"price\\\": -1.121180218724021}, {\\\"ts\\\": 1733786100, \\\"price\\\": 5.107320901391603}, {\\\"ts\\\": 1733787000, \\\"price\\\": -49.96358557212281}, {\\\"ts\\\": 1733787900, \\\"price\\\": 31.774942962452315}, {\\\"ts\\\": 1733788800, \\\"price\\\": 216.30430543612067}, {\\\"ts\\\": 1733789700, \\\"price\\\": 122.31771303908937}, {\\\"ts\\\": 1733783400, \\\"price\\\": 91.25}]}\"}]"
    },
@@ -3133,7 +3194,10 @@
     "highest": 1733789700000000,
     "updated": 1733785200000000,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-12-07&end=2024-12-10&zone=DE-LU"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:15:00', '0 days 00:30:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid keeping gaps"]
+    ]
    }
   },
   {
@@ -3158,7 +3222,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": [{\\\"ts\\\": 1711848600, \\\"price\\\": 288.0917788784869}, {\\\"ts\\\": 1711847700, \\\"price\\\": 185.74249109426006}, {\\\"ts\\\": 1711846800, \\\"price\\\": 220.29327186331426}, {\\\"ts\\\": 1711845900, \\\"price\\\": 278.51304859187775}, {\\\"ts\\\": 1711845000, \\\"price\\\": -22.138072496912557}, {\\\"ts\\\": 1711844100, \\\"price\\\": -26.880150749031372}, {\\\"ts\\\": 1711843200, \\\"price\\\": 162.36757202565042}, {\\\"ts\\\": 1711842300, \\\"price\\\": 167.01032318446983}, {\\\"ts\\\": 1711841400, \\\"price\\\": 244.7465739225613}]}\"}]"
    },
@@ -3243,7 +3308,8 @@
     "highest": 1711848600000000,
     "updated": 1711843200000000,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-03-29&end=2024-03-31&zone=AT"],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -3268,7 +3334,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": [{\\\"ts\\\": 1729985400, \\\"price\\\": -27.53366978565039}, {\\\"ts\\\": 1729986300, \\\"price\\\": 230.79557496403453}, {\\\"ts\\\": 1729987200, \\\"price\\\": 82.77668050390315}, {\\\"ts\\\": 1729988100, \\\"price\\\": 186.68174004008262}, {\\\"ts\\\": 1729989000, \\\"price\\\": 263.68733800779455}, {\\\"ts\\\": 1729989900, \\\"price\\\": 64.49061308114864}, {\\\"ts\\\": 1729990800, \\\"price\\\": 213.25772553715666}, {\\\"ts\\\": 1729991700, \\\"price\\\": 40.77848954169531}, {\\\"ts\\\": 1729992600, \\\"price\\\": 216.4494638573205}, {\\\"ts\\\": 1729993500, \\\"price\\\": -122.65185569083562}]}\"}]"
    },
@@ -3364,7 +3431,8 @@
     "highest": 1729993500000000,
     "updated": 1729987200000000,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-10-25&end=2024-10-27&zone=DE-LU"],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -3438,7 +3506,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": [{\\\"ts\\\": 1733783400, \\\"price\\\": 121.29937489911873}, {\\\"ts\\\": 1733784300, \\\"price\\\": 268.583909538314}, {\\\"ts\\\": 1733785200, \\\"price\\\": 129.428077246768}, {\\\"ts\\\": 1733786100, \\\"price\\\": 54.85960185398136}, {\\\"ts\\\": 1733787000, \\\"price\\\": 60.61886194398264}, {\\\"ts\\\": 1733787900, \\\"price\\\": -38.479568737874516}, {\\\"ts\\\": 1733788800, \\\"price\\\": 161.06357750550666}, {\\\"ts\\\": 1733789700, \\\"price\\\": 20.653051010020334}, {\\\"ts\\\": 1733790600, \\\"price\\\": 52.03000398290766}, {\\\"ts\\\": 1733791500, \\\"price\\\": 14.134714865195434}, {\\\"ts\\\": 1733792400, \\\"price\\\": -7.326194302921067}]}\"}]"
    },
@@ -3545,7 +3614,8 @@
     "highest": 1733792400000000,
     "updated": 1733785200000000,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-12-07&end=2024-12-10&zone=DE-LU"],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -3570,7 +3640,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": [{\\\"ts\\\": 1711841400, \\\"price\\\": 148.9375735316416}, {\\\"ts\\\": 1711842300, \\\"price\\\": -13.793658490183589}, {\\\"ts\\\": 1711844100, \\\"price\\\": -98.62050764424791}, {\\\"ts\\\": 1711845000, \\\"price\\\": -127.89936378106852}, {\\\"ts\\\": 1711845900, \\\"price\\\": 95.44122539895577}, {\\\"ts\\\": 1711846800, \\\"price\\\": 118.32340578410663}, {\\\"ts\\\": 1711847700, \\\"price\\\": 203.12097080217836}, {\\\"ts\\\": 1711848600, \\\"price\\\": 195.4917331527846}, {\\\"ts\\\": 1711849500, \\\"price\\\": -118.28105044005257}, {\\\"ts\\\": 1711850400, \\\"price\\\": 272.254870147272}, {\\\"ts\\\": 1711851300, \\\"price\\\": 50.724040125124645}]}\"}]"
    },
@@ -3668,7 +3739,10 @@
     "highest": 1711851300000000,
     "updated": 1711843200000000,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-03-29&end=2024-03-31&zone=DE-LU"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:15:00', '0 days 00:30:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid keeping gaps"]
+    ]
    }
   },
   {
@@ -3693,7 +3767,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": [{\\\"ts\\\": 1729985400, \\\"price\\\": 52.4305612346939}, {\\\"ts\\\": 1729986300, \\\"price\\\": 147.66370836965467}, {\\\"ts\\\": 1729987200, \\\"price\\\": 247.02900482870916}, {\\\"ts\\\": 1729988100, \\\"price\\\": -33.2047808141658}, {\\\"ts\\\": 1729989000, \\\"price\\\": 125.72442012963694}, {\\\"ts\\\": 1729989900, \\\"price\\\": 230.15170555467125}, {\\\"ts\\\": 1729990800, \\\"price\\\": 172.2395742374627}, {\\\"ts\\\": 1729991700, \\\"price\\\": -14.563759736505062}, {\\\"ts\\\": 1729992600, \\\"price\\\": -126.53718081374893}, {\\\"ts\\\": 1729993500, \\\"price\\\": 49.28445217644207}, {\\\"ts\\\": 1729994400, \\\"price\\\": -107.12750668656557}, {\\\"ts\\\": 1729995300, \\\"price\\\": -57.73632362047269}, {\\\"ts\\\": 1729996200, \\\"price\\\": -92.0127092917987}]}\"}]"
    },
@@ -3802,7 +3877,8 @@
     "highest": 1729996200000000,
     "updated": 1729987200000000,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-10-25&end=2024-10-27&zone=DE-LU"],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -3876,7 +3952,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": [{\\\"ts\\\": 1733786100, \\\"price\\\": -80.86963147819623}, {\\\"ts\\\": 1733785200, \\\"price\\\": -139.26317629350015}, {\\\"ts\\\": 1733784300, \\\"price\\\": 149.1799518828928}, {\\\"ts\\\": 1733783400, \\\"price\\\": 152.2714926100423}, {\\\"ts\\\": 1733786100, \\\"price\\\": 91.25}]}\"}]"
    },
@@ -3936,7 +4013,8 @@
     "highest": 1733786100000000,
     "updated": 1733785200000000,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-12-07&end=2024-12-10&zone=AT"],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -3961,7 +4039,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": [{\\\"ts\\\": 1711841400, \\\"price\\\": 62.44831933582714}, {\\\"ts\\\": 1711842300, \\\"price\\\": 93.56178348288745}, {\\\"ts\\\": 1711843200, \\\"price\\\": 116.88635915723086}, {\\\"ts\\\": 1711844100, \\\"price\\\": 22.87800590199376}, {\\\"ts\\\": 1711845000, \\\"price\\\": 56.39114411960165}]}\"}]"
    },
@@ -4032,7 +4111,8 @@
     "highest": 1711845000000000,
     "updated": 1711843200000000,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-03-29&end=2024-03-31&zone=DE-LU"],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -4057,7 +4137,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": [{\\\"ts\\\": 1729985400, \\\"price\\\": 27.056464429765953}, {\\\"ts\\\": 1729986300, \\\"price\\\": -37.038101078978855}, {\\\"ts\\\": 1729988100, \\\"price\\\": 243.49205523246695}, {\\\"ts\\\": 1729989000, \\\"price\\\": 241.5315969089727}, {\\\"ts\\\": 1729989900, \\\"price\\\": 84.48741956115123}]}\"}]"
    },
@@ -4119,7 +4200,10 @@
     "highest": 1729989900000000,
     "updated": 1729987200000000,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-10-25&end=2024-10-27&zone=DE-LU"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:15:00', '0 days 00:30:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid keeping gaps"]
+    ]
    }
   },
   {
@@ -4193,7 +4277,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": [{\\\"ts\\\": 1733783400, \\\"price\\\": 8.399805683791357}, {\\\"ts\\\": 1733784300, \\\"price\\\": -108.35001994540265}, {\\\"ts\\\": 1733785200, \\\"price\\\": 45.62118986200696}, {\\\"ts\\\": 1733786100, \\\"price\\\": -131.42509505575183}, {\\\"ts\\\": 1733787000, \\\"price\\\": 265.17950993905794}, {\\\"ts\\\": 1733787900, \\\"price\\\": -124.8049349220322}, {\\\"ts\\\": 1733788800, \\\"price\\\": 0.8151869554079667}]}\"}]"
    },
@@ -4266,7 +4351,8 @@
     "highest": 1733788800000000,
     "updated": 1733785200000000,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-12-07&end=2024-12-10&zone=DE-LU"],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -4291,7 +4377,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": [{\\\"ts\\\": 1711841400, \\\"price\\\": -97.53463505580734}, {\\\"ts\\\": 1711842300, \\\"price\\\": 49.31314646311401}, {\\\"ts\\\": 1711843200, \\\"price\\\": -78.97010352501741}, {\\\"ts\\\": 1711844100, \\\"price\\\": 254.61224441927158}, {\\\"ts\\\": 1711845000, \\\"price\\\": 206.84906722544082}, {\\\"ts\\\": 1711845900, \\\"price\\\": 65.00055169121629}, {\\\"ts\\\": 1711846800, \\\"price\\\": 158.59227384646294}, {\\\"ts\\\": 1711847700, \\\"price\\\": 235.97938979016118}]}\"}]"
    },
@@ -4375,7 +4462,8 @@
     "highest": 1711847700000000,
     "updated": 1711843200000000,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-03-29&end=2024-03-31&zone=DE-LU"],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -4400,7 +4488,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": [{\\\"ts\\\": 1729992600, \\\"price\\\": -23.0999101972521}, {\\\"ts\\\": 1729991700, \\\"price\\\": 61.80056158331706}, {\\\"ts\\\": 1729990800, \\\"price\\\": 293.57244688398754}, {\\\"ts\\\": 1729989900, \\\"price\\\": 37.93308436740145}, {\\\"ts\\\": 1729989000, \\\"price\\\": 216.80968885830936}, {\\\"ts\\\": 1729988100, \\\"price\\\": 140.71871847958408}, {\\\"ts\\\": 1729987200, \\\"price\\\": 147.1684060904215}, {\\\"ts\\\": 1729986300, \\\"price\\\": 29.856502037104008}, {\\\"ts\\\": 1729985400, \\\"price\\\": 166.56432714156676}]}\"}]"
    },
@@ -4495,7 +4584,8 @@
     "highest": 1729992600000000,
     "updated": 1729987200000000,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-10-25&end=2024-10-27&zone=AT"],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -4569,7 +4659,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": [{\\\"ts\\\": 1733783400, \\\"price\\\": 155.392063691877}, {\\\"ts\\\": 1733784300, \\\"price\\\": 97.63719473199026}, {\\\"ts\\\": 1733786100, \\\"price\\\": 182.5364592096439}, {\\\"ts\\\": 1733787000, \\\"price\\\": -145.95840106238575}, {\\\"ts\\\": 1733787900, \\\"price\\\": 261.0269540780857}, {\\\"ts\\\": 1733788800, \\\"price\\\": -96.72299432468982}, {\\\"ts\\\": 1733789700, \\\"price\\\": -52.06864347389728}, {\\\"ts\\\": 1733790600, \\\"price\\\": 286.6789850012682}, {\\\"ts\\\": 1733791500, \\\"price\\\": 77.60122752187095}, {\\\"ts\\\": 1733783400, \\\"price\\\": 91.25}]}\"}]"
    },
@@ -4655,7 +4746,10 @@
     "highest": 1733791500000000,
     "updated": 1733785200000000,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-12-07&end=2024-12-10&zone=DE-LU"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:15:00', '0 days 00:30:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid keeping gaps"]
+    ]
    }
   },
   {
@@ -4680,7 +4774,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": [{\\\"ts\\\": 1711841400, \\\"price\\\": -99.37152478364993}, {\\\"ts\\\": 1711842300, \\\"price\\\": 246.21667980491856}, {\\\"ts\\\": 1711843200, \\\"price\\\": 254.80937152670208}, {\\\"ts\\\": 1711844100, \\\"price\\\": -6.994620084475741}, {\\\"ts\\\": 1711845000, \\\"price\\\": -61.78427318655184}, {\\\"ts\\\": 1711845900, \\\"price\\\": -139.5730588835565}, {\\\"ts\\\": 1711846800, \\\"price\\\": 111.2315817526831}, {\\\"ts\\\": 1711847700, \\\"price\\\": 85.03369807579904}, {\\\"ts\\\": 1711848600, \\\"price\\\": 132.4523085830795}, {\\\"ts\\\": 1711849500, \\\"price\\\": 136.32049363169887}, {\\\"ts\\\": 1711850400, \\\"price\\\": 48.0927262314043}]}\"}]"
    },
@@ -4777,7 +4872,8 @@
     "highest": 1711850400000000,
     "updated": 1711843200000000,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-03-29&end=2024-03-31&zone=DE-LU"],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -4802,7 +4898,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": [{\\\"ts\\\": 1729985400, \\\"price\\\": 40.84577132950474}, {\\\"ts\\\": 1729986300, \\\"price\\\": 171.57903187028552}, {\\\"ts\\\": 1729987200, \\\"price\\\": 259.815466503408}, {\\\"ts\\\": 1729988100, \\\"price\\\": -91.32194347018805}, {\\\"ts\\\": 1729989000, \\\"price\\\": 225.2472074227653}, {\\\"ts\\\": 1729989900, \\\"price\\\": 262.7813966203464}, {\\\"ts\\\": 1729990800, \\\"price\\\": 74.48098077322263}, {\\\"ts\\\": 1729991700, \\\"price\\\": -122.19179232969373}, {\\\"ts\\\": 1729992600, \\\"price\\\": -51.37302254199312}, {\\\"ts\\\": 1729993500, \\\"price\\\": 89.18951823553076}, {\\\"ts\\\": 1729994400, \\\"price\\\": -67.3706140251761}, {\\\"ts\\\": 1729995300, \\\"price\\\": 68.03457767173447}]}\"}]"
    },
@@ -4910,7 +5007,8 @@
     "highest": 1729995300000000,
     "updated": 1729987200000000,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-10-25&end=2024-10-27&zone=DE-LU"],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -4984,7 +5082,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": [{\\\"ts\\\": 1733783400, \\\"price\\\": -56.70063789899007}, {\\\"ts\\\": 1733784300, \\\"price\\\": -94.03128413843328}, {\\\"ts\\\": 1733785200, \\\"price\\\": 272.5068481792143}, {\\\"ts\\\": 1733786100, \\\"price\\\": -18.40048782298564}, {\\\"ts\\\": 1733787000, \\\"price\\\": -27.43078069954693}, {\\\"ts\\\": 1733787900, \\\"price\\\": 55.22804516523246}, {\\\"ts\\\": 1733788800, \\\"price\\\": 189.38914587127124}, {\\\"ts\\\": 1733789700, \\\"price\\\": -87.25675750079506}, {\\\"ts\\\": 1733790600, \\\"price\\\": -62.41203912505003}, {\\\"ts\\\": 1733791500, \\\"price\\\": 147.51312772201914}, {\\\"ts\\\": 1733792400, \\\"price\\\": 279.8882860604943}, {\\\"ts\\\": 1733793300, \\\"price\\\": -47.341081611850996}, {\\\"ts\\\": 1733794200, \\\"price\\\": 71.784670342705}]}\"}]"
    },
@@ -5103,7 +5202,8 @@
     "highest": 1733794200000000,
     "updated": 1733785200000000,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-12-07&end=2024-12-10&zone=DE-LU"],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -5128,7 +5228,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": [{\\\"ts\\\": 1711844100, \\\"price\\\": -31.23381439005655}, {\\\"ts\\\": 1711842300, \\\"price\\\": 79.27826291640343}, {\\\"ts\\\": 1711841400, \\\"price\\\": -101.6288741818536}]}\"}]"
    },
@@ -5178,7 +5279,10 @@
     "highest": 1711844100000000,
     "updated": 1711843200000000,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-03-29&end=2024-03-31&zone=AT"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:15:00', '0 days 00:30:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid keeping gaps"]
+    ]
    }
   },
   {
@@ -5203,7 +5307,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": [{\\\"ts\\\": 1729985400, \\\"price\\\": 173.55135750247877}, {\\\"ts\\\": 1729986300, \\\"price\\\": 191.73333854239547}, {\\\"ts\\\": 1729987200, \\\"price\\\": -117.6989377993994}, {\\\"ts\\\": 1729988100, \\\"price\\\": 141.74236319466536}, {\\\"ts\\\": 1729989000, \\\"price\\\": 201.45407181544488}]}\"}]"
    },
@@ -5264,7 +5369,8 @@
     "highest": 1729989000000000,
     "updated": 1729987200000000,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-10-25&end=2024-10-27&zone=DE-LU"],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -5338,7 +5444,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": [{\\\"ts\\\": 1733783400, \\\"price\\\": 280.73290896550293}, {\\\"ts\\\": 1733784300, \\\"price\\\": 249.07222837266335}, {\\\"ts\\\": 1733785200, \\\"price\\\": 79.73193425978604}, {\\\"ts\\\": 1733786100, \\\"price\\\": 131.86008863739875}, {\\\"ts\\\": 1733787000, \\\"price\\\": 69.49956446922201}, {\\\"ts\\\": 1733787900, \\\"price\\\": -28.245275803730678}, {\\\"ts\\\": 1733783400, \\\"price\\\": 91.25}]}\"}]"
    },
@@ -5410,7 +5517,8 @@
     "highest": 1733787900000000,
     "updated": 1733785200000000,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-12-07&end=2024-12-10&zone=DE-LU"],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -5435,7 +5543,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": [{\\\"ts\\\": 1711841400, \\\"price\\\": 227.88682027161525}, {\\\"ts\\\": 1711842300, \\\"price\\\": 280.53804265782844}, {\\\"ts\\\": 1711843200, \\\"price\\\": 35.54333267401864}, {\\\"ts\\\": 1711844100, \\\"price\\\": 159.43716088465146}, {\\\"ts\\\": 1711845000, \\\"price\\\": 118.37596572889862}, {\\\"ts\\\": 1711845900, \\\"price\\\": -91.48442871468833}, {\\\"ts\\\": 1711846800, \\\"price\\\": 212.71337417057725}]}\"}]"
    },
@@ -5518,7 +5627,8 @@
     "highest": 1711846800000000,
     "updated": 1711843200000000,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-03-29&end=2024-03-31&zone=DE-LU"],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -5543,7 +5653,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": [{\\\"ts\\\": 1729985400, \\\"price\\\": 158.73173262142558}, {\\\"ts\\\": 1729986300, \\\"price\\\": 113.6553658070593}, {\\\"ts\\\": 1729988100, \\\"price\\\": 127.95115819977713}, {\\\"ts\\\": 1729989000, \\\"price\\\": -127.68754654093651}, {\\\"ts\\\": 1729989900, \\\"price\\\": -57.890194251020006}, {\\\"ts\\\": 1729990800, \\\"price\\\": -84.50106781270246}, {\\\"ts\\\": 1729991700, \\\"price\\\": -141.8318737129129}]}\"}]"
    },
@@ -5617,7 +5728,10 @@
     "highest": 1729991700000000,
     "updated": 1729987200000000,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-10-25&end=2024-10-27&zone=DE-LU"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:15:00', '0 days 00:30:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid keeping gaps"]
+    ]
    }
   },
   {
@@ -5691,7 +5805,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": [{\\\"ts\\\": 1733790600, \\\"price\\\": 185.1544313240895}, {\\\"ts\\\": 1733789700, \\\"price\\\": 59.81431130536612}, {\\\"ts\\\": 1733788800, \\\"price\\\": -5.951611752324595}, {\\\"ts\\\": 1733787900, \\\"price\\\": -0.5657633707667458}, {\\\"ts\\\": 1733787000, \\\"price\\\": -21.751462713943454}, {\\\"ts\\\": 1733786100, \\\"price\\\": 2.984401958149334}, {\\\"ts\\\": 1733785200, \\\"price\\\": 230.39176322605562}, {\\\"ts\\\": 1733784300, \\\"price\\\": -88.05336049349995}, {\\\"ts\\\": 1733783400, \\\"price\\\": -120.0374029245231}]}\"}]"
    },
@@ -5776,7 +5891,8 @@
     "highest": 1733790600000000,
     "updated": 1733785200000000,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-12-07&end=2024-12-10&zone=AT"],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -5801,7 +5917,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": [{\\\"ts\\\": 1711841400, \\\"price\\\": -120.00295351187347}, {\\\"ts\\\": 1711842300, \\\"price\\\": -69.04433093572788}, {\\\"ts\\\": 1711843200, \\\"price\\\": -84.20612670411218}, {\\\"ts\\\": 1711844100, \\\"price\\\": -33.40977955798135}, {\\\"ts\\\": 1711845000, \\\"price\\\": -17.981213139308664}, {\\\"ts\\\": 1711845900, \\\"price\\\": -8.087885504404369}, {\\\"ts\\\": 1711846800, \\\"price\\\": 102.70764449049653}, {\\\"ts\\\": 1711847700, \\\"price\\\": 45.85755846704748}, {\\\"ts\\\": 1711848600, \\\"price\\\": 126.92725118671837}, {\\\"ts\\\": 1711849500, \\\"price\\\": 260.8319495722174}]}\"}]"
    },
@@ -5897,7 +6014,8 @@
     "highest": 1711849500000000,
     "updated": 1711843200000000,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-03-29&end=2024-03-31&zone=DE-LU"],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -5922,7 +6040,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": [{\\\"ts\\\": 1729985400, \\\"price\\\": -83.28107820559686}, {\\\"ts\\\": 1729986300, \\\"price\\\": 208.51907687159468}, {\\\"ts\\\": 1729987200, \\\"price\\\": 14.729557668664626}, {\\\"ts\\\": 1729988100, \\\"price\\\": 131.01672457644605}, {\\\"ts\\\": 1729989000, \\\"price\\\": 285.6512371812389}, {\\\"ts\\\": 1729989900, \\\"price\\\": 24.806218736690226}, {\\\"ts\\\": 1729990800, \\\"price\\\": 31.601045372166993}, {\\\"ts\\\": 1729991700, \\\"price\\\": -106.3792598880968}, {\\\"ts\\\": 1729992600, \\\"price\\\": -49.47397077350318}, {\\\"ts\\\": 1729993500, \\\"price\\\": -106.58429580805006}, {\\\"ts\\\": 1729994400, \\\"price\\\": -25.524242578608337}]}\"}]"
    },
@@ -6029,7 +6148,8 @@
     "highest": 1729994400000000,
     "updated": 1729987200000000,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-10-25&end=2024-10-27&zone=DE-LU"],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -6103,7 +6223,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": [{\\\"ts\\\": 1733783400, \\\"price\\\": 113.16348589208383}, {\\\"ts\\\": 1733784300, \\\"price\\\": 61.411538596534285}, {\\\"ts\\\": 1733786100, \\\"price\\\": 170.22002947251633}, {\\\"ts\\\": 1733787000, \\\"price\\\": 153.71562768608487}, {\\\"ts\\\": 1733787900, \\\"price\\\": -103.79017736132386}, {\\\"ts\\\": 1733788800, \\\"price\\\": 194.26828800820027}, {\\\"ts\\\": 1733789700, \\\"price\\\": 247.79472089735873}, {\\\"ts\\\": 1733790600, \\\"price\\\": -137.60918260339247}, {\\\"ts\\\": 1733791500, \\\"price\\\": -141.14393388517348}, {\\\"ts\\\": 1733792400, \\\"price\\\": -59.40935787969582}, {\\\"ts\\\": 1733793300, \\\"price\\\": -124.79761084851263}, {\\\"ts\\\": 1733783400, \\\"price\\\": 91.25}]}\"}]"
    },
@@ -6201,7 +6322,10 @@
     "highest": 1733793300000000,
     "updated": 1733785200000000,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-12-07&end=2024-12-10&zone=DE-LU"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:15:00', '0 days 00:30:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid keeping gaps"]
+    ]
    }
   },
   {
@@ -6226,7 +6350,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": [{\\\"ts\\\": 1711841400, \\\"price\\\": 168.7465641306224}, {\\\"ts\\\": 1711842300, \\\"price\\\": 61.120523400988844}, {\\\"ts\\\": 1711843200, \\\"price\\\": 42.561017641311935}, {\\\"ts\\\": 1711844100, \\\"price\\\": 92.15152330269768}, {\\\"ts\\\": 1711845000, \\\"price\\\": 47.10300646080148}, {\\\"ts\\\": 1711845900, \\\"price\\\": 76.54388215666438}, {\\\"ts\\\": 1711846800, \\\"price\\\": 96.42736189409197}, {\\\"ts\\\": 1711847700, \\\"price\\\": -20.17659301012526}, {\\\"ts\\\": 1711848600, \\\"price\\\": -121.84156194399831}, {\\\"ts\\\": 1711849500, \\\"price\\\": 205.27820809292677}, {\\\"ts\\\": 1711850400, \\\"price\\\": 235.72219424027884}, {\\\"ts\\\": 1711851300, \\\"price\\\": -35.07329300566592}, {\\\"ts\\\": 1711852200, \\\"price\\\": 69.88247872402951}]}\"}]"
    },
@@ -6335,7 +6460,8 @@
     "highest": 1711852200000000,
     "updated": 1711843200000000,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-03-29&end=2024-03-31&zone=DE-LU"],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -6360,7 +6486,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": [{\\\"ts\\\": 1729988100, \\\"price\\\": -90.87107228403208}, {\\\"ts\\\": 1729987200, \\\"price\\\": 123.55576315390834}, {\\\"ts\\\": 1729986300, \\\"price\\\": 140.58269804542698}, {\\\"ts\\\": 1729985400, \\\"price\\\": 95.06440768125591}]}\"}]"
    },
@@ -6420,7 +6547,8 @@
     "highest": 1729988100000000,
     "updated": 1729987200000000,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-10-25&end=2024-10-27&zone=AT"],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -6494,7 +6622,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": [{\\\"ts\\\": 1733783400, \\\"price\\\": 229.0460186823072}, {\\\"ts\\\": 1733784300, \\\"price\\\": -90.54958388960654}, {\\\"ts\\\": 1733785200, \\\"price\\\": 208.15930722223436}, {\\\"ts\\\": 1733786100, \\\"price\\\": -115.09425946127895}, {\\\"ts\\\": 1733787000, \\\"price\\\": 114.71013993398276}]}\"}]"
    },
@@ -6565,7 +6694,8 @@
     "highest": 1733787000000000,
     "updated": 1733785200000000,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-12-07&end=2024-12-10&zone=DE-LU"],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -6590,7 +6720,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": [{\\\"ts\\\": 1711841400, \\\"price\\\": 73.21707493055052}, {\\\"ts\\\": 1711842300, \\\"price\\\": 54.76461061701352}, {\\\"ts\\\": 1711844100, \\\"price\\\": 188.74151953812282}, {\\\"ts\\\": 1711845000, \\\"price\\\": 193.94014895713013}, {\\\"ts\\\": 1711845900, \\\"price\\\": 135.5416340340209}]}\"}]"
    },
@@ -6652,7 +6783,10 @@
     "highest": 1711845900000000,
     "updated": 1711843200000000,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-03-29&end=2024-03-31&zone=DE-LU"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:15:00', '0 days 00:30:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid keeping gaps"]
+    ]
    }
   },
   {
@@ -6677,7 +6811,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": [{\\\"ts\\\": 1729985400, \\\"price\\\": 248.96920395517492}, {\\\"ts\\\": 1729986300, \\\"price\\\": -90.03087647255998}, {\\\"ts\\\": 1729987200, \\\"price\\\": 249.21749216946642}, {\\\"ts\\\": 1729988100, \\\"price\\\": 41.445746552581994}, {\\\"ts\\\": 1729989000, \\\"price\\\": 207.4927115612249}, {\\\"ts\\\": 1729989900, \\\"price\\\": 59.86095068339944}, {\\\"ts\\\": 1729990800, \\\"price\\\": -21.525579680040266}]}\"}]"
    },
@@ -6750,7 +6885,8 @@
     "highest": 1729990800000000,
     "updated": 1729987200000000,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-10-25&end=2024-10-27&zone=DE-LU"],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -6824,7 +6960,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": [{\\\"ts\\\": 1733783400, \\\"price\\\": 185.96371630050265}, {\\\"ts\\\": 1733784300, \\\"price\\\": 235.0654582180283}, {\\\"ts\\\": 1733785200, \\\"price\\\": 12.678222902753333}, {\\\"ts\\\": 1733786100, \\\"price\\\": 187.90489143774568}, {\\\"ts\\\": 1733787000, \\\"price\\\": 148.0526111860653}, {\\\"ts\\\": 1733787900, \\\"price\\\": -137.31542059447654}, {\\\"ts\\\": 1733788800, \\\"price\\\": 64.51953447839418}, {\\\"ts\\\": 1733789700, \\\"price\\\": 237.98802280018168}, {\\\"ts\\\": 1733783400, \\\"price\\\": 91.25}]}\"}]"
    },
@@ -6908,7 +7045,8 @@
     "highest": 1733789700000000,
     "updated": 1733785200000000,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-12-07&end=2024-12-10&zone=DE-LU"],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -6933,7 +7071,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": [{\\\"ts\\\": 1711848600, \\\"price\\\": -45.467063166321964}, {\\\"ts\\\": 1711847700, \\\"price\\\": 97.77556017193902}, {\\\"ts\\\": 1711846800, \\\"price\\\": 25.05972438031276}, {\\\"ts\\\": 1711845900, \\\"price\\\": 18.852136582401812}, {\\\"ts\\\": 1711845000, \\\"price\\\": -8.158847858523814}, {\\\"ts\\\": 1711844100, \\\"price\\\": -75.77405514279238}, {\\\"ts\\\": 1711843200, \\\"price\\\": -4.345976772572641}, {\\\"ts\\\": 1711842300, \\\"price\\\": 157.72934691492082}, {\\\"ts\\\": 1711841400, \\\"price\\\": 142.26943447401806}]}\"}]"
    },
@@ -7028,7 +7167,8 @@
     "highest": 1711848600000000,
     "updated": 1711843200000000,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-03-29&end=2024-03-31&zone=AT"],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -7053,7 +7193,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": [{\\\"ts\\\": 1729985400, \\\"price\\\": -144.22160809385028}, {\\\"ts\\\": 1729986300, \\\"price\\\": 53.74071168863}, {\\\"ts\\\": 1729988100, \\\"price\\\": 167.3088403271674}, {\\\"ts\\\": 1729989000, \\\"price\\\": 295.28775824928306}, {\\\"ts\\\": 1729989900, \\\"price\\\": 43.78501375105293}, {\\\"ts\\\": 1729990800, \\\"price\\\": 101.16741133723224}, {\\\"ts\\\": 1729991700, \\\"price\\\": 204.52997224881034}, {\\\"ts\\\": 1729992600, \\\"price\\\": 106.99695433388013}, {\\\"ts\\\": 1729993500, \\\"price\\\": -9.70616873956024}]}\"}]"
    },
@@ -7139,7 +7280,10 @@
     "highest": 1729993500000000,
     "updated": 1729987200000000,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-10-25&end=2024-10-27&zone=DE-LU"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:15:00', '0 days 00:30:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid keeping gaps"]
+    ]
    }
   },
   {
@@ -7213,7 +7357,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": [{\\\"ts\\\": 1733783400, \\\"price\\\": 15.971464096183013}, {\\\"ts\\\": 1733784300, \\\"price\\\": 133.22937851666245}, {\\\"ts\\\": 1733785200, \\\"price\\\": 108.21419994911855}, {\\\"ts\\\": 1733786100, \\\"price\\\": 20.93849840125901}, {\\\"ts\\\": 1733787000, \\\"price\\\": 122.90719359931745}, {\\\"ts\\\": 1733787900, \\\"price\\\": 161.01743924666226}, {\\\"ts\\\": 1733788800, \\\"price\\\": -84.67725274351783}, {\\\"ts\\\": 1733789700, \\\"price\\\": 130.1729622220426}, {\\\"ts\\\": 1733790600, \\\"price\\\": -100.05414894781876}, {\\\"ts\\\": 1733791500, \\\"price\\\": 156.44794190354565}, {\\\"ts\\\": 1733792400, \\\"price\\\": -41.86595365907422}]}\"}]"
    },
@@ -7310,7 +7455,8 @@
     "highest": 1733792400000000,
     "updated": 1733785200000000,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-12-07&end=2024-12-10&zone=DE-LU"],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -7335,7 +7481,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": [{\\\"ts\\\": 1711841400, \\\"price\\\": 53.70709857576915}, {\\\"ts\\\": 1711842300, \\\"price\\\": 46.61440055811542}, {\\\"ts\\\": 1711843200, \\\"price\\\": 111.23953686653414}, {\\\"ts\\\": 1711844100, \\\"price\\\": -8.11542930085426}, {\\\"ts\\\": 1711845000, \\\"price\\\": 128.97559621694472}, {\\\"ts\\\": 1711845900, \\\"price\\\": 50.657793893798754}, {\\\"ts\\\": 1711846800, \\\"price\\\": 139.1261488021405}, {\\\"ts\\\": 1711847700, \\\"price\\\": -60.914951061336595}, {\\\"ts\\\": 1711848600, \\\"price\\\": -93.67862641588584}, {\\\"ts\\\": 1711849500, \\\"price\\\": 186.1807462654296}, {\\\"ts\\\": 1711850400, \\\"price\\\": -40.776806724075016}, {\\\"ts\\\": 1711851300, \\\"price\\\": -55.48541609755463}]}\"}]"
    },
@@ -7443,7 +7590,8 @@
     "highest": 1711851300000000,
     "updated": 1711843200000000,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-03-29&end=2024-03-31&zone=DE-LU"],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -7468,7 +7616,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": [{\\\"ts\\\": 1729985400, \\\"price\\\": 65.37323442865008}, {\\\"ts\\\": 1729986300, \\\"price\\\": -129.32585215446693}, {\\\"ts\\\": 1729987200, \\\"price\\\": 233.273825245083}, {\\\"ts\\\": 1729988100, \\\"price\\\": -17.639856653367616}, {\\\"ts\\\": 1729989000, \\\"price\\\": 281.7731527454834}, {\\\"ts\\\": 1729989900, \\\"price\\\": 229.14361216669664}, {\\\"ts\\\": 1729990800, \\\"price\\\": -61.17157837693969}, {\\\"ts\\\": 1729991700, \\\"price\\\": -130.2204029211576}, {\\\"ts\\\": 1729992600, \\\"price\\\": 74.83206637482468}, {\\\"ts\\\": 1729993500, \\\"price\\\": 286.0701257991744}, {\\\"ts\\\": 1729994400, \\\"price\\\": 236.52829598700964}, {\\\"ts\\\": 1729995300, \\\"price\\\": -32.430468589415625}, {\\\"ts\\\": 1729996200, \\\"price\\\": 126.06625361253685}]}\"}]"
    },
@@ -7587,7 +7736,8 @@
     "highest": 1729996200000000,
     "updated": 1729987200000000,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-10-25&end=2024-10-27&zone=DE-LU"],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -7661,7 +7811,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": [{\\\"ts\\\": 1733786100, \\\"price\\\": 63.891008085180744}, {\\\"ts\\\": 1733784300, \\\"price\\\": 83.15694560782887}, {\\\"ts\\\": 1733783400, \\\"price\\\": 257.0836930907578}, {\\\"ts\\\": 1733786100, \\\"price\\\": 91.25}]}\"}]"
    },
@@ -7711,7 +7862,10 @@
     "highest": 1733786100000000,
     "updated": 1733785200000000,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-12-07&end=2024-12-10&zone=AT"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:15:00', '0 days 00:30:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid keeping gaps"]
+    ]
    }
   },
   {
@@ -7736,7 +7890,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": [{\\\"ts\\\": 1711841400, \\\"price\\\": -34.822746993971876}, {\\\"ts\\\": 1711842300, \\\"price\\\": 122.35807861607344}, {\\\"ts\\\": 1711843200, \\\"price\\\": 254.59908167681317}, {\\\"ts\\\": 1711844100, \\\"price\\\": 216.86424743104624}, {\\\"ts\\\": 1711845000, \\\"price\\\": 0.40192512410706627}]}\"}]"
    },
@@ -7797,7 +7952,8 @@
     "highest": 1711845000000000,
     "updated": 1711843200000000,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-03-29&end=2024-03-31&zone=DE-LU"],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -7822,7 +7978,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": [{\\\"ts\\\": 1729985400, \\\"price\\\": 195.6200055929034}, {\\\"ts\\\": 1729986300, \\\"price\\\": -54.72731825570284}, {\\\"ts\\\": 1729987200, \\\"price\\\": 145.34227339948097}, {\\\"ts\\\": 1729988100, \\\"price\\\": -81.22820104538638}, {\\\"ts\\\": 1729989000, \\\"price\\\": -129.92695150434025}, {\\\"ts\\\": 1729989900, \\\"price\\\": -104.3134449086789}]}\"}]"
    },
@@ -7894,7 +8051,8 @@
     "highest": 1729989900000000,
     "updated": 1729987200000000,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-10-25&end=2024-10-27&zone=DE-LU"],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -7968,7 +8126,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": [{\\\"ts\\\": 1733783400, \\\"price\\\": -46.53199968177587}, {\\\"ts\\\": 1733784300, \\\"price\\\": -81.58094328444132}, {\\\"ts\\\": 1733785200, \\\"price\\\": -19.861477704017602}, {\\\"ts\\\": 1733786100, \\\"price\\\": 296.2164213378073}, {\\\"ts\\\": 1733787000, \\\"price\\\": -80.12438373176963}, {\\\"ts\\\": 1733787900, \\\"price\\\": -115.53937703958022}, {\\\"ts\\\": 1733788800, \\\"price\\\": 111.17126208882678}]}\"}]"
    },
@@ -8051,7 +8210,8 @@
     "highest": 1733788800000000,
     "updated": 1733785200000000,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-12-07&end=2024-12-10&zone=DE-LU"],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -8076,7 +8236,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": [{\\\"ts\\\": 1711841400, \\\"price\\\": -100.03206688025628}, {\\\"ts\\\": 1711842300, \\\"price\\\": 26.149213901583693}, {\\\"ts\\\": 1711844100, \\\"price\\\": 290.13616185721713}, {\\\"ts\\\": 1711845000, \\\"price\\\": 119.53915431304989}, {\\\"ts\\\": 1711845900, \\\"price\\\": -70.22978876743265}, {\\\"ts\\\": 1711846800, \\\"price\\\": -141.6231428921418}, {\\\"ts\\\": 1711847700, \\\"price\\\": -56.586079801056144}]}\"}]"
    },
@@ -8150,7 +8311,10 @@
     "highest": 1711847700000000,
     "updated": 1711843200000000,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-03-29&end=2024-03-31&zone=DE-LU"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:15:00', '0 days 00:30:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid keeping gaps"]
+    ]
    }
   },
   {
@@ -8175,7 +8339,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": [{\\\"ts\\\": 1729992600, \\\"price\\\": 30.830145474763583}, {\\\"ts\\\": 1729991700, \\\"price\\\": -147.62625608712779}, {\\\"ts\\\": 1729990800, \\\"price\\\": 61.9019341752188}, {\\\"ts\\\": 1729989900, \\\"price\\\": -31.608571983982046}, {\\\"ts\\\": 1729989000, \\\"price\\\": 54.341669815298985}, {\\\"ts\\\": 1729988100, \\\"price\\\": 22.55626390141498}, {\\\"ts\\\": 1729987200, \\\"price\\\": 231.8684401851138}, {\\\"ts\\\": 1729986300, \\\"price\\\": 230.430053209466}, {\\\"ts\\\": 1729985400, \\\"price\\\": 75.7840680474479}]}\"}]"
    },
@@ -8260,7 +8425,8 @@
     "highest": 1729992600000000,
     "updated": 1729987200000000,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-10-25&end=2024-10-27&zone=AT"],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -8334,7 +8500,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": [{\\\"ts\\\": 1733783400, \\\"price\\\": 24.017733568008566}, {\\\"ts\\\": 1733784300, \\\"price\\\": 279.10954509482724}, {\\\"ts\\\": 1733785200, \\\"price\\\": 207.81158425861423}, {\\\"ts\\\": 1733786100, \\\"price\\\": -127.54704312393231}, {\\\"ts\\\": 1733787000, \\\"price\\\": 62.30838038315025}, {\\\"ts\\\": 1733787900, \\\"price\\\": -74.42863509111162}, {\\\"ts\\\": 1733788800, \\\"price\\\": 139.62538643353224}, {\\\"ts\\\": 1733789700, \\\"price\\\": 39.10000618015073}, {\\\"ts\\\": 1733790600, \\\"price\\\": 73.32497667937878}, {\\\"ts\\\": 1733791500, \\\"price\\\": 75.64347803533343}, {\\\"ts\\\": 1733783400, \\\"price\\\": 91.25}]}\"}]"
    },
@@ -8430,7 +8597,8 @@
     "highest": 1733791500000000,
     "updated": 1733785200000000,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-12-07&end=2024-12-10&zone=DE-LU"],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -8455,7 +8623,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": [{\\\"ts\\\": 1711841400, \\\"price\\\": 182.3021509463194}, {\\\"ts\\\": 1711842300, \\\"price\\\": 137.5842468545008}, {\\\"ts\\\": 1711843200, \\\"price\\\": 234.88388439902354}, {\\\"ts\\\": 1711844100, \\\"price\\\": 210.45715312775457}, {\\\"ts\\\": 1711845000, \\\"price\\\": -103.73962384059263}, {\\\"ts\\\": 1711845900, \\\"price\\\": 74.04744748160303}, {\\\"ts\\\": 1711846800, \\\"price\\\": -22.12087779772517}, {\\\"ts\\\": 1711847700, \\\"price\\\": -12.803040272438153}, {\\\"ts\\\": 1711848600, \\\"price\\\": -13.53375391309126}, {\\\"ts\\\": 1711849500, \\\"price\\\": 212.17479747204834}, {\\\"ts\\\": 1711850400, \\\"price\\\": 23.764415036182896}]}\"}]"
    },
@@ -8562,7 +8731,8 @@
     "highest": 1711850400000000,
     "updated": 1711843200000000,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-03-29&end=2024-03-31&zone=DE-LU"],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -8587,7 +8757,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": [{\\\"ts\\\": 1729985400, \\\"price\\\": 113.68475933180451}, {\\\"ts\\\": 1729986300, \\\"price\\\": 141.92053842371536}, {\\\"ts\\\": 1729988100, \\\"price\\\": -133.72659884864862}, {\\\"ts\\\": 1729989000, \\\"price\\\": -60.18864860768157}, {\\\"ts\\\": 1729989900, \\\"price\\\": 232.9188535610532}, {\\\"ts\\\": 1729990800, \\\"price\\\": 77.23759537204728}, {\\\"ts\\\": 1729991700, \\\"price\\\": -126.46298498365321}, {\\\"ts\\\": 1729992600, \\\"price\\\": 243.67331855393036}, {\\\"ts\\\": 1729993500, \\\"price\\\": 72.24172746718821}, {\\\"ts\\\": 1729994400, \\\"price\\\": 50.910282555933804}, {\\\"ts\\\": 1729995300, \\\"price\\\": 272.8725999486265}]}\"}]"
    },
@@ -8685,7 +8856,10 @@
     "highest": 1729995300000000,
     "updated": 1729987200000000,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-10-25&end=2024-10-27&zone=DE-LU"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:15:00', '0 days 00:30:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid keeping gaps"]
+    ]
    }
   },
   {
@@ -8759,7 +8933,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": [{\\\"ts\\\": 1733783400, \\\"price\\\": -66.31878183001177}, {\\\"ts\\\": 1733784300, \\\"price\\\": -98.55111329318306}, {\\\"ts\\\": 1733785200, \\\"price\\\": -66.24364011925515}, {\\\"ts\\\": 1733786100, \\\"price\\\": 99.16526405699736}, {\\\"ts\\\": 1733787000, \\\"price\\\": -105.82347652929019}, {\\\"ts\\\": 1733787900, \\\"price\\\": -19.261388116239857}, {\\\"ts\\\": 1733788800, \\\"price\\\": 62.75064831645494}, {\\\"ts\\\": 1733789700, \\\"price\\\": 237.75850891696155}, {\\\"ts\\\": 1733790600, \\\"price\\\": 194.33996301046693}, {\\\"ts\\\": 1733791500, \\\"price\\\": 78.47048487001578}, {\\\"ts\\\": 1733792400, \\\"price\\\": 26.771775207835702}, {\\\"ts\\\": 1733793300, \\\"price\\\": -114.37251937269556}, {\\\"ts\\\": 1733794200, \\\"price\\\": 121.4099578716926}]}\"}]"
    },
@@ -8868,7 +9043,8 @@
     "highest": 1733794200000000,
     "updated": 1733785200000000,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-12-07&end=2024-12-10&zone=DE-LU"],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -8893,7 +9069,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": [{\\\"ts\\\": 1711844100, \\\"price\\\": 246.85692756396014}, {\\\"ts\\\": 1711843200, \\\"price\\\": 157.91679958601947}, {\\\"ts\\\": 1711842300, \\\"price\\\": -58.73117816133893}, {\\\"ts\\\": 1711841400, \\\"price\\\": -143.63600796089156}]}\"}]"
    },
@@ -8953,7 +9130,8 @@
     "highest": 1711844100000000,
     "updated": 1711843200000000,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-03-29&end=2024-03-31&zone=AT"],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -8978,7 +9156,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": [{\\\"ts\\\": 1729985400, \\\"price\\\": -56.29360622951596}, {\\\"ts\\\": 1729986300, \\\"price\\\": -21.485307639220906}, {\\\"ts\\\": 1729987200, \\\"price\\\": 265.47576981613975}, {\\\"ts\\\": 1729988100, \\\"price\\\": 159.3494555554148}, {\\\"ts\\\": 1729989000, \\\"price\\\": 84.43388384720947}]}\"}]"
    },
@@ -9049,7 +9228,8 @@
     "highest": 1729989000000000,
     "updated": 1729987200000000,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-10-25&end=2024-10-27&zone=DE-LU"],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -9123,7 +9303,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": [{\\\"ts\\\": 1733783400, \\\"price\\\": -34.406271323434936}, {\\\"ts\\\": 1733784300, \\\"price\\\": 12.287083364514672}, {\\\"ts\\\": 1733786100, \\\"price\\\": 127.37888495809659}, {\\\"ts\\\": 1733787000, \\\"price\\\": -66.71239419376761}, {\\\"ts\\\": 1733787900, \\\"price\\\": -22.175770658333377}, {\\\"ts\\\": 1733783400, \\\"price\\\": 91.25}]}\"}]"
    },
@@ -9185,7 +9366,10 @@
     "highest": 1733787900000000,
     "updated": 1733785200000000,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-12-07&end=2024-12-10&zone=DE-LU"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:15:00', '0 days 00:30:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid keeping gaps"]
+    ]
    }
   },
   {
@@ -9210,7 +9394,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": [{\\\"ts\\\": 1711841400, \\\"price\\\": -68.41901626937411}, {\\\"ts\\\": 1711842300, \\\"price\\\": 159.97917422917072}, {\\\"ts\\\": 1711843200, \\\"price\\\": -61.0234782810404}, {\\\"ts\\\": 1711844100, \\\"price\\\": -18.897473381693572}, {\\\"ts\\\": 1711845000, \\\"price\\\": 201.03705857267636}, {\\\"ts\\\": 1711845900, \\\"price\\\": 122.5073563498189}, {\\\"ts\\\": 1711846800, \\\"price\\\": 254.23076064081545}]}\"}]"
    },
@@ -9283,7 +9468,8 @@
     "highest": 1711846800000000,
     "updated": 1711843200000000,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-03-29&end=2024-03-31&zone=DE-LU"],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -9308,7 +9494,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": [{\\\"ts\\\": 1729985400, \\\"price\\\": 129.55545962312908}, {\\\"ts\\\": 1729986300, \\\"price\\\": 13.460704535773687}, {\\\"ts\\\": 1729987200, \\\"price\\\": -94.50148043456326}, {\\\"ts\\\": 1729988100, \\\"price\\\": 279.3144692692929}, {\\\"ts\\\": 1729989000, \\\"price\\\": 289.6010856683827}, {\\\"ts\\\": 1729989900, \\\"price\\\": -109.53571419962309}, {\\\"ts\\\": 1729990800, \\\"price\\\": -12.845842959600276}, {\\\"ts\\\": 1729991700, \\\"price\\\": -16.799227547827797}]}\"}]"
    },
@@ -9392,7 +9579,8 @@
     "highest": 1729991700000000,
     "updated": 1729987200000000,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-10-25&end=2024-10-27&zone=DE-LU"],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -9466,7 +9654,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": [{\\\"ts\\\": 1733790600, \\\"price\\\": 118.24478952352752}, {\\\"ts\\\": 1733789700, \\\"price\\\": 153.89681745167832}, {\\\"ts\\\": 1733788800, \\\"price\\\": -68.18948600687975}, {\\\"ts\\\": 1733787900, \\\"price\\\": -28.466305942741357}, {\\\"ts\\\": 1733787000, \\\"price\\\": 291.2126940433358}, {\\\"ts\\\": 1733786100, \\\"price\\\": -32.602244266266396}, {\\\"ts\\\": 1733785200, \\\"price\\\": 207.58898616967338}, {\\\"ts\\\": 1733784300, \\\"price\\\": -113.06345588590246}, {\\\"ts\\\": 1733783400, \\\"price\\\": 28.652078550858732}]}\"}]"
    },
@@ -9561,7 +9750,8 @@
     "highest": 1733790600000000,
     "updated": 1733785200000000,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-12-07&end=2024-12-10&zone=AT"],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -9586,7 +9776,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": [{\\\"ts\\\": 1711841400, \\\"price\\\": -12.755342421330141}, {\\\"ts\\\": 1711842300, \\\"price\\\": -62.82124870897418}, {\\\"ts\\\": 1711844100, \\\"price\\\": 202.7155425819268}, {\\\"ts\\\": 1711845000, \\\"price\\\": -66.03569331621448}, {\\\"ts\\\": 1711845900, \\\"price\\\": 22.87379925504024}, {\\\"ts\\\": 1711846800, \\\"price\\\": 163.38632267569648}, {\\\"ts\\\": 1711847700, \\\"price\\\": 191.77404286303278}, {\\\"ts\\\": 1711848600, \\\"price\\\": 77.61321707669336}, {\\\"ts\\\": 1711849500, \\\"price\\\": 152.17766430023386}]}\"}]"
    },
@@ -9672,7 +9863,10 @@
     "highest": 1711849500000000,
     "updated": 1711843200000000,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-03-29&end=2024-03-31&zone=DE-LU"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:15:00', '0 days 00:30:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid keeping gaps"]
+    ]
    }
   },
   {
@@ -9697,7 +9891,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": [{\\\"ts\\\": 1729985400, \\\"price\\\": 37.18003472535847}, {\\\"ts\\\": 1729986300, \\\"price\\\": 33.3118893891897}, {\\\"ts\\\": 1729987200, \\\"price\\\": 233.5769848884254}, {\\\"ts\\\": 1729988100, \\\"price\\\": -9.557236278661094}, {\\\"ts\\\": 1729989000, \\\"price\\\": 165.4873632959828}, {\\\"ts\\\": 1729989900, \\\"price\\\": -131.5764267180512}, {\\\"ts\\\": 1729990800, \\\"price\\\": 173.64349319672408}, {\\\"ts\\\": 1729991700, \\\"price\\\": -72.19625012241546}, {\\\"ts\\\": 1729992600, \\\"price\\\": 295.97107387526427}, {\\\"ts\\\": 1729993500, \\\"price\\\": 54.43792174949033}, {\\\"ts\\\": 1729994400, \\\"price\\\": 74.32016398526565}]}\"}]"
    },
@@ -9794,7 +9989,8 @@
     "highest": 1729994400000000,
     "updated": 1729987200000000,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-10-25&end=2024-10-27&zone=DE-LU"],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -9868,7 +10064,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": [{\\\"ts\\\": 1733783400, \\\"price\\\": -64.00628057183026}, {\\\"ts\\\": 1733784300, \\\"price\\\": -35.904430566911216}, {\\\"ts\\\": 1733785200, \\\"price\\\": 122.49465426193649}, {\\\"ts\\\": 1733786100, \\\"price\\\": 231.4782830359805}, {\\\"ts\\\": 1733787000, \\\"price\\\": 281.77362899187324}, {\\\"ts\\\": 1733787900, \\\"price\\\": -102.70212769672528}, {\\\"ts\\\": 1733788800, \\\"price\\\": -61.186292430903734}, {\\\"ts\\\": 1733789700, \\\"price\\\": 280.9607300046789}, {\\\"ts\\\": 1733790600, \\\"price\\\": 216.14630252024136}, {\\\"ts\\\": 1733791500, \\\"price\\\": 296.52624646987437}, {\\\"ts\\\": 1733792400, \\\"price\\\": 168.80936017652}, {\\\"ts\\\": 1733793300, \\\"price\\\": -10.21103191915725}, {\\\"ts\\\": 1733783400, \\\"price\\\": 91.25}]}\"}]"
    },
@@ -9976,7 +10173,8 @@
     "highest": 1733793300000000,
     "updated": 1733785200000000,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-12-07&end=2024-12-10&zone=DE-LU"],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -10001,7 +10199,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": [{\\\"ts\\\": 1711841400, \\\"price\\\": 91.01978401028057}, {\\\"ts\\\": 1711842300, \\\"price\\\": -125.54896655036073}, {\\\"ts\\\": 1711843200, \\\"price\\\": 44.460067332796456}, {\\\"ts\\\": 1711844100, \\\"price\\\": 207.33112835208374}, {\\\"ts\\\": 1711845000, \\\"price\\\": 218.81055062825442}, {\\\"ts\\\": 1711845900, \\\"price\\\": 252.91462034132422}, {\\\"ts\\\": 1711846800, \\\"price\\\": 156.55278146088267}, {\\\"ts\\\": 1711847700, \\\"price\\\": -102.38065607083558}, {\\\"ts\\\": 1711848600, \\\"price\\\": 175.26374693858196}, {\\\"ts\\\": 1711849500, \\\"price\\\": -92.97601562203619}, {\\\"ts\\\": 1711850400, \\\"price\\\": -71.04644746856785}, {\\\"ts\\\": 1711851300, \\\"price\\\": 134.01541938400948}, {\\\"ts\\\": 1711852200, \\\"price\\\": -109.86941264004606}]}\"}]"
    },
@@ -10120,7 +10319,8 @@
     "highest": 1711852200000000,
     "updated": 1711843200000000,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-03-29&end=2024-03-31&zone=DE-LU"],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -10145,7 +10345,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": [{\\\"ts\\\": 1729988100, \\\"price\\\": 50.098379567183656}, {\\\"ts\\\": 1729986300, \\\"price\\\": 106.55680628514483}, {\\\"ts\\\": 1729985400, \\\"price\\\": -88.51440448178829}]}\"}]"
    },
@@ -10195,7 +10396,10 @@
     "highest": 1729988100000000,
     "updated": 1729987200000000,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-10-25&end=2024-10-27&zone=AT"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:15:00', '0 days 00:30:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid keeping gaps"]
+    ]
    }
   },
   {
@@ -10269,7 +10473,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": [{\\\"ts\\\": 1733783400, \\\"price\\\": 228.58253222352937}, {\\\"ts\\\": 1733784300, \\\"price\\\": -149.9766394212496}, {\\\"ts\\\": 1733785200, \\\"price\\\": 255.87300935912236}, {\\\"ts\\\": 1733786100, \\\"price\\\": 70.12165193453993}, {\\\"ts\\\": 1733787000, \\\"price\\\": 74.54293833936725}]}\"}]"
    },
@@ -10330,7 +10535,8 @@
     "highest": 1733787000000000,
     "updated": 1733785200000000,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-12-07&end=2024-12-10&zone=DE-LU"],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -10355,7 +10561,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": [{\\\"ts\\\": 1711841400, \\\"price\\\": 218.97195072080706}, {\\\"ts\\\": 1711842300, \\\"price\\\": 232.226203324317}, {\\\"ts\\\": 1711843200, \\\"price\\\": -101.49483783756015}, {\\\"ts\\\": 1711844100, \\\"price\\\": 168.9452827145442}, {\\\"ts\\\": 1711845000, \\\"price\\\": -95.94296507507637}, {\\\"ts\\\": 1711845900, \\\"price\\\": 194.46461112882434}]}\"}]"
    },
@@ -10427,7 +10634,8 @@
     "highest": 1711845900000000,
     "updated": 1711843200000000,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-03-29&end=2024-03-31&zone=DE-LU"],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -10452,7 +10660,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": [{\\\"ts\\\": 1729985400, \\\"price\\\": -52.36452871732507}, {\\\"ts\\\": 1729986300, \\\"price\\\": 241.8166179090291}, {\\\"ts\\\": 1729987200, \\\"price\\\": -12.027331147417982}, {\\\"ts\\\": 1729988100, \\\"price\\\": -56.29053212731675}, {\\\"ts\\\": 1729989000, \\\"price\\\": 176.16088841936715}, {\\\"ts\\\": 1729989900, \\\"price\\\": 285.6777569524024}, {\\\"ts\\\": 1729990800, \\\"price\\\": 200.0978740896524}]}\"}]"
    },
@@ -10535,7 +10744,8 @@
     "highest": 1729990800000000,
     "updated": 1729987200000000,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-10-25&end=2024-10-27&zone=DE-LU"],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -10609,7 +10819,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": [{\\\"ts\\\": 1733783400, \\\"price\\\": -58.44576211881103}, {\\\"ts\\\": 1733784300, \\\"price\\\": 41.262639224466255}, {\\\"ts\\\": 1733786100, \\\"price\\\": 174.41729236217122}, {\\\"ts\\\": 1733787000, \\\"price\\\": -32.696655289957306}, {\\\"ts\\\": 1733787900, \\\"price\\\": 293.55221102308536}, {\\\"ts\\\": 1733788800, \\\"price\\\": -69.62778459488555}, {\\\"ts\\\": 1733789700, \\\"price\\\": 199.00159240667114}, {\\\"ts\\\": 1733783400, \\\"price\\\": 91.25}]}\"}]"
    },
@@ -10683,7 +10894,10 @@
     "highest": 1733789700000000,
     "updated": 1733785200000000,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-12-07&end=2024-12-10&zone=DE-LU"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:15:00', '0 days 00:30:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid keeping gaps"]
+    ]
    }
   },
   {
@@ -10708,7 +10922,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": [{\\\"ts\\\": 1711848600, \\\"price\\\": 84.62533444439234}, {\\\"ts\\\": 1711847700, \\\"price\\\": 254.0041774304092}, {\\\"ts\\\": 1711846800, \\\"price\\\": 54.441240613394854}, {\\\"ts\\\": 1711845900, \\\"price\\\": -80.37808960325899}, {\\\"ts\\\": 1711845000, \\\"price\\\": -33.531753337967885}, {\\\"ts\\\": 1711844100, \\\"price\\\": -144.87130086722834}, {\\\"ts\\\": 1711843200, \\\"price\\\": 177.20699410699126}, {\\\"ts\\\": 1711842300, \\\"price\\\": 229.91506080647798}, {\\\"ts\\\": 1711841400, \\\"price\\\": 37.146449890964504}]}\"}]"
    },
@@ -10793,7 +11008,8 @@
     "highest": 1711848600000000,
     "updated": 1711843200000000,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-03-29&end=2024-03-31&zone=AT"],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -10818,7 +11034,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": [{\\\"ts\\\": 1729985400, \\\"price\\\": -53.42399291119041}, {\\\"ts\\\": 1729986300, \\\"price\\\": -88.82125267358583}, {\\\"ts\\\": 1729987200, \\\"price\\\": 107.39560308669712}, {\\\"ts\\\": 1729988100, \\\"price\\\": 228.84127160979654}, {\\\"ts\\\": 1729989000, \\\"price\\\": 297.7713872720653}, {\\\"ts\\\": 1729989900, \\\"price\\\": -29.861014073644014}, {\\\"ts\\\": 1729990800, \\\"price\\\": 242.36674425515696}, {\\\"ts\\\": 1729991700, \\\"price\\\": 252.4317454459574}, {\\\"ts\\\": 1729992600, \\\"price\\\": -12.255171361176622}, {\\\"ts\\\": 1729993500, \\\"price\\\": 73.15869211180134}]}\"}]"
    },
@@ -10914,7 +11131,8 @@
     "highest": 1729993500000000,
     "updated": 1729987200000000,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-10-25&end=2024-10-27&zone=DE-LU"],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -10988,7 +11206,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": [{\\\"ts\\\": 1733783400, \\\"price\\\": 237.65175256511992}, {\\\"ts\\\": 1733784300, \\\"price\\\": 167.02398384907792}, {\\\"ts\\\": 1733785200, \\\"price\\\": 195.83456366676353}, {\\\"ts\\\": 1733786100, \\\"price\\\": -55.066832359551256}, {\\\"ts\\\": 1733787000, \\\"price\\\": 125.07364632782014}, {\\\"ts\\\": 1733787900, \\\"price\\\": 36.869803877529534}, {\\\"ts\\\": 1733788800, \\\"price\\\": 238.13490727208693}, {\\\"ts\\\": 1733789700, \\\"price\\\": 280.28821810160684}, {\\\"ts\\\": 1733790600, \\\"price\\\": -129.278892553142}, {\\\"ts\\\": 1733791500, \\\"price\\\": 26.80060289531869}, {\\\"ts\\\": 1733792400, \\\"price\\\": 108.9367779210711}]}\"}]"
    },
@@ -11095,7 +11314,8 @@
     "highest": 1733792400000000,
     "updated": 1733785200000000,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-12-07&end=2024-12-10&zone=DE-LU"],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -11120,7 +11340,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": [{\\\"ts\\\": 1711841400, \\\"price\\\": -42.291123104893785}, {\\\"ts\\\": 1711842300, \\\"price\\\": 204.73237635582956}, {\\\"ts\\\": 1711844100, \\\"price\\\": -128.495570156017}, {\\\"ts\\\": 1711845000, \\\"price\\\": 213.44937377549257}, {\\\"ts\\\": 1711845900, \\\"price\\\": 83.27058931681123}, {\\\"ts\\\": 1711846800, \\\"price\\\": 63.20001769757968}, {\\\"ts\\\": 1711847700, \\\"price\\\": -22.484140730522483}, {\\\"ts\\\": 1711848600, \\\"price\\\": -84.6884187399522}, {\\\"ts\\\": 1711849500, \\\"price\\\": 268.543407822375}, {\\\"ts\\\": 1711850400, \\\"price\\\": 45.44026938123375}, {\\\"ts\\\": 1711851300, \\\"price\\\": 65.29698245758172}]}\"}]"
    },
@@ -11218,7 +11439,10 @@
     "highest": 1711851300000000,
     "updated": 1711843200000000,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-03-29&end=2024-03-31&zone=DE-LU"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:15:00', '0 days 00:30:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid keeping gaps"]
+    ]
    }
   },
   {
@@ -11243,7 +11467,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": [{\\\"ts\\\": 1729985400, \\\"price\\\": -99.73708741248421}, {\\\"ts\\\": 1729986300, \\\"price\\\": -65.10323035611866}, {\\\"ts\\\": 1729987200, \\\"price\\\": -59.79227739331418}, {\\\"ts\\\": 1729988100, \\\"price\\\": 148.6679547312308}, {\\\"ts\\\": 1729989000, \\\"price\\\": -37.50164739362302}, {\\\"ts\\\": 1729989900, \\\"price\\\": 242.3688295756586}, {\\\"ts\\\": 1729990800, \\\"price\\\": 256.77025893763465}, {\\\"ts\\\": 1729991700, \\\"price\\\": -91.59724645434312}, {\\\"ts\\\": 1729992600, \\\"price\\\": -74.51725335926876}, {\\\"ts\\\": 1729993500, \\\"price\\\": 5.370353741764092}, {\\\"ts\\\": 1729994400, \\\"price\\\": 88.01048741484519}, {\\\"ts\\\": 1729995300, \\\"price\\\": -50.0339058116667}, {\\\"ts\\\": 1729996200, \\\"price\\\": 127.40860235914931}]}\"}]"
    },
@@ -11352,7 +11577,8 @@
     "highest": 1729996200000000,
     "updated": 1729987200000000,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-10-25&end=2024-10-27&zone=DE-LU"],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -11377,7 +11603,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": [{\\\"ts\\\": 1733785200, \\\"price\\\": 1.0}, {\\\"ts\\\": 1733786100, \\\"price\\\": 2.0}]}\"}]"
    },
@@ -11405,7 +11632,8 @@
     "highest": 1733786100000000,
     "updated": 1733785200000000,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-12-07&end=2024-12-09&zone=DE-LU"],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -11430,7 +11658,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": []}\"}]"
    },
@@ -11445,7 +11674,8 @@
     "highest": null,
     "updated": 1733785200000000,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-12-07&end=2024-12-10&zone=DE-LU"],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -11470,7 +11700,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": [{\\\"ts\\\": 1733785200, \\\"price\\\": 49.0}]}\"}]"
    },
@@ -11513,7 +11744,10 @@
     "highest": 1733785200000000,
     "updated": 1733785200000000,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-12-07&end=2024-12-10&zone=DE-LU"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n[]\nLength: 0, dtype: timedelta64[us]; resampled to fixed 15-minutes grid keeping gaps"]
+    ]
    }
   },
   {
@@ -11538,7 +11772,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{}\"}]"
    },
@@ -11553,7 +11788,8 @@
     "highest": null,
     "updated": null,
     "outgoing": [],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -11578,7 +11814,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{}\"}]"
    },
@@ -11593,7 +11830,8 @@
     "highest": null,
     "updated": null,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-12-07&end=2024-12-10&zone=DE-LU"],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -11618,7 +11856,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"null\"}]"
    },
@@ -11633,7 +11872,8 @@
     "highest": null,
     "updated": null,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-12-07&end=2024-12-10&zone=DE-LU"],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -11658,7 +11898,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"price\\\": \\\"x\\\", \\\"data\\\": 4}\"}]"
    },
@@ -11673,7 +11914,8 @@
     "highest": null,
     "updated": null,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-12-07&end=2024-12-10&zone=DE-LU"],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -11698,7 +11940,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\"}]"
    },
@@ -11713,7 +11956,8 @@
     "highest": null,
     "updated": null,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-12-07&end=2024-12-10&zone=DE-LU"],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -11738,7 +11982,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 503, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{}\"}]"
    },
@@ -11753,7 +11998,8 @@
     "highest": null,
     "updated": null,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-12-07&end=2024-12-10&zone=DE-LU"],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   },
   {
@@ -11778,7 +12024,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"error\": \"connection\"}]"
    },
@@ -11793,7 +12040,12 @@
     "highest": null,
     "updated": null,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-12-07&end=2024-12-10&zone=DE-LU", "GET https://dvhub.online/api/prices?start=2024-12-07&end=2024-12-10&zone=DE-LU", "GET https://dvhub.online/api/prices?start=2024-12-07&end=2024-12-10&zone=DE-LU"],
-    "waits": [2, 4]
+    "waits": [2, 4],
+    "messages": [
+     ["WARNING", "prediction.feedintariffdvhubonline", "dvhub.online price request attempt 1/3 failed: EOS parity: fixture fails GET https://dvhub.online/api/prices?start=2024-12-07&end=2024-12-10&zone=DE-LU"],
+     ["WARNING", "prediction.feedintariffdvhubonline", "dvhub.online price request attempt 2/3 failed: EOS parity: fixture fails GET https://dvhub.online/api/prices?start=2024-12-07&end=2024-12-10&zone=DE-LU"],
+     ["WARNING", "prediction.feedintariffdvhubonline", "dvhub.online price request attempt 3/3 failed: EOS parity: fixture fails GET https://dvhub.online/api/prices?start=2024-12-07&end=2024-12-10&zone=DE-LU"]
+    ]
    }
   },
   {
@@ -11818,7 +12070,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": [null, [], {}, {\\\"ts\\\": \\\"bad\\\", \\\"price\\\": 2}, {\\\"ts\\\": 1733785200, \\\"price\\\": \\\"bad\\\"}, {\\\"ts\\\": 1733785200, \\\"price\\\": \\\" 4_2 \\\"}, {\\\"ts\\\": 1733786100, \\\"price\\\": true}, {\\\"ts\\\": 1733787000, \\\"price\\\": null}]}\"}]"
    },
@@ -11861,7 +12114,15 @@
     "highest": 1733786100000000,
     "updated": 1733785200000000,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-12-07&end=2024-12-10&zone=DE-LU"],
-    "waits": []
+    "waits": [],
+    "messages": [
+     ["WARNING", "prediction.feedintariffdvhubonline", "Skipping malformed dvhub.online price entry None: 'NoneType' object is not subscriptable"],
+     ["WARNING", "prediction.feedintariffdvhubonline", "Skipping malformed dvhub.online price entry []: list indices must be integers or slices, not str"],
+     ["WARNING", "prediction.feedintariffdvhubonline", "Skipping malformed dvhub.online price entry {}: 'ts'"],
+     ["WARNING", "prediction.feedintariffdvhubonline", "Skipping malformed dvhub.online price entry {'ts': 'bad', 'price': 2}: Date string bad does not match any known formats."],
+     ["WARNING", "prediction.feedintariffdvhubonline", "Skipping malformed dvhub.online price entry {'ts': 1733785200, 'price': 'bad'}: could not convert string to float: 'bad'"],
+     ["WARNING", "prediction.feedintariffdvhubonline", "Skipping malformed dvhub.online price entry {'ts': 1733787000, 'price': None}: float() argument must be a string or a real number, not 'NoneType'"]
+    ]
    }
   },
   {
@@ -11886,7 +12147,8 @@
      "mirror": [],
      "prior": [],
      "highest": null,
-     "force": false
+     "force": false,
+     "updates": 1
     },
     "fixtures": "[{\"method\": \"GET\", \"url\": \"https://dvhub.online/api/prices\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"data\\\": [{\\\"ts\\\": 1000000000000000000000000000000, \\\"price\\\": 2}]}\"}]"
    },
@@ -11901,7 +12163,8 @@
     "highest": null,
     "updated": 1733785200000000,
     "outgoing": ["GET https://dvhub.online/api/prices?start=2024-12-07&end=2024-12-10&zone=DE-LU"],
-    "waits": []
+    "waits": [],
+    "messages": []
    }
   }
  ]

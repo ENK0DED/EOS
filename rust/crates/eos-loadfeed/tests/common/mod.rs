@@ -104,6 +104,18 @@ pub fn date(pair: &G) -> DateTime {
     )
     .unwrap()
 }
+/// Run `f` and return what it logs from `level` on, as `parity/logcapture.py` does.
+pub fn logged<T>(level: eos_log::Level, f: impl FnOnce() -> T) -> (T, G) {
+    let (value, entries) = eos_log::capture(level, f);
+    let messages = G::list(entries.into_iter().map(|e| {
+        G::list([
+            G::from(e.level.name()),
+            G::from(e.module),
+            G::Str(e.message),
+        ])
+    }));
+    (value, messages)
+}
 pub fn floats(f: &[f64]) -> G {
     G::Array(Array::from_f64(&[f.len()], f))
 }
@@ -113,7 +125,7 @@ pub fn integers(v: &[i64]) -> G {
 pub fn result(
     seq: &mut DataSequence,
     transport: &Fixtures,
-    error: Option<DataError>,
+    (error, messages): (Option<DataError>, G),
     events: Option<Vec<G>>,
 ) -> G {
     let class = seq.record_class().clone();
@@ -156,6 +168,7 @@ pub fn result(
             "outgoing",
             G::list(transport.outgoing().into_iter().map(G::Str)),
         ),
+        ("messages", messages),
     ];
     if let Some(events) = events {
         entries.push(("events", G::List(events)))

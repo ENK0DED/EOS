@@ -8,6 +8,7 @@ from pydantic import Field
 from akkudoktoreos.core.dataabc import DataContainer, DataProvider, DataRecord
 from parity.case import Case
 from parity.datastandin import ParityRecord, decode, encode, error, stand_ins
+from parity.logcapture import messages
 from parity.targets.datasequence import FALL, _ctx, _quiet, dt
 from parity.targets.datetimeutil import _bundled_zone_data, _context, _frozen_clock
 
@@ -113,10 +114,10 @@ async def _exercise(force: bool) -> list[Any]:
 
 
 def run(ctx: dict[str, Any], active: list[str], failing: list[str], force: bool) -> list[Any]:
-    """Run one provider configuration with fresh instances."""
+    """Run one provider configuration with fresh instances. The second item is the log."""
     Source.calls, Source.active, Source.failing = [], active, failing
-    with _context(ctx), stand_ins({}):
-        return asyncio.run(_exercise(force))
+    with _context(ctx), stand_ins({}), messages() as logged:
+        return [asyncio.run(_exercise(force)), logged]
 
 
 def record() -> list[Case]:

@@ -382,8 +382,8 @@ class PlanData:
     def reported_run(self) -> datetime | None:
         """Time of the last run as the health of the server reports it.
 
-        A server that has never optimized reports the current time here (a fault of
-        the server), so it means a new run only while a plan exists.
+        None before the first run. Older servers report the current time
+        then, so it means a new run only while a plan exists.
         """
         return parse_datetime((self.health.get("energy-management") or {}).get("last_run_datetime"))
 

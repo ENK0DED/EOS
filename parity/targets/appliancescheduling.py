@@ -32,6 +32,7 @@ from akkudoktoreos.devices import appliancescheduling as sch
 from akkudoktoreos.devices.devicesabc import ConsumerDeadlinePolicy, ConsumerScheduleMode
 from akkudoktoreos.devices.settings.homeappliancesettings import HomeApplianceCommonSettings
 from parity.case import Case
+from parity.logcapture import messages
 from parity.targets import datetimeutil as dtu_target
 from parity.targets.appliancehistory import int_of, py_int
 from parity.targets import timewindow as tw_target
@@ -313,7 +314,10 @@ def appliance_times(
     ignore_gap: bool,
     steps: list[list[Any]],
 ) -> Any:
-    """``ApplianceTimes(...)`` and the result of each step in order (``plan`` comes last)."""
+    """``ApplianceTimes(...)`` and the result of each step in order (``plan`` comes last).
+
+    The last element is a dict with the messages of all steps as ``log``.
+    """
 
     def run() -> Any:
         times = _times(
@@ -325,7 +329,9 @@ def appliance_times(
             ignore_deadline,
             ignore_gap,
         )
-        return [_step(times, step) for step in steps]
+        with messages() as log:
+            results = [_step(times, step) for step in steps]
+        return [*results, {"log": log}]
 
     return dtu_target._call(ctx, run)
 
@@ -348,7 +354,7 @@ def household(
     ``allow_missing``. The result has the plan of each appliance, its pinned run, whether a
     daily one has no room and whether the first starts miss the deadline, and the
     estimates over the tail (``skip_planned_days`` False), over the horizon and the tail
-    (True) and over the horizon (False).
+    (True) and over the horizon (False). ``log`` has the messages.
     """
 
     def run() -> Any:
@@ -394,7 +400,12 @@ def household(
             "horizon": [float(v) for v in horizon],
         }
 
-    return dtu_target._call(ctx, run)
+    def logged() -> Any:
+        with messages() as log:
+            result = run()
+        return {**result, "log": log}
+
+    return dtu_target._call(ctx, logged)
 
 
 def _run_of(desc: list[Any]) -> sch.ApplianceRun:

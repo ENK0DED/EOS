@@ -11,7 +11,7 @@ use crate::common::{
     now_in,
 };
 use crate::feedintariff::ProviderState;
-use crate::forecast::{self, Market};
+use crate::forecast::{self, Market, Source};
 
 /// Provider id.
 pub const PROVIDER_ID: &str = "FeedInTariffAkkudoktor";
@@ -54,7 +54,13 @@ pub fn request_cached(
         PROVIDER_ID,
         None,
         || {
-            get_with_retries(transport, &url, &arguments, sleep, |response| {
+            let failed = |attempt, error: &str| {
+                eos_log::warning!(
+                    "prediction.feedintariffakkudoktor",
+                    "Akkudoktor feed-in tariff request attempt {attempt}/3 failed: {error}"
+                );
+            };
+            get_with_retries(transport, &url, &arguments, sleep, failed, |response| {
                 Ok(response.content.clone())
             })
         },
@@ -129,7 +135,7 @@ pub fn update_with_training(
     training.reset();
     let start = forecast::start(inputs)?;
     let fetched = fetch(state).and_then(|values| parse_data(&values, inputs));
-    let first = forecast::accept(sequence, state, start, fetched, None)?;
+    let first = forecast::accept(sequence, state, start, fetched, Source::Akkudoktor)?;
     forecast::finish(
         sequence,
         fees,

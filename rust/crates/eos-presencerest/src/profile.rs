@@ -185,7 +185,7 @@ fn delete(
     let removed = store
         .delete(ty, name)
         .map_err(|e| failure(e, "delete", kind, name))?;
-    runtime::log("DEBUG", &removed.log);
+    eos_log::debug!("devices.profile.profilestore", "{}", removed.log);
     Ok(entry(store, ty, name)?.unwrap_or(Value::None))
 }
 
@@ -225,7 +225,7 @@ pub(crate) fn handle(endpoint: &str, args: &Arguments, state: &State<'_>) -> Res
             let saved = store
                 .save(name, &document)
                 .map_err(|e| failure(e, "save", kind, name))?;
-            runtime::log("DEBUG", &saved.log);
+            eos_log::debug!("devices.profile.profilestore", "{}", saved.log);
             dump(&document)
         }
         "delete_profile" => delete(store, state.config, ty, name),

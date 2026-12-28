@@ -21,6 +21,7 @@ eos-coremodel.workspace = true
 # The calibration of the raw quantiles (`elecpricecalibration.py`), ported there.
 eos-elecprice.workspace = true
 eos-gbm.workspace = true
+eos-log.workspace = true
 eos-numeric.workspace = true
 eos-pydantic.workspace = true
 eos-requests.workspace = true

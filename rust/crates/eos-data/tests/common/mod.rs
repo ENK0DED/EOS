@@ -39,6 +39,19 @@ pub fn setup(what: impl std::fmt::Display) -> Error {
     Error::Value(format!("setup: {what}"))
 }
 
+/// What `f` logs, as `parity/logcapture.py` records it, after its result.
+pub fn logged<R>(f: impl FnOnce() -> R) -> (R, Golden) {
+    let (result, entries) = eos_log::capture(eos_log::Level::Info, f);
+    let messages = entries.into_iter().map(|e| {
+        Golden::list([
+            Golden::from(e.level.name()),
+            Golden::from(e.module),
+            Golden::Str(e.message),
+        ])
+    });
+    (result, Golden::list(messages))
+}
+
 /// `to_datetime(iso, in_timezone=zone)`.
 pub fn datetime(iso: &str, zone: &str) -> Result<DateTime, Error> {
     match to_datetime(

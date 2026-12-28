@@ -10,7 +10,6 @@ use std::os::unix::ffi::OsStrExt;
 use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
-use std::sync::{Arc, Mutex};
 
 use eos_core::pathlib::Fs;
 use eos_parity::{Call, Case, Error, Report, Value as Golden};
@@ -272,16 +271,9 @@ fn store_call(call: &Call) -> Result<(Golden, Option<&'static str>), Error> {
         }
         uuids.push(bytes);
     }
-    let logged = Arc::new(Mutex::new(Vec::<String>::new()));
-    let sink = Arc::clone(&logged);
     let mut ids = uuids.into_iter();
     let io = StoreIo {
         uuid4: Box::new(move || ids.next().unwrap_or([0; 16])),
-        log_error: Box::new(move |line| {
-            if let Ok(mut lines) = sink.lock() {
-                lines.push(line.to_owned());
-            }
-        }),
     };
     let path = call.arg("path")?.as_str()?.replace("<root>", &root_text);
     let result = with_context(
@@ -300,7 +292,9 @@ fn store_call(call: &Call) -> Result<(Golden, Option<&'static str>), Error> {
             let mut steps = Vec::new();
             let mut first_error = None;
             for op in call.arg("ops")?.as_list()? {
-                let outcome = run(&store, op, &root)?;
+                let (outcome, log) =
+                    eos_log::capture(eos_log::Level::Info, || run(&store, op, &root));
+                let outcome = outcome?;
                 if let (None, Ok(Golden::List(error))) = (first_error, outcome.get("error"))
                     && let Some(Golden::Str(class)) = error.first()
                 {
@@ -310,13 +304,12 @@ fn store_call(call: &Call) -> Result<(Golden, Option<&'static str>), Error> {
                         "other"
                     });
                 }
-                let log = logged
-                    .lock()
-                    .map(|mut lines| std::mem::take(&mut *lines))
-                    .unwrap_or_default();
                 steps.push(Golden::map([
                     ("outcome", outcome),
-                    ("log", Golden::list(log.into_iter().map(Golden::Str))),
+                    (
+                        "log",
+                        Golden::list(log.into_iter().map(|entry| Golden::Str(entry.message))),
+                    ),
                     ("folder", listing(&root)),
                 ]));
             }
@@ -442,18 +435,11 @@ fn huge_string_under_a_memory_limit() -> Result<(), Error> {
     text.extend(std::iter::repeat_n('a', 4_194_304));
     text.push_str("\"}");
     fs::write(&path, text).map_err(setup)?;
-    let logged = Arc::new(Mutex::new(Vec::<String>::new()));
-    let sink = Arc::clone(&logged);
     let io = StoreIo {
         uuid4: Box::new(|| [0; 16]),
-        log_error: Box::new(move |line| {
-            if let Ok(mut lines) = sink.lock() {
-                lines.push(line.to_owned());
-            }
-        }),
     };
     let context = Context::new(TzSource::Bundled, Environ::tz("UTC"), Clock::Frozen(0));
-    let entries = with_context(context, || -> Result<Vec<Value>, Error> {
+    let read = || -> Result<Vec<Value>, Error> {
         let store = AbsenceStore::new(
             Fs::current().map_err(setup)?,
             path.as_os_str().as_bytes(),
@@ -463,11 +449,10 @@ fn huge_string_under_a_memory_limit() -> Result<(), Error> {
         )
         .map_err(setup)?;
         store.entries().map_err(setup)
-    })?;
-    let log = logged
-        .lock()
-        .map(|lines| lines.join("\n"))
-        .unwrap_or_default();
+    };
+    let (entries, log) = eos_log::capture(eos_log::Level::Error, || with_context(context, read));
+    let entries = entries?;
+    let log = log.first().map_or("", |entry| entry.message.as_str());
     let moved = !path.exists() && root.join("absences.json.damaged-0").exists();
     let _ = fs::remove_dir_all(&root);
     if !entries.is_empty() || !moved || !log.contains("(invalid absence, model_type)") {

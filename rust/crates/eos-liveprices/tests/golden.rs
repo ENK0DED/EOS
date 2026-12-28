@@ -153,9 +153,23 @@ fn replay(steps: &[Json]) -> G {
             let micros = step["micros"].as_i64().unwrap_or(0);
             let clock = Clock::Frozen(step["now"].as_i64().unwrap() * 1_000_000 + micros);
             let context = Context::new(TzSource::Bundled, Environ::tz("UTC"), clock);
-            let result = with_context(context, || {
-                prediction.update_provider(&id, &mut inputs, false, force)
+            let (result, entries) = eos_log::capture(eos_log::Level::Info, || {
+                with_context(context, || {
+                    prediction.update_provider(&id, &mut inputs, false, force)
+                })
             });
+            // The recorder has no file cache, and calls the provider itself, not the energy
+            // management that logs its failure.
+            let entries = entries
+                .into_iter()
+                .filter(|e| !["core.ems", "core.cache"].contains(&e.module));
+            let messages = G::list(entries.map(|e| {
+                G::list([
+                    G::from(e.level.name()),
+                    G::from(e.module),
+                    G::Str(e.message),
+                ])
+            }));
             if !PROVIDERS.contains(&id.as_str()) {
                 result.unwrap();
                 continue;
@@ -191,6 +205,7 @@ fn replay(steps: &[Json]) -> G {
                         G::list([G::Str(e.class.clone()), G::Str(e.py_str())])
                     }),
                 ),
+                ("messages", messages),
                 ("outgoing", G::list(outgoing)),
                 ("highest", highest),
                 ("records", G::Int(sequence.len() as i64)),

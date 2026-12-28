@@ -31,6 +31,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 /// Identifier in the prediction registry.
 pub const PROVIDER_ID: &str = "ElecPriceResidualLoad";
+const MODULE: &str = "prediction.elecpriceresidualload";
 /// Selection by ElecPriceCommonSettings.provider.
 pub fn enabled(selected: Option<&str>) -> bool {
     selected == Some(PROVIDER_ID)
@@ -142,19 +143,35 @@ pub fn request_forecast(
         state: inputs.state,
         wait: inputs.wait,
     };
-    let other = match ec::request_forecast(&mut fallback, start, transport) {
+    let answer = ec::request_forecast(&mut fallback, start, transport).and_then(|other| {
+        let (stamps, prices) = (other.unix_seconds.len(), other.price.len());
+        if other.unit.split_whitespace().collect::<String>() != "EUR/MWh" {
+            Err(DataError::value(format!(
+                "Unexpected Energy-Charts price unit: {}",
+                other.unit
+            )))
+        } else if stamps != prices {
+            Err(DataError::value(format!(
+                "zip() argument 2 is {} than argument 1",
+                if prices < stamps { "shorter" } else { "longer" }
+            )))
+        } else {
+            Ok(other)
+        }
+    });
+    let other = match answer {
         Ok(other) => other,
         Err(e) if source_outage(&e) => {
+            eos_log::warning!(
+                MODULE,
+                "ElecPriceResidualLoad: Energy-Charts fallback failed ({})",
+                e.log_str()
+            );
             fallback.state.source.pause(&e);
             return primary;
         }
         Err(e) => return Err(e),
     };
-    if other.unit.split_whitespace().collect::<String>() != "EUR/MWh"
-        || other.price.len() != other.unix_seconds.len()
-    {
-        return primary;
-    }
     if other.price.len() > MAX_SLOTS {
         return Err(bad_span());
     }
@@ -199,6 +216,11 @@ pub fn request_forecast(
     if prices.len() > MAX_SLOTS {
         return Err(bad_span());
     }
+    eos_log::info!(
+        MODULE,
+        "ElecPriceResidualLoad: Energy-Charts DE-LU filled {} missing SMARD slots",
+        prices.len() - before
+    );
     let license_info = match primary {
         Ok(p) => format!("{} / {}", p.license_info, other.license_info),
         Err(_) => other.license_info,
@@ -285,14 +307,15 @@ fn base_update(
     )
 }
 
-/// Replace only finite prices, repeating each hourly price on the native slot grid.
+/// Replace only finite prices, repeating each hourly price on the native slot grid. Returns
+/// how many slots were replaced and the time of the first one.
 pub fn replace_slots(
     sequence: &mut DataSequence,
     inputs: &mut PriceInputs<'_>,
     highest: i64,
     res: i64,
     point: &Series,
-) -> Result<bool> {
+) -> Result<Option<(usize, i64)>> {
     if res <= 0 || 3600 % res != 0 {
         return Err(bad_span());
     }
@@ -313,8 +336,9 @@ pub fn replace_slots(
         }
     }
     let Some((&first, &last)) = prices.keys().next().zip(prices.keys().next_back()) else {
-        return Ok(false);
+        return Ok(None);
     };
+    let replaced = prices.len();
     priceabc::write_series(
         sequence,
         KEYS.raw,
@@ -327,7 +351,7 @@ pub fn replace_slots(
         Some(&datetime_utc(first)?),
         Some(&datetime_utc(last + US_PER_SECOND)?),
     )?;
-    Ok(true)
+    Ok(Some((replaced, first)))
 }
 
 /// Side output for inspection. The optimization reads only the stored point prices.
@@ -481,9 +505,19 @@ fn apply_model(
     if needed(p, last, res)? <= 0 {
         return Ok(None);
     }
-    if !replace_slots(sequence, p, last, res, &out.forecast.point)? {
+    let Some((replaced, first)) = replace_slots(sequence, p, last, res, &out.forecast.point)?
+    else {
         return Ok(Some("model has no prices for the forecast period".into()));
-    }
+    };
+    eos_log::info!(
+        MODULE,
+        "ElecPriceResidualLoad: applied model prices for {replaced} slots from {} \
+         (issue day D={}, anchor {:+.2} ct/kWh, model month {})",
+        datetime_in(first, p.timezone)?.str()?,
+        known_day.plus_days(-1).iso(),
+        out.forecast.offset,
+        out.model_month.year_month()
+    );
     inputs.engine.fallback = (out.model_month != crate::core::month_start(known_day.plus_days(-1)))
         .then_some("Previous month's price model");
     atomic(
@@ -494,7 +528,7 @@ fn apply_model(
     Ok(None)
 }
 
-/// Run the base provider first. A model failure retains ETS and returns the log reason.
+/// Run the base provider first. A model failure retains ETS, is logged and returned.
 pub fn update(
     sequence: &mut DataSequence,
     inputs: &mut ResidualLoadInputs<'_, '_>,
@@ -538,8 +572,13 @@ pub fn update_with_training(
     if read(&path, 1 << 20)
         .and_then(|b| serde_json::from_slice::<Json>(&b).ok())
         .is_none_or(|v| v["model_basis"] != BASIS_VERSION)
+        && let Err(e) = std::fs::remove_file(path)
+        && e.kind() != std::io::ErrorKind::NotFound
     {
-        let _ = std::fs::remove_file(path);
+        eos_log::warning!(
+            MODULE,
+            "ElecPriceResidualLoad: could not retire obsolete uncertainty ({e})"
+        );
     }
     base_update(
         sequence,
@@ -562,8 +601,12 @@ pub fn update_with_training(
             })
         }
     };
-    Ok(apply_model(forecast, sequence, inputs)
-        .unwrap_or_else(|e| Some(format!("{}: {}", e.class, e.py_str()))))
+    let reason = apply_model(forecast, sequence, inputs)
+        .unwrap_or_else(|e| Some(format!("{}: {}", e.class, e.py_str())));
+    if let Some(reason) = &reason {
+        inputs.engine.log_fallback(reason);
+    }
+    Ok(reason)
 }
 
 #[cfg(test)]

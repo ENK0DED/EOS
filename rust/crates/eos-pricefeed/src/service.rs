@@ -13,28 +13,31 @@ pub(crate) fn http(e: eos_requests::Error) -> DataError {
     DataError::new(e.class().name(), e.message())
 }
 
+/// Request with three attempts. `failed` logs an attempt the service did not answer.
 pub(crate) fn get(
     transport: &dyn Transport,
     url: &str,
     args: &Arguments,
     wait: &dyn Fn(u64),
+    failed: impl Fn(u64, &str),
 ) -> Result<Vec<u8>> {
-    for attempt in 1..=3 {
-        match eos_requests::get(transport, url, args) {
-            Err(e)
-                if attempt < 3
-                    && (e.is_instance("Timeout") || e.is_instance("ConnectionError")) =>
-            {
-                wait(2 * attempt)
-            }
+    let mut attempt = 1;
+    loop {
+        let error = match eos_requests::get(transport, url, args) {
+            Err(e) if e.is_instance("Timeout") || e.is_instance("ConnectionError") => http(e),
             result => {
                 let response = result.map_err(http)?;
                 response.raise_for_status().map_err(http)?;
                 return Ok(response.content);
             }
+        };
+        failed(attempt, &error.message);
+        if attempt == 3 {
+            return Err(error);
         }
+        wait(2 * attempt);
+        attempt += 1;
     }
-    Err(DataError::runtime("Request failed without an exception"))
 }
 
 pub(crate) fn required(
@@ -99,9 +102,19 @@ pub(crate) fn bounded(body: &[u8]) -> Result<&str> {
     std::str::from_utf8(body).map_err(|_| DataError::value("Invalid JSON: invalid unicode"))
 }
 
-pub(crate) fn validate(body: &[u8], class: &Arc<ModelClass>, smard: Option<&str>) -> Result<Value> {
+/// The service of an answer, which names it in the message about an unexpected answer.
+#[derive(Clone, Copy)]
+pub(crate) enum Service {
+    Akkudoktor,
+    EnergyCharts,
+    /// With the kind of the answer.
+    Smard(&'static str),
+    Tibber,
+}
+
+pub(crate) fn validate(body: &[u8], class: &Arc<ModelClass>, service: Service) -> Result<Value> {
     model::model_validate_json(class, bounded(body)?, None).map_err(|mut e| {
-        if let Some(kind) = smard {
+        if let Service::Smard(kind) = service {
             // The provider validates bytes. A JSON syntax error retains its original input.
             if let Error::Validation(validation) = &mut e {
                 for line in &mut validation.errors {
@@ -110,7 +123,9 @@ pub(crate) fn validate(body: &[u8], class: &Arc<ModelClass>, smard: Option<&str>
                     }
                 }
             }
-            return DataError::value(format!("SMARD {kind} schema change: {e}"));
+            let text = format!("SMARD {kind} schema change: {e}");
+            eos_log::error!("prediction.elecpricesmard", "{text}");
+            return DataError::value(text);
         }
         let Error::Validation(validation) = e else {
             return DataError::from_model(e);
@@ -130,6 +145,12 @@ pub(crate) fn validate(body: &[u8], class: &Arc<ModelClass>, smard: Option<&str>
                 line.kind.type_name
             );
         }
+        let (module, name) = match service {
+            Service::Tibber => ("prediction.elecpricetibber", "Tibber"),
+            Service::Akkudoktor => ("prediction.elecpriceakkudoktor", "Akkudoktor"),
+            _ => ("prediction.elecpriceenergycharts", "Energy-Charts"),
+        };
+        eos_log::error!(module, "{name} schema change: {text}");
         DataError::value(text)
     })
 }

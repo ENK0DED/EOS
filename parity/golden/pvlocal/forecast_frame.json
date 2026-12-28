@@ -865,7 +865,8 @@
      "solar_azimuth": {"$shared": "s4"},
      "irradiance_unknown": {"$shared": "s5"}
     },
-    "calls": []
+    "calls": [],
+    "messages": []
    }
   },
   {
@@ -1637,7 +1638,8 @@
      "irradiance_unknown": {"$shared": "s5"},
      "snow_possible": {"$shared": "s6"}
     },
-    "calls": []
+    "calls": [],
+    "messages": []
    }
   },
   {
@@ -2411,7 +2413,10 @@
      "snow_possible": {"$shared": "s6"},
      "snow_coverage": {"$shared": "s9"}
     },
-    "calls": []
+    "calls": [],
+    "messages": [
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal snow: coverage 0% at run start, 0 correction(s) from 0 measured interval(s)."]
+    ]
    }
   },
   {
@@ -3204,6 +3209,9 @@
       1771657200000000,
       3600000000
      ]
+    ],
+    "messages": [
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal snow: coverage 3% at run start, 23 correction(s) from 168 measured interval(s)."]
     ]
    }
   },
@@ -3997,6 +4005,10 @@
       1771657200000000,
       3600000000
      ]
+    ],
+    "messages": [
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration: excluded probable outage/curtailment days [2026-02-15, 2026-02-18, 2026-02-19, 2026-02-20] (healthy reference 0.820)."],
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration over 24 intervals: global factor 0.846, 8 azimuth bins at 60-minute measurement resolution, MAE 0.434 -> 0.336 kWh per interval"]
     ]
    }
   },
@@ -4807,6 +4819,11 @@
       1771657200000000,
       3600000000
      ]
+    ],
+    "messages": [
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration: excluded 38 60-minute intervals with possible snow on the modules."],
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration over 12 intervals: global factor 0.874, 8 azimuth bins at 60-minute measurement resolution, MAE 0.461 -> 0.347 kWh per interval"],
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal snow: coverage 2% at run start, 24 correction(s) from 168 measured interval(s)."]
     ]
    }
   },
@@ -5618,6 +5635,11 @@
       1771657200000000,
       3600000000
      ]
+    ],
+    "messages": [
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration: excluded 38 60-minute intervals with possible snow on the modules."],
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration over 12 intervals: global factor 0.874, 8 azimuth bins at 60-minute measurement resolution, MAE 0.461 -> 0.347 kWh per interval"],
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal snow: coverage 21% at run start, 24 correction(s) from 168 measured interval(s)."]
     ]
    }
   },
@@ -6428,6 +6450,9 @@
      ],
      ["report_conversion_failure", "PVForecastAkkudoktorLocal calibration", "PVForecastAkkudoktorLocal calibration: PV meter energy conversion failed - using the uncalibrated model: bad readings"],
      ["report_conversion_failure", "PVForecastAkkudoktorLocal snow feedback", "PVForecastAkkudoktorLocal snow feedback: PV meter energy conversion failed - using the weather-only snow model: bad readings"]
+    ],
+    "messages": [
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal snow: coverage 0% at run start, 0 correction(s) from 0 measured interval(s)."]
     ]
    }
   },
@@ -7238,6 +7263,9 @@
       3600000000
      ],
      ["report_conversion_failure", "PVForecastAkkudoktorLocal calibration", "PVForecastAkkudoktorLocal calibration: PV meter energy conversion failed - using the uncalibrated model: bad readings"]
+    ],
+    "messages": [
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal snow: coverage 3% at run start, 23 correction(s) from 168 measured interval(s)."]
     ]
    }
   },
@@ -8048,6 +8076,11 @@
       3600000000
      ],
      ["report_conversion_failure", "PVForecastAkkudoktorLocal snow feedback", "PVForecastAkkudoktorLocal snow feedback: PV meter energy conversion failed - using the weather-only snow model: bad readings"]
+    ],
+    "messages": [
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration: excluded 38 60-minute intervals with possible snow on the modules."],
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration over 12 intervals: global factor 0.874, 8 azimuth bins at 60-minute measurement resolution, MAE 0.461 -> 0.347 kWh per interval"],
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal snow: coverage 0% at run start, 0 correction(s) from 0 measured interval(s)."]
     ]
    }
   },
@@ -9434,7 +9467,8 @@
      "solar_azimuth": {"$shared": "s18"},
      "irradiance_unknown": {"$shared": "s19"}
     },
-    "calls": []
+    "calls": [],
+    "messages": []
    }
   },
   {
@@ -10822,7 +10856,8 @@
      "irradiance_unknown": {"$shared": "s19"},
      "snow_possible": {"$shared": "s20"}
     },
-    "calls": []
+    "calls": [],
+    "messages": []
    }
   },
   {
@@ -12212,7 +12247,10 @@
      "snow_possible": {"$shared": "s20"},
      "snow_coverage": {"$shared": "s23"}
     },
-    "calls": []
+    "calls": [],
+    "messages": [
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal snow: coverage 0% at run start, 0 correction(s) from 0 measured interval(s)."]
+    ]
    }
   },
   {
@@ -13621,6 +13659,9 @@
       1796230800000000,
       3600000000
      ]
+    ],
+    "messages": [
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal snow: coverage 0% at run start, 22 correction(s) from 166 measured interval(s)."]
     ]
    }
   },
@@ -15030,6 +15071,10 @@
       1796230800000000,
       3600000000
      ]
+    ],
+    "messages": [
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration: excluded probable outage/curtailment days [2026-11-29] (healthy reference 0.854)."],
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration over 18 intervals: global factor 0.538, 8 azimuth bins at 60-minute measurement resolution, MAE 0.920 -> 0.718 kWh per interval"]
     ]
    }
   },
@@ -16456,6 +16501,11 @@
       1796230800000000,
       3600000000
      ]
+    ],
+    "messages": [
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration: excluded 29 60-minute intervals with possible snow on the modules."],
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration over 17 intervals: global factor 0.742, 8 azimuth bins at 60-minute measurement resolution, MAE 0.996 -> 0.864 kWh per interval"],
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal snow: coverage 0% at run start, 15 correction(s) from 166 measured interval(s)."]
     ]
    }
   },
@@ -17883,6 +17933,11 @@
       1796230800000000,
       3600000000
      ]
+    ],
+    "messages": [
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration: excluded 29 60-minute intervals with possible snow on the modules."],
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration over 17 intervals: global factor 0.742, 8 azimuth bins at 60-minute measurement resolution, MAE 0.996 -> 0.864 kWh per interval"],
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal snow: coverage 0% at run start, 15 correction(s) from 166 measured interval(s)."]
     ]
    }
   },
@@ -19309,6 +19364,9 @@
      ],
      ["report_conversion_failure", "PVForecastAkkudoktorLocal calibration", "PVForecastAkkudoktorLocal calibration: PV meter energy conversion failed - using the uncalibrated model: bad readings"],
      ["report_conversion_failure", "PVForecastAkkudoktorLocal snow feedback", "PVForecastAkkudoktorLocal snow feedback: PV meter energy conversion failed - using the weather-only snow model: bad readings"]
+    ],
+    "messages": [
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal snow: coverage 0% at run start, 0 correction(s) from 0 measured interval(s)."]
     ]
    }
   },
@@ -20115,7 +20173,8 @@
      "solar_azimuth": {"$shared": "s28"},
      "irradiance_unknown": {"$shared": "s5"}
     },
-    "calls": []
+    "calls": [],
+    "messages": []
    }
   },
   {
@@ -20923,7 +20982,8 @@
      "irradiance_unknown": {"$shared": "s5"},
      "snow_possible": {"$shared": "s5"}
     },
-    "calls": []
+    "calls": [],
+    "messages": []
    }
   },
   {
@@ -21733,7 +21793,8 @@
      "snow_possible": {"$shared": "s5"},
      "snow_coverage": {"$shared": "s29"}
     },
-    "calls": []
+    "calls": [],
+    "messages": []
    }
   },
   {
@@ -22562,7 +22623,8 @@
       1782489600000000,
       3600000000
      ]
-    ]
+    ],
+    "messages": []
    }
   },
   {
@@ -23391,6 +23453,10 @@
       1782489600000000,
       3600000000
      ]
+    ],
+    "messages": [
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration: excluded probable outage/curtailment days [2026-06-20, 2026-06-23, 2026-06-24, 2026-06-25] (healthy reference 0.614)."],
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration over 27 intervals: global factor 0.566, 8 azimuth bins at 60-minute measurement resolution, MAE 1.445 -> 0.434 kWh per interval"]
     ]
    }
   },
@@ -24237,6 +24303,10 @@
       1782489600000000,
       3600000000
      ]
+    ],
+    "messages": [
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration: excluded probable outage/curtailment days [2026-06-20, 2026-06-23, 2026-06-24, 2026-06-25] (healthy reference 0.614)."],
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration over 27 intervals: global factor 0.566, 8 azimuth bins at 60-minute measurement resolution, MAE 1.445 -> 0.434 kWh per interval"]
     ]
    }
   },
@@ -25084,6 +25154,10 @@
       1782489600000000,
       3600000000
      ]
+    ],
+    "messages": [
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration: excluded probable outage/curtailment days [2026-06-20, 2026-06-23, 2026-06-24, 2026-06-25] (healthy reference 0.614)."],
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration over 27 intervals: global factor 0.566, 8 azimuth bins at 60-minute measurement resolution, MAE 1.445 -> 0.434 kWh per interval"]
     ]
    }
   },
@@ -25930,7 +26004,8 @@
      ],
      ["report_conversion_failure", "PVForecastAkkudoktorLocal calibration", "PVForecastAkkudoktorLocal calibration: PV meter energy conversion failed - using the uncalibrated model: bad readings"],
      ["report_conversion_failure", "PVForecastAkkudoktorLocal snow feedback", "PVForecastAkkudoktorLocal snow feedback: PV meter energy conversion failed - using the weather-only snow model: bad readings"]
-    ]
+    ],
+    "messages": []
    }
   },
   {
@@ -26672,7 +26747,8 @@
      "solar_azimuth": {"$shared": "s37"},
      "irradiance_unknown": {"$shared": "s5"}
     },
-    "calls": []
+    "calls": [],
+    "messages": []
    }
   },
   {
@@ -27416,7 +27492,8 @@
      "irradiance_unknown": {"$shared": "s5"},
      "snow_possible": {"$shared": "s5"}
     },
-    "calls": []
+    "calls": [],
+    "messages": []
    }
   },
   {
@@ -28162,7 +28239,8 @@
      "snow_possible": {"$shared": "s5"},
      "snow_coverage": {"$shared": "s29"}
     },
-    "calls": []
+    "calls": [],
+    "messages": []
    }
   },
   {
@@ -28927,7 +29005,8 @@
       1775260800000000,
       3600000000
      ]
-    ]
+    ],
+    "messages": []
    }
   },
   {
@@ -29692,6 +29771,10 @@
       1775260800000000,
       3600000000
      ]
+    ],
+    "messages": [
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration: excluded probable outage/curtailment days [2026-03-29, 2026-04-03] (healthy reference 0.600)."],
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration over 23 intervals: global factor 0.522, 8 azimuth bins at 60-minute measurement resolution, MAE 1.004 -> 0.534 kWh per interval"]
     ]
    }
   },
@@ -30474,6 +30557,10 @@
       1775260800000000,
       3600000000
      ]
+    ],
+    "messages": [
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration: excluded probable outage/curtailment days [2026-03-29, 2026-04-03] (healthy reference 0.600)."],
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration over 23 intervals: global factor 0.522, 8 azimuth bins at 60-minute measurement resolution, MAE 1.004 -> 0.534 kWh per interval"]
     ]
    }
   },
@@ -31257,6 +31344,10 @@
       1775260800000000,
       3600000000
      ]
+    ],
+    "messages": [
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration: excluded probable outage/curtailment days [2026-03-29, 2026-04-03] (healthy reference 0.600)."],
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration over 23 intervals: global factor 0.522, 8 azimuth bins at 60-minute measurement resolution, MAE 1.004 -> 0.534 kWh per interval"]
     ]
    }
   },
@@ -32039,7 +32130,8 @@
      ],
      ["report_conversion_failure", "PVForecastAkkudoktorLocal calibration", "PVForecastAkkudoktorLocal calibration: PV meter energy conversion failed - using the uncalibrated model: bad readings"],
      ["report_conversion_failure", "PVForecastAkkudoktorLocal snow feedback", "PVForecastAkkudoktorLocal snow feedback: PV meter energy conversion failed - using the weather-only snow model: bad readings"]
-    ]
+    ],
+    "messages": []
    }
   },
   {
@@ -32115,7 +32207,12 @@
      "snow_possible": {"$shared": "s46"},
      "snow_coverage": {"$shared": "s47"}
     },
-    "calls": []
+    "calls": [],
+    "messages": [
+     ["WARNING", "prediction.pvforecastakkudoktorlocal", "Plane without peakpower skipped by local pvforecast."],
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration is enabled but measurement.pv_production_emr_keys is not configured - skipping."],
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal snow: coverage 100% at run start, 0 correction(s) from 0 measured interval(s)."]
+    ]
    }
   },
   {
@@ -32197,6 +32294,11 @@
       ["pv_meter"],
       "PVForecastAkkudoktorLocal"
      ]
+    ],
+    "messages": [
+     ["WARNING", "prediction.pvforecastakkudoktorlocal", "Plane without peakpower skipped by local pvforecast."],
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration: no PV measurements yet - skipping."],
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal snow: coverage 100% at run start, 0 correction(s) from 0 measured interval(s)."]
     ]
    }
   },
@@ -32606,6 +32708,12 @@
       1771286400000000,
       3600000000
      ]
+    ],
+    "messages": [
+     ["WARNING", "prediction.pvforecastakkudoktorlocal", "Plane without peakpower skipped by local pvforecast."],
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration: excluded 10 60-minute intervals with possible snow on the modules."],
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration: only 8 usable 60-minute intervals - skipping."],
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal snow: coverage 100% at run start, 7 correction(s) from 48 measured interval(s)."]
     ]
    }
   },
@@ -32987,7 +33095,8 @@
       1771286400000000,
       3600000000
      ]
-    ]
+    ],
+    "messages": []
    }
   },
   {
@@ -33026,7 +33135,8 @@
      "solar_azimuth": {"$shared": "s50"},
      "irradiance_unknown": {"$shared": "s51"}
     },
-    "calls": []
+    "calls": [],
+    "messages": []
    }
   },
   {
@@ -33065,7 +33175,8 @@
      "solar_azimuth": {"$shared": "s50"},
      "irradiance_unknown": {"$nd": {"dtype": "|b1", "shape": [93], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}}
     },
-    "calls": []
+    "calls": [],
+    "messages": []
    }
   },
   {
@@ -33104,7 +33215,8 @@
      "solar_azimuth": {"$shared": "s50"},
      "irradiance_unknown": {"$shared": "s51"}
     },
-    "calls": []
+    "calls": [],
+    "messages": []
    }
   },
   {
@@ -33143,7 +33255,8 @@
      "solar_azimuth": {"$shared": "s50"},
      "irradiance_unknown": {"$nd": {"dtype": "|b1", "shape": [93], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQEBAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}}
     },
-    "calls": []
+    "calls": [],
+    "messages": []
    }
   },
   {
@@ -33182,7 +33295,8 @@
      "solar_azimuth": {"$shared": "s50"},
      "irradiance_unknown": {"$nd": {"dtype": "|b1", "shape": [93], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}}
     },
-    "calls": []
+    "calls": [],
+    "messages": []
    }
   },
   {
@@ -33245,7 +33359,10 @@
      "snow_possible": {"$nd": {"dtype": "|b1", "shape": [96], "b64": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB"}},
      "snow_coverage": {"$nd": {"dtype": "<f8", "shape": [96], "zlib": "eNpjYBgFo2CgwQf7QxM5FjKmvLVvURZ0Yj7xyt5jq+RjFp0X9lzuSi1sE57an7mhpcrx5ZH9hCzjY5wRD+wfpeXriorcs3/4cvoK6Zpr9kt+lJ8Tq7hNMg0AoiQ8zQ=="}}
     },
-    "calls": []
+    "calls": [],
+    "messages": [
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal snow: coverage 0% at run start, 0 correction(s) from 0 measured interval(s)."]
+    ]
    }
   },
   {
@@ -34038,6 +34155,10 @@
       1771657200000000,
       3600000000
      ]
+    ],
+    "messages": [
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration: excluded probable outage/curtailment days [2026-02-15, 2026-02-20] (healthy reference 0.901)."],
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration over 17 intervals: global factor 0.722, 8 azimuth bins at 60-minute measurement resolution, MAE 0.586 -> 0.472 kWh per interval"]
     ]
    }
   },
@@ -34848,6 +34969,11 @@
       1771657200000000,
       3600000000
      ]
+    ],
+    "messages": [
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration: excluded 26 60-minute intervals with possible snow on the modules."],
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration over 12 intervals: global factor 0.874, 8 azimuth bins at 60-minute measurement resolution, MAE 0.461 -> 0.347 kWh per interval"],
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal snow: coverage 2% at run start, 14 correction(s) from 156 measured interval(s)."]
     ]
    }
   },
@@ -35642,6 +35768,9 @@
       1771657200000000,
       3600000000
      ]
+    ],
+    "messages": [
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal snow: coverage 23% at run start, 14 correction(s) from 156 measured interval(s)."]
     ]
    }
   },
@@ -36471,6 +36600,10 @@
       1782489600000000,
       3600000000
      ]
+    ],
+    "messages": [
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration: excluded probable outage/curtailment days [2026-06-20, 2026-06-23, 2026-06-24, 2026-06-25] (healthy reference 0.615)."],
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration over 27 intervals: global factor 0.566, 8 azimuth bins at 60-minute measurement resolution, MAE 1.445 -> 0.434 kWh per interval"]
     ]
    }
   },
@@ -37317,6 +37450,10 @@
       1782489600000000,
       3600000000
      ]
+    ],
+    "messages": [
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration: excluded probable outage/curtailment days [2026-06-20, 2026-06-23, 2026-06-24, 2026-06-25] (healthy reference 0.615)."],
+     ["INFO", "prediction.pvforecastakkudoktorlocal", "PVForecastAkkudoktorLocal calibration over 27 intervals: global factor 0.566, 8 azimuth bins at 60-minute measurement resolution, MAE 1.445 -> 0.434 kWh per interval"]
     ]
    }
   },
@@ -38147,7 +38284,8 @@
       1782489600000000,
       3600000000
      ]
-    ]
+    ],
+    "messages": []
    }
   }
  ]

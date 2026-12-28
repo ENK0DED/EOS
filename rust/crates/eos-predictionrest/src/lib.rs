@@ -67,15 +67,13 @@ pub trait Runtime {
     ) -> DataResult<()>;
 
     /// The latest optimization for the overview, `None` before the first one.
-    fn plan(&mut self, config: &ConfigEos) -> Option<overview::Plan> {
-        let _ = config;
+    fn plan(&mut self) -> Option<overview::Plan> {
         None
     }
 
     /// The stored status of the adaptive PV forecast for the overview. Reading it must not
     /// create, change or download anything.
-    fn pv_learning(&mut self, config: &ConfigEos) -> Option<Value> {
-        let _ = config;
+    fn pv_learning(&mut self) -> Option<Value> {
         None
     }
 

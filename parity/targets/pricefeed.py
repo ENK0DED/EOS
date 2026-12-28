@@ -26,6 +26,7 @@ from akkudoktoreos.prediction.elecpriceakkudoktor import ElecPriceAkkudoktor
 from akkudoktoreos.prediction.elecpricetibber import ElecPriceTibber
 from akkudoktoreos.utils.datetimeutil import to_datetime, to_duration
 from parity.case import Case
+from parity.logcapture import messages
 from parity.pricestandin import Network, fee_provider, instant, stand_ins, uncached
 from parity.rest.harness import Fixture
 from parity.targets.datetimeutil import frozen_process
@@ -47,6 +48,14 @@ START = 1733785200
 ZONE = "Europe/Berlin"
 
 
+async def _update(provider: Any, setup: dict[str, Any]) -> list[str] | None:
+    try:
+        await provider._update_data(force_update=setup.get("force", False))
+    except Exception as exc:
+        return [type(exc).__name__, str(exc)]
+    return None
+
+
 async def _run(name: str, setup: dict[str, Any], network: Network) -> list[Any]:
     cls = CLASSES[name]
     cls.reset_instance()
@@ -57,6 +66,7 @@ async def _run(name: str, setup: dict[str, Any], network: Network) -> list[Any]:
             stand_ins(setup, fees, now),
             patch.object(cls, "_request_forecast", uncached(cls)),
             network.pinned([elecpriceenergycharts, elecpricesmard]),
+            messages() as logged,
         ):
             provider = cls()
             start = provider.ems_start_datetime
@@ -66,11 +76,17 @@ async def _run(name: str, setup: dict[str, Any], network: Network) -> list[Any]:
                     await provider.update_value(
                         to_datetime(setup["highest"] - pos * 3600), {RAW: 0.0001 + pos / 1e8}
                     )
-            error = None
-            try:
-                await provider._update_data(force_update=setup.get("force", False))
-            except Exception as exc:
-                error = [type(exc).__name__, str(exc)]
+            error = await _update(provider, setup)
+            sent = network.outgoing()
+            for later, fixtures in setup.get("then", []):
+                then = Network(fixtures)
+                with (
+                    frozen_process(now + later * 1_000_000),
+                    then.pinned([elecpriceenergycharts, elecpricesmard]),
+                ):
+                    error = await _update(provider, setup)
+                    sent += then.outgoing()
+                network.sleeps += then.sleeps
             records = [
                 [
                     instant(r.date_time),
@@ -97,17 +113,18 @@ async def _run(name: str, setup: dict[str, Any], network: Network) -> list[Any]:
                 provider.provider_id(),
                 provider.enabled(),
                 error,
-                network.outgoing(),
+                sent,
                 network.sleeps,
                 instant(highest) if highest else None,
                 instant(updated) if updated else None,
                 records,
                 arrays,
+                logged,
             ]
 
 
 def update(name: str, config: str, fixtures: str) -> list[Any]:
-    """Record the request, exception, metadata, records and two optimizer grids."""
+    """Record the request, exception, metadata, records, optimizer grids and messages."""
     return asyncio.run(_run(name, json.loads(config), Network(json.loads(fixtures))))
 
 
@@ -244,12 +261,25 @@ def _provider(name: str) -> Case:
                 hours=1,
             )
         send("outage", base, history=6, highest=START - 3600, failure=True)
+        # No request while the pause lasts, then a second failure and the recovery.
+        down, up = (json.loads(_fixtures(name, base, 200, failure)) for failure in (True, False))
+        send(
+            "outage and recovery",
+            base,
+            history=6,
+            highest=START - 3600,
+            failure=True,
+            then=[[60, up], [900, down], [1860, up]],
+        )
     for label, bad in [("broken", "{"), ("missing", {}), ("wrong type", []), ("null", None)]:
         send(label, {"index": bad} if name == "smard" else bad)
     send("empty", packet([], []))
     send("no start", base, ems_start=None)
     send("HTTP", base, status=503)
     send("connection", base, failure=True)
+    # 35 elapsed days before the start are one calendar day more across this change of the clocks.
+    spring = 1712700000
+    send("spring", packet([spring, spring + 3600, spring + 7200], [1.0, 2.0, 3.0]), spring)
     send("null price", packet([START, START + 3600], [None, 1.0]))
     send("wrong price", packet([START], ["text"]))
     send("one", packet([START], [1.0]))
@@ -336,10 +366,13 @@ def forecast(history: list[float], count: int, rate: int, tibber: bool) -> Any:
     """Compare seasonal selection at the reference thresholds."""
     provider = ElecPriceTibber()
     method = provider._predict_missing_prices if tibber else provider._predict
-    try:
-        return method(np.asarray(history), count, rate).tolist()
-    except ValueError as exc:
-        return str(exc)
+    result: Any
+    with messages() as logged:
+        try:
+            result = method(np.asarray(history), count, rate).tolist()
+        except ValueError as exc:
+            result = str(exc)
+    return [result, logged]
 
 
 def metadata(descriptions: list[str]) -> list[Any]:
@@ -597,8 +630,12 @@ def base(seconds: list[int]) -> list[Any]:
             result,
         ]
 
-    with frozen_process(START * 1000000), stand_ins({"timezone": ZONE}, None, START * 1000000):
-        return asyncio.run(apply())
+    with (
+        frozen_process(START * 1000000),
+        stand_ins({"timezone": ZONE}, None, START * 1000000),
+        messages() as logged,
+    ):
+        return [*asyncio.run(apply()), logged]
 
 
 def _base() -> Case:
@@ -613,6 +650,10 @@ def _base() -> Case:
         ("irregular", [1200, 0, 3600]),
         ("new cadence", [3600 * i for i in range(12)] + [39600 + 900 * j for j in range(1, 5)]),
         ("last 96", [3600 * i for i in range(110)] + [392400 + 900 * j for j in range(1, 97)]),
+        # The message with one, some and too many different spacings, and with whole days.
+        ("many cadences", [450 * i * (i + 1) for i in range(12)]),
+        ("too many cadences", [30 * i * (i + 1) for i in range(103)]),
+        ("days", [86400 * i * i for i in range(4)]),
     ]:
         case.call(label, [START + t for t in seconds])
     return case

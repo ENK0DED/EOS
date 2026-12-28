@@ -3,7 +3,6 @@
 
 use std::{collections::HashMap, sync::Mutex};
 
-use eos_commonsettings::runtime;
 use eos_config::{base::attr, config::ConfigEos};
 use eos_data::{DataError, Result};
 use eos_ems::EnergyManagement;
@@ -17,30 +16,30 @@ use eos_time::datetime::DateTime;
 
 /// A part that cannot be read is left out of the answer. The log says which one and why, but
 /// not with the message of the error, which can quote what is stored.
-fn shown<T>(config: &ConfigEos, what: &str, part: Result<Option<T>>) -> Option<T> {
+fn shown<T>(what: &str, part: Result<Option<T>>) -> Option<T> {
     part.unwrap_or_else(|error| {
-        let log = config.scoped(|| runtime::current().log.clone());
-        log.log(
-            "WARNING",
-            &format!("Prediction overview: {what} not readable ({})", error.class),
+        eos_log::warning!(
+            "server.rest.predictionoverview",
+            "Prediction overview: {what} not readable ({})",
+            error.class
         );
         None
     })
 }
 
-pub(super) fn plan(ems: &EnergyManagement, config: &ConfigEos) -> Option<Plan> {
+pub(super) fn plan(ems: &EnergyManagement) -> Option<Plan> {
     let solution = ems.optimization_solution()?;
-    shown(config, "the plan is", plan_of(ems, solution).map(Some))
+    shown("the plan is", plan_of(ems, solution).map(Some))
 }
 
-pub(super) fn learning(archive: &Archive, config: &ConfigEos) -> Option<Value> {
+pub(super) fn learning(archive: &Archive) -> Option<Value> {
     let status = archive.stored_status().and_then(|status| {
         status
             .map(|status| eos_coremodel::pyjson::loads(&status.to_string()))
             .transpose()
             .map_err(DataError::from_core)
     });
-    shown(config, "adaptive PV status is", status)
+    shown("adaptive PV status is", status)
 }
 
 pub(super) fn absences(
@@ -49,7 +48,7 @@ pub(super) fn absences(
     now: &DateTime,
 ) -> Option<Value> {
     let summary = eos_presencerest::absence_summary(config, presence, now);
-    shown(config, "stored absences are", summary.map(Some))
+    shown("stored absences are", summary.map(Some))
 }
 
 fn slots(frame: &Frame) -> Result<Slots> {

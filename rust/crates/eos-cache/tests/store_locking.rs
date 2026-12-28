@@ -199,13 +199,7 @@ fn delete_takes_its_cutoff_before_the_lock() {
     let b = std::thread::spawn(move || {
         with_context(b_clock, || {
             let store = CacheFileStore::new(&b_registry)?;
-            store.delete(
-                &b_registry,
-                "kept",
-                &Input::None,
-                &Input::None,
-                &Input::None,
-            )
+            store.delete("kept", &Input::None, &Input::None, &Input::None)
         })
     });
     a.join().expect("A").expect("create");

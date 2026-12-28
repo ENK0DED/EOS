@@ -264,6 +264,7 @@ dependencies = [
  "eos-emplan",
  "eos-ems",
  "eos-loadfeed",
+ "eos-log",
  "eos-mqtt",
  "eos-optimization",
  "eos-parity",
@@ -280,6 +281,7 @@ dependencies = [
 name = "eos-appliance"
 version = "0.0.0"
 dependencies = [
+ "eos-log",
  "eos-numeric",
  "eos-parity",
  "eos-time",
@@ -291,6 +293,7 @@ name = "eos-cache"
 version = "0.0.0"
 dependencies = [
  "eos-coremodel",
+ "eos-log",
  "eos-parity",
  "eos-pydantic",
  "eos-time",
@@ -303,6 +306,7 @@ name = "eos-commonsettings"
 version = "0.0.0"
 dependencies = [
  "eos-coremodel",
+ "eos-log",
  "eos-numeric",
  "eos-parity",
  "eos-pydantic",
@@ -321,6 +325,7 @@ dependencies = [
  "eos-data",
  "eos-database",
  "eos-devsettings",
+ "eos-log",
  "eos-measurement",
  "eos-numeric",
  "eos-parity",
@@ -364,6 +369,7 @@ dependencies = [
  "eos-coremodel",
  "eos-database",
  "eos-devsettings",
+ "eos-log",
  "eos-measurement",
  "eos-numeric",
  "eos-parity",
@@ -395,6 +401,7 @@ name = "eos-devsettings"
 version = "0.0.0"
 dependencies = [
  "eos-commonsettings",
+ "eos-log",
  "eos-models",
  "eos-numeric",
  "eos-parity",
@@ -594,6 +601,7 @@ dependencies = [
  "eos-coremodel",
  "eos-data",
  "eos-devsettings",
+ "eos-log",
  "eos-numeric",
  "eos-parity",
  "eos-prediction",
@@ -620,6 +628,7 @@ dependencies = [
  "eos-devsettings",
  "eos-http",
  "eos-loadfeed",
+ "eos-log",
  "eos-measurement",
  "eos-parity",
  "eos-prediction",
@@ -638,6 +647,7 @@ name = "eos-loadfeed"
 version = "0.0.0"
 dependencies = [
  "eos-data",
+ "eos-log",
  "eos-numeric",
  "eos-parity",
  "eos-providersettings",
@@ -648,6 +658,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "eos-log"
+version = "0.0.0"
+
+[[package]]
 name = "eos-logging"
 version = "0.0.0"
 dependencies = [
@@ -656,6 +670,7 @@ dependencies = [
  "eos-core",
  "eos-coremodel",
  "eos-http",
+ "eos-log",
  "eos-providersettings",
  "eos-pydantic",
  "eos-time",
@@ -814,6 +829,7 @@ dependencies = [
  "eos-data",
  "eos-devsettings",
  "eos-loadfeed",
+ "eos-log",
  "eos-parity",
  "eos-pricefeed",
  "eos-profile",
@@ -843,6 +859,7 @@ dependencies = [
  "eos-data",
  "eos-http",
  "eos-loadfeed",
+ "eos-log",
  "eos-measurement",
  "eos-numeric",
  "eos-parity",
@@ -874,6 +891,7 @@ dependencies = [
  "eos-devsettings",
  "eos-ems",
  "eos-http",
+ "eos-log",
  "eos-numeric",
  "eos-prediction",
  "eos-profile",
@@ -896,6 +914,7 @@ dependencies = [
  "eos-coremodel",
  "eos-data",
  "eos-holtwinters",
+ "eos-log",
  "eos-numeric",
  "eos-parity",
  "eos-providersettings",
@@ -939,6 +958,7 @@ dependencies = [
  "eos-coremodel",
  "eos-data",
  "eos-database",
+ "eos-log",
  "eos-measurement",
  "eos-numeric",
  "eos-parity",
@@ -959,6 +979,7 @@ dependencies = [
  "eos-coremodel",
  "eos-data",
  "eos-loadfeed",
+ "eos-log",
  "eos-numeric",
  "eos-parity",
  "eos-providersettings",
@@ -971,6 +992,7 @@ dependencies = [
 name = "eos-pvlib"
 version = "0.0.0"
 dependencies = [
+ "eos-log",
  "eos-numeric",
  "eos-parity",
  "sha2",
@@ -982,6 +1004,7 @@ version = "0.0.0"
 dependencies = [
  "eos-coremodel",
  "eos-data",
+ "eos-log",
  "eos-numeric",
  "eos-parity",
  "eos-providersettings",
@@ -1059,6 +1082,7 @@ dependencies = [
  "eos-data",
  "eos-elecprice",
  "eos-gbm",
+ "eos-log",
  "eos-numeric",
  "eos-parity",
  "eos-pricefeed",
@@ -1116,6 +1140,7 @@ dependencies = [
  "eos-liveprices",
  "eos-livepv",
  "eos-loadfeed",
+ "eos-log",
  "eos-logging",
  "eos-mdns",
  "eos-measurement",
@@ -1167,6 +1192,7 @@ dependencies = [
  "eos-coremodel",
  "eos-data",
  "eos-devsettings",
+ "eos-log",
  "eos-prediction",
  "eos-profile",
  "eos-providersettings",
@@ -1186,6 +1212,7 @@ name = "eos-tarifffeed"
 version = "0.0.0"
 dependencies = [
  "eos-data",
+ "eos-log",
  "eos-numeric",
  "eos-parity",
  "eos-pricefeed",
@@ -1202,6 +1229,7 @@ version = "0.0.0"
 dependencies = [
  "eos-core",
  "eos-heatpump",
+ "eos-log",
  "eos-models",
  "eos-numeric",
  "eos-parity",
@@ -1259,6 +1287,7 @@ dependencies = [
  "eos-cache",
  "eos-coremodel",
  "eos-data",
+ "eos-log",
  "eos-numeric",
  "eos-parity",
  "eos-providersettings",

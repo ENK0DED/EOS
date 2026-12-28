@@ -15,6 +15,7 @@ workspace = true
 eos-cache.workspace = true
 eos-coremodel.workspace = true
 eos-data.workspace = true
+eos-log.workspace = true
 eos-numeric.workspace = true
 eos-providersettings.workspace = true
 eos-pvlib.workspace = true

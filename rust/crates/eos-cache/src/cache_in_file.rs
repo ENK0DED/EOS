@@ -20,7 +20,6 @@ use eos_time::duration::Duration;
 use crate::coreabc::Registry;
 use crate::digest::sha256_hex;
 use crate::filestore::{self, CacheFileStore, CreateOptions, Filter, Validity};
-use crate::log::Level;
 use crate::pickle;
 use crate::pyfile::Data;
 
@@ -488,13 +487,11 @@ impl CacheInFile {
             switched_at.plus_duration(hold)?
         };
         let text = filestore::datetime_text(&until, &Input::Bool(true))?;
-        registry.log(
-            Level::Info,
-            format!(
-                "{}: changed settings apply from {text} on; the cached result of the previous \
+        eos_log::info!(
+            "core.cache",
+            "{}: changed settings apply from {text} on; the cached result of the previous \
                  settings is used until then.",
-                self.func.qualname
-            ),
+            self.func.qualname
         );
         Ok(())
     }
@@ -605,26 +602,27 @@ impl CacheInFile {
         // `CacheFileStore()` at each use, as the reference: a body, a key context or another
         // thread may reset the singleton in between.
         let filter = Self::filter(&expiry);
-        let mut cache_file = CacheFileStore::new(registry)?.get(registry, &key, &filter)?;
+        let mut cache_file = CacheFileStore::new(registry)?.get(&key, &filter)?;
         if use_hash != context_hash {
             if cache_file.is_none() {
                 Self::switch_context(registry, &base_key, &context_hash)?;
                 key = format!("{base_key}{context_hash}");
-                cache_file = CacheFileStore::new(registry)?.get(registry, &key, &filter)?;
+                cache_file = CacheFileStore::new(registry)?.get(&key, &filter)?;
             } else {
                 self.report_held(registry, &base_key, &context_hash)?;
             }
         }
         let mut result = Value::None;
         if !force && let Some(file) = &cache_file {
-            registry.log(
-                Level::Debug,
-                format!("Used cache file for function: {}", self.func.name),
+            eos_log::debug!(
+                "core.cache",
+                "Used cache file for function: {}",
+                self.func.name
             );
             match self.read_cached(file) {
                 Ok(value) => result = value,
                 Err(error) => {
-                    registry.log(Level::Info, format!("Read failed: {}", error.message));
+                    eos_log::info!("core.cache", "Read failed: {}", error.message);
                     force = true;
                     if use_hash != context_hash {
                         Self::switch_context(registry, &base_key, &context_hash)?;
@@ -635,9 +633,10 @@ impl CacheInFile {
         }
         if force || cache_file.is_none() {
             result = body(args, kwargs)?;
-            registry.log(
-                Level::Debug,
-                format!("Created cache file for function: {}", self.func.name),
+            eos_log::debug!(
+                "core.cache",
+                "Created cache file for function: {}",
+                self.func.name
             );
             let file = CacheFileStore::new(registry)?.create(
                 registry,
@@ -650,9 +649,8 @@ impl CacheInFile {
                 },
             )?;
             if let Err(error) = self.write_result(&file, &result) {
-                registry.log(Level::Info, format!("Write failed: {}", error.message));
+                eos_log::info!("core.cache", "Write failed: {}", error.message);
                 CacheFileStore::new(registry)?.delete(
-                    registry,
                     &key,
                     &Input::None,
                     &Input::None,

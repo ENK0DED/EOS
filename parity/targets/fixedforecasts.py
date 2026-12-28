@@ -4,10 +4,9 @@ import asyncio
 import json
 from types import SimpleNamespace
 from typing import Any
-from unittest.mock import Mock, patch
+from unittest.mock import patch
 
 from akkudoktoreos.core import coreabc
-from akkudoktoreos.prediction import elecpricefixed
 from akkudoktoreos.prediction.elecfeefixed import ElecFeeFixed, ElecFeeFixedCommonSettings
 from akkudoktoreos.prediction.elecpricefixed import ElecPriceFixed, ElecPriceFixedCommonSettings
 from akkudoktoreos.prediction.feedintarifffixed import (
@@ -18,6 +17,7 @@ from akkudoktoreos.prediction.predictionabc import PredictionContainer, Predicti
 from akkudoktoreos.utils.datetimeutil import to_datetime
 from parity.case import Case
 from parity.datastandin import stand_ins
+from parity.logcapture import messages
 from parity.targets.datasequence import _quiet
 
 ZONE = "Europe/Berlin"
@@ -62,17 +62,18 @@ def _run(steps: list[tuple[int, dict[str, Any]]]) -> list[list[Any]]:
 
 
 def fixed_forecasts(start: int, settings: str) -> list[Any]:
-    """Apply the reference schedules in order with the same EMS start and fee records."""
-    return _run([(start, json.loads(settings))])[0]
+    """Apply the reference schedules in order with the same EMS start and fee records.
+
+    The second item are the log messages.
+    """
+    with messages() as logged:
+        return [_run([(start, json.loads(settings))])[0], logged]
 
 
 def fixed_schedule_changes(steps: str) -> dict[str, Any]:
-    """Update again with other schedules and record the warnings about uncovered slots."""
-    log = Mock()
-    with patch.object(elecpricefixed, "logger", log):
-        results = _run(json.loads(steps))
-    messages = [call.args[0].format(*call.args[1:]) for call in log.warning.call_args_list]
-    return {"results": results, "warnings": [m for m in messages if "no time window for" in m]}
+    """Update again with other schedules, that may leave slots uncovered."""
+    with messages() as logged:
+        return {"results": _run(json.loads(steps)), "messages": logged}
 
 
 def record() -> list[Case]:

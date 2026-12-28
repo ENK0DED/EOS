@@ -5971,7 +5971,7 @@ apply.
   `devices/devices.py`) are a `formersettings::CurrentDevices`, and
   `uses_direct_marketing` takes `current.direct_marketing_enabled`.
 - **Logs.** What Python logs with `logger.error` and `logger.warning` while resolving is
-  appended to `errors` and `warnings` vectors (`devsettings/inverter/resolve_operating_parameters_or_defaults`
+  written to `eos-log` and appended to `errors` and `warnings` vectors (`devsettings/inverter/resolve_operating_parameters_or_defaults`
   "... report=True", the battery cases of the same name); the warning of
   `HeatSourceSettings.drop_retired_fields` goes to a `WarningSink` given to the class
   (`devsettings/heatsource/drop_retired_fields` "one", "all", "order"). Debug logs are
@@ -9874,7 +9874,7 @@ compared with the declaration). No case uses a tolerance.
 
 **What a model reads from outside** is one process-wide `runtime::Runtime`: the
 environment (`os.environ`), the configuration (`SettingsBaseModel.config`, a class
-variable that `ConfigEOS` sets), the log sink (loguru), and from the optimization and
+variable that `ConfigEOS` sets), and from the optimization and
 server settings on the energy management, the host lookup and the user database. Python
 reads these globals at the moment a validator or computed field runs; the port reads the
 installed runtime at the same moment (`runtime::install`; `runtime::scoped` for a
@@ -10159,8 +10159,8 @@ in one value, `coreabc::Registry`, so that a test is a process of its own:
   `coreabc::current()`, the registry of the thread (`with_registry` sets it for a
   closure); without one it is the registry of the process. Threads that share state
   share an `Arc<Registry>`.
-- **Logging.** What the reference logs goes to the registry (`Registry::log`,
-  `take_logs`) as level and message; the cases record loguru's records the same way.
+- **Logging.** What the reference logs goes to `eos-log`, not to the registry; the cases
+  record loguru's records and the replays capture those of the port.
 - **Locks held while code of another crate runs.** Each is the reference's, and of the
   same kind (`tests/store_locking.rs`):
   - `CacheFileStore`'s `_store_lock` is an `RLock`: `create` holds it across the path
@@ -11077,7 +11077,7 @@ the model serializers. Private attribute inheritance keeps subclass defaults dis
 - Most log records of the configuration (`logger.*`, `_log_device_profile_problems`,
   `_settings_for_log`, `validate_optimization_horizons`, which only logs and is called by
   the optimization request). Every warning and error of the migration, the load and the
-  save is made and reaches the server log (`Logger::configuration`; `tests/live.rs`
+  save is made and reaches the server log (`eos-log`; `tests/live.rs`
   `warnings_of_the_migration_reach_the_log_without_values`). The messages of pydantic leave
   the rejected value out. A few checks of EOS repeat it, as upstream (`server.host`,
   `optimization.penalties`).
@@ -12386,13 +12386,43 @@ for Home Assistant detection, the adapter and the fixed `/data/config` path.
 Load tables compile into the binary. Profiles, solar data and the web bundle
 are read-only runtime assets. No EOSdash process or Python runtime is needed.
 
+## Log messages of the library crates (`eos-log`)
+
+Where the reference calls its `logger`, write `eos_log::warning!(MODULE, "...")` with the
+arguments of `format!`. `MODULE` is the Python module below `akkudoktoreos`
+(`prediction.elecpricefixed`); a message of a base class names the module of the base
+class. Do not collect messages in a list or a registry.
+
+- **Destination.** The sink of the thread (`with_sink`, `attach`), else that of the
+  process (`install`, called once by the server). Without one nothing happens. The
+  arguments are evaluated only if the sink takes the level. The crate stores nothing and
+  takes no lock; a message a sink itself causes is dropped.
+- **Threads.** A thread that a crate starts passes `eos_log::current()` on with
+  `with_sink`, else its messages miss the log of a test.
+- **Text.** `{}` of a Python float is `float_repr`, of a date-time `.str()?`, of an
+  exception `py_str()`. `logger.exception` is the text only: no traceback.
+- **Lasting conditions.** Where the reference logs once and then at DEBUG until the
+  condition clears, keep that state beside the provider and log the repeat with `debug!`.
+  Other DEBUG messages are not ported.
+- **Secrets.** Nothing beyond what the reference logs. The request URL, headers and
+  status that `pvforecastakkudoktor.py` logs at INFO are left out.
+- **Tests.** In the recorder `parity/logcapture.py` (`messages`), in the replay
+  `eos_log::capture`: both give level, module and text from INFO up. `LEFT_OUT` lists what
+  the port does not write.
+
+State that is a class attribute upstream is kept per provider or registry
+(`_zone_warning_logged`, `_warned_features`). A PV meter that has been silent for longer
+than the calibration reads back is reported as without valid readings, not with its last
+one. The messages that name why `eos-solar` passed over a weather source exist only here
+(`prediction.weatherabc`), as the reference has one source.
+
 ## Live logging (`eos-logging`)
 
 `Logger::update` applies `core/logging.py:logging_track_config` to the live
 configuration at startup and after every change of it. A level of the environment
 is used but not written to the settings. An unknown one is `INFO` with an error that
-does not repeat it. `Logger::configuration` logs the warnings and errors of the
-configuration. Requests of the periodic polling are logged at DEBUG. HTTP and EMS
+does not repeat it. `Logger` is a sink of `eos-log`: the messages of the library crates
+keep their text and their module (`record.name`). Requests of the periodic polling are logged at DEBUG. HTTP and EMS
 events use safe summaries. The sinks write synchronously to stderr and UTF-8
 Loguru JSON lines. Record metadata describes the Rust caller. Tracebacks,
 request targets and raw exception text are omitted.

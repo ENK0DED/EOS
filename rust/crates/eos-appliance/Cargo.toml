@@ -12,6 +12,7 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
+eos-log.workspace = true
 eos-numeric.workspace = true
 eos-time.workspace = true
 eos-timewindow.workspace = true

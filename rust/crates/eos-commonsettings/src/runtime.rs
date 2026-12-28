@@ -103,21 +103,6 @@ impl FileSystem for SystemFileSystem {
     }
 }
 
-/// loguru's `logger`: where the log records of the models go.
-pub trait LogSink: Send + Sync {
-    /// One record: the level name (`WARNING`) and the formatted message.
-    fn log(&self, level: &str, message: &str);
-}
-
-/// A sink that drops every record (the default: the logging set-up of EOS is another
-/// package, which installs its sink).
-#[derive(Debug, Clone, Copy, Default)]
-pub struct DiscardLog;
-
-impl LogSink for DiscardLog {
-    fn log(&self, _level: &str, _message: &str) {}
-}
-
 /// What the settings models read from outside the model.
 #[derive(Clone)]
 pub struct Runtime {
@@ -134,14 +119,12 @@ pub struct Runtime {
     pub hosts: Arc<dyn HostLookup>,
     /// `pwd.getpwnam`.
     pub users: Arc<dyn UserDatabase>,
-    /// loguru's `logger`.
-    pub log: Arc<dyn LogSink>,
     /// `os.path.exists`.
     pub files: Arc<dyn FileSystem>,
 }
 
 impl Runtime {
-    /// The runtime of a plain process: its environment, no configuration, no log sink.
+    /// The runtime of a plain process: its environment, no configuration.
     #[must_use]
     pub fn system() -> Self {
         Self {
@@ -151,7 +134,6 @@ impl Runtime {
             ems: None,
             hosts: Arc::new(SystemHostLookup),
             users: Arc::new(SystemUserDatabase),
-            log: Arc::new(DiscardLog),
             files: Arc::new(SystemFileSystem),
         }
     }
@@ -456,9 +438,4 @@ pub fn site_timezone() -> Result<Option<String>, PyErrorValue> {
             .timezone()
             .map(|zone| Some(zone.unwrap_or_else(|| "UTC".to_owned()))),
     }
-}
-
-/// `logger.<level>(message)` on the sink of the current runtime.
-pub fn log(level: &str, message: &str) {
-    current().log.log(level, message);
 }
