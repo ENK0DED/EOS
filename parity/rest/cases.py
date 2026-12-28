@@ -2201,6 +2201,37 @@ def _group_d() -> list[Scenario]:
             ),
         ),
         Scenario(
+            "d/update_failure",
+            "Updates of an enabled provider without a network, of one provider and of all, of a "
+            "disabled provider and of one that is forced.",
+            (
+                Step(
+                    "configure",
+                    "PUT",
+                    "/v1/config",
+                    json={
+                        "elecprice": {"provider": "ElecPriceAkkudoktor"},
+                        "load": {
+                            "provider": "LoadAkkudoktor",
+                            "loadakkudoktor": {"loadakkudoktor_year_energy_kwh": 4000.0},
+                        },
+                    },
+                ),
+                Step("update", "POST", "/v1/prediction/update"),
+                _get("load", f"/v1/prediction/list?key=loadforecast_power_w&{update_day}"),
+                Step("failing provider", "POST", "/v1/prediction/update/ElecPriceAkkudoktor"),
+                Step("other provider", "POST", "/v1/prediction/update/LoadAkkudoktor"),
+                Step("disabled provider", "POST", "/v1/prediction/update/PVForecastAkkudoktor"),
+                Step(
+                    "disabled provider, forced",
+                    "POST",
+                    "/v1/prediction/update/LoadImport?force_enable=true",
+                ),
+            ),
+            now="2024-12-10T08:20:30.123456+00:00",
+            fixtures=NO_AKKUDOKTOR,
+        ),
+        Scenario(
             "d/update_pv",
             "The Akkudoktor PV forecast on a date of its fixture (tests/testdata, 2024-10-06 to "
             "2024-10-17), first of the local backend, the default, then of the remote service, "
@@ -2661,6 +2692,11 @@ def _group_f() -> list[Scenario]:
         {"time": f"2024-12-09T{hour:02d}:00:00+01:00", "Last": 0.25 + 0.125 * (hour % 5)}
         for hour in range(24)
     ]
+    # Local times of the location; the hour given twice counts with its last value.
+    local = [
+        {"time": f"2024-12-09T{hour:02d}:00:00", "Last": energy}
+        for hour, energy in ((22, 0.5), (23, 1.5), (23, 1.0))
+    ]
     hourly = testdata("genetic0/optimize_input_1.json")
     hourly2 = testdata("genetic0/optimize_input_2.json")
     plane = {
@@ -2669,15 +2705,33 @@ def _group_f() -> list[Scenario]:
         "surface_tilt": 30.0,
         "inverter_paco": 5000,
     }
+    fees = {
+        "provider": "ElecFeeFixed",
+        "elecfeefixed": {
+            "consumption_amt_kwh": {
+                "windows": [
+                    {"start_time": "00:00", "duration": "6 hours", "value": 0.1},
+                    {"start_time": "06:00", "duration": "90 minutes", "value": 0.25},
+                    {"start_time": "07:30", "duration": "4 hours", "value": None},
+                ]
+            },
+            "consumption_percent_amt": {
+                "windows": [{"start_time": "00:00", "duration": "24 hours", "value": 19.0}]
+            },
+        },
+    }
     return [
         Scenario(
             "f/strompreis",
             "GET /strompreis with the Akkudoktor price answer of "
-            "tests/testdata/elecpriceforecast_akkudoktor_1.json, at its date.",
+            "tests/testdata/elecpriceforecast_akkudoktor_1.json, at its date, then with fixed "
+            "fees that change within an hour and have a window without a value.",
             (
                 _get("strompreis", "/strompreis"),
                 _get("config after", "/v1/config/elecprice"),
                 _get("strompreis again", "/strompreis"),
+                Step("fixed fees", "PUT", "/v1/config/elecfee", json=fees),
+                _get("strompreis with fees", "/strompreis"),
             ),
             now="2024-12-10T08:20:30.123456+00:00",
             fixtures=(Fixture("GET", AKKUDOKTOR_PRICES, body=prices),),
@@ -2707,7 +2761,8 @@ def _group_f() -> list[Scenario]:
         Scenario(
             "f/load",
             "The legacy load predictions: POST /gesamtlast with a day of measured hourly "
-            "energy and GET /gesamtlast_simple.",
+            "energy and GET /gesamtlast_simple, then POST /gesamtlast with its measurement key "
+            "in the configuration.",
             (
                 Step(
                     "gesamtlast",
@@ -2737,6 +2792,30 @@ def _group_f() -> list[Scenario]:
                         "hours": 48,
                     },
                 ),
+                Step(
+                    "measurement key",
+                    "PUT",
+                    "/v1/config/measurement/load_emr_keys",
+                    json=["gesamtlast_emr"],
+                ),
+                Step(
+                    "gesamtlast with the key",
+                    "POST",
+                    "/gesamtlast",
+                    json={"year_energy": 4000.0, "measured_data": local, "hours": 48},
+                ),
+                _get("stored measurement", "/v1/measurement/series?key=gesamtlast_emr"),
+                Step(
+                    "gesamtlast that is not finite",
+                    "POST",
+                    "/gesamtlast",
+                    json={
+                        "year_energy": 4000.0,
+                        "measured_data": [{"time": "2024-12-09T00:00:00", "Last": "inf"}],
+                        "hours": 48,
+                    },
+                ),
+                _get("measurement kept", "/v1/measurement/series?key=gesamtlast_emr"),
             ),
             now="2024-12-10T08:20:30.123456+00:00",
             fixtures=(Fixture("GET", AKKUDOKTOR_PRICES, body=prices),),

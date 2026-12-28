@@ -37,9 +37,9 @@ pub trait Runtime {
     /// Resolve the lazy EMS slot start for range defaults and undated imports.
     fn start(&mut self, config: &ConfigEos) -> DataResult<DateTime>;
 
-    /// Run the EMS in prediction mode with the worker's normal acquisition services.
-    /// Return only client-safe errors here. Two legacy routes include the EMS error
-    /// in their 404 detail. The EMS logs provider failures and finishes the run.
+    /// Run the EMS in prediction mode with the worker's normal acquisition services. All
+    /// providers are updated. A failed one gives a `PredictionUpdateError`, whose message
+    /// goes to the client. The EMS logs the cause.
     fn update(
         &mut self,
         config: &mut ConfigEos,
@@ -49,11 +49,20 @@ pub trait Runtime {
         force_update: bool,
     ) -> DataResult<()>;
 
-    /// Apply changed measurement keys without losing history or storage settings.
-    fn refresh_measurement(
+    /// Update one provider, no other provider and no adapter. A failure is a
+    /// `PredictionUpdateError` as in [`Self::update`].
+    #[allow(
+        clippy::too_many_arguments,
+        reason = "the same inputs as a full update"
+    )]
+    fn update_provider(
         &mut self,
         config: &ConfigEos,
         measurement: &mut Measurement,
+        prediction: &mut Prediction,
+        id: &str,
+        force_enable: bool,
+        force_update: bool,
     ) -> DataResult<()>;
 }
 
@@ -80,6 +89,11 @@ fn internal<T>(_: T) -> Raised {
 
 fn problem(status: u16, title: &str, detail: &str) -> Raised {
     EosProblem::new(status, title, detail).into()
+}
+
+/// `PredictionUpdateError` of the EMS: its message is made for the client.
+fn is_update_error(e: &DataError) -> bool {
+    e.class == "PredictionUpdateError"
 }
 
 fn data_problem(title: &str, e: DataError) -> Raised {
@@ -278,20 +292,34 @@ fn update(row: &RouteRow, request: &Request, state: &mut State<'_>) -> HandlerRe
         )?);
     }
     let args = signature.solve(request)?;
+    const TITLE: &str = "Prediction update failed";
+    let (force_enable, force_update) = (flag(&args, "force_enable"), flag(&args, "force_update"));
     if let Some(id) = text(&args, "provider_id") {
-        check_provider(state, id, "Prediction update failed")?;
-    }
-    // Even the provider-specific endpoint calls the full EMS after the ID check.
-    state
-        .runtime
-        .update(
+        check_provider(state, id, TITLE)?;
+        state.runtime.update_provider(
             state.config,
             state.measurement,
             state.prediction,
-            flag(&args, "force_enable"),
-            flag(&args, "force_update"),
+            id,
+            force_enable,
+            force_update,
         )
-        .map_err(internal)?;
+    } else {
+        state.runtime.update(
+            state.config,
+            state.measurement,
+            state.prediction,
+            force_enable,
+            force_update,
+        )
+    }
+    .map_err(|e| {
+        if is_update_error(&e) {
+            problem(503, TITLE, &e.message)
+        } else {
+            internal(e)
+        }
+    })?;
     Ok(empty())
 }
 

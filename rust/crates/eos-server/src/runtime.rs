@@ -476,9 +476,8 @@ impl Application {
                 ems,
                 changes,
                 connections: &mut self.connections,
-                database: &self.data.database,
             };
-            let reply = eos_predictionrest::handle(
+            return eos_predictionrest::handle(
                 row,
                 request,
                 &mut eos_predictionrest::State {
@@ -490,22 +489,6 @@ impl Application {
                     inverters: eos_solar::inverters,
                 },
             );
-            // Both refresh endpoints run the full registry. Preserve validation
-            // errors and disclose partial success when online weather ran out.
-            if reply.is_ok()
-                && matches!(
-                    row.2,
-                    "fastapi_prediction_update" | "fastapi_prediction_update_provider"
-                )
-                && self.weather.summary(config)["state"] == "error"
-            {
-                return Err(eos_http::problem::EosProblem::new(
-                    503,
-                    "Weather forecast unavailable",
-                    "No configured weather source covered the forecast window. Other providers may have updated. See /v1/models for weather details.",
-                ).into());
-            }
-            return reply;
         }
         let mut run = changes.track(prediction, &mut self.connections);
         let result = eos_emsrest::handle(
@@ -673,7 +656,6 @@ struct Forecast<'a> {
     ems: &'a mut EnergyManagement,
     changes: &'a mut RunChanges,
     connections: &'a mut Connections,
-    database: &'a eos_data::store::DatabaseStore,
 }
 
 impl eos_predictionrest::Runtime for Forecast<'_> {
@@ -700,14 +682,21 @@ impl eos_predictionrest::Runtime for Forecast<'_> {
         self.ems
             .run_mut(c, m, &mut run, &options)
             .map(drop)
-            .map_err(|error| DataError::runtime(error.to_string()))
+            .map_err(|error| DataError::new(error.class, error.message))
     }
-    fn refresh_measurement(&mut self, c: &ConfigEos, m: &mut Measurement) -> eos_data::Result<()> {
-        eos_config::measurement::refresh(
-            c,
-            m,
-            self.database.sequence_settings(text(c, "general/timezone")),
-        )
+    fn update_provider(
+        &mut self,
+        c: &ConfigEos,
+        m: &mut Measurement,
+        p: &mut Prediction,
+        id: &str,
+        force_enable: bool,
+        force_update: bool,
+    ) -> eos_data::Result<()> {
+        let mut run = self.changes.track(p, self.connections);
+        self.ems
+            .update_prediction_provider(c, m, &mut run, id, force_enable, force_update)
+            .map_err(|error| DataError::new(error.class, error.message))
     }
 }
 

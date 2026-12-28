@@ -2323,8 +2323,8 @@ the end exist only in the harness and in a server under test with
 | `GET /v1/prediction/dataframe` | fastapi_prediction_dataframe_get `src/akkudoktoreos/server/eos.py:1474` | keys*, start_datetime, end_datetime, interval, fill_method, resample_method, dropna, boundary, align_to_interval | - | PydanticDateTimeDataFrame | 200, 400, 404, 422, 500 | a/prediction, b/prediction, d/prediction, d/prediction_reads |
 | `GET /v1/prediction/list` | fastapi_prediction_list_get `src/akkudoktoreos/server/eos.py:1595` | key*, start_datetime, end_datetime, interval, fill_method, resample_method, dropna, boundary, align_to_interval | - | list[any] | 200, 400, 404, 422 | a/prediction, b/prediction, d/prediction, d/prediction_reads ... |
 | `PUT /v1/prediction/import/{provider_id}` | fastapi_prediction_import_provider `src/akkudoktoreos/server/eos.py:1760` | provider_id*, force_enable | PydanticDateTimeDataFrame \| PydanticDateTimeData \| object \| null (optional) | empty | 200, 400, 404, 422, 500 | a/prediction, b/prediction, d/prediction, d/prediction_reads ... |
-| `POST /v1/prediction/update` | fastapi_prediction_update `src/akkudoktoreos/server/eos.py:1816` | force_update, force_enable | - | empty | 200, 422 | a/prediction, b/prediction, d/update |
-| `POST /v1/prediction/update/{provider_id}` | fastapi_prediction_update_provider `src/akkudoktoreos/server/eos.py:1838` | provider_id*, force_update, force_enable | - | empty | 200, 404, 422 | a/prediction, b/prediction, d/update, d/update_pv |
+| `POST /v1/prediction/update` | fastapi_prediction_update `src/akkudoktoreos/server/eos.py:1816` | force_update, force_enable | - | empty | 200, 422, 503 | a/prediction, b/prediction, d/update, d/update_failure |
+| `POST /v1/prediction/update/{provider_id}` | fastapi_prediction_update_provider `src/akkudoktoreos/server/eos.py:1838` | provider_id*, force_update, force_enable | - | empty | 200, 404, 422, 503 | a/prediction, b/prediction, d/update, d/update_failure, d/update_pv |
 | `DELETE /v1/prediction/range` | fastapi_prediction_range_delete `src/akkudoktoreos/server/eos.py:1871` | key*, start_datetime, end_datetime | - | PydanticDateTimeSeries | 200, 400, 404, 422 | a/prediction, b/prediction, d/prediction, d/prediction_reads |
 | `GET /v1/prediction/pvforecast/pvlib/modules` | fastapi_prediction_pvforecast_modules_get `src/akkudoktoreos/server/eos.py:1930` | - | - | list[string] | 200 | a/prediction |
 | `GET /v1/prediction/pvforecast/pvlib/inverters` | fastapi_prediction_pvforecast_inverters_get `src/akkudoktoreos/server/eos.py:1936` | - | - | list[string] | 200 | a/prediction |
@@ -2337,10 +2337,10 @@ the end exist only in the harness and in a server under test with
 | `GET /v1/energy-management/plan` | fastapi_energy_management_plan_get `src/akkudoktoreos/server/eos.py:2055` | - | - | EnergyManagementPlan | 200, 404 | a/energy_management, e/compatibility, e/configured, e/run ... |
 | `GET /v1/energy-management/thermal-plan` | fastapi_energy_management_thermal_plan_get `src/akkudoktoreos/server/eos.py:2073` | - | - | list[ThermalPlan] | 200, 404 | a/energy_management, e/compatibility, e/configured, e/run ... |
 | `POST /v1/energy-management/run` | fastapi_energy_management_run_post `src/akkudoktoreos/server/eos.py:2094` | - | EnergyManagementRunRequest (optional) | EnergyManagementPlan | 200, 422 | a/energy_management, b/energy_management, e/compatibility, e/configured ... |
-| `GET /strompreis` | fastapi_strompreis `src/akkudoktoreos/server/eos.py:2130` | - | - | list[number] | 200, 500 | a/legacy, f/strompreis |
-| `POST /gesamtlast` | fastapi_gesamtlast `src/akkudoktoreos/server/eos.py:2182` | - | GesamtlastRequest | list[number] | 200, 400, 404, 422 | a/legacy, b/legacy, f/load |
+| `GET /strompreis` | fastapi_strompreis `src/akkudoktoreos/server/eos.py:2130` | - | - | list[number] | 200, 503 | a/legacy, f/strompreis |
+| `POST /gesamtlast` | fastapi_gesamtlast `src/akkudoktoreos/server/eos.py:2182` | - | GesamtlastRequest | list[number] | 200, 400, 422 | a/legacy, b/legacy, f/load |
 | `GET /gesamtlast_simple` | fastapi_gesamtlast_simple `src/akkudoktoreos/server/eos.py:2269` | year_energy* | - | list[number] | 200, 422 | a/legacy, b/legacy, f/load |
-| `GET /pvforecast` | fastapi_pvforecast `src/akkudoktoreos/server/eos.py:2339` | - | - | ForecastResponse | 200, 500 | a/legacy, f/pvforecast |
+| `GET /pvforecast` | fastapi_pvforecast `src/akkudoktoreos/server/eos.py:2339` | - | - | ForecastResponse | 200, 503 | a/legacy, f/pvforecast |
 | `POST /v1/optimize` | fastapi_optimize_config `src/akkudoktoreos/server/eos.py:2407` | - | ConfigOptimizationRequest (optional) | ConfigOptimizationResponse | 200, 422, 503 | a/optimize, b/energy_management, e/compatibility |
 | `POST /optimize` | fastapi_optimize `src/akkudoktoreos/server/eos.py:2474` | start_hour, ngen | HourlyOptimizationRequest | HourlyOptimizationResponse | 200, 422 | a/optimize, b/energy_management, e/sequence, f/optimize |
 | `GET /visualization_results.pdf` | get_pdf `src/akkudoktoreos/server/eos.py:2509` | - | - | PDF | 200, 404 | a/optimize, e/sequence, f/optimize |
@@ -2377,7 +2377,7 @@ nothing is written to disk unless the line says so.
 | Presence | `/v1/thermal/absences*` | the absence store of the `PresenceHistory` prediction provider | absences; ids are random (`uuid4`) |
 | Profiles | `/v1/profile*` | `profile/<kind>/*.json` in the data folder, the bundled profiles | `profile/<kind>/<name>.json` (`a/profile` watches them); a user profile with a packaged name overrides it until deleted |
 | Energy management | `/v1/energy-management/*`, `/v1/optimize`, `/optimize`, `/visualization_results.pdf` | the last plan, solutions and report | run: predictions, optimization, plan (instruction ids random, `uuid4`); a failed run keeps the last plan and solutions (`e/sequence`) |
-| Legacy | `/strompreis`, `/gesamtlast`, `/gesamtlast_simple`, `/pvforecast` | settings, predictions | they change the settings: `/strompreis` selects `ElecPriceAkkudoktor`, `/pvforecast` the Akkudoktor PV provider, `/gesamtlast` `LoadAkkudoktorAdjusted` and writes the measurement `gesamtlast_emr`, `/gesamtlast_simple` `LoadAkkudoktor` (`f/strompreis`, `f/load`) |
+| Legacy | `/strompreis`, `/gesamtlast`, `/gesamtlast_simple`, `/pvforecast` | settings, predictions | `/strompreis` updates the selected fee provider and `ElecPriceAkkudoktor`, `/pvforecast` `PVForecastAkkudoktor`; `/gesamtlast` writes the measurement `gesamtlast_emr` if it is a configured key (`f/strompreis`, `f/load`) |
 
 ### Rules of the framework
 
@@ -2387,7 +2387,7 @@ nothing is written to disk unless the line says so.
 | A request that fails validation (body, query, path) is 422 with type `/problems/validation`, title `Validation Error`, detail `<loc>: <msg>` of each pydantic error on its own line (`query.value: Field required`). **The input of an error is neither in the body nor in the log**, it may be a credential; the message of an own validator can still hold it. Malformed JSON, JSON of another type, a wrong or missing content type, a missing field, a wrong type, no body and `{}` give this answer for a body model. An extra field depends on the model: series of measurements, the resource status, the prediction import and `/gesamtlast` accept it with 200. | `b/presence_profile`, `b/measurement`, `b/config`, `b/resource`, `b/prediction`, `b/legacy` |
 | `HTTPException` raised by a handler is a problem document with type `about:blank`, title `HTTP Error` and `str(detail)`. The 404 of the resource status is an `EOSProblem` titled `Resource status not found`. | `a/resource` (`Key 'resource_id=…' is not available.`) |
 | `EOSProblem` is a problem document with its own title and type (`about:blank` by default). | `a/logging_file` (`Error on log retrieval`), `e/compatibility` (503) |
-| Any other exception is 500 with type `/problems/internal-server-error`, title `Internal Server Error`, detail `An unexpected error occurred.` | `a/logging` (no log file), `a/config` (revert to a backup id that does not exist), `a/legacy` (`/strompreis` without network) |
+| Any other exception is 500 with type `/problems/internal-server-error`, title `Internal Server Error`, detail `An unexpected error occurred.` | `a/logging` (no log file), `a/config` (revert to a backup id that does not exist) |
 | Errors of handlers that validate by hand carry the pydantic text, with its `errors.pydantic.dev` link and the input repr. | `b/presence_profile` (absence ending before it starts, the profile errors) |
 | `GET`, `POST`, `PUT`, `DELETE` on a path that no route serves are caught by the catch-all routes: 404 with an HTML error page (`text/html; charset=utf-8`) that names the URL and links to EOSdash, also for `POST /v1/health` (the catch-all of `POST` matches after the `GET` route). A trailing slash on a fixed path is such a path (no redirect); below a greedy path parameter it is part of the parameter (`GET /v1/config/general/latitude/` answers the value). | `a/docs`, `a/wire` |
 | The catch-all page for a request whose `host` is not trusted names the host and tells to set `server.eosdash_public_url`; the replay sends the recorded `host`. | `a/docs` (unknown path from untrusted host) |
@@ -2403,7 +2403,7 @@ nothing is written to disk unless the line says so.
 | Setting latitude or longitude recomputes `general.timezone` (45.5 → `Europe/Zagreb`, 10.0 → `Africa/Douala`, 47.0 → `Europe/Vienna`). | `c/environment`, `c/migration`, `c/first_step` |
 | `GET /v1/config/backup` answers the modification time of each backup file as `date_time` (the replay sets it to the instant of the case) and the backups in the order of the directory listing. | `c/migration` |
 | `GET /v1/logging/log?tail=true&limit=n` reads the last `5 n` lines and returns the first `n` matches of them, not the last `n`. | `a/logging_file` |
-| `/strompreis`, `/pvforecast`, `/gesamtlast` and `/gesamtlast_simple` change the settings (provider selection) for the rest of the process. | `f/strompreis`, `f/pvforecast`, `f/load` |
+| `/strompreis`, `/pvforecast`, `/gesamtlast` and `/gesamtlast_simple` change neither the settings nor the other forecasts. They answer 48 elapsed hours from midnight of the location. `/strompreis` and `/pvforecast` update their own provider and answer its former data if that fails, 503 without data; the load is calculated from the request alone. | `f/strompreis`, `f/pvforecast`, `f/load`, `a/legacy` |
 | Health, plan and solutions carry the instant of their run: `last_run_datetime` and `generated_at` are the clock at the run, `start_datetime` its start rounded down to the slot. Plan instruction ids are `<resource>@<uuid4>`, absence ids the first 12 hex digits of a `uuid4`; the harness draws them as `parity_uuid(kind, n)` (`parity/README.md`). | `e/sequence`, `e/configured`, `a/presence` |
 
 ### Not pinned by a case
@@ -2424,8 +2424,8 @@ them; add a case before relying on them.
   no plan) and of `GET /v1/energy-management/optimization/solution`
   (`src/akkudoktoreos/server/eos.py:1942`): not reachable with the cases' settings.
 - A skipped DST hour in the hourly run (`POST /optimize`,
-  `src/akkudoktoreos/server/eos.py:2474`) and DST day lengths in the legacy load
-  (`POST /gesamtlast`, `src/akkudoktoreos/server/eos.py:2182`).
+  `src/akkudoktoreos/server/eos.py:2474`). The 48 hours of the legacy endpoints over a
+  clock change are in `legacy_hours_are_48_from_midnight_of_the_location`.
 - The configuration: a failed migration that blocks save (409) and planning, masked
   credentials written back through `PUT /v1/config`, explicit clearing of a secret,
   a secret in the environment against one in the file after a reload, a save and a
@@ -2445,11 +2445,8 @@ them; add a case before relying on them.
   (`src/akkudoktoreos/server/rest/presence.py:24`–`91`).
 - Profiles: a profile in use (409), a damaged document, a failing save (500)
   (`src/akkudoktoreos/server/rest/profile.py:96`, `:122`).
-- The legacy endpoints: a `hours` other than 48, the scaling by `year_energy`, zero
-  and invalid limits, changed charges, a missing time and duplicate readings, the old
-  meter read right after a failing `/gesamtlast` (deletion comes before parsing),
-  a failing PV HTTP exchange of `/pvforecast`, their update and retrieval 404s
-  (`src/akkudoktoreos/server/eos.py:2130`–`2404`).
+- The legacy endpoints: a `hours` other than 48, zero and invalid limits and a missing
+  time (`src/akkudoktoreos/server/eos.py:2130`–`2404`).
 - The logging with more lines than `5 × limit`, so that `tail=false` and `tail=true`
   differ (`src/akkudoktoreos/server/eos.py:778`).
 - Household balances with the default interval (`d/household` succeeds only with a
@@ -2529,12 +2526,9 @@ The cases record these as the reference answers them; a port answers the same.
 - An invalid key in a request masks its parameter errors: `b/prediction` sends
   `key=x` and gets 404 before any parameter is checked; `d/prediction_reads` checks
   the parameters with a known key.
-- `/strompreis`, `/pvforecast`,
-  `/gesamtlast` and `/gesamtlast_simple` change the provider settings for the rest of
-  the process.
 - Reads depend on earlier requests of the process: the last plan, the hourly
   snapshot of `/optimize` (GENETIC0 answers it until a newer configured run,
-  `e/sequence`), the provider selection of the legacy endpoints.
+  `e/sequence`).
 - `GET /v1/logging/log?tail=true&limit=n` reads the file from its end and returns the last
   `n` matches in the order of the file.
 - An index past the end of a list in `PUT /v1/config/{path}` is 200 (`c/lifecycle`).
@@ -10649,7 +10643,7 @@ providers, which `core/ems.py:321` logs as `Prediction update failed - phase ...
 Both hold `str(e)` of the exception and a Python traceback (frames and source lines of the
 reference), which no port reproduces. So the text of an exception of `requests` reaches
 the log (and through it `GET /v1/logging/log`), never a REST answer: the answers of the
-REST interface after a failed update are the generic 500 (`/strompreis` without network,
+REST interface after a failed update are 503 (`/strompreis` without network,
 `a/legacy`) or the data that is left.
 
 ### Building the request (`requests/client/prepare_request`)
@@ -11969,7 +11963,7 @@ following it can read the new plan. The blocked-provider test in
 `eos-server/src/runtime/tests.rs` uses the imports from `e/configured`.
 
 Health reports the live slot and the completion time of the published plan.
-Before the first completion the latter still means now. The first read by health
+Before the first completion the latter is `null`. The first read by health
 or a forecast import sets the slot using the interval configured at that moment.
 In `e/configured` the first PUT changes it to 900 seconds before importing
 forecasts. Rounding at application startup would move them back 15 minutes.
@@ -12066,8 +12060,13 @@ Set `package_root` to the package data root and share the cache registry and
 presence history with providers. `Services` supplies adapter and prediction
 updates and queues notifications. A failed plan or compatibility conversion
 leaves the previous outcome, warm start and completion time available.
+A run updates the predictions once. Only after a failed update does planning try
+again, if it needs a series that the request does not bring. A requested
+prediction run then fails with `PredictionUpdateError`, a configured one only logs
+it. `update_prediction_provider` updates one provider, no other and no adapter.
+Adapters are never forced. See `predictions_are_updated_once_per_run_and_a_provider_alone`.
 `Schedule::tick_mut` reads the interval on every tick and records failed
-attempts too. The server can instead register the run with its retention manager.
+attempts too. Its first run is due at once. The server can instead register the run with its retention manager.
 
 The offline tests replay the EMS exchanges of `e/run`, `e/configured` and
 `e/sequence` with a frozen search clock. They check stored forecasts, runtime
@@ -12328,13 +12327,16 @@ responses require one extra read.
 ## Prediction HTTP routes (`eos-predictionrest`)
 
 `handle` borrows the worker's live configuration, forecast registry and measurements.
-The worker supplies the EMS start and run, measurement refresh and CEC catalog
-callbacks. Both update routes run the full prediction cycle after any provider ID
-check (`d/update`). A direct import stamps the provider only on success. Raw series
+The worker supplies the EMS start, its updates and the CEC catalog callbacks.
+`/v1/prediction/update` runs the full prediction cycle, `/v1/prediction/update/{id}`
+updates one provider alone. A failure is 503 without its cause (`d/update_failure`).
+A direct import stamps the provider only on success. Raw series
 use UTC indexes, dataframes use the site zone and resampling the `date_time` key
-uses epoch microseconds. The legacy forecasts cover two process-local calendar
-days. Only `gesamtlast_simple` converts the yearly input from Wh to kWh. The
-adjusted route replaces its meter before parsing individual readings (`f/load`).
+uses epoch microseconds. The legacy forecasts cover 48 elapsed hours from midnight
+of the location. Only `gesamtlast_simple` converts the yearly input from Wh to kWh.
+The load of both routes comes from `eos_loadfeed::legacyload`, which reads neither
+settings nor stored forecasts. An invalid reading is 400 and changes nothing
+(`f/load`).
 
 ### Outside the parity bar
 

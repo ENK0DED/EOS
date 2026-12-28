@@ -476,8 +476,11 @@ async fn manual_weather_refresh_reports_exhausted_sources_and_recovers_on_reconf
     for path in ["/v1/prediction/update", "/v1/prediction/update/OpenMeteo"] {
         let result = app.handle(request("POST", path, "")).await;
         assert_eq!(result.status, 503);
-        assert_eq!(json(&result)["title"], "Weather forecast unavailable");
+        assert_eq!(json(&result)["title"], "Prediction update failed");
     }
+    // Another provider alone does not report the weather.
+    let other = "/v1/prediction/update/LoadImport?force_enable=true";
+    assert_eq!(app.handle(request("POST", other, "")).await.status, 200);
     let failed = json(&read(&app, "/v1/models").await);
     assert_eq!(failed["weather"]["state"], "error");
     assert!(failed["weather"]["reason"].is_string());

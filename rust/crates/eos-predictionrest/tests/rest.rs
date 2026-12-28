@@ -9,7 +9,8 @@ use config::World;
 use eos_coremodel::pyjson;
 use eos_data::{
     measurement::Measurement,
-    timestamp::{datetime_utc, instant_us, parse_datetime},
+    series::{Column, Series},
+    timestamp::{datetime_in, datetime_utc, instant_us, parse_datetime},
 };
 use eos_http::{
     app::{App, Reply},
@@ -25,7 +26,7 @@ use eos_pydantic::value::{Dict, Value};
 use eos_time::context::with_context;
 use serde_json::{Value as Json, json};
 use std::path::Path;
-use support::{Worker, databases};
+use support::{Call, Worker, databases};
 
 fn body(value: &Json) -> Vec<u8> {
     if let Some(text) = value["text"].as_str() {
@@ -37,15 +38,20 @@ fn body(value: &Json) -> Vec<u8> {
     miniz_oxide::inflate::decompress_to_vec_zlib(&binary).unwrap()
 }
 
-fn run(fixtures: &Json, test: impl FnOnce(&mut State<'_>)) -> Vec<(bool, bool)> {
+fn call(id: &str, force_enable: bool, force_update: bool) -> Call {
+    (id.into(), force_enable, force_update)
+}
+
+/// The update of a deprecated endpoint: its own provider, whatever is configured.
+fn legacy(id: &str) -> Call {
+    call(id, true, true)
+}
+
+fn run(fixtures: &Json, test: impl FnOnce(&mut State<'_>)) -> Vec<Call> {
     run_worker(fixtures, false, test)
 }
 
-fn run_worker(
-    fixtures: &Json,
-    fail_run: bool,
-    test: impl FnOnce(&mut State<'_>),
-) -> Vec<(bool, bool)> {
+fn run_worker(fixtures: &Json, fail_run: bool, test: impl FnOnce(&mut State<'_>)) -> Vec<Call> {
     let w = World::new("predictionrest");
     let mut config = w
         .config(
@@ -148,7 +154,7 @@ fn compare(label: &str, response: Response, expected: &Json) {
     assert_eq!(json!(headers), expected["headers"], "{label}");
 }
 
-fn replay(name: &str, count: usize) -> Vec<(bool, bool)> {
+fn replay(name: &str, count: usize) -> Vec<Call> {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../parity/rest/golden");
     let case: Json =
         serde_json::from_slice(&std::fs::read(root.join(format!("{name}.json"))).unwrap()).unwrap();
@@ -168,14 +174,10 @@ fn replay(name: &str, count: usize) -> Vec<(bool, bool)> {
                 }
                 if target.starts_with("/v1/config") {
                     if method == "GET" {
-                        assert_eq!(
-                            state
-                                .config
-                                .get_nested_value("elecprice/provider")
-                                .unwrap()
-                                .str(),
-                            "ElecPriceAkkudoktor"
-                        );
+                        let expected: Json =
+                            serde_json::from_slice(&body(&exchange["response"]["body"])).unwrap();
+                        let provider = state.config.get_nested_value("elecprice/provider").unwrap();
+                        assert_eq!(expected["provider"].as_str(), provider.as_str_like());
                     } else {
                         let value = pyjson::loads(std::str::from_utf8(&bytes).unwrap()).unwrap();
                         if target == "/v1/config" {
@@ -192,6 +194,14 @@ fn replay(name: &str, count: usize) -> Vec<(bool, bool)> {
                                 )
                                 .unwrap();
                         }
+                        state
+                            .measurement
+                            .reconfigure(
+                                state.config.section("measurement").unwrap(),
+                                &[],
+                                state.measurement.sequence.settings.clone(),
+                            )
+                            .unwrap();
                     }
                     continue;
                 }
@@ -200,6 +210,11 @@ fn replay(name: &str, count: usize) -> Vec<(bool, bool)> {
                     continue;
                 }
                 if target.starts_with("/v1/measurement/series") {
+                    if exchange["response"]["status"] == 404 {
+                        let keys = state.measurement.sequence.record_keys();
+                        assert!(!keys.iter().any(|key| key == "gesamtlast_emr"));
+                        continue;
+                    }
                     let series = state
                         .measurement
                         .sequence
@@ -232,13 +247,19 @@ fn replay(name: &str, count: usize) -> Vec<(bool, bool)> {
 
 #[test]
 fn providers_keys_and_cec_catalogs() {
-    assert_eq!(replay("a/prediction", 12), [(false, false); 2]);
+    assert_eq!(
+        replay("a/prediction", 12),
+        [
+            call("", false, false),
+            call("PVForecastAkkudoktor", false, false)
+        ]
+    );
 }
 
 #[test]
 fn validation() {
     assert!(replay("b/prediction", 16).is_empty());
-    assert_eq!(replay("b/legacy", 12), [(false, true)]);
+    assert!(replay("b/legacy", 12).is_empty());
 }
 
 #[test]
@@ -257,52 +278,71 @@ fn updates() {
     assert_eq!(
         replay("d/update", 21),
         [
-            (false, false),
-            (false, false),
-            (false, true),
-            (false, true),
-            (false, false)
+            call("", false, false),
+            call("", false, false),
+            call("", false, true),
+            call("ElecPriceAkkudoktor", false, true),
+            call("PVForecastAkkudoktor", false, false)
         ]
     );
-    assert_eq!(replay("d/update_pv", 9), [(false, false), (false, true)]);
+    assert_eq!(
+        replay("d/update_pv", 9),
+        [false, true].map(|force| call("PVForecastAkkudoktor", false, force))
+    );
+    assert_eq!(replay("d/update_failure", 6).len(), 5);
 }
 
 #[test]
 fn legacy_offline() {
-    assert_eq!(replay("a/legacy", 4), [(false, true); 4]);
+    assert_eq!(
+        replay("a/legacy", 4),
+        [
+            legacy("ElecPriceAkkudoktor"),
+            legacy("PVForecastAkkudoktor")
+        ]
+    );
 }
 
 #[test]
 fn legacy_load() {
-    assert_eq!(replay("f/load", 4), [(false, true); 2]);
+    assert!(replay("f/load", 6).is_empty());
 }
 
 #[test]
 fn legacy_remote_forecasts() {
-    assert_eq!(replay("f/strompreis", 2), [(false, true); 2]);
-    assert_eq!(replay("f/pvforecast", 2), [(false, true); 2]);
+    let price = || legacy("ElecPriceAkkudoktor");
+    assert_eq!(
+        replay("f/strompreis", 3),
+        [price(), price(), legacy("ElecFeeFixed"), price()]
+    );
+    assert_eq!(
+        replay("f/pvforecast", 2),
+        ["PVForecastAkkudoktor"; 2].map(legacy)
+    );
 }
 
 #[test]
-fn legacy_ems_exception_handling_depends_on_route() {
-    let updates = run_worker(&json!([]), true, |state| {
-        for path in ["/pvforecast", "/gesamtlast_simple?year_energy=3400000"] {
-            let result = request(state, "GET", path, "");
-            assert_eq!(result.status, 404);
-            assert_eq!(
-                serde_json::from_slice::<Json>(&result.body).unwrap(),
-                json!({"detail":"Can not update predictions: EMS unavailable", "status":404, "title":"HTTP Error", "type":"about:blank", "instance":path.split('?').next().unwrap()})
-            );
-        }
-        for (method, path) in [("GET", "/strompreis"), ("POST", "/v1/prediction/update")] {
+fn a_failing_ems_is_an_unexpected_error() {
+    let calls = run_worker(&json!([]), true, |state| {
+        for (method, path) in [
+            ("GET", "/pvforecast"),
+            ("GET", "/strompreis"),
+            ("POST", "/v1/prediction/update"),
+            ("POST", "/v1/prediction/update/LoadVrm"),
+        ] {
             let result = request(state, method, path, "");
-            assert_eq!(result.status, 500);
+            assert_eq!(result.status, 500, "{path}");
             assert!(!String::from_utf8_lossy(&result.body).contains("EMS unavailable"));
         }
     });
     assert_eq!(
-        updates,
-        [(false, true), (false, true), (false, true), (false, false)]
+        calls,
+        [
+            legacy("PVForecastAkkudoktor"),
+            legacy("ElecPriceAkkudoktor"),
+            call("", false, false),
+            call("LoadVrm", false, false)
+        ]
     );
 }
 
@@ -317,7 +357,7 @@ fn request(state: &mut State<'_>, method: &str, target: &str, data: &str) -> Res
 }
 
 #[test]
-fn forced_import_only_stamps_success_and_named_update_prunes_all_active_providers() {
+fn forced_import_only_stamps_success_and_a_named_update_leaves_the_others() {
     let now = instant_us(&parse_datetime("2026-09-16T08:20:30Z").unwrap()).unwrap();
     let pins = Pins::new(now);
     let updates = with_context(pins.context(), || {
@@ -362,11 +402,11 @@ fn forced_import_only_stamps_success_and_named_update_prunes_all_active_provider
                 .prediction
                 .key_to_raw_series(state.config, "loadforecast_power_w", None, None, true)
                 .unwrap();
-            assert_eq!(series.values.as_floats(), [2.0, 3.0]);
+            assert_eq!(series.values.as_floats(), [1.0, 2.0, 3.0]);
             assert_eq!(series.index[1] - series.index[0], 1_800_000_000);
         })
     });
-    assert_eq!(updates, [(false, false)]);
+    assert_eq!(updates, [call("PVForecastImport", false, false)]);
 }
 
 #[test]
@@ -419,75 +459,59 @@ fn query_validation_and_provider_flags() {
             );
         }
     });
-    assert_eq!(updates, [(true, false)]);
+    assert_eq!(updates, [call("", true, false)]);
 }
 
 #[test]
-fn invalid_measurement_clears_previous_meter_before_conversion() {
-    let updates = run(&json!([]), |state| {
-        let body =
-            |rows: Json| json!({"hours":48,"year_energy":3500,"measured_data":rows}).to_string();
-        let valid = body(json!([
-            {"time":"2026-09-16T10:00:00Z","Last":"0.4"},
-            {"time":"2026-09-16T09:00:00Z","Last":1},
-            {"time":"2026-09-16T12:00:00+02:00","Last":0.75}
-        ]));
-        assert_eq!(request(state, "POST", "/gesamtlast", &valid).status, 200);
-        let meter = |state: &mut State<'_>| {
-            state
-                .measurement
-                .sequence
-                .key_to_raw_series("gesamtlast_emr", None, None, true)
-                .unwrap()
-                .values
-                .as_floats()
-        };
-        assert_eq!(meter(state), [0.0, 1.0, 1.75]);
-        let bad = body(json!([{"time":"2026-09-16T10:00:00Z","Last":null}]));
-        let result = request(state, "POST", "/gesamtlast", &bad);
-        assert_eq!(result.status, 400);
-        assert!(String::from_utf8_lossy(&result.body).contains("NoneType"));
-        assert!(meter(state).is_empty());
-        let missing = request(state, "POST", "/gesamtlast", &body(json!([{}])));
-        assert_eq!(missing.status, 404);
-        assert_eq!(
-            serde_json::from_slice::<Json>(&missing.body).unwrap()["detail"],
-            "'time'"
-        );
-    });
-    assert_eq!(updates, [(false, true)]);
-}
-
-#[test]
-fn legacy_horizon_uses_two_local_days_across_dst() {
+fn legacy_hours_are_48_from_midnight_of_the_location() {
     use eos_time::{
         context::{Clock, Context, Environ},
         tzdb::TzSource,
     };
-    for (date, hours) in [("2026-03-29T08:00:00Z", 47), ("2026-10-25T08:00:00Z", 49)] {
+    for date in [
+        "2026-03-28T23:30:00Z",
+        "2026-10-24T22:30:00Z",
+        "2026-09-16T08:00:00Z",
+    ] {
         let now = instant_us(&parse_datetime(date).unwrap()).unwrap();
+        let zone = "Europe/Berlin";
+        let start = datetime_in(now, zone).unwrap().start_of("day").unwrap();
+        let start = instant_us(&start).unwrap();
+        // The zone of the process does not count.
         let context = Context::new(
             TzSource::Bundled,
-            Environ::tz("Europe/Berlin"),
+            Environ::tz("America/New_York"),
             Clock::Frozen(now),
         );
         with_context(context, || {
             run(&json!([]), |state| {
-                let output = request(state, "GET", "/gesamtlast_simple?year_energy=3200000", "");
-                assert_eq!(output.status, 200);
+                let sequence = &mut state
+                    .prediction
+                    .provider_by_id("ElecPriceAkkudoktor")
+                    .unwrap()
+                    .sequence;
+                let index: Vec<i64> = (0..48).map(|i| start + i * 3_600_000_000).collect();
+                let values: Vec<f64> = (0..48).map(f64::from).collect();
+                for key in ["elecprice_marketprice_raw_wh", "elecprice_marketprice_wh"] {
+                    let series = Series::new(None, index.clone(), Column::Float(values.clone()));
+                    sequence.key_from_series(key, &series).unwrap();
+                }
+                // The update fails without a network, the former prices stay.
+                let prices = request(state, "GET", "/strompreis", "");
                 assert_eq!(
-                    serde_json::from_slice::<Vec<f64>>(&output.body)
-                        .unwrap()
-                        .len(),
-                    hours
+                    serde_json::from_slice::<Vec<f64>>(&prices.body).unwrap(),
+                    values,
+                    "{date}"
                 );
-                assert_eq!(
+                let load = request(state, "GET", "/gesamtlast_simple?year_energy=3200000", "");
+                let load: Vec<f64> = serde_json::from_slice(&load.body).unwrap();
+                assert_eq!(load.len(), 48, "{date}");
+                assert!(
                     state
-                        .config
-                        .get_nested_value("load/loadakkudoktor/loadakkudoktor_year_energy_kwh")
-                        .unwrap()
-                        .str(),
-                    "3200.0"
+                        .prediction
+                        .enabled_provider_ids(state.config)
+                        .is_empty(),
+                    "the configuration stays"
                 );
             })
         });
