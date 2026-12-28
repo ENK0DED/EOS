@@ -1,16 +1,16 @@
-//! What a message may not tell: secrets, logins, places, folders and rejected input.
+//! What a message may not tell: secrets, logins, places, hosts, folders and rejected input.
 //!
-//! The library crates log what the reference logs, and quote errors and answers of others.
 //! [`Known::clean`] runs once, in front of every output ([`crate::Outputs::write`]), so a
-//! new message is safe without a thought about it. It knows the running configuration
-//! ([`Known::refresh`]), and it knows the forms such values have in texts: URLs, headers,
-//! `name=value`, coordinates, and the errors of requests, urllib3 and pydantic that quote
-//! what they refuse.
+//! new message is safe without a thought about it. It is made for our own messages. What
+//! others write does not get here: `eos_data::foreign` and `eos_requests::Error::told`
+//! keep it out where it is read. So this filter looks for the values of the running
+//! configuration ([`Known::refresh`]) as they are, and for the few forms our messages have.
 //!
 //! Every rule marks ranges of the original message, and all of them are replaced at once:
-//! no rule sees, or is misled by, what another one left.
+//! no rule sees, or is misled by, what another one left. In doubt a rule takes too much.
 
 use std::borrow::Cow;
+use std::net::IpAddr;
 use std::ops::Range;
 use std::path::Path;
 use std::sync::LazyLock;
@@ -18,6 +18,7 @@ use std::sync::LazyLock;
 use eos_config::config::ConfigEos;
 use eos_config::general::path_of;
 use eos_config::secretnames::is_secret_key;
+use eos_log::Address;
 use eos_providersettings::idna;
 use eos_pydantic::value::{Int, Value};
 use regex::Regex;
@@ -30,34 +31,48 @@ const SHORTEST: usize = 4;
 /// A secret of fewer characters counts only as a word of its own.
 const WORD: usize = 8;
 
-/// Former values that stay protected after a change: work that began before still logs.
+/// Former values of a kind that stay protected after a change: work that began before
+/// still logs.
 const FORMER: usize = 256;
+
+/// The part of a message that is read, in bytes: the filter runs while other messages wait.
+/// The longest recorded message of the reference has 546 characters.
+///
+/// A line of the log file holds a message three times, a byte takes at most six in JSON, and
+/// `<host>` can replace a single letter. The log endpoint reads such a line
+/// (`logread::MAX_LINE`, 1 MiB).
+const LONGEST: usize = 16 * 1024;
 
 /// A range of the message and what replaces it.
 type Mark = (Range<usize>, Cow<'static, str>);
 
-/// What the filter knows about this installation.
+/// What the filter knows about this installation, or found in a configuration.
 #[derive(Default)]
 pub(crate) struct Known {
-    secrets: Vec<Secret>,
+    secrets: Vec<String>,
     /// `latitude` and `longitude` settings.
     places: Vec<f64>,
-    /// Hosts the user configured, in lower case.
+    /// Hosts the user configured, in their [`canonical`] form.
     hosts: Vec<String>,
     /// Folders and the names that replace them.
     folders: Vec<(String, &'static str)>,
 }
 
-struct Secret {
-    text: String,
-    /// The value in any mixture of plain, percent-encoded and escaped characters.
-    form: Option<Regex>,
+/// Puts the values found now before the former ones.
+fn remember<T: PartialEq>(known: &mut Vec<T>, found: Vec<T>) {
+    let room = found.len() + FORMER;
+    let former = std::mem::replace(known, Vec::with_capacity(found.len()));
+    for value in found.into_iter().chain(former) {
+        if known.len() < room && !known.contains(&value) {
+            known.push(value);
+        }
+    }
 }
 
 impl Known {
     /// Before the first configuration: the secrets and folders of the environment.
     pub(crate) fn environment() -> Self {
-        let mut found = Found::default();
+        let mut found = Self::default();
         for (name, value) in std::env::vars_os() {
             let (Some(name), Some(value)) = (name.to_str(), value.to_str()) else {
                 continue;
@@ -75,14 +90,12 @@ impl Known {
                 _ => {}
             }
         }
-        let mut known = Self::default();
-        known.learn(found);
-        known
+        found
     }
 
-    /// Learn the values of the running configuration. Former ones stay known.
+    /// Learn the values of the running configuration. The last former ones stay known.
     pub(crate) fn refresh(&mut self, config: &ConfigEos) {
-        let mut found = Found::default();
+        let mut found = Self::default();
         found.walk("", config.instance(), 0);
         let folder = |key| {
             let value = config.get_nested_value(key).ok()?;
@@ -117,131 +130,118 @@ impl Known {
         self.learn(found);
     }
 
-    fn learn(&mut self, found: Found) {
-        let former = std::mem::take(&mut self.secrets);
-        let count = found.secrets.len() + FORMER;
-        for text in found.secrets {
-            if !self.secrets.iter().any(|known| known.text == text) {
-                let form = form(&text);
-                self.secrets.push(Secret { text, form });
-            }
-        }
-        for secret in former {
-            if self.secrets.len() < count && !self.secrets.iter().any(|s| s.text == secret.text) {
-                self.secrets.push(secret);
-            }
-        }
-        let mut places = found.places;
-        places.append(&mut self.places);
-        self.places = distinct(places);
-        let mut hosts = found.hosts;
-        hosts.append(&mut self.hosts);
-        let mut kept = std::collections::HashSet::new();
-        hosts.retain(|host| kept.insert(host.clone()));
-        hosts.truncate(FORMER);
-        self.hosts = hosts;
-        let mut folders = found.folders;
-        folders.append(&mut self.folders);
-        // The most specific name wins: of folders inside each other the longest, of the
-        // same folder the first (the sort keeps the order of equals).
-        folders.sort_by_key(|(folder, _)| std::cmp::Reverse(folder.len()));
-        folders.dedup_by(|a, b| a.0 == b.0);
-        folders.truncate(FORMER);
-        self.folders = folders;
+    fn learn(&mut self, found: Self) {
+        remember(&mut self.secrets, found.secrets);
+        remember(&mut self.places, found.places);
+        remember(&mut self.hosts, found.hosts);
+        remember(&mut self.folders, found.folders);
     }
 
-    /// The message without what is private.
-    pub(crate) fn clean<'a>(&self, text: &'a str) -> Cow<'a, str> {
+    /// The message without what is private, and of a bounded length.
+    pub(crate) fn clean(&self, message: &str) -> String {
+        let text = &message[..self.end(message)];
         let mut marks: Vec<Mark> = Vec::new();
-        self.secrets(text, &mut marks);
-        let urls = urls(text, &mut marks);
-        for rule in RULES.iter() {
-            for found in rule.form.captures_iter(text) {
-                let Some(value) = found.name("v") else {
-                    continue;
-                };
-                let whole = found.get(0).map_or(value.range(), |all| all.range());
-                if (rule.applies)(value.as_str())
-                    && !(rule.outside_urls
-                        && urls
-                            .iter()
-                            .any(|url| url.start < whole.end && whole.start < url.end))
+        for secret in &self.secrets {
+            let part = secret.chars().count() < WORD;
+            marks.extend(
+                text.match_indices(secret.as_str())
+                    .map(|(at, found)| at..at + found.len())
+                    .filter(|range| !(part && within_word(text, range)))
+                    .map(|range| (range, MASK.into())),
+            );
+        }
+        urls(text, &mut marks);
+        for (form, applies, instead) in RULES.iter() {
+            for found in form.captures_iter(text) {
+                if let Some(value) = found.name("v")
+                    && applies(value.as_str())
                 {
-                    marks.push((value.range(), rule.instead.into()));
+                    marks.push((value.range(), (*instead).into()));
                 }
             }
         }
-        phrases(text, &mut marks);
         self.places(text, &mut marks);
         self.hosts(text, &mut marks);
         self.folders(text, &mut marks);
-        replace(text, marks)
+        let mut clean = replace(text, marks);
+        if text.len() < message.len() {
+            clean.push_str(&format!(
+                " ... (cut: {} of {} bytes)",
+                text.len(),
+                message.len()
+            ));
+        }
+        clean
     }
 
-    fn secrets(&self, text: &str, marks: &mut Vec<Mark>) {
-        // Where a text was cut, it can end with the beginning of a secret.
-        let cuts: Vec<usize> = text
-            .match_indices("...")
-            .map(|(at, _)| at)
-            .take(64)
-            .chain([text.len()])
-            .collect();
+    /// Where a message is cut: after a word, and not inside of a secret.
+    fn end(&self, text: &str) -> usize {
+        if text.len() <= LONGEST {
+            return text.len();
+        }
+        let longest = text.floor_char_boundary(LONGEST);
+        let mut end = text[..longest].rfind(char::is_whitespace).unwrap_or(0);
         for secret in &self.secrets {
-            match &secret.form {
-                Some(form) => {
-                    marks.extend(form.find_iter(text).map(|m| (m.range(), MASK.into())));
-                }
-                None => marks.extend(
-                    text.match_indices(&secret.text)
-                        .map(|(at, found)| (at..at + found.len(), MASK.into())),
-                ),
+            let from = text.floor_char_boundary(end.saturating_sub(secret.len()));
+            let to = text.floor_char_boundary(end.saturating_add(secret.len()));
+            if let Some(at) = text[from..to].find(secret.as_str())
+                && from + at + secret.len() > end
+            {
+                end = from + at;
             }
-            for &cut in &cuts {
-                let start = secret
-                    .text
-                    .char_indices()
-                    .map(|(at, _)| at)
-                    .skip(SHORTEST)
-                    .filter(|&end| text[..cut].ends_with(&secret.text[..end]))
-                    .last()
-                    .map(|end| cut - end);
-                if let Some(start) = start
-                    && !text[..start].ends_with(|c: char| c.is_alphanumeric() || c == '_')
-                {
-                    marks.push((start..cut, MASK.into()));
+        }
+        end
+    }
+
+    /// The configured hosts, with and without a scheme, however they are written.
+    fn hosts(&self, text: &str, marks: &mut Vec<Mark>) {
+        for name in NAME.find_iter(text) {
+            // An IPv6 address, or else names with a port or a colon behind them.
+            let whole = name.as_str();
+            // A colon behind an address belongs to the sentence.
+            let whole = whole
+                .strip_suffix(':')
+                .filter(|ip| !ip.ends_with(':'))
+                .unwrap_or(whole);
+            let whole = [(name.start(), whole)];
+            let parts = name.as_str().split(':').scan(name.start(), |at, part| {
+                let start = *at;
+                *at += part.len() + 1;
+                Some((start, part))
+            });
+            for (at, host) in whole.into_iter().chain(parts) {
+                let Some(known) = self.host_of(host) else {
+                    continue;
+                };
+                let end = at + host.len();
+                let mut next = text[end..].chars();
+                let address = text[..at].ends_with(['/', '@', '\'', '"', '='])
+                    || next.next() == Some(':') && next.next().is_some_and(|c| c.is_ascii_digit());
+                // A name that says what runs there is a word of our own messages too.
+                if address || !SERVICES.contains(&known) {
+                    marks.push((at..end, "<host>".into()));
+                    break;
                 }
             }
         }
     }
 
-    /// The configured hosts, with and without a scheme.
-    fn hosts(&self, text: &str, marks: &mut Vec<Mark>) {
-        if self.hosts.is_empty() {
-            return;
-        }
-        // ASCII only, so that the positions stay the same.
-        let lowered = text.to_ascii_lowercase();
-        for host in &self.hosts {
-            let word = |c: char| c.is_alphanumeric() || "_-".contains(c);
-            let single = !host.contains(['.', ':']);
-            for (at, found) in lowered.match_indices(host.as_str()) {
-                let (before, after) = (&lowered[..at], &lowered[at + found.len()..]);
-                let mut next = after.chars();
-                let (first, second) = (next.next(), next.next());
-                let part = before.ends_with(word)
-                    || first.is_some_and(word)
-                    // `homeassistant` of the setting `adapter.homeassistant.token`.
-                    || single
-                        && (before.ends_with('.')
-                            || first == Some('.') && second.is_some_and(word));
-                // A name that says what runs there is a word of our own messages too.
-                let address = before.ends_with(['/', '@', '\'', '"', '='])
-                    || first == Some(':') && second.is_some_and(|c| c.is_ascii_digit());
-                if !part && (address || !SERVICES.contains(&host.as_str())) {
-                    marks.push((at..at + found.len(), "<host>".into()));
-                }
-            }
-        }
+    /// The configured host that `name` is, or is a part of.
+    fn host_of(&self, name: &str) -> Option<&str> {
+        let known = |name: &str| {
+            let name = canonical(name);
+            self.hosts.iter().find(|host| **host == name)
+        };
+        // Not even a host name of the longest length has more labels.
+        let parents = name
+            .rmatch_indices('.')
+            .take(127)
+            .map(|(at, _)| &name[at + 1..])
+            .filter(|parent| parent.contains('.') && parent.parse::<IpAddr>().is_err());
+        std::iter::once(name)
+            .chain(parents)
+            .find_map(known)
+            .map(String::as_str)
     }
 
     /// The configured coordinates without their names.
@@ -280,68 +280,26 @@ impl Known {
             .any(|distance| distance < step || distance <= 1e-12)
     }
 
+    /// The folders at the borders of a path, relative ones as they are configured.
     fn folders(&self, text: &str, marks: &mut Vec<Mark>) {
         for (folder, name) in &self.folders {
+            let relative = !folder.starts_with('/');
+            // `data` is a word of its own: it is the folder only before a slash.
+            let word = relative && folder.chars().all(char::is_lowercase);
             for (at, found) in text.match_indices(folder.as_str()) {
-                let end = at + found.len();
-                let before = text[..at].chars().next_back();
-                let after = text[end..].chars().next();
-                let inside = |c: char| c.is_alphanumeric() || "_-".contains(c);
-                if !before.is_some_and(|c| inside(c) || c == '.') && !after.is_some_and(inside) {
-                    marks.push((at..end, (*name).into()));
+                let range = at..at + found.len();
+                let before = text[..at].strip_suffix("./").unwrap_or(&text[..at]);
+                if !within_word(text, &range)
+                    && !before.ends_with('.')
+                    && !(relative && before.ends_with('/'))
+                    && (!word || text[range.end..].starts_with('/'))
+                {
+                    marks.push((range, (*name).into()));
                 }
             }
         }
     }
-}
 
-/// Hosts that say nothing about the installation: the service whose address is a default
-/// setting, this machine, the network of the add-ons.
-const PUBLIC: [&str; 7] = [
-    "dvhub.online",
-    "www.dvhub.online",
-    "localhost",
-    "127.0.0.1",
-    "0.0.0.0",
-    "::1",
-    "supervisor",
-];
-
-/// Names of hosts that are names of services.
-const SERVICES: [&str; 11] = [
-    "homeassistant",
-    "home-assistant",
-    "hass",
-    "mosquitto",
-    "core-mosquitto",
-    "mqtt",
-    "broker",
-    "nodered",
-    "node-red",
-    "server",
-    "wattwerk",
-];
-
-fn distinct(values: Vec<f64>) -> Vec<f64> {
-    let mut kept: Vec<f64> = Vec::new();
-    for value in values {
-        if kept.len() < FORMER && !kept.iter().any(|known| known.to_bits() == value.to_bits()) {
-            kept.push(value);
-        }
-    }
-    kept
-}
-
-/// The private values of a configuration.
-#[derive(Default)]
-struct Found {
-    secrets: Vec<String>,
-    places: Vec<f64>,
-    hosts: Vec<String>,
-    folders: Vec<(String, &'static str)>,
-}
-
-impl Found {
     fn walk(&mut self, name: &str, value: &Value, depth: usize) {
         if depth > 64 {
             return;
@@ -430,53 +388,87 @@ impl Found {
     /// The host of any URL, and of a setting that names a host.
     fn host(&mut self, name: &str, text: &str) {
         let text = text.trim();
-        let authority = match text.split_once("://") {
-            Some((_, rest)) => rest
-                .split(['/', '?', '#'])
-                .next()
-                .map(|authority| authority.rsplit('@').next().unwrap_or(authority)),
-            None => {
-                (name == "host" || name.ends_with("_host") || name == "base_url").then_some(text)
-            }
+        let rest = match text.split_once("://") {
+            Some((_, rest)) => rest,
+            None if name == "host" || name.ends_with("_host") || name == "base_url" => text,
+            None => return,
         };
-        let Some(authority) = authority else { return };
-        let host = match authority.rsplit_once(':') {
-            // The port, but not the end of an IPv6 address.
-            Some((host, port))
-                if port.bytes().all(|b| b.is_ascii_digit())
-                    && (host.ends_with(']') || !host.contains(':')) =>
-            {
-                host
-            }
-            _ => authority,
+        // The same parser as for the URLs of a message, once more behind a login with a slash.
+        let server = |rest: &str| Some(canonical(Address::of(&format!("x://{rest}"))?.host));
+        let host = if rest.parse::<IpAddr>().is_ok() {
+            Some(canonical(rest))
+        } else {
+            server(rest).or_else(|| server(rest.rsplit('@').next()?))
         };
-        let host = host.trim_matches(['[', ']', '.']).to_lowercase();
-        // A connection names a host beyond ASCII by its ASCII form.
-        let ascii = (!host.is_ascii())
-            .then(|| idna::encode(&host).ok())
-            .flatten();
-        for host in ascii.into_iter().chain([host]) {
-            if !host.is_empty() && !PUBLIC.contains(&host.as_str()) {
-                self.hosts.push(host);
-            }
+        if let Some(host) = host.filter(|host| !host.is_empty() && !PUBLIC.contains(&&**host)) {
+            self.hosts.push(host);
         }
     }
 
+    /// A folder as it is configured, and where it is.
     fn folder(&mut self, folder: &str, name: &'static str) {
-        let folder = folder.trim_end_matches('/');
-        if !folder.starts_with('/') {
-            return;
-        }
-        self.folders.push((folder.to_owned(), name));
-        if let Ok(real) = std::fs::canonicalize(folder)
-            && let Some(real) = real.to_str()
-            && real != folder
-            && real.len() > 1
-        {
-            self.folders.push((real.to_owned(), name));
+        let configured = folder.trim_end_matches('/');
+        let configured = configured.strip_prefix("./").unwrap_or(configured);
+        let absolute = std::path::absolute(folder).ok();
+        let real = std::fs::canonicalize(folder).ok();
+        let places = [absolute, real].into_iter().flatten();
+        let places =
+            places.filter_map(|path| Some(path.to_str()?.trim_end_matches('/').to_owned()));
+        for folder in std::iter::once(configured.to_owned()).chain(places) {
+            if !matches!(folder.as_str(), "" | "." | "..") {
+                self.folders.push((folder, name));
+            }
         }
     }
 }
+
+/// One form for all the ways to write a host: percent-encoded, in capitals, an IPv6 address
+/// long, short, in brackets or with a zone, a name beyond ASCII.
+fn canonical(host: &str) -> String {
+    let host = unquote(host.trim_matches(['[', ']'])).to_lowercase();
+    let host = host.trim_end_matches('.');
+    if let Ok(ip) = host.split('%').next().unwrap_or(host).parse::<IpAddr>() {
+        return ip.to_canonical().to_string();
+    }
+    if host.is_ascii() {
+        return host.to_owned();
+    }
+    // A connection names a host beyond ASCII by its ASCII form.
+    idna::encode(host).unwrap_or_else(|_| host.to_owned())
+}
+
+/// Whether a range is only a part of a word.
+fn within_word(text: &str, range: &Range<usize>) -> bool {
+    let inside = |c: char| c.is_alphanumeric() || "_-".contains(c);
+    text[..range.start].ends_with(inside) || text[range.end..].starts_with(inside)
+}
+
+/// Hosts that say nothing about the installation: the service whose address is a default
+/// setting, this machine, the network of the add-ons.
+const PUBLIC: [&str; 7] = [
+    "dvhub.online",
+    "www.dvhub.online",
+    "localhost",
+    "127.0.0.1",
+    "0.0.0.0",
+    "::1",
+    "supervisor",
+];
+
+/// Names of hosts that are names of services.
+const SERVICES: [&str; 11] = [
+    "homeassistant",
+    "home-assistant",
+    "hass",
+    "mosquitto",
+    "core-mosquitto",
+    "mqtt",
+    "broker",
+    "nodered",
+    "node-red",
+    "server",
+    "wattwerk",
+];
 
 /// `urllib.parse.unquote`, with the bytes that are no UTF-8 replaced.
 fn unquote(text: &str) -> String {
@@ -495,68 +487,12 @@ fn unquote(text: &str) -> String {
     String::from_utf8_lossy(&plain).into_owned()
 }
 
-/// The expression for a secret in the forms texts give it: as it is, percent-encoded, or
-/// escaped by the `repr` of Python or by JSON, character by character.
-fn form(secret: &str) -> Option<Regex> {
-    use std::fmt::Write as _;
-    let mut form = String::new();
-    let short = secret.chars().count() < WORD;
-    if short {
-        form.push_str(r"\b{start-half}");
-    }
-    for c in secret.chars() {
-        let plain = regex::escape(c.encode_utf8(&mut [0; 4]));
-        if c.is_ascii_alphanumeric() {
-            form.push_str(&plain);
-            continue;
-        }
-        let code = u32::from(c);
-        let _ = write!(form, "(?:{plain}|");
-        for byte in c.encode_utf8(&mut [0; 4]).bytes() {
-            let _ = write!(form, "%(?i:{byte:02x})");
-        }
-        if code < 0x100 {
-            let _ = write!(form, r"|\\x{code:02x}");
-        }
-        let mut units = [0; 2];
-        form.push('|');
-        for unit in c.encode_utf16(&mut units) {
-            let _ = write!(form, r"\\u(?i:{unit:04x})");
-        }
-        form.push_str(match c {
-            ' ' => r"|\+",
-            '\n' => r"|\\n",
-            '\r' => r"|\\r",
-            '\t' => r"|\\t",
-            '\'' => r"|\\'",
-            '"' => r#"|\\""#,
-            '\\' => r"|\\\\",
-            '/' => r"|\\/",
-            _ => "",
-        });
-        form.push(')');
-    }
-    if short {
-        form.push_str(r"\b{end-half}");
-    }
-    Regex::new(&form).ok()
-}
-
 /// A quoted text, as `repr` and JSON write it.
 /// A text that was cut has no closing quote.
 const QUOTED: &str = r#"(?:'(?:[^'\\]|\\.)*(?:'|$)|"(?:[^"\\]|\\.)*(?:"|$))"#;
 
 /// The names of `name=value` pairs whose value is a secret.
 const NAMES: &str = r"[\w-]*(?:token|password|passwd|passphrase|secret|api[_-]?key|sesskey|dsn)";
-
-struct Rule {
-    /// The group `v` is what goes.
-    form: Regex,
-    applies: fn(&str) -> bool,
-    instead: &'static str,
-    /// Inside of a URL the rules for URLs decide.
-    outside_urls: bool,
-}
 
 fn compile(form: &str) -> Regex {
     match Regex::new(form) {
@@ -575,55 +511,34 @@ static ASSIGNED: LazyLock<Regex> = LazyLock::new(|| {
 
 static NUMBER: LazyLock<Regex> = LazyLock::new(|| compile(r"\d+\.\d+"));
 
-/// A URL up to its end in a text. `*` for a scheme this filter left behind.
-static URL: LazyLock<Regex> =
-    LazyLock::new(|| compile(r#"(?i)[a-z*][a-z0-9+.*-]*://(?P<rest>[^\s'"<>`]*)"#));
+/// A URL. Only white space is sure to end it.
+static URL: LazyLock<Regex> = LazyLock::new(|| compile(r"(?i)[a-z][a-z0-9+.-]*://\S*"));
 
-static HOST: LazyLock<Regex> =
-    LazyLock::new(|| compile(r"^(?:[\w.-]+|\[[0-9A-Fa-f:.]+(?:%25[\w.-]+)?\])(?::\d{1,5})?$"));
-
-/// `HTTPError` of requests, and of urllib.
-static PHRASE: LazyLock<Regex> = LazyLock::new(|| {
-    compile(
-        r"(?s)\b(?P<code>\d{3}) (?:Client|Server) Error: (?P<v>.*?) for url\b|HTTP Error (?P<code2>\d{3}): (?P<v2>[^\n]*)",
-    )
+/// What can be a host: an IPv6 address, or a name or an IPv4 address.
+static NAME: LazyLock<Regex> = LazyLock::new(|| {
+    compile(r"[0-9A-Fa-f]*:[0-9A-Fa-f:.]*:[0-9A-Fa-f:.]*(?:%[\w.-]+)?|[\w%-]+(?:\.[\w%-]+)*")
 });
 
+/// What goes in our own messages (the group `v`), when, and what replaces it.
+type Rule = (Regex, fn(&str) -> bool, &'static str);
+
 static RULES: LazyLock<Vec<Rule>> = LazyLock::new(|| {
-    let rule = |form: &str, applies: fn(&str) -> bool| Rule {
-        form: compile(form),
-        applies,
-        instead: MASK,
-        outside_urls: false,
-    };
+    let rule = |form: &str, applies: fn(&str) -> bool| (compile(form), applies, MASK);
     let always: fn(&str) -> bool = |_| true;
     vec![
         // The header itself, quoted or up to the end of the line.
         rule(
-            &format!(r#"(?i)authorization['"]?\s*[:=]\s*(?P<v>b?(?s:{QUOTED})|[^\s'"][^\n]*)"#),
+            &format!(
+                r#"(?i)authorization(?:['"]?\s*[:=]|['"]\s*,)\s*(?P<v>b?(?s:{QUOTED})|[^\s'"][^\n]*)"#
+            ),
             always,
         ),
         rule(
-            &format!(r#"(?is)authorization['"]\s*,\s*(?P<v>b?{QUOTED})"#),
-            always,
-        ),
-        // `InvalidHeader` of requests quotes the header it refuses.
-        rule(r"(?s)in header (?:value|name|part): (?P<v>.+)$", always),
-        rule(
-            r#"(?i)\bbearer\s*(?:\s|:|%20|\+)\s*['"]?(?P<v>[^\s'",;)]+)"#,
-            credential,
-        ),
-        rule(
-            r#"\b(?:Token|Basic|TOKEN|BASIC)\s+['"]?(?P<v>[^\s'",;)]+)"#,
+            r#"\b(?:(?i:bearer)|Token|Basic|TOKEN|BASIC)[\s:]+['"]?(?P<v>[^\s'",;)]+)"#,
             credential,
         ),
         rule(r#"\b(?:token|basic)\s+(?P<v>[^\s'",;)]+)"#, looks_secret),
-        Rule {
-            form: ASSIGNED.clone(),
-            applies: always,
-            instead: MASK,
-            outside_urls: false,
-        },
+        (ASSIGNED.clone(), always, MASK),
         // `'token': 'value'` of a dict or JSON, `X-API-Key: value` of a header.
         rule(
             &format!(r#"(?is)\b{{start-half}}{NAMES}['"]?\s*:\s*(?P<v>{QUOTED})"#),
@@ -633,68 +548,24 @@ static RULES: LazyLock<Vec<Rule>> = LazyLock::new(|| {
             &format!(r#"(?i)\b{{start-half}}{NAMES}['"]?\s*:\s*(?P<v>[^\s'",;)\]}}]+)"#),
             looks_secret,
         ),
-        // A login without a scheme.
-        Rule {
-            outside_urls: true,
-            ..rule(r#"(?P<v>[^\s'"/@:(]+:[^\s'"@]+@)[\w\[]"#, always)
-        },
-        // `with url: /path` of urllib3, and a path or address without a scheme.
-        rule(r#"(?i)\burl:\s*['"]?(?P<v>/[^\s'"]*)"#, always),
-        rule(r#"\b[\w.-]+:\d{1,5}(?P<v>/[^\s'"]+)"#, always),
-        Rule {
-            outside_urls: true,
-            ..rule(r#"(?P<v>[^\s'"(),=]*\?[\w.%~\[\]-]+=[^\s'"]*)"#, always)
-        },
-        rule(&format!(r"(?s)Invalid URL (?P<v>{QUOTED})"), |url| {
-            !url.contains("://")
-        }),
-        rule(r"Failed to parse: (?P<v>[^\n]+)", |url| {
-            !url.contains("://")
-        }),
         // Coordinates of any precision with their names.
         rule(
             r#"(?i)(?:^|[^a-z])(?:lat|lon|lng|latitude|longitude)(?:_?deg)?['"]?(?:\s|=|:|%3D|\(|of\b)+['"]?(?P<v>[-+]?\d+(?:[.,]\d+)?(?:e[-+]?\d+)?)"#,
             always,
         ),
-        // pydantic: the reason stays, the rejected value goes.
-        Rule {
-            instead: "",
-            ..rule(
-                r"(?s)(?P<v>input_value=.*?(?:, |$))(?:input_type=\w+\]|$)",
-                always,
-            )
-        },
-        // Errors that quote the text they could not read.
+        // The place and the reason of an error stay. Nothing tells where the value ends, so
+        // the line goes, or the whole rest if the value is not escaped.
+        rule(r"input_value=(?P<v>[^\n]*)", always),
         rule(
-            r"(?s)Unable to parse string \[(?P<v>.*?)(?:\](?:$|\s|[.,;:)])|$)",
+            r"(?s)(?:Date string|Unable to parse (?:time )?string:?|could not convert string to float:|Invalid (?:date|isoformat|time) string:?|invalid literal for \w+\(\)[^:\n]*:) (?P<v>.+)$",
             always,
         ),
-        rule(
-            &format!(
-                r"(?:Unable to parse time string:|Invalid (?:date|isoformat|time) string:|could not convert string to float:|invalid literal for \w+\(\)[^:\n]*:|BadStatusLine\()\s*(?P<v>(?s:{QUOTED})|[^'\x22\s][^\n]*)"
-            ),
-            always,
-        ),
-        rule(r"(?s)The last 30x error message was:\s*(?P<v>.+)$", always),
-        rule(
-            r"(?s)Date string (?P<v>.*?) does not match any known formats",
-            always,
-        ),
-        // The answers of the weather services, which their errors quote whole.
-        rule(
-            r#"(?s)schema change\..*?(?:data: |got None from |dates from )(?P<v>(?:b?['"]|[\[{<]).+)$"#,
-            always,
-        ),
-        // A service explains itself at any length.
-        Rule {
-            instead: "...",
-            ..rule(r"(?s)GraphQL error: .{200}(?P<v>.+)$", always)
-        },
         // The account in a path.
-        Rule {
-            instead: "<home>",
-            ..rule(r#"(?P<v>/(?:home|Users)/[^/\s'":,;)]+)"#, always)
-        },
+        (
+            compile(r#"(?P<v>/(?:home|Users)/[^/\s'":,;)]+)"#),
+            always,
+            "<home>",
+        ),
     ]
 });
 
@@ -733,66 +604,29 @@ fn looks_secret(value: &str) -> bool {
                 .any(|c| c.is_ascii_digit() || c.is_ascii_uppercase() || "+/=".contains(c)))
 }
 
-/// Leaves scheme, host and port of every URL. Returns where the URLs are.
-fn urls(text: &str, marks: &mut Vec<Mark>) -> Vec<Range<usize>> {
-    let mut found = Vec::new();
-    for url in URL.captures_iter(text) {
-        let (Some(whole), Some(rest)) = (url.get(0), url.name("rest")) else {
-            continue;
-        };
-        found.push(whole.range());
-        let brackets = rest.as_str().contains('[');
-        let body = rest
+/// Leaves scheme, host and port of every URL.
+fn urls(text: &str, marks: &mut Vec<Mark>) {
+    for url in URL.find_iter(text) {
+        let ipv6 = url.as_str().contains('[');
+        let body = url
             .as_str()
-            .trim_end_matches(|c: char| ").,;:}".contains(c) || (c == ']' && !brackets));
-        let end = rest.start() + body.len();
-        let split = body.find(['/', '?', '#', '\\']).unwrap_or(body.len());
-        let (authority, tail) = body.split_at(split);
-        let host = authority.rfind('@').map_or(0, |at| at + 1);
-        // A login with a slash: nothing tells the host from the password.
-        let path = tail.split(['?', '#']).next().unwrap_or(tail);
-        if path.contains('@')
-            || host > 0 && tail.contains('@')
-            || !HOST.is_match(&authority[host..])
-        {
-            if !body.is_empty() {
-                marks.push((rest.start()..end, MASK.into()));
-            }
+            .trim_end_matches(|c: char| "'\")}>.,;:`".contains(c) || (c == ']' && !ipv6));
+        let end = url.start() + body.len();
+        let start = url.start() + body.find("://").map_or(body.len(), |at| at + 3);
+        if Address::of(body).is_none() {
+            marks.push((start..end, MASK.into()));
             continue;
         }
-        if host > 0 {
-            marks.push((rest.start()..rest.start() + host, "".into()));
-        }
-        if !tail.is_empty() {
-            marks.push((rest.start() + split..end, "".into()));
-        }
-    }
-    found
-}
-
-/// A server chooses the phrase of its status: write the one of the standard.
-fn phrases(text: &str, marks: &mut Vec<Mark>) {
-    for error in PHRASE.captures_iter(text) {
-        let named = |a, b| error.name(a).or_else(|| error.name(b));
-        let (Some(code), Some(phrase)) = (named("code", "code2"), named("v", "v2")) else {
-            continue;
-        };
-        let standard = code
-            .as_str()
-            .parse()
-            .ok()
-            .and_then(eos_http::status::phrase);
-        if standard != Some(phrase.as_str()) {
-            marks.push((phrase.range(), standard.unwrap_or(MASK).into()));
-        }
+        let rest = &text[start..end];
+        let path = rest.find(['/', '?', '#', '\\']).unwrap_or(rest.len());
+        let host = rest[..path].rfind('@').map_or(0, |at| at + 1);
+        marks.push((start..start + host, "".into()));
+        marks.push((start + path..end, "".into()));
     }
 }
 
 /// Replace all ranges at once. What overlaps goes together.
-fn replace(text: &str, mut marks: Vec<Mark>) -> Cow<'_, str> {
-    if marks.is_empty() {
-        return Cow::Borrowed(text);
-    }
+fn replace(text: &str, mut marks: Vec<Mark>) -> String {
     marks.sort_by(|(a, _), (b, _)| a.start.cmp(&b.start).then(b.end.cmp(&a.end)));
     let mut joined: Vec<Mark> = Vec::new();
     for (range, instead) in marks {
@@ -814,7 +648,7 @@ fn replace(text: &str, mut marks: Vec<Mark>) -> Cow<'_, str> {
         at = range.end;
     }
     clean.push_str(&text[at..]);
-    Cow::Owned(clean)
+    clean
 }
 
 #[cfg(test)]
