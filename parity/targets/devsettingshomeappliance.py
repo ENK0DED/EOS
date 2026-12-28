@@ -6,8 +6,10 @@ validator of ``devices/devicesabc.py`` it uses.
 
 import json
 import math
-from typing import Any
+from types import SimpleNamespace
+from typing import Any, Optional
 
+from akkudoktoreos.config.configabc import validating_with
 from akkudoktoreos.devices.devicesabc import (
     ConsumerDeadlinePolicy,
     ConsumerScheduleMode,
@@ -46,6 +48,16 @@ def dump(model: str, data: Any, options: dict[str, Any]) -> dict[str, Any]:
 def describe(model: str) -> dict[str, Any]:
     """Return the field descriptions of a model, see ``devsettingscodec.describe``."""
     return codec.describe(REGISTRY, model)
+
+
+def to_site_datetime(document: dict[str, Any], timezone: Optional[str]) -> list[Any]:
+    """``to_site_datetime`` in the validators of the bounds, with ``general.timezone``."""
+    with validating_with(SimpleNamespace(timezone=timezone)):
+        settings = HomeApplianceCommonSettings.model_validate(document)
+    return [
+        None if moment is None else [moment.isoformat(), moment.timezone_name]
+        for moment in (settings.earliest_start_datetime, settings.deadline_datetime)
+    ]
 
 
 def validate_home_appliance_load_definition(
@@ -204,6 +216,28 @@ def _dump_case() -> Case:
     return case
 
 
+def _to_site_datetime_case() -> Case:
+    case = Case(
+        "devsettings/homeappliance/to_site_datetime",
+        to_site_datetime,
+        "The bounds of a run without timezone, read in general.timezone (UTC for a location "
+        "without one), and with an offset, which keeps its instant.",
+    )
+    for timezone in ("America/New_York", None):
+        for label, start, deadline in (
+            ("both", "2026-07-15T20:00:00", "2026-07-16 03:00"),
+            ("start with offset", "2026-07-15T20:00:00+02:00", "2026-07-15T19:00:00"),
+            ("no deadline", "2026-07-15T20:00:00Z", None),
+        ):
+            document = {
+                **APPLIANCE,
+                "earliest_start_datetime": start,
+                "deadline_datetime": deadline,
+            }
+            case.call(f"{timezone} {label}", document, timezone)
+    return case
+
+
 def _describe_case() -> Case:
     case = Case(
         "devsettings/homeappliance/describe",
@@ -273,6 +307,7 @@ def record() -> list[Case]:
         _validate_case(),
         _assign_case(),
         _dump_case(),
+        _to_site_datetime_case(),
         _describe_case(),
         _load_definition_case(),
     ]

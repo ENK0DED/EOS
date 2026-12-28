@@ -309,6 +309,45 @@ impl PrecomputedCurve {
         })
     }
 
+    /// `PrecomputedCurve.with_efficiency_at`: the losses fitted to a single efficiency at
+    /// `reference`, a C-rate or load fraction.
+    ///
+    /// The losses are scaled, which keeps their relative shape. A reference without losses
+    /// gives no factor; then, and when the fit would give an efficiency of zero or less, the
+    /// curve is the constant.
+    ///
+    /// # Errors
+    ///
+    /// `ValueError` `efficiency must be in (0, 1]` and those of [`PrecomputedCurve::lookup`].
+    pub fn with_efficiency_at(&self, reference: f64, efficiency: f64) -> Result<Self, Error> {
+        if !(0.0 < efficiency && efficiency <= 1.0) {
+            return Err(Error::value("efficiency must be in (0, 1]"));
+        }
+        let base = self.lookup(reference)?;
+        if reference > 0.0
+            && let Some(base) = base
+            && 0.0 < base
+            && base < 1.0
+        {
+            let factor = (1.0 - efficiency) / (1.0 - base);
+            let values: Vec<f64> = self.y.iter().map(|y| 1.0 - factor * (1.0 - y)).collect();
+            if values.iter().all(|&value| 0.0 < value && value <= 1.0) {
+                return Self::from_points(
+                    &self.x,
+                    &values,
+                    self.interpolation,
+                    self.out_of_range_behavior,
+                );
+            }
+        }
+        Self::from_points(
+            &[0.0, 1.0],
+            &[efficiency, efficiency],
+            CurveInterpolation::Linear,
+            OutOfRangeBehavior::ClampToNearest,
+        )
+    }
+
     /// `PrecomputedCurve.lookup`: the value at `query`.
     ///
     /// # Errors

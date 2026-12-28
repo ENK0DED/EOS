@@ -883,7 +883,7 @@ const CLASS_INFOS: &[(&str, &str, Option<&str>)] = &[
         "EfficiencyCurve",
         "akkudoktoreos.devices.profile.batteryprofile",
         Some(
-            "Battery charge or discharge efficiency as a function of C-rate.\n\nC-rate is based on the effective nominal battery capacity: the capacity\nconfigured on the device if set, else the nominal capacity of the profile.\nEfficiency is expressed as a fraction in the range (0, 1].\n",
+            "Battery charge or discharge efficiency as a function of C-rate.\n\nUnless the profile sets an efficiency reference capacity, C-rate uses the capacity\nconfigured on the device if set, else the nominal capacity of the profile.\nEfficiency is expressed as a fraction in the range (0, 1].\n",
         ),
     ),
     (

@@ -1416,7 +1416,7 @@ impl<'a> Objective<'a> {
         let mut free_ac_wh = 0.0;
         for (index, battery) in problem.batteries.iter().enumerate() {
             let unit = inverter_of(index)?;
-            let reference = reference_dc_to_ac_efficiency(unit, slot_h);
+            let reference = reference_dc_to_ac_efficiency(unit, slot_h)?;
             let min_soc_wh = battery.min_soc_pct / 100.0 * battery.capacity_wh;
             let target = settings
                 .full_charge_targets
@@ -1522,7 +1522,7 @@ impl<'a> Objective<'a> {
         if batteries > 0 {
             let (combined, combined_inverter) =
                 combine_batteries(&problem.batteries, &problem.inverters)?;
-            let reference_total = reference_dc_to_ac_efficiency(&combined_inverter, slot_h);
+            let reference_total = reference_dc_to_ac_efficiency(&combined_inverter, slot_h)?;
             if objective.settings.terminal_value.mode == "AUTO" {
                 objective.curve =
                     objective.build_curve(&combined, &combined_inverter, reference_total)?;

@@ -34,6 +34,7 @@ fn params(value: &Value) -> Result<InverterParams, Error> {
         dc_to_ac_efficiency_reference_load_fraction: value
             .get("dc_to_ac_efficiency_reference_load_fraction")?
             .as_f64()?,
+        standby_power_w: value.get("standby_power_w")?.as_f64()?,
     })
 }
 
@@ -67,9 +68,9 @@ fn pack_inverters() -> Result<(), Error> {
             .iter()
             .map(params)
             .collect::<Result<_, _>>()?;
-        let packed = inverter::pack_inverters(&inverters);
-        let actual = Value::list([&packed.fields, &packed.curve_x, &packed.curve_y]);
-        report.add(call.compare_result(actual));
+        let actual = inverter::pack_inverters(&inverters)
+            .map(|packed| Value::list([&packed.fields, &packed.curve_x, &packed.curve_y]));
+        report.add(compare_outcome(call, actual));
     }
     report.finish();
     Ok(())
@@ -82,7 +83,7 @@ fn reference_dc_to_ac_efficiency() -> Result<(), Error> {
         let inverter = params(call.arg("inverter")?)?;
         let actual =
             inverter::reference_dc_to_ac_efficiency(&inverter, float(call, "slot_duration_h")?);
-        report.add(call.compare_result(actual));
+        report.add(compare_outcome(call, actual));
     }
     report.finish();
     Ok(())

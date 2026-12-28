@@ -58,7 +58,9 @@
      "n_soc": 9,
      "fill": null,
      "allowed_min_degC": null,
-     "allowed_max_degC": null
+     "allowed_max_degC": null,
+     "clamp": false,
+     "points": null
     },
     "temperature": {"$f64": "0000000000000000", "repr": "0.0"},
     "soc": {"$f64": "403e000000000000", "repr": "30.0"}
@@ -78,7 +80,9 @@
      "n_soc": 9,
      "fill": null,
      "allowed_min_degC": null,
-     "allowed_max_degC": null
+     "allowed_max_degC": null,
+     "clamp": false,
+     "points": null
     },
     "temperature": {"$f64": "7ff8000000000000", "repr": "nan"},
     "soc": {"$f64": "403e000000000000", "repr": "30.0"}
@@ -101,7 +105,9 @@
      "n_soc": 9,
      "fill": null,
      "allowed_min_degC": null,
-     "allowed_max_degC": null
+     "allowed_max_degC": null,
+     "clamp": false,
+     "points": null
     },
     "temperature": {"$f64": "0000000000000000", "repr": "0.0"},
     "soc": {"$f64": "7ff8000000000000", "repr": "nan"}
@@ -124,7 +130,9 @@
      "n_soc": 9,
      "fill": null,
      "allowed_min_degC": {"$f64": "3ff0000000000000", "repr": "1.0"},
-     "allowed_max_degC": null
+     "allowed_max_degC": null,
+     "clamp": false,
+     "points": null
     },
     "temperature": {"$f64": "7ff8000000000000", "repr": "nan"},
     "soc": {"$f64": "403e000000000000", "repr": "30.0"}
@@ -147,7 +155,9 @@
      "n_soc": 9,
      "fill": {"$f64": "4008000000000000", "repr": "3.0"},
      "allowed_min_degC": null,
-     "allowed_max_degC": null
+     "allowed_max_degC": null,
+     "clamp": false,
+     "points": null
     },
     "temperature": {"$f64": "bffe666666666666", "repr": "-1.9"},
     "soc": {"$f64": "4042600000000000", "repr": "36.75"}
@@ -167,7 +177,9 @@
      "n_soc": 9,
      "fill": null,
      "allowed_min_degC": null,
-     "allowed_max_degC": null
+     "allowed_max_degC": null,
+     "clamp": false,
+     "points": null
     },
     "temperature": {"$f64": "c015333333333333", "repr": "-5.3"},
     "soc": {"$f64": "403e000000000000", "repr": "30.0"}
@@ -190,7 +202,9 @@
      "n_soc": 9,
      "fill": null,
      "allowed_min_degC": null,
-     "allowed_max_degC": null
+     "allowed_max_degC": null,
+     "clamp": false,
+     "points": null
     },
     "temperature": {"$f64": "c014000000000000", "repr": "-5.0"},
     "soc": {"$f64": "403e000000000000", "repr": "30.0"}
@@ -210,7 +224,9 @@
      "n_soc": 9,
      "fill": null,
      "allowed_min_degC": null,
-     "allowed_max_degC": null
+     "allowed_max_degC": null,
+     "clamp": false,
+     "points": null
     },
     "temperature": {"$f64": "4010000000000000", "repr": "4.0"},
     "soc": {"$f64": "403e000000000000", "repr": "30.0"}
@@ -230,7 +246,9 @@
      "n_soc": 9,
      "fill": null,
      "allowed_min_degC": null,
-     "allowed_max_degC": null
+     "allowed_max_degC": null,
+     "clamp": false,
+     "points": null
     },
     "temperature": {"$f64": "c015333333333333", "repr": "-5.3"},
     "soc": {"$f64": "404e000000000000", "repr": "60.0"}
@@ -253,12 +271,195 @@
      "n_soc": 0,
      "fill": null,
      "allowed_min_degC": null,
-     "allowed_max_degC": null
+     "allowed_max_degC": null,
+     "clamp": false,
+     "points": null
     },
     "temperature": {"$f64": "c015333333333333", "repr": "-5.3"},
     "soc": {"$f64": "4002000000000000", "repr": "2.25"}
    },
    "result": null
+  },
+  {
+   "label": "clamp, infinite temperature",
+   "args": {
+    "map_fields": {
+     "grid": {"$shared": "s0"},
+     "t_min": {"$f64": "c015333333333333", "repr": "-5.3"},
+     "t_step": {"$f64": "3ffb333333333333", "repr": "1.7"},
+     "s_min": {"$f64": "4002000000000000", "repr": "2.25"},
+     "s_step": {"$f64": "4027000000000000", "repr": "11.5"},
+     "n_temp": 6,
+     "n_soc": 9,
+     "fill": null,
+     "allowed_min_degC": null,
+     "allowed_max_degC": null,
+     "clamp": true,
+     "points": null
+    },
+    "temperature": {"$f64": "7ff0000000000000", "repr": "inf"},
+    "soc": {"$f64": "403e000000000000", "repr": "30.0"}
+   },
+   "result": {"$f64": "3ff5f16aee7dbdb0", "repr": "1.371439868551402"}
+  },
+  {
+   "label": "clamp, infinite SOC",
+   "args": {
+    "map_fields": {
+     "grid": {"$shared": "s0"},
+     "t_min": {"$f64": "c015333333333333", "repr": "-5.3"},
+     "t_step": {"$f64": "3ffb333333333333", "repr": "1.7"},
+     "s_min": {"$f64": "4002000000000000", "repr": "2.25"},
+     "s_step": {"$f64": "4027000000000000", "repr": "11.5"},
+     "n_temp": 6,
+     "n_soc": 9,
+     "fill": null,
+     "allowed_min_degC": null,
+     "allowed_max_degC": null,
+     "clamp": true,
+     "points": null
+    },
+    "temperature": {"$f64": "0000000000000000", "repr": "0.0"},
+    "soc": {"$f64": "fff0000000000000", "repr": "-inf"}
+   },
+   "result": {"$f64": "3fc772a9e531d778", "repr": "0.18318675700328035"}
+  },
+  {
+   "label": "clamp, NaN temperature",
+   "args": {
+    "map_fields": {
+     "grid": {"$shared": "s0"},
+     "t_min": {"$f64": "c015333333333333", "repr": "-5.3"},
+     "t_step": {"$f64": "3ffb333333333333", "repr": "1.7"},
+     "s_min": {"$f64": "4002000000000000", "repr": "2.25"},
+     "s_step": {"$f64": "4027000000000000", "repr": "11.5"},
+     "n_temp": 6,
+     "n_soc": 9,
+     "fill": null,
+     "allowed_min_degC": null,
+     "allowed_max_degC": null,
+     "clamp": true,
+     "points": null
+    },
+    "temperature": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "soc": {"$f64": "403e000000000000", "repr": "30.0"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "cannot convert float NaN to integer"
+   }
+  },
+  {
+   "label": "clamp, a temperature of 1e300",
+   "args": {
+    "map_fields": {
+     "grid": {"$shared": "s0"},
+     "t_min": {"$f64": "c015333333333333", "repr": "-5.3"},
+     "t_step": {"$f64": "3ffb333333333333", "repr": "1.7"},
+     "s_min": {"$f64": "4002000000000000", "repr": "2.25"},
+     "s_step": {"$f64": "4027000000000000", "repr": "11.5"},
+     "n_temp": 6,
+     "n_soc": 9,
+     "fill": null,
+     "allowed_min_degC": null,
+     "allowed_max_degC": null,
+     "clamp": true,
+     "points": null
+    },
+    "temperature": {"$f64": "7e37e43c8800759c", "repr": "1e+300"},
+    "soc": {"$f64": "403e000000000000", "repr": "30.0"}
+   },
+   "result": {"$f64": "3ff5f16aee7dbdb0", "repr": "1.371439868551402"}
+  },
+  {
+   "label": "breakpoint",
+   "args": {
+    "map_fields": {
+     "grid": {"$shared": "s0"},
+     "t_min": {"$f64": "c015333333333333", "repr": "-5.3"},
+     "t_step": {"$f64": "3ffb333333333333", "repr": "1.7"},
+     "s_min": {"$f64": "4002000000000000", "repr": "2.25"},
+     "s_step": {"$f64": "4027000000000000", "repr": "11.5"},
+     "n_temp": 6,
+     "n_soc": 9,
+     "fill": {"$f64": "4000000000000000", "repr": "2.0"},
+     "allowed_min_degC": null,
+     "allowed_max_degC": null,
+     "clamp": false,
+     "points": [
+      [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$f64": "4049000000000000", "repr": "50.0"}
+       ],
+       {"$f64": "3fe0000000000000", "repr": "0.5"}
+      ]
+     ]
+    },
+    "temperature": {"$f64": "0000000000000000", "repr": "0.0"},
+    "soc": {"$f64": "4049000000000000", "repr": "50.0"}
+   },
+   "result": {"$f64": "3fe0000000000000", "repr": "0.5"}
+  },
+  {
+   "label": "breakpoint at -0.0",
+   "args": {
+    "map_fields": {
+     "grid": {"$shared": "s0"},
+     "t_min": {"$f64": "c015333333333333", "repr": "-5.3"},
+     "t_step": {"$f64": "3ffb333333333333", "repr": "1.7"},
+     "s_min": {"$f64": "4002000000000000", "repr": "2.25"},
+     "s_step": {"$f64": "4027000000000000", "repr": "11.5"},
+     "n_temp": 6,
+     "n_soc": 9,
+     "fill": {"$f64": "4000000000000000", "repr": "2.0"},
+     "allowed_min_degC": null,
+     "allowed_max_degC": null,
+     "clamp": false,
+     "points": [
+      [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$f64": "4049000000000000", "repr": "50.0"}
+       ],
+       {"$f64": "3fe0000000000000", "repr": "0.5"}
+      ]
+     ]
+    },
+    "temperature": {"$f64": "8000000000000000", "repr": "-0.0"},
+    "soc": {"$f64": "4049000000000000", "repr": "50.0"}
+   },
+   "result": {"$f64": "3fe0000000000000", "repr": "0.5"}
+  },
+  {
+   "label": "beside a breakpoint",
+   "args": {
+    "map_fields": {
+     "grid": {"$shared": "s0"},
+     "t_min": {"$f64": "c015333333333333", "repr": "-5.3"},
+     "t_step": {"$f64": "3ffb333333333333", "repr": "1.7"},
+     "s_min": {"$f64": "4002000000000000", "repr": "2.25"},
+     "s_step": {"$f64": "4027000000000000", "repr": "11.5"},
+     "n_temp": 6,
+     "n_soc": 9,
+     "fill": {"$f64": "4000000000000000", "repr": "2.0"},
+     "allowed_min_degC": null,
+     "allowed_max_degC": null,
+     "clamp": false,
+     "points": [
+      [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$f64": "4049000000000000", "repr": "50.0"}
+       ],
+       {"$f64": "3fe0000000000000", "repr": "0.5"}
+      ]
+     ]
+    },
+    "temperature": {"$f64": "0000000000000000", "repr": "0.0"},
+    "soc": {"$f64": "4049000000000001", "repr": "50.00000000000001"}
+   },
+   "result": {"$f64": "4000000000000000", "repr": "2.0"}
   },
   {
    "label": "negative step",
@@ -273,7 +474,9 @@
      "n_soc": 9,
      "fill": null,
      "allowed_min_degC": null,
-     "allowed_max_degC": null
+     "allowed_max_degC": null,
+     "clamp": false,
+     "points": null
     },
     "temperature": {"$f64": "c018000000000000", "repr": "-6.0"},
     "soc": {"$f64": "403e000000000000", "repr": "30.0"}
@@ -293,7 +496,9 @@
      "n_soc": 1,
      "fill": null,
      "allowed_min_degC": null,
-     "allowed_max_degC": null
+     "allowed_max_degC": null,
+     "clamp": false,
+     "points": null
     },
     "temperature": {"$f64": "43e0000000000000", "repr": "9.223372036854776e+18"},
     "soc": {"$f64": "0000000000000000", "repr": "0.0"}
@@ -316,7 +521,9 @@
      "n_soc": 1,
      "fill": null,
      "allowed_min_degC": null,
-     "allowed_max_degC": null
+     "allowed_max_degC": null,
+     "clamp": false,
+     "points": null
     },
     "temperature": {"$f64": "43dfffffffffffff", "repr": "9.223372036854775e+18"},
     "soc": {"$f64": "0000000000000000", "repr": "0.0"}
@@ -339,7 +546,9 @@
      "n_soc": 9223372036854775807,
      "fill": null,
      "allowed_min_degC": null,
-     "allowed_max_degC": null
+     "allowed_max_degC": null,
+     "clamp": false,
+     "points": null
     },
     "temperature": {"$f64": "4014000000000000", "repr": "5.0"},
     "soc": {"$f64": "43e0000000000000", "repr": "9.223372036854776e+18"}
@@ -362,7 +571,9 @@
      "n_soc": 9223372036854775807,
      "fill": null,
      "allowed_min_degC": null,
-     "allowed_max_degC": null
+     "allowed_max_degC": null,
+     "clamp": false,
+     "points": null
     },
     "temperature": {"$f64": "43e0000000000000", "repr": "9.223372036854776e+18"},
     "soc": {"$f64": "43e0000000000000", "repr": "9.223372036854776e+18"}

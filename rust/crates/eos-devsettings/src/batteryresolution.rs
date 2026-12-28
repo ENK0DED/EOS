@@ -8,6 +8,7 @@ use eos_pydantic::value::{Int, ModelInstance, Value};
 use num_bigint::BigInt;
 use num_traits::FromPrimitive;
 
+use crate::batterysettings::{BATTERY_DEFAULT_PROFILE, FALLBACK_PROFILE_ATTRIBUTE};
 use crate::common::{field, float_of, float_str, instance, int_of};
 use crate::profile::{BatteryProfile, Curve, ProfileError, VALUE_ERROR_CLASSES};
 
@@ -231,6 +232,8 @@ pub struct BatterySettings {
     pub device_id: String,
     /// `battery_profile`.
     pub battery_profile: String,
+    /// `_fallback_profile`: the packaged profile that replaces an unusable one.
+    pub fallback_profile: String,
     /// `min_soc_percentage`.
     pub min_soc_percentage: i64,
     /// `max_soc_percentage`.
@@ -291,6 +294,14 @@ impl BatterySettings {
         Ok(Self {
             device_id: text("device_id"),
             battery_profile: text("battery_profile"),
+            fallback_profile: model
+                .private
+                .iter()
+                .flatten()
+                .find(|(name, _)| name == FALLBACK_PROFILE_ATTRIBUTE)
+                .and_then(|(_, profile)| profile.as_str_like())
+                .unwrap_or(BATTERY_DEFAULT_PROFILE)
+                .to_owned(),
             min_soc_percentage: int("min_soc_percentage")?,
             max_soc_percentage: int("max_soc_percentage")?,
             full_charge_soc_percentage: int("full_charge_soc_percentage")?,
@@ -430,6 +441,82 @@ fn limited_power_w(
         power_w = eos_numeric::py::min(power_w, cap);
     }
     Ok(power_w)
+}
+
+/// `profile.efficiency_reference_capacity_wh or capacity_wh`: the capacity the C-rates of
+/// the efficiency curves refer to.
+fn efficiency_capacity_wh(profile: &dyn BatteryProfile, capacity_wh: &Int) -> Int {
+    profile
+        .efficiency_reference_capacity_wh()
+        .filter(|reference_wh| *reference_wh != Int::Small(0))
+        .unwrap_or_else(|| capacity_wh.clone())
+}
+
+/// The charge and the discharge curve of a device; `None` where the profile's applies.
+type DeviceCurves = (Option<Arc<dyn Curve>>, Option<Arc<dyn Curve>>);
+
+/// `_device_efficiency_curves`: the charge and the discharge curve scaled to the single
+/// efficiencies of the adjustment, at the installed limits at 25 degC and 50 % SoC. `None`
+/// where the curve of the profile applies as it is.
+fn device_efficiency_curves(
+    settings: &BatterySettings,
+    profile: &dyn BatteryProfile,
+    capacity_wh: &Int,
+) -> Result<DeviceCurves, BatteryError> {
+    let adjustment = &settings.adjustment;
+    if !profile.scale_efficiency_curves() {
+        return Ok((None, None));
+    }
+    let reference_wh = efficiency_capacity_wh(profile, capacity_wh);
+    let mut charge = None;
+    if let Some(efficiency) = adjustment.charge_efficiency {
+        let limit = profile
+            .max_charge_crate(BATTERY_DEFAULT_TEMPERATURE_DEGC, 50.0)
+            .map_err(lookup_error)?;
+        let power_w = limited_power_w(
+            limit.unwrap_or(0.0),
+            profile,
+            capacity_wh,
+            profile.max_charge_power_w(),
+            installation_cap_w(
+                profile,
+                adjustment.max_charge_power_w,
+                profile.max_charge_power_w(),
+                BATTERY_GENERIC_MAX_CHARGE_POWER_W,
+            ),
+        )?;
+        charge = Some(
+            profile
+                .charge_efficiency()
+                .with_efficiency_at(true_div(power_w, &reference_wh)?, efficiency)
+                .map_err(lookup_error)?,
+        );
+    }
+    let mut discharge = None;
+    if let Some(efficiency) = adjustment.discharge_efficiency {
+        let limit = profile
+            .max_discharge_crate(BATTERY_DEFAULT_TEMPERATURE_DEGC, 50.0)
+            .map_err(lookup_error)?;
+        let power_w = limited_power_w(
+            limit.unwrap_or(0.0),
+            profile,
+            capacity_wh,
+            profile.max_discharge_power_w(),
+            installation_cap_w(
+                profile,
+                adjustment.max_discharge_power_w,
+                profile.max_discharge_power_w(),
+                BATTERY_GENERIC_MAX_DISCHARGE_POWER_W,
+            ),
+        )?;
+        discharge = Some(
+            profile
+                .discharge_efficiency()
+                .with_efficiency_at(true_div(power_w, &reference_wh)?, efficiency)
+                .map_err(lookup_error)?,
+        );
+    }
+    Ok((charge, discharge))
 }
 
 /// `_efficiency_at_power`: the efficiency of a curve at the measured, else the maximum power.
@@ -694,20 +781,25 @@ pub fn resolve_battery_parameters(
         .map_err(as_resolution)?,
     };
 
-    let charging_efficiency = or_else(adjustment.charge_efficiency, || {
+    let (charge_curve, discharge_curve) = device_efficiency_curves(settings, view, capacity_wh)?;
+    let reference_wh = efficiency_capacity_wh(view, capacity_wh);
+    let fixed = |efficiency: Option<f64>| efficiency.filter(|_| !view.scale_efficiency_curves());
+    let charging_efficiency = or_else(fixed(adjustment.charge_efficiency), || {
         efficiency_at_power(
-            view.charge_efficiency(),
+            charge_curve.as_deref().unwrap_or(view.charge_efficiency()),
             operating_point.charge_power_w,
             max_charge_power_w,
-            capacity_wh,
+            &reference_wh,
         )
     })?;
-    let discharging_efficiency = or_else(adjustment.discharge_efficiency, || {
+    let discharging_efficiency = or_else(fixed(adjustment.discharge_efficiency), || {
         efficiency_at_power(
-            view.discharge_efficiency(),
+            discharge_curve
+                .as_deref()
+                .unwrap_or(view.discharge_efficiency()),
             operating_point.discharge_power_w,
             max_discharge_power_w,
-            capacity_wh,
+            &reference_wh,
         )
     })?;
 
@@ -880,22 +972,18 @@ pub fn profile_peak_power_w(
 
 /// `_efficiency_curve`: an efficiency curve sampled over the power fraction of `max_power_w`.
 fn efficiency_curve(
-    direction: Direction,
-    profile: &dyn BatteryProfile,
+    efficiencies: &dyn Curve,
     max_power_w: f64,
     capacity_wh: &Int,
+    fractions: &[f64],
 ) -> Result<Option<Vec<(f64, f64)>>, BatteryError> {
     if max_power_w <= 0.0 {
         return Ok(None);
     }
     let mut curve: Vec<(f64, f64)> = Vec::new();
-    for fraction in battery_efficiency_curve_fractions() {
+    for &fraction in fractions {
         let c_rate = true_div(fraction * max_power_w, capacity_wh)?;
-        let efficiency = match direction {
-            Direction::Charge => profile.charge_efficiency_at(c_rate),
-            Direction::Discharge => profile.discharge_efficiency_at(c_rate),
-        };
-        let Some(efficiency) = efficiency.map_err(lookup_error)? else {
+        let Some(efficiency) = efficiencies.lookup(c_rate).map_err(lookup_error)? else {
             return Ok(None);
         };
         curve.push((fraction, efficiency));
@@ -904,7 +992,8 @@ fn efficiency_curve(
 }
 
 /// `resolve_battery_power_curves`: the profile over the whole SoC range at one temperature,
-/// capped like `resolve_battery_parameters`.
+/// capped like `resolve_battery_parameters`. A direction the profile inhibits at this
+/// temperature has a table of zeros and no efficiency curve.
 ///
 /// # Errors
 ///
@@ -914,7 +1003,7 @@ pub fn resolve_battery_power_curves(
     profile: &dyn BatteryProfile,
     capacity_wh: &Int,
     temperature_degc: f64,
-) -> Result<Option<BatteryPowerCurves>, BatteryError> {
+) -> Result<BatteryPowerCurves, BatteryError> {
     let adjustment = &settings.adjustment;
     let charge_table = power_limit_table_w(
         Direction::Charge,
@@ -930,9 +1019,6 @@ pub fn resolve_battery_power_curves(
         ),
     )?;
     let max_charge_power_w = py_max_list(&charge_table);
-    if max_charge_power_w <= 0.0 {
-        return Ok(None);
-    }
     let discharge_table = power_limit_table_w(
         Direction::Discharge,
         temperature_degc,
@@ -947,25 +1033,38 @@ pub fn resolve_battery_power_curves(
         ),
     )?;
     let max_discharge_power_w = py_max_list(&discharge_table);
-    Ok(Some(BatteryPowerCurves {
+    let reference_wh = efficiency_capacity_wh(profile, capacity_wh);
+    let (charge_curve, discharge_curve) = device_efficiency_curves(settings, profile, capacity_wh)?;
+    // The losses of an AC charger change sharply at low power: such a profile is sampled on
+    // the 1 % grid of the storage kernel.
+    let fractions = if profile.efficiency_reference_capacity_wh().is_some() {
+        (0..101).map(|i| f64::from(i) / 100.0).collect()
+    } else {
+        battery_efficiency_curve_fractions()
+    };
+    Ok(BatteryPowerCurves {
         temperature_degc,
         charging_efficiency_curve: efficiency_curve(
-            Direction::Charge,
-            profile,
+            charge_curve
+                .as_deref()
+                .unwrap_or(profile.charge_efficiency()),
             max_charge_power_w,
-            capacity_wh,
+            &reference_wh,
+            &fractions,
         )?,
         discharging_efficiency_curve: efficiency_curve(
-            Direction::Discharge,
-            profile,
+            discharge_curve
+                .as_deref()
+                .unwrap_or(profile.discharge_efficiency()),
             max_discharge_power_w,
-            capacity_wh,
+            &reference_wh,
+            &fractions,
         )?,
         charge_power_limit_w_by_soc: charge_table,
         discharge_power_limit_w_by_soc: discharge_table,
         max_charge_power_w,
         max_discharge_power_w,
-    }))
+    })
 }
 
 impl eos_numeric::PyException for BatteryError {

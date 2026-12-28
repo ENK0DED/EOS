@@ -126,6 +126,35 @@ pub fn float_fixed(x: f64, digits: usize) -> String {
     format!("{x:.digits$}")
 }
 
+/// Returns `f"{x:g}"` of a Python float: six significant digits, halves of the exact value
+/// to even, without trailing zeros, with an exponent below 1e-4 and from 1e6 on.
+#[must_use]
+pub fn float_general(x: f64) -> String {
+    if x.is_nan() {
+        return "nan".to_owned();
+    }
+    if x.is_infinite() {
+        return if x > 0.0 { "inf" } else { "-inf" }.to_owned();
+    }
+    let strip = |text: &str| -> String {
+        if text.contains('.') {
+            text.trim_end_matches('0').trim_end_matches('.').to_owned()
+        } else {
+            text.to_owned()
+        }
+    };
+    let scientific = format!("{x:.5e}");
+    let (mantissa, exponent) = scientific.split_once('e').expect("an exponent");
+    let exponent: i32 = exponent.parse().expect("a whole exponent");
+    if (-4..6).contains(&exponent) {
+        let decimals = usize::try_from(5 - exponent).expect("at most five digits before");
+        strip(&format!("{x:.decimals$}"))
+    } else {
+        let sign = if exponent < 0 { '-' } else { '+' };
+        format!("{}e{sign}{:02}", strip(mantissa), exponent.abs())
+    }
+}
+
 /// Returns `str(shape)` of a Python tuple of ints, as numpy shapes appear in messages:
 /// `()`, `(3,)`, `(2, 48)`.
 #[must_use]

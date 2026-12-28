@@ -3,7 +3,8 @@
 The validation and description of the four settings models are in ``thermalmodels``.
 ``assign`` builds an instance (validated, or by ``model_construct`` if ``construct``) and
 assigns one field (``validate_assignment`` of ``PydanticBaseModel``), recording the encoded
-instance after it or the exception. ``require_thermal_control_disabled`` takes an encoded
+instance after it or the exception. ``measurement_quantities`` reads the property of a
+validated instance. ``require_thermal_control_disabled`` takes an encoded
 instance.
 """
 
@@ -50,6 +51,62 @@ def assign(model: str, fields: Any, construct: bool, name: str, value: Any) -> A
     except Exception as exc:
         return {"error": _error(exc)}
     return {"value": encode(instance)}
+
+
+def measurement_quantities(model: str, fields: Any) -> list[list[str]]:
+    """Return the items of ``measurement_quantities`` of a validated instance of ``model``."""
+    instance = MODELS[model].model_validate(_value(fields))
+    quantities = instance.measurement_quantities
+    if instance.measurement_keys != list(quantities):
+        raise AssertionError("measurement_keys are the keys of measurement_quantities")
+    return [[key, quantity] for key, quantity in quantities.items()]
+
+
+def _quantities_case() -> Case:
+    case = Case(
+        "thermalsettings/measurement_quantities",
+        measurement_quantities,
+        "What the measurement keys of a zone and of all zones measure: every key, none, empty "
+        "texts, and keys bound twice (the first wins, in a zone and across zones).",
+    )
+    zone = {
+        "zone_id": "living",
+        "room_temperature_measurement_key": "room",
+        "presence_measurement_key": "presence",
+        "outdoor_temperature_measurement_key": "outdoor",
+        "target_measurement_key": "target",
+    }
+    water = {
+        **zone,
+        "distribution": _water(),
+        "distribution_measurements": {
+            "water_temperature_measurement_key": "water",
+            "emitter_temperature_measurement_key": "emitter",
+        },
+    }
+    air = {
+        "zone_id": "attic",
+        "presence_measurement_key": "room",
+        "target_measurement_key": "presence",
+        "distribution": _air(),
+        "distribution_measurements": {"air_temperature_measurement_key": "air"},
+    }
+    twice = {
+        **zone,
+        "zone_id": "hall",
+        "presence_measurement_key": "room",
+        "target_measurement_key": "",
+    }
+    for label, fields in (
+        ("water", water), ("air", air), ("keys bound twice", twice), ("none", {"zone_id": "z"}),
+    ):  # fmt: skip
+        case.call(f"zone: {label}", "ThermalZoneSettings", encode(fields))
+    for label, zones in (
+        ("none", []), ("water, then air", [water, air]), ("air, then water", [air, water]),
+    ):  # fmt: skip
+        fields = {"zones": {item["zone_id"]: item for item in zones}}
+        case.call(f"common: {label}", "ThermalCommonSettings", encode(fields))
+    return case
 
 
 def _control_case() -> Case:
@@ -175,4 +232,4 @@ def _constructed_zones(zone: dict[str, Any], band: dict[str, Any]) -> list[tuple
 def record() -> list[Case]:
     """Record the cases of the thermal settings."""
     with _bundled_zone_data(), _frozen_clock():
-        return [_control_case(), _assign_case()]
+        return [_control_case(), _assign_case(), _quantities_case()]

@@ -1,0 +1,937 @@
+{
+ "format": "eos-golden/3",
+ "case": "profile/runtime/with_efficiency_at",
+ "function": "parity.targets.profileruntime:with_efficiency_at",
+ "description": "PrecomputedCurve.with_efficiency_at: scaled losses at a breakpoint, between and beyond breakpoints, the constant for a reference of 0, without losses or without a value and for a fit below 0, and the errors of an efficiency outside (0, 1] and a NaN reference.",
+ "reference": {
+  "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
+  "python": "3.13.13",
+  "lock": "f4308e1a7c924b50e665dd134cec9d59c572392790a48d5d74553b9fb1c0676f",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.2",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.2",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.168.4"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "at a breakpoint",
+   "args": {
+    "x": [
+     {"$f64": "3fa999999999999a", "repr": "0.05"},
+     {"$f64": "3fb999999999999a", "repr": "0.1"},
+     {"$f64": "3fd0000000000000", "repr": "0.25"},
+     {"$f64": "3fe0000000000000", "repr": "0.5"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "y": [
+     {"$f64": "3feccccccccccccd", "repr": "0.9"},
+     {"$f64": "3fee147ae147ae14", "repr": "0.94"},
+     {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+     {"$f64": "3fee666666666666", "repr": "0.95"},
+     {"$f64": "3fed1eb851eb851f", "repr": "0.91"}
+    ],
+    "interpolation": "linear",
+    "out_of_range": "clamp_to_nearest",
+    "reference": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "efficiency": {"$f64": "3fedc28f5c28f5c3", "repr": "0.93"}
+   },
+   "result": {
+    "x": [
+     {"$f64": "3fa999999999999a", "repr": "0.05"},
+     {"$f64": "3fb999999999999a", "repr": "0.1"},
+     {"$f64": "3fd0000000000000", "repr": "0.25"},
+     {"$f64": "3fe0000000000000", "repr": "0.5"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "y": [
+     {"$f64": "3fed82d82d82d82e", "repr": "0.9222222222222223"},
+     {"$f64": "3fee81b4e81b4e82", "repr": "0.9533333333333334"},
+     {"$f64": "3fef0123456789ac", "repr": "0.9688888888888889"},
+     {"$f64": "3feec16c16c16c17", "repr": "0.9611111111111111"},
+     {"$f64": "3fedc28f5c28f5c3", "repr": "0.93"}
+    ],
+    "interpolation": "linear",
+    "out_of_range_behavior": "clamp_to_nearest",
+    "slopes": [
+     {"$f64": "3fe3e93e93e93e90", "repr": "0.6222222222222218"},
+     {"$f64": "3fba8c536fe1a8c0", "repr": "0.10370370370370363"},
+     {"$f64": "bf9fdb97530eca80", "repr": "-0.03111111111111109"},
+     {"$f64": "bfafdb97530eca80", "repr": "-0.06222222222222218"}
+    ],
+    "intercepts": [
+     {"$f64": "3fec83fb72ea61da", "repr": "0.8911111111111112"},
+     {"$f64": "3fee2cc0a9e87c66", "repr": "0.942962962962963"},
+     {"$f64": "3fef40da740da741", "repr": "0.9766666666666667"},
+     {"$f64": "3fefc048d159e26b", "repr": "0.9922222222222222"}
+    ],
+    "midpoints": [
+     {"$f64": "3fb3333333333334", "repr": "0.07500000000000001"},
+     {"$f64": "3fc6666666666666", "repr": "0.175"},
+     {"$f64": "3fd8000000000000", "repr": "0.375"},
+     {"$f64": "3fe8000000000000", "repr": "0.75"}
+    ]
+   }
+  },
+  {
+   "label": "between breakpoints",
+   "args": {
+    "x": [
+     {"$f64": "3fa999999999999a", "repr": "0.05"},
+     {"$f64": "3fb999999999999a", "repr": "0.1"},
+     {"$f64": "3fd0000000000000", "repr": "0.25"},
+     {"$f64": "3fe0000000000000", "repr": "0.5"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "y": [
+     {"$f64": "3feccccccccccccd", "repr": "0.9"},
+     {"$f64": "3fee147ae147ae14", "repr": "0.94"},
+     {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+     {"$f64": "3fee666666666666", "repr": "0.95"},
+     {"$f64": "3fed1eb851eb851f", "repr": "0.91"}
+    ],
+    "interpolation": "linear",
+    "out_of_range": "clamp_to_nearest",
+    "reference": {"$f64": "3fd7ae147ae147ae", "repr": "0.37"},
+    "efficiency": {"$f64": "3fef126e978d4fdf", "repr": "0.971"}
+   },
+   "result": {
+    "x": [
+     {"$f64": "3fa999999999999a", "repr": "0.05"},
+     {"$f64": "3fb999999999999a", "repr": "0.1"},
+     {"$f64": "3fd0000000000000", "repr": "0.25"},
+     {"$f64": "3fe0000000000000", "repr": "0.5"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "y": [
+     {"$f64": "3fededb6db6db6dc", "repr": "0.9352678571428572"},
+     {"$f64": "3feec1d41d41d41d", "repr": "0.9611607142857143"},
+     {"$f64": "3fef2be2be2be2be", "repr": "0.9741071428571428"},
+     {"$f64": "3feef6db6db6db6e", "repr": "0.9676339285714286"},
+     {"$f64": "3fee22be2be2be2c", "repr": "0.9417410714285714"}
+    ],
+    "interpolation": "linear",
+    "out_of_range_behavior": "clamp_to_nearest",
+    "slopes": [
+     {"$f64": "3fe0924924924914", "repr": "0.517857142857141"},
+     {"$f64": "3fb618618618618b", "repr": "0.08630952380952388"},
+     {"$f64": "bf9a83a83a83a800", "repr": "-0.02589285714285694"},
+     {"$f64": "bfaa83a83a83a840", "repr": "-0.051785714285714324"}
+    ],
+    "intercepts": [
+     {"$f64": "3fed19999999999b", "repr": "0.9093750000000002"},
+     {"$f64": "3fee7b1fb1fb1fb2", "repr": "0.9525297619047619"},
+     {"$f64": "3fef60ea0ea0ea0e", "repr": "0.9805803571428571"},
+     {"$f64": "3fefcaf8af8af8b0", "repr": "0.9935267857142858"}
+    ],
+    "midpoints": [
+     {"$f64": "3fb3333333333334", "repr": "0.07500000000000001"},
+     {"$f64": "3fc6666666666666", "repr": "0.175"},
+     {"$f64": "3fd8000000000000", "repr": "0.375"},
+     {"$f64": "3fe8000000000000", "repr": "0.75"}
+    ]
+   }
+  },
+  {
+   "label": "above the axis",
+   "args": {
+    "x": [
+     {"$f64": "3fa999999999999a", "repr": "0.05"},
+     {"$f64": "3fb999999999999a", "repr": "0.1"},
+     {"$f64": "3fd0000000000000", "repr": "0.25"},
+     {"$f64": "3fe0000000000000", "repr": "0.5"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "y": [
+     {"$f64": "3feccccccccccccd", "repr": "0.9"},
+     {"$f64": "3fee147ae147ae14", "repr": "0.94"},
+     {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+     {"$f64": "3fee666666666666", "repr": "0.95"},
+     {"$f64": "3fed1eb851eb851f", "repr": "0.91"}
+    ],
+    "interpolation": "linear",
+    "out_of_range": "clamp_to_nearest",
+    "reference": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "efficiency": {"$f64": "3feb333333333333", "repr": "0.85"}
+   },
+   "result": {
+    "x": [
+     {"$f64": "3fa999999999999a", "repr": "0.05"},
+     {"$f64": "3fb999999999999a", "repr": "0.1"},
+     {"$f64": "3fd0000000000000", "repr": "0.25"},
+     {"$f64": "3fe0000000000000", "repr": "0.5"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "y": [
+     {"$f64": "3feaaaaaaaaaaaaa", "repr": "0.8333333333333333"},
+     {"$f64": "3feccccccccccccc", "repr": "0.8999999999999999"},
+     {"$f64": "3feddddddddddddd", "repr": "0.9333333333333332"},
+     {"$f64": "3fed555555555554", "repr": "0.9166666666666665"},
+     {"$f64": "3feb333333333333", "repr": "0.85"}
+    ],
+    "interpolation": "linear",
+    "out_of_range_behavior": "clamp_to_nearest",
+    "slopes": [
+     {"$f64": "3ff5555555555554", "repr": "1.333333333333333"},
+     {"$f64": "3fcc71c71c71c71b", "repr": "0.22222222222222218"},
+     {"$f64": "bfb1111111111120", "repr": "-0.06666666666666687"},
+     {"$f64": "bfc1111111111108", "repr": "-0.13333333333333308"}
+    ],
+    "intercepts": [
+     {"$f64": "3fe8888888888888", "repr": "0.7666666666666666"},
+     {"$f64": "3fec16c16c16c16b", "repr": "0.8777777777777777"},
+     {"$f64": "3fee666666666666", "repr": "0.95"},
+     {"$f64": "3fef777777777775", "repr": "0.9833333333333331"}
+    ],
+    "midpoints": [
+     {"$f64": "3fb3333333333334", "repr": "0.07500000000000001"},
+     {"$f64": "3fc6666666666666", "repr": "0.175"},
+     {"$f64": "3fd8000000000000", "repr": "0.375"},
+     {"$f64": "3fe8000000000000", "repr": "0.75"}
+    ]
+   }
+  },
+  {
+   "label": "below the axis",
+   "args": {
+    "x": [
+     {"$f64": "3fa999999999999a", "repr": "0.05"},
+     {"$f64": "3fb999999999999a", "repr": "0.1"},
+     {"$f64": "3fd0000000000000", "repr": "0.25"},
+     {"$f64": "3fe0000000000000", "repr": "0.5"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "y": [
+     {"$f64": "3feccccccccccccd", "repr": "0.9"},
+     {"$f64": "3fee147ae147ae14", "repr": "0.94"},
+     {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+     {"$f64": "3fee666666666666", "repr": "0.95"},
+     {"$f64": "3fed1eb851eb851f", "repr": "0.91"}
+    ],
+    "interpolation": "linear",
+    "out_of_range": "clamp_to_nearest",
+    "reference": {"$f64": "3f847ae147ae147b", "repr": "0.01"},
+    "efficiency": {"$f64": "3fec28f5c28f5c29", "repr": "0.88"}
+   },
+   "result": {
+    "x": [
+     {"$f64": "3fa999999999999a", "repr": "0.05"},
+     {"$f64": "3fb999999999999a", "repr": "0.1"},
+     {"$f64": "3fd0000000000000", "repr": "0.25"},
+     {"$f64": "3fe0000000000000", "repr": "0.5"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "y": [
+     {"$f64": "3fec28f5c28f5c29", "repr": "0.88"},
+     {"$f64": "3fedb22d0e560418", "repr": "0.9279999999999999"},
+     {"$f64": "3fee76c8b4395810", "repr": "0.952"},
+     {"$f64": "3fee147ae147ae14", "repr": "0.94"},
+     {"$f64": "3fec8b4395810625", "repr": "0.892"}
+    ],
+    "interpolation": "linear",
+    "out_of_range_behavior": "clamp_to_nearest",
+    "slopes": [
+     {"$f64": "3feeb851eb851eac", "repr": "0.9599999999999986"},
+     {"$f64": "3fc47ae147ae1480", "repr": "0.16000000000000014"},
+     {"$f64": "bfa89374bc6a7f00", "repr": "-0.04800000000000004"},
+     {"$f64": "bfb89374bc6a7ef0", "repr": "-0.09599999999999986"}
+    ],
+    "intercepts": [
+     {"$f64": "3fea9fbe76c8b43a", "repr": "0.8320000000000001"},
+     {"$f64": "3fed2f1a9fbe76c8", "repr": "0.9119999999999999"},
+     {"$f64": "3feed916872b020c", "repr": "0.964"},
+     {"$f64": "3fef9db22d0e5603", "repr": "0.9879999999999999"}
+    ],
+    "midpoints": [
+     {"$f64": "3fb3333333333334", "repr": "0.07500000000000001"},
+     {"$f64": "3fc6666666666666", "repr": "0.175"},
+     {"$f64": "3fd8000000000000", "repr": "0.375"},
+     {"$f64": "3fe8000000000000", "repr": "0.75"}
+    ]
+   }
+  },
+  {
+   "label": "the same efficiency",
+   "args": {
+    "x": [
+     {"$f64": "3fa999999999999a", "repr": "0.05"},
+     {"$f64": "3fb999999999999a", "repr": "0.1"},
+     {"$f64": "3fd0000000000000", "repr": "0.25"},
+     {"$f64": "3fe0000000000000", "repr": "0.5"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "y": [
+     {"$f64": "3feccccccccccccd", "repr": "0.9"},
+     {"$f64": "3fee147ae147ae14", "repr": "0.94"},
+     {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+     {"$f64": "3fee666666666666", "repr": "0.95"},
+     {"$f64": "3fed1eb851eb851f", "repr": "0.91"}
+    ],
+    "interpolation": "linear",
+    "out_of_range": "clamp_to_nearest",
+    "reference": {"$f64": "3fd0000000000000", "repr": "0.25"},
+    "efficiency": {"$f64": "3feeb851eb851eb8", "repr": "0.96"}
+   },
+   "result": {
+    "x": [
+     {"$f64": "3fa999999999999a", "repr": "0.05"},
+     {"$f64": "3fb999999999999a", "repr": "0.1"},
+     {"$f64": "3fd0000000000000", "repr": "0.25"},
+     {"$f64": "3fe0000000000000", "repr": "0.5"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "y": [
+     {"$f64": "3feccccccccccccd", "repr": "0.9"},
+     {"$f64": "3fee147ae147ae14", "repr": "0.94"},
+     {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+     {"$f64": "3fee666666666666", "repr": "0.95"},
+     {"$f64": "3fed1eb851eb851f", "repr": "0.91"}
+    ],
+    "interpolation": "linear",
+    "out_of_range_behavior": "clamp_to_nearest",
+    "slopes": [
+     {"$f64": "3fe999999999998c", "repr": "0.7999999999999985"},
+     {"$f64": "3fc1111111111116", "repr": "0.13333333333333347"},
+     {"$f64": "bfa47ae147ae1480", "repr": "-0.040000000000000036"},
+     {"$f64": "bfb47ae147ae1470", "repr": "-0.07999999999999985"}
+    ],
+    "intercepts": [
+     {"$f64": "3feb851eb851eb86", "repr": "0.8600000000000001"},
+     {"$f64": "3feda740da740da7", "repr": "0.9266666666666666"},
+     {"$f64": "3fef0a3d70a3d70a", "repr": "0.97"},
+     {"$f64": "3fefae147ae147ad", "repr": "0.9899999999999999"}
+    ],
+    "midpoints": [
+     {"$f64": "3fb3333333333334", "repr": "0.07500000000000001"},
+     {"$f64": "3fc6666666666666", "repr": "0.175"},
+     {"$f64": "3fd8000000000000", "repr": "0.375"},
+     {"$f64": "3fe8000000000000", "repr": "0.75"}
+    ]
+   }
+  },
+  {
+   "label": "lossless",
+   "args": {
+    "x": [
+     {"$f64": "3fa999999999999a", "repr": "0.05"},
+     {"$f64": "3fb999999999999a", "repr": "0.1"},
+     {"$f64": "3fd0000000000000", "repr": "0.25"},
+     {"$f64": "3fe0000000000000", "repr": "0.5"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "y": [
+     {"$f64": "3feccccccccccccd", "repr": "0.9"},
+     {"$f64": "3fee147ae147ae14", "repr": "0.94"},
+     {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+     {"$f64": "3fee666666666666", "repr": "0.95"},
+     {"$f64": "3fed1eb851eb851f", "repr": "0.91"}
+    ],
+    "interpolation": "linear",
+    "out_of_range": "clamp_to_nearest",
+    "reference": {"$f64": "3fd0000000000000", "repr": "0.25"},
+    "efficiency": {"$f64": "3ff0000000000000", "repr": "1.0"}
+   },
+   "result": {
+    "x": [
+     {"$f64": "3fa999999999999a", "repr": "0.05"},
+     {"$f64": "3fb999999999999a", "repr": "0.1"},
+     {"$f64": "3fd0000000000000", "repr": "0.25"},
+     {"$f64": "3fe0000000000000", "repr": "0.5"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "y": [
+     {"$f64": "3ff0000000000000", "repr": "1.0"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "interpolation": "linear",
+    "out_of_range_behavior": "clamp_to_nearest",
+    "slopes": [
+     {"$f64": "0000000000000000", "repr": "0.0"},
+     {"$f64": "0000000000000000", "repr": "0.0"},
+     {"$f64": "0000000000000000", "repr": "0.0"},
+     {"$f64": "0000000000000000", "repr": "0.0"}
+    ],
+    "intercepts": [
+     {"$f64": "3ff0000000000000", "repr": "1.0"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "midpoints": [
+     {"$f64": "3fb3333333333334", "repr": "0.07500000000000001"},
+     {"$f64": "3fc6666666666666", "repr": "0.175"},
+     {"$f64": "3fd8000000000000", "repr": "0.375"},
+     {"$f64": "3fe8000000000000", "repr": "0.75"}
+    ]
+   }
+  },
+  {
+   "label": "a fit below 0",
+   "args": {
+    "x": [
+     {"$f64": "3fa999999999999a", "repr": "0.05"},
+     {"$f64": "3fb999999999999a", "repr": "0.1"},
+     {"$f64": "3fd0000000000000", "repr": "0.25"},
+     {"$f64": "3fe0000000000000", "repr": "0.5"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "y": [
+     {"$f64": "3feccccccccccccd", "repr": "0.9"},
+     {"$f64": "3fee147ae147ae14", "repr": "0.94"},
+     {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+     {"$f64": "3fee666666666666", "repr": "0.95"},
+     {"$f64": "3fed1eb851eb851f", "repr": "0.91"}
+    ],
+    "interpolation": "linear",
+    "out_of_range": "clamp_to_nearest",
+    "reference": {"$f64": "3fd0000000000000", "repr": "0.25"},
+    "efficiency": {"$f64": "3fd3333333333333", "repr": "0.3"}
+   },
+   "result": {
+    "x": [
+     {"$f64": "0000000000000000", "repr": "0.0"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "y": [
+     {"$f64": "3fd3333333333333", "repr": "0.3"},
+     {"$f64": "3fd3333333333333", "repr": "0.3"}
+    ],
+    "interpolation": "linear",
+    "out_of_range_behavior": "clamp_to_nearest",
+    "slopes": [
+     {"$f64": "0000000000000000", "repr": "0.0"}
+    ],
+    "intercepts": [
+     {"$f64": "3fd3333333333333", "repr": "0.3"}
+    ],
+    "midpoints": [
+     {"$f64": "3fe0000000000000", "repr": "0.5"}
+    ]
+   }
+  },
+  {
+   "label": "a fit of exactly 0",
+   "args": {
+    "x": [
+     {"$f64": "0000000000000000", "repr": "0.0"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "y": [
+     {"$f64": "3fe0000000000000", "repr": "0.5"},
+     {"$f64": "3fe8000000000000", "repr": "0.75"}
+    ],
+    "interpolation": "linear",
+    "out_of_range": "clamp_to_nearest",
+    "reference": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "efficiency": {"$f64": "3fe0000000000000", "repr": "0.5"}
+   },
+   "result": {
+    "x": [
+     {"$f64": "0000000000000000", "repr": "0.0"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "y": [
+     {"$f64": "3fe0000000000000", "repr": "0.5"},
+     {"$f64": "3fe0000000000000", "repr": "0.5"}
+    ],
+    "interpolation": "linear",
+    "out_of_range_behavior": "clamp_to_nearest",
+    "slopes": [
+     {"$f64": "0000000000000000", "repr": "0.0"}
+    ],
+    "intercepts": [
+     {"$f64": "3fe0000000000000", "repr": "0.5"}
+    ],
+    "midpoints": [
+     {"$f64": "3fe0000000000000", "repr": "0.5"}
+    ]
+   }
+  },
+  {
+   "label": "reference 0",
+   "args": {
+    "x": [
+     {"$f64": "0000000000000000", "repr": "0.0"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "y": [
+     {"$f64": "3fe0000000000000", "repr": "0.5"},
+     {"$f64": "3fe8000000000000", "repr": "0.75"}
+    ],
+    "interpolation": "linear",
+    "out_of_range": "clamp_to_nearest",
+    "reference": {"$f64": "0000000000000000", "repr": "0.0"},
+    "efficiency": {"$f64": "3fe3333333333333", "repr": "0.6"}
+   },
+   "result": {
+    "x": [
+     {"$f64": "0000000000000000", "repr": "0.0"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "y": [
+     {"$f64": "3fe3333333333333", "repr": "0.6"},
+     {"$f64": "3fe3333333333333", "repr": "0.6"}
+    ],
+    "interpolation": "linear",
+    "out_of_range_behavior": "clamp_to_nearest",
+    "slopes": [
+     {"$f64": "0000000000000000", "repr": "0.0"}
+    ],
+    "intercepts": [
+     {"$f64": "3fe3333333333333", "repr": "0.6"}
+    ],
+    "midpoints": [
+     {"$f64": "3fe0000000000000", "repr": "0.5"}
+    ]
+   }
+  },
+  {
+   "label": "negative reference",
+   "args": {
+    "x": [
+     {"$f64": "3fa999999999999a", "repr": "0.05"},
+     {"$f64": "3fb999999999999a", "repr": "0.1"},
+     {"$f64": "3fd0000000000000", "repr": "0.25"},
+     {"$f64": "3fe0000000000000", "repr": "0.5"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "y": [
+     {"$f64": "3feccccccccccccd", "repr": "0.9"},
+     {"$f64": "3fee147ae147ae14", "repr": "0.94"},
+     {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+     {"$f64": "3fee666666666666", "repr": "0.95"},
+     {"$f64": "3fed1eb851eb851f", "repr": "0.91"}
+    ],
+    "interpolation": "linear",
+    "out_of_range": "clamp_to_nearest",
+    "reference": {"$f64": "bff0000000000000", "repr": "-1.0"},
+    "efficiency": {"$f64": "3fe3333333333333", "repr": "0.6"}
+   },
+   "result": {
+    "x": [
+     {"$f64": "0000000000000000", "repr": "0.0"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "y": [
+     {"$f64": "3fe3333333333333", "repr": "0.6"},
+     {"$f64": "3fe3333333333333", "repr": "0.6"}
+    ],
+    "interpolation": "linear",
+    "out_of_range_behavior": "clamp_to_nearest",
+    "slopes": [
+     {"$f64": "0000000000000000", "repr": "0.0"}
+    ],
+    "intercepts": [
+     {"$f64": "3fe3333333333333", "repr": "0.6"}
+    ],
+    "midpoints": [
+     {"$f64": "3fe0000000000000", "repr": "0.5"}
+    ]
+   }
+  },
+  {
+   "label": "a lossless reference",
+   "args": {
+    "x": [
+     {"$f64": "0000000000000000", "repr": "0.0"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "y": [
+     {"$f64": "3fe0000000000000", "repr": "0.5"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "interpolation": "linear",
+    "out_of_range": "clamp_to_nearest",
+    "reference": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "efficiency": {"$f64": "3fe3333333333333", "repr": "0.6"}
+   },
+   "result": {
+    "x": [
+     {"$f64": "0000000000000000", "repr": "0.0"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "y": [
+     {"$f64": "3fe3333333333333", "repr": "0.6"},
+     {"$f64": "3fe3333333333333", "repr": "0.6"}
+    ],
+    "interpolation": "linear",
+    "out_of_range_behavior": "clamp_to_nearest",
+    "slopes": [
+     {"$f64": "0000000000000000", "repr": "0.0"}
+    ],
+    "intercepts": [
+     {"$f64": "3fe3333333333333", "repr": "0.6"}
+    ],
+    "midpoints": [
+     {"$f64": "3fe0000000000000", "repr": "0.5"}
+    ]
+   }
+  },
+  {
+   "label": "a reference of efficiency 0",
+   "args": {
+    "x": [
+     {"$f64": "0000000000000000", "repr": "0.0"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "y": [
+     {"$f64": "3fe0000000000000", "repr": "0.5"},
+     {"$f64": "0000000000000000", "repr": "0.0"}
+    ],
+    "interpolation": "linear",
+    "out_of_range": "clamp_to_nearest",
+    "reference": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "efficiency": {"$f64": "3fe3333333333333", "repr": "0.6"}
+   },
+   "result": {
+    "x": [
+     {"$f64": "0000000000000000", "repr": "0.0"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "y": [
+     {"$f64": "3fe3333333333333", "repr": "0.6"},
+     {"$f64": "3fe3333333333333", "repr": "0.6"}
+    ],
+    "interpolation": "linear",
+    "out_of_range_behavior": "clamp_to_nearest",
+    "slopes": [
+     {"$f64": "0000000000000000", "repr": "0.0"}
+    ],
+    "intercepts": [
+     {"$f64": "3fe3333333333333", "repr": "0.6"}
+    ],
+    "midpoints": [
+     {"$f64": "3fe0000000000000", "repr": "0.5"}
+    ]
+   }
+  },
+  {
+   "label": "nearest",
+   "args": {
+    "x": [
+     {"$f64": "3fa999999999999a", "repr": "0.05"},
+     {"$f64": "3fb999999999999a", "repr": "0.1"},
+     {"$f64": "3fd0000000000000", "repr": "0.25"},
+     {"$f64": "3fe0000000000000", "repr": "0.5"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "y": [
+     {"$f64": "3feccccccccccccd", "repr": "0.9"},
+     {"$f64": "3fee147ae147ae14", "repr": "0.94"},
+     {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+     {"$f64": "3fee666666666666", "repr": "0.95"},
+     {"$f64": "3fed1eb851eb851f", "repr": "0.91"}
+    ],
+    "interpolation": "nearest",
+    "out_of_range": "reject",
+    "reference": {"$f64": "3fe3333333333333", "repr": "0.6"},
+    "efficiency": {"$f64": "3fedc28f5c28f5c3", "repr": "0.93"}
+   },
+   "result": {
+    "x": [
+     {"$f64": "3fa999999999999a", "repr": "0.05"},
+     {"$f64": "3fb999999999999a", "repr": "0.1"},
+     {"$f64": "3fd0000000000000", "repr": "0.25"},
+     {"$f64": "3fe0000000000000", "repr": "0.5"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "y": [
+     {"$f64": "3feb851eb851eb88", "repr": "0.8600000000000003"},
+     {"$f64": "3fed4fdf3b645a1d", "repr": "0.916"},
+     {"$f64": "3fee353f7ced9169", "repr": "0.9440000000000001"},
+     {"$f64": "3fedc28f5c28f5c3", "repr": "0.93"},
+     {"$f64": "3febf7ced916872d", "repr": "0.8740000000000002"}
+    ],
+    "interpolation": "nearest",
+    "out_of_range_behavior": "reject",
+    "slopes": [
+     {"$f64": "3ff1eb851eb851d2", "repr": "1.1199999999999943"},
+     {"$f64": "3fc7e4b17e4b17eb", "repr": "0.18666666666666684"},
+     {"$f64": "bfacac083126e980", "repr": "-0.05600000000000005"},
+     {"$f64": "bfbcac083126e960", "repr": "-0.11199999999999966"}
+    ],
+    "intercepts": [
+     {"$f64": "3fe9ba5e353f7cf3", "repr": "0.8040000000000006"},
+     {"$f64": "3fecb6f46508dfea", "repr": "0.8973333333333333"},
+     {"$f64": "3feea7ef9db22d0f", "repr": "0.9580000000000001"},
+     {"$f64": "3fef8d4fdf3b6459", "repr": "0.9859999999999999"}
+    ],
+    "midpoints": [
+     {"$f64": "3fb3333333333334", "repr": "0.07500000000000001"},
+     {"$f64": "3fc6666666666666", "repr": "0.175"},
+     {"$f64": "3fd8000000000000", "repr": "0.375"},
+     {"$f64": "3fe8000000000000", "repr": "0.75"}
+    ]
+   }
+  },
+  {
+   "label": "no value outside",
+   "args": {
+    "x": [
+     {"$f64": "3fa999999999999a", "repr": "0.05"},
+     {"$f64": "3fb999999999999a", "repr": "0.1"},
+     {"$f64": "3fd0000000000000", "repr": "0.25"},
+     {"$f64": "3fe0000000000000", "repr": "0.5"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "y": [
+     {"$f64": "3feccccccccccccd", "repr": "0.9"},
+     {"$f64": "3fee147ae147ae14", "repr": "0.94"},
+     {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+     {"$f64": "3fee666666666666", "repr": "0.95"},
+     {"$f64": "3fed1eb851eb851f", "repr": "0.91"}
+    ],
+    "interpolation": "linear",
+    "out_of_range": "reject",
+    "reference": {"$f64": "4000000000000000", "repr": "2.0"},
+    "efficiency": {"$f64": "3fedc28f5c28f5c3", "repr": "0.93"}
+   },
+   "result": {
+    "x": [
+     {"$f64": "0000000000000000", "repr": "0.0"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "y": [
+     {"$f64": "3fedc28f5c28f5c3", "repr": "0.93"},
+     {"$f64": "3fedc28f5c28f5c3", "repr": "0.93"}
+    ],
+    "interpolation": "linear",
+    "out_of_range_behavior": "clamp_to_nearest",
+    "slopes": [
+     {"$f64": "0000000000000000", "repr": "0.0"}
+    ],
+    "intercepts": [
+     {"$f64": "3fedc28f5c28f5c3", "repr": "0.93"}
+    ],
+    "midpoints": [
+     {"$f64": "3fe0000000000000", "repr": "0.5"}
+    ]
+   }
+  },
+  {
+   "label": "no value between breakpoints",
+   "args": {
+    "x": [
+     {"$f64": "3fa999999999999a", "repr": "0.05"},
+     {"$f64": "3fb999999999999a", "repr": "0.1"},
+     {"$f64": "3fd0000000000000", "repr": "0.25"},
+     {"$f64": "3fe0000000000000", "repr": "0.5"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "y": [
+     {"$f64": "3feccccccccccccd", "repr": "0.9"},
+     {"$f64": "3fee147ae147ae14", "repr": "0.94"},
+     {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+     {"$f64": "3fee666666666666", "repr": "0.95"},
+     {"$f64": "3fed1eb851eb851f", "repr": "0.91"}
+    ],
+    "interpolation": "none",
+    "out_of_range": "clamp_to_nearest",
+    "reference": {"$f64": "3fe3333333333333", "repr": "0.6"},
+    "efficiency": {"$f64": "3fedc28f5c28f5c3", "repr": "0.93"}
+   },
+   "result": {
+    "x": [
+     {"$f64": "0000000000000000", "repr": "0.0"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "y": [
+     {"$f64": "3fedc28f5c28f5c3", "repr": "0.93"},
+     {"$f64": "3fedc28f5c28f5c3", "repr": "0.93"}
+    ],
+    "interpolation": "linear",
+    "out_of_range_behavior": "clamp_to_nearest",
+    "slopes": [
+     {"$f64": "0000000000000000", "repr": "0.0"}
+    ],
+    "intercepts": [
+     {"$f64": "3fedc28f5c28f5c3", "repr": "0.93"}
+    ],
+    "midpoints": [
+     {"$f64": "3fe0000000000000", "repr": "0.5"}
+    ]
+   }
+  },
+  {
+   "label": "efficiency 0",
+   "args": {
+    "x": [
+     {"$f64": "3fa999999999999a", "repr": "0.05"},
+     {"$f64": "3fb999999999999a", "repr": "0.1"},
+     {"$f64": "3fd0000000000000", "repr": "0.25"},
+     {"$f64": "3fe0000000000000", "repr": "0.5"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "y": [
+     {"$f64": "3feccccccccccccd", "repr": "0.9"},
+     {"$f64": "3fee147ae147ae14", "repr": "0.94"},
+     {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+     {"$f64": "3fee666666666666", "repr": "0.95"},
+     {"$f64": "3fed1eb851eb851f", "repr": "0.91"}
+    ],
+    "interpolation": "linear",
+    "out_of_range": "clamp_to_nearest",
+    "reference": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "efficiency": {"$f64": "0000000000000000", "repr": "0.0"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "efficiency must be in (0, 1]"
+   }
+  },
+  {
+   "label": "efficiency above 1",
+   "args": {
+    "x": [
+     {"$f64": "3fa999999999999a", "repr": "0.05"},
+     {"$f64": "3fb999999999999a", "repr": "0.1"},
+     {"$f64": "3fd0000000000000", "repr": "0.25"},
+     {"$f64": "3fe0000000000000", "repr": "0.5"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "y": [
+     {"$f64": "3feccccccccccccd", "repr": "0.9"},
+     {"$f64": "3fee147ae147ae14", "repr": "0.94"},
+     {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+     {"$f64": "3fee666666666666", "repr": "0.95"},
+     {"$f64": "3fed1eb851eb851f", "repr": "0.91"}
+    ],
+    "interpolation": "linear",
+    "out_of_range": "clamp_to_nearest",
+    "reference": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "efficiency": {"$f64": "3ff0000000000001", "repr": "1.0000000000000002"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "efficiency must be in (0, 1]"
+   }
+  },
+  {
+   "label": "NaN efficiency",
+   "args": {
+    "x": [
+     {"$f64": "3fa999999999999a", "repr": "0.05"},
+     {"$f64": "3fb999999999999a", "repr": "0.1"},
+     {"$f64": "3fd0000000000000", "repr": "0.25"},
+     {"$f64": "3fe0000000000000", "repr": "0.5"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "y": [
+     {"$f64": "3feccccccccccccd", "repr": "0.9"},
+     {"$f64": "3fee147ae147ae14", "repr": "0.94"},
+     {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+     {"$f64": "3fee666666666666", "repr": "0.95"},
+     {"$f64": "3fed1eb851eb851f", "repr": "0.91"}
+    ],
+    "interpolation": "linear",
+    "out_of_range": "clamp_to_nearest",
+    "reference": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "efficiency": {"$f64": "7ff8000000000000", "repr": "nan"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "efficiency must be in (0, 1]"
+   }
+  },
+  {
+   "label": "NaN reference",
+   "args": {
+    "x": [
+     {"$f64": "3fa999999999999a", "repr": "0.05"},
+     {"$f64": "3fb999999999999a", "repr": "0.1"},
+     {"$f64": "3fd0000000000000", "repr": "0.25"},
+     {"$f64": "3fe0000000000000", "repr": "0.5"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "y": [
+     {"$f64": "3feccccccccccccd", "repr": "0.9"},
+     {"$f64": "3fee147ae147ae14", "repr": "0.94"},
+     {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+     {"$f64": "3fee666666666666", "repr": "0.95"},
+     {"$f64": "3fed1eb851eb851f", "repr": "0.91"}
+    ],
+    "interpolation": "linear",
+    "out_of_range": "clamp_to_nearest",
+    "reference": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "efficiency": {"$f64": "3feccccccccccccd", "repr": "0.9"}
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "NaN reference, nearest",
+   "args": {
+    "x": [
+     {"$f64": "3fa999999999999a", "repr": "0.05"},
+     {"$f64": "3fb999999999999a", "repr": "0.1"},
+     {"$f64": "3fd0000000000000", "repr": "0.25"},
+     {"$f64": "3fe0000000000000", "repr": "0.5"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "y": [
+     {"$f64": "3feccccccccccccd", "repr": "0.9"},
+     {"$f64": "3fee147ae147ae14", "repr": "0.94"},
+     {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+     {"$f64": "3fee666666666666", "repr": "0.95"},
+     {"$f64": "3fed1eb851eb851f", "repr": "0.91"}
+    ],
+    "interpolation": "nearest",
+    "out_of_range": "reject",
+    "reference": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "efficiency": {"$f64": "3feccccccccccccd", "repr": "0.9"}
+   },
+   "result": {
+    "x": [
+     {"$f64": "0000000000000000", "repr": "0.0"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "y": [
+     {"$f64": "3feccccccccccccd", "repr": "0.9"},
+     {"$f64": "3feccccccccccccd", "repr": "0.9"}
+    ],
+    "interpolation": "linear",
+    "out_of_range_behavior": "clamp_to_nearest",
+    "slopes": [
+     {"$f64": "0000000000000000", "repr": "0.0"}
+    ],
+    "intercepts": [
+     {"$f64": "3feccccccccccccd", "repr": "0.9"}
+    ],
+    "midpoints": [
+     {"$f64": "3fe0000000000000", "repr": "0.5"}
+    ]
+   }
+  }
+ ]
+}

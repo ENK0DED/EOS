@@ -128,6 +128,10 @@ fn device(call: &Call) -> Result<eos_thermal::Result<Golden>, Error> {
                 .collect::<Result<Vec<_>, _>>()
         })
         .transpose()?;
+    let room = get("reference_room_c")
+        .map(Input::parse)
+        .transpose()?
+        .flatten();
     let under = get("under_weight").map(weights).transpose()?;
     let mut options = PlanningOptions {
         comfort_shortfall_c: get("comfort_shortfall_c").map(number).transpose()?,
@@ -136,7 +140,7 @@ fn device(call: &Call) -> Result<eos_thermal::Result<Golden>, Error> {
         source_temperature_c: source.as_deref(),
         relative_humidity: humidity.as_deref(),
         under_weight: under.as_ref(),
-        reference_room_c: get("reference_room_c").map(number).transpose()?,
+        reference_room_c: room.as_ref().map(Input::per_slot),
         max_electric_power_w: get("max_electric_power_w").map(number).transpose()?,
         ..Default::default()
     };

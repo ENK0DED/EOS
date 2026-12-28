@@ -32,6 +32,10 @@ use crate::common::{DeepDict, DeepValue, drop_deep, set_item};
 /// battery profiles.
 pub const LEGACY_BATTERY_PROFILE: &str = "legacy-flat";
 
+/// `LEGACY_INVERTER_PROFILE`: the inverter profile without standby power, as before device
+/// profiles.
+pub const LEGACY_INVERTER_PROFILE: &str = "legacy-flat";
+
 /// `FORMER_IMPORT_LIMIT`: the inverter field of PR #1531, the import limit of the grid
 /// connection now.
 pub const FORMER_IMPORT_LIMIT: &str = "max_grid_import_power_w";
@@ -455,7 +459,13 @@ pub fn convert_former_device(
             }
         }
     }
-    if complete && group != "inverters" {
+    if complete && group == "inverters" {
+        // Before device profiles the load forecast was the only source of idle load.
+        device.insert(
+            Value::from("inverter_profile"),
+            Value::from(LEGACY_INVERTER_PROFILE),
+        );
+    } else if complete {
         device.insert(
             Value::from("battery_profile"),
             Value::from(LEGACY_BATTERY_PROFILE),
@@ -536,8 +546,8 @@ fn rest(item: &Value) -> Value {
 ///
 /// # Errors
 ///
-/// `ValueError` if a former limit is no number above 0; the error of `float()` or `dict()`
-/// for values that are none.
+/// `ValueError` if a former limit is no number above 0; the `OverflowError` of `float()`, the
+/// error of `float()` or `dict()` for a grid connection that is none.
 pub fn move_former_import_limit(devices: &Dict) -> Result<Option<Dict>, FormerError> {
     let inverters = get(devices, "inverters");
     let items: Vec<&Value> = match inverters {
@@ -574,7 +584,14 @@ pub fn move_former_import_limit(devices: &Dict) -> Result<Option<Dict>, FormerEr
     let mut limits = Vec::new();
     for limit in former {
         if !matches!(limit, Value::None) {
-            limits.push(py_float(limit)?);
+            // The message of `float()` holds the value, but not the name.
+            limits.push(py_float(limit).map_err(|error| {
+                if matches!(error.class.as_str(), "TypeError" | "ValueError") {
+                    FormerError::value(format!("'{FORMER_IMPORT_LIMIT}' must be a number."))
+                } else {
+                    error
+                }
+            })?);
         }
     }
     if limits
@@ -690,8 +707,9 @@ pub fn has_own_limits(device: &ModelInstance) -> bool {
         _ => return false,
     };
     if let Some(profile) = device.get("inverter_profile") {
-        return !py_eq(profile, &Value::from("generic-hybrid"))
-            || !py_eq(&field(adjustment, "max_power_w"), &none);
+        let known = py_eq(profile, &Value::from(LEGACY_INVERTER_PROFILE))
+            || py_eq(profile, &Value::from("generic-hybrid"));
+        return !known || !py_eq(&field(adjustment, "max_power_w"), &none);
     }
     let profile = field(device, "battery_profile");
     let known = py_eq(&profile, &Value::from(LEGACY_BATTERY_PROFILE))

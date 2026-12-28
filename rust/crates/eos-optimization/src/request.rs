@@ -428,7 +428,7 @@ pub fn space_of(inputs: &[ApplianceInput<'_>]) -> Result<SearchSpace> {
         }
         appliances.push(ApplianceSchedule {
             allowed_starts: allowed,
-            min_gap_slots: slots(&item.min_gap_slots)?,
+            min_gap_slots: slots(&item.separation.slots)?,
         });
     }
     Ok(SearchSpace { appliances })

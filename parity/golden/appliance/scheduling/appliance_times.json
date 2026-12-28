@@ -5,22 +5,22 @@
  "description": "ApplianceTimes step by step: the fields, the run in progress (pinned load, stale and future starts, a start before slot 0, a run past its duration), the masks of runs, the open orders, the allowed and open start slots with earliest starts, deadlines (BEST_EFFORT relaxed and STRICT) and the start grace, the end of runs, missed deadlines and the plan without allow_missing (ApplianceDoesNotFitError).",
  "causes": true,
  "reference": {
-  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
   "python": "3.13.13",
-  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "lock": "f4308e1a7c924b50e665dd134cec9d59c572392790a48d5d74553b9fb1c0676f",
   "libraries": {
    "numpy": "2.4.6",
    "numba": "0.68.1",
    "llvmlite": "0.50.0",
    "scipy": "1.17.1",
-   "pandas": "3.1.1",
+   "pandas": "3.1.2",
    "scikit-learn": "1.9.1",
    "statsmodels": "0.15.0",
-   "pvlib": "0.16.1",
+   "pvlib": "0.16.2",
    "pendulum": "3.3.0",
    "pydantic": "2.14.4",
    "pydantic-core": "2.50.5",
-   "fastapi": "0.162.0"
+   "fastapi": "0.168.4"
   },
   "platform": {
    "system": "Linux",
@@ -129,6 +129,19 @@
       }
      ],
      [
+      "separation",
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 6, 15, 10, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      }
+     ],
+     [
       "order_mask",
       {
        "kind": "datetime",
@@ -338,7 +351,6 @@
      "run_duration_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"},
      "earliest_start_datetime": null,
      "deadline_datetime": null,
-     "separation_slots": 8,
      "next_cycle_earliest_slot": 0
     },
     {
@@ -459,6 +471,10 @@
       "dst_us": 3600000000
      }
     },
+    [
+     [8, 8],
+     [8, 9, 13]
+    ],
     1,
     1,
     [0, 2],
@@ -544,7 +560,7 @@
        false
       ]
      ],
-     "min_gap_slots": 8,
+     "separation": [8, 8],
      "missing_runs": 1,
      "strict_rule": false,
      "open_orders": {
@@ -645,6 +661,19 @@
       }
      ],
      [
+      "separation",
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 6, 15, 10, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      }
+     ],
+     [
       "order_mask",
       {
        "kind": "datetime",
@@ -854,7 +883,6 @@
      "run_duration_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"},
      "earliest_start_datetime": null,
      "deadline_datetime": null,
-     "separation_slots": 8,
      "next_cycle_earliest_slot": 0
     },
     {
@@ -975,6 +1003,10 @@
       "dst_us": 3600000000
      }
     },
+    [
+     [8, 9],
+     [9, 9, 13]
+    ],
     1,
     1,
     [0, 2],
@@ -1060,7 +1092,7 @@
        false
       ]
      ],
-     "min_gap_slots": 8,
+     "separation": [8, 9],
      "missing_runs": 1,
      "strict_rule": false,
      "open_orders": {
@@ -1133,6 +1165,19 @@
        "kind": "datetime",
        "class": "pendulum",
        "fields": [2024, 6, 15, 10, 1, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      }
+     ],
+     [
+      "separation",
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 6, 15, 10, 0, 0],
        "fold": 0,
        "tz": {
         "type": "Timezone",
@@ -1355,7 +1400,6 @@
      "run_duration_seconds": {"$f64": "40c5180000000000", "repr": "10800.0"},
      "earliest_start_datetime": null,
      "deadline_datetime": null,
-     "separation_slots": 12,
      "next_cycle_earliest_slot": 0
     },
     {
@@ -1476,6 +1520,10 @@
       "dst_us": 3600000000
      }
     },
+    [
+     [12, 12],
+     [12, 13, 17]
+    ],
     0,
     0,
     [1],
@@ -1537,7 +1585,7 @@
        false
       ]
      ],
-     "min_gap_slots": 12,
+     "separation": [12, 12],
      "missing_runs": 0,
      "strict_rule": false,
      "open_orders": {
@@ -1610,6 +1658,19 @@
        "kind": "datetime",
        "class": "pendulum",
        "fields": [2024, 6, 15, 10, 9, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      }
+     ],
+     [
+      "separation",
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 6, 15, 10, 0, 0],
        "fold": 0,
        "tz": {
         "type": "Timezone",
@@ -1832,7 +1893,6 @@
      "run_duration_seconds": {"$f64": "40c5180000000000", "repr": "10800.0"},
      "earliest_start_datetime": null,
      "deadline_datetime": null,
-     "separation_slots": 12,
      "next_cycle_earliest_slot": 0
     },
     {
@@ -1953,6 +2013,10 @@
       "dst_us": 3600000000
      }
     },
+    [
+     [12, 13],
+     [13, 13, 17]
+    ],
     0,
     0,
     [1],
@@ -2014,7 +2078,7 @@
        false
       ]
      ],
-     "min_gap_slots": 12,
+     "separation": [12, 13],
      "missing_runs": 0,
      "strict_rule": false,
      "open_orders": {
@@ -2099,6 +2163,19 @@
       }
      ],
      [
+      "separation",
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 6, 15, 10, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      }
+     ],
+     [
       "order_mask",
       {
        "kind": "datetime",
@@ -2307,7 +2384,6 @@
      "run_duration_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"},
      "earliest_start_datetime": null,
      "deadline_datetime": null,
-     "separation_slots": 4,
      "next_cycle_earliest_slot": 0
     },
     {
@@ -2428,6 +2504,10 @@
       "dst_us": 3600000000
      }
     },
+    [
+     [4, 4],
+     [4, 5, 9]
+    ],
     0,
     0,
     [0],
@@ -2489,7 +2569,7 @@
        false
       ]
      ],
-     "min_gap_slots": 4,
+     "separation": [4, 4],
      "missing_runs": 0,
      "strict_rule": false,
      "open_orders": {
@@ -2566,6 +2646,19 @@
        "kind": "datetime",
        "class": "pendulum",
        "fields": [2024, 6, 15, 10, 9, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      }
+     ],
+     [
+      "separation",
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 6, 15, 10, 0, 0],
        "fold": 0,
        "tz": {
         "type": "Timezone",
@@ -2782,7 +2875,6 @@
      "run_duration_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"},
      "earliest_start_datetime": null,
      "deadline_datetime": null,
-     "separation_slots": 4,
      "next_cycle_earliest_slot": 0
     },
     {
@@ -2903,6 +2995,10 @@
       "dst_us": 3600000000
      }
     },
+    [
+     [4, 5],
+     [5, 5, 9]
+    ],
     0,
     0,
     [0],
@@ -2964,7 +3060,7 @@
        false
       ]
      ],
-     "min_gap_slots": 4,
+     "separation": [4, 5],
      "missing_runs": 0,
      "strict_rule": false,
      "open_orders": {
@@ -3023,6 +3119,19 @@
        "kind": "datetime",
        "class": "pendulum",
        "fields": [2024, 6, 15, 10, 1, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      }
+     ],
+     [
+      "separation",
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 6, 15, 10, 0, 0],
        "fold": 0,
        "tz": {
         "type": "Timezone",
@@ -3241,7 +3350,6 @@
      "run_duration_seconds": {"$f64": "40bc200000000000", "repr": "7200.0"},
      "earliest_start_datetime": null,
      "deadline_datetime": null,
-     "separation_slots": 20,
      "next_cycle_earliest_slot": 0
     },
     {
@@ -3362,6 +3470,10 @@
       "dst_us": 3600000000
      }
     },
+    [
+     [20, 20],
+     [20, 21, 25]
+    ],
     3,
     3,
     [3],
@@ -3457,7 +3569,7 @@
        false
       ]
      ],
-     "min_gap_slots": 20,
+     "separation": [20, 20],
      "missing_runs": 0,
      "strict_rule": false,
      "open_orders": {
@@ -3516,6 +3628,19 @@
        "kind": "datetime",
        "class": "pendulum",
        "fields": [2024, 6, 15, 10, 9, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      }
+     ],
+     [
+      "separation",
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 6, 15, 10, 0, 0],
        "fold": 0,
        "tz": {
         "type": "Timezone",
@@ -3734,7 +3859,6 @@
      "run_duration_seconds": {"$f64": "40bc200000000000", "repr": "7200.0"},
      "earliest_start_datetime": null,
      "deadline_datetime": null,
-     "separation_slots": 20,
      "next_cycle_earliest_slot": 0
     },
     {
@@ -3855,6 +3979,10 @@
       "dst_us": 3600000000
      }
     },
+    [
+     [20, 21],
+     [21, 21, 25]
+    ],
     3,
     3,
     [3],
@@ -3950,7 +4078,7 @@
        false
       ]
      ],
-     "min_gap_slots": 20,
+     "separation": [20, 21],
      "missing_runs": 0,
      "strict_rule": false,
      "open_orders": {
@@ -4067,6 +4195,19 @@
       }
      ],
      [
+      "separation",
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 6, 15, 10, 0, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      }
+     ],
+     [
       "order_mask",
       {
        "kind": "datetime",
@@ -4286,7 +4427,6 @@
      "run_duration_seconds": {"$f64": "40c5180000000000", "repr": "10800.0"},
      "earliest_start_datetime": null,
      "deadline_datetime": null,
-     "separation_slots": 12,
      "next_cycle_earliest_slot": 0
     },
     {
@@ -4407,6 +4547,10 @@
       "dst_us": 3600000000
      }
     },
+    [
+     [12, 12],
+     [12, 13, 17]
+    ],
     0,
     0,
     [0, 1],
@@ -4472,7 +4616,7 @@
        false
       ]
      ],
-     "min_gap_slots": 12,
+     "separation": [12, 12],
      "missing_runs": 0,
      "strict_rule": false,
      "open_orders": {
@@ -4581,6 +4725,19 @@
        "kind": "datetime",
        "class": "pendulum",
        "fields": [2024, 6, 15, 10, 9, 0],
+       "fold": 0,
+       "tz": {
+        "type": "Timezone",
+        "key": "Europe/Berlin"
+       }
+      }
+     ],
+     [
+      "separation",
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 6, 15, 10, 0, 0],
        "fold": 0,
        "tz": {
         "type": "Timezone",
@@ -4808,7 +4965,6 @@
      "run_duration_seconds": {"$f64": "40c5180000000000", "repr": "10800.0"},
      "earliest_start_datetime": null,
      "deadline_datetime": null,
-     "separation_slots": 12,
      "next_cycle_earliest_slot": 0
     },
     {
@@ -4929,6 +5085,10 @@
       "dst_us": 3600000000
      }
     },
+    [
+     [12, 13],
+     [13, 13, 17]
+    ],
     0,
     0,
     [0, 1],
@@ -4994,7 +5154,7 @@
        false
       ]
      ],
-     "min_gap_slots": 12,
+     "separation": [12, 13],
      "missing_runs": 0,
      "strict_rule": false,
      "open_orders": {
@@ -5328,7 +5488,6 @@
      "run_duration_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"},
      "earliest_start_datetime": null,
      "deadline_datetime": null,
-     "separation_slots": 8,
      "next_cycle_earliest_slot": 6
     },
     [
@@ -5364,7 +5523,7 @@
        false
       ]
      ],
-     "min_gap_slots": 8,
+     "separation": [8, 9],
      "missing_runs": 1,
      "strict_rule": false,
      "open_orders": {
@@ -5681,7 +5840,6 @@
      "run_duration_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"},
      "earliest_start_datetime": null,
      "deadline_datetime": null,
-     "separation_slots": 4,
      "next_cycle_earliest_slot": 2
     },
     [
@@ -5696,7 +5854,7 @@
     false,
     {
      "runs": [],
-     "min_gap_slots": 4,
+     "separation": [4, 5],
      "missing_runs": 0,
      "strict_rule": false,
      "open_orders": {
@@ -6030,7 +6188,6 @@
      "run_duration_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"},
      "earliest_start_datetime": null,
      "deadline_datetime": null,
-     "separation_slots": 8,
      "next_cycle_earliest_slot": 9
     },
     [
@@ -6066,7 +6223,7 @@
        false
       ]
      ],
-     "min_gap_slots": 8,
+     "separation": [8, 9],
      "missing_runs": 1,
      "strict_rule": false,
      "open_orders": {
@@ -6383,7 +6540,6 @@
      "run_duration_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"},
      "earliest_start_datetime": null,
      "deadline_datetime": null,
-     "separation_slots": 4,
      "next_cycle_earliest_slot": 5
     },
     [
@@ -6398,7 +6554,7 @@
     false,
     {
      "runs": [],
-     "min_gap_slots": 4,
+     "separation": [4, 5],
      "missing_runs": 0,
      "strict_rule": false,
      "open_orders": {
@@ -6702,7 +6858,6 @@
      "run_duration_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"},
      "earliest_start_datetime": null,
      "deadline_datetime": null,
-     "separation_slots": 8,
      "next_cycle_earliest_slot": 0
     },
     [
@@ -6746,7 +6901,7 @@
        false
       ]
      ],
-     "min_gap_slots": 8,
+     "separation": [8, 9],
      "missing_runs": 1,
      "strict_rule": false,
      "open_orders": {
@@ -7033,7 +7188,6 @@
      "run_duration_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"},
      "earliest_start_datetime": null,
      "deadline_datetime": null,
-     "separation_slots": 4,
      "next_cycle_earliest_slot": 0
     },
     [
@@ -7053,7 +7207,7 @@
        false
       ]
      ],
-     "min_gap_slots": 4,
+     "separation": [4, 5],
      "missing_runs": 0,
      "strict_rule": false,
      "open_orders": {
@@ -7357,7 +7511,6 @@
      "run_duration_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"},
      "earliest_start_datetime": null,
      "deadline_datetime": null,
-     "separation_slots": 8,
      "next_cycle_earliest_slot": 0
     },
     [
@@ -7401,7 +7554,7 @@
        false
       ]
      ],
-     "min_gap_slots": 8,
+     "separation": [8, 9],
      "missing_runs": 1,
      "strict_rule": false,
      "open_orders": {
@@ -7688,7 +7841,6 @@
      "run_duration_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"},
      "earliest_start_datetime": null,
      "deadline_datetime": null,
-     "separation_slots": 4,
      "next_cycle_earliest_slot": 0
     },
     [
@@ -7708,7 +7860,7 @@
        false
       ]
      ],
-     "min_gap_slots": 4,
+     "separation": [4, 5],
      "missing_runs": 0,
      "strict_rule": false,
      "open_orders": {
@@ -8042,7 +8194,6 @@
      "run_duration_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"},
      "earliest_start_datetime": null,
      "deadline_datetime": null,
-     "separation_slots": 8,
      "next_cycle_earliest_slot": 5
     },
     [
@@ -8078,7 +8229,7 @@
        false
       ]
      ],
-     "min_gap_slots": 8,
+     "separation": [8, 9],
      "missing_runs": 1,
      "strict_rule": false,
      "open_orders": {
@@ -8395,7 +8546,6 @@
      "run_duration_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"},
      "earliest_start_datetime": null,
      "deadline_datetime": null,
-     "separation_slots": 4,
      "next_cycle_earliest_slot": 1
     },
     [
@@ -8410,7 +8560,7 @@
     false,
     {
      "runs": [],
-     "min_gap_slots": 4,
+     "separation": [4, 5],
      "missing_runs": 0,
      "strict_rule": false,
      "open_orders": {
@@ -8744,7 +8894,6 @@
      "run_duration_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"},
      "earliest_start_datetime": null,
      "deadline_datetime": null,
-     "separation_slots": 8,
      "next_cycle_earliest_slot": 5
     },
     [
@@ -8780,7 +8929,7 @@
        false
       ]
      ],
-     "min_gap_slots": 8,
+     "separation": [8, 9],
      "missing_runs": 1,
      "strict_rule": false,
      "open_orders": {
@@ -9097,7 +9246,6 @@
      "run_duration_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"},
      "earliest_start_datetime": null,
      "deadline_datetime": null,
-     "separation_slots": 4,
      "next_cycle_earliest_slot": 1
     },
     [
@@ -9112,7 +9260,7 @@
     false,
     {
      "runs": [],
-     "min_gap_slots": 4,
+     "separation": [4, 5],
      "missing_runs": 0,
      "strict_rule": false,
      "open_orders": {
@@ -9446,7 +9594,6 @@
      "run_duration_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"},
      "earliest_start_datetime": null,
      "deadline_datetime": null,
-     "separation_slots": 8,
      "next_cycle_earliest_slot": 5
     },
     [
@@ -9482,7 +9629,7 @@
        false
       ]
      ],
-     "min_gap_slots": 8,
+     "separation": [8, 8],
      "missing_runs": 1,
      "strict_rule": false,
      "open_orders": {
@@ -9799,7 +9946,6 @@
      "run_duration_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"},
      "earliest_start_datetime": null,
      "deadline_datetime": null,
-     "separation_slots": 4,
      "next_cycle_earliest_slot": 1
     },
     [
@@ -9814,7 +9960,7 @@
     false,
     {
      "runs": [],
-     "min_gap_slots": 4,
+     "separation": [4, 4],
      "missing_runs": 0,
      "strict_rule": false,
      "open_orders": {
@@ -10148,7 +10294,6 @@
      "run_duration_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"},
      "earliest_start_datetime": null,
      "deadline_datetime": null,
-     "separation_slots": 8,
      "next_cycle_earliest_slot": 7
     },
     [
@@ -10184,7 +10329,7 @@
        false
       ]
      ],
-     "min_gap_slots": 8,
+     "separation": [8, 9],
      "missing_runs": 1,
      "strict_rule": false,
      "open_orders": {
@@ -10501,7 +10646,6 @@
      "run_duration_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"},
      "earliest_start_datetime": null,
      "deadline_datetime": null,
-     "separation_slots": 4,
      "next_cycle_earliest_slot": 3
     },
     [
@@ -10516,7 +10660,7 @@
     false,
     {
      "runs": [],
-     "min_gap_slots": 4,
+     "separation": [4, 5],
      "missing_runs": 0,
      "strict_rule": false,
      "open_orders": {
@@ -10850,7 +10994,6 @@
      "run_duration_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"},
      "earliest_start_datetime": null,
      "deadline_datetime": null,
-     "separation_slots": 8,
      "next_cycle_earliest_slot": 7
     },
     [
@@ -10886,7 +11029,7 @@
        false
       ]
      ],
-     "min_gap_slots": 8,
+     "separation": [8, 9],
      "missing_runs": 1,
      "strict_rule": false,
      "open_orders": {
@@ -11203,7 +11346,6 @@
      "run_duration_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"},
      "earliest_start_datetime": null,
      "deadline_datetime": null,
-     "separation_slots": 4,
      "next_cycle_earliest_slot": 3
     },
     [
@@ -11218,7 +11360,7 @@
     false,
     {
      "runs": [],
-     "min_gap_slots": 4,
+     "separation": [4, 5],
      "missing_runs": 0,
      "strict_rule": false,
      "open_orders": {
@@ -11357,7 +11499,6 @@
      "run_duration_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"},
      "earliest_start_datetime": null,
      "deadline_datetime": null,
-     "separation_slots": 4,
      "next_cycle_earliest_slot": 0
     }
    ]
@@ -11544,7 +11685,6 @@
       "tzname": "CEST",
       "dst_us": 3600000000
      },
-     "separation_slots": 12,
      "next_cycle_earliest_slot": 0
     },
     {
@@ -11681,7 +11821,7 @@
        true
       ]
      ],
-     "min_gap_slots": 12,
+     "separation": [12, 13],
      "missing_runs": 0,
      "strict_rule": false,
      "open_orders": null,
@@ -11814,7 +11954,6 @@
      "run_duration_seconds": {"$f64": "40c5180000000000", "repr": "10800.0"},
      "earliest_start_datetime": null,
      "deadline_datetime": null,
-     "separation_slots": 12,
      "next_cycle_earliest_slot": 0
     },
     {
@@ -12212,7 +12351,6 @@
      "run_duration_seconds": {"$f64": "40c5180000000000", "repr": "10800.0"},
      "earliest_start_datetime": null,
      "deadline_datetime": null,
-     "separation_slots": 12,
      "next_cycle_earliest_slot": 0
     },
     {
@@ -12518,7 +12656,6 @@
       "tzname": "CEST",
       "dst_us": 3600000000
      },
-     "separation_slots": 20,
      "next_cycle_earliest_slot": 0
     },
     {
@@ -12657,11 +12794,11 @@
       [
        1,
        null,
-       [20],
+       [21],
        true
       ]
      ],
-     "min_gap_slots": 20,
+     "separation": [20, 21],
      "missing_runs": 0,
      "strict_rule": false,
      "open_orders": null,
@@ -12790,7 +12927,6 @@
      "run_duration_seconds": {"$f64": "40bc200000000000", "repr": "7200.0"},
      "earliest_start_datetime": null,
      "deadline_datetime": null,
-     "separation_slots": 8,
      "next_cycle_earliest_slot": 0
     },
     {
@@ -13112,7 +13248,6 @@
       "tzname": "CEST",
       "dst_us": 3600000000
      },
-     "separation_slots": 4,
      "next_cycle_earliest_slot": 0
     },
     {
@@ -13249,7 +13384,7 @@
        false
       ]
      ],
-     "min_gap_slots": 4,
+     "separation": [4, 5],
      "missing_runs": 0,
      "strict_rule": false,
      "open_orders": null,
@@ -13394,7 +13529,6 @@
      "run_duration_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"},
      "earliest_start_datetime": null,
      "deadline_datetime": null,
-     "separation_slots": 4,
      "next_cycle_earliest_slot": 0
     },
     {
@@ -13718,7 +13852,6 @@
       "dst_us": 3600000000
      },
      "deadline_datetime": null,
-     "separation_slots": 12,
      "next_cycle_earliest_slot": 0
     },
     {
@@ -13855,7 +13988,7 @@
        false
       ]
      ],
-     "min_gap_slots": 12,
+     "separation": [12, 13],
      "missing_runs": 0,
      "strict_rule": false,
      "open_orders": null,
@@ -14015,7 +14148,6 @@
       "dst_us": 3600000000
      },
      "deadline_datetime": null,
-     "separation_slots": 12,
      "next_cycle_earliest_slot": 0
     },
     {
@@ -14361,7 +14493,6 @@
       "tzname": "CEST",
       "dst_us": 3600000000
      },
-     "separation_slots": 12,
      "next_cycle_earliest_slot": 0
     },
     {
@@ -14498,7 +14629,7 @@
        false
       ]
      ],
-     "min_gap_slots": 12,
+     "separation": [12, 13],
      "missing_runs": 0,
      "strict_rule": false,
      "open_orders": null,
@@ -14667,7 +14798,6 @@
       "dst_us": 3600000000
      },
      "deadline_datetime": null,
-     "separation_slots": 12,
      "next_cycle_earliest_slot": 0
     },
     {
@@ -14973,7 +15103,6 @@
       "tzname": "CEST",
       "dst_us": 3600000000
      },
-     "separation_slots": 20,
      "next_cycle_earliest_slot": 0
     },
     {
@@ -15112,17 +15241,17 @@
       [
        1,
        null,
-       [20],
+       [21],
        true
       ],
       [
        2,
        null,
-       [40],
+       [41],
        true
       ]
      ],
-     "min_gap_slots": 20,
+     "separation": [20, 21],
      "missing_runs": 0,
      "strict_rule": false,
      "open_orders": null,
@@ -15251,7 +15380,6 @@
      "run_duration_seconds": {"$f64": "40bc200000000000", "repr": "7200.0"},
      "earliest_start_datetime": null,
      "deadline_datetime": null,
-     "separation_slots": 8,
      "next_cycle_earliest_slot": 0
     },
     {
@@ -15561,7 +15689,6 @@
       "tzname": "CEST",
       "dst_us": 3600000000
      },
-     "separation_slots": 12,
      "next_cycle_earliest_slot": 0
     },
     {
@@ -15698,7 +15825,7 @@
        false
       ]
      ],
-     "min_gap_slots": 12,
+     "separation": [12, 13],
      "missing_runs": 0,
      "strict_rule": false,
      "open_orders": null,
@@ -15831,7 +15958,6 @@
      "run_duration_seconds": {"$f64": "40c5180000000000", "repr": "10800.0"},
      "earliest_start_datetime": null,
      "deadline_datetime": null,
-     "separation_slots": 12,
      "next_cycle_earliest_slot": 0
     },
     {
@@ -16148,7 +16274,6 @@
      "run_duration_seconds": {"$f64": "40c5180000000000", "repr": "10800.0"},
      "earliest_start_datetime": null,
      "deadline_datetime": null,
-     "separation_slots": 12,
      "next_cycle_earliest_slot": 0
     },
     {
@@ -16291,7 +16416,7 @@
        false
       ]
      ],
-     "min_gap_slots": 12,
+     "separation": [12, 13],
      "missing_runs": 0,
      "strict_rule": false,
      "open_orders": null,
@@ -16444,7 +16569,6 @@
      "run_duration_seconds": {"$f64": "40c5180000000000", "repr": "10800.0"},
      "earliest_start_datetime": null,
      "deadline_datetime": null,
-     "separation_slots": 12,
      "next_cycle_earliest_slot": 0
     },
     {
@@ -16768,7 +16892,6 @@
       "dst_us": 3600000000
      },
      "deadline_datetime": null,
-     "separation_slots": 12,
      "next_cycle_earliest_slot": 0
     },
     {
@@ -16905,7 +17028,7 @@
        false
       ]
      ],
-     "min_gap_slots": 12,
+     "separation": [12, 13],
      "missing_runs": 0,
      "strict_rule": false,
      "open_orders": null,
@@ -17065,7 +17188,6 @@
       "dst_us": 3600000000
      },
      "deadline_datetime": null,
-     "separation_slots": 12,
      "next_cycle_earliest_slot": 0
     },
     {
@@ -17477,7 +17599,7 @@
        false
       ]
      ],
-     "min_gap_slots": 12,
+     "separation": [12, 12],
      "missing_runs": 0,
      "strict_rule": false,
      "open_orders": {
@@ -17774,7 +17896,7 @@
        false
       ]
      ],
-     "min_gap_slots": 12,
+     "separation": [12, 12],
      "missing_runs": 0,
      "strict_rule": false,
      "open_orders": {
@@ -18105,7 +18227,7 @@
        true
       ]
      ],
-     "min_gap_slots": 8,
+     "separation": [8, 8],
      "missing_runs": 0,
      "strict_rule": false,
      "open_orders": {
@@ -18436,7 +18558,7 @@
        true
       ]
      ],
-     "min_gap_slots": 8,
+     "separation": [8, 8],
      "missing_runs": 0,
      "strict_rule": false,
      "open_orders": {
@@ -19043,7 +19165,6 @@
      "run_duration_seconds": {"$f64": "40c5180000000000", "repr": "10800.0"},
      "earliest_start_datetime": null,
      "deadline_datetime": null,
-     "separation_slots": 180,
      "next_cycle_earliest_slot": 0
     }
    ]
@@ -19642,7 +19763,6 @@
      "run_duration_seconds": {"$f64": "40c5180000000000", "repr": "10800.0"},
      "earliest_start_datetime": null,
      "deadline_datetime": null,
-     "separation_slots": 180,
      "next_cycle_earliest_slot": 0
     }
    ]
@@ -19789,7 +19909,6 @@
      "run_duration_seconds": {"$f64": "40c5180000000000", "repr": "10800.0"},
      "earliest_start_datetime": null,
      "deadline_datetime": null,
-     "separation_slots": 12,
      "next_cycle_earliest_slot": 0
     },
     0,
@@ -19956,7 +20075,6 @@
      "run_duration_seconds": {"$f64": "40c5180000000000", "repr": "10800.0"},
      "earliest_start_datetime": null,
      "deadline_datetime": null,
-     "separation_slots": 12,
      "next_cycle_earliest_slot": 0
     },
     1,
@@ -20228,7 +20346,7 @@
        false
       ]
      ],
-     "min_gap_slots": 8,
+     "separation": [8, 8],
      "missing_runs": 0,
      "strict_rule": false,
      "open_orders": null,
@@ -20499,7 +20617,7 @@
        false
       ]
      ],
-     "min_gap_slots": 8,
+     "separation": [8, 8],
      "missing_runs": 0,
      "strict_rule": false,
      "open_orders": {
@@ -20651,7 +20769,6 @@
      "run_duration_seconds": {"$f64": "4092c00000000000", "repr": "1200.0"},
      "earliest_start_datetime": null,
      "deadline_datetime": null,
-     "separation_slots": 1,
      "next_cycle_earliest_slot": 0
     },
     {
@@ -20752,7 +20869,7 @@
        false
       ]
      ],
-     "min_gap_slots": 1,
+     "separation": [1, 1],
      "missing_runs": 0,
      "strict_rule": false,
      "open_orders": {
@@ -21064,7 +21181,6 @@
      "run_duration_seconds": {"$f64": "40f5f90000000000", "repr": "90000.0"},
      "earliest_start_datetime": null,
      "deadline_datetime": null,
-     "separation_slots": 150,
      "next_cycle_earliest_slot": 0
     },
     {
@@ -21609,7 +21725,6 @@
      "run_duration_seconds": {"$f64": "40f5f90000000000", "repr": "90000.0"},
      "earliest_start_datetime": null,
      "deadline_datetime": null,
-     "separation_slots": 75,
      "next_cycle_earliest_slot": 0
     },
     {
@@ -22035,7 +22150,6 @@
      "run_duration_seconds": {"$f64": "40f5f90000000000", "repr": "90000.0"},
      "earliest_start_datetime": null,
      "deadline_datetime": null,
-     "separation_slots": 100,
      "next_cycle_earliest_slot": 0
     },
     {
@@ -22529,7 +22643,6 @@
      "run_duration_seconds": {"$f64": "40c5180000000000", "repr": "10800.0"},
      "earliest_start_datetime": null,
      "deadline_datetime": null,
-     "separation_slots": 12,
      "next_cycle_earliest_slot": 0
     },
     {
@@ -22663,7 +22776,7 @@
     ],
     {
      "runs": [],
-     "min_gap_slots": 12,
+     "separation": [12, 13],
      "missing_runs": 1,
      "strict_rule": false,
      "open_orders": {
@@ -22819,7 +22932,6 @@
      "run_duration_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"},
      "earliest_start_datetime": null,
      "deadline_datetime": null,
-     "separation_slots": 8,
      "next_cycle_earliest_slot": 0
     },
     {
@@ -22953,7 +23065,7 @@
     ],
     {
      "runs": [],
-     "min_gap_slots": 8,
+     "separation": [8, 9],
      "missing_runs": 0,
      "strict_rule": false,
      "open_orders": {

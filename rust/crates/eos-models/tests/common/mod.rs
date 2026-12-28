@@ -130,6 +130,7 @@ pub fn inverter_params(value: &Value) -> Result<InverterParams, Error> {
         dc_to_ac_efficiency_reference_load_fraction: value
             .get("dc_to_ac_efficiency_reference_load_fraction")?
             .as_f64()?,
+        standby_power_w: value.get("standby_power_w")?.as_f64()?,
     })
 }
 
@@ -302,6 +303,7 @@ pub fn thermal_args(value: &Value) -> Result<ThermalParamsArgs, Error> {
         .map(|blocked| blocked.as_array()?.to_bool())
         .transpose()?;
     args.fixed_power_w = optional_floats("fixed_power_w")?;
+    args.expected_slot_heat_w = optional_floats("expected_slot_heat_w")?;
     args.under_weight = optional_array("under_weight")?;
     args.defrost_rate_per_hour = optional_array("defrost_rate_per_hour")?;
     args.defrost_electric_w = optional_array("defrost_electric_w")?;
@@ -317,6 +319,7 @@ pub fn thermal_args(value: &Value) -> Result<ThermalParamsArgs, Error> {
         ("startup_warmup_s", &mut args.startup_warmup_s),
         ("max_electric_power_w", &mut args.max_electric_power_w),
         ("reference_heat_w", &mut args.reference_heat_w),
+        ("expected_heat_w", &mut args.expected_heat_w),
     ] {
         if let Some(number_value) = entry(value, name)? {
             *field = number(number_value)?;
@@ -388,6 +391,11 @@ pub fn thermal_value(unit: &ThermalParams) -> Value {
             Value::from(unit.max_electric_power_w()),
         ),
         ("reference_heat_w", Value::from(unit.reference_heat_w())),
+        ("expected_heat_w", Value::from(unit.expected_heat_w())),
+        (
+            "expected_slot_heat_w",
+            unit.expected_slot_heat_w().map_or(Value::Null, Value::from),
+        ),
         ("under_weight", Value::from(unit.under_weight())),
         ("name", Value::from(unit.name())),
         (

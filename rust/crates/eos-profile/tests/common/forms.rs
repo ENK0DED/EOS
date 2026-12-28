@@ -52,6 +52,20 @@ pub fn map_form(map: &PrecomputedChargeDischargeLimitMap) -> Golden {
         ("fill", optional(map.fill)),
         ("allowed_min_degC", optional(map.allowed_min_deg_c)),
         ("allowed_max_degC", optional(map.allowed_max_deg_c)),
+        ("clamp", Golden::Bool(map.clamp)),
+        (
+            "points",
+            map.points.as_ref().map_or(Golden::Null, |points| {
+                Golden::List(
+                    points
+                        .iter()
+                        .map(|&((t, s), limit)| {
+                            Golden::List(vec![floats(&[t, s]), Golden::Float(limit)])
+                        })
+                        .collect(),
+                )
+            }),
+        ),
     ])
 }
 
@@ -106,6 +120,19 @@ pub fn battery_form(profile: &BatteryProfile) -> Golden {
             "full_charge_detect_percentage",
             Golden::Int(profile.full_charge_detect_percentage),
         ),
+        (
+            "efficiency_reference_capacity_wh",
+            profile
+                .efficiency_reference_capacity_wh
+                .as_ref()
+                .map_or(Golden::Null, |capacity| {
+                    Golden::Int(capacity.as_i64().expect("a recorded int of 64 bits"))
+                }),
+        ),
+        (
+            "scale_efficiency_curves",
+            Golden::Bool(profile.scale_efficiency_curves),
+        ),
     ])
 }
 
@@ -139,6 +166,11 @@ pub fn inverter_form(profile: &InverterProfile) -> Golden {
                 .power_derating
                 .as_ref()
                 .map_or(Golden::Null, curve_form),
+        ),
+        ("standby_power_w", Golden::Float(profile.standby_power_w)),
+        (
+            "scale_efficiency_curves",
+            Golden::Bool(profile.scale_efficiency_curves),
         ),
     ])
 }

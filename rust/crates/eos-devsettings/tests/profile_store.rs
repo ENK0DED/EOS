@@ -75,15 +75,29 @@ fn battery_profile_reads_as_compiled() {
         profile.discharge_efficiency().y(),
         direct.discharge_efficiency.efficiency()
     );
+    assert_eq!(
+        profile.scale_efficiency_curves(),
+        direct.scale_efficiency_curves
+    );
+    assert_eq!(
+        profile.efficiency_reference_capacity_wh(),
+        direct.efficiency_reference_capacity_wh
+    );
     for query in QUERIES {
         assert_eq!(
-            profile.charge_efficiency_at(-query).ok(),
-            direct.charge_efficiency_at(-query).ok()
+            profile.charge_efficiency().lookup(query).ok(),
+            direct.charge_efficiency.lookup(query).ok()
         );
-        assert_eq!(
-            profile.discharge_efficiency_at(query).ok(),
-            direct.discharge_efficiency_at(query).ok()
-        );
+        let scaled = profile
+            .discharge_efficiency()
+            .with_efficiency_at(query.abs(), 0.9)
+            .map(|curve| curve.y().to_vec());
+        let direct_scaled = direct
+            .discharge_efficiency
+            .0
+            .with_efficiency_at(query.abs(), 0.9)
+            .map(|curve| curve.y);
+        assert_eq!(scaled.ok(), direct_scaled.ok());
         for soc in [0.0, 12.5, 50.0, 99.9, 100.0] {
             assert_eq!(
                 profile.max_charge_crate(query, soc).ok(),
@@ -115,6 +129,11 @@ fn inverter_profile_reads_as_compiled() {
     assert_eq!(
         profile.ac_charge_limits_total_charge,
         direct.ac_charge_limits_total_charge
+    );
+    assert_eq!(profile.standby_power_w, direct.standby_power_w);
+    assert_eq!(
+        profile.scale_efficiency_curves,
+        direct.scale_efficiency_curves
     );
     assert_eq!(
         profile.dc_to_ac_efficiency.x(),

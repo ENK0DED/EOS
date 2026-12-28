@@ -160,6 +160,14 @@ pub(crate) fn str_field(model: &Value, name: &str) -> Result<String, Error> {
         .ok_or_else(|| Error::Undefined(format!("field {name} is no str")))
 }
 
+/// A bool field.
+pub(crate) fn bool_field(model: &Value, name: &str) -> Result<bool, Error> {
+    match required(model, name)? {
+        Value::Bool(flag) => Ok(*flag),
+        _ => Err(Error::Undefined(format!("field {name} is no bool"))),
+    }
+}
+
 /// An optional str field.
 pub(crate) fn optional_str_field(model: &Value, name: &str) -> Result<Option<String>, Error> {
     match required(model, name)? {

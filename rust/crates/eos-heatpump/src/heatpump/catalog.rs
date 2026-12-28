@@ -1,8 +1,8 @@
 //! The preset catalog of `devices/heatpump.py`: `_read_catalog`, `list_heat_pump_presets`
 //! and `get_heat_pump_preset`.
 //!
-//! The reference reads `heatpumppresets.json` and then `heatpumpmanufacturerpresets.json`
-//! from its package folder (`files("akkudoktoreos").joinpath(name).read_text("utf-8")`) on
+//! The reference reads `heatpumppresets.json`, `heatpumpmanufacturerpresets.json` and
+//! `heatpumpmeasuredpresets.json` from its package folder (`files("akkudoktoreos").joinpath(name).read_text("utf-8")`) on
 //! every call. [`CatalogFiles`] stands for that folder; [`PackageFolder`] reads a folder of
 //! the file system with `eos-core`'s pathlib.
 
@@ -15,7 +15,11 @@ use super::models::{HeatPumpProfile, Validated};
 use crate::error::{Error, Result};
 
 /// The names of the catalog files, in the order the reference reads them.
-pub const CATALOG_FILES: [&str; 2] = ["heatpumppresets.json", "heatpumpmanufacturerpresets.json"];
+pub const CATALOG_FILES: [&str; 3] = [
+    "heatpumppresets.json",
+    "heatpumpmanufacturerpresets.json",
+    "heatpumpmeasuredpresets.json",
+];
 
 /// The package folder of the catalog files.
 pub trait CatalogFiles {
@@ -86,7 +90,7 @@ fn profiles(data: &Value) -> Result<&Value> {
     }
 }
 
-/// `_read_catalog()`: the profiles of both files by identifier, in the order of the files.
+/// `_read_catalog()`: the profiles of all files by identifier, in the order of the files.
 ///
 /// # Errors
 ///

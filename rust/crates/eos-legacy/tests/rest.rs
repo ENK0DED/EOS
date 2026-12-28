@@ -135,7 +135,7 @@ fn hourly_error_preserves_snapshot() {
 
 struct Empty;
 impl MeasurementSource for Empty {
-    fn key_to_value(&self, _: &str) -> Result<Option<f64>, String> {
+    fn latest_reading(&self, _: &str) -> Result<Option<f64>, String> {
         Ok(None)
     }
 }

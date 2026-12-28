@@ -157,7 +157,7 @@ pub struct LiveMeasurements<'a> {
 }
 
 impl MeasurementSource for LiveMeasurements<'_> {
-    fn key_to_value(&self, key: &str) -> std::result::Result<Option<f64>, String> {
+    fn latest_reading(&self, key: &str) -> std::result::Result<Option<f64>, String> {
         let Formatted::Value(age) =
             to_duration(&Input::Str(DEVICE_MEASUREMENT_MAX_AGE.into()), &Input::None)
                 .map_err(|e| e.to_string())?

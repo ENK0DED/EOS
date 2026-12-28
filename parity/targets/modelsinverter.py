@@ -13,6 +13,7 @@ Two kinds of cases:
   smooth values of real inverters nearly always hide.
 """
 
+import dataclasses
 import math
 from typing import Any, Iterable
 
@@ -286,13 +287,17 @@ def _pack_case() -> Case:
         "models/inverter/pack_inverters",
         inv.pack_inverters,
         "No inverter, inverters alone (without curve, with curves of one point, with "
-        "curves of different length) and all together (curves padded to one width).",
+        "curves of different length) and all together (curves padded to one width). Standby "
+        "powers, also those that are refused (a ValueError).",
     )
     case.call("no inverter", ())
     for index in (0, 4, 1):
         case.call(f"inverter {index}", (INVERTERS[index],))
     case.call("inverter with defaults", (INVERTERS[DEFAULTS],))
     case.call("all inverters", INVERTERS)
+    for standby in (13.37, -0.0, math.nan, math.inf, -5e-324):
+        unit = dataclasses.replace(INVERTERS[1], standby_power_w=standby)
+        case.call(f"standby power of {standby!r} W", (INVERTERS[0], unit))
     return case
 
 
@@ -308,6 +313,8 @@ def _reference_case() -> Case:
             case.call(f"inverter {index}, {hours} h", INVERTERS[index], hours)
     for number, inverter in enumerate(_rough_inverters()[:3]):
         case.call(f"rough inverter {number}, 0.3 h", inverter, 0.3)
+    refused = dataclasses.replace(INVERTERS[1], standby_power_w=-1.0)
+    case.call("a refused standby power", refused, 1.0)
     return case
 
 

@@ -6,6 +6,7 @@
 
 use std::sync::Arc;
 
+use eos_devsettings::batterysettings::as_vehicle;
 use eos_devsettings::common::{str_dict, x_scope};
 use eos_devsettings::formersettings::move_former_import_limit;
 use eos_pydantic::schema::{Field, FieldValidatorFn, ModelClass, ModelValidatorFn, Type};
@@ -14,7 +15,7 @@ use eos_pydantic::value::{Dict, ModelInstance, PyErrorValue, Value, try_py_eq};
 
 use crate::base::{computed, settings_model};
 
-/// The device collections whose ids `validate_device_ids` checks, in its order.
+/// `DEVICE_MAP_GROUPS`: the device collections whose ids `validate_device_ids` checks.
 pub const DEVICE_COLLECTIONS: [&str; 5] = [
     "batteries",
     "electric_vehicles",
@@ -124,8 +125,26 @@ fn move_import_limit(value: &Value) -> Result<Value, FnError> {
     }
 }
 
+/// `DevicesCommonSettings._default_vehicle_profile` (after): each vehicle as
+/// [`as_vehicle`](eos_devsettings::batterysettings::as_vehicle), which chooses the profile of
+/// an AC charger only without an explicit one.
+fn default_vehicle_profile(value: &Value) -> Value {
+    let Value::Dict(vehicles) = value else {
+        return value.clone();
+    };
+    let mut result = Dict::new();
+    for (key, vehicle) in vehicles.iter() {
+        let vehicle = match vehicle {
+            Value::Model(vehicle) => Value::Model(Box::new(as_vehicle(vehicle))),
+            other => other.clone(),
+        };
+        result.insert(key.clone(), vehicle);
+    }
+    Value::Dict(result)
+}
+
 /// `DevicesCommonSettings.measurement_keys`: the keys of the batteries, electric vehicles,
-/// inverters and home appliances, in that order.
+/// inverters, home appliances and heat sources, in that order.
 fn measurement_keys(model: &ModelInstance) -> Result<Value, PyErrorValue> {
     let mut keys = Vec::new();
     for group in [
@@ -145,6 +164,17 @@ fn measurement_keys(model: &ModelInstance) -> Result<Value, PyErrorValue> {
                 Value::List(items) => keys.extend(items),
                 Value::None => {}
                 other => keys.push(other),
+            }
+        }
+    }
+    if let Some(Value::Dict(sources)) = model.get("heat_sources") {
+        for (_, source) in sources.iter() {
+            if let Value::Model(source) = source {
+                keys.extend(
+                    eos_devsettings::heatsourcesettings::measurement_keys(source)
+                        .into_iter()
+                        .map(Value::from),
+                );
             }
         }
     }
@@ -180,7 +210,6 @@ pub fn devices_common_settings(classes: &DeviceClasses<'_>) -> Arc<ModelClass> {
                         "profile_adjustment",
                         str_dict(vec![("nominal_capacity_wh", Value::from(8000))]),
                     ),
-                    ("ports", Value::List(Vec::new())),
                 ]),
             )])])),
         )),
@@ -205,7 +234,6 @@ pub fn devices_common_settings(classes: &DeviceClasses<'_>) -> Arc<ModelClass> {
                         "profile_adjustment",
                         str_dict(vec![("nominal_capacity_wh", Value::from(60000))]),
                     ),
-                    ("ports", Value::List(Vec::new())),
                 ]),
             )])])),
         )),
@@ -243,14 +271,6 @@ pub fn devices_common_settings(classes: &DeviceClasses<'_>) -> Arc<ModelClass> {
                     ("device_id", Value::from("dishwasher")),
                     ("consumption_wh", Value::from(1500)),
                     ("duration_h", Value::Float(2.0)),
-                    (
-                        "ports",
-                        Value::List(vec![str_dict(vec![
-                            ("bus_id", Value::from("bus_ac")),
-                            ("port_id", Value::from("p_ac")),
-                            ("direction", Value::from("sink")),
-                        ])]),
-                    ),
                 ]),
             )])])),
         )),
@@ -308,6 +328,11 @@ pub fn devices_common_settings(classes: &DeviceClasses<'_>) -> Arc<ModelClass> {
         &DEVICE_COLLECTIONS,
         "validate_device_ids",
         FieldValidatorFn::Before(Arc::new(|value, _| validate_device_ids(value))),
+    )
+    .field_validator(
+        &["electric_vehicles"],
+        "_default_vehicle_profile",
+        FieldValidatorFn::After(Arc::new(|value, _| Ok(default_vehicle_profile(value)))),
     )
     .try_computed_field(
         "measurement_keys",

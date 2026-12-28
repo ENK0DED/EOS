@@ -8,6 +8,7 @@
 //! instance can make 0 is `ZeroDivisionError("float division by zero")`.
 
 use eos_numeric::py;
+use eos_numeric::pyfmt::float_general;
 use eos_pydantic::value::Value;
 
 use super::models::{
@@ -698,14 +699,110 @@ pub fn evaluate_heat_pump(
     ])
 }
 
-/// Whether `outdoor` lies outside the declared operating range of the profile.
-fn outside_operating_range(profile: &HeatPumpProfile, outdoor: f64) -> bool {
+/// `outside_operating_range(profile, source_temperature_c)`: whether the declared operating
+/// range forbids running at a source temperature.
+#[must_use]
+pub fn outside_operating_range(profile: &HeatPumpProfile, source_temperature_c: f64) -> bool {
     profile
         .minimum_operating_outdoor_temperature_c
-        .is_some_and(|minimum| outdoor < minimum)
+        .is_some_and(|minimum| source_temperature_c < minimum)
         || profile
             .maximum_operating_outdoor_temperature_c
-            .is_some_and(|maximum| outdoor > maximum)
+            .is_some_and(|maximum| source_temperature_c > maximum)
+}
+
+/// The outdoor temperatures of the points by delivery temperature, each once: the keys and
+/// sets in the order of the points.
+type Slices = Vec<(f64, Vec<f64>)>;
+
+/// `slices` of `describe_rated_temperatures` for `(delivery, outdoor)` coordinates.
+#[allow(clippy::float_cmp)]
+fn temperature_slices(points: impl Iterator<Item = (f64, f64)>) -> Slices {
+    let mut slices = Slices::new();
+    for (delivery, outdoor) in points {
+        let index = match slices.iter().position(|(known, _)| *known == delivery) {
+            Some(index) => index,
+            None => {
+                slices.push((delivery, Vec::new()));
+                slices.len() - 1
+            }
+        };
+        let outdoors = &mut slices[index].1;
+        if !outdoors.contains(&outdoor) {
+            outdoors.push(outdoor);
+        }
+    }
+    slices
+}
+
+/// `describe_rated_temperatures(profile)`: the temperatures a profile has performance data
+/// for, as text for a message.
+///
+/// The coordinates are those of a validated profile: finite numbers.
+#[must_use]
+pub fn describe_rated_temperatures(profile: &HeatPumpProfile) -> String {
+    let paired = !profile.operating_points.is_empty();
+    let maps = if paired {
+        vec![temperature_slices(profile.operating_points.iter().map(
+            |p| (p.delivery_temperature_c, p.outdoor_temperature_c),
+        ))]
+    } else {
+        vec![
+            temperature_slices(
+                profile
+                    .thermal_max_points
+                    .iter()
+                    .map(|p| (p.delivery_temperature_c, p.outdoor_temperature_c)),
+            ),
+            temperature_slices(
+                profile
+                    .cop_points
+                    .iter()
+                    .map(|p| (p.delivery_temperature_c, p.outdoor_temperature_c)),
+            ),
+        ]
+    };
+    let exact = paired && profile.operating_point_interpolation == "exact";
+    #[allow(clippy::float_cmp)]
+    let slice = |map: &Slices, delivery: f64| {
+        map.iter()
+            .find(|(known, _)| *known == delivery)
+            .map(|(_, outdoors)| pyops::sorted(outdoors))
+    };
+    let deliveries: Vec<f64> = maps[0].iter().map(|(delivery, _)| *delivery).collect();
+    let mut parts = Vec::new();
+    for delivery in pyops::sorted(&deliveries) {
+        // The delivery temperatures that all maps have.
+        let Some(outdoors) = maps
+            .iter()
+            .map(|map| slice(map, delivery))
+            .collect::<Option<Vec<_>>>()
+        else {
+            continue;
+        };
+        let text = if exact {
+            let temperatures: Vec<String> =
+                outdoors[0].iter().copied().map(float_general).collect();
+            format!("only exactly {}", temperatures.join(", "))
+        } else {
+            // Every slice has a point, and they are sorted.
+            let low = outdoors.iter().map(|o| o[0]).fold(f64::MIN, py::max);
+            let high = outdoors
+                .iter()
+                .map(|o| o[o.len() - 1])
+                .fold(f64::MAX, py::min);
+            format!("{} to {}", float_general(low), float_general(high))
+        };
+        parts.push(format!(
+            "{text} C outdoor or source temperature at {} C delivery",
+            float_general(delivery)
+        ));
+    }
+    if parts.is_empty() {
+        "no common delivery temperature of the maps".to_owned()
+    } else {
+        parts.join("; ")
+    }
 }
 
 // --------------------------------------------------------------------------------------
