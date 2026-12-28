@@ -32,7 +32,8 @@ pub struct Connections {
     pub wait: fn(u64),
 }
 
-/// Sends no request any more for an operation that the server has ended.
+/// Sends no request any more for an operation that the server has ended, and gives it no
+/// late answer.
 pub(crate) struct Stoppable {
     pub(crate) transport: Arc<dyn Transport + Send + Sync>,
     pub(crate) monitor: crate::monitor::Monitor,
@@ -43,18 +44,23 @@ impl Transport for Stoppable {
         self.transport.check_environment()
     }
 
-    fn send(
-        &self,
-        pools: &mut eos_requests::Pools,
-        request: &eos_requests::PreparedRequest,
-        timeout: &eos_requests::Timeout,
-    ) -> eos_requests::Result<eos_requests::Reply> {
+    fn check_answer(&self) -> eos_requests::Result<()> {
         if self.monitor.cancelled() {
             return Err(eos_requests::Error::new(
                 eos_requests::Class::ConnectionError,
                 "The server is stopping.",
             ));
         }
+        self.transport.check_answer()
+    }
+
+    fn send(
+        &self,
+        pools: &mut eos_requests::Pools,
+        request: &eos_requests::PreparedRequest,
+        timeout: &eos_requests::Timeout,
+    ) -> eos_requests::Result<eos_requests::Reply> {
+        self.check_answer()?;
         self.transport.send(pools, request, timeout)
     }
 }

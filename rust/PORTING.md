@@ -12026,21 +12026,32 @@ room for eight queued calls in addition to the active one. Other callers wait
 asynchronously for space. A stopped service returns 503. Once accepted, an
 operation runs to completion even if its caller disconnects, until a stop ends it.
 `GET /v1/homeassistant/location` reads its settings on the worker and asks Home Assistant
-in a thread of its own (`Service::outside`).
+in another thread (`Service::outside`), at most four requests at the same time. The others
+wait for their turn, so they never use up the threads for blocking work.
 
 A save does not wait for a long operation of the worker: not for a provider, not for an
 adapter that is read or written (Home Assistant, Node-RED, the MQTT service of the
-Supervisor), not for the planning (`eos_server::checkpoint`). Before
-an operation that can wait for the network or plan, the worker offers the unsaved
-configuration and measurements of that moment, again after the adapters have read new
-values and before it publishes changed settings. With SQLite it writes the changed rows
-then, so they can reach the database earlier than in the reference. While the operation
-runs, the periodic jobs and the save of a stop write the offer from another thread. The
-worker takes it back, waiting for a write in progress, before it changes anything after the
-operation: an older state never replaces a newer one. A new route gets an offer unless
-`runtime::scope` names it as local. The lock of the offer, the one of the cache and the one
-of the runtime observations are never held together. See
-`runtime/tests/stop.rs` `periodic_saves_do_not_wait_for_a_prediction_update`.
+Supervisor), not for the planning (`eos_server::checkpoint`). Before an operation that can
+wait for the network or plan, the worker saves the changed measurements, so they can be
+saved earlier than in the reference. Then it offers the configuration and the unsaved
+records, again after each setting and reading that an adapter gets and before it publishes
+changed settings. While the operation runs, the periodic jobs and the save of a stop write
+the offer from a thread of their own, a second one writes the cache index. The offer holds
+the data and the target, not the result of an attempt: after a failed write the next save
+tries again. The saver decides at the write whether the configuration file was edited. It
+adds the records to the database over its own connection, or to `measurement.json`, whose
+other records it reads from the file. If they are not there it fails and leaves the save to
+the worker. The worker takes the offer back, waiting for a write in progress, before it
+changes anything after the operation: an older state never replaces a newer one. A new route
+gets an offer unless `runtime::scope` names it as local. The lock of the offer, the one of the
+cache and the one of the runtime observations are never held together.
+
+The configuration, the measurements, the predictions and the cache index are saved
+independently of each other, as in the reference. After a crash they can be of different
+moments. See `runtime/tests/stop.rs`
+`periodic_saves_do_not_wait_for_a_prediction_update`,
+`a_failed_save_is_repeated_while_the_provider_still_hangs` and `eos-data`
+`unsaved_changes_are_added_to_what_is_saved`.
 
 Requests that need the worker do wait for its running operation, except for health, the
 runtime status, restart and stop. In the reference they are answered while a provider or an
@@ -12769,26 +12780,45 @@ server then ends in this order:
 | Running background jobs end. A scheduled run that still runs is then cancelled | 10 s |
 | Save: configuration, measurements, predictions, cache index, each with its own limit. A part that fails or takes too long is logged and does not prevent the next | 3 + 5 + 5 + 2 s |
 
-That is 55 s at most, below the 60 s that the Home Assistant app gives a stop. Only the
-save of the predictions waits for the worker, as an update may be changing them; like in
-the reference, a hanging provider costs the predictions since their last save. In the same
-5 s the worker saves the measurements that the last run read after its last offer, and
-closes the connection to the MQTT broker (at most 2 s). If it does not get to that, those
-readings are lost and the broker publishes the last will, which has the same text. The mDNS
-announcement is withdrawn while the background jobs end.
+That is 55 s at most, below the 60 s that the Home Assistant app gives a stop. These limits
+need a running event loop. If it is blocked, also during the start, a thread of its own
+(`eos_server::watchdog`) ends the process 57 s after the first request to stop, or after the
+server began to end for a restart, with the exit code 124. That is like a kill: it logs and
+saves nothing, a second SIGTERM has no effect, and a second SIGINT still ends the server
+without waiting. SQLite and the files that are replaced as a whole stay valid; a temporary
+file `.wattwerk-*.tmp` can remain.
+
+Only the save of the predictions waits for the worker, as an update may be changing them. In
+the same 5 s the worker saves the configuration and the measurements once more, for what an
+operation without an offer changed, and closes the connection to the MQTT broker (at most
+2 s). If it does not get to that, the broker publishes the last will, which has the same
+text. The mDNS announcement is withdrawn while the background jobs end. What a stop can still
+lose:
+
+- the predictions since their last save, if a provider hangs, as in the reference;
+- a part whose disk does not answer within its limit;
+- everything since the last periodic saves, if the event loop is blocked until the watchdog
+  ends the process, e.g. because nobody reads a full pipe of the log.
 
 A cancelled run stops at its next step: before the acquisition, the update, the search, the
 publication and the dispatch, before every single request, adapter and MQTT entity, and
 within the search where that checks its time. If that is before the publication, there is no
 plan. It sends no further command, leaves no report, counts no error of an adapter, logs no
-failure of a provider and ends with the stage `IDLE`. A request that is already on its way
-is not interrupted, and its answer is ignored.
+failure of a provider or an update and ends with the stage `IDLE`. A request that is already
+on its way is not interrupted. When its answer arrives, the transport gives the run the
+cancellation instead (`Transport::check_answer`): no late reading is stored, and a late
+answer about the broker connects to none.
 An accepted operation that did not start before the stop answers 503. See
 `eos-server/src/lifecycle.rs`, `runtime/tests/stop.rs`
 (`a_stop_saves_what_was_answered_while_a_provider_hangs`,
 `a_stop_does_not_wait_for_the_adapters_and_delivers_nothing_more`,
-`requests_and_a_stop_do_not_wait_for_the_location_of_home_assistant`) and `eos-ems`
-`a_run_ends_at_the_next_step_when_the_server_stops`.
+`requests_and_a_stop_do_not_wait_for_the_location_of_home_assistant`,
+`a_stop_saves_while_all_threads_for_blocking_work_wait`,
+`few_requests_wait_for_home_assistant_at_the_same_time`,
+`the_last_operation_saves_what_came_after_a_save_in_vain`), `tests/stop_limit.rs` with the
+real process, `watchdog.rs` `the_end_leaves_a_valid_database_and_a_complete_file` and
+`eos-ems` `a_run_ends_at_the_next_step_when_the_server_stops`. The parity executable takes the
+limit of the watchdog from `EOS_PARITY_STOP_SECONDS`, for these tests.
 Restart and
 shutdown flush pending automatic edits without rewriting an untouched
 configuration or persisting manual changes. As in the Python recording
@@ -12802,7 +12832,8 @@ underscores or hyphens. Check `GET /v1/operations/{id}` for queued, running,
 completed or failed. Reusing an ID returns 409. Receipts belong to this
 process, with 128 entries including active requests and 16 shown in status.
 After a restart or eviction, verify the current state before retrying.
-Receipts describe request completion. A failed request can have partial
+Receipts describe request completion, that of a restart includes its save
+(`the_receipt_of_a_restart_waits_for_the_save_and_the_worker_ends`). A failed request can have partial
 side effects. Device state and durable saves have separate checks.
 
 The owner-approved file fallback deliberately reports failed measurement

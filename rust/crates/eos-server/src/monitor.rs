@@ -326,6 +326,12 @@ impl Operation {
     }
 
     pub(crate) fn run(mut self, work: impl FnOnce() -> HandlerResult) -> HandlerResult {
+        self.perform(work)
+    }
+
+    /// [`Operation::run`] for an operation that has not ended with `work`: its receipt says so
+    /// when the operation is dropped.
+    pub(crate) fn perform(&mut self, work: impl FnOnce() -> HandlerResult) -> HandlerResult {
         if self.monitor.lock().stopped {
             return Err(HttpException::new(503, "Server stopping").into());
         }

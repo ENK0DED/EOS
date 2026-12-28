@@ -16,7 +16,7 @@ mod nodered;
 
 pub use access::{CORE_API, adapter_access};
 pub use adapter::{Adapter, ProviderIds};
-pub use adapterabc::{CANCELLED_ERROR, Provider, Stage, Stop};
+pub use adapterabc::{CANCELLED_ERROR, Progress, Provider, Stage, Stop};
 pub use diagnostics::{Diagnostic, Kind};
 pub use dispatch::{active_instruction_states, active_solution_values, instruction_payload};
 pub use eos_data::{DataError as Error, Result};

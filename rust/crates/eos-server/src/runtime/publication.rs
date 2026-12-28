@@ -92,8 +92,9 @@ impl Application {
         });
         if settings_changed || changes.adapter_settings || changes.published || edited {
             // Computed settings can ask Home Assistant.
-            let _offer = self.offer(Scope::Everything);
-            self.publish_snapshot(changes.published, response, changes.delivery_errors);
+            self.while_offered(Scope::Everything, |app| {
+                app.publish_snapshot(changes.published, response, changes.delivery_errors);
+            });
         }
         self.monitor.set("storage", self.data.status(&self.config));
         let providers = self

@@ -3,6 +3,7 @@
 use std::sync::Arc;
 
 use eos_config::config::ConfigEos;
+use eos_data::measurement::Measurement;
 use eos_loadfeed::support::{field, list};
 use eos_optimization::solution::OptimizationSolution;
 use eos_pydantic::value::Value;
@@ -29,6 +30,10 @@ pub enum Stage<'a> {
 
 /// Tells whether the server ends the run, also from another thread.
 pub type Stop = Arc<dyn Fn() -> bool + Send + Sync>;
+
+/// Called when the acquisition has changed the configuration or stored a reading. The next
+/// sensor may take long to answer, and the caller can save what is there.
+pub type Progress = Arc<dyn Fn(&mut ConfigEos, &mut Measurement) + Send + Sync>;
 
 /// Class of the error of a stage that the server has ended (`asyncio.CancelledError`).
 pub const CANCELLED_ERROR: &str = "CancelledError";

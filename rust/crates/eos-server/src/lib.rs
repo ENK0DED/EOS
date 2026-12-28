@@ -19,6 +19,7 @@ mod runtime;
 pub mod secrets;
 pub mod services;
 pub mod startup;
+mod watchdog;
 pub mod worker;
 
 pub use error::Error;

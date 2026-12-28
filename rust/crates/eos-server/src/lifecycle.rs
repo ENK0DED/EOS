@@ -3,7 +3,8 @@
 //! The longest waits of a stop follow one after the other: 30 s for the running requests
 //! (`eos_http::wire::ServerConfig::shutdown_timeout`), 10 s for the background jobs
 //! (`eos_http::lifespan::SHUTDOWN_TIMEOUT`) and [`Limits`]. Together they stay below
-//! the 60 s that the container settings grant.
+//! the 60 s that the container settings grant. [`crate::watchdog`] ends a stop that takes
+//! longer nevertheless.
 use crate::{
     checkpoint::{Part, Saved, Scope},
     installation::{integer, text},
@@ -147,29 +148,34 @@ impl Application {
                 Operation::Schedule | Operation::Compact => Scope::Everything,
                 _ => Scope::Nothing,
             };
-            let offer = self.offer(scope);
-            let result = match job {
-                Operation::Load => self.data.stores().load().map_err(failed),
-                Operation::Autosave => self.config.autosave().map_err(failed),
+            let result = self.while_offered(scope, |app| match job {
+                Operation::Load => app.data.stores().load().map_err(failed),
+                Operation::Autosave => app.config.autosave().map_err(failed),
                 Operation::Clear => {
-                    eos_cache::filestore::cache_clear(&self.data.cache, false).map_err(failed)
+                    eos_cache::filestore::cache_clear(&app.data.cache, false).map_err(failed)
                 }
-                Operation::Measurements => self.data.stores().save_measurements().map_err(failed),
-                Operation::Predictions => self.data.stores().save_predictions().map_err(failed),
+                Operation::Measurements => app.data.stores().save_measurements().map_err(failed),
+                Operation::Predictions => app.data.stores().save_predictions().map_err(failed),
                 Operation::Exit => {
-                    // What the last run still read after it had offered the measurements.
-                    if self.data.stores().save_measurements().is_err() {
-                        self.monitor.saved("measurements", false);
+                    // What the last run still changed after it had offered its state.
+                    if app.config.autosave().is_err() {
+                        app.monitor.saved("configuration", false);
                     }
-                    let result = self.data.stores().save_predictions().map_err(failed);
+                    if app.data.stores().save_measurements().is_err() {
+                        app.monitor.saved("measurements", false);
+                    }
+                    let result = app.data.stores().save_predictions().map_err(failed);
                     // At most two seconds, for the last messages to the broker.
-                    self.close_adapters();
+                    app.close_adapters();
                     result
                 }
-                Operation::Compact => self.data.stores().compact().map_err(failed),
-                Operation::Schedule => self.scheduled_run(&mut changes).map_err(failed),
-            };
-            drop(offer);
+                // A record of the offer that is written later would undo its compaction.
+                Operation::Compact if !app.data.measurement.is_saved() => {
+                    Err(failed("The measurements could not be saved"))
+                }
+                Operation::Compact => app.data.stores().compact().map_err(failed),
+                Operation::Schedule => app.scheduled_run(&mut changes).map_err(failed),
+            });
             self.finish(changes, None);
             result
         })
@@ -178,7 +184,6 @@ impl Application {
 
 /// Saves the parts of the state. None of them waits for a long operation of the owner except
 /// the predictions, which that operation may be changing.
-#[derive(Clone)]
 struct Saver {
     owner: Worker<Application>,
     log: Arc<Logger>,
@@ -219,10 +224,10 @@ impl Saver {
     }
 
     async fn cache(&self) -> Result<(), PyException> {
-        let checkpoint = self.owner.monitor.checkpoint.clone();
-        match tokio::task::spawn_blocking(move || checkpoint.save_cache()).await {
-            Ok(true) => Ok(()),
-            _ => Err(failed("The cache index could not be saved")),
+        if self.owner.monitor.checkpoint.save_cache().await {
+            Ok(())
+        } else {
+            Err(failed("The cache index could not be saved"))
         }
     }
 
@@ -297,10 +302,11 @@ impl Saver {
 
     /// The rest of an accepted restart: save, then answer, then stop after a pause in which
     /// a stop can still replace the restart. It goes on without the client.
-    async fn restart(self) {
+    async fn restart(self: Arc<Self>, receipt: crate::monitor::Operation) {
         let (saved, answer) = tokio::sync::oneshot::channel();
         tokio::spawn(async move {
             self.all(Operation::Predictions).await;
+            drop(receipt);
             let _ = saved.send(());
             tokio::time::sleep(self.limits.restart).await;
             self.owner.monitor.restart_now();
@@ -345,11 +351,11 @@ pub(crate) fn lifespan_with(
             })
         }))
     };
-    let saver = Saver {
+    let saver = Arc::new(Saver {
         owner: worker.clone(),
         log,
         limits,
-    };
+    });
     let save = |part: Option<Part>, reported: Option<&'static str>| {
         let saver = saver.clone();
         JobFn::Async(Arc::new(move || {
@@ -369,10 +375,16 @@ pub(crate) fn lifespan_with(
             })
         }))
     };
-    let restart = saver.clone();
-    let _ = worker
-        .restart
-        .set(Arc::new(move || Box::pin(restart.clone().restart())));
+    // The jobs keep the saver. The worker does not, or its handles would keep each other.
+    let restart = Arc::downgrade(&saver);
+    let _ = worker.restart.set(Arc::new(move |receipt| {
+        let saver = restart.upgrade();
+        Box::pin(async move {
+            if let Some(saver) = saver {
+                saver.restart(receipt).await;
+            }
+        })
+    }));
     let last = saver.clone();
     let exit = JobFn::Async(Arc::new(move || {
         let saver = last.clone();

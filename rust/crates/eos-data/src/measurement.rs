@@ -4,12 +4,15 @@ use crate::quality::{
     MeasurementSample, SampleQuality, measurement_sample, qualities, quality, sample_error,
     sample_quality,
 };
-use crate::record::{CONFIGURED_DATA, DataRecord, RecordClass};
-use crate::sequence::{DataSequence, SequenceSettings, py_list};
+use crate::record::{CONFIGURED_DATA, DATE_TIME, DataRecord, RecordClass};
+use crate::sequence::{Changes, DataSequence, SequenceSettings, py_list};
 use crate::settings::{Settings, field};
-use crate::timestamp::{Bound, DbTimestamp, datetime_utc, duration_us, instant_us, now, to_local};
+use crate::timestamp::{
+    Bound, DbTimestamp, datetime_utc, duration_us, instant_us, now, parse_datetime, to_local,
+};
 use crate::{DataError, Result};
 use eos_core::pathlib::{Fs, PyPath};
+use eos_database::database::DatabaseEnv;
 use eos_log::Level;
 use eos_measurement::energy::{
     self, EnergyInterval, IntegrationMethod, MeasurementChannelSettings, Quantity,
@@ -62,23 +65,108 @@ pub struct MeterPeriod {
     pub last_key: String,
 }
 
-/// The complete text of a measurement file, see [`Measurement::snapshot`].
-pub struct Snapshot {
-    path: PathBuf,
-    json: String,
+/// The changes since the last save, for a save on another thread while the measurements are
+/// in use, see [`Measurement::unsaved`].
+pub struct Unsaved {
+    changes: Changes,
+    target: Target,
 }
 
-impl Snapshot {
-    /// Replaces the file.
+enum Target {
+    Database(DatabaseEnv, String),
+    File {
+        fs: Fs,
+        path: PyPath,
+        keys: Dict,
+        /// Those of all records.
+        timestamps: Vec<DbTimestamp>,
+    },
+}
+
+impl Unsaved {
+    /// Adds the changes to the saved measurements. It can be repeated.
     ///
     /// # Errors
     ///
-    /// The kind of the first failed step. The former file stays complete.
+    /// Those of [`Measurement::save`], and a file without the other records.
     pub fn write(&self) -> Result<()> {
-        eos_coremodel::persistence::replace(&self.path, self.json.as_bytes())
-            .inspect_err(|_| eos_log::error!(MODULE, "Cannot save measurements"))
-            .map_err(|e| DataError::runtime(format!("Measurement snapshot failed: {}", e.kind())))
+        let Changes {
+            records, deleted, ..
+        } = &self.changes;
+        match &self.target {
+            Target::Database(env, namespace) => {
+                crate::database::write_separately(env.clone(), namespace, records.clone(), deleted)
+            }
+            Target::File {
+                fs,
+                path,
+                keys,
+                timestamps,
+            } => {
+                let mut rows = saved_records(fs, path)?;
+                rows.extend(records.iter().cloned());
+                let records = timestamps
+                    .iter()
+                    .map(|ts| rows.remove(ts))
+                    .collect::<Option<_>>()
+                    .ok_or_else(|| DataError::runtime("The measurement file is not complete"))?;
+                replace_file(&fs.os_path(path), &file_text(records, keys.clone())?)
+            }
+        }
     }
+}
+
+/// The records of a measurement file, none without the file.
+fn saved_records(fs: &Fs, path: &PyPath) -> Result<BTreeMap<DbTimestamp, Value>> {
+    if !fs.exists(path)? {
+        return Ok(BTreeMap::new());
+    }
+    let text = crate::import::read_data_file(fs, path)?;
+    let file = eos_coremodel::pyjson::loads(&text).map_err(DataError::from_core)?;
+    let Value::Dict(mut file) = file else {
+        return Err(DataError::value("Expected measurement object"));
+    };
+    let Some(Value::List(records)) = file.remove(&Value::from("records")) else {
+        return Ok(BTreeMap::new());
+    };
+    records
+        .into_iter()
+        .map(|record| {
+            let date = match &record {
+                Value::Dict(fields) => fields.get_str(DATE_TIME).and_then(Value::as_str_like),
+                _ => None,
+            }
+            .ok_or_else(|| DataError::value("Expected measurement records"))?;
+            let ts = DbTimestamp::from_datetime(&parse_datetime(date)?)?;
+            Ok((ts, record))
+        })
+        .collect()
+}
+
+fn file_text(records: Vec<Value>, keys: Dict) -> Result<String> {
+    use eos_coremodel::pyjson::{self, DumpsOptions, Indent, JsonDefault};
+    let options = DumpsOptions {
+        indent: Some(Indent::Width(4)),
+        default: JsonDefault::Str,
+        ..Default::default()
+    };
+    let mut data = Dict::from_str_pairs(vec![("records".into(), Value::List(records))]);
+    for (name, value) in keys.iter() {
+        data.insert(name.clone(), value.clone());
+    }
+    let json = pyjson::dumps(&Value::Dict(data), &options).map_err(DataError::from_core)?;
+    if json.len() > crate::import::FILE_LIMIT as usize {
+        return Err(DataError::value(
+            "Measurement snapshot exceeds 128 MiB. Enable SQLite for larger histories.",
+        ));
+    }
+    Ok(json)
+}
+
+fn replace_file(path: &Path, json: &str) -> Result<()> {
+    eos_coremodel::persistence::replace(path, json.as_bytes())
+        .inspect_err(|_| eos_log::error!(MODULE, "Cannot save measurements"))
+        .map_err(|e| DataError::runtime(format!("Measurement snapshot failed: {}", e.kind())))
 }
 
 /// Measurement, owned by the caller. Imports and ordinary lookups use the sequence.
@@ -744,59 +832,78 @@ impl Measurement {
             self.sequence.save()?;
             return Ok(true);
         }
-        let Some(snapshot) = self.snapshot(fs, folder)? else {
-            return Ok(false);
-        };
-        snapshot.write()?;
-        self.sequence.snapshot_saved();
-        Ok(true)
-    }
-
-    /// The measurement file as [`Measurement::save`] writes it without a database, for a save
-    /// on another thread while the measurements are in use. `None` without a data folder.
-    ///
-    /// # Errors
-    ///
-    /// Invalid records, and more data than the file may hold.
-    pub fn snapshot(&mut self, fs: &Fs, folder: Option<&PyPath>) -> Result<Option<Snapshot>> {
         let Some(path) = measurement_file(folder) else {
-            return Ok(None);
+            return Ok(false);
         };
         let json = self
             .file_text()
             .inspect_err(|_| eos_log::error!(MODULE, "Cannot save measurements"))?;
-        Ok(Some(Snapshot {
-            path: fs.os_path(&path),
-            json,
+        replace_file(&fs.os_path(&path), &json)?;
+        self.sequence.snapshot_saved();
+        Ok(true)
+    }
+
+    /// Whether nothing was changed or deleted since the last save.
+    pub fn is_saved(&self) -> bool {
+        self.sequence.is_saved()
+    }
+
+    /// What [`Measurement::save`] would add to the saved measurements now. Tell a successful
+    /// write with [`Measurement::saved`]. `None` if there is nothing or no place to save.
+    ///
+    /// # Errors
+    ///
+    /// Invalid records.
+    pub fn unsaved(&mut self, fs: &Fs, folder: Option<&PyPath>) -> Result<Option<Unsaved>> {
+        if self.is_saved() {
+            return Ok(None);
+        }
+        let target = if self.sequence.db_enabled() {
+            let namespace = self.sequence.db_namespace().to_owned();
+            self.sequence
+                .database()
+                .map(|env| Target::Database(env, namespace))
+        } else {
+            measurement_file(folder).map(|path| Target::File {
+                fs: fs.clone(),
+                path,
+                keys: self.file_keys(),
+                timestamps: self.sequence.timestamps().to_vec(),
+            })
+        };
+        let Some(target) = target else {
+            return Ok(None);
+        };
+        Ok(Some(Unsaved {
+            changes: self.sequence.changes()?,
+            target,
         }))
     }
 
+    /// Notes a successful write of `unsaved`.
+    pub fn saved(&mut self, unsaved: &Unsaved) {
+        self.sequence.changes_saved(&unsaved.changes);
+    }
+
+    fn file_keys(&self) -> Dict {
+        let list = |keys: Vec<String>| Value::List(keys.into_iter().map(Value::Str).collect());
+        Dict::from_str_pairs(vec![
+            ("record_keys".into(), list(self.sequence.record_keys())),
+            (
+                "record_keys_writable".into(),
+                list(self.sequence.record_keys_writable()),
+            ),
+        ])
+    }
+
     fn file_text(&mut self) -> Result<String> {
-        use eos_coremodel::pyjson::{self, DumpsOptions, Indent, JsonDefault};
-        let options = DumpsOptions {
-            indent: Some(Indent::Width(4)),
-            default: JsonDefault::Str,
-            ..Default::default()
-        };
         let Value::Dict(mut data) = self.sequence.to_dict()? else {
             return Err(DataError::runtime("Expected measurement object"));
         };
-        for (name, keys) in [
-            ("record_keys", self.sequence.record_keys()),
-            ("record_keys_writable", self.sequence.record_keys_writable()),
-        ] {
-            data.insert(
-                Value::from(name),
-                Value::List(keys.into_iter().map(Value::Str).collect()),
-            );
-        }
-        let json = pyjson::dumps(&Value::Dict(data), &options).map_err(DataError::from_core)?;
-        if json.len() > crate::import::FILE_LIMIT as usize {
-            return Err(DataError::value(
-                "Measurement snapshot exceeds 128 MiB. Enable SQLite for larger histories.",
-            ));
-        }
-        Ok(json)
+        let Some(Value::List(records)) = data.remove(&Value::from("records")) else {
+            return Err(DataError::runtime("Expected measurement records"));
+        };
+        file_text(records, self.file_keys())
     }
 
     /// Warm the recent database window. Without a database, validate

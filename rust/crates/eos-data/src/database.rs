@@ -122,6 +122,27 @@ impl DatabaseStore {
     }
 }
 
+/// Writes records and deletions over a connection of its own, on any thread.
+///
+/// # Errors
+/// Backend errors. Repeating the write is safe.
+pub(crate) fn write_separately(
+    env: DatabaseEnv,
+    namespace: &str,
+    records: Vec<(DbTimestamp, Value)>,
+    deleted: &[DbTimestamp],
+) -> Result<()> {
+    let store = DatabaseStore::new(env)?;
+    store.0.borrow_mut().open(Some(namespace))?;
+    let mut handle = Handle(store.0.clone());
+    let count = records.len();
+    if handle.save_records(namespace, records)? != count {
+        return Err(DataError::runtime("Incomplete database write"));
+    }
+    handle.delete_records(namespace, deleted)?;
+    store.close()
+}
+
 struct Handle(Rc<RefCell<Database>>);
 
 fn key(bound: Bound) -> Option<KeyBound> {
@@ -491,6 +512,10 @@ impl RecordStore for Handle {
     }
     fn config(&self) -> Option<DatabaseConfig> {
         Some(self.0.borrow().config.database.clone())
+    }
+
+    fn database(&self) -> Option<DatabaseEnv> {
+        Some(self.0.borrow().config.clone())
     }
 
     fn backend_stats(&mut self, ns: &str) -> Result<Vec<(String, Value)>> {

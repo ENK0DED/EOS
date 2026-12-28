@@ -552,9 +552,13 @@ impl EnergyManagement {
             CacheEnergyManagementStore::clear(&self.cache);
             services.update_provider(config, id, &start, measurement, force_enable, force_update)
         };
-        update().map_err(|e| {
-            self.log
-                .push(format!("Prediction update failed - provider {id}:\n{e}"));
+        let updated = update();
+        updated.map_err(|e| {
+            // Not of a provider that the server has stopped.
+            if check_stop(services).is_ok() {
+                self.log
+                    .push(format!("Prediction update failed - provider {id}:\n{e}"));
+            }
             Error::new(
                 PREDICTION_UPDATE_ERROR,
                 format!("Prediction provider '{id}' failed, see the EOS log."),
@@ -698,6 +702,7 @@ impl EnergyManagement {
             options.force_enable,
             options.force_update,
         );
+        check_stop(services)?;
         if let Err(e) = &update {
             self.events.push(Event::PredictionFailed);
             self.log.push(format!(
@@ -705,7 +710,6 @@ impl EnergyManagement {
                 self.stage().as_str()
             ));
         }
-        check_stop(services)?;
         let Some(settings) = settings else {
             if update.is_err() && options.mode == Some(Mode::Prediction) {
                 return Err(Error::new(
