@@ -8,7 +8,7 @@
 use std::sync::{Arc, OnceLock};
 
 use eos_numeric::{CreateError, MEMORY_BOUND, NdArray, py};
-use eos_pydantic::value::{EnumClass, EnumKind, Value};
+use eos_pydantic::value::{EnumClass, EnumKind, Int, Value};
 
 use crate::Error;
 use crate::batteryprofile::{BatteryDocument, EfficiencyCurveDocument};
@@ -208,6 +208,11 @@ pub struct PrecomputedChargeDischargeLimitMap {
     pub allowed_min_deg_c: Option<f64>,
     /// Highest temperature the direction is allowed at (inclusive).
     pub allowed_max_deg_c: Option<f64>,
+    /// Queries outside the grid take its nearest edge instead of `fill`.
+    pub clamp: bool,
+    /// The limits by exact (temperature, SOC) breakpoint of a profile without
+    /// interpolation, the items of the mapping in its order; `None` reads the grid.
+    pub points: Option<Vec<((f64, f64), f64)>>,
 }
 
 /// `IndexError` of numpy for an index out of an axis.
@@ -360,7 +365,19 @@ impl PrecomputedChargeDischargeLimitMap {
         if !self.allowed(temperature_deg_c) {
             return Ok(None);
         }
+        if let Some(points) = &self.points {
+            return Ok(points
+                .iter()
+                .find(|((t, s), _)| *t == temperature_deg_c && *s == soc_percent)
+                .map(|&(_, limit)| limit)
+                .or(self.fill));
+        }
         let (t_max, s_max) = self.maxima();
+        let (mut temperature_deg_c, mut soc_percent) = (temperature_deg_c, soc_percent);
+        if self.clamp {
+            temperature_deg_c = py::min(py::max(temperature_deg_c, self.t_min), t_max);
+            soc_percent = py::min(py::max(soc_percent, self.s_min), s_max);
+        }
         if temperature_deg_c < self.t_min
             || temperature_deg_c > t_max
             || soc_percent < self.s_min
@@ -399,11 +416,24 @@ impl PrecomputedChargeDischargeLimitMap {
                 "lookup_many of arrays of different lengths is not ported".into(),
             ));
         }
+        if self.points.is_some() {
+            return temperatures
+                .iter()
+                .zip(socs)
+                .map(|(&t, &s)| Ok(self.lookup(t, s)?.unwrap_or(f64::NAN)))
+                .collect();
+        }
         let (t_max, s_max) = self.maxima();
         let in_bounds: Vec<bool> = temperatures
             .iter()
             .zip(socs)
-            .map(|(&t, &s)| t >= self.t_min && t <= t_max && s >= self.s_min && s <= s_max)
+            .map(|(&t, &s)| {
+                if self.clamp {
+                    t.is_finite() && s.is_finite()
+                } else {
+                    t >= self.t_min && t <= t_max && s >= self.s_min && s <= s_max
+                }
+            })
             .collect();
         // np.clip(int64 array, 0, n - 1): maximum with 0 first, then minimum with n - 1.
         // The Python int n - 1 becomes an int64 first, also for an empty array.
@@ -491,6 +521,11 @@ pub struct BatteryProfile {
     pub full_charge_interval_days: Option<f64>,
     /// Reported SOC from which the battery counts as full [%].
     pub full_charge_detect_percentage: i64,
+    /// Fixed capacity [Wh] the C-rates of the efficiency curves refer to, `None` for the
+    /// installed one.
+    pub efficiency_reference_capacity_wh: Option<Int>,
+    /// Whether a single efficiency adjustment scales the losses of the curves.
+    pub scale_efficiency_curves: bool,
 }
 
 impl BatteryProfile {
@@ -814,6 +849,9 @@ fn arange(start: f64, stop: f64, step: f64) -> Result<Vec<f64>, Error> {
 ///
 /// `ValueError` `t_step and s_step must be positive`, `axis span smaller than step
 /// size`, and the errors of `np.arange` and `np.empty` (see [`arange`]).
+///
+/// The maps of a document that clamps also clamp a SOC outside the axis range; without
+/// interpolation a limit exists at the exact breakpoints only, which the maps then hold.
 pub fn precompute_limit_maps(
     document: &BatteryDocument,
     t_step: f64,
@@ -875,6 +913,17 @@ pub fn precompute_limit_maps(
                 cells[i * s_grid.len() + j] = value.unwrap_or(f64::NAN);
             }
         }
+        let points = if document.interpolation == Interpolation::None {
+            let mut points = Vec::with_capacity(temps.len().saturating_mul(socs.len()));
+            for (i, &t) in temps.iter().enumerate() {
+                for (j, &s) in socs.iter().enumerate() {
+                    points.push(((t, s), grid_item(values, i, j)?));
+                }
+            }
+            Some(points)
+        } else {
+            None
+        };
         Ok(PrecomputedChargeDischargeLimitMap {
             // `out.setflags(write=False)`: compiled profiles are cached and shared.
             grid: LimitGrid::new(grid, true),
@@ -887,6 +936,8 @@ pub fn precompute_limit_maps(
             fill: None,
             allowed_min_deg_c: cutoff_lo,
             allowed_max_deg_c: cutoff_hi,
+            clamp: document.out_of_range_behavior == OutOfRangeBehavior::ClampToNearest,
+            points,
         })
     };
     let charge_map = resample(
@@ -931,6 +982,8 @@ pub fn compile_battery_profile(
         nominal_capacity_wh: document.nominal_capacity_wh,
         full_charge_interval_days: document.full_charge_interval_days,
         full_charge_detect_percentage: document.full_charge_detect_percentage,
+        efficiency_reference_capacity_wh: document.efficiency_reference_capacity_wh.clone(),
+        scale_efficiency_curves: document.scale_efficiency_curves,
     })
 }
 

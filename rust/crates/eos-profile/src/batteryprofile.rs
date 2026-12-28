@@ -8,7 +8,7 @@
 use std::sync::{Arc, OnceLock};
 
 use eos_pydantic::schema::{Field, ModelClass, Type};
-use eos_pydantic::value::Value;
+use eos_pydantic::value::{Int, Value};
 
 use crate::Error;
 use crate::batteryprofileruntime::{
@@ -17,8 +17,8 @@ use crate::batteryprofileruntime::{
     reference_max_discharge_crate,
 };
 use crate::declare::{
-    BATTERYPROFILE_MODULE, after, extra, field, float_field, float_of, floats, floats_field,
-    floats_value, ints_value, items, literal, model_after, optional_float_field,
+    BATTERYPROFILE_MODULE, after, bool_field, extra, field, float_field, float_of, floats,
+    floats_field, floats_value, ints_value, items, literal, model_after, optional_float_field,
     optional_str_field, profile_model, required, str_field, value_error,
 };
 use crate::profilecurve::{CurveInterpolation, OutOfRangeBehavior};
@@ -385,6 +385,27 @@ pub fn battery_profile_settings() -> &'static Arc<ModelClass> {
                 ),
             )
             .field(
+                "scale_efficiency_curves",
+                Type::Bool,
+                Field::default(Value::Bool(false)).json_schema_extra(extra(
+                    "Use a single efficiency adjustment as the value at the configured maximum \
+                     power for its direction. Scale the profile's loss fractions at other \
+                     loads. False keeps single values constant.",
+                    Some(vec![Value::Bool(true), Value::Bool(false)]),
+                )),
+            )
+            .field(
+                "efficiency_reference_capacity_wh",
+                Type::optional(Type::Int),
+                Field::default(Value::None).gt(0).json_schema_extra(extra(
+                    "Fixed reference capacity [Wh] for efficiency curves only. Multiply \
+                     C-rate by this value for the power in W, independent of installed pack \
+                     size. Useful for AC vehicle chargers. If omitted, use the installed \
+                     capacity.",
+                    Some(vec![Value::None, Value::from(50000)]),
+                )),
+            )
+            .field(
                 "nominal_capacity_wh",
                 Type::optional(Type::Float),
                 positive_optional(
@@ -642,6 +663,10 @@ pub struct BatteryDocument {
     pub chemistry: Option<String>,
     /// `nominal_voltage_v`.
     pub nominal_voltage_v: Option<f64>,
+    /// `scale_efficiency_curves`.
+    pub scale_efficiency_curves: bool,
+    /// `efficiency_reference_capacity_wh`.
+    pub efficiency_reference_capacity_wh: Option<Int>,
     /// `nominal_capacity_wh`.
     pub nominal_capacity_wh: Option<f64>,
     /// `max_charge_power_w`.
@@ -713,6 +738,19 @@ impl BatteryDocument {
             battery_model: str_field(model, "battery_model")?,
             chemistry: optional_str_field(model, "chemistry")?,
             nominal_voltage_v: optional_float_field(model, "nominal_voltage_v")?,
+            scale_efficiency_curves: bool_field(model, "scale_efficiency_curves")?,
+            efficiency_reference_capacity_wh: match required(
+                model,
+                "efficiency_reference_capacity_wh",
+            )? {
+                Value::None => None,
+                Value::Int(int) => Some(int.clone()),
+                _ => {
+                    return Err(Error::Undefined(
+                        "efficiency_reference_capacity_wh is no int".into(),
+                    ));
+                }
+            },
             nominal_capacity_wh: optional_float_field(model, "nominal_capacity_wh")?,
             max_charge_power_w: optional_float_field(model, "max_charge_power_w")?,
             max_discharge_power_w: optional_float_field(model, "max_discharge_power_w")?,

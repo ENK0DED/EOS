@@ -56,7 +56,9 @@
      "n_soc": 9,
      "fill": null,
      "allowed_min_degC": null,
-     "allowed_max_degC": null
+     "allowed_max_degC": null,
+     "clamp": false,
+     "points": null
     },
     "row": 0,
     "column": 0,
@@ -79,7 +81,9 @@
      "n_soc": 9,
      "fill": null,
      "allowed_min_degC": null,
-     "allowed_max_degC": null
+     "allowed_max_degC": null,
+     "clamp": false,
+     "points": null
     },
     "row": -1,
     "column": -1,
@@ -102,7 +106,9 @@
      "n_soc": 9,
      "fill": null,
      "allowed_min_degC": null,
-     "allowed_max_degC": null
+     "allowed_max_degC": null,
+     "clamp": false,
+     "points": null
     },
     "row": 6,
     "column": 0,
@@ -128,7 +134,9 @@
      "n_soc": 9,
      "fill": null,
      "allowed_min_degC": null,
-     "allowed_max_degC": null
+     "allowed_max_degC": null,
+     "clamp": false,
+     "points": null
     },
     "row": 0,
     "column": -10,

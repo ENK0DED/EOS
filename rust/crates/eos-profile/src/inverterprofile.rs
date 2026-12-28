@@ -8,8 +8,9 @@ use eos_pydantic::value::Value;
 use crate::Error;
 use crate::batteryprofile::{refuse_self_option, sorted_names_repr};
 use crate::declare::{
-    INVERTERPROFILE_MODULE, after, extra, field, floats, floats_field, floats_value, model_after,
-    optional_float_field, profile_model, required, str_field, value_error,
+    INVERTERPROFILE_MODULE, after, bool_field, extra, field, float_field, floats, floats_field,
+    floats_value, model_after, optional_float_field, profile_model, required, str_field,
+    value_error,
 };
 use crate::profilecurve::{
     CurveInterpolation, OutOfRangeBehavior, PrecomputedCurve, validate_curve_points,
@@ -52,6 +53,10 @@ pub struct InverterProfile {
     pub ac_to_dc_efficiency: PrecomputedCurve,
     /// Allowed fraction of the nominal power over the ambient temperature.
     pub power_derating: Option<PrecomputedCurve>,
+    /// AC demand of the idle inverter [W].
+    pub standby_power_w: f64,
+    /// Whether a single efficiency adjustment scales the losses of the curves.
+    pub scale_efficiency_curves: bool,
 }
 
 impl InverterProfile {
@@ -267,6 +272,29 @@ pub fn inverter_profile_settings() -> &'static Arc<ModelClass> {
                 )),
             )
             .field(
+                "scale_efficiency_curves",
+                Type::Bool,
+                Field::default(Value::Bool(false)).json_schema_extra(extra(
+                    "Use a single efficiency adjustment as the value at the configured maximum \
+                     power for its direction. Scale the profile's loss fractions at other \
+                     loads. False keeps single values constant.",
+                    Some(vec![Value::Bool(true), Value::Bool(false)]),
+                )),
+            )
+            .field(
+                "standby_power_w",
+                Type::Float,
+                Field::default(Value::Float(0.0))
+                    .ge(0)
+                    .allow_inf_nan(false)
+                    .json_schema_extra(extra(
+                        "AC demand [W] of the idle inverter without PV generation or battery \
+                         transfer. Set to zero when included in the load forecast. Active \
+                         conversion losses are part of the efficiency curves.",
+                        Some(vec![Value::Float(0.0), Value::Float(13.0)]),
+                    )),
+            )
+            .field(
                 "nominal_power_w",
                 Type::optional(Type::Float),
                 positive_finite(
@@ -366,22 +394,16 @@ pub fn compile_inverter_profile(document: &Value) -> Result<InverterProfile, Err
         Value::None => None,
         curve => Some(derating_to_curve(curve)?),
     };
-    let flag = match required(document, "ac_charge_limits_total_charge")? {
-        Value::Bool(flag) => *flag,
-        _ => {
-            return Err(Error::Undefined(
-                "ac_charge_limits_total_charge is no bool".into(),
-            ));
-        }
-    };
     Ok(InverterProfile {
         inverter_model: str_field(document, "inverter_model")?,
         nominal_power_w: optional_float_field(document, "nominal_power_w")?,
         max_ac_charge_power_w: optional_float_field(document, "max_ac_charge_power_w")?,
-        ac_charge_limits_total_charge: flag,
+        ac_charge_limits_total_charge: bool_field(document, "ac_charge_limits_total_charge")?,
         dc_to_ac_efficiency: efficiency_to_curve(required(document, "dc_to_ac_efficiency")?)?,
         ac_to_dc_efficiency: efficiency_to_curve(required(document, "ac_to_dc_efficiency")?)?,
         power_derating: derating,
+        standby_power_w: float_field(document, "standby_power_w")?,
+        scale_efficiency_curves: bool_field(document, "scale_efficiency_curves")?,
     })
 }
 

@@ -291,6 +291,8 @@ def _limit_map(
     fill: Optional[float],
     allowed_min_degC: Optional[float],
     allowed_max_degC: Optional[float],
+    clamp: bool,
+    points: Optional[list[list[Any]]],
 ) -> rt.PrecomputedChargeDischargeLimitMap:
     return rt.PrecomputedChargeDischargeLimitMap(
         grid=grid,
@@ -303,6 +305,8 @@ def _limit_map(
         fill=fill,
         allowed_min_degC=allowed_min_degC,
         allowed_max_degC=allowed_max_degC,
+        clamp=clamp,
+        points=None if points is None else {(t, s): limit for (t, s), limit in points},
     )
 
 
@@ -378,6 +382,21 @@ def inverter_profile_each(
             [profile.power_fraction_at(float(t)) for t in temperatures], dtype=float
         ),
     }
+
+
+def with_efficiency_at(
+    x: list[float],
+    y: list[float],
+    interpolation: str,
+    out_of_range: str,
+    reference: float,
+    efficiency: float,
+) -> Any:
+    """``PrecomputedCurve.with_efficiency_at`` of a curve from ``from_points``."""
+    curve = pc.PrecomputedCurve.from_points(
+        x, y, pc.CurveInterpolation(interpolation), pc.OutOfRangeBehavior(out_of_range)
+    )
+    return form(curve.with_efficiency_at(reference, efficiency))
 
 
 def curve_value(
@@ -680,7 +699,39 @@ def _curve_cases() -> list[Case]:
         "none rough", [0.0, 1.0], [0.5, 1.0], "none", "clamp_to_nearest", 0.30000000000000004
     )
     value.call("NaN query", [0.0, 1.0], [0.5, 1.0], "none", "clamp_to_nearest", float("nan"))
-    return [validate, reference, precomputed, built, single, value]
+    fitted = Case(
+        "profile/runtime/with_efficiency_at",
+        with_efficiency_at,
+        "PrecomputedCurve.with_efficiency_at: scaled losses at a breakpoint, between and beyond "
+        "breakpoints, the constant for a reference of 0, without losses or without a value and "
+        "for a fit below 0, and the errors of an efficiency outside (0, 1] and a NaN reference.",
+    )
+    typical = ([0.05, 0.1, 0.25, 0.5, 1.0], [0.90, 0.94, 0.96, 0.95, 0.91])
+    linear = ("linear", "clamp_to_nearest")
+    for label, points, modes, load, efficiency in (
+        ("at a breakpoint", typical, linear, 1.0, 0.93),
+        ("between breakpoints", typical, linear, 0.37, 0.971),
+        ("above the axis", typical, linear, 1.5, 0.85),
+        ("below the axis", typical, linear, 0.01, 0.88),
+        ("the same efficiency", typical, linear, 0.25, 0.96),
+        ("lossless", typical, linear, 0.25, 1.0),
+        ("a fit below 0", typical, linear, 0.25, 0.3),
+        ("a fit of exactly 0", ([0.0, 1.0], [0.5, 0.75]), linear, 1.0, 0.5),
+        ("reference 0", ([0.0, 1.0], [0.5, 0.75]), linear, 0.0, 0.6),
+        ("negative reference", typical, linear, -1.0, 0.6),
+        ("a lossless reference", ([0.0, 1.0], [0.5, 1.0]), linear, 1.0, 0.6),
+        ("a reference of efficiency 0", ([0.0, 1.0], [0.5, 0.0]), linear, 1.0, 0.6),
+        ("nearest", typical, ("nearest", "reject"), 0.6, 0.93),
+        ("no value outside", typical, ("linear", "reject"), 2.0, 0.93),
+        ("no value between breakpoints", typical, ("none", "clamp_to_nearest"), 0.6, 0.93),
+        ("efficiency 0", typical, linear, 1.0, 0.0),
+        ("efficiency above 1", typical, linear, 1.0, 1.0000000000000002),
+        ("NaN efficiency", typical, linear, 1.0, float("nan")),
+        ("NaN reference", typical, linear, float("nan"), 0.9),
+        ("NaN reference, nearest", typical, ("nearest", "reject"), float("nan"), 0.9),
+    ):
+        fitted.call(label, *points, *modes, load, efficiency)
+    return [validate, reference, precomputed, built, single, value, fitted]
 
 
 def _efficiency_cases() -> list[Case]:
@@ -1018,7 +1069,15 @@ def _map_cases() -> list[Case]:
         "fill": None,
         "allowed_min_degC": None,
         "allowed_max_degC": None,
+        "clamp": False,
+        "points": None,
     }
+    breakpoints = [
+        [[-5.3, 2.25], 0.5],
+        [[-5.3, 13.75], 0.25],
+        [[0.0, 2.25], float("nan")],
+        [[1.5, 94.25], 1.75],
+    ]
     variants: list[tuple[str, dict[str, Any]]] = [
         ("plain", {}),
         ("fill", {"fill": 0.125}),
@@ -1033,6 +1092,23 @@ def _map_cases() -> list[Case]:
                 "s_step": float(rng.uniform(5, 13)),
             },
         ),
+        ("clamp", {"clamp": True}),
+        (
+            "clamp, fill and cutoffs",
+            {"clamp": True, "fill": 7.5, "allowed_min_degC": -6.1, "allowed_max_degC": 3.2},
+        ),
+        ("breakpoints", {"points": breakpoints}),
+        (
+            "breakpoints, clamp, fill and cutoffs",
+            {
+                "points": breakpoints,
+                "clamp": True,
+                "fill": 0.125,
+                "allowed_min_degC": -5.0,
+                "allowed_max_degC": 3.2,
+            },
+        ),
+        ("no breakpoints", {"points": []}),
     ]
 
     def points(fields: dict[str, Any], count: int) -> tuple[np.ndarray, np.ndarray]:
@@ -1052,6 +1128,8 @@ def _map_cases() -> list[Case]:
             fields["s_min"] + 3 * fields["s_step"],
         )
         t[23] = np.nextafter(fields["t_min"], -np.inf)
+        for i, ((t_point, s_point), _) in enumerate(fields["points"] or []):
+            t[24 + i], s[24 + i] = t_point, s_point
         return np.array(t, dtype=float), np.array(s, dtype=float)
 
     each = Case(
@@ -1105,6 +1183,20 @@ def _map_cases() -> list[Case]:
     single.call("grid smaller than counts", small_grid, 4.0, 30.0)
     single.call("SOC beyond the grid", small_grid, -5.3, 60.0)
     single.call("zero counts", {**base, "n_temp": 0, "n_soc": 0}, -5.3, 2.25)
+    clamped = {**base, "clamp": True}
+    for label, temperature, soc in (
+        ("infinite temperature", float("inf"), 30.0),
+        ("infinite SOC", 0.0, float("-inf")),
+        ("NaN temperature", float("nan"), 30.0),
+        ("a temperature of 1e300", 1e300, 30.0),
+    ):
+        single.call(f"clamp, {label}", clamped, temperature, soc)
+    # Beyond 64 bits the rounded index wraps, so a very hot cell gets the coldest row.
+    many.call("clamp, 1e300", clamped, np.array([1e300, -1e300]), np.array([1e300, 30.0]))
+    hit = {**base, "points": [[[0.0, 50.0], 0.5]], "fill": 2.0}
+    single.call("breakpoint", hit, 0.0, 50.0)
+    single.call("breakpoint at -0.0", hit, -0.0, 50.0)
+    single.call("beside a breakpoint", hit, 0.0, 50.00000000000001)
     single.call("negative step", {**base, "t_step": -1.7}, -6.0, 30.0)
     written = Case(
         "profile/runtime/lookup_limit_grid_write",
@@ -1224,6 +1316,9 @@ def _profile_cases() -> list[Case]:
                 "temperature_degC": t,
                 "power_fraction": [float(v) for v in rng.uniform(0.0, 1.0, len(t))],
             }
+        if index > 1:
+            inverter["standby_power_w"] = float(rng.uniform(0.0, 40.0))
+            inverter["scale_efficiency_curves"] = True
         inverters.append((f"random {index}", json.dumps(inverter)))
 
     compiled = Case(
