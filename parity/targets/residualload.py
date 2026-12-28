@@ -21,6 +21,7 @@ from akkudoktoreos.prediction import (
 )
 from akkudoktoreos.utils.datetimeutil import to_datetime, to_duration
 from parity.case import Case
+from parity.logcapture import messages
 from parity.pricestandin import Network, instant, stand_ins, uncached
 from parity.rest.harness import Fixture
 from parity.targets.datetimeutil import frozen_process
@@ -275,8 +276,10 @@ async def _update(now: int, hours: int, fixtures: str, model: bool) -> list[Any]
     }
     network = Network(json.loads(fixtures))
     PRICE.reset_instance()
+    PRICE._last_fallback_log = {}
     with (
         tempfile.TemporaryDirectory() as work,
+        messages() as logged,
         frozen_process(now * 1000000),
         stand_ins(setup, None, now * 1000000) as cfg,
         network.pinned([sm, ec, data]),
@@ -321,6 +324,7 @@ async def _update(now: int, hours: int, fixtures: str, model: bool) -> list[Any]
                 for r in obj.records
             ],
             json.dumps(doc, sort_keys=True, separators=(",", ":")),
+            logged,
         ]
 
 
@@ -408,6 +412,17 @@ def record() -> list[Case]:
                 _answer("https://api.energy-charts.info/price", charts),
             ]
             provider_case.call(day + " " + label, now, 30 if model else 4, json.dumps(table), model)
+            if label == "fill" and slots == 96:
+                for name, change in (
+                    ("other unit", {"unit": "EUR / kWh"}),
+                    ("fewer prices", {"price": [75.0] * 9}),
+                ):
+                    table[2] = _answer(
+                        "https://api.energy-charts.info/price", {**charts, **change}
+                    )
+                    provider_case.call(name, now, 4, json.dumps(table), False)
+                table[2] = _answer("https://api.energy-charts.info/price", None, fail=True)
+                provider_case.call("no fallback", now, 4, json.dumps(table), False)
             if label == "complete" and slots == 96:
                 # At 14:00 a complete today no longer skips the second service.
                 table[2] = _answer(

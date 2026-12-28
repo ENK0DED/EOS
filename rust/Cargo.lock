@@ -1023,6 +1023,7 @@ dependencies = [
  "eos-data",
  "eos-elecprice",
  "eos-gbm",
+ "eos-log",
  "eos-numeric",
  "eos-parity",
  "eos-pricefeed",

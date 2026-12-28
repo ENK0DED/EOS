@@ -37,6 +37,7 @@ pub const SMARD_DAY_AHEAD_FILTER_ID: i64 = 4169;
 const MIRROR_HISTORY_HOURS: i64 = 48;
 
 /// Settings used by Energy-Charts, including the active purchase price provider.
+#[derive(Clone)]
 pub struct EnergyChartsInputs {
     /// Start, forecast hours and time zone.
     pub horizon: Horizon,
@@ -183,12 +184,20 @@ pub fn parse_data(values: &EnergyChartsElecPrice, horizon: &Horizon) -> Result<P
     Ok(series)
 }
 
-/// Mirror matching purchase prices only when their end is within two slots of the horizon.
+/// Drop the prices of a previous market, which asks for a forced update, and mirror
+/// matching purchase prices only when their end is within two slots of the horizon.
 pub fn mirror_prices(
-    inputs: &EnergyChartsInputs,
+    sequence: &mut DataSequence,
+    inputs: &mut EnergyChartsInputs,
     state: &mut ProviderState,
     purchase: Option<&mut DataSequence>,
 ) -> Result<Option<Series>> {
+    inputs.force_update |= state.source.drop_other(
+        &inputs.zone(),
+        sequence,
+        &KEYS,
+        &mut state.highest_orig_datetime,
+    )?;
     let start = forecast::start(&inputs.horizon)?;
     let Some(purchase_zone) = inputs
         .purchase_zone()
@@ -299,15 +308,16 @@ pub fn update_energycharts(
     fees: Option<&mut DataSequence>,
     purchase: Option<&mut DataSequence>,
 ) -> Result<()> {
-    let mirror = mirror_prices(inputs, state, purchase)?;
+    let inputs = &mut inputs.clone();
+    let mirror = mirror_prices(sequence, inputs, state, purchase)?;
     update_from(sequence, inputs, state, fees, mirror, |from, _, state| {
         let values = request_forecast(inputs, from, state, transport, sleep)?;
         parse_data(&values, &inputs.horizon)
     })
 }
 
-/// Shared update for Energy-Charts and its SMARD subclass. Read any mirrored
-/// purchase series before borrowing fees from the same prediction registry.
+/// Shared update for Energy-Charts and its SMARD subclass. Call [`mirror_prices`] before,
+/// also because it reads the purchase series of the registry the fees come from.
 pub fn update_from(
     sequence: &mut DataSequence,
     inputs: &EnergyChartsInputs,
@@ -342,10 +352,7 @@ pub fn update_with_training(
     let now = now_in(&inputs.horizon.zone_input())?;
     let start = forecast::start(&inputs.horizon)?;
     let market = inputs.zone();
-    let force_update = inputs.force_update
-        | state
-            .source
-            .drop_other(&market, sequence, &KEYS, &mut state.highest_orig_datetime)?;
+    let force_update = inputs.force_update;
     if let Some(raw) = mirror {
         let raw = changed_prices(sequence, &raw, instant_us(start)?)?;
         if let (Some(&first), Some(&last)) = (raw.index.first(), raw.index.last()) {

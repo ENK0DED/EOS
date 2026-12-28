@@ -50,6 +50,10 @@
      {
       "provider": "ElecPriceEnergyCharts",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+       ["WARNING", "prediction.elecpriceenergycharts", "No electricity price prediction needed. needed_slots=-19, hours=4, resolution_seconds=3600, highest_orig_datetime=2024-12-10 22:00:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"]
+      ],
       "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10"],
       "highest": 1733868000000000,
       "records": 288,
@@ -559,6 +563,10 @@
      {
       "provider": "FeedInTariffEnergyCharts",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+       ["WARNING", "prediction.feedintariffenergycharts", "No feed-in tariff prediction needed. needed_slots=-19, hours=4, resolution_seconds=3600, highest_orig_datetime=2024-12-10 22:00:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"]
+      ],
       "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10"],
       "highest": 1733868000000000,
       "records": 288,
@@ -1070,6 +1078,11 @@
      {
       "provider": "ElecPriceEnergyCharts",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.priceabc", "ElecPriceEnergyCharts: market changed from DE-LU to AT, dropping the retained prices"],
+       ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=True, start_datetime=2024-11-05 00:00:00+01:00"],
+       ["WARNING", "prediction.elecpriceenergycharts", "No electricity price prediction needed. needed_slots=-19, hours=4, resolution_seconds=3600, highest_orig_datetime=2024-12-10 22:00:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"]
+      ],
       "outgoing": ["GET https://api.energy-charts.info/price?bzn=AT&start=2024-11-04&end=2024-12-10"],
       "highest": 1733868000000000,
       "records": 288,
@@ -1579,6 +1592,10 @@
      {
       "provider": "FeedInTariffEnergyCharts",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: 2024-12-10 22:00:00+00:00, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+       ["WARNING", "prediction.feedintariffenergycharts", "No feed-in tariff prediction needed. needed_slots=-19, hours=4, resolution_seconds=3600, highest_orig_datetime=2024-12-10 22:00:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"]
+      ],
       "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10"],
       "highest": 1733868000000000,
       "records": 288,
@@ -2090,6 +2107,13 @@
      {
       "provider": "ElecPriceEnergyCharts",
       "error": ["ConnectionError", "EOS parity: fixture fails GET https://api.energy-charts.info/price?bzn=FR&start=2024-11-04&end=2024-12-10"],
+      "messages": [
+       ["INFO", "prediction.priceabc", "ElecPriceEnergyCharts: market changed from AT to FR, dropping the retained prices"],
+       ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=True, start_datetime=2024-11-05 00:00:00+01:00"],
+       ["WARNING", "prediction.elecpriceenergycharts", "Energy-Charts request attempt 1/3 failed: EOS parity: fixture fails GET https://api.energy-charts.info/price?bzn=FR&start=2024-11-04&end=2024-12-10"],
+       ["WARNING", "prediction.elecpriceenergycharts", "Energy-Charts request attempt 2/3 failed: EOS parity: fixture fails GET https://api.energy-charts.info/price?bzn=FR&start=2024-11-04&end=2024-12-10"],
+       ["WARNING", "prediction.elecpriceenergycharts", "Energy-Charts request attempt 3/3 failed: EOS parity: fixture fails GET https://api.energy-charts.info/price?bzn=FR&start=2024-11-04&end=2024-12-10"]
+      ],
       "outgoing": ["GET https://api.energy-charts.info/price?bzn=FR&start=2024-11-04&end=2024-12-10", "GET https://api.energy-charts.info/price?bzn=FR&start=2024-11-04&end=2024-12-10", "GET https://api.energy-charts.info/price?bzn=FR&start=2024-11-04&end=2024-12-10"],
       "highest": null,
       "records": 288,
@@ -2199,6 +2223,13 @@
      {
       "provider": "FeedInTariffEnergyCharts",
       "error": ["ConnectionError", "EOS parity: fixture fails GET https://api.energy-charts.info/price?bzn=FR&start=2024-11-04&end=2024-12-10"],
+      "messages": [
+       ["INFO", "prediction.priceabc", "FeedInTariffEnergyCharts: market changed from DE-LU to FR, dropping the retained prices"],
+       ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=True, start_datetime=2024-11-05 00:00:00+01:00"],
+       ["WARNING", "prediction.feedintariffenergycharts", "Energy-Charts request attempt 1/3 failed: EOS parity: fixture fails GET https://api.energy-charts.info/price?bzn=FR&start=2024-11-04&end=2024-12-10"],
+       ["WARNING", "prediction.feedintariffenergycharts", "Energy-Charts request attempt 2/3 failed: EOS parity: fixture fails GET https://api.energy-charts.info/price?bzn=FR&start=2024-11-04&end=2024-12-10"],
+       ["WARNING", "prediction.feedintariffenergycharts", "Energy-Charts request attempt 3/3 failed: EOS parity: fixture fails GET https://api.energy-charts.info/price?bzn=FR&start=2024-11-04&end=2024-12-10"]
+      ],
       "outgoing": ["GET https://api.energy-charts.info/price?bzn=FR&start=2024-11-04&end=2024-12-10", "GET https://api.energy-charts.info/price?bzn=FR&start=2024-11-04&end=2024-12-10", "GET https://api.energy-charts.info/price?bzn=FR&start=2024-11-04&end=2024-12-10"],
       "highest": null,
       "records": 288,
@@ -2310,6 +2341,11 @@
      {
       "provider": "ElecPriceEnergyCharts",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.priceabc", "ElecPriceEnergyCharts: market changed from AT to FR, dropping the retained prices"],
+       ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=True, start_datetime=2024-11-05 00:00:00+01:00"],
+       ["WARNING", "prediction.elecpriceenergycharts", "No electricity price prediction needed. needed_slots=-19, hours=4, resolution_seconds=3600, highest_orig_datetime=2024-12-10 22:00:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"]
+      ],
       "outgoing": ["GET https://api.energy-charts.info/price?bzn=FR&start=2024-11-04&end=2024-12-10"],
       "highest": 1733868000000000,
       "records": 288,
@@ -2819,6 +2855,11 @@
      {
       "provider": "FeedInTariffEnergyCharts",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.priceabc", "FeedInTariffEnergyCharts: market changed from DE-LU to FR, dropping the retained prices"],
+       ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=True, start_datetime=2024-11-05 00:00:00+01:00"],
+       ["WARNING", "prediction.feedintariffenergycharts", "No feed-in tariff prediction needed. needed_slots=-19, hours=4, resolution_seconds=3600, highest_orig_datetime=2024-12-10 22:00:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"]
+      ],
       "outgoing": ["GET https://api.energy-charts.info/price?bzn=FR&start=2024-11-04&end=2024-12-10"],
       "highest": 1733868000000000,
       "records": 288,
@@ -3330,6 +3371,10 @@
      {
       "provider": "ElecPriceEnergyCharts",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: 2024-12-10 22:00:00+00:00, force_update=False, start_datetime=2024-11-05 13:00:00+01:00"],
+       ["WARNING", "prediction.elecpriceenergycharts", "No electricity price prediction needed. needed_slots=-6, hours=4, resolution_seconds=3600, highest_orig_datetime=2024-12-10 22:00:00+00:00, start_datetime=2024-12-10 13:00:00+01:00"]
+      ],
       "outgoing": ["GET https://api.energy-charts.info/price?bzn=FR&start=2024-11-05&end=2024-12-10"],
       "highest": 1733868000000000,
       "records": 288,
@@ -3579,6 +3624,10 @@
      {
       "provider": "FeedInTariffEnergyCharts",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: 2024-12-10 22:00:00+00:00, force_update=False, start_datetime=2024-11-05 13:00:00+01:00"],
+       ["WARNING", "prediction.feedintariffenergycharts", "No feed-in tariff prediction needed. needed_slots=-6, hours=4, resolution_seconds=3600, highest_orig_datetime=2024-12-10 22:00:00+00:00, start_datetime=2024-12-10 13:00:00+01:00"]
+      ],
       "outgoing": ["GET https://api.energy-charts.info/price?bzn=FR&start=2024-11-05&end=2024-12-10"],
       "highest": 1733868000000000,
       "records": 288,
@@ -3830,6 +3879,13 @@
      {
       "provider": "ElecPriceEnergyCharts",
       "error": ["ConnectionError", "EOS parity: fixture fails GET https://api.energy-charts.info/price?bzn=HR&start=2024-11-05&end=2024-12-10"],
+      "messages": [
+       ["INFO", "prediction.priceabc", "ElecPriceEnergyCharts: market changed from FR to HR, dropping the retained prices"],
+       ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=True, start_datetime=2024-11-05 13:00:00+01:00"],
+       ["WARNING", "prediction.elecpriceenergycharts", "Energy-Charts request attempt 1/3 failed: EOS parity: fixture fails GET https://api.energy-charts.info/price?bzn=HR&start=2024-11-05&end=2024-12-10"],
+       ["WARNING", "prediction.elecpriceenergycharts", "Energy-Charts request attempt 2/3 failed: EOS parity: fixture fails GET https://api.energy-charts.info/price?bzn=HR&start=2024-11-05&end=2024-12-10"],
+       ["WARNING", "prediction.elecpriceenergycharts", "Energy-Charts request attempt 3/3 failed: EOS parity: fixture fails GET https://api.energy-charts.info/price?bzn=HR&start=2024-11-05&end=2024-12-10"]
+      ],
       "outgoing": ["GET https://api.energy-charts.info/price?bzn=HR&start=2024-11-05&end=2024-12-10", "GET https://api.energy-charts.info/price?bzn=HR&start=2024-11-05&end=2024-12-10", "GET https://api.energy-charts.info/price?bzn=HR&start=2024-11-05&end=2024-12-10"],
       "highest": null,
       "records": 288,
@@ -3887,6 +3943,14 @@
      {
       "provider": "FeedInTariffEnergyCharts",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: 2024-12-10 22:00:00+00:00, force_update=False, start_datetime=2024-11-05 13:00:00+01:00"],
+       ["WARNING", "prediction.feedintariffenergycharts", "Energy-Charts request attempt 1/3 failed: EOS parity: fixture fails GET https://api.energy-charts.info/price?bzn=FR&start=2024-11-05&end=2024-12-10"],
+       ["WARNING", "prediction.feedintariffenergycharts", "Energy-Charts request attempt 2/3 failed: EOS parity: fixture fails GET https://api.energy-charts.info/price?bzn=FR&start=2024-11-05&end=2024-12-10"],
+       ["WARNING", "prediction.feedintariffenergycharts", "Energy-Charts request attempt 3/3 failed: EOS parity: fixture fails GET https://api.energy-charts.info/price?bzn=FR&start=2024-11-05&end=2024-12-10"],
+       ["WARNING", "prediction.feedintariffenergycharts", "Energy-Charts feed-in tariff update failed (EOS parity: fixture fails GET https://api.energy-charts.info/price?bzn=FR&start=2024-11-05&end=2024-12-10); keeping existing history until 2024-12-10 22:00:00+00:00 and extrapolating the remaining slots via ETS."],
+       ["WARNING", "prediction.feedintariffenergycharts", "No feed-in tariff prediction needed. needed_slots=-6, hours=4, resolution_seconds=3600, highest_orig_datetime=2024-12-10 22:00:00+00:00, start_datetime=2024-12-10 13:00:00+01:00"]
+      ],
       "outgoing": ["GET https://api.energy-charts.info/price?bzn=FR&start=2024-11-05&end=2024-12-10", "GET https://api.energy-charts.info/price?bzn=FR&start=2024-11-05&end=2024-12-10", "GET https://api.energy-charts.info/price?bzn=FR&start=2024-11-05&end=2024-12-10"],
       "highest": 1733868000000000,
       "records": 288,
@@ -4138,6 +4202,10 @@
      {
       "provider": "ElecPriceEnergyCharts",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.priceabc", "ElecPriceEnergyCharts: market changed from FR to HR, dropping the retained prices"],
+       ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=True, start_datetime=2024-11-05 13:00:00+01:00"]
+      ],
       "outgoing": ["GET https://api.energy-charts.info/price?bzn=HR&start=2024-11-05&end=2024-12-11"],
       "highest": 1733868000000000,
       "records": 296,
@@ -4427,6 +4495,10 @@
      {
       "provider": "FeedInTariffEnergyCharts",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.priceabc", "FeedInTariffEnergyCharts: market changed from FR to HR, dropping the retained prices"],
+       ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=True, start_datetime=2024-11-05 13:00:00+01:00"]
+      ],
       "outgoing": ["GET https://api.energy-charts.info/price?bzn=HR&start=2024-11-05&end=2024-12-11"],
       "highest": 1733868000000000,
       "records": 296,
@@ -4726,6 +4798,10 @@
      {
       "provider": "ElecPriceEnergyCharts",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+       ["WARNING", "prediction.elecpriceenergycharts", "No electricity price prediction needed. needed_slots=-19, hours=4, resolution_seconds=3600, highest_orig_datetime=2024-12-10 22:00:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"]
+      ],
       "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10"],
       "highest": 1733868000000000,
       "records": 288,
@@ -5235,6 +5311,9 @@
      {
       "provider": "FeedInTariffEnergyCharts",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.feedintariffenergycharts", "FeedInTariffEnergyCharts: feed-in market price mirrored from the ElecPriceEnergyCharts series (52 slots up to 2024-12-10 02:00:00+00:00)"]
+      ],
       "outgoing": [],
       "highest": null,
       "records": 208,
@@ -5346,6 +5425,11 @@
      {
       "provider": "ElecPriceEnergyCharts",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.priceabc", "ElecPriceEnergyCharts: market changed from DE-LU to AT, dropping the retained prices"],
+       ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=True, start_datetime=2024-11-05 00:00:00+01:00"],
+       ["WARNING", "prediction.elecpriceenergycharts", "No electricity price prediction needed. needed_slots=-19, hours=4, resolution_seconds=3600, highest_orig_datetime=2024-12-10 22:00:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"]
+      ],
       "outgoing": ["GET https://api.energy-charts.info/price?bzn=AT&start=2024-11-04&end=2024-12-10"],
       "highest": 1733868000000000,
       "records": 288,
@@ -5855,6 +5939,11 @@
      {
       "provider": "FeedInTariffEnergyCharts",
       "error": null,
+      "messages": [
+       ["WARNING", "prediction.feedintariffenergycharts", "FeedInTariffEnergyCharts: the electricity price provider uses bidding zone AT but the feed-in provider uses DE-LU; the feed-in market price is not mirrored"],
+       ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+       ["WARNING", "prediction.feedintariffenergycharts", "No feed-in tariff prediction needed. needed_slots=-19, hours=4, resolution_seconds=3600, highest_orig_datetime=2024-12-10 22:00:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"]
+      ],
       "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10"],
       "highest": 1733868000000000,
       "records": 288,
@@ -6366,6 +6455,13 @@
      {
       "provider": "ElecPriceEnergyCharts",
       "error": ["ConnectionError", "EOS parity: fixture fails GET https://api.energy-charts.info/price?bzn=FR&start=2024-11-04&end=2024-12-10"],
+      "messages": [
+       ["INFO", "prediction.priceabc", "ElecPriceEnergyCharts: market changed from AT to FR, dropping the retained prices"],
+       ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=True, start_datetime=2024-11-05 00:00:00+01:00"],
+       ["WARNING", "prediction.elecpriceenergycharts", "Energy-Charts request attempt 1/3 failed: EOS parity: fixture fails GET https://api.energy-charts.info/price?bzn=FR&start=2024-11-04&end=2024-12-10"],
+       ["WARNING", "prediction.elecpriceenergycharts", "Energy-Charts request attempt 2/3 failed: EOS parity: fixture fails GET https://api.energy-charts.info/price?bzn=FR&start=2024-11-04&end=2024-12-10"],
+       ["WARNING", "prediction.elecpriceenergycharts", "Energy-Charts request attempt 3/3 failed: EOS parity: fixture fails GET https://api.energy-charts.info/price?bzn=FR&start=2024-11-04&end=2024-12-10"]
+      ],
       "outgoing": ["GET https://api.energy-charts.info/price?bzn=FR&start=2024-11-04&end=2024-12-10", "GET https://api.energy-charts.info/price?bzn=FR&start=2024-11-04&end=2024-12-10", "GET https://api.energy-charts.info/price?bzn=FR&start=2024-11-04&end=2024-12-10"],
       "highest": null,
       "records": 288,
@@ -6475,6 +6571,14 @@
      {
       "provider": "FeedInTariffEnergyCharts",
       "error": ["ConnectionError", "EOS parity: fixture fails GET https://api.energy-charts.info/price?bzn=FR&start=2024-11-04&end=2024-12-10"],
+      "messages": [
+       ["INFO", "prediction.priceabc", "FeedInTariffEnergyCharts: market changed from DE-LU to FR, dropping the retained prices"],
+       ["WARNING", "prediction.feedintariffenergycharts", "FeedInTariffEnergyCharts: the ElecPriceEnergyCharts prices are not updated for bidding zone FR yet; using the own market price series"],
+       ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=True, start_datetime=2024-11-05 00:00:00+01:00"],
+       ["WARNING", "prediction.feedintariffenergycharts", "Energy-Charts request attempt 1/3 failed: EOS parity: fixture fails GET https://api.energy-charts.info/price?bzn=FR&start=2024-11-04&end=2024-12-10"],
+       ["WARNING", "prediction.feedintariffenergycharts", "Energy-Charts request attempt 2/3 failed: EOS parity: fixture fails GET https://api.energy-charts.info/price?bzn=FR&start=2024-11-04&end=2024-12-10"],
+       ["WARNING", "prediction.feedintariffenergycharts", "Energy-Charts request attempt 3/3 failed: EOS parity: fixture fails GET https://api.energy-charts.info/price?bzn=FR&start=2024-11-04&end=2024-12-10"]
+      ],
       "outgoing": ["GET https://api.energy-charts.info/price?bzn=FR&start=2024-11-04&end=2024-12-10", "GET https://api.energy-charts.info/price?bzn=FR&start=2024-11-04&end=2024-12-10", "GET https://api.energy-charts.info/price?bzn=FR&start=2024-11-04&end=2024-12-10"],
       "highest": null,
       "records": 288,
@@ -6586,6 +6690,11 @@
      {
       "provider": "ElecPriceEnergyCharts",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.priceabc", "ElecPriceEnergyCharts: market changed from AT to FR, dropping the retained prices"],
+       ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=True, start_datetime=2024-11-05 00:00:00+01:00"],
+       ["WARNING", "prediction.elecpriceenergycharts", "No electricity price prediction needed. needed_slots=-19, hours=4, resolution_seconds=3600, highest_orig_datetime=2024-12-10 22:00:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"]
+      ],
       "outgoing": ["GET https://api.energy-charts.info/price?bzn=FR&start=2024-11-04&end=2024-12-10"],
       "highest": 1733868000000000,
       "records": 288,
@@ -7095,6 +7204,10 @@
      {
       "provider": "FeedInTariffEnergyCharts",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.priceabc", "FeedInTariffEnergyCharts: market changed from DE-LU to FR, dropping the retained prices"],
+       ["INFO", "prediction.feedintariffenergycharts", "FeedInTariffEnergyCharts: feed-in market price mirrored from the ElecPriceEnergyCharts series (28 slots up to 2024-12-10 02:00:00+00:00)"]
+      ],
       "outgoing": [],
       "highest": null,
       "records": 288,
@@ -7286,6 +7399,10 @@
      {
       "provider": "ElecPriceEnergyCharts",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: 2024-12-10 22:00:00+00:00, force_update=False, start_datetime=2024-11-05 13:00:00+01:00"],
+       ["WARNING", "prediction.elecpriceenergycharts", "No electricity price prediction needed. needed_slots=-6, hours=4, resolution_seconds=3600, highest_orig_datetime=2024-12-10 22:00:00+00:00, start_datetime=2024-12-10 13:00:00+01:00"]
+      ],
       "outgoing": ["GET https://api.energy-charts.info/price?bzn=FR&start=2024-11-05&end=2024-12-10"],
       "highest": 1733868000000000,
       "records": 288,
@@ -7535,6 +7652,9 @@
      {
       "provider": "FeedInTariffEnergyCharts",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.feedintariffenergycharts", "FeedInTariffEnergyCharts: feed-in market price mirrored from the ElecPriceEnergyCharts series (65 slots up to 2024-12-10 15:00:00+00:00)"]
+      ],
       "outgoing": [],
       "highest": null,
       "records": 288,
@@ -7674,6 +7794,13 @@
      {
       "provider": "ElecPriceEnergyCharts",
       "error": ["ConnectionError", "EOS parity: fixture fails GET https://api.energy-charts.info/price?bzn=HR&start=2024-11-05&end=2024-12-10"],
+      "messages": [
+       ["INFO", "prediction.priceabc", "ElecPriceEnergyCharts: market changed from FR to HR, dropping the retained prices"],
+       ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=True, start_datetime=2024-11-05 13:00:00+01:00"],
+       ["WARNING", "prediction.elecpriceenergycharts", "Energy-Charts request attempt 1/3 failed: EOS parity: fixture fails GET https://api.energy-charts.info/price?bzn=HR&start=2024-11-05&end=2024-12-10"],
+       ["WARNING", "prediction.elecpriceenergycharts", "Energy-Charts request attempt 2/3 failed: EOS parity: fixture fails GET https://api.energy-charts.info/price?bzn=HR&start=2024-11-05&end=2024-12-10"],
+       ["WARNING", "prediction.elecpriceenergycharts", "Energy-Charts request attempt 3/3 failed: EOS parity: fixture fails GET https://api.energy-charts.info/price?bzn=HR&start=2024-11-05&end=2024-12-10"]
+      ],
       "outgoing": ["GET https://api.energy-charts.info/price?bzn=HR&start=2024-11-05&end=2024-12-10", "GET https://api.energy-charts.info/price?bzn=HR&start=2024-11-05&end=2024-12-10", "GET https://api.energy-charts.info/price?bzn=HR&start=2024-11-05&end=2024-12-10"],
       "highest": null,
       "records": 288,
@@ -7731,6 +7858,12 @@
      {
       "provider": "FeedInTariffEnergyCharts",
       "error": ["ConnectionError", "EOS parity: fixture fails GET https://api.energy-charts.info/price?bzn=FR&start=2024-11-05&end=2024-12-10"],
+      "messages": [
+       ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=True, start_datetime=2024-11-05 13:00:00+01:00"],
+       ["WARNING", "prediction.feedintariffenergycharts", "Energy-Charts request attempt 1/3 failed: EOS parity: fixture fails GET https://api.energy-charts.info/price?bzn=FR&start=2024-11-05&end=2024-12-10"],
+       ["WARNING", "prediction.feedintariffenergycharts", "Energy-Charts request attempt 2/3 failed: EOS parity: fixture fails GET https://api.energy-charts.info/price?bzn=FR&start=2024-11-05&end=2024-12-10"],
+       ["WARNING", "prediction.feedintariffenergycharts", "Energy-Charts request attempt 3/3 failed: EOS parity: fixture fails GET https://api.energy-charts.info/price?bzn=FR&start=2024-11-05&end=2024-12-10"]
+      ],
       "outgoing": ["GET https://api.energy-charts.info/price?bzn=FR&start=2024-11-05&end=2024-12-10", "GET https://api.energy-charts.info/price?bzn=FR&start=2024-11-05&end=2024-12-10", "GET https://api.energy-charts.info/price?bzn=FR&start=2024-11-05&end=2024-12-10"],
       "highest": null,
       "records": 288,
@@ -7870,6 +8003,10 @@
      {
       "provider": "ElecPriceEnergyCharts",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.priceabc", "ElecPriceEnergyCharts: market changed from FR to HR, dropping the retained prices"],
+       ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=True, start_datetime=2024-11-05 13:00:00+01:00"]
+      ],
       "outgoing": ["GET https://api.energy-charts.info/price?bzn=HR&start=2024-11-05&end=2024-12-11"],
       "highest": 1733868000000000,
       "records": 296,
@@ -8159,6 +8296,10 @@
      {
       "provider": "FeedInTariffEnergyCharts",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.priceabc", "FeedInTariffEnergyCharts: market changed from FR to HR, dropping the retained prices"],
+       ["INFO", "prediction.feedintariffenergycharts", "FeedInTariffEnergyCharts: feed-in market price mirrored from the ElecPriceEnergyCharts series (49 slots up to 2024-12-10 23:00:00+00:00)"]
+      ],
       "outgoing": [],
       "highest": null,
       "records": 292,
@@ -8438,6 +8579,10 @@
      {
       "provider": "ElecPriceSMARD",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+       ["WARNING", "prediction.elecpriceenergycharts", "No electricity price prediction needed. needed_slots=-79, hours=4, resolution_seconds=900, highest_orig_datetime=2024-12-10 22:45:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"]
+      ],
       "outgoing": ["GET https://www.smard.de/app/chart_data/4169/DE/index_quarterhour.json", "GET https://www.smard.de/app/chart_data/4169/DE/4169_DE_quarterhour_1733158800000.json"],
       "highest": 1733870700000000,
       "records": 120,
@@ -8527,6 +8672,10 @@
      {
       "provider": "FeedInTariffSMARD",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+       ["WARNING", "prediction.feedintariffenergycharts", "No feed-in tariff prediction needed. needed_slots=-79, hours=4, resolution_seconds=900, highest_orig_datetime=2024-12-10 22:45:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"]
+      ],
       "outgoing": ["GET https://www.smard.de/app/chart_data/4169/DE/index_quarterhour.json", "GET https://www.smard.de/app/chart_data/4169/DE/4169_DE_quarterhour_1733158800000.json"],
       "highest": 1733870700000000,
       "records": 120,
@@ -8618,6 +8767,11 @@
      {
       "provider": "ElecPriceSMARD",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.priceabc", "ElecPriceSMARD: market changed from 4169/DE to 4169/AT, dropping the retained prices"],
+       ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=True, start_datetime=2024-11-05 00:00:00+01:00"],
+       ["WARNING", "prediction.elecpriceenergycharts", "No electricity price prediction needed. needed_slots=-79, hours=4, resolution_seconds=900, highest_orig_datetime=2024-12-10 22:45:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"]
+      ],
       "outgoing": ["GET https://www.smard.de/app/chart_data/4169/AT/index_quarterhour.json", "GET https://www.smard.de/app/chart_data/4169/AT/4169_AT_quarterhour_1733158800000.json"],
       "highest": 1733870700000000,
       "records": 120,
@@ -8707,6 +8861,11 @@
      {
       "provider": "FeedInTariffSMARD",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.priceabc", "FeedInTariffSMARD: market changed from DE-LU to AT, dropping the retained prices"],
+       ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=True, start_datetime=2024-11-05 00:00:00+01:00"],
+       ["WARNING", "prediction.feedintariffenergycharts", "No feed-in tariff prediction needed. needed_slots=-79, hours=4, resolution_seconds=900, highest_orig_datetime=2024-12-10 22:45:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"]
+      ],
       "outgoing": ["GET https://www.smard.de/app/chart_data/4169/AT/index_quarterhour.json", "GET https://www.smard.de/app/chart_data/4169/AT/4169_AT_quarterhour_1733158800000.json"],
       "highest": 1733870700000000,
       "records": 120,
@@ -8798,6 +8957,11 @@
      {
       "provider": "ElecPriceSMARD",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.priceabc", "ElecPriceSMARD: market changed from 4169/AT to 4170/AT, dropping the retained prices"],
+       ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=True, start_datetime=2024-11-05 00:00:00+01:00"],
+       ["WARNING", "prediction.elecpriceenergycharts", "No electricity price prediction needed. needed_slots=-79, hours=4, resolution_seconds=900, highest_orig_datetime=2024-12-10 22:45:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"]
+      ],
       "outgoing": ["GET https://www.smard.de/app/chart_data/4170/AT/index_quarterhour.json", "GET https://www.smard.de/app/chart_data/4170/AT/4170_AT_quarterhour_1733158800000.json"],
       "highest": 1733870700000000,
       "records": 120,
@@ -8887,6 +9051,11 @@
      {
       "provider": "FeedInTariffSMARD",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.priceabc", "FeedInTariffSMARD: market changed from AT to SMARD 4170/AT, dropping the retained prices"],
+       ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=True, start_datetime=2024-11-05 00:00:00+01:00"],
+       ["WARNING", "prediction.feedintariffenergycharts", "No feed-in tariff prediction needed. needed_slots=-79, hours=4, resolution_seconds=900, highest_orig_datetime=2024-12-10 22:45:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"]
+      ],
       "outgoing": ["GET https://www.smard.de/app/chart_data/4170/AT/index_quarterhour.json", "GET https://www.smard.de/app/chart_data/4170/AT/4170_AT_quarterhour_1733158800000.json"],
       "highest": 1733870700000000,
       "records": 120,
@@ -8978,6 +9147,10 @@
      {
       "provider": "ElecPriceSMARD",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: 2024-12-10 22:45:00+00:00, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+       ["WARNING", "prediction.elecpriceenergycharts", "No electricity price prediction needed. needed_slots=-79, hours=4, resolution_seconds=900, highest_orig_datetime=2024-12-10 22:45:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"]
+      ],
       "outgoing": ["GET https://www.smard.de/app/chart_data/4170/AT/index_quarterhour.json", "GET https://www.smard.de/app/chart_data/4170/AT/4170_AT_quarterhour_1733158800000.json"],
       "highest": 1733870700000000,
       "records": 120,
@@ -9067,6 +9240,10 @@
      {
       "provider": "FeedInTariffEnergyCharts",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+       ["WARNING", "prediction.feedintariffenergycharts", "No feed-in tariff prediction needed. needed_slots=-19, hours=4, resolution_seconds=3600, highest_orig_datetime=2024-12-10 22:00:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"]
+      ],
       "outgoing": ["GET https://api.energy-charts.info/price?bzn=AT&start=2024-11-04&end=2024-12-10"],
       "highest": 1733868000000000,
       "records": 288,
@@ -9158,6 +9335,11 @@
      {
       "provider": "ElecPriceSMARD",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.priceabc", "ElecPriceSMARD: market changed from 4170/AT to 4169/AT, dropping the retained prices"],
+       ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=True, start_datetime=2024-11-05 00:00:00+01:00"],
+       ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 120 values."]
+      ],
       "outgoing": ["GET https://www.smard.de/app/chart_data/4169/AT/index_quarterhour.json", "GET https://www.smard.de/app/chart_data/4169/AT/4169_AT_quarterhour_1733158800000.json"],
       "highest": 1733870700000000,
       "records": 125,
@@ -9272,6 +9454,9 @@
      {
       "provider": "FeedInTariffEnergyCharts",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: 2024-12-10 22:00:00+00:00, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"]
+      ],
       "outgoing": ["GET https://api.energy-charts.info/price?bzn=AT&start=2024-11-04&end=2024-12-11"],
       "highest": 1733868000000000,
       "records": 296,
@@ -9411,6 +9596,10 @@
      {
       "provider": "ElecPriceSMARD",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+       ["WARNING", "prediction.elecpriceenergycharts", "No electricity price prediction needed. needed_slots=-79, hours=4, resolution_seconds=900, highest_orig_datetime=2024-12-10 22:45:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"]
+      ],
       "outgoing": ["GET https://www.smard.de/app/chart_data/4169/DE/index_quarterhour.json", "GET https://www.smard.de/app/chart_data/4169/DE/4169_DE_quarterhour_1733158800000.json"],
       "highest": 1733870700000000,
       "records": 120,
@@ -9500,6 +9689,9 @@
      {
       "provider": "FeedInTariffSMARD",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.feedintariffenergycharts", "FeedInTariffEnergyCharts: feed-in market price mirrored from the ElecPriceSMARD series (40 slots up to 2024-12-10 02:45:00+00:00)"]
+      ],
       "outgoing": [],
       "highest": null,
       "records": 40,
@@ -9510,6 +9702,11 @@
      {
       "provider": "ElecPriceSMARD",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.priceabc", "ElecPriceSMARD: market changed from 4169/DE to 4169/AT, dropping the retained prices"],
+       ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=True, start_datetime=2024-11-05 00:00:00+01:00"],
+       ["WARNING", "prediction.elecpriceenergycharts", "No electricity price prediction needed. needed_slots=-79, hours=4, resolution_seconds=900, highest_orig_datetime=2024-12-10 22:45:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"]
+      ],
       "outgoing": ["GET https://www.smard.de/app/chart_data/4169/AT/index_quarterhour.json", "GET https://www.smard.de/app/chart_data/4169/AT/4169_AT_quarterhour_1733158800000.json"],
       "highest": 1733870700000000,
       "records": 120,
@@ -9599,6 +9796,10 @@
      {
       "provider": "FeedInTariffSMARD",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.priceabc", "FeedInTariffSMARD: market changed from DE-LU to AT, dropping the retained prices"],
+       ["INFO", "prediction.feedintariffenergycharts", "FeedInTariffEnergyCharts: feed-in market price mirrored from the ElecPriceSMARD series (40 slots up to 2024-12-10 02:45:00+00:00)"]
+      ],
       "outgoing": [],
       "highest": null,
       "records": 40,
@@ -9609,6 +9810,11 @@
      {
       "provider": "ElecPriceSMARD",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.priceabc", "ElecPriceSMARD: market changed from 4169/AT to 4170/AT, dropping the retained prices"],
+       ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=True, start_datetime=2024-11-05 00:00:00+01:00"],
+       ["WARNING", "prediction.elecpriceenergycharts", "No electricity price prediction needed. needed_slots=-79, hours=4, resolution_seconds=900, highest_orig_datetime=2024-12-10 22:45:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"]
+      ],
       "outgoing": ["GET https://www.smard.de/app/chart_data/4170/AT/index_quarterhour.json", "GET https://www.smard.de/app/chart_data/4170/AT/4170_AT_quarterhour_1733158800000.json"],
       "highest": 1733870700000000,
       "records": 120,
@@ -9698,6 +9904,10 @@
      {
       "provider": "FeedInTariffSMARD",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.priceabc", "FeedInTariffSMARD: market changed from AT to SMARD 4170/AT, dropping the retained prices"],
+       ["INFO", "prediction.feedintariffenergycharts", "FeedInTariffEnergyCharts: feed-in market price mirrored from the ElecPriceSMARD series (40 slots up to 2024-12-10 02:45:00+00:00)"]
+      ],
       "outgoing": [],
       "highest": null,
       "records": 40,
@@ -9708,6 +9918,10 @@
      {
       "provider": "ElecPriceSMARD",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: 2024-12-10 22:45:00+00:00, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+       ["WARNING", "prediction.elecpriceenergycharts", "No electricity price prediction needed. needed_slots=-79, hours=4, resolution_seconds=900, highest_orig_datetime=2024-12-10 22:45:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"]
+      ],
       "outgoing": ["GET https://www.smard.de/app/chart_data/4170/AT/index_quarterhour.json", "GET https://www.smard.de/app/chart_data/4170/AT/4170_AT_quarterhour_1733158800000.json"],
       "highest": 1733870700000000,
       "records": 120,
@@ -9797,6 +10011,11 @@
      {
       "provider": "FeedInTariffEnergyCharts",
       "error": null,
+      "messages": [
+       ["WARNING", "prediction.feedintariffenergycharts", "FeedInTariffEnergyCharts: the electricity price provider uses bidding zone SMARD 4170/AT but the feed-in provider uses AT; the feed-in market price is not mirrored"],
+       ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+       ["WARNING", "prediction.feedintariffenergycharts", "No feed-in tariff prediction needed. needed_slots=-19, hours=4, resolution_seconds=3600, highest_orig_datetime=2024-12-10 22:00:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"]
+      ],
       "outgoing": ["GET https://api.energy-charts.info/price?bzn=AT&start=2024-11-04&end=2024-12-10"],
       "highest": 1733868000000000,
       "records": 288,
@@ -9888,6 +10107,11 @@
      {
       "provider": "ElecPriceSMARD",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.priceabc", "ElecPriceSMARD: market changed from 4170/AT to 4169/AT, dropping the retained prices"],
+       ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=True, start_datetime=2024-11-05 00:00:00+01:00"],
+       ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 120 values."]
+      ],
       "outgoing": ["GET https://www.smard.de/app/chart_data/4169/AT/index_quarterhour.json", "GET https://www.smard.de/app/chart_data/4169/AT/4169_AT_quarterhour_1733158800000.json"],
       "highest": 1733870700000000,
       "records": 125,
@@ -10002,6 +10226,9 @@
      {
       "provider": "FeedInTariffEnergyCharts",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.feedintariffenergycharts", "FeedInTariffEnergyCharts: feed-in market price mirrored from the ElecPriceSMARD series (124 slots up to 2024-12-10 23:45:00+00:00)"]
+      ],
       "outgoing": [],
       "highest": 1733868000000000,
       "records": 292,
@@ -10121,6 +10348,13 @@
      {
       "provider": "ElecPriceEnergyCharts",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: 2024-12-09 23:00:00+01:00, force_update=False, start_datetime=2024-12-09 22:00:00+00:00"],
+       ["WARNING", "prediction.elecpriceenergycharts", "Energy-Charts request attempt 1/3 failed: EOS parity: fixture fails GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-12-09&end=2024-12-10"],
+       ["WARNING", "prediction.elecpriceenergycharts", "Energy-Charts request attempt 2/3 failed: EOS parity: fixture fails GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-12-09&end=2024-12-10"],
+       ["WARNING", "prediction.elecpriceenergycharts", "Energy-Charts request attempt 3/3 failed: EOS parity: fixture fails GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-12-09&end=2024-12-10"],
+       ["WARNING", "prediction.elecpriceenergycharts", "Energy-Charts electricity price update failed (EOS parity: fixture fails GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-12-09&end=2024-12-10); keeping existing history until 2024-12-09 23:00:00+01:00 and extrapolating the remaining slots via ETS."]
+      ],
       "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-12-09&end=2024-12-10", "GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-12-09&end=2024-12-10", "GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-12-09&end=2024-12-10"],
       "highest": 1733781600000000,
       "records": 420,
@@ -10235,6 +10469,13 @@
      {
       "provider": "FeedInTariffEnergyCharts",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: 2024-12-09 23:00:00+01:00, force_update=False, start_datetime=2024-12-09 22:00:00+00:00"],
+       ["WARNING", "prediction.feedintariffenergycharts", "Energy-Charts request attempt 1/3 failed: EOS parity: fixture fails GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-12-09&end=2024-12-10"],
+       ["WARNING", "prediction.feedintariffenergycharts", "Energy-Charts request attempt 2/3 failed: EOS parity: fixture fails GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-12-09&end=2024-12-10"],
+       ["WARNING", "prediction.feedintariffenergycharts", "Energy-Charts request attempt 3/3 failed: EOS parity: fixture fails GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-12-09&end=2024-12-10"],
+       ["WARNING", "prediction.feedintariffenergycharts", "Energy-Charts feed-in tariff update failed (EOS parity: fixture fails GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-12-09&end=2024-12-10); keeping existing history until 2024-12-09 23:00:00+01:00 and extrapolating the remaining slots via ETS."]
+      ],
       "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-12-09&end=2024-12-10", "GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-12-09&end=2024-12-10", "GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-12-09&end=2024-12-10"],
       "highest": 1733781600000000,
       "records": 420,
@@ -10351,6 +10592,10 @@
      {
       "provider": "ElecPriceEnergyCharts",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.elecpriceenergycharts", "ElecPriceEnergyCharts: the source did not answer, next request not before 2024-12-09 23:15:00+00:00"],
+       ["INFO", "prediction.elecpriceenergycharts", "No Update ElecPriceEnergyCharts is needed, last in history: 2024-12-09 23:00:00+01:00"]
+      ],
       "outgoing": [],
       "highest": 1733781600000000,
       "records": 420,
@@ -10465,6 +10710,10 @@
      {
       "provider": "FeedInTariffEnergyCharts",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.feedintariffenergycharts", "FeedInTariffEnergyCharts: the source did not answer, next request not before 2024-12-09 23:15:00+00:00"],
+       ["INFO", "prediction.feedintariffenergycharts", "No update FeedInTariffEnergyCharts is needed, last in history: 2024-12-09 23:00:00+01:00"]
+      ],
       "outgoing": [],
       "highest": 1733781600000000,
       "records": 420,
@@ -10581,6 +10830,10 @@
      {
       "provider": "ElecPriceEnergyCharts",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: 2024-12-09 23:00:00+01:00, force_update=True, start_datetime=2024-11-05 00:00:00+01:00"],
+       ["WARNING", "prediction.elecpriceenergycharts", "Energy-Charts electricity price update failed (503 Server Error: Error for url: https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10); keeping existing history until 2024-12-09 23:00:00+01:00 and extrapolating the remaining slots via ETS."]
+      ],
       "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10"],
       "highest": 1733781600000000,
       "records": 420,
@@ -10695,6 +10948,10 @@
      {
       "provider": "FeedInTariffEnergyCharts",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: 2024-12-09 23:00:00+01:00, force_update=True, start_datetime=2024-11-05 00:00:00+01:00"],
+       ["WARNING", "prediction.feedintariffenergycharts", "Energy-Charts feed-in tariff update failed (503 Server Error: Error for url: https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10); keeping existing history until 2024-12-09 23:00:00+01:00 and extrapolating the remaining slots via ETS."]
+      ],
       "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10"],
       "highest": 1733781600000000,
       "records": 420,
@@ -10811,6 +11068,10 @@
      {
       "provider": "ElecPriceEnergyCharts",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: 2024-12-09 23:00:00+01:00, force_update=False, start_datetime=2024-12-09 22:00:00+00:00"],
+       ["WARNING", "prediction.elecpriceenergycharts", "Energy-Charts electricity price update failed (503 Server Error: Error for url: https://api.energy-charts.info/price?bzn=DE-LU&start=2024-12-09&end=2024-12-10); keeping existing history until 2024-12-09 23:00:00+01:00 and extrapolating the remaining slots via ETS."]
+      ],
       "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-12-09&end=2024-12-10"],
       "highest": 1733781600000000,
       "records": 420,
@@ -10925,6 +11186,10 @@
      {
       "provider": "FeedInTariffEnergyCharts",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: 2024-12-09 23:00:00+01:00, force_update=False, start_datetime=2024-12-09 22:00:00+00:00"],
+       ["WARNING", "prediction.feedintariffenergycharts", "Energy-Charts feed-in tariff update failed (503 Server Error: Error for url: https://api.energy-charts.info/price?bzn=DE-LU&start=2024-12-09&end=2024-12-10); keeping existing history until 2024-12-09 23:00:00+01:00 and extrapolating the remaining slots via ETS."]
+      ],
       "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-12-09&end=2024-12-10"],
       "highest": 1733781600000000,
       "records": 420,
@@ -11041,6 +11306,13 @@
      {
       "provider": "ElecPriceEnergyCharts",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: 2024-12-09 23:00:00+01:00, force_update=False, start_datetime=2024-12-09 22:00:00+00:00"],
+       ["WARNING", "prediction.elecpriceenergycharts", "Energy-Charts request attempt 1/3 failed: EOS parity: fixture fails GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-12-09&end=2024-12-10"],
+       ["WARNING", "prediction.elecpriceenergycharts", "Energy-Charts request attempt 2/3 failed: EOS parity: fixture fails GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-12-09&end=2024-12-10"],
+       ["WARNING", "prediction.elecpriceenergycharts", "Energy-Charts request attempt 3/3 failed: EOS parity: fixture fails GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-12-09&end=2024-12-10"],
+       ["WARNING", "prediction.elecpriceenergycharts", "Energy-Charts electricity price update failed (EOS parity: fixture fails GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-12-09&end=2024-12-10); keeping existing history until 2024-12-09 23:00:00+01:00 and extrapolating the remaining slots via ETS."]
+      ],
       "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-12-09&end=2024-12-10", "GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-12-09&end=2024-12-10", "GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-12-09&end=2024-12-10"],
       "highest": 1733781600000000,
       "records": 420,
@@ -11155,6 +11427,13 @@
      {
       "provider": "FeedInTariffEnergyCharts",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: 2024-12-09 23:00:00+01:00, force_update=False, start_datetime=2024-12-09 22:00:00+00:00"],
+       ["WARNING", "prediction.feedintariffenergycharts", "Energy-Charts request attempt 1/3 failed: EOS parity: fixture fails GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-12-09&end=2024-12-10"],
+       ["WARNING", "prediction.feedintariffenergycharts", "Energy-Charts request attempt 2/3 failed: EOS parity: fixture fails GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-12-09&end=2024-12-10"],
+       ["WARNING", "prediction.feedintariffenergycharts", "Energy-Charts request attempt 3/3 failed: EOS parity: fixture fails GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-12-09&end=2024-12-10"],
+       ["WARNING", "prediction.feedintariffenergycharts", "Energy-Charts feed-in tariff update failed (EOS parity: fixture fails GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-12-09&end=2024-12-10); keeping existing history until 2024-12-09 23:00:00+01:00 and extrapolating the remaining slots via ETS."]
+      ],
       "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-12-09&end=2024-12-10", "GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-12-09&end=2024-12-10", "GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-12-09&end=2024-12-10"],
       "highest": 1733781600000000,
       "records": 420,
@@ -11271,6 +11550,10 @@
      {
       "provider": "ElecPriceEnergyCharts",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.elecpriceenergycharts", "ElecPriceEnergyCharts: the source did not answer, next request not before 2024-12-09 23:30:00+00:00"],
+       ["INFO", "prediction.elecpriceenergycharts", "No Update ElecPriceEnergyCharts is needed, last in history: 2024-12-09 23:00:00+01:00"]
+      ],
       "outgoing": [],
       "highest": 1733781600000000,
       "records": 420,
@@ -11385,6 +11668,10 @@
      {
       "provider": "FeedInTariffEnergyCharts",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.feedintariffenergycharts", "FeedInTariffEnergyCharts: the source did not answer, next request not before 2024-12-09 23:30:00+00:00"],
+       ["INFO", "prediction.feedintariffenergycharts", "No update FeedInTariffEnergyCharts is needed, last in history: 2024-12-09 23:00:00+01:00"]
+      ],
       "outgoing": [],
       "highest": 1733781600000000,
       "records": 420,
@@ -11501,6 +11788,10 @@
      {
       "provider": "ElecPriceEnergyCharts",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: 2024-12-09 23:00:00+01:00, force_update=False, start_datetime=2024-12-09 22:00:00+00:00"],
+       ["WARNING", "prediction.elecpriceenergycharts", "No electricity price prediction needed. needed_slots=-19, hours=4, resolution_seconds=3600, highest_orig_datetime=2024-12-10 22:00:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"]
+      ],
       "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-12-09&end=2024-12-10"],
       "highest": 1733868000000000,
       "records": 496,
@@ -11995,6 +12286,10 @@
      {
       "provider": "FeedInTariffEnergyCharts",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: 2024-12-09 23:00:00+01:00, force_update=False, start_datetime=2024-12-09 22:00:00+00:00"],
+       ["WARNING", "prediction.feedintariffenergycharts", "No feed-in tariff prediction needed. needed_slots=-19, hours=4, resolution_seconds=3600, highest_orig_datetime=2024-12-10 22:00:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"]
+      ],
       "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-12-09&end=2024-12-10"],
       "highest": 1733868000000000,
       "records": 496,
@@ -12491,6 +12786,10 @@
      {
       "provider": "ElecPriceEnergyCharts",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.elecpriceenergycharts", "No Update ElecPriceEnergyCharts is needed, last in history: 2024-12-10 22:00:00+00:00"],
+       ["WARNING", "prediction.elecpriceenergycharts", "No electricity price prediction needed. needed_slots=-19, hours=4, resolution_seconds=3600, highest_orig_datetime=2024-12-10 22:00:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"]
+      ],
       "outgoing": [],
       "highest": 1733868000000000,
       "records": 496,
@@ -12985,6 +13284,10 @@
      {
       "provider": "FeedInTariffEnergyCharts",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.feedintariffenergycharts", "No update FeedInTariffEnergyCharts is needed, last in history: 2024-12-10 22:00:00+00:00"],
+       ["WARNING", "prediction.feedintariffenergycharts", "No feed-in tariff prediction needed. needed_slots=-19, hours=4, resolution_seconds=3600, highest_orig_datetime=2024-12-10 22:00:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"]
+      ],
       "outgoing": [],
       "highest": 1733868000000000,
       "records": 496,
@@ -13489,6 +13792,10 @@
      {
       "provider": "ElecPriceEnergyCharts",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: 2024-12-09 23:00:00+01:00, force_update=False, start_datetime=2024-12-09 22:00:00+00:00"],
+       ["WARNING", "prediction.elecpriceenergycharts", "No electricity price prediction needed. needed_slots=-19, hours=4, resolution_seconds=3600, highest_orig_datetime=2024-12-10 22:00:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"]
+      ],
       "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-12-09&end=2024-12-10"],
       "highest": 1733868000000000,
       "records": 496,
@@ -13983,6 +14290,10 @@
      {
       "provider": "FeedInTariffEnergyCharts",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: 2024-12-09 23:00:00+01:00, force_update=False, start_datetime=2024-12-09 22:00:00+00:00"],
+       ["WARNING", "prediction.feedintariffenergycharts", "No feed-in tariff prediction needed. needed_slots=-19, hours=4, resolution_seconds=3600, highest_orig_datetime=2024-12-10 22:00:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"]
+      ],
       "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-12-09&end=2024-12-10"],
       "highest": 1733868000000000,
       "records": 496,
@@ -14479,6 +14790,13 @@
      {
       "provider": "ElecPriceEnergyCharts",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: 2024-12-10 22:00:00+00:00, force_update=False, start_datetime=2024-12-10 22:00:00+00:00"],
+       ["WARNING", "prediction.elecpriceenergycharts", "Energy-Charts request attempt 1/3 failed: EOS parity: fixture fails GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-12-10&end=2024-12-12"],
+       ["WARNING", "prediction.elecpriceenergycharts", "Energy-Charts request attempt 2/3 failed: EOS parity: fixture fails GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-12-10&end=2024-12-12"],
+       ["WARNING", "prediction.elecpriceenergycharts", "Energy-Charts request attempt 3/3 failed: EOS parity: fixture fails GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-12-10&end=2024-12-12"],
+       ["WARNING", "prediction.elecpriceenergycharts", "Energy-Charts electricity price update failed (EOS parity: fixture fails GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-12-10&end=2024-12-12); keeping existing history until 2024-12-10 22:00:00+00:00 and extrapolating the remaining slots via ETS."]
+      ],
       "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-12-10&end=2024-12-12", "GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-12-10&end=2024-12-12", "GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-12-10&end=2024-12-12"],
       "highest": 1733868000000000,
       "records": 542,
@@ -14593,6 +14911,13 @@
      {
       "provider": "FeedInTariffEnergyCharts",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: 2024-12-10 22:00:00+00:00, force_update=False, start_datetime=2024-12-10 22:00:00+00:00"],
+       ["WARNING", "prediction.feedintariffenergycharts", "Energy-Charts request attempt 1/3 failed: EOS parity: fixture fails GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-12-10&end=2024-12-12"],
+       ["WARNING", "prediction.feedintariffenergycharts", "Energy-Charts request attempt 2/3 failed: EOS parity: fixture fails GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-12-10&end=2024-12-12"],
+       ["WARNING", "prediction.feedintariffenergycharts", "Energy-Charts request attempt 3/3 failed: EOS parity: fixture fails GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-12-10&end=2024-12-12"],
+       ["WARNING", "prediction.feedintariffenergycharts", "Energy-Charts feed-in tariff update failed (EOS parity: fixture fails GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-12-10&end=2024-12-12); keeping existing history until 2024-12-10 22:00:00+00:00 and extrapolating the remaining slots via ETS."]
+      ],
       "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-12-10&end=2024-12-12", "GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-12-10&end=2024-12-12", "GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-12-10&end=2024-12-12"],
       "highest": 1733868000000000,
       "records": 542,
@@ -14709,6 +15034,10 @@
      {
       "provider": "ElecPriceEnergyCharts",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: 2024-12-10 22:00:00+00:00, force_update=False, start_datetime=2024-12-10 22:00:00+00:00"],
+       ["WARNING", "prediction.elecpriceenergycharts", "No electricity price prediction needed. needed_slots=-16, hours=4, resolution_seconds=3600, highest_orig_datetime=2024-12-12 22:00:00+00:00, start_datetime=2024-12-12 03:00:00+01:00"]
+      ],
       "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-12-10&end=2024-12-12"],
       "highest": 1734040800000000,
       "records": 688,
@@ -15158,6 +15487,10 @@
      {
       "provider": "FeedInTariffEnergyCharts",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: 2024-12-10 22:00:00+00:00, force_update=False, start_datetime=2024-12-10 22:00:00+00:00"],
+       ["WARNING", "prediction.feedintariffenergycharts", "No feed-in tariff prediction needed. needed_slots=-16, hours=4, resolution_seconds=3600, highest_orig_datetime=2024-12-12 22:00:00+00:00, start_datetime=2024-12-12 03:00:00+01:00"]
+      ],
       "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-12-10&end=2024-12-12"],
       "highest": 1734040800000000,
       "records": 688,
@@ -15609,6 +15942,10 @@
      {
       "provider": "ElecPriceEnergyCharts",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.elecpriceenergycharts", "No Update ElecPriceEnergyCharts is needed, last in history: 2024-12-12 22:00:00+00:00"],
+       ["WARNING", "prediction.elecpriceenergycharts", "No electricity price prediction needed. needed_slots=-16, hours=4, resolution_seconds=3600, highest_orig_datetime=2024-12-12 22:00:00+00:00, start_datetime=2024-12-12 03:00:00+01:00"]
+      ],
       "outgoing": [],
       "highest": 1734040800000000,
       "records": 688,
@@ -16058,6 +16395,10 @@
      {
       "provider": "FeedInTariffEnergyCharts",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.feedintariffenergycharts", "No update FeedInTariffEnergyCharts is needed, last in history: 2024-12-12 22:00:00+00:00"],
+       ["WARNING", "prediction.feedintariffenergycharts", "No feed-in tariff prediction needed. needed_slots=-16, hours=4, resolution_seconds=3600, highest_orig_datetime=2024-12-12 22:00:00+00:00, start_datetime=2024-12-12 03:00:00+01:00"]
+      ],
       "outgoing": [],
       "highest": 1734040800000000,
       "records": 688,
@@ -16517,6 +16858,10 @@
      {
       "provider": "ElecPriceEnergyCharts",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: 2024-12-09 23:00:00+01:00, force_update=False, start_datetime=2024-12-09 22:00:00+00:00"],
+       ["WARNING", "prediction.elecpriceenergycharts", "No electricity price prediction needed. needed_slots=-19, hours=4, resolution_seconds=3600, highest_orig_datetime=2024-12-10 22:00:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"]
+      ],
       "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-12-09&end=2024-12-10"],
       "highest": 1733868000000000,
       "records": 496,
@@ -17011,6 +17356,9 @@
      {
       "provider": "FeedInTariffEnergyCharts",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.feedintariffenergycharts", "FeedInTariffEnergyCharts: feed-in market price mirrored from the ElecPriceEnergyCharts series (52 slots up to 2024-12-10 02:00:00+00:00)"]
+      ],
       "outgoing": [],
       "highest": 1733781600000000,
       "records": 560,
@@ -17122,6 +17470,13 @@
      {
       "provider": "ElecPriceEnergyCharts",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: 2024-12-10 22:00:00+00:00, force_update=False, start_datetime=2024-12-10 22:00:00+00:00"],
+       ["WARNING", "prediction.elecpriceenergycharts", "Energy-Charts request attempt 1/3 failed: EOS parity: fixture fails GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-12-10&end=2024-12-13"],
+       ["WARNING", "prediction.elecpriceenergycharts", "Energy-Charts request attempt 2/3 failed: EOS parity: fixture fails GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-12-10&end=2024-12-13"],
+       ["WARNING", "prediction.elecpriceenergycharts", "Energy-Charts request attempt 3/3 failed: EOS parity: fixture fails GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-12-10&end=2024-12-13"],
+       ["WARNING", "prediction.elecpriceenergycharts", "Energy-Charts electricity price update failed (EOS parity: fixture fails GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-12-10&end=2024-12-13); keeping existing history until 2024-12-10 22:00:00+00:00 and extrapolating the remaining slots via ETS."]
+      ],
       "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-12-10&end=2024-12-13", "GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-12-10&end=2024-12-13", "GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-12-10&end=2024-12-13"],
       "highest": 1733868000000000,
       "records": 566,
@@ -17561,6 +17916,9 @@
      {
       "provider": "FeedInTariffEnergyCharts",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.feedintariffenergycharts", "FeedInTariffEnergyCharts: feed-in market price mirrored from the ElecPriceEnergyCharts series (74 slots up to 2024-12-13 04:00:00+00:00)"]
+      ],
       "outgoing": [],
       "highest": 1733781600000000,
       "records": 856,
@@ -18732,6 +19090,10 @@
      {
       "provider": "ElecPriceEnergyCharts",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: 2024-12-10 22:00:00+00:00, force_update=False, start_datetime=2024-12-10 22:00:00+00:00"],
+       ["WARNING", "prediction.elecpriceenergycharts", "No electricity price prediction needed. needed_slots=-16, hours=4, resolution_seconds=3600, highest_orig_datetime=2024-12-13 22:00:00+00:00, start_datetime=2024-12-13 03:00:00+01:00"]
+      ],
       "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-12-10&end=2024-12-13"],
       "highest": 1734127200000000,
       "records": 784,
@@ -20261,6 +20623,9 @@
      {
       "provider": "FeedInTariffEnergyCharts",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.feedintariffenergycharts", "FeedInTariffEnergyCharts: feed-in market price mirrored from the ElecPriceEnergyCharts series (55 slots up to 2024-12-13 05:00:00+00:00)"]
+      ],
       "outgoing": [],
       "highest": 1733781600000000,
       "records": 860,
@@ -21452,6 +21817,10 @@
      {
       "provider": "ElecPriceEnergyCharts",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.elecpriceenergycharts", "No Update ElecPriceEnergyCharts is needed, last in history: 2024-12-13 22:00:00+00:00"],
+       ["WARNING", "prediction.elecpriceenergycharts", "No electricity price prediction needed. needed_slots=-16, hours=4, resolution_seconds=3600, highest_orig_datetime=2024-12-13 22:00:00+00:00, start_datetime=2024-12-13 03:00:00+01:00"]
+      ],
       "outgoing": [],
       "highest": 1734127200000000,
       "records": 784,
@@ -22981,6 +23350,9 @@
      {
       "provider": "FeedInTariffEnergyCharts",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.feedintariffenergycharts", "FeedInTariffEnergyCharts: feed-in market price mirrored from the ElecPriceEnergyCharts series (52 slots up to 2024-12-13 05:00:00+00:00)"]
+      ],
       "outgoing": [],
       "highest": 1733781600000000,
       "records": 860,
@@ -24180,6 +24552,7 @@
      {
       "provider": "FeedInTariffAkkudoktor",
       "error": null,
+      "messages": [],
       "outgoing": ["GET https://api.akkudoktor.net/prices?start=2024-11-05&end=2024-12-10&tz=Europe/Berlin"],
       "highest": 1733868000000000,
       "records": 192,
@@ -24491,6 +24864,12 @@
      {
       "provider": "FeedInTariffAkkudoktor",
       "error": null,
+      "messages": [
+       ["WARNING", "prediction.feedintariffakkudoktor", "Akkudoktor feed-in tariff request attempt 1/3 failed: EOS parity: fixture fails GET https://api.akkudoktor.net/prices?start=2024-11-06&end=2024-12-11&tz=Europe/Berlin"],
+       ["WARNING", "prediction.feedintariffakkudoktor", "Akkudoktor feed-in tariff request attempt 2/3 failed: EOS parity: fixture fails GET https://api.akkudoktor.net/prices?start=2024-11-06&end=2024-12-11&tz=Europe/Berlin"],
+       ["WARNING", "prediction.feedintariffakkudoktor", "Akkudoktor feed-in tariff request attempt 3/3 failed: EOS parity: fixture fails GET https://api.akkudoktor.net/prices?start=2024-11-06&end=2024-12-11&tz=Europe/Berlin"],
+       ["WARNING", "prediction.feedintariffakkudoktor", "Akkudoktor feed-in tariff update failed (EOS parity: fixture fails GET https://api.akkudoktor.net/prices?start=2024-11-06&end=2024-12-11&tz=Europe/Berlin); retaining existing data."]
+      ],
       "outgoing": ["GET https://api.akkudoktor.net/prices?start=2024-11-06&end=2024-12-11&tz=Europe/Berlin", "GET https://api.akkudoktor.net/prices?start=2024-11-06&end=2024-12-11&tz=Europe/Berlin", "GET https://api.akkudoktor.net/prices?start=2024-11-06&end=2024-12-11&tz=Europe/Berlin"],
       "highest": 1733868000000000,
       "records": 211,
@@ -24595,6 +24974,9 @@
      {
       "provider": "FeedInTariffTibber",
       "error": null,
+      "messages": [
+       ["WARNING", "prediction.feedintarifftibber", "Tibber tomorrow prices not available yet"]
+      ],
       "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
       "highest": 1733870700000000,
       "records": 96,
@@ -24906,6 +25288,10 @@
      {
       "provider": "FeedInTariffTibber",
       "error": null,
+      "messages": [
+       ["WARNING", "prediction.feedintarifftibber", "Tibber feed-in tariff update failed (EOS parity: fixture fails POST https://api.tibber.com/v1-beta/gql); retaining existing 15-minute data."],
+       ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 96 historical values are available."]
+      ],
       "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
       "highest": 1733870700000000,
       "records": 124,
@@ -25025,6 +25411,11 @@
      {
       "provider": "ElecPriceEnergyCharts",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+       ["WARNING", "prediction.elecpriceenergycharts", "No electricity price prediction needed. needed_slots=-19, hours=4, resolution_seconds=3600, highest_orig_datetime=2024-12-10 22:00:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"],
+       ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 01:00:00', '0 days 02:00:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
+      ],
       "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10"],
       "highest": 1733868000000000,
       "records": 96,
@@ -25514,6 +25905,11 @@
      {
       "provider": "FeedInTariffEnergyCharts",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+       ["WARNING", "prediction.feedintariffenergycharts", "No feed-in tariff prediction needed. needed_slots=-19, hours=4, resolution_seconds=3600, highest_orig_datetime=2024-12-10 22:00:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"],
+       ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 01:00:00', '0 days 02:00:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
+      ],
       "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10"],
       "highest": 1733868000000000,
       "records": 96,
@@ -26005,6 +26401,10 @@
      {
       "provider": "ElecPriceEnergyCharts",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: 2024-12-10 22:00:00+00:00, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+       ["WARNING", "prediction.elecpriceenergycharts", "No electricity price prediction needed. needed_slots=-19, hours=4, resolution_seconds=3600, highest_orig_datetime=2024-12-10 22:00:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"]
+      ],
       "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10"],
       "highest": 1733868000000000,
       "records": 192,
@@ -26974,6 +27374,10 @@
      {
       "provider": "FeedInTariffEnergyCharts",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: 2024-12-10 22:00:00+00:00, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+       ["WARNING", "prediction.feedintariffenergycharts", "No feed-in tariff prediction needed. needed_slots=-19, hours=4, resolution_seconds=3600, highest_orig_datetime=2024-12-10 22:00:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"]
+      ],
       "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10"],
       "highest": 1733868000000000,
       "records": 192,
@@ -27953,6 +28357,11 @@
      {
       "provider": "ElecPriceEnergyCharts",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+       ["WARNING", "prediction.elecpriceenergycharts", "No electricity price prediction needed. needed_slots=-19, hours=4, resolution_seconds=3600, highest_orig_datetime=2024-12-10 22:00:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"],
+       ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 01:00:00', '0 days 02:00:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
+      ],
       "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10"],
       "highest": 1733868000000000,
       "records": 96,
@@ -28442,6 +28851,11 @@
      {
       "provider": "FeedInTariffEnergyCharts",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+       ["WARNING", "prediction.feedintariffenergycharts", "No feed-in tariff prediction needed. needed_slots=-19, hours=4, resolution_seconds=3600, highest_orig_datetime=2024-12-10 22:00:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"],
+       ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 01:00:00', '0 days 02:00:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
+      ],
       "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10"],
       "highest": 1733868000000000,
       "records": 96,
@@ -28933,6 +29347,15 @@
      {
       "provider": "ElecPriceEnergyCharts",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: 2024-12-10 22:00:00+00:00, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+       ["WARNING", "prediction.elecpriceenergycharts", "Energy-Charts request attempt 1/3 failed: EOS parity: fixture fails GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10"],
+       ["WARNING", "prediction.elecpriceenergycharts", "Energy-Charts request attempt 2/3 failed: EOS parity: fixture fails GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10"],
+       ["WARNING", "prediction.elecpriceenergycharts", "Energy-Charts request attempt 3/3 failed: EOS parity: fixture fails GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10"],
+       ["WARNING", "prediction.elecpriceenergycharts", "Energy-Charts electricity price update failed (EOS parity: fixture fails GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10); keeping existing history until 2024-12-10 22:00:00+00:00 and extrapolating the remaining slots via ETS."],
+       ["WARNING", "prediction.elecpriceenergycharts", "No electricity price prediction needed. needed_slots=-19, hours=4, resolution_seconds=3600, highest_orig_datetime=2024-12-10 22:00:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"],
+       ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 01:00:00', '0 days 02:00:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
+      ],
       "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10", "GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10", "GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10"],
       "highest": 1733868000000000,
       "records": 96,
@@ -29422,6 +29845,15 @@
      {
       "provider": "FeedInTariffEnergyCharts",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: 2024-12-10 22:00:00+00:00, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+       ["WARNING", "prediction.feedintariffenergycharts", "Energy-Charts request attempt 1/3 failed: EOS parity: fixture fails GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10"],
+       ["WARNING", "prediction.feedintariffenergycharts", "Energy-Charts request attempt 2/3 failed: EOS parity: fixture fails GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10"],
+       ["WARNING", "prediction.feedintariffenergycharts", "Energy-Charts request attempt 3/3 failed: EOS parity: fixture fails GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10"],
+       ["WARNING", "prediction.feedintariffenergycharts", "Energy-Charts feed-in tariff update failed (EOS parity: fixture fails GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10); keeping existing history until 2024-12-10 22:00:00+00:00 and extrapolating the remaining slots via ETS."],
+       ["WARNING", "prediction.feedintariffenergycharts", "No feed-in tariff prediction needed. needed_slots=-19, hours=4, resolution_seconds=3600, highest_orig_datetime=2024-12-10 22:00:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"],
+       ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 01:00:00', '0 days 02:00:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
+      ],
       "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10", "GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10", "GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10"],
       "highest": 1733868000000000,
       "records": 96,
@@ -29913,6 +30345,12 @@
      {
       "provider": "ElecPriceEnergyCharts",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.elecpriceenergycharts", "ElecPriceEnergyCharts: the source did not answer, next request not before 2024-12-10 00:17:00+00:00"],
+       ["INFO", "prediction.elecpriceenergycharts", "No Update ElecPriceEnergyCharts is needed, last in history: 2024-12-10 22:00:00+00:00"],
+       ["WARNING", "prediction.elecpriceenergycharts", "No electricity price prediction needed. needed_slots=-19, hours=4, resolution_seconds=3600, highest_orig_datetime=2024-12-10 22:00:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"],
+       ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 01:00:00', '0 days 02:00:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
+      ],
       "outgoing": [],
       "highest": 1733868000000000,
       "records": 96,
@@ -30402,6 +30840,12 @@
      {
       "provider": "FeedInTariffEnergyCharts",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.feedintariffenergycharts", "FeedInTariffEnergyCharts: the source did not answer, next request not before 2024-12-10 00:17:00+00:00"],
+       ["INFO", "prediction.feedintariffenergycharts", "No update FeedInTariffEnergyCharts is needed, last in history: 2024-12-10 22:00:00+00:00"],
+       ["WARNING", "prediction.feedintariffenergycharts", "No feed-in tariff prediction needed. needed_slots=-19, hours=4, resolution_seconds=3600, highest_orig_datetime=2024-12-10 22:00:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"],
+       ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 01:00:00', '0 days 02:00:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
+      ],
       "outgoing": [],
       "highest": 1733868000000000,
       "records": 96,
@@ -30893,6 +31337,10 @@
      {
       "provider": "ElecPriceEnergyCharts",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: 2024-12-10 22:00:00+00:00, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+       ["WARNING", "prediction.elecpriceenergycharts", "No electricity price prediction needed. needed_slots=-19, hours=4, resolution_seconds=3600, highest_orig_datetime=2024-12-10 22:00:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"]
+      ],
       "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10"],
       "highest": 1733868000000000,
       "records": 192,
@@ -31862,6 +32310,10 @@
      {
       "provider": "FeedInTariffEnergyCharts",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: 2024-12-10 22:00:00+00:00, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+       ["WARNING", "prediction.feedintariffenergycharts", "No feed-in tariff prediction needed. needed_slots=-19, hours=4, resolution_seconds=3600, highest_orig_datetime=2024-12-10 22:00:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"]
+      ],
       "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10"],
       "highest": 1733868000000000,
       "records": 192,
@@ -32841,6 +33293,10 @@
      {
       "provider": "ElecPriceEnergyCharts",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: 2024-12-09 23:00:00+01:00, force_update=False, start_datetime=2024-12-09 22:00:00+00:00"],
+       ["WARNING", "prediction.elecpriceenergycharts", "No electricity price prediction needed. needed_slots=-19, hours=4, resolution_seconds=3600, highest_orig_datetime=2024-12-10 22:00:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"]
+      ],
       "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-12-09&end=2024-12-10"],
       "highest": 1733868000000000,
       "records": 496,
@@ -33335,6 +33791,10 @@
      {
       "provider": "FeedInTariffEnergyCharts",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: 2024-12-09 23:00:00+01:00, force_update=False, start_datetime=2024-12-09 22:00:00+00:00"],
+       ["WARNING", "prediction.feedintariffenergycharts", "No feed-in tariff prediction needed. needed_slots=-19, hours=4, resolution_seconds=3600, highest_orig_datetime=2024-12-10 22:00:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"]
+      ],
       "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-12-09&end=2024-12-10"],
       "highest": 1733868000000000,
       "records": 496,
@@ -33831,6 +34291,10 @@
      {
       "provider": "ElecPriceEnergyCharts",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.elecpriceenergycharts", "No Update ElecPriceEnergyCharts is needed, last in history: 2024-12-10 22:00:00+00:00"],
+       ["WARNING", "prediction.elecpriceenergycharts", "No electricity price prediction needed. needed_slots=-18, hours=4, resolution_seconds=3600, highest_orig_datetime=2024-12-10 22:00:00+00:00, start_datetime=2024-12-10 01:00:00+01:00"]
+      ],
       "outgoing": [],
       "highest": 1733868000000000,
       "records": 496,
@@ -34320,6 +34784,10 @@
      {
       "provider": "FeedInTariffEnergyCharts",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.feedintariffenergycharts", "No update FeedInTariffEnergyCharts is needed, last in history: 2024-12-10 22:00:00+00:00"],
+       ["WARNING", "prediction.feedintariffenergycharts", "No feed-in tariff prediction needed. needed_slots=-18, hours=4, resolution_seconds=3600, highest_orig_datetime=2024-12-10 22:00:00+00:00, start_datetime=2024-12-10 01:00:00+01:00"]
+      ],
       "outgoing": [],
       "highest": 1733868000000000,
       "records": 496,
@@ -34819,6 +35287,10 @@
      {
       "provider": "ElecPriceEnergyCharts",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+       ["WARNING", "prediction.elecpriceenergycharts", "No electricity price prediction needed. needed_slots=-19, hours=4, resolution_seconds=3600, highest_orig_datetime=2024-12-10 22:00:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"]
+      ],
       "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10"],
       "highest": 1733868000000000,
       "records": 1440,
@@ -35328,6 +35800,10 @@
      {
       "provider": "FeedInTariffEnergyCharts",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+       ["WARNING", "prediction.feedintariffenergycharts", "No feed-in tariff prediction needed. needed_slots=-19, hours=4, resolution_seconds=3600, highest_orig_datetime=2024-12-10 22:00:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"]
+      ],
       "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10"],
       "highest": 1733868000000000,
       "records": 1440,
@@ -35839,6 +36315,10 @@
      {
       "provider": "ElecPriceEnergyCharts",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: 2024-12-10 22:00:00+00:00, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+       ["WARNING", "prediction.elecpriceenergycharts", "No electricity price prediction needed. needed_slots=-19, hours=4, resolution_seconds=3600, highest_orig_datetime=2024-12-10 22:00:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"]
+      ],
       "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10"],
       "highest": 1733868000000000,
       "records": 1440,
@@ -36348,6 +36828,10 @@
      {
       "provider": "FeedInTariffEnergyCharts",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: 2024-12-10 22:00:00+00:00, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+       ["WARNING", "prediction.feedintariffenergycharts", "No feed-in tariff prediction needed. needed_slots=-19, hours=4, resolution_seconds=3600, highest_orig_datetime=2024-12-10 22:00:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"]
+      ],
       "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10"],
       "highest": 1733868000000000,
       "records": 1440,
@@ -36859,6 +37343,10 @@
      {
       "provider": "ElecPriceEnergyCharts",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.elecpriceenergycharts", "No Update ElecPriceEnergyCharts is needed, last in history: 2024-12-10 22:00:00+00:00"],
+       ["WARNING", "prediction.elecpriceenergycharts", "No electricity price prediction needed. needed_slots=-18, hours=4, resolution_seconds=3600, highest_orig_datetime=2024-12-10 22:00:00+00:00, start_datetime=2024-12-10 01:00:00+01:00"]
+      ],
       "outgoing": [],
       "highest": 1733868000000000,
       "records": 1440,
@@ -37348,6 +37836,10 @@
      {
       "provider": "FeedInTariffEnergyCharts",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.feedintariffenergycharts", "No update FeedInTariffEnergyCharts is needed, last in history: 2024-12-10 22:00:00+00:00"],
+       ["WARNING", "prediction.feedintariffenergycharts", "No feed-in tariff prediction needed. needed_slots=-18, hours=4, resolution_seconds=3600, highest_orig_datetime=2024-12-10 22:00:00+00:00, start_datetime=2024-12-10 01:00:00+01:00"]
+      ],
       "outgoing": [],
       "highest": 1733868000000000,
       "records": 1440,
@@ -37847,6 +38339,10 @@
      {
       "provider": "ElecPriceEnergyCharts",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+       ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:15:00', '4 days 02:15:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
+      ],
       "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10"],
       "highest": 1733785200000000,
       "records": 417,
@@ -39941,6 +40437,10 @@
      {
       "provider": "FeedInTariffEnergyCharts",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+       ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:15:00', '4 days 02:15:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
+      ],
       "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10"],
       "highest": 1733785200000000,
       "records": 417,
@@ -42045,6 +42545,13 @@
      {
       "provider": "ElecPriceEnergyCharts",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: 2024-12-09 23:00:00+01:00, force_update=False, start_datetime=2024-12-09 22:00:00+00:00"],
+       ["WARNING", "prediction.elecpriceenergycharts", "Energy-Charts request attempt 1/3 failed: EOS parity: fixture fails GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-12-09&end=2024-12-10"],
+       ["WARNING", "prediction.elecpriceenergycharts", "Energy-Charts request attempt 2/3 failed: EOS parity: fixture fails GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-12-09&end=2024-12-10"],
+       ["WARNING", "prediction.elecpriceenergycharts", "Energy-Charts request attempt 3/3 failed: EOS parity: fixture fails GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-12-09&end=2024-12-10"],
+       ["WARNING", "prediction.elecpriceenergycharts", "Energy-Charts electricity price update failed (EOS parity: fixture fails GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-12-09&end=2024-12-10); keeping existing history until 2024-12-09 23:00:00+01:00 and extrapolating the remaining slots via ETS."]
+      ],
       "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-12-09&end=2024-12-10", "GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-12-09&end=2024-12-10", "GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-12-09&end=2024-12-10"],
       "highest": 1733781600000000,
       "records": 420,
@@ -42159,6 +42666,13 @@
      {
       "provider": "FeedInTariffEnergyCharts",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: 2024-12-09 23:00:00+01:00, force_update=False, start_datetime=2024-12-09 22:00:00+00:00"],
+       ["WARNING", "prediction.feedintariffenergycharts", "Energy-Charts request attempt 1/3 failed: EOS parity: fixture fails GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-12-09&end=2024-12-10"],
+       ["WARNING", "prediction.feedintariffenergycharts", "Energy-Charts request attempt 2/3 failed: EOS parity: fixture fails GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-12-09&end=2024-12-10"],
+       ["WARNING", "prediction.feedintariffenergycharts", "Energy-Charts request attempt 3/3 failed: EOS parity: fixture fails GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-12-09&end=2024-12-10"],
+       ["WARNING", "prediction.feedintariffenergycharts", "Energy-Charts feed-in tariff update failed (EOS parity: fixture fails GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-12-09&end=2024-12-10); keeping existing history until 2024-12-09 23:00:00+01:00 and extrapolating the remaining slots via ETS."]
+      ],
       "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-12-09&end=2024-12-10", "GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-12-09&end=2024-12-10", "GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-12-09&end=2024-12-10"],
       "highest": 1733781600000000,
       "records": 420,
@@ -42275,6 +42789,10 @@
      {
       "provider": "ElecPriceEnergyCharts",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.elecpriceenergycharts", "ElecPriceEnergyCharts: the source did not answer, next request not before 2024-12-09 23:15:00.900000+00:00"],
+       ["INFO", "prediction.elecpriceenergycharts", "No Update ElecPriceEnergyCharts is needed, last in history: 2024-12-09 23:00:00+01:00"]
+      ],
       "outgoing": [],
       "highest": 1733781600000000,
       "records": 420,
@@ -42389,6 +42907,10 @@
      {
       "provider": "FeedInTariffEnergyCharts",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.feedintariffenergycharts", "FeedInTariffEnergyCharts: the source did not answer, next request not before 2024-12-09 23:15:00.900000+00:00"],
+       ["INFO", "prediction.feedintariffenergycharts", "No update FeedInTariffEnergyCharts is needed, last in history: 2024-12-09 23:00:00+01:00"]
+      ],
       "outgoing": [],
       "highest": 1733781600000000,
       "records": 420,
@@ -42505,6 +43027,10 @@
      {
       "provider": "ElecPriceEnergyCharts",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: 2024-12-09 23:00:00+01:00, force_update=False, start_datetime=2024-12-09 22:00:00+00:00"],
+       ["WARNING", "prediction.elecpriceenergycharts", "No electricity price prediction needed. needed_slots=-19, hours=4, resolution_seconds=3600, highest_orig_datetime=2024-12-10 22:00:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"]
+      ],
       "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-12-09&end=2024-12-10"],
       "highest": 1733868000000000,
       "records": 496,
@@ -42999,6 +43525,10 @@
      {
       "provider": "FeedInTariffEnergyCharts",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: 2024-12-09 23:00:00+01:00, force_update=False, start_datetime=2024-12-09 22:00:00+00:00"],
+       ["WARNING", "prediction.feedintariffenergycharts", "No feed-in tariff prediction needed. needed_slots=-19, hours=4, resolution_seconds=3600, highest_orig_datetime=2024-12-10 22:00:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"]
+      ],
       "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-12-09&end=2024-12-10"],
       "highest": 1733868000000000,
       "records": 496,
@@ -43503,6 +44033,10 @@
      {
       "provider": "ElecPriceTibber",
       "error": null,
+      "messages": [
+       ["WARNING", "prediction.elecpricetibber", "Tibber tomorrow prices not available yet"],
+       ["WARNING", "prediction.elecpricetibber", "No prediction needed. needed_slots=-39, hours=4, slots_per_hour=4, highest_orig_datetime=2024-12-10 22:45:00+00:00, start_datetime=2024-12-10 10:00:00+01:00"]
+      ],
       "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
       "highest": null,
       "records": 191,
@@ -43812,6 +44346,9 @@
      {
       "provider": "FeedInTariffTibber",
       "error": null,
+      "messages": [
+       ["WARNING", "prediction.feedintarifftibber", "Tibber tomorrow prices not available yet"]
+      ],
       "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
       "highest": 1733870700000000,
       "records": 191,
@@ -44123,6 +44660,11 @@
      {
       "provider": "ElecPriceTibber",
       "error": null,
+      "messages": [
+       ["WARNING", "prediction.elecpricetibber", "Tibber tomorrow prices not available yet"],
+       ["WARNING", "prediction.elecpricetibber", "No prediction needed. needed_slots=-9, hours=4, slots_per_hour=1, highest_orig_datetime=2024-12-10 22:00:00+00:00, start_datetime=2024-12-10 10:00:00+01:00"],
+       ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:15:00', '0 days 01:00:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
+      ],
       "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
       "highest": null,
       "records": 191,
@@ -44432,6 +44974,9 @@
      {
       "provider": "FeedInTariffTibber",
       "error": null,
+      "messages": [
+       ["WARNING", "prediction.feedintarifftibber", "Tibber feed-in tariff update failed (FeedInTariffTibber requires native 15-minute prices; received 3600-second intervals); retaining existing 15-minute data."]
+      ],
       "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
       "highest": 1733870700000000,
       "records": 191,
@@ -44743,6 +45288,12 @@
      {
       "provider": "ElecPriceTibber",
       "error": null,
+      "messages": [
+       ["WARNING", "prediction.elecpricetibber", "Tibber tomorrow prices not available yet"],
+       ["INFO", "prediction.elecpricetibber", "Tibber electricity price input: api_history=136, api_today=3, api_tomorrow=0, resolution_seconds=3600, combined_history_slots=35, needed_forecast_slots=5."],
+       ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 35 historical values are available."],
+       ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:15:00', '0 days 01:00:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
+      ],
       "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
       "highest": null,
       "records": 191,
@@ -45032,6 +45583,9 @@
      {
       "provider": "FeedInTariffTibber",
       "error": null,
+      "messages": [
+       ["WARNING", "prediction.feedintarifftibber", "Tibber feed-in tariff update failed (FeedInTariffTibber requires native 15-minute prices; received 3600-second intervals); retaining existing 15-minute data."]
+      ],
       "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
       "highest": 1733870700000000,
       "records": 191,
@@ -45323,6 +45877,11 @@
      {
       "provider": "ElecPriceTibber",
       "error": null,
+      "messages": [
+       ["WARNING", "prediction.elecpricetibber", "Tibber tomorrow prices not available yet"],
+       ["INFO", "prediction.elecpricetibber", "Tibber electricity price input: api_history=95, api_today=1, api_tomorrow=0, resolution_seconds=900, combined_history_slots=96, needed_forecast_slots=64."],
+       ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 96 historical values are available."]
+      ],
       "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
       "highest": null,
       "records": 191,
@@ -45592,6 +46151,10 @@
      {
       "provider": "FeedInTariffTibber",
       "error": null,
+      "messages": [
+       ["WARNING", "prediction.feedintarifftibber", "Tibber tomorrow prices not available yet"],
+       ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 96 historical values are available."]
+      ],
       "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
       "highest": 1733785200000000,
       "records": 191,
@@ -45863,6 +46426,10 @@
      {
       "provider": "ElecPriceTibber",
       "error": null,
+      "messages": [
+       ["WARNING", "prediction.elecpricetibber", "No prediction needed. needed_slots=-120, hours=4, slots_per_hour=4, highest_orig_datetime=2024-12-11 22:00:00+00:00, start_datetime=2024-12-10 13:00:00+01:00"],
+       ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:15:00', '0 days 01:00:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
+      ],
       "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
       "highest": null,
       "records": 287,
@@ -46592,6 +47159,10 @@
      {
       "provider": "FeedInTariffTibber",
       "error": null,
+      "messages": [
+       ["WARNING", "prediction.feedintarifftibber", "Tibber feed-in tariff update failed (FeedInTariffTibber requires native 15-minute prices; received 3600-second intervals); retaining existing 15-minute data."],
+       ["WARNING", "prediction.elecpricetibber", "Using median fallback for Tibber electricity prices because only 96 historical values are available."]
+      ],
       "outgoing": ["POST https://api.tibber.com/v1-beta/gql"],
       "highest": 1733785200000000,
       "records": 191,
@@ -46851,6 +47422,7 @@
      {
       "provider": "FeedInTariffDvhubOnline",
       "error": null,
+      "messages": [],
       "outgoing": ["GET https://dvhub.online/api/prices?start=2024-12-08&end=2024-12-10&zone=DE-LU"],
       "highest": 1733870700000000,
       "records": 96,
@@ -47342,6 +47914,9 @@
      {
       "provider": "FeedInTariffDvhubOnline",
       "error": null,
+      "messages": [
+       ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 00:15:00', '0 days 00:45:00', '0 days 01:15:00']\nLength: 3, dtype: timedelta64[us]; resampled to fixed 15-minutes grid keeping gaps"]
+      ],
       "outgoing": ["GET https://dvhub.online/api/prices?start=2024-12-08&end=2024-12-10&zone=DE-LU"],
       "highest": 1733870700000000,
       "records": 96,
@@ -47833,6 +48408,7 @@
      {
       "provider": "FeedInTariffDvhubOnline",
       "error": null,
+      "messages": [],
       "outgoing": ["GET https://dvhub.online/api/prices?start=2024-12-08&end=2024-12-10&zone=DE-LU"],
       "highest": 1733801400000000,
       "records": 96,
@@ -48016,6 +48592,9 @@
      {
       "provider": "FeedInTariffDvhubOnline",
       "error": null,
+      "messages": [
+       ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n[]\nLength: 0, dtype: timedelta64[us]; resampled to fixed 15-minutes grid keeping gaps"]
+      ],
       "outgoing": ["GET https://dvhub.online/api/prices?start=2024-12-08&end=2024-12-10&zone=DE-LU"],
       "highest": 1733788800000000,
       "records": 96,
@@ -48131,6 +48710,12 @@
      {
       "provider": "FeedInTariffDvhubOnline",
       "error": ["ConnectionError", "EOS parity: fixture fails GET https://dvhub.online/api/prices?start=2024-12-08&end=2024-12-10&zone=AT"],
+      "messages": [
+       ["INFO", "prediction.priceabc", "FeedInTariffDvhubOnline: market changed from DE-LU to AT, dropping the retained prices"],
+       ["WARNING", "prediction.feedintariffdvhubonline", "dvhub.online price request attempt 1/3 failed: EOS parity: fixture fails GET https://dvhub.online/api/prices?start=2024-12-08&end=2024-12-10&zone=AT"],
+       ["WARNING", "prediction.feedintariffdvhubonline", "dvhub.online price request attempt 2/3 failed: EOS parity: fixture fails GET https://dvhub.online/api/prices?start=2024-12-08&end=2024-12-10&zone=AT"],
+       ["WARNING", "prediction.feedintariffdvhubonline", "dvhub.online price request attempt 3/3 failed: EOS parity: fixture fails GET https://dvhub.online/api/prices?start=2024-12-08&end=2024-12-10&zone=AT"]
+      ],
       "outgoing": ["GET https://dvhub.online/api/prices?start=2024-12-08&end=2024-12-10&zone=AT", "GET https://dvhub.online/api/prices?start=2024-12-08&end=2024-12-10&zone=AT", "GET https://dvhub.online/api/prices?start=2024-12-08&end=2024-12-10&zone=AT"],
       "highest": null,
       "records": 96,
@@ -48238,6 +48823,9 @@
      {
       "provider": "FeedInTariffDvhubOnline",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.priceabc", "FeedInTariffDvhubOnline: market changed from DE-LU to AT, dropping the retained prices"]
+      ],
       "outgoing": ["GET https://dvhub.online/api/prices?start=2024-12-08&end=2024-12-10&zone=AT"],
       "highest": 1733791500000000,
       "records": 96,
@@ -48369,6 +48957,10 @@
      {
       "provider": "ElecPriceEnergyCharts",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+       ["WARNING", "prediction.elecpriceenergycharts", "No electricity price prediction needed. needed_slots=-1, hours=4, resolution_seconds=3600, highest_orig_datetime=2024-12-10 04:00:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"]
+      ],
       "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10"],
       "highest": 1733803200000000,
       "records": 24,
@@ -48498,6 +49090,10 @@
      {
       "provider": "FeedInTariffEnergyCharts",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: None, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+       ["WARNING", "prediction.feedintariffenergycharts", "No feed-in tariff prediction needed. needed_slots=-1, hours=4, resolution_seconds=3600, highest_orig_datetime=2024-12-10 04:00:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"]
+      ],
       "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10"],
       "highest": 1733803200000000,
       "records": 24,
@@ -48629,6 +49225,11 @@
      {
       "provider": "ElecPriceEnergyCharts",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: 2024-12-10 04:00:00+00:00, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+       ["WARNING", "prediction.elecpriceenergycharts", "No electricity price prediction needed. needed_slots=-3, hours=4, resolution_seconds=3600, highest_orig_datetime=2024-12-10 06:00:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"],
+       ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 01:00:00', '0 days 02:00:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
+      ],
       "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10"],
       "highest": 1733810400000000,
       "records": 56,
@@ -48818,6 +49419,11 @@
      {
       "provider": "FeedInTariffEnergyCharts",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: 2024-12-10 04:00:00+00:00, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+       ["WARNING", "prediction.feedintariffenergycharts", "No feed-in tariff prediction needed. needed_slots=-3, hours=4, resolution_seconds=3600, highest_orig_datetime=2024-12-10 06:00:00+00:00, start_datetime=2024-12-10 00:00:00+01:00"],
+       ["WARNING", "prediction.priceabc", "raw_price_amt_wh has non uniform spacing <TimedeltaArray>\n['0 days 01:00:00', '0 days 02:00:00']\nLength: 2, dtype: timedelta64[us]; resampled to fixed 15-minutes grid with forward filling gaps"]
+      ],
       "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10"],
       "highest": 1733810400000000,
       "records": 56,
@@ -49009,6 +49615,11 @@
      {
       "provider": "ElecPriceEnergyCharts",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.elecpriceenergycharts", "Update ElecPriceEnergyCharts is needed, last in history: 2024-12-10 06:00:00+00:00, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+       ["WARNING", "prediction.elecpriceenergycharts", "Energy-Charts electricity price update failed (No Energy-Charts electricity price data available); keeping existing history until 2024-12-10 06:00:00+00:00 and extrapolating the remaining slots via ETS."],
+       ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 14 values."]
+      ],
       "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10"],
       "highest": 1733810400000000,
       "records": 64,
@@ -49238,6 +49849,11 @@
      {
       "provider": "FeedInTariffEnergyCharts",
       "error": null,
+      "messages": [
+       ["INFO", "prediction.feedintariffenergycharts", "Update FeedInTariffEnergyCharts is needed, last in history: 2024-12-10 06:00:00+00:00, force_update=False, start_datetime=2024-11-05 00:00:00+01:00"],
+       ["WARNING", "prediction.feedintariffenergycharts", "Energy-Charts feed-in tariff update failed (No Energy-Charts feed-in tariff data available); keeping existing history until 2024-12-10 06:00:00+00:00 and extrapolating the remaining slots via ETS."],
+       ["WARNING", "prediction.priceabc", "Using median fallback to predict prices with only 14 values."]
+      ],
       "outgoing": ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10"],
       "highest": 1733810400000000,
       "records": 64,

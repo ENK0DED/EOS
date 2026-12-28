@@ -276,14 +276,7 @@ fn price(
                 training,
                 models.background.is_some(),
             )
-            .map(|fallback| {
-                if let Some(reason) = fallback {
-                    eos_log::warning!(
-                        "prediction.elecpriceresidualload",
-                        "ElecPriceResidualLoad: falling back to ETS ({reason})"
-                    );
-                }
-            })
+            .map(drop)
         }
         _ => Err(DataError::value("Unknown electricity price provider")),
     };
@@ -409,7 +402,7 @@ fn update_tariff(
         }
         energycharts::PROVIDER_ID | FEED_IN_SMARD => {
             let smard = settings(config, "elecprice", "smard")?;
-            let inputs = energycharts::EnergyChartsInputs {
+            let mut inputs = energycharts::EnergyChartsInputs {
                 horizon,
                 bidding_zone: text(
                     settings(config, "feedintariff", "energycharts")?,
@@ -441,7 +434,8 @@ fn update_tariff(
                 force_update: u.force_update,
             };
             let mirror = energycharts::mirror_prices(
-                &inputs,
+                sequence,
+                &mut inputs,
                 state,
                 u.others.selected_sequence(config, "elecprice"),
             )?;

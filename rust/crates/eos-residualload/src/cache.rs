@@ -282,8 +282,9 @@ impl DataCache {
         }
         r.0.is_empty().then_some(records)
     }
-    pub(crate) fn archive_missing(&self) -> bool {
-        std::fs::symlink_metadata(self.folder.join(format!("calibration_{BASIS_VERSION}.rl")))
+    /// Whether there is no such file. One that cannot be read is not missing.
+    pub(crate) fn missing(&self, name: &str) -> bool {
+        std::fs::symlink_metadata(self.folder.join(name))
             .is_err_and(|e| e.kind() == std::io::ErrorKind::NotFound)
     }
     pub(crate) fn archive(&self) -> Option<Vec<u8>> {
