@@ -61,7 +61,9 @@
   "s18": {"$nd": {"dtype": "<f8", "shape": [2, 40], "zlib": "eNpjYACBD/YMo/QoPQA0AJRLXrE="}},
   "s19": {"$nd": {"dtype": "<f8", "shape": [2, 24], "zlib": "eNpjYACBD/YMo/SA0AAihjjR"}},
   "s20": {"$nd": {"dtype": "<f8", "shape": [1, 6], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
-  "s21": {"$nd": {"dtype": "<f8", "shape": [1, 6], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/"}}
+  "s21": {"$nd": {"dtype": "<f8", "shape": [1, 6], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/"}},
+  "s22": {"$nd": {"dtype": "<f8", "shape": [3, 40], "zlib": "eNpjYBgFo2AUDFUAAAPAAAE="}},
+  "s23": {"$nd": {"dtype": "<f8", "shape": [3, 40], "zlib": "eNpjYACBD/YMo/QoPUoPORoAKK+OCQ=="}}
  },
  "calls": [
   {
@@ -257,6 +259,21 @@
     "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [0, 0], "b64": ""}},
     "appliance_starts": {"$shared": "s2"},
     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 0], "b64": ""}}
+   }
+  },
+  {
+   "label": "standby",
+   "args": {
+    "scenario": "standby"
+   },
+   "result": {
+    "battery_grid_charge": {"$shared": "s22"},
+    "battery_discharge_limit": {"$shared": "s23"},
+    "battery_pv_charge": {"$shared": "s23"},
+    "battery_export": {"$shared": "s22"},
+    "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [0, 40], "b64": ""}},
+    "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [0, 1], "b64": ""}},
+    "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 40], "b64": ""}}
    }
   }
  ]

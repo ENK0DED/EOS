@@ -1,0 +1,255 @@
+{
+ "format": "eos-golden/3",
+ "case": "kernel/core/idle_standby_wh",
+ "function": "akkudoktoreos.optimization.kernel.core:idle_standby_wh",
+ "description": "The inverters of the problem standby (battery 1, none, battery 0 without standby, battery 2): every inverter idle, one left out, batteries that discharged or are to be charged from the grid, an inverter without battery with a grid charge level (it stays idle), no inverter; negative levels and energies, NaN.",
+ "reference": {
+  "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
+  "python": "3.13.13",
+  "lock": "f4308e1a7c924b50e665dd134cec9d59c572392790a48d5d74553b9fb1c0676f",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.2",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.2",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.168.4"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<f8", "shape": [4, 9], "zlib": "eNr7F1p2ZULtCof567R/PeR4b6+RvP/Tca739gxg8KOeAQUIOKDyP9h7dFxSYvJxc2CbuP/aE4utDnECYUYxM9/bq+9/k+Xx8i0Oc9DBh/3Pw1WCD3i7OhhN9nvCqrjN4bYoS50kxzv78j2rfc7lEmsOAnzbEL19mepahzzJZx8CXN/Zqy0UFJhSiW7OB3tUXRww/zm829T+48VbLwcAS9BFdg=="}},
+  "s1": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}},
+  "s2": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
+  "s3": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAClA"}},
+  "s4": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8="}}
+ },
+ "calls": [
+  {
+   "label": "all idle",
+   "args": {
+    "i_fields": {"$shared": "s0"},
+    "grid_factor": {"$shared": "s1"},
+    "discharged_raw": {"$shared": "s2"},
+    "slot_h": {"$f64": "3fe8000000000000", "repr": "0.75"},
+    "scale": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "left_out": -1
+   },
+   "result": {"$f64": "405a7220496f772b", "repr": "105.78322063336661"}
+  },
+  {
+   "label": "inverter 0 left out",
+   "args": {
+    "i_fields": {"$shared": "s0"},
+    "grid_factor": {"$shared": "s1"},
+    "discharged_raw": {"$shared": "s2"},
+    "slot_h": {"$f64": "3fe8000000000000", "repr": "0.75"},
+    "scale": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "left_out": 0
+   },
+   "result": {"$f64": "4052159f7c608410", "repr": "72.33785924363497"}
+  },
+  {
+   "label": "inverter 1 left out",
+   "args": {
+    "i_fields": {"$shared": "s0"},
+    "grid_factor": {"$shared": "s1"},
+    "discharged_raw": {"$shared": "s2"},
+    "slot_h": {"$f64": "3fe8000000000000", "repr": "0.75"},
+    "scale": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "left_out": 1
+   },
+   "result": {"$f64": "405275b82a41d634", "repr": "73.83936554364556"}
+  },
+  {
+   "label": "inverter 3 left out",
+   "args": {
+    "i_fields": {"$shared": "s0"},
+    "grid_factor": {"$shared": "s1"},
+    "discharged_raw": {"$shared": "s2"},
+    "slot_h": {"$f64": "3fe8000000000000", "repr": "0.75"},
+    "scale": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "left_out": 3
+   },
+   "result": {"$f64": "405058e8ec3c9412", "repr": "65.3892164794527"}
+  },
+  {
+   "label": "an inverter left out that there is none of",
+   "args": {
+    "i_fields": {"$shared": "s0"},
+    "grid_factor": {"$shared": "s1"},
+    "discharged_raw": {"$shared": "s2"},
+    "slot_h": {"$f64": "3fe8000000000000", "repr": "0.75"},
+    "scale": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "left_out": 4
+   },
+   "result": {"$f64": "405a7220496f772b", "repr": "105.78322063336661"}
+  },
+  {
+   "label": "left out -2",
+   "args": {
+    "i_fields": {"$shared": "s0"},
+    "grid_factor": {"$shared": "s1"},
+    "discharged_raw": {"$shared": "s2"},
+    "slot_h": {"$f64": "3fe8000000000000", "repr": "0.75"},
+    "scale": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "left_out": -2
+   },
+   "result": {"$f64": "405a7220496f772b", "repr": "105.78322063336661"}
+  },
+  {
+   "label": "battery 1 discharged",
+   "args": {
+    "i_fields": {"$shared": "s0"},
+    "grid_factor": {"$shared": "s1"},
+    "discharged_raw": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAAABAAAAAAAAAAAAAAAAAAAA"}},
+    "slot_h": {"$f64": "3fe8000000000000", "repr": "0.75"},
+    "scale": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "left_out": -1
+   },
+   "result": {"$f64": "4052159f7c608410", "repr": "72.33785924363497"}
+  },
+  {
+   "label": "battery 2 discharged",
+   "args": {
+    "i_fields": {"$shared": "s0"},
+    "grid_factor": {"$shared": "s1"},
+    "discharged_raw": {"$shared": "s3"},
+    "slot_h": {"$f64": "3fe8000000000000", "repr": "0.75"},
+    "scale": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "left_out": -1
+   },
+   "result": {"$f64": "405058e8ec3c9412", "repr": "65.3892164794527"}
+  },
+  {
+   "label": "battery 2 discharged, its inverter left out",
+   "args": {
+    "i_fields": {"$shared": "s0"},
+    "grid_factor": {"$shared": "s1"},
+    "discharged_raw": {"$shared": "s3"},
+    "slot_h": {"$f64": "3fe8000000000000", "repr": "0.75"},
+    "scale": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "left_out": 3
+   },
+   "result": {"$f64": "405058e8ec3c9412", "repr": "65.3892164794527"}
+  },
+  {
+   "label": "inverter 0 charges",
+   "args": {
+    "i_fields": {"$shared": "s0"},
+    "grid_factor": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAA4D8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}},
+    "discharged_raw": {"$shared": "s2"},
+    "slot_h": {"$f64": "3fe8000000000000", "repr": "0.75"},
+    "scale": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "left_out": -1
+   },
+   "result": {"$f64": "4052159f7c608410", "repr": "72.33785924363497"}
+  },
+  {
+   "label": "the inverter without battery has a level",
+   "args": {
+    "i_fields": {"$shared": "s0"},
+    "grid_factor": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAAAAAAAAAAAADwPwAAAAAAAAAAAAAAAAAAAAA="}},
+    "discharged_raw": {"$shared": "s2"},
+    "slot_h": {"$f64": "3fe8000000000000", "repr": "0.75"},
+    "scale": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "left_out": -1
+   },
+   "result": {"$f64": "405a7220496f772b", "repr": "105.78322063336661"}
+  },
+  {
+   "label": "all charge",
+   "args": {
+    "i_fields": {"$shared": "s0"},
+    "grid_factor": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8="}},
+    "discharged_raw": {"$shared": "s2"},
+    "slot_h": {"$f64": "3fe8000000000000", "repr": "0.75"},
+    "scale": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "left_out": -1
+   },
+   "result": {"$f64": "403ff1a07cb683da", "repr": "31.943855089721048"}
+  },
+  {
+   "label": "negative levels and energies",
+   "args": {
+    "i_fields": {"$shared": "s0"},
+    "grid_factor": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAA8L8AAAAAAADwvwAAAAAAAPC/AAAAAAAA8L8="}},
+    "discharged_raw": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA8L8AAAAAAADwvwAAAAAAAPC/"}},
+    "slot_h": {"$f64": "3fe8000000000000", "repr": "0.75"},
+    "scale": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "left_out": -1
+   },
+   "result": {"$f64": "405a7220496f772b", "repr": "105.78322063336661"}
+  },
+  {
+   "label": "NaN levels and energies",
+   "args": {
+    "i_fields": {"$shared": "s0"},
+    "grid_factor": {"$shared": "s4"},
+    "discharged_raw": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/"}},
+    "slot_h": {"$f64": "3fe8000000000000", "repr": "0.75"},
+    "scale": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "left_out": -1
+   },
+   "result": {"$f64": "405a7220496f772b", "repr": "105.78322063336661"}
+  },
+  {
+   "label": "a NaN level, the battery discharged",
+   "args": {
+    "i_fields": {"$shared": "s0"},
+    "grid_factor": {"$shared": "s4"},
+    "discharged_raw": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/"}},
+    "slot_h": {"$f64": "3fe8000000000000", "repr": "0.75"},
+    "scale": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "left_out": -1
+   },
+   "result": {"$f64": "403ff1a07cb683da", "repr": "31.943855089721048"}
+  },
+  {
+   "label": "a shorter first slot",
+   "args": {
+    "i_fields": {"$shared": "s0"},
+    "grid_factor": {"$shared": "s1"},
+    "discharged_raw": {"$shared": "s2"},
+    "slot_h": {"$f64": "3fe8000000000000", "repr": "0.75"},
+    "scale": {"$f64": "3fd7ae147ae147ae", "repr": "0.37"},
+    "left_out": -1
+   },
+   "result": {"$f64": "404391e4b138e26c", "repr": "39.13979163434564"}
+  },
+  {
+   "label": "no inverter",
+   "args": {
+    "i_fields": {"$nd": {"dtype": "<f8", "shape": [0, 9], "b64": ""}},
+    "grid_factor": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "discharged_raw": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "slot_h": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "scale": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "left_out": -1
+   },
+   "result": {"$f64": "0000000000000000", "repr": "0.0"}
+  }
+ ]
+}

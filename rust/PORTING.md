@@ -1169,6 +1169,23 @@ from realistic problems.
   (`kernel/problem/scenario`), its random plans once (`kernel/simulate/plans`); every
   other case names the scenario and the position of the plan, and the Rust test builds
   both from those two cases (`rust/crates/eos-kernel/tests/support/mod.rs`).
+- **A scenario is added behind the others.** The seed of the random plans of a problem
+  follows from its place in `kernelscenarios.py:_BUILDERS`, and the objective and search
+  targets build on those plans: a new scenario or one-slot problem goes to the end
+  (`_later_edges`), or every case of the packages above changes.
+- **The standby of idle inverters needs its own problems.** It is drawn only in slots
+  without PV, it takes part of the grid import limit before a held battery shaves the
+  peak, and a discharge ends that of its own inverter only. Random plans over a problem
+  with standby powers (scenario `standby`) show the sums; which inverter is left out and
+  the rule for the residue above the limit show only in the one-slot problems
+  `standbyshave`, `standbypair` and `standbyresidue` and in the calls of
+  `kernel/core/shave_peak` that start with "standby:".
+- **A PV charge ceiling is a factor in `battery_pv_charge`, not a flag.** Values from 1 on
+  leave the limits of the battery, values at or below 0 (and NaN) store nothing, values
+  between are that share of the rated charge power as energy of the slot, scaled by the
+  part of slot 0 still ahead (`kernel/simulate/simulate` "ceiling: ..." and
+  "ceilingpart: ..."). `< 1.0` and `<= 1.0` give the same results there: at 1 the
+  ceiling is the charge cap of the battery itself.
 
 ## scipy (`eos-scipy`)
 

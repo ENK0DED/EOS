@@ -61,6 +61,7 @@ def planning_problem(scenario: str, changes: dict[str, Any]) -> dict[str, Any]:
         "tail_load_wh": problem.tail_load_wh,
         "tail_import_price_per_wh": problem.tail_import_price_per_wh,
         "tail_feed_in_tariff_per_wh": problem.tail_feed_in_tariff_per_wh,
+        "load_margin_wh": problem.load_margin_wh,
     }
 
 
@@ -127,7 +128,8 @@ def _problem_case() -> Case:
         "The validation on the problem small (6 slots, a battery, an inverter) with some "
         "arguments replaced: valid ones, every message, and pairs of faults that show the "
         "order of the checks. Rust cannot build the calls whose label starts with "
-        "'python only' (a series with two dimensions, an int in the message). A series "
+        "'python only' (a series with two dimensions, an int in the message). A load margin is "
+        "empty or has a value per slot, none of them negative (a NaN is not). A series "
         "without dimension is the series of its one value, and the int 1 is the fraction 1.0: "
         "Rust replays those with the values they become.",
     )
@@ -179,6 +181,9 @@ def _problem_case() -> Case:
     call("appliances without cycles", appliances=(appliance, appliance))
     call("appliances with cycles", appliances=(appliance, appliance), appliance_cycles=(3, 0))
     call("a thermal device", thermal=(ts.rough_thermal(SEED, _SLOTS, 2),))
+    call("a load margin", load_margin_wh=series * 0.25)
+    call("a load margin with a NaN and zeros", load_margin_wh=[0.0, -0.0, NAN, 1.0, INF, 0.0])
+    call("a load margin of ints", load_margin_wh=(0, 1, 2, 3, 4, 5))
 
     # Every message, in the order of the checks.
     call("load_wh is shorter", load_wh=series[:5].copy())
@@ -188,6 +193,10 @@ def _problem_case() -> Case:
     call("one tail is missing", **{**tails, "tail_load_wh": np.zeros(0)})
     call("one tail is longer", **{**tails, "tail_feed_in_tariff_per_wh": np.zeros(5)})
     call("only one tail", tail_import_price_per_wh=tail)
+    call("a load margin that is shorter", load_margin_wh=series[:5].copy())
+    call("a load margin of one value", load_margin_wh=[1.0])
+    call("a load margin with a negative value", load_margin_wh=[0.0, 0.0, -5e-324, 0.0, 0.0, 0.0])
+    call("a load margin that is shorter and negative", load_margin_wh=[-1.0])
     for label, duration in (("0", 0.0), ("-0.0", -0.0), ("negative", -0.25), ("NaN", NAN)):
         call(f"a slot duration that is {label}", slot_duration_h=duration)
     for fraction in (0.0, -0.0, -0.5, 1.0000000000000002, 2.0, 1e16, 1.5e-7, NAN, INF, -INF):
@@ -229,6 +238,8 @@ def _problem_case() -> Case:
     # Two faults: the first check wins.
     call("load_wh is shorter, tails differ", load_wh=np.zeros(1), tail_pv_wh=tail)
     call("tails differ, slot duration 0", tail_pv_wh=tail, slot_duration_h=0.0)
+    call("tails differ, a negative load margin", tail_pv_wh=tail, load_margin_wh=-series)
+    call("a negative load margin, slot duration 0", load_margin_wh=-series, slot_duration_h=0.0)
     call("slot duration 0, first slot fraction 2", slot_duration_h=0.0, first_slot_fraction=2.0)
     call("first slot fraction 2, no inverter", first_slot_fraction=2.0, inverters=())
     call("no inverter, vehicle not marked", inverters=(), vehicles=(battery,))
@@ -244,6 +255,7 @@ def _problem_case() -> Case:
     call("python only: pv_wh with two dimensions", pv_wh=np.zeros((2, _SLOTS)))
     call("python only: load_wh with two dimensions", load_wh=np.zeros((1, _SLOTS)))
     call("python only: a tail with two dimensions", tail_load_wh=np.zeros((1, 4)))
+    call("python only: a load margin with two dimensions", load_margin_wh=np.zeros((1, _SLOTS)))
     call("python only: a first slot fraction that is the int 2", first_slot_fraction=2)
     # What Python turns into a value the Rust port has: np.ascontiguousarray makes a series
     # of the one value, and the int 1 is the float 1.0 in every later use.

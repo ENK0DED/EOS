@@ -32,7 +32,7 @@ pub mod problem;
 pub mod selfconsumption;
 pub mod simulate;
 
-pub use problem::{GridConnection, Plan, PlanningProblem, PlanningProblemArgs};
+pub use problem::{BatteryControls, GridConnection, Plan, PlanningProblem, PlanningProblemArgs};
 pub use simulate::{
     BatchResult, SimulationResult, ThermalResult, ThermalResultArgs, ThermalResultError,
     ThermalStart, initial_state, simulate, simulate_batch,

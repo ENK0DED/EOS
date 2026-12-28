@@ -33,6 +33,13 @@ of the reference and without a server (``tests/test_kernel*.py`` build theirs th
   sides of the 1e-9 within which the kernel takes the limit itself.
 - ``small``: six hour slots, one battery, one inverter (the base of the cases that change
   one argument of a problem).
+- ``standby``: slots of 0.75 h over 30 hours with a shorter first slot, so that half of them
+  have no PV. Four inverters with standby powers that use all bits of a double (one without
+  battery, one with a standby of 0), three batteries of which two shave peaks, a grid import
+  limit near the night load (the standby of the idle inverters decides whether it is kept), a
+  feed-in limit, direct marketing (a battery that exports at night supplies the standby), a
+  battery that starts above its maximum state of charge, and a load margin. Its plans hold PV
+  charge ceilings between 0 and 1.
 - ``nothing``: a horizon without slots.
 
 and problems that are not valid, to record how the kernel fails:
@@ -69,6 +76,9 @@ decision of the kernel that no other problem shows (the cases that use them say 
 - ``accap``: an inverter whose AC charge limit caps the whole charge, a shorter first slot.
 - ``ratesempty``, ``rateshalf``: a battery with the levels 0, 0.5 and 1, empty and half
   full.
+- ``standbyshave``, ``standbypair``, ``standbyresidue``: inverters with a standby power and a
+  grid import limit of 1 W.
+- ``ceiling``: an empty battery and PV of 1 Wh, for PV charge ceilings.
 """
 
 import math
@@ -841,6 +851,65 @@ def _flat() -> PlanningProblem:
     )
 
 
+def _standby() -> PlanningProblem:
+    rng = np.random.default_rng(SEED + 31)
+    slots = 40
+    slot_h = 0.75
+    fraction = float(rng.uniform(0.3, 0.8))
+
+    def battery(number: int) -> StorageParams:
+        return StorageParams(
+            capacity_wh=float(rng.uniform(4000.0, 12000.0)),
+            # Battery 1 starts above its ceiling (after a periodic full charge).
+            initial_soc_pct=99.0 if number == 1 else float(rng.uniform(30.0, 80.0)),
+            min_soc_pct=float(rng.uniform(0.0, 15.0)),
+            max_soc_pct=float(rng.uniform(85.0, 95.0)),
+            charging_efficiency=float(rng.uniform(0.85, 1.0)),
+            discharging_efficiency=float(rng.uniform(0.85, 1.0)),
+            max_charge_power_w=float(rng.uniform(1500.0, 4000.0)),
+            max_discharge_power_w=float(rng.uniform(1500.0, 4000.0)),
+            lcos_per_kwh=float(rng.uniform(0.0, 0.05)),
+            charge_rates=(0.0, 0.5, 1.0),
+            peak_shaving=number != 0,
+            discharge_floor_pct=(
+                tuple(float(v) for v in rng.uniform(0.0, 40.0, slots)) if number == 2 else None
+            ),
+        )
+
+    batteries = tuple(battery(number) for number in range(3))
+    inverters = tuple(
+        InverterParams(
+            max_power_w=float(rng.uniform(2500.0, 6000.0)),
+            battery_index=battery_index,
+            dc_to_ac_efficiency=float(rng.uniform(0.9, 0.99)),
+            ac_to_dc_efficiency=float(rng.uniform(0.9, 0.99)),
+            dc_to_ac_efficiency_curve=_rough_curve(rng, 4) if number == 0 else None,
+            ac_to_dc_efficiency_curve=_rough_curve(rng, 3) if number == 3 else None,
+            ac_charge_limits_total_charge=number == 3,
+            standby_power_w=0.0 if number == 2 else float(rng.uniform(5.0, 60.0)),
+        )
+        for number, battery_index in enumerate((1, None, 0, 2))
+    )
+    series = forecasts(
+        SEED + 31, slots, slot_h, first_slot_fraction=fraction, peak_w=9000.0, negative_tariff=True
+    )
+    margin = rng.uniform(0.0, 300.0, slots) * (rng.random(slots) < 0.4)
+    series["load_wh"] = series["load_wh"] + margin
+    return PlanningProblem(
+        slot_duration_h=slot_h,
+        **series,
+        batteries=batteries,
+        inverters=inverters,
+        grid=GridConnection(
+            import_limit_w=float(rng.uniform(450.0, 700.0)),
+            export_limit_w=float(rng.uniform(2500.0, 5000.0)),
+        ),
+        first_slot_fraction=fraction,
+        direct_marketing=True,
+        load_margin_wh=margin,
+    )
+
+
 def _single(
     pv: float = 0.0,
     load: float = 0.0,
@@ -945,6 +1014,43 @@ def _edges() -> dict[str, Any]:
     }
 
 
+def _later_edges() -> dict[str, Any]:
+    """Return the problems of one slot that were added behind the scenarios."""
+    return {
+        # A held battery that shaves peaks, an import limit of 1 W and a load of 1 Wh: without
+        # PV the standby of the inverter (0.25 W) takes its part of the limit.
+        "standbyshave": lambda: _single(
+            load=1.0,
+            battery=replace(_UNIT, peak_shaving=True),
+            grid=GridConnection(1.0),
+            inverters=(InverterParams(max_power_w=1.0, standby_power_w=0.25),),
+        ),
+        # The same with a second inverter without battery, whose standby the battery cannot end.
+        "standbypair": lambda: _single(
+            load=1.0,
+            battery=replace(_UNIT, peak_shaving=True),
+            grid=GridConnection(1.0),
+            inverters=(
+                InverterParams(max_power_w=1.0, standby_power_w=0.25),
+                InverterParams(max_power_w=1.0, battery_index=None, standby_power_w=0.125),
+            ),
+        ),
+        # A standby within 1e-9 above the import limit: the import is the limit itself.
+        "standbyresidue": lambda: _single(
+            grid=GridConnection(1.0),
+            inverters=(
+                InverterParams(max_power_w=1.0, battery_index=None, standby_power_w=1.0 + 5e-10),
+            ),
+        ),
+        # A PV charge ceiling: PV of 1 Wh, no load, a rated charge power of 1 W.
+        "ceiling": lambda: _single(pv=1.0, battery=replace(_UNIT, initial_soc_pct=0.0)),
+        # The same in a slot of which a tenth is ahead: the ceiling is energy of that tenth.
+        "ceilingpart": lambda: _single(
+            pv=1.0, battery=replace(_UNIT, initial_soc_pct=0.0), first_slot_fraction=0.1
+        ),
+    }
+
+
 _BUILDERS = {
     "house": _house,
     "many": _many,
@@ -968,11 +1074,13 @@ _BUILDERS = {
     "nantable": _nantable,
     "bare": _bare,
     "nanrange": _nanrange,
+    "standby": _standby,
+    **_later_edges(),
 }
 
 # The problems of one slot that each show one decision of the kernel. Not in ``VALID``: the
 # random plans of a valid problem would make most of them read outside the packed arrays.
-EDGES = tuple(_edges())
+EDGES = (*_edges(), *_later_edges())
 
 # The problems that are valid: every plan can be simulated.
 VALID = (
@@ -989,6 +1097,7 @@ VALID = (
     "flat",
     "small",
     "nothing",
+    "standby",
 )
 
 _built: dict[str, PlanningProblem] = {}
@@ -1011,7 +1120,9 @@ def names() -> tuple[str, ...]:
     return tuple(_BUILDERS)
 
 
-def random_plan(problem: PlanningProblem, seed: int, *, rough: bool = False) -> Plan:
+def random_plan(
+    problem: PlanningProblem, seed: int, *, rough: bool = False, ceilings: bool = False
+) -> Plan:
     """Return a random plan for a problem.
 
     Args:
@@ -1022,6 +1133,8 @@ def random_plan(problem: PlanningProblem, seed: int, *, rough: bool = False) -> 
             a full discharge ceiling, starts of the appliance cycles in the horizon (or none),
             heat of the operating table. True for any numbers around them: levels between
             the allowed ones, below 0 and above 1, starts before and behind the horizon.
+        ceilings: Whether four in ten PV charge permissions of a plan on the allowed values are
+            a ceiling between 0 and 1.
 
     Returns:
         The plan.
@@ -1044,6 +1157,9 @@ def random_plan(problem: PlanningProblem, seed: int, *, rough: bool = False) -> 
         plan.battery_grid_charge[index] = charge
         plan.battery_discharge_limit[index] = rng.choice([0.0, 0.5, 1.0, 1.0], slots)
         plan.battery_pv_charge[index] = rng.choice([0.0, 1.0, 1.0], slots)
+        if ceilings:
+            limited = rng.random(slots) < 0.4
+            plan.battery_pv_charge[index, limited] = rng.uniform(0.0, 1.0, int(limited.sum()))
         export = rng.choice([0.0, 0.0, 0.5, 1.0], slots)
         plan.battery_export[index] = export
         # As in the search, an export level comes with the full discharge ceiling.
@@ -1087,6 +1203,7 @@ def random_plans(
     *,
     rough_from: Optional[int] = None,
     hollow: bool = False,
+    ceilings: bool = False,
 ) -> list[Plan]:
     """Return ``count`` random plans.
 
@@ -1099,7 +1216,7 @@ def random_plans(
         if rough and hollow:
             plans.append(hollow_plan(problem, seed + position))
         else:
-            plans.append(random_plan(problem, seed + position, rough=rough))
+            plans.append(random_plan(problem, seed + position, rough=rough, ceilings=ceilings))
     return plans
 
 

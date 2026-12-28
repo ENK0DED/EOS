@@ -136,6 +136,25 @@ def shave_peak_each(
     return np.array(rows)
 
 
+def idle_standby_wh_each(
+    i_fields: np.ndarray,
+    grid_factor: np.ndarray,
+    discharged_raw: np.ndarray,
+    slot_h: float,
+    scale: np.ndarray,
+    left_out: np.ndarray,
+) -> np.ndarray:
+    """Call ``core.idle_standby_wh`` for each row of the arrays."""
+    return np.array(
+        [
+            core.idle_standby_wh(i_fields, factors, raw, slot_h, float(part), int(out))
+            for factors, raw, part, out in zip(
+                grid_factor, discharged_raw, scale, left_out, strict=True
+            )
+        ]
+    )
+
+
 def run_plan(
     scenario: str,
     start_slot: int,
@@ -531,7 +550,11 @@ def _shave_cases(rng: np.random.Generator) -> list[Case]:
         "covers (the import is the limit itself), one that needs both, one above both, "
         "batteries that are not held, an inverter without capacity left, a reserve; and an "
         "excess 4e-13 and 4e-12 above what a nearly empty battery delivers (a delivery within "
-        "1e-12 of the excess counts as the whole of it).",
+        "1e-12 of the excess counts as the whole of it). Then the problem standby, whose "
+        "inverters have a standby power: counted, the standby of the idle inverters takes its "
+        "part of the limit (an import at the limit less the standby of the other inverters is "
+        "held, and the standby of the own inverter then decides), and an inverter is not idle "
+        "whose battery discharged or is to be charged from the grid.",
     )
     many = _packed("many")
     fields = many["s_fields"]
@@ -567,6 +590,64 @@ def _shave_cases(rng: np.random.Generator) -> list[Case]:
                 np.zeros(inverters), np.full(inverters, spare), slot, import_wh, cap, count_standby, 1.0, 1.0,
                 fields[:, sto.F_CAPACITY_WH] * floor,
             )  # fmt: skip
+    # The standby of the idle inverters takes its part of the limit (problem standby: the
+    # batteries 1 and 2 shave peaks behind the inverters 0 and 3; the inverter 2 has no
+    # standby, the inverter 1 no battery).
+    standby = _packed("standby")
+    s_fields = standby["s_fields"]
+    i_fields = standby["i_fields"]
+    slot_h = 0.75
+    rated = i_fields[:, inv.F_STANDBY_POWER_W] * slot_h
+    cap = 600.0 * slot_h
+    others = float(rated[1] + rated[2] + rated[3])
+    nearly_full = s_fields[:, sto.F_CAPACITY_WH] * 0.8
+    none = np.zeros(4)
+    quiet = np.zeros(3)
+    all_held = np.zeros((3, 1))
+    last_held = all_held.copy()
+    last_held[1] = 0.5
+    for label, limits, factors, raw, import_wh, limit_wh, count_standby in (
+        ("an import at the limit", all_held, none, quiet, cap, cap, True),
+        ("an import at the limit, standby not counted", all_held, none, quiet, cap, cap, False),
+        (
+            "an import at the limit less the standby of the other inverters",
+            all_held, none, quiet, cap - others, cap, True,
+        ),
+        (
+            "an import just above the limit less the standby of the other inverters",
+            all_held, none, quiet, float(np.nextafter(cap - others, INF)), cap, True,
+        ),
+        (
+            "an import at the limit less the standby of all inverters",
+            all_held, none, quiet, cap - float(rated.sum()), cap, True,
+        ),
+        ("an import far above the limit", all_held, none, quiet, cap + 900.0, cap, True),
+        (
+            "the battery of inverter 3 is to be charged from the grid",
+            all_held, np.array([0.0, 0.0, 0.0, 0.5]), quiet, cap, cap, True,
+        ),
+        (
+            "every battery is to be charged from the grid",
+            all_held, np.array([1.0, 0.0, 0.25, 0.5]), quiet, cap, cap, True,
+        ),
+        (
+            "a grid charge level of the inverter without battery does not count",
+            all_held, np.array([0.0, 1.0, 0.0, 0.0]), quiet, cap, cap, True,
+        ),
+        ("battery 0 has discharged", all_held, none, np.array([40.0, 0.0, 0.0]), cap, cap, True),
+        (
+            "the batteries 1 and 2 have discharged",
+            all_held, none, np.array([0.0, 40.0, 5e-324]), cap, cap, True,
+        ),
+        ("only battery 2 is held", last_held, none, quiet, cap, cap, True),
+        ("a limit below the standby", all_held, none, quiet, 30.0, 30.0, True),
+    ):
+        case.call(
+            f"standby: {label}",
+            s_fields, standby["s_tables"], nearly_full.copy(), raw.copy(), np.zeros(3),
+            np.zeros(3), i_fields, standby["curve_x"], standby["curve_y"], limits, factors,
+            np.full(4, 4000.0), 0, import_wh, limit_wh, count_standby, slot_h, 1.0, np.zeros(3),
+        )  # fmt: skip
     low = np.zeros(storages)
     low[1] = fields[1, sto.F_MIN_SOC_PCT] / 100.0 * fields[1, sto.F_CAPACITY_WH] + 180.0
     only_first = np.ones((3, 1))
@@ -606,6 +687,81 @@ def _shave_cases(rng: np.random.Generator) -> list[Case]:
             cap + rng.uniform(0.0, 1.1, SWEEP * 2) * rated, cap, slot_h, 1.0, np.zeros(count),
             np.zeros(packed["i_fields"].shape[0]), name == "rough",
         )  # fmt: skip
+    # Imports around the limit less the standby, with grid charge levels of some inverters.
+    # A generator of its own, so that the cases behind this one keep their numbers.
+    rng = np.random.default_rng(SEED + 1)
+    packed = _packed("standby")
+    s_fields = packed["s_fields"]
+    slot_h = 0.75
+    cap = 600.0 * slot_h
+    for label, factors in (
+        ("no grid charging", np.zeros(4)),
+        ("inverter 3 charges", np.array([0.0, 0.0, 0.0, 0.5])),
+        ("inverters 0 and 2 charge", np.array([1.0, 0.0, 0.5, 0.0])),
+    ):
+        each.call(
+            f"standby: imports around the limit, {label}",
+            s_fields, packed["s_tables"], s_fields[:, sto.F_CAPACITY_WH] * 0.85,
+            packed["i_fields"], packed["curve_x"], packed["curve_y"], np.zeros((3, 1)),
+            packed["i_fields"][:, inv.F_MAX_POWER_W] * slot_h, 0,
+            cap + rng.uniform(-120.0, 60.0, SWEEP * 2), cap, slot_h, 1.0, np.zeros(3), factors, True,
+        )  # fmt: skip
+    return [case, each]
+
+
+def _standby_cases() -> list[Case]:
+    rng = np.random.default_rng(SEED + 2)
+    case = Case(
+        "kernel/core/idle_standby_wh",
+        core.idle_standby_wh,
+        "The inverters of the problem standby (battery 1, none, battery 0 without standby, "
+        "battery 2): every inverter idle, one left out, batteries that discharged or are to be "
+        "charged from the grid, an inverter without battery with a grid charge level (it stays "
+        "idle), no inverter; negative levels and energies, NaN.",
+    )
+    i_fields = _packed("standby")["i_fields"]
+    none = np.zeros(4)
+    quiet = np.zeros(3)
+    for label, factors, raw, left_out in (
+        ("all idle", none, quiet, -1),
+        ("inverter 0 left out", none, quiet, 0),
+        ("inverter 1 left out", none, quiet, 1),
+        ("inverter 3 left out", none, quiet, 3),
+        ("an inverter left out that there is none of", none, quiet, 4),
+        ("left out -2", none, quiet, -2),
+        ("battery 1 discharged", none, np.array([0.0, 5e-324, 0.0]), -1),
+        ("battery 2 discharged", none, np.array([0.0, 0.0, 12.5]), -1),
+        ("battery 2 discharged, its inverter left out", none, np.array([0.0, 0.0, 12.5]), 3),
+        ("inverter 0 charges", np.array([0.5, 0.0, 0.0, 0.0]), quiet, -1),
+        ("the inverter without battery has a level", np.array([0.0, 1.0, 0.0, 0.0]), quiet, -1),
+        ("all charge", np.ones(4), quiet, -1),
+        ("negative levels and energies", -np.ones(4), -np.ones(3), -1),
+        ("NaN levels and energies", np.full(4, NAN), np.full(3, NAN), -1),
+        ("a NaN level, the battery discharged", np.full(4, NAN), np.ones(3), -1),
+    ):
+        case.call(label, i_fields, factors, raw, 0.75, 1.0, left_out)
+    case.call("a shorter first slot", i_fields, none, quiet, 0.75, 0.37, -1)
+    case.call("no inverter", np.zeros((0, inv.N_FIELDS)), np.zeros(0), np.zeros(0), 1.0, 1.0, -1)
+
+    each = Case(
+        "kernel/core/idle_standby_wh_each",
+        idle_standby_wh_each,
+        f"{SWEEP} random rows on the inverters of the problems standby and rough: grid charge "
+        "levels and discharged energies that are 0 for about half of the inverters and "
+        f"batteries, the part of the slot, the inverter left out (-1 for none). Seed {SEED}.",
+    )
+    for name in ("standby", "rough"):
+        fields = _packed(name)["i_fields"]
+        inverters = fields.shape[0]
+        each.call(
+            name,
+            fields,
+            rng.uniform(0.0, 1.0, (SWEEP, inverters)) * (rng.random((SWEEP, inverters)) < 0.5),
+            rng.uniform(0.0, 900.0, (SWEEP, 3)) * (rng.random((SWEEP, 3)) < 0.5),
+            ks.scenario(name).slot_duration_h,
+            rng.uniform(0.05, 1.0, SWEEP),
+            rng.integers(-1, inverters, SWEEP),
+        )
     return [case, each]
 
 
@@ -930,4 +1086,5 @@ def record() -> list[Case]:
         _run_plan_given_case(),
         _run_batch_case(),
         _run_batch_given_case(),
+        *_standby_cases(),
     ]

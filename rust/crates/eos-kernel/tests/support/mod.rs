@@ -115,6 +115,7 @@ fn set_argument(args: &mut PlanningProblemArgs, name: &str, value: &Value) -> Re
         "tail_load_wh" => args.tail_load_wh = series(value)?,
         "tail_import_price_per_wh" => args.tail_import_price_per_wh = series(value)?,
         "tail_feed_in_tariff_per_wh" => args.tail_feed_in_tariff_per_wh = series(value)?,
+        "load_margin_wh" => args.load_margin_wh = series(value)?,
         other => panic!("PlanningProblem has no argument {other:?}"),
     }
     Ok(())
@@ -132,7 +133,7 @@ pub fn change_arguments(args: &mut PlanningProblemArgs, changes: &Value) -> Resu
 pub fn problem_args(value: &Value) -> Result<PlanningProblemArgs, Error> {
     let mut args = PlanningProblemArgs::new(0.0, Vec::new(), Vec::new(), Vec::new(), Vec::new());
     let fields = value.as_map()?;
-    assert_eq!(fields.len(), 18, "PlanningProblem has 18 fields");
+    assert_eq!(fields.len(), 19, "PlanningProblem has 19 fields");
     change_arguments(&mut args, value)?;
     Ok(args)
 }

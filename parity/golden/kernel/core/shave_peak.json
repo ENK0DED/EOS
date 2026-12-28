@@ -2,7 +2,7 @@
  "format": "eos-golden/3",
  "case": "kernel/core/shave_peak",
  "function": "akkudoktoreos.optimization.kernel.core:shave_peak",
- "description": "The held batteries of the problem many that shave peaks (batteries 1 and 2): no limit (NaN), an import below, at and above the limit, an excess the first battery covers (the import is the limit itself), one that needs both, one above both, batteries that are not held, an inverter without capacity left, a reserve; and an excess 4e-13 and 4e-12 above what a nearly empty battery delivers (a delivery within 1e-12 of the excess counts as the whole of it).",
+ "description": "The held batteries of the problem many that shave peaks (batteries 1 and 2): no limit (NaN), an import below, at and above the limit, an excess the first battery covers (the import is the limit itself), one that needs both, one above both, batteries that are not held, an inverter without capacity left, a reserve; and an excess 4e-13 and 4e-12 above what a nearly empty battery delivers (a delivery within 1e-12 of the excess counts as the whole of it). Then the problem standby, whose inverters have a standby power: counted, the standby of the idle inverters takes its part of the limit (an import at the limit less the standby of the other inverters is held, and the standby of the own inverter then decides), and an inverter is not idle whose battery discharged or is to be charged from the grid.",
  "reference": {
   "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
   "python": "3.13.13",
@@ -89,13 +89,31 @@
   "s46": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAAAADUMSB7ve+BQGZmZmZmZm5AAAAAAAAAAAAAAAAAAAAAAA=="}},
   "s47": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAAAACpuqB/d/iAQFyPwvUoXGtAAAAAAAAAAAAAAAAAAAAAAA=="}},
   "s48": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "VtEXIOIBq0AAAAAAAECvQAAAAAAAQK9ACtejcD2KrUA="}},
-  "s49": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAAAAAL16NwPeqIQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}},
-  "s50": {"$nd": {"dtype": "<f8", "shape": [3, 1], "b64": "AAAAAAAA8D8AAAAAAAAAAAAAAAAAAPA/"}},
-  "s51": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAICELkEAAAAAgIQuQQAAAACAhC5BAAAAAICELkE="}},
-  "s52": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAAAAAL16NwPUqDQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}},
-  "s53": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAAAAD//////39mQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}},
-  "s54": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAAAAAUrkfheqRjQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}},
-  "s55": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "kNxntnODLkEAAAAAgIQuQQAAAACAhC5BAAAAAICELkE="}}
+  "s49": {"$nd": {"dtype": "<f8", "shape": [3, 20], "zlib": "eNqrqnc4zaZz3GGRciO3dtM7+5C/G1tet76xf7UgbcMLmVUO8bo5eVpnVjlUvFh9kZfTx8G5fcMEhf0SDs8uzO4Nfx/mcPxghny160J7BiJBhhpbvqJzo/1nxTVLJ+UssV9oWDP1/7PF9ht++LSsm7rYgV3p4iV5ySUOMPVNf7o1jPr2OhSuXt6gZPPGnq2ZWZyh6q39M/ZvcosWLXUI0Ov+u01gGUT9gQiHnHW/DCUmf7X3+XGXZe2dUId6ntlt874tJtp9Irf83kUIdts3aaetWrtshf3hoOnBm7RX2L9ptZj+03KBw54kDbvOngVQ932wN/p9nPds3SGHGPNHwhwzXts39So1swu8s8/8+8tSrGuhw9Fdc/QOuKxwmJ0QFdwmH+jwxkP0S76vukPZGfZtPevCHQwqUybKeqwg2n0pjRtyOhe02j85GnkiIWOdvXjN2tz3P5fay9X8CFP0n+Ug0vNVaYLxIrj7AAcvnXY="}},
+  "s50": {"$nd": {"dtype": "<f8", "shape": [3, 4, 101], "zlib": "eNrtwTEBAAAAwqD1T20ND6AAAAAAAAAAAAB4NCXgAAE="}},
+  "s51": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "+2UACZ+JwkACyjzt9KS3QIQrc3yul71A"}},
+  "s52": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
+  "s53": {"$nd": {"dtype": "<f8", "shape": [4, 9], "zlib": "eNr7F1p2ZULtCof567R/PeR4b6+RvP/Tca739gxg8KOeAQUIOKDyP9h7dFxSYvJxc2CbuP/aE4utDnECYUYxM9/bq+9/k+Xx8i0Oc9DBh/3Pw1WCD3i7OhhN9nvCqrjN4bYoS50kxzv78j2rfc7lEmsOAnzbEL19mepahzzJZx8CXN/Zqy0UFJhSiW7OB3tUXRww/zm829T+48VbLwcAS9BFdg=="}},
+  "s54": {"$nd": {"dtype": "<f8", "shape": [4, 2, 4], "zlib": "eNqT6Reymyp52d733oE7dZfu2Bv9u5dX2ffEflLEpqCf+W/tGYY48Jc2m/E9dq+9Drvumxlnbtqf+LK+W3jhfbi/AOWxHS4="}},
+  "s55": {"$nd": {"dtype": "<f8", "shape": [4, 2, 4], "zlib": "eNrzZjpYftz2tT33cU4B87aX9jv2BUREF7yyVzrN2Zoy7aU9wxAH00+zdj41fmO/RO6C58nEt/aNGTYff257C/cXAFp2G4g="}},
+  "s56": {"$nd": {"dtype": "<f8", "shape": [3, 1], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
+  "s57": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "+2UACZ+JwkBRjaM+tUi3QIQrc3yul71A"}},
+  "s58": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAAA6LE+m6w9XQAAAAAAAAAAA"}},
+  "s59": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAAA4x7dRWj5VQAAAAAAAAAAA"}},
+  "s60": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAAAQhGB8nxVSQAAAAAAAAAAA"}},
+  "s61": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "4PscBFOvrkAAAAAAAECvQAAAAAAAQK9AAAAAAABAr0A="}},
+  "s62": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "+2UACZ+JwkBLCEJrOHy3QIQrc3yul71A"}},
+  "s63": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAACP22D9QF5EQAAAAAAAAAAA"}},
+  "s64": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAAAxwwtMEsNCQAAAAAAAAAAA"}},
+  "s65": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAADgg7Z8oPE/QAAAAAAAAAAA"}},
+  "s66": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "+JIGvxwAr0AAAAAAAECvQAAAAAAAQK9AAAAAAABAr0A="}},
+  "s67": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAAAAAL16NwPeqIQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}},
+  "s68": {"$nd": {"dtype": "<f8", "shape": [3, 1], "b64": "AAAAAAAA8D8AAAAAAAAAAAAAAAAAAPA/"}},
+  "s69": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAICELkEAAAAAgIQuQQAAAACAhC5BAAAAAICELkE="}},
+  "s70": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAAAAAL16NwPUqDQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}},
+  "s71": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAAAAD//////39mQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}},
+  "s72": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAAAAAUrkfheqRjQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}},
+  "s73": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "kNxntnODLkEAAAAAgIQuQQAAAACAhC5BAAAAAICELkE="}}
  },
  "calls": [
   {
@@ -1065,20 +1083,459 @@
    }
   },
   {
+   "label": "standby: an import at the limit",
+   "args": {
+    "s_fields": {"$shared": "s49"},
+    "s_tables": {"$shared": "s50"},
+    "soc": {"$shared": "s51"},
+    "discharged_raw": {"$shared": "s52"},
+    "discharged_dc": {"$shared": "s52"},
+    "discharged_ac": {"$shared": "s52"},
+    "i_fields": {"$shared": "s53"},
+    "curve_x": {"$shared": "s54"},
+    "curve_y": {"$shared": "s55"},
+    "plan_discharge_limit": {"$shared": "s56"},
+    "grid_factor": {"$shared": "s8"},
+    "spare": {"$shared": "s9"},
+    "slot": 0,
+    "import_wh": {"$f64": "407c200000000000", "repr": "450.0"},
+    "import_cap": {"$f64": "407c200000000000", "repr": "450.0"},
+    "count_standby": true,
+    "slot_h": {"$f64": "3fe8000000000000", "repr": "0.75"},
+    "scale": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "floor_wh": {"$shared": "s52"}
+   },
+   "result": [
+    {"$f64": "40779a9820e7defc", "repr": "377.66214075636503"},
+    {"$f64": "4033e930a7baa0a8", "repr": "19.910898669303293"}
+   ],
+   "after": {
+    "soc": {"$shared": "s57"},
+    "discharged_raw": {"$shared": "s58"},
+    "discharged_dc": {"$shared": "s59"},
+    "discharged_ac": {"$shared": "s60"},
+    "spare": {"$shared": "s61"}
+   }
+  },
+  {
+   "label": "standby: an import at the limit, standby not counted",
+   "args": {
+    "s_fields": {"$shared": "s49"},
+    "s_tables": {"$shared": "s50"},
+    "soc": {"$shared": "s51"},
+    "discharged_raw": {"$shared": "s52"},
+    "discharged_dc": {"$shared": "s52"},
+    "discharged_ac": {"$shared": "s52"},
+    "i_fields": {"$shared": "s53"},
+    "curve_x": {"$shared": "s54"},
+    "curve_y": {"$shared": "s55"},
+    "plan_discharge_limit": {"$shared": "s56"},
+    "grid_factor": {"$shared": "s8"},
+    "spare": {"$shared": "s9"},
+    "slot": 0,
+    "import_wh": {"$f64": "407c200000000000", "repr": "450.0"},
+    "import_cap": {"$f64": "407c200000000000", "repr": "450.0"},
+    "count_standby": false,
+    "slot_h": {"$f64": "3fe8000000000000", "repr": "0.75"},
+    "scale": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "floor_wh": {"$shared": "s52"}
+   },
+   "result": [
+    {"$f64": "407c200000000000", "repr": "450.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"}
+   ]
+  },
+  {
+   "label": "standby: an import at the limit less the standby of the other inverters",
+   "args": {
+    "s_fields": {"$shared": "s49"},
+    "s_tables": {"$shared": "s50"},
+    "soc": {"$shared": "s51"},
+    "discharged_raw": {"$shared": "s52"},
+    "discharged_dc": {"$shared": "s52"},
+    "discharged_ac": {"$shared": "s52"},
+    "i_fields": {"$shared": "s53"},
+    "curve_x": {"$shared": "s54"},
+    "curve_y": {"$shared": "s55"},
+    "plan_discharge_limit": {"$shared": "s56"},
+    "grid_factor": {"$shared": "s8"},
+    "spare": {"$shared": "s9"},
+    "slot": 0,
+    "import_wh": {"$f64": "40779a9820e7defc", "repr": "377.66214075636503"},
+    "import_cap": {"$f64": "407c200000000000", "repr": "450.0"},
+    "count_standby": true,
+    "slot_h": {"$f64": "3fe8000000000000", "repr": "0.75"},
+    "scale": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "floor_wh": {"$shared": "s52"}
+   },
+   "result": [
+    {"$f64": "40758377eda42235", "repr": "344.2167793666334"},
+    {"$f64": "4022695d6a8d3ac4", "repr": "9.205790834178863"}
+   ],
+   "after": {
+    "soc": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "+2UACZ+JwkCYR1M7Tnq3QIQrc3yul71A"}},
+    "discharged_raw": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAADpNMH0WFNFQAAAAAAAAAAA"}},
+    "discharged_dc": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAACed0pw1qRDQAAAAAAAAAAA"}},
+    "discharged_ac": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAAA45h2aAblAQAAAAAAAAAAA"}},
+    "spare": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "Z4iX+Rv9rkAAAAAAAECvQAAAAAAAQK9AAAAAAABAr0A="}}
+   }
+  },
+  {
+   "label": "standby: an import just above the limit less the standby of the other inverters",
+   "args": {
+    "s_fields": {"$shared": "s49"},
+    "s_tables": {"$shared": "s50"},
+    "soc": {"$shared": "s51"},
+    "discharged_raw": {"$shared": "s52"},
+    "discharged_dc": {"$shared": "s52"},
+    "discharged_ac": {"$shared": "s52"},
+    "i_fields": {"$shared": "s53"},
+    "curve_x": {"$shared": "s54"},
+    "curve_y": {"$shared": "s55"},
+    "plan_discharge_limit": {"$shared": "s56"},
+    "grid_factor": {"$shared": "s8"},
+    "spare": {"$shared": "s9"},
+    "slot": 0,
+    "import_wh": {"$f64": "40779a9820e7defd", "repr": "377.6621407563651"},
+    "import_cap": {"$f64": "407c200000000000", "repr": "450.0"},
+    "count_standby": true,
+    "slot_h": {"$f64": "3fe8000000000000", "repr": "0.75"},
+    "scale": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "floor_wh": {"$shared": "s52"}
+   },
+   "result": [
+    {"$f64": "40779a9820e7defc", "repr": "377.66214075636503"},
+    {"$f64": "3d119dac8bf1ce22", "repr": "1.5646074749632564e-14"}
+   ],
+   "after": {
+    "discharged_raw": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAACIc/wia2c0PQAAAAAAAAAA"}},
+    "discharged_dc": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAABqvdZug8syPQAAAAAAAAAA"}},
+    "discharged_ac": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAAD///////8vPQAAAAAAAAAA"}}
+   }
+  },
+  {
+   "label": "standby: an import at the limit less the standby of all inverters",
+   "args": {
+    "s_fields": {"$shared": "s49"},
+    "s_tables": {"$shared": "s50"},
+    "soc": {"$shared": "s51"},
+    "discharged_raw": {"$shared": "s52"},
+    "discharged_dc": {"$shared": "s52"},
+    "discharged_ac": {"$shared": "s52"},
+    "i_fields": {"$shared": "s53"},
+    "curve_x": {"$shared": "s54"},
+    "curve_y": {"$shared": "s55"},
+    "plan_discharge_limit": {"$shared": "s56"},
+    "grid_factor": {"$shared": "s8"},
+    "spare": {"$shared": "s9"},
+    "slot": 0,
+    "import_wh": {"$f64": "40758377eda42235", "repr": "344.2167793666334"},
+    "import_cap": {"$f64": "407c200000000000", "repr": "450.0"},
+    "count_standby": true,
+    "slot_h": {"$f64": "3fe8000000000000", "repr": "0.75"},
+    "scale": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "floor_wh": {"$shared": "s52"}
+   },
+   "result": [
+    {"$f64": "40758377eda42235", "repr": "344.2167793666334"},
+    {"$f64": "0000000000000000", "repr": "0.0"}
+   ]
+  },
+  {
+   "label": "standby: an import far above the limit",
+   "args": {
+    "s_fields": {"$shared": "s49"},
+    "s_tables": {"$shared": "s50"},
+    "soc": {"$shared": "s51"},
+    "discharged_raw": {"$shared": "s52"},
+    "discharged_dc": {"$shared": "s52"},
+    "discharged_ac": {"$shared": "s52"},
+    "i_fields": {"$shared": "s53"},
+    "curve_x": {"$shared": "s54"},
+    "curve_y": {"$shared": "s55"},
+    "plan_discharge_limit": {"$shared": "s56"},
+    "grid_factor": {"$shared": "s8"},
+    "spare": {"$shared": "s9"},
+    "slot": 0,
+    "import_wh": {"$f64": "4095180000000000", "repr": "1350.0"},
+    "import_cap": {"$f64": "407c200000000000", "repr": "450.0"},
+    "count_standby": true,
+    "slot_h": {"$f64": "3fe8000000000000", "repr": "0.75"},
+    "scale": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "floor_wh": {"$shared": "s52"}
+   },
+   "result": [
+    {"$f64": "40779a9820e7defc", "repr": "377.66214075636503"},
+    {"$f64": "40749d74f3ad619c", "repr": "329.8410527012545"}
+   ],
+   "after": {
+    "soc": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "+2UACZ+JwkDYcRAgx46yQIQrc3yul71A"}},
+    "discharged_raw": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAACoYLE0t1iUQAAAAAAAAAAA"}},
+    "discharged_dc": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAAAno9tQ+L2SQAAAAAAAAAAA"}},
+    "discharged_ac": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAACCEIzvs2KOQAAAAAAAAAAA"}},
+    "spare": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "4PscBFOnp0AAAAAAAECvQAAAAAAAQK9AAAAAAABAr0A="}}
+   }
+  },
+  {
+   "label": "standby: the battery of inverter 3 is to be charged from the grid",
+   "args": {
+    "s_fields": {"$shared": "s49"},
+    "s_tables": {"$shared": "s50"},
+    "soc": {"$shared": "s51"},
+    "discharged_raw": {"$shared": "s52"},
+    "discharged_dc": {"$shared": "s52"},
+    "discharged_ac": {"$shared": "s52"},
+    "i_fields": {"$shared": "s53"},
+    "curve_x": {"$shared": "s54"},
+    "curve_y": {"$shared": "s55"},
+    "plan_discharge_limit": {"$shared": "s56"},
+    "grid_factor": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA4D8="}},
+    "spare": {"$shared": "s9"},
+    "slot": 0,
+    "import_wh": {"$f64": "407c200000000000", "repr": "450.0"},
+    "import_cap": {"$f64": "407c200000000000", "repr": "450.0"},
+    "count_standby": true,
+    "slot_h": {"$f64": "3fe8000000000000", "repr": "0.75"},
+    "scale": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "floor_wh": {"$shared": "s52"}
+   },
+   "result": [
+    {"$f64": "407a20e5f83497c2", "repr": "418.05614491027893"},
+    {"$f64": "402195c2fc16667c", "repr": "8.792503240332046"}
+   ],
+   "after": {
+    "soc": {"$shared": "s62"},
+    "discharged_raw": {"$shared": "s63"},
+    "discharged_dc": {"$shared": "s64"},
+    "discharged_ac": {"$shared": "s65"},
+    "spare": {"$shared": "s66"}
+   }
+  },
+  {
+   "label": "standby: every battery is to be charged from the grid",
+   "args": {
+    "s_fields": {"$shared": "s49"},
+    "s_tables": {"$shared": "s50"},
+    "soc": {"$shared": "s51"},
+    "discharged_raw": {"$shared": "s52"},
+    "discharged_dc": {"$shared": "s52"},
+    "discharged_ac": {"$shared": "s52"},
+    "i_fields": {"$shared": "s53"},
+    "curve_x": {"$shared": "s54"},
+    "curve_y": {"$shared": "s55"},
+    "plan_discharge_limit": {"$shared": "s56"},
+    "grid_factor": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAA8D8AAAAAAAAAAAAAAAAAANA/AAAAAAAA4D8="}},
+    "spare": {"$shared": "s9"},
+    "slot": 0,
+    "import_wh": {"$f64": "407c200000000000", "repr": "450.0"},
+    "import_cap": {"$f64": "407c200000000000", "repr": "450.0"},
+    "count_standby": true,
+    "slot_h": {"$f64": "3fe8000000000000", "repr": "0.75"},
+    "scale": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "floor_wh": {"$shared": "s52"}
+   },
+   "result": [
+    {"$f64": "407a20e5f83497c2", "repr": "418.05614491027893"},
+    {"$f64": "402195c2fc16667c", "repr": "8.792503240332046"}
+   ],
+   "after": {
+    "soc": {"$shared": "s62"},
+    "discharged_raw": {"$shared": "s63"},
+    "discharged_dc": {"$shared": "s64"},
+    "discharged_ac": {"$shared": "s65"},
+    "spare": {"$shared": "s66"}
+   }
+  },
+  {
+   "label": "standby: a grid charge level of the inverter without battery does not count",
+   "args": {
+    "s_fields": {"$shared": "s49"},
+    "s_tables": {"$shared": "s50"},
+    "soc": {"$shared": "s51"},
+    "discharged_raw": {"$shared": "s52"},
+    "discharged_dc": {"$shared": "s52"},
+    "discharged_ac": {"$shared": "s52"},
+    "i_fields": {"$shared": "s53"},
+    "curve_x": {"$shared": "s54"},
+    "curve_y": {"$shared": "s55"},
+    "plan_discharge_limit": {"$shared": "s56"},
+    "grid_factor": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAAAAAAAAAAAADwPwAAAAAAAAAAAAAAAAAAAAA="}},
+    "spare": {"$shared": "s9"},
+    "slot": 0,
+    "import_wh": {"$f64": "407c200000000000", "repr": "450.0"},
+    "import_cap": {"$f64": "407c200000000000", "repr": "450.0"},
+    "count_standby": true,
+    "slot_h": {"$f64": "3fe8000000000000", "repr": "0.75"},
+    "scale": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "floor_wh": {"$shared": "s52"}
+   },
+   "result": [
+    {"$f64": "40779a9820e7defc", "repr": "377.66214075636503"},
+    {"$f64": "4033e930a7baa0a8", "repr": "19.910898669303293"}
+   ],
+   "after": {
+    "soc": {"$shared": "s57"},
+    "discharged_raw": {"$shared": "s58"},
+    "discharged_dc": {"$shared": "s59"},
+    "discharged_ac": {"$shared": "s60"},
+    "spare": {"$shared": "s61"}
+   }
+  },
+  {
+   "label": "standby: battery 0 has discharged",
+   "args": {
+    "s_fields": {"$shared": "s49"},
+    "s_tables": {"$shared": "s50"},
+    "soc": {"$shared": "s51"},
+    "discharged_raw": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAREAAAAAAAAAAAAAAAAAAAAAA"}},
+    "discharged_dc": {"$shared": "s52"},
+    "discharged_ac": {"$shared": "s52"},
+    "i_fields": {"$shared": "s53"},
+    "curve_x": {"$shared": "s54"},
+    "curve_y": {"$shared": "s55"},
+    "plan_discharge_limit": {"$shared": "s56"},
+    "grid_factor": {"$shared": "s8"},
+    "spare": {"$shared": "s9"},
+    "slot": 0,
+    "import_wh": {"$f64": "407c200000000000", "repr": "450.0"},
+    "import_cap": {"$f64": "407c200000000000", "repr": "450.0"},
+    "count_standby": true,
+    "slot_h": {"$f64": "3fe8000000000000", "repr": "0.75"},
+    "scale": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "floor_wh": {"$shared": "s52"}
+   },
+   "result": [
+    {"$f64": "40779a9820e7defc", "repr": "377.66214075636503"},
+    {"$f64": "4033e930a7baa0a8", "repr": "19.910898669303293"}
+   ],
+   "after": {
+    "soc": {"$shared": "s57"},
+    "discharged_raw": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAREA6LE+m6w9XQAAAAAAAAAAA"}},
+    "discharged_dc": {"$shared": "s59"},
+    "discharged_ac": {"$shared": "s60"},
+    "spare": {"$shared": "s61"}
+   }
+  },
+  {
+   "label": "standby: the batteries 1 and 2 have discharged",
+   "args": {
+    "s_fields": {"$shared": "s49"},
+    "s_tables": {"$shared": "s50"},
+    "soc": {"$shared": "s51"},
+    "discharged_raw": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAAAAAAAAAABEQAEAAAAAAAAA"}},
+    "discharged_dc": {"$shared": "s52"},
+    "discharged_ac": {"$shared": "s52"},
+    "i_fields": {"$shared": "s53"},
+    "curve_x": {"$shared": "s54"},
+    "curve_y": {"$shared": "s55"},
+    "plan_discharge_limit": {"$shared": "s56"},
+    "grid_factor": {"$shared": "s8"},
+    "spare": {"$shared": "s9"},
+    "slot": 0,
+    "import_wh": {"$f64": "407c200000000000", "repr": "450.0"},
+    "import_cap": {"$f64": "407c200000000000", "repr": "450.0"},
+    "count_standby": true,
+    "slot_h": {"$f64": "3fe8000000000000", "repr": "0.75"},
+    "scale": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "floor_wh": {"$shared": "s52"}
+   },
+   "result": [
+    {"$f64": "407a20e5f83497c2", "repr": "418.05614491027893"},
+    {"$f64": "402195c2fc16667c", "repr": "8.792503240332046"}
+   ],
+   "after": {
+    "soc": {"$shared": "s62"},
+    "discharged_raw": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAADIbbB+IC9UQAEAAAAAAAAA"}},
+    "discharged_dc": {"$shared": "s64"},
+    "discharged_ac": {"$shared": "s65"},
+    "spare": {"$shared": "s66"}
+   }
+  },
+  {
+   "label": "standby: only battery 2 is held",
+   "args": {
+    "s_fields": {"$shared": "s49"},
+    "s_tables": {"$shared": "s50"},
+    "soc": {"$shared": "s51"},
+    "discharged_raw": {"$shared": "s52"},
+    "discharged_dc": {"$shared": "s52"},
+    "discharged_ac": {"$shared": "s52"},
+    "i_fields": {"$shared": "s53"},
+    "curve_x": {"$shared": "s54"},
+    "curve_y": {"$shared": "s55"},
+    "plan_discharge_limit": {"$nd": {"dtype": "<f8", "shape": [3, 1], "b64": "AAAAAAAAAAAAAAAAAADgPwAAAAAAAAAA"}},
+    "grid_factor": {"$shared": "s8"},
+    "spare": {"$shared": "s9"},
+    "slot": 0,
+    "import_wh": {"$f64": "407c200000000000", "repr": "450.0"},
+    "import_cap": {"$f64": "407c200000000000", "repr": "450.0"},
+    "count_standby": true,
+    "slot_h": {"$f64": "3fe8000000000000", "repr": "0.75"},
+    "scale": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "floor_wh": {"$shared": "s52"}
+   },
+   "result": [
+    {"$f64": "407809c5c4f0dafc", "repr": "384.61078352054733"},
+    {"$f64": "40206158b20c04a8", "repr": "8.190129817931236"}
+   ],
+   "after": {
+    "soc": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "+2UACZ+JwkACyjzt9KS3QDEzaSwaTr1A"}},
+    "discharged_raw": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAAAAAAAAAAAAAKUUfgIUZVJA"}},
+    "discharged_dc": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAAAAAAAAAAAAAJh51Z35R1FA"}},
+    "discharged_ac": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAAAAAAAAAAAAABCUPOzoWFBA"}},
+    "spare": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAABAr0AAAAAAAECvQAAAAAAAQK9AYBueuDi9rkA="}}
+   }
+  },
+  {
+   "label": "standby: a limit below the standby",
+   "args": {
+    "s_fields": {"$shared": "s49"},
+    "s_tables": {"$shared": "s50"},
+    "soc": {"$shared": "s51"},
+    "discharged_raw": {"$shared": "s52"},
+    "discharged_dc": {"$shared": "s52"},
+    "discharged_ac": {"$shared": "s52"},
+    "i_fields": {"$shared": "s53"},
+    "curve_x": {"$shared": "s54"},
+    "curve_y": {"$shared": "s55"},
+    "plan_discharge_limit": {"$shared": "s56"},
+    "grid_factor": {"$shared": "s8"},
+    "spare": {"$shared": "s9"},
+    "slot": 0,
+    "import_wh": {"$f64": "403e000000000000", "repr": "30.0"},
+    "import_cap": {"$f64": "403e000000000000", "repr": "30.0"},
+    "count_standby": true,
+    "slot_h": {"$f64": "3fe8000000000000", "repr": "0.75"},
+    "scale": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "floor_wh": {"$shared": "s52"}
+   },
+   "result": [
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "402083d1c332b140", "repr": "8.257459735811267"}
+   ],
+   "after": {
+    "soc": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "+2UACZ+JwkCpMFsEs363QIQrc3yul71A"}},
+    "discharged_raw": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAABQrMxw9CBDQAAAAAAAAAAA"}},
+    "discharged_dc": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAACUUek3y55BQAAAAAAAAAAA"}},
+    "discharged_ac": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAAAAAAAAAAA+QAAAAAAAAAAA"}},
+    "spare": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAEr0AAAAAAAECvQAAAAAAAQK9AAAAAAABAr0A="}}
+   }
+  },
+  {
    "label": "an excess 4e-13 above what the battery delivers",
    "args": {
     "s_fields": {"$shared": "s0"},
     "s_tables": {"$shared": "s1"},
-    "soc": {"$shared": "s49"},
+    "soc": {"$shared": "s67"},
     "discharged_raw": {"$shared": "s3"},
     "discharged_dc": {"$shared": "s3"},
     "discharged_ac": {"$shared": "s3"},
     "i_fields": {"$shared": "s4"},
     "curve_x": {"$shared": "s5"},
     "curve_y": {"$shared": "s6"},
-    "plan_discharge_limit": {"$shared": "s50"},
+    "plan_discharge_limit": {"$shared": "s68"},
     "grid_factor": {"$shared": "s8"},
-    "spare": {"$shared": "s51"},
+    "spare": {"$shared": "s69"},
     "slot": 0,
     "import_wh": {"$f64": "4060c4998237094c", "repr": "134.1437388491562"},
     "import_cap": {"$f64": "0000000000000000", "repr": "0.0"},
@@ -1092,11 +1549,11 @@
     {"$f64": "4046ed99f723f848", "repr": "45.85626115089741"}
    ],
    "after": {
-    "soc": {"$shared": "s52"},
-    "discharged_raw": {"$shared": "s53"},
-    "discharged_dc": {"$shared": "s54"},
+    "soc": {"$shared": "s70"},
+    "discharged_raw": {"$shared": "s71"},
+    "discharged_dc": {"$shared": "s72"},
     "discharged_ac": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAAAADtATeCmcRgQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}},
-    "spare": {"$shared": "s55"}
+    "spare": {"$shared": "s73"}
    }
   },
   {
@@ -1104,16 +1561,16 @@
    "args": {
     "s_fields": {"$shared": "s0"},
     "s_tables": {"$shared": "s1"},
-    "soc": {"$shared": "s49"},
+    "soc": {"$shared": "s67"},
     "discharged_raw": {"$shared": "s3"},
     "discharged_dc": {"$shared": "s3"},
     "discharged_ac": {"$shared": "s3"},
     "i_fields": {"$shared": "s4"},
     "curve_x": {"$shared": "s5"},
     "curve_y": {"$shared": "s6"},
-    "plan_discharge_limit": {"$shared": "s50"},
+    "plan_discharge_limit": {"$shared": "s68"},
     "grid_factor": {"$shared": "s8"},
-    "spare": {"$shared": "s51"},
+    "spare": {"$shared": "s69"},
     "slot": 0,
     "import_wh": {"$f64": "4060c49982374b2d", "repr": "134.14373884963553"},
     "import_cap": {"$f64": "0000000000000000", "repr": "0.0"},
@@ -1127,11 +1584,11 @@
     {"$f64": "4046ed99f723fa44", "repr": "45.85626115090102"}
    ],
    "after": {
-    "soc": {"$shared": "s52"},
-    "discharged_raw": {"$shared": "s53"},
-    "discharged_dc": {"$shared": "s54"},
+    "soc": {"$shared": "s70"},
+    "discharged_raw": {"$shared": "s71"},
+    "discharged_dc": {"$shared": "s72"},
     "discharged_ac": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAAAABuATeCmcRgQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}},
-    "spare": {"$shared": "s55"}
+    "spare": {"$shared": "s73"}
    }
   }
  ]

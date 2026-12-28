@@ -257,6 +257,22 @@
    }
   },
   {
+   "label": "standby: all plans",
+   "args": {
+    "scenario": "standby",
+    "plans": null,
+    "shared_heat": false
+   },
+   "result": {
+    "total_cost_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "H7ytbNVKF0A1hKBN8kgjQDpcS1uNpxxA/rM1Jo8aIkCsewl0dqIbQBSInIx9WCBAzMW481akF0D78yCg4iwXQDM8XVnbWRtAEnUhBcw4IEA="}},
+    "total_revenue_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "YWCDnKFO9j+sdaYyH8b5PzIoOLs0fvw/2WFPupZS/D/7cY9di5T3P17rlj7uBQBA0B43ZXzH9j97TdK6bPH0P95rVqZoMvQ/wsv6uKAc/T8="}},
+    "total_balance_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "B+SMBS23EUCAtUtnLhAgQC5SfSwAiBVAho/XnXggHUAtn6WcU70VQHma7fkDrhhAGP5q2nfyEUCcYGxxh/ARQDyhxy9BTRZANDcE3G8qGUA="}},
+    "total_losses_wh": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "FJu1BaoA4kBHLmARrMfgQLeZONh+091AWNhun+II40B7pxKZ1x3hQE12bXtw7N5AhgJb4JTa30B8w08zOV/iQCLE89Mts+JA0TsAE+An5EA="}},
+    "total_import_excess_wh": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "VnLUyn9TwUB2jNIbMBrOQFTyK2nIfMVAHeLF0qdp1ECGAY5gYfLHQMbxIi2pcMdAdlEFu88uvEAOcIw8yH/CQN0j74/BIsZAN15/tLBDz0A="}},
+    "total_export_curtailed_wh": {"$shared": "s0"}
+   }
+  },
+  {
    "label": "quarter: all plans with the heat of the first",
    "args": {
     "scenario": "quarter",

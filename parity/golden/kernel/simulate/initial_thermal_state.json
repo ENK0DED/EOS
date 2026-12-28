@@ -187,6 +187,16 @@
     "temperature_c": [],
     "share": []
    }
+  },
+  {
+   "label": "standby",
+   "args": {
+    "scenario": "standby"
+   },
+   "result": {
+    "temperature_c": [],
+    "share": []
+   }
   }
  ]
 }
