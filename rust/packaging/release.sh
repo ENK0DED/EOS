@@ -44,6 +44,7 @@ app="$work/wattwerk"
 mkdir -p "$app/src/akkudoktoreos/data"
 cp -a "$context"/{DOCS.md,run.sh,solar,licenses,web} "$app/"
 cp -a "$context/src/akkudoktoreos/data/profile" "$app/src/akkudoktoreos/data/"
+cp -a "$context"/src/akkudoktoreos/heatpump*presets.json "$app/src/akkudoktoreos/"
 container=$(docker create "$image")
 docker cp "$container:/usr/local/bin/wattwerk" "$app/wattwerk"
 chmod 755 "$app/wattwerk"
