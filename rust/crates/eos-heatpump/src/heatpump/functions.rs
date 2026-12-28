@@ -786,11 +786,11 @@ pub fn describe_rated_temperatures(profile: &HeatPumpProfile) -> String {
             format!("only exactly {}", temperatures.join(", "))
         } else {
             // Every slice has a point, and they are sorted.
-            let low = outdoors.iter().map(|o| o[0]).fold(f64::MIN, f64::max);
+            let low = outdoors.iter().map(|o| o[0]).fold(f64::MIN, py::max);
             let high = outdoors
                 .iter()
                 .map(|o| o[o.len() - 1])
-                .fold(f64::MAX, f64::min);
+                .fold(f64::MAX, py::min);
             format!("{} to {}", float_general(low), float_general(high))
         };
         parts.push(format!(
