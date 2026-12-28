@@ -16,6 +16,7 @@ from akkudoktoreos.server import mdns
 from loguru import logger
 from zeroconf import InterfaceChoice, IPVersion, const
 from zeroconf._dns import DNSPointer, DNSQuestion
+from zeroconf._handlers.answers import construct_outgoing_unicast_answers
 from zeroconf._protocol.incoming import DNSIncoming
 from zeroconf._protocol.outgoing import DNSOutgoing
 from zeroconf.asyncio import AsyncServiceInfo, AsyncZeroconf
@@ -177,6 +178,20 @@ def answers(service: dict[str, Any], query: str, legacy: bool, sent_before: Opti
     return asyncio.run(_with_zeroconf(work))
 
 
+def unicast_reply(service: dict[str, Any], query: str) -> Any:
+    """The packets of the answer to a plain DNS client, which come by unicast."""
+
+    def work(zeroconf: Any) -> Any:
+        zeroconf.registry.async_add(_service(service))
+        message = DNSIncoming(bytes.fromhex(query), ("192.0.2.9", 40000), None, 10_000_000.0)
+        found = zeroconf.query_handler.async_response([message], True)
+        return _hex(
+            construct_outgoing_unicast_answers(found.ucast, True, message.questions, message.id)
+        )
+
+    return asyncio.run(_with_zeroconf(work))
+
+
 class _StandIn:
     """Takes the place of ``AsyncZeroconf``: keeps the calls and fails as a step wants."""
 
@@ -261,11 +276,12 @@ def _query(
     *questions: tuple[str, str, bool],
     known: Optional[list[Any]] = None,
     probe: bool = False,
+    class_: int = IN,
 ) -> str:
     out = DNSOutgoing(const._FLAGS_QR_QUERY, True, 0)
     for name, kind, unicast in questions:
         flag = const._CLASS_UNIQUE if unicast else 0
-        out.add_question(DNSQuestion(name, KINDS[kind], IN | flag))
+        out.add_question(DNSQuestion(name, KINDS[kind], class_ | flag))
     for record in known or []:
         out.add_answer_at_time(record, 0)
     if probe:
@@ -309,6 +325,8 @@ BINDS: list[tuple[str, Any, str, Optional[str]]] = [
     ("a configured address", HOST, ANY_V4, "198.51.100.7"),
     ("a configured address of an interface", HOST, "127.0.0.1", "172.17.0.1"),
     ("a configured IPv6 address", HOST, "127.0.0.1", "2001:db8::77"),
+    ("a configured address with a zone", HOST, ANY_V4, "2001:db8::1%eth0"),
+    ("a configured address of an interface with a zone", HOST, "::", "2001:db8::10%eth0"),
     ("no network", OFFLINE, ANY_V4, None),
     ("a route of a virtual interface", {**HOST, "routes": {"4": "172.17.0.1"}}, ANY_V4, None),
 ]
@@ -361,6 +379,11 @@ RUNS: dict[str, list[dict[str, Any]]] = {
         {"addresses": [A]},
     ],
     "never registered": [{"addresses": []}],
+    # The settings take such an address, zeroconf does not.
+    "an address with a zone": [
+        {"addresses": ["2001:db8::1%eth0"], "interfaces": "all"},
+        {"addresses": ["2001:db8::1%eth0"], "interfaces": "all"},
+    ],
 }
 
 
@@ -410,6 +433,9 @@ def record() -> list[Case]:
         "all of the host": _query((SERVER, "ANY", False)),
         "another host": _query(("home.local.", "A", False)),
         "two questions": _query((NAME, "SRV", False), (NAME, "TXT", False)),
+        # Zeroconf does not look at the class of a question.
+        "the type of the class CHAOS": _query((mdns.SERVICE_TYPE, "PTR", False), class_=3),
+        "the IPv4 address of the class CHAOS": _query((SERVER, "A", False), class_=3),
         "two ways": _query((NAME, "SRV", True), (NAME, "TXT", False)),
     }
     for label, query in queries.items():
@@ -418,7 +444,17 @@ def record() -> list[Case]:
         for before in (999, 1000, 29_999, 30_000, 1_124_999, 1_125_000):
             replies.call(f"{label}, sent {before} ms ago", ONE, query, False, before)
         replies.call(f"{label}, legacy", BOTH, query, True, None)
+    direct = Case(
+        "mdns/unicast_reply", unicast_reply, "The packets of the answers to plain DNS clients."
+    )
+    for label, query in {
+        "the IPv4 address": _query((SERVER, "A", False)),
+        "the text by unicast": _query((NAME, "TXT", True)),
+        "the text of the class CHAOS": _query((NAME, "TXT", False), class_=3),
+        "the text of the class CHAOS by unicast": _query((NAME, "TXT", True), class_=3),
+    }.items():
+        direct.call(label, ONE, "0007" + query[4:])
     steps = Case("mdns/run", run, "The refreshes of the announcement and its end.")
     for label, list_ in RUNS.items():
         steps.call(label, {**SETTINGS, "host": ANY_V4, "mdns_host": None}, list_)
-    return [names, loopback, addresses, wire, replies, steps]
+    return [names, loopback, addresses, wire, replies, direct, steps]

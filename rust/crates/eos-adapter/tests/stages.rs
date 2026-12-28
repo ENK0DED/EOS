@@ -469,12 +469,7 @@ fn run(name: &str, scenario: &Golden) -> Golden {
             } else {
                 "WARNING"
             };
-            // The text of Python's codec is not ported.
-            let text = note.message.replace(
-                "Invalid host name of the MQTT broker",
-                "'idna' codec can't encode character '\\x2e' in position 2: label empty",
-            );
-            logged.push(texts(&[level, &text]));
+            logged.push(texts(&[level, &note.message]));
         }
         logged.dedup();
         let readings = measurement.sequence.collect_records().unwrap();

@@ -13,7 +13,7 @@ const TYPICAL: usize = 1460;
 pub(crate) const MAX_PACKET: usize = 8966;
 
 const HEADER: usize = 12;
-const CLASS_IN: u16 = 1;
+pub(crate) const CLASS_IN: u16 = 1;
 
 /// The top bit of a class: a unique record, or a question for a unicast answer.
 const TOP_BIT: u16 = 0x8000;
@@ -33,6 +33,9 @@ pub struct Question {
     pub name: String,
     /// The record type.
     pub kind: u16,
+    /// The class. As zeroconf, the responder does not look at it: it answers a question of
+    /// another class with its records of the class IN.
+    pub class: u16,
     /// The asker prefers an answer by unicast.
     pub unicast: bool,
 }
@@ -42,7 +45,7 @@ pub struct Question {
 pub(crate) struct Outgoing {
     pub response: bool,
     /// The identifier of the query this answers by unicast; such an answer does not mark
-    /// unique records.
+    /// unique records and repeats the questions without their mark.
     pub unicast: Option<u16>,
     pub questions: Vec<Question>,
     pub answers: Vec<Record>,
@@ -83,10 +86,11 @@ impl Writer {
         }
     }
 
-    fn question(&mut self, question: &Question) {
+    fn question(&mut self, question: &Question, mark_unique: bool) {
         self.name(&question.name);
         self.short(question.kind);
-        self.short(CLASS_IN | if question.unicast { TOP_BIT } else { 0 });
+        let unicast = question.unicast && mark_unique;
+        self.short(question.class | if unicast { TOP_BIT } else { 0 });
     }
 
     fn record(&mut self, record: &Record, mark_unique: bool) {
@@ -151,7 +155,7 @@ impl Outgoing {
             let mut first = true;
             let mut counts = [0_u16; 4];
             while let Some((question, more)) = questions.split_first()
-                && writer.fits(&mut first, |writer| writer.question(question))
+                && writer.fits(&mut first, |writer| writer.question(question, mark_unique))
             {
                 questions = more;
                 counts[0] += 1;
@@ -250,11 +254,12 @@ impl Reader<'_> {
     fn question(&mut self) -> Option<Question> {
         let name = self.name()?;
         let kind = self.short()?;
-        let unicast = self.short()? & TOP_BIT != 0;
+        let class = self.short()?;
         Some(Question {
             name,
             kind,
-            unicast,
+            class: class & !TOP_BIT,
+            unicast: class & TOP_BIT != 0,
         })
     }
 

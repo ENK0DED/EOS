@@ -1151,6 +1151,12 @@ async fn the_announcement_starts_and_ends_with_the_server() {
     let mut settings = read().await.unwrap();
     settings.eosdash_port = Some(settings.port);
     let folder = settings.data_folder.clone();
+    // An address with a zone can not be announced. It must not become none, which would
+    // announce the addresses found on the machine.
+    let body = r#"{"server": {"mdns_host": "2001:db8::1%eth0"}}"#;
+    assert_eq!(app.handle(request("PUT", CONFIG, body)).await.status, 200);
+    let zone = read().await.unwrap().mdns_host;
+    assert_eq!(zone.as_deref(), Some("2001:db8::1%eth0"));
     let disabled = eos_mdns::Settings {
         enabled: false,
         ..settings.clone()

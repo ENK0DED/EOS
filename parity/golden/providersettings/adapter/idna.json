@@ -1,0 +1,646 @@
+{
+ "format": "eos-golden/3",
+ "case": "providersettings/adapter/idna",
+ "function": "parity.targets.providersettings:idna",
+ "description": "The ASCII form of a host name by the codec idna of CPython (IDNA 2003).",
+ "reference": {
+  "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
+  "python": "3.13.13",
+  "lock": "f4308e1a7c924b50e665dd134cec9d59c572392790a48d5d74553b9fb1c0676f",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.2",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.2",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.168.4"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "''",
+   "args": {
+    "name": ""
+   },
+   "result": ""
+  },
+  {
+   "label": "'mqtt.local'",
+   "args": {
+    "name": "mqtt.local"
+   },
+   "result": "mqtt.local"
+  },
+  {
+   "label": "'MQTT.local.'",
+   "args": {
+    "name": "MQTT.local."
+   },
+   "result": "MQTT.local."
+  },
+  {
+   "label": "'a..b'",
+   "args": {
+    "name": "a..b"
+   },
+   "raises": {
+    "type": "UnicodeEncodeError",
+    "message": "'idna' codec can't encode character '\\x2e' in position 2: label empty"
+   }
+  },
+  {
+   "label": "'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.b'",
+   "args": {
+    "name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.b"
+   },
+   "raises": {
+    "type": "UnicodeEncodeError",
+    "message": "'idna' codec can't encode characters in position 0-63: label too long"
+   }
+  },
+  {
+   "label": "'stra\\xdfe.example'",
+   "args": {
+    "name": "stra\u00dfe.example"
+   },
+   "result": "strasse.example"
+  },
+  {
+   "label": "'STRASSE.example'",
+   "args": {
+    "name": "STRASSE.example"
+   },
+   "result": "STRASSE.example"
+  },
+  {
+   "label": "'\\u1e9b\\u0323.example'",
+   "args": {
+    "name": "\u1e9b\u0323.example"
+   },
+   "result": "xn--1ig.example"
+  },
+  {
+   "label": "'\\u0130.example'",
+   "args": {
+    "name": "\u0130.example"
+   },
+   "result": "xn--i-9bb.example"
+  },
+  {
+   "label": "'\\u0131.example'",
+   "args": {
+    "name": "\u0131.example"
+   },
+   "result": "xn--cfa.example"
+  },
+  {
+   "label": "'\\u03c3\\u03c2.example'",
+   "args": {
+    "name": "\u03c3\u03c2.example"
+   },
+   "result": "xn--4xaa.example"
+  },
+  {
+   "label": "'\\u0390.example'",
+   "args": {
+    "name": "\u0390.example"
+   },
+   "result": "xn--owa.example"
+  },
+  {
+   "label": "'\\ufb01.example'",
+   "args": {
+    "name": "\ufb01.example"
+   },
+   "result": "fi.example"
+  },
+  {
+   "label": "'\\u2460\\xbd.example'",
+   "args": {
+    "name": "\u2460\u00bd.example"
+   },
+   "result": "xn--112-pt0a.example"
+  },
+  {
+   "label": "'localho\\u017ft'",
+   "args": {
+    "name": "localho\u017ft"
+   },
+   "result": "localhost"
+  },
+  {
+   "label": "'\\uff2d\\uff31\\uff34\\uff34\\uff0eexample'",
+   "args": {
+    "name": "\uff2d\uff31\uff34\uff34\uff0eexample"
+   },
+   "result": "mqtt.example"
+  },
+  {
+   "label": "'\\uff11\\uff12\\uff17.\\uff10.\\uff10.\\uff11'",
+   "args": {
+    "name": "\uff11\uff12\uff17.\uff10.\uff10.\uff11"
+   },
+   "result": "127.0.0.1"
+  },
+  {
+   "label": "'\\u33c6.example'",
+   "args": {
+    "name": "\u33c6.example"
+   },
+   "result": "xn--ckg-tc2a.example"
+  },
+  {
+   "label": "'u\\u0308ber.example'",
+   "args": {
+    "name": "u\u0308ber.example"
+   },
+   "result": "xn--ber-goa.example"
+  },
+  {
+   "label": "'b\\xfccher.example'",
+   "args": {
+    "name": "b\u00fccher.example"
+   },
+   "result": "xn--bcher-kva.example"
+  },
+  {
+   "label": "'a\\u0323\\u0307.example'",
+   "args": {
+    "name": "a\u0323\u0307.example"
+   },
+   "result": "xn--rsa542l.example"
+  },
+  {
+   "label": "'a\\u0307\\u0323.example'",
+   "args": {
+    "name": "a\u0307\u0323.example"
+   },
+   "result": "xn--rsa542l.example"
+  },
+  {
+   "label": "'\\u1100\\u1161\\u11a8.example'",
+   "args": {
+    "name": "\u1100\u1161\u11a8.example"
+   },
+   "result": "xn--p39a.example"
+  },
+  {
+   "label": "'\\uac01.example'",
+   "args": {
+    "name": "\uac01.example"
+   },
+   "result": "xn--p39a.example"
+  },
+  {
+   "label": "'\\u0958.example'",
+   "args": {
+    "name": "\u0958.example"
+   },
+   "result": "xn--11b2f.example"
+  },
+  {
+   "label": "'\\u0308.example'",
+   "args": {
+    "name": "\u0308.example"
+   },
+   "result": "xn--ssa.example"
+  },
+  {
+   "label": "'\\xfc\\u0340.example'",
+   "args": {
+    "name": "\u00fc\u0340.example"
+   },
+   "result": "xn--7ja.example"
+  },
+  {
+   "label": "'a\\xadb\\u200b.example'",
+   "args": {
+    "name": "a\u00adb\u200b.example"
+   },
+   "result": "ab.example"
+  },
+  {
+   "label": "'\\xad\\xfc.example'",
+   "args": {
+    "name": "\u00ad\u00fc.example"
+   },
+   "result": "xn--tda.example"
+  },
+  {
+   "label": "'\\xad.example'",
+   "args": {
+    "name": "\u00ad.example"
+   },
+   "raises": {
+    "type": "UnicodeEncodeError",
+    "message": "'idna' codec can't encode character '\\xad' in position 0: label empty"
+   }
+  },
+  {
+   "label": "'\\xfc\\ufe0f.\\ufeffb'",
+   "args": {
+    "name": "\u00fc\ufe0f.\ufeffb"
+   },
+   "result": "xn--tda.b"
+  },
+  {
+   "label": "'m\\xfcnchen\\u3002local.'",
+   "args": {
+    "name": "m\u00fcnchen\u3002local."
+   },
+   "result": "xn--mnchen-3ya.local."
+  },
+  {
+   "label": "'\\xfc\\uff61b'",
+   "args": {
+    "name": "\u00fc\uff61b"
+   },
+   "result": "xn--tda.b"
+  },
+  {
+   "label": "'\\xfc.'",
+   "args": {
+    "name": "\u00fc."
+   },
+   "result": "xn--tda."
+  },
+  {
+   "label": "'\\xfc..'",
+   "args": {
+    "name": "\u00fc.."
+   },
+   "raises": {
+    "type": "UnicodeEncodeError",
+    "message": "'idna' codec can't encode character '\\x2e' in position 2: label empty"
+   }
+  },
+  {
+   "label": "'\\xfc..a'",
+   "args": {
+    "name": "\u00fc..a"
+   },
+   "raises": {
+    "type": "UnicodeEncodeError",
+    "message": "'idna' codec can't encode character '\\x2e' in position 2: label empty"
+   }
+  },
+  {
+   "label": "'.\\xfc'",
+   "args": {
+    "name": ".\u00fc"
+   },
+   "raises": {
+    "type": "UnicodeEncodeError",
+    "message": "'idna' codec can't encode character '\\x2e' in position 0: label empty"
+   }
+  },
+  {
+   "label": "'a.b.\\xfc..c'",
+   "args": {
+    "name": "a.b.\u00fc..c"
+   },
+   "raises": {
+    "type": "UnicodeEncodeError",
+    "message": "'idna' codec can't encode character '\\x2e' in position 6: label empty"
+   }
+  },
+  {
+   "label": "'\\xfc\\u3000x.example'",
+   "args": {
+    "name": "\u00fc\u3000x.example"
+   },
+   "result": "xn-- x-wka.example"
+  },
+  {
+   "label": "'a.\\xfc\\u1680'",
+   "args": {
+    "name": "a.\u00fc\u1680"
+   },
+   "raises": {
+    "type": "UnicodeEncodeError",
+    "message": "'idna' codec can't encode character '\\u1680' in position 3: Invalid character '\\u1680'"
+   }
+  },
+  {
+   "label": "'\\xfc\\x85'",
+   "args": {
+    "name": "\u00fc\u0085"
+   },
+   "raises": {
+    "type": "UnicodeEncodeError",
+    "message": "'idna' codec can't encode character '\\x85' in position 1: Invalid character '\\x85'"
+   }
+  },
+  {
+   "label": "'\\xfc\\u200e.example'",
+   "args": {
+    "name": "\u00fc\u200e.example"
+   },
+   "raises": {
+    "type": "UnicodeEncodeError",
+    "message": "'idna' codec can't encode character '\\u200e' in position 1: Invalid character '\\u200e'"
+   }
+  },
+  {
+   "label": "'a.\\ue000'",
+   "args": {
+    "name": "a.\ue000"
+   },
+   "raises": {
+    "type": "UnicodeEncodeError",
+    "message": "'idna' codec can't encode character '\\ue000' in position 2: Invalid character '\\ue000'"
+   }
+  },
+  {
+   "label": "'\\ufdd0'",
+   "args": {
+    "name": "\ufdd0"
+   },
+   "raises": {
+    "type": "UnicodeEncodeError",
+    "message": "'idna' codec can't encode character '\\ufdd0' in position 0: Invalid character '\\ufdd0'"
+   }
+  },
+  {
+   "label": "'\\ufffd.example'",
+   "args": {
+    "name": "\ufffd.example"
+   },
+   "raises": {
+    "type": "UnicodeEncodeError",
+    "message": "'idna' codec can't encode character '\\ufffd' in position 0: Invalid character '\ufffd'"
+   }
+  },
+  {
+   "label": "'\\u2ff0'",
+   "args": {
+    "name": "\u2ff0"
+   },
+   "raises": {
+    "type": "UnicodeEncodeError",
+    "message": "'idna' codec can't encode character '\\u2ff0' in position 0: Invalid character '\u2ff0'"
+   }
+  },
+  {
+   "label": "'\\U000e0001'",
+   "args": {
+    "name": "\udb40\udc01"
+   },
+   "raises": {
+    "type": "UnicodeEncodeError",
+    "message": "'idna' codec can't encode character '\\U000e0001' in position 0: Invalid character '\\U000e0001'"
+   }
+  },
+  {
+   "label": "'\\xa0.example'",
+   "args": {
+    "name": "\u00a0.example"
+   },
+   "result": " .example"
+  },
+  {
+   "label": "'\\xfc \\x01_/.example'",
+   "args": {
+    "name": "\u00fc \u0001_/.example"
+   },
+   "result": "xn-- \u0001_/-zra.example"
+  },
+  {
+   "label": "'\\u05d0\\u05d1.example'",
+   "args": {
+    "name": "\u05d0\u05d1.example"
+   },
+   "result": "xn--4dbc.example"
+  },
+  {
+   "label": "'\\u05d0a.example'",
+   "args": {
+    "name": "\u05d0a.example"
+   },
+   "raises": {
+    "type": "UnicodeEncodeError",
+    "message": "'idna' codec can't encode character '\\x61' in position 1: Violation of BIDI requirement 2"
+   }
+  },
+  {
+   "label": "'b.a\\u0627'",
+   "args": {
+    "name": "b.a\u0627"
+   },
+   "raises": {
+    "type": "UnicodeEncodeError",
+    "message": "'idna' codec can't encode character '\\x61' in position 2: Violation of BIDI requirement 2"
+   }
+  },
+  {
+   "label": "'\\u0627\\u0660'",
+   "args": {
+    "name": "\u0627\u0660"
+   },
+   "raises": {
+    "type": "UnicodeEncodeError",
+    "message": "'idna' codec can't encode character '\\u0660' in position 1: Violation of BIDI requirement 3"
+   }
+  },
+  {
+   "label": "'\\u0660\\u0627'",
+   "args": {
+    "name": "\u0660\u0627"
+   },
+   "raises": {
+    "type": "UnicodeEncodeError",
+    "message": "'idna' codec can't encode character '\\u0660' in position 0: Violation of BIDI requirement 3"
+   }
+  },
+  {
+   "label": "'\\u06271\\u0628'",
+   "args": {
+    "name": "\u06271\u0628"
+   },
+   "result": "xn--1-ymce"
+  },
+  {
+   "label": "'\\ufdfa\\u0660'",
+   "args": {
+    "name": "\ufdfa\u0660"
+   },
+   "raises": {
+    "type": "UnicodeEncodeError",
+    "message": "'idna' codec can't encode characters in position 18-18: Violation of BIDI requirement 3"
+   }
+  },
+  {
+   "label": "'\\u05d0\\u302e\\u05d1.example'",
+   "args": {
+    "name": "\u05d0\u302e\u05d1.example"
+   },
+   "result": "xn--4dbc8463a.example"
+  },
+  {
+   "label": "'\\u05d0\\u2801\\u05d1.example'",
+   "args": {
+    "name": "\u05d0\u2801\u05d1.example"
+   },
+   "result": "xn--4dbc963x.example"
+  },
+  {
+   "label": "'\\u05d0\\u17b4\\u05d1.example'",
+   "args": {
+    "name": "\u05d0\u17b4\u05d1.example"
+   },
+   "raises": {
+    "type": "UnicodeEncodeError",
+    "message": "'idna' codec can't encode character '\\u17b4' in position 1: Violation of BIDI requirement 2"
+   }
+  },
+  {
+   "label": "'xn--\\xfc.example'",
+   "args": {
+    "name": "xn--\u00fc.example"
+   },
+   "raises": {
+    "type": "UnicodeEncodeError",
+    "message": "'idna' codec can't encode characters in position 0-3: Label starts with ACE prefix"
+   }
+  },
+  {
+   "label": "'a.XN--\\xfc'",
+   "args": {
+    "name": "a.XN--\u00fc"
+   },
+   "raises": {
+    "type": "UnicodeEncodeError",
+    "message": "'idna' codec can't encode characters in position 2-5: Label starts with ACE prefix"
+   }
+  },
+  {
+   "label": "'xn--bcher-kva.example'",
+   "args": {
+    "name": "xn--bcher-kva.example"
+   },
+   "result": "xn--bcher-kva.example"
+  },
+  {
+   "label": "'\\u043f\\u0440\\u0438\\u043c\\u0435\\u0440.\\u0438\\u0441\\u043f\\u044b\\u0442\\u0430\\u043d\\u0438\\u0435'",
+   "args": {
+    "name": "\u043f\u0440\u0438\u043c\u0435\u0440.\u0438\u0441\u043f\u044b\u0442\u0430\u043d\u0438\u0435"
+   },
+   "result": "xn--e1afmkfd.xn--80akhbyknj4f"
+  },
+  {
+   "label": "'\\u4ed6\\u4eec\\u4e3a\\u4ec0\\u4e48\\u4e0d\\u8bf4\\u4e2d\\u6587'",
+   "args": {
+    "name": "\u4ed6\u4eec\u4e3a\u4ec0\u4e48\u4e0d\u8bf4\u4e2d\u6587"
+   },
+   "result": "xn--ihqwcrb4cv8a8dqg056pqjye"
+  },
+  {
+   "label": "'\\U00020000\\xfc-1.example'",
+   "args": {
+    "name": "\ud840\udc00\u00fc-1.example"
+   },
+   "result": "xn---1-wka39343c.example"
+  },
+  {
+   "label": "'\\U0001d400.example'",
+   "args": {
+    "name": "\ud835\udc00.example"
+   },
+   "result": "a.example"
+  },
+  {
+   "label": "'\\xfc_a b.example'",
+   "args": {
+    "name": "\u00fc_a b.example"
+   },
+   "result": "xn--_a b-zra.example"
+  },
+  {
+   "label": "'\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc'",
+   "args": {
+    "name": "\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc"
+   },
+   "result": "xn--tdaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  {
+   "label": "'\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc'",
+   "args": {
+    "name": "\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc"
+   },
+   "raises": {
+    "type": "UnicodeEncodeError",
+    "message": "'idna' codec can't encode characters in position 0-57: label too long"
+   }
+  },
+  {
+   "label": "'b.\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc\\xfc'",
+   "args": {
+    "name": "b.\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc\u00fc"
+   },
+   "raises": {
+    "type": "UnicodeEncodeError",
+    "message": "'idna' codec can't encode characters in position 2-201: label too long"
+   }
+  },
+  {
+   "label": "'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.\\xfc'",
+   "args": {
+    "name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.\u00fc"
+   },
+   "raises": {
+    "type": "UnicodeEncodeError",
+    "message": "'idna' codec can't encode characters in position 0-63: label too long"
+   }
+  },
+  {
+   "label": "'\\xfc.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'",
+   "args": {
+    "name": "\u00fc.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "raises": {
+    "type": "UnicodeEncodeError",
+    "message": "'idna' codec can't encode characters in position 2-65: label too long"
+   }
+  },
+  {
+   "label": "'\\xdf\\xdf\\xdf\\xdf\\xdf\\xdf\\xdf\\xdf\\xdf\\xdf\\xdf\\xdf\\xdf\\xdf\\xdf\\xdf\\xdf\\xdf\\xdf\\xdf\\xdf\\xdf\\xdf\\xdf\\xdf\\xdf\\xdf\\xdf\\xdf\\xdf\\xdf\\xdf.example'",
+   "args": {
+    "name": "\u00df\u00df\u00df\u00df\u00df\u00df\u00df\u00df\u00df\u00df\u00df\u00df\u00df\u00df\u00df\u00df\u00df\u00df\u00df\u00df\u00df\u00df\u00df\u00df\u00df\u00df\u00df\u00df\u00df\u00df\u00df\u00df.example"
+   },
+   "raises": {
+    "type": "UnicodeEncodeError",
+    "message": "'idna' codec can't encode characters in position 0-63: label too long"
+   }
+  },
+  {
+   "label": "'\\xdf\\xdf\\xdf\\xdf\\xdf\\xdf\\xdf\\xdf\\xdf\\xdf\\xdf\\xdf\\xdf\\xdf\\xdf\\xdf\\xdf\\xdf\\xdf\\xdf\\xdf\\xdf\\xdf\\xdf\\xdf\\xdf\\xdf\\xdf\\xdf\\xdf\\xdf.example'",
+   "args": {
+    "name": "\u00df\u00df\u00df\u00df\u00df\u00df\u00df\u00df\u00df\u00df\u00df\u00df\u00df\u00df\u00df\u00df\u00df\u00df\u00df\u00df\u00df\u00df\u00df\u00df\u00df\u00df\u00df\u00df\u00df\u00df\u00df.example"
+   },
+   "result": "ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss.example"
+  }
+ ]
+}

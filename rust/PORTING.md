@@ -12293,6 +12293,16 @@ readings, changed settings and log entries of whole scenarios in their order.
   value and no message of the key waits. A lost message changes nothing ("a value that waits",
   "a message that is lost").
 - The discovery document keeps the key order of the reference, its bytes are compared.
+- Without a plan Home Assistant and MQTT deliver the solution and Node-RED fails, as upstream
+  ("no plan").
+- The host name of the broker goes through the codec idna (`eos_providersettings::idna`,
+  `providersettings/adapter/idna`). Difference: a name beyond ASCII with a character that
+  Unicode 3.2 does not have, or with one of 131 others (U+04C0, U+10A0 to U+10C5, U+13A0 to
+  U+13F4, U+2132, U+2183 and five ideographs of the block U+2F800), is refused with the error of
+  the codec. CPython encodes it by the tables of its own Unicode version.
+- Difference: a user name or password of more than 65,535 bytes is an error of the publication, so
+  the next attempt comes after 60 s and Home Assistant gets the entities. With paho its thread
+  ends unnoticed and nothing is delivered.
 
 The configuration and PV tests replay `providersettings/initialized_homeassistant`,
 `providersettings/adapter_provider_ids` and `pvfeed/homeassistant/update_data`.
@@ -12309,11 +12319,23 @@ logs only the summary of a message, without hosts, users or entity ids.
 
 The part of paho 2 that the MQTT adapter uses, written by hand: MQTT 3.1.1 with the fallback to
 3.1, QoS 1 with retained messages, a last will, one thread. `adapterstages/wire` holds the bytes
-paho sends, `tests/broker.rs` replays them against a broker on 127.0.0.1. `Timing` shortens the
-pauses in tests. Differences from paho:
+paho sends, `adapterstages/exchange` what it does with the packets of a broker and at a stop.
+`tests/broker.rs` replays both against a broker on 127.0.0.1. `Timing` shortens the pauses in tests.
 
-- After a lost connection an old "online" that was not confirmed is dropped, because a new one
-  is sent. paho repeats it.
+- At most 20 messages wait for their confirmation. A stop sends none of those behind them, only
+  `DISCONNECT`. The farewell "offline" is one of them if 20 messages wait: the broker then keeps
+  "online", as with paho.
+- The connection ends ("Protocol error") at a `DISCONNECT` of the broker, a packet of a wrong length
+  and one no client gets. It stays at reserved flags and at a confirmation with the number 0 or of
+  an unknown message: paho does not look at them.
+
+Differences from paho:
+
+- The limit of 20 messages also holds after a login for those from before it. paho sends all of
+  them at once ("messages_from_before_the_login_keep_the_limit").
+- A `PUBLISH`, `PUBREC`, `PUBREL` or `PINGREQ` of the broker is not answered. It sends none to a
+  client that only publishes with QoS 1.
+- At most 20,000 messages wait.
 - `stop` waits two seconds at most for the network, then leaves the connection.
 - A packet over the size limit of the client ends the connection.
 
@@ -12324,11 +12346,15 @@ the search for a free name. `Announcement` is `MdnsAnnouncement`, `Host` the sea
 routes and names, `Network` the seam to the sockets. `parity/targets/mdns.py` records the
 decisions with a stand-in network (`mdns/run`, `mdns/detect`, `mdns/instance_name`,
 `mdns/is_loopback_host`) and the bytes and answers of zeroconf without a socket (`mdns/packets`,
-`mdns/answers`). Tests never open port 5353 and never join the group on a real interface.
+`mdns/answers`, `mdns/unicast_reply`). Tests never open port 5353 and never join the group on a real interface.
 
 - The announcement starts after the startup of the server and reads its settings once, as
   upstream. The goodbye is sent while the state is saved and takes a second at most.
 - A stop while the service is still being registered closes without a goodbye, as upstream.
+- `server.mdns_host` with a zone (`2001:db8::1%eth0`) passes the settings, but zeroconf cannot
+  announce it. The failure is told and tried again every 30 s; no other address is announced.
+- Oddity of zeroconf: it does not look at the class of a question, so one of the class CHAOS gets
+  the records of the class IN.
 - A withdrawn service drops answers that still wait. zeroconf may send them after the goodbye.
 - `eosdash_port` is the port of the server if it serves the dashboard, and is missing otherwise:
   there is no EOSdash with a port of its own, so `server.eosdash_port` and

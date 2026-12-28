@@ -15,7 +15,7 @@ use tokio::io::ReadBuf;
 use tokio::net::UdpSocket;
 use tokio::time::Instant;
 
-use crate::packet::{MAX_PACKET, Outgoing, Question};
+use crate::packet::{CLASS_IN, MAX_PACKET, Outgoing, Question};
 use crate::record::{PTR, Record, Service};
 use crate::responder::{PORT, Responder, To};
 
@@ -413,6 +413,7 @@ pub(crate) fn probe(service: &Service) -> Outgoing {
         questions: vec![Question {
             name: service.kind.clone(),
             kind: PTR,
+            class: CLASS_IN,
             unicast: true,
         }],
         authorities: vec![service.pointer()],

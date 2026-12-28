@@ -4,8 +4,8 @@
 the Home Assistant, Node-RED and MQTT adapters with the real configuration, energy management
 and measurements. Nothing leaves the process: ``requests`` answers from the fixtures of a
 step, and ``StandInClient`` takes the place of the MQTT client of paho and keeps what the
-publisher hands to it. ``wire`` lets the real client of paho talk to a stand-in broker on
-127.0.0.1 and keeps the packets.
+publisher hands to it. ``wire`` and ``exchange`` let the real client of paho talk to a
+stand-in broker on 127.0.0.1 and keep the packets.
 
 Every scenario runs in its own forked process, so that each one starts with new singletons.
 """
@@ -21,6 +21,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+import time
 import traceback
 from pathlib import Path
 from types import SimpleNamespace
@@ -420,6 +421,93 @@ def _wire(login: list[Any], base_topic: str, sessions: list[list[int]]) -> Any:
     return packets
 
 
+def _exchange(steps: list[list[Any]]) -> Any:
+    """What the real paho client of the publisher does, step by step.
+
+    ``publish n`` hands over ``n`` messages, ``accept`` waits for the next connection and
+    accepts the login, ``read n`` reads packets, ``send`` sends bytes, ``settled i`` waits
+    until message ``i`` is confirmed (true) or the connection has ended (false), ``close``
+    closes the connection, and ``stop`` stops the publisher and reads up to the end.
+
+    Returns the outcome of each step, the events of the client and the confirmed messages.
+    """
+    import paho.mqtt.client
+    from akkudoktoreos.adapter.mqtt import MQTTPublisher
+
+    listener = socket.create_server(("127.0.0.1", 0))
+    listener.settimeout(20)
+    # The thread of paho connects once the messages before the first ``accept`` are handed over.
+    accepting = threading.Event()
+    connect = socket.create_connection
+
+    def connect_later(*args: Any, **kwargs: Any) -> socket.socket:
+        accepting.wait()
+        return connect(*args, **kwargs)
+
+    patch.object(paho.mqtt.client.socket, "create_connection", connect_later).start()
+    port = listener.getsockname()[1]
+    publisher = MQTTPublisher(MQTTAdapterCommonSettings(host="127.0.0.1", port=port))
+    events: list[Any] = []
+    on_connect, on_disconnect = publisher._on_connect, publisher._on_disconnect
+
+    def connected(client: Any, userdata: Any, flags: Any, reason: Any, props: Any) -> None:
+        events.append(["refused", str(reason)] if reason.is_failure else ["connected"])
+        on_connect(client, userdata, flags, reason, props)
+
+    def disconnected(client: Any, userdata: Any, flags: Any, reason: Any, props: Any) -> None:
+        if reason.is_failure:
+            events.append(["disconnected", str(reason)])
+        on_disconnect(client, userdata, flags, reason, props)
+
+    patch.object(publisher, "_on_connect", connected).start()
+    patch.object(publisher, "_on_disconnect", disconnected).start()
+    publisher._connect()
+    client: Any = publisher._client
+    messages: list[Any] = []
+    outcomes: list[Any] = []
+    stream: Any = None
+    for name, *arguments in steps:
+        outcome: Any = None
+        if name == "publish":
+            for _ in range(arguments[0]):
+                number = len(messages)
+                info = publisher._pub(client, f"eos/{number}", str(number))
+                info.rc = paho.mqtt.client.MQTT_ERR_SUCCESS  # as ``publish_entity``
+                messages.append(info)
+        elif name == "accept":
+            accepting.set()
+            stream, _ = listener.accept()
+            stream.settimeout(20)
+            _packet(stream)
+            stream.sendall(bytes([0x20, 2, 0, 0]))
+        elif name == "read":
+            outcome = [_packet(stream).hex() for _ in range(arguments[0])]
+        elif name == "send":
+            stream.sendall(bytes.fromhex(arguments[0]))
+        elif name == "settled":
+            for _ in range(20_000):
+                outcome = messages[arguments[0]].is_published()
+                if outcome or any(event[0] != "connected" for event in list(events)):
+                    break
+                time.sleep(0.001)
+            else:
+                raise TimeoutError(steps)
+        elif name == "close":
+            stream.close()
+        elif name == "stop":
+            stopping = threading.Thread(target=publisher.stop)
+            stopping.start()
+            outcome = []
+            while (packet := _packet(stream)) is not None:
+                outcome.append(packet.hex())
+            stopping.join()
+        else:
+            raise ValueError(name)
+        outcomes.append(outcome)
+    confirmed = [number for number, info in enumerate(messages) if info.is_published()]
+    return [outcomes, list(events), confirmed]  # the end of this fork ends the client
+
+
 def _main() -> None:
     """Run the scenarios of the standard input, each in a fork, and print the outcomes."""
     for module in ("adapter.adapter", "config.config", "core.ems", "measurement.measurement"):
@@ -429,7 +517,7 @@ def _main() -> None:
         reader, writer = os.pipe()
         if (child := os.fork()) == 0:
             try:
-                function = _run if kind == "run" else _wire
+                function = {"run": _run, "wire": _wire, "exchange": _exchange}[kind]
                 text = json.dumps(function(*arguments))
                 with os.fdopen(writer, "w") as stream:
                     stream.write(text)
@@ -479,6 +567,12 @@ def wire(login: list[Any], base_topic: str, sessions: list[list[int]]) -> Any:
     return _children(lines)[lines.index(json.dumps(["wire", [login, base_topic, sessions]]))]
 
 
+def exchange(steps: list[list[Any]]) -> Any:
+    """What paho does with the packets of a broker and at a stop: see ``_exchange``."""
+    lines = tuple(json.dumps(["exchange", [steps]]) for steps in EXCHANGES.values())
+    return _children(lines)[lines.index(json.dumps(["exchange", [steps]]))]
+
+
 def expected_unit(key: str) -> Optional[str]:
     """``HomeAssistantAdapter._expected_unit``."""
     return HomeAssistantAdapter._expected_unit(key)
@@ -500,6 +594,98 @@ WIRES: dict[str, tuple[Any, ...]] = {
     "reconnect": ([None, None], "eos", [[0, 3], [0, 4]]),
     "older protocol": ([None, None], "eos", [[1, 0], [0, 3]]),
     "refused": (["user", "stand-in"], "eos", [[5, 0]]),
+}
+
+EXCHANGES: dict[str, list[list[Any]]] = {
+    # At most 20 messages wait for their confirmation. A stop sends none of the others.
+    "stop": [["accept"], ["read", 1], ["publish", 5], ["read", 5], ["stop"]],
+    "stop with a full window": [["accept"], ["read", 1], ["publish", 25], ["read", 19], ["stop"]],
+    "stop with some confirmed": [
+        ["accept"],
+        ["read", 1],
+        ["publish", 25],
+        ["read", 19],
+        ["send", "400200014002000440020003"],
+        ["read", 3],
+        ["stop"],
+    ],
+    "stop with all but one sent": [
+        ["accept"],
+        ["read", 1],
+        ["publish", 19],
+        ["read", 19],
+        ["send", "40020005"],
+        ["settled", 3],
+        ["stop"],
+    ],
+    "lost with a full window": [
+        ["accept"],
+        ["read", 1],
+        ["publish", 19],
+        ["read", 19],
+        ["send", "400200014002000240020003"],
+        ["settled", 1],
+        ["close"],
+        ["accept"],
+        ["read", 18],
+        ["stop"],
+    ],
+}
+# One packet of the broker, then the confirmation of a message: read if the connection stays.
+EXCHANGES |= {
+    label: [
+        ["accept"],
+        ["read", 1],
+        ["publish", 1],
+        ["read", 1],
+        ["send", packet + "40020002"],
+        ["settled", 0],
+        *more,
+    ]
+    for label, packet, *more in (
+        ("DISCONNECT", "e000"),
+        ("DISCONNECT with a reason", "e0018b"),
+        ("PUBACK for no message", "40020000"),
+        ("PUBACK for an unknown message", "40020063"),
+        ("PUBACK with reserved flags", "4f020063"),
+        ("PUBACK too long", "4003006300"),
+        ("PUBACK too short", "400163"),
+        ("PUBCOMP", "70020001"),
+        ("PUBCOMP too long", "7003000100"),
+        ("PUBREC for an unknown message", "50020063"),
+        ("PUBREC too short", "500100"),
+        ("PUBREL", "62020001"),
+        ("PUBREL too long", "6203000100"),
+        ("PINGRESP", "d000"),
+        ("PINGRESP with reserved flags", "df00"),
+        ("PINGRESP too long", "d00100"),
+        ("PINGREQ", "c000"),
+        ("PINGREQ too long", "c00100"),
+        ("CONNACK again", "20020000", ["read", 1]),
+        ("CONNACK again, refused", "20020005"),
+        ("CONNACK too long", "2003000000"),
+        ("PUBLISH", "3003000161"),
+        ("PUBLISH with a payload", "310500016162ff"),
+        ("PUBLISH without a topic", "30020000"),
+        ("PUBLISH too short", "3003000561"),
+        ("PUBLISH of QoS 1", "32050001610007"),
+        ("PUBLISH of QoS 1 without a number", "3203000161"),
+        ("PUBLISH of QoS 2", "34050001610007"),
+        ("PUBLISH of QoS 3", "36050001610007"),
+        ("SUBACK", "9003000100"),
+        ("SUBACK of two topics", "900400010280"),
+        ("SUBACK without a topic", "90020001"),
+        ("SUBACK with an unknown code", "9003000107"),
+        ("SUBACK too short", "900100"),
+        ("UNSUBACK", "b0020001"),
+        ("UNSUBACK too long", "b003000100"),
+        ("SUBSCRIBE", "82020001"),
+        ("UNSUBSCRIBE", "a2020001"),
+        ("CONNECT", "1000"),
+        ("type 0", "0100"),
+        ("type 15", "f000"),
+        ("a length of five bytes", "30ffffffff01"),
+    )
 }
 
 
@@ -833,6 +1019,13 @@ SCENARIOS: dict[str, dict[str, Any]] = {
             _dispatch(fixtures={f"POST {NODE_POST}": [503, "down"]}),
         ],
     ),
+    "no plan": _scenario(
+        _adapters("HomeAssistant", "NodeRED", "MQTT", homeassistant=ENTITIES, mqtt=BROKER),
+        [
+            _dispatch(plan=None, fixtures=_written(API, *ENTITY_NAMES)),
+            _dispatch(plan=None, solution=None),
+        ],
+    ),
     "forced": _scenario(
         _adapters(homeassistant={"solution_entity_ids": ["sensor.eos_costs_amt"]}, mqtt=BROKER),
         [
@@ -1034,6 +1227,7 @@ def record() -> list[Case]:
     # A mistake in a scenario ends the recording here, instead of being recorded as raised.
     run(next(iter(SCENARIOS.values())))
     wire(*WIRES["login"])
+    exchange(EXCHANGES["stop"])
     steps = Case(
         "adapterstages/run",
         run,
@@ -1050,6 +1244,13 @@ def record() -> list[Case]:
     )
     for name, arguments in WIRES.items():
         packets.call(name, *arguments)
+    talks = Case(
+        "adapterstages/exchange",
+        exchange,
+        "What the client of paho does with the packets of a broker on 127.0.0.1 and at a stop.",
+    )
+    for name, script in EXCHANGES.items():
+        talks.call(name, json.loads(json.dumps(script)))
     units = Case(
         "adapterstages/convert_to_expected_unit",
         convert_to_expected_unit,
@@ -1069,7 +1270,7 @@ def record() -> list[Case]:
     )
     for topic in ("eos", "site/eos", "a-b_C 9", "\u00fc/\u0661", "", "a//b."):
         nodes.call(repr(topic), topic)
-    return [steps, packets, units, suffixes, nodes]
+    return [steps, packets, talks, units, suffixes, nodes]
 
 
 if __name__ == "__main__":

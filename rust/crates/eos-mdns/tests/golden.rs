@@ -92,16 +92,23 @@ fn addresses_to_announce() {
     let mut report = Report::new();
     for call in &case.calls {
         let host = Described(call.args()["host"].as_map().unwrap());
-        let mdns_host = call.args()["mdns_host"]
-            .as_str()
-            .ok()
-            .map(|a| a.parse().unwrap());
+        let mdns_host = call.args()["mdns_host"].as_str().ok();
         let (found, interfaces) = detect(&host, text(&call.args()["bind"]), mdns_host);
-        let versions = match found.as_slice() {
+        let without_zone = |address: &String| address.split('%').next().unwrap().parse().unwrap();
+        let plain: Vec<IpAddr> = found.iter().map(without_zone).collect();
+        let versions = match plain.as_slice() {
             [] => Value::Null,
-            found => format!("{:?}", Versions::of(found)).into(),
+            plain => format!("{:?}", Versions::of(plain)).into(),
         };
-        let result = Value::List(vec![shown(&found), choice(&interfaces), versions]);
+        let found = Value::list(found.iter().map(String::as_str));
+        let choice = match interfaces {
+            Interfaces::All => "all".into(),
+            Interfaces::Of(addresses) => {
+                assert_eq!(addresses, plain);
+                found.clone()
+            }
+        };
+        let result = Value::List(vec![found, choice, versions]);
         report.add(call.compare_result(result));
     }
     report.finish();
@@ -227,12 +234,13 @@ fn refreshes_and_stop() {
                     .map(|(name, error)| (name.to_string(), text(error).to_owned()))
                     .collect(),
             });
+            let found = step["addresses"].as_list().unwrap().iter();
+            let found: Vec<String> = found.map(|address| text(address).to_owned()).collect();
             let interfaces = match step.get("interfaces") {
                 Some(_) => Interfaces::All,
                 None => Interfaces::Of(addresses(&step["addresses"])),
             };
-            let waits =
-                runtime.block_on(announcement.refresh(addresses(&step["addresses"]), interfaces));
+            let waits = runtime.block_on(announcement.refresh(found, interfaces));
             keep(waits.as_secs_f64().into());
         }
         runtime.block_on(announcement.stop());
@@ -260,7 +268,7 @@ fn no_announcement_if_disabled_or_on_loopback() {
     assert!(!start(disabled));
     assert!(!start(settings("127.0.0.1")));
     let configured = Settings {
-        mdns_host: Some("192.0.2.1".parse().unwrap()),
+        mdns_host: Some("192.0.2.1".to_owned()),
         ..settings("127.0.0.1")
     };
     assert!(start(configured));

@@ -1,0 +1,112 @@
+{
+ "format": "eos-golden/3",
+ "case": "mdns/unicast_reply",
+ "function": "parity.targets.mdns:unicast_reply",
+ "description": "The packets of the answers to plain DNS clients.",
+ "reference": {
+  "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
+  "python": "3.13.13",
+  "lock": "f4308e1a7c924b50e665dd134cec9d59c572392790a48d5d74553b9fb1c0676f",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.2",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.2",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.168.4"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "the IPv4 address",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0007000000010000000000000c656f732d3366306139643532056c6f63616c0000010001"
+   },
+   "result": ["0007840000010001000000010c656f732d3366306139643532056c6f63616c0000010001c00c00010001000000780004c000020ac00c002f0001000000780005c00c000140"]
+  },
+  {
+   "label": "the text by unicast",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0007000000010000000000000f454f532028686f6d652920336630610f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c0000108001"
+   },
+   "result": ["0007840000010001000000000f454f532028686f6d652920336630610f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c0000100001c00c001000010000119400652176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"]
+  },
+  {
+   "label": "the text of the class CHAOS",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0007000000010000000000000f454f532028686f6d652920336630610f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c0000100003"
+   },
+   "result": ["0007840000010001000000000f454f532028686f6d652920336630610f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c0000100003c00c001000010000119400652176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"]
+  },
+  {
+   "label": "the text of the class CHAOS by unicast",
+   "args": {
+    "service": {
+     "settings": {
+      "port": 8503,
+      "startup_eosdash": true,
+      "eosdash_port": 8504
+     },
+     "instance_id": "3f0a9d52-7c1e-4b57-9a43-0c5f8e21d6b4",
+     "addresses": ["192.0.2.10"],
+     "hostname": "home.lan"
+    },
+    "query": "0007000000010000000000000f454f532028686f6d652920336630610f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c0000108003"
+   },
+   "result": ["0007840000010001000000000f454f532028686f6d652920336630610f5f616b6b75646f6b746f722d656f73045f746370056c6f63616c0000100003c00c001000010000119400652176657273696f6e3d302e342e322e6465763236313232383033363230393339333308706174683d2f76312769643d33663061396435322d376331652d346235372d396134332d30633566386532316436623411656f73646173685f706f72743d38353034"]
+  }
+ ]
+}

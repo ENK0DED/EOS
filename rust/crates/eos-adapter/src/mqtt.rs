@@ -12,7 +12,7 @@ use eos_data::timestamp::datetime_utc;
 use eos_loadfeed::support::{check_body, field, http_error, list};
 use eos_mqtt::{Connect, Connection, Delivery, Event, Message, Options};
 use eos_optimization::solution::OptimizationSolution;
-use eos_providersettings::adapter::mqtt::{DEFAULT_BASE_TOPIC, idna_host};
+use eos_providersettings::{adapter::mqtt::DEFAULT_BASE_TOPIC, idna};
 use eos_pydantic::value::{Dict, Value};
 use eos_requests::{Arguments, Seconds, Timeout, Transport};
 
@@ -334,8 +334,8 @@ impl Publisher {
         let broker = self
             .settings
             .resolve_broker(network.transport, network.supervisor_token)?;
-        let host = idna_host(&broker.host)
-            .ok_or_else(|| Error::new("UnicodeError", "Invalid host name of the MQTT broker"))?;
+        let host = idna::encode(&broker.host)
+            .map_err(|error| Error::new("UnicodeEncodeError", error.message))?;
         let status = |payload: &str| Message {
             topic: format!("{}/status", self.settings.base_topic),
             payload: payload.to_owned(),

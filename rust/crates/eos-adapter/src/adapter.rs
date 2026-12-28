@@ -279,11 +279,11 @@ impl Adapter {
         force_enable: bool,
     ) -> Result<()> {
         self.notes.clear();
-        let resources = get_resources(plan)
-            .map_err(Error::from_core)?
-            .into_iter()
-            .map(|id| id.str())
-            .collect();
+        let resources = match plan {
+            Value::None => vec![],
+            plan => get_resources(plan).map_err(Error::from_core)?,
+        };
+        let resources = resources.into_iter().map(|id| id.str()).collect();
         self.set_publication(solution.map(OptimizationSolution::keys), resources);
         let mut failures = Vec::new();
         let [ha, node, mqtt] = &self.providers;

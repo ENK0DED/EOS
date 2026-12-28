@@ -21,6 +21,9 @@ eos-coremodel.workspace = true
 eos-core.workspace = true
 eos-pydantic.workspace = true
 eos-time.workspace = true
+# The tables of nameprep and NFKC, for host names beyond ASCII.
+stringprep.workspace = true
+unicode-normalization.workspace = true
 
 [dev-dependencies]
 eos-numeric.workspace = true
