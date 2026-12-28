@@ -1,0 +1,429 @@
+{
+ "format": "eos-golden/3",
+ "case": "core/logging/effective_console_level",
+ "function": "parity.targets.corelogging:effective_console_level",
+ "description": "effective_console_level: the configured level, the one of the environment, INFO.",
+ "reference": {
+  "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
+  "python": "3.13.13",
+  "lock": "f4308e1a7c924b50e665dd134cec9d59c572392790a48d5d74553b9fb1c0676f",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.2",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.2",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.168.4"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "None, environment None",
+   "args": {
+    "console_level": null,
+    "env_level": null
+   },
+   "result": {
+    "level": "INFO",
+    "error": null
+   }
+  },
+  {
+   "label": "None, environment ''",
+   "args": {
+    "console_level": null,
+    "env_level": ""
+   },
+   "result": {
+    "level": "INFO",
+    "error": null
+   }
+  },
+  {
+   "label": "None, environment 'warning'",
+   "args": {
+    "console_level": null,
+    "env_level": "warning"
+   },
+   "result": {
+    "level": "WARNING",
+    "error": null
+   }
+  },
+  {
+   "label": "None, environment 'NONE'",
+   "args": {
+    "console_level": null,
+    "env_level": "NONE"
+   },
+   "result": {
+    "level": "INFO",
+    "error": null
+   }
+  },
+  {
+   "label": "None, environment 'none'",
+   "args": {
+    "console_level": null,
+    "env_level": "none"
+   },
+   "result": {
+    "level": "INFO",
+    "error": null
+   }
+  },
+  {
+   "label": "None, environment 'Error'",
+   "args": {
+    "console_level": null,
+    "env_level": "Error"
+   },
+   "result": {
+    "level": "ERROR",
+    "error": null
+   }
+  },
+  {
+   "label": "None, environment 'loud'",
+   "args": {
+    "console_level": null,
+    "env_level": "loud"
+   },
+   "result": {
+    "level": "INFO",
+    "error": "Invalid console log level 'LOUD' - forced to INFO."
+   }
+  },
+  {
+   "label": "'', environment None",
+   "args": {
+    "console_level": "",
+    "env_level": null
+   },
+   "result": {
+    "level": "INFO",
+    "error": null
+   }
+  },
+  {
+   "label": "'', environment ''",
+   "args": {
+    "console_level": "",
+    "env_level": ""
+   },
+   "result": {
+    "level": "INFO",
+    "error": null
+   }
+  },
+  {
+   "label": "'', environment 'warning'",
+   "args": {
+    "console_level": "",
+    "env_level": "warning"
+   },
+   "result": {
+    "level": "WARNING",
+    "error": null
+   }
+  },
+  {
+   "label": "'', environment 'NONE'",
+   "args": {
+    "console_level": "",
+    "env_level": "NONE"
+   },
+   "result": {
+    "level": "INFO",
+    "error": null
+   }
+  },
+  {
+   "label": "'', environment 'none'",
+   "args": {
+    "console_level": "",
+    "env_level": "none"
+   },
+   "result": {
+    "level": "INFO",
+    "error": null
+   }
+  },
+  {
+   "label": "'', environment 'Error'",
+   "args": {
+    "console_level": "",
+    "env_level": "Error"
+   },
+   "result": {
+    "level": "ERROR",
+    "error": null
+   }
+  },
+  {
+   "label": "'', environment 'loud'",
+   "args": {
+    "console_level": "",
+    "env_level": "loud"
+   },
+   "result": {
+    "level": "INFO",
+    "error": "Invalid console log level 'LOUD' - forced to INFO."
+   }
+  },
+  {
+   "label": "'DEBUG', environment None",
+   "args": {
+    "console_level": "DEBUG",
+    "env_level": null
+   },
+   "result": {
+    "level": "DEBUG",
+    "error": null
+   }
+  },
+  {
+   "label": "'DEBUG', environment ''",
+   "args": {
+    "console_level": "DEBUG",
+    "env_level": ""
+   },
+   "result": {
+    "level": "DEBUG",
+    "error": null
+   }
+  },
+  {
+   "label": "'DEBUG', environment 'warning'",
+   "args": {
+    "console_level": "DEBUG",
+    "env_level": "warning"
+   },
+   "result": {
+    "level": "DEBUG",
+    "error": null
+   }
+  },
+  {
+   "label": "'DEBUG', environment 'NONE'",
+   "args": {
+    "console_level": "DEBUG",
+    "env_level": "NONE"
+   },
+   "result": {
+    "level": "DEBUG",
+    "error": null
+   }
+  },
+  {
+   "label": "'DEBUG', environment 'none'",
+   "args": {
+    "console_level": "DEBUG",
+    "env_level": "none"
+   },
+   "result": {
+    "level": "DEBUG",
+    "error": null
+   }
+  },
+  {
+   "label": "'DEBUG', environment 'Error'",
+   "args": {
+    "console_level": "DEBUG",
+    "env_level": "Error"
+   },
+   "result": {
+    "level": "DEBUG",
+    "error": null
+   }
+  },
+  {
+   "label": "'DEBUG', environment 'loud'",
+   "args": {
+    "console_level": "DEBUG",
+    "env_level": "loud"
+   },
+   "result": {
+    "level": "DEBUG",
+    "error": null
+   }
+  },
+  {
+   "label": "'debug', environment None",
+   "args": {
+    "console_level": "debug",
+    "env_level": null
+   },
+   "result": {
+    "level": "INFO",
+    "error": "Invalid console log level 'debug' - forced to INFO."
+   }
+  },
+  {
+   "label": "'debug', environment ''",
+   "args": {
+    "console_level": "debug",
+    "env_level": ""
+   },
+   "result": {
+    "level": "INFO",
+    "error": "Invalid console log level 'debug' - forced to INFO."
+   }
+  },
+  {
+   "label": "'debug', environment 'warning'",
+   "args": {
+    "console_level": "debug",
+    "env_level": "warning"
+   },
+   "result": {
+    "level": "INFO",
+    "error": "Invalid console log level 'debug' - forced to INFO."
+   }
+  },
+  {
+   "label": "'debug', environment 'NONE'",
+   "args": {
+    "console_level": "debug",
+    "env_level": "NONE"
+   },
+   "result": {
+    "level": "INFO",
+    "error": "Invalid console log level 'debug' - forced to INFO."
+   }
+  },
+  {
+   "label": "'debug', environment 'none'",
+   "args": {
+    "console_level": "debug",
+    "env_level": "none"
+   },
+   "result": {
+    "level": "INFO",
+    "error": "Invalid console log level 'debug' - forced to INFO."
+   }
+  },
+  {
+   "label": "'debug', environment 'Error'",
+   "args": {
+    "console_level": "debug",
+    "env_level": "Error"
+   },
+   "result": {
+    "level": "INFO",
+    "error": "Invalid console log level 'debug' - forced to INFO."
+   }
+  },
+  {
+   "label": "'debug', environment 'loud'",
+   "args": {
+    "console_level": "debug",
+    "env_level": "loud"
+   },
+   "result": {
+    "level": "INFO",
+    "error": "Invalid console log level 'debug' - forced to INFO."
+   }
+  },
+  {
+   "label": "'SUCCESS', environment None",
+   "args": {
+    "console_level": "SUCCESS",
+    "env_level": null
+   },
+   "result": {
+    "level": "INFO",
+    "error": "Invalid console log level 'SUCCESS' - forced to INFO."
+   }
+  },
+  {
+   "label": "'SUCCESS', environment ''",
+   "args": {
+    "console_level": "SUCCESS",
+    "env_level": ""
+   },
+   "result": {
+    "level": "INFO",
+    "error": "Invalid console log level 'SUCCESS' - forced to INFO."
+   }
+  },
+  {
+   "label": "'SUCCESS', environment 'warning'",
+   "args": {
+    "console_level": "SUCCESS",
+    "env_level": "warning"
+   },
+   "result": {
+    "level": "INFO",
+    "error": "Invalid console log level 'SUCCESS' - forced to INFO."
+   }
+  },
+  {
+   "label": "'SUCCESS', environment 'NONE'",
+   "args": {
+    "console_level": "SUCCESS",
+    "env_level": "NONE"
+   },
+   "result": {
+    "level": "INFO",
+    "error": "Invalid console log level 'SUCCESS' - forced to INFO."
+   }
+  },
+  {
+   "label": "'SUCCESS', environment 'none'",
+   "args": {
+    "console_level": "SUCCESS",
+    "env_level": "none"
+   },
+   "result": {
+    "level": "INFO",
+    "error": "Invalid console log level 'SUCCESS' - forced to INFO."
+   }
+  },
+  {
+   "label": "'SUCCESS', environment 'Error'",
+   "args": {
+    "console_level": "SUCCESS",
+    "env_level": "Error"
+   },
+   "result": {
+    "level": "INFO",
+    "error": "Invalid console log level 'SUCCESS' - forced to INFO."
+   }
+  },
+  {
+   "label": "'SUCCESS', environment 'loud'",
+   "args": {
+    "console_level": "SUCCESS",
+    "env_level": "loud"
+   },
+   "result": {
+    "level": "INFO",
+    "error": "Invalid console log level 'SUCCESS' - forced to INFO."
+   }
+  }
+ ]
+}

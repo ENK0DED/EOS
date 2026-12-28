@@ -1,6 +1,6 @@
 //! server/eos.py:fastapi_logging_get_log.
 
-use std::io::Read;
+use std::io;
 use std::os::fd::AsRawFd;
 use std::path::Path;
 
@@ -16,6 +16,7 @@ use eos_http::request::Request;
 use eos_http::response::Response;
 use eos_pydantic::schema::Type;
 use eos_pydantic::value::{Int, Value};
+use eos_time::datetimeutil::Input;
 use eos_time::error::{Kind, PyError};
 
 use crate::{file_path, files};
@@ -25,9 +26,7 @@ fn failed() -> Raised {
 }
 
 fn bad_value(detail: &str) -> Raised {
-    let mut problem = EosProblem::new(400, "Error on log retrieval", detail);
-    problem.cause = Some(Exception::new("ValueError", "Invalid log request or data"));
-    problem.into()
+    EosProblem::new(400, "Error on log retrieval", detail).into()
 }
 
 fn arguments(row: &RouteRow, request: &Request) -> Result<Arguments, Raised> {
@@ -36,7 +35,6 @@ fn arguments(row: &RouteRow, request: &Request) -> Result<Arguments, Raised> {
         ("limit", Type::Int, Value::from(100)),
         ("level", Type::optional(Type::Str), Value::None),
         ("contains", Type::optional(Type::Str), Value::None),
-        ("regex", Type::optional(Type::Str), Value::None),
         ("from_time", Type::optional(Type::Str), Value::None),
         ("to_time", Type::optional(Type::Str), Value::None),
         ("tail", Type::Bool, Value::Bool(false)),
@@ -48,7 +46,7 @@ fn arguments(row: &RouteRow, request: &Request) -> Result<Arguments, Raised> {
     signature.solve(request)
 }
 
-fn options(args: &Arguments) -> ReadOptions<'_> {
+fn options<'a>(args: &'a Arguments, timezone: Option<&'a str>) -> ReadOptions<'a> {
     let text = |name| args.get(name).and_then(Value::as_str_like);
     ReadOptions {
         limit: match args.get("limit") {
@@ -60,47 +58,58 @@ fn options(args: &Arguments) -> ReadOptions<'_> {
         },
         level: text("level"),
         contains: text("contains"),
-        regex: text("regex"),
         from_time: text("from_time"),
         to_time: text("to_time"),
         tail: matches!(args.get("tail"), Some(Value::Bool(true))),
+        timezone,
     }
 }
 
 // logread collects the matching entries. Keep their compact JSON rather than
-// retaining a full Pydantic tree for each line of a 100 MB log. Only the three
-// top-level fields below and level.name are visible to Python's filters.
+// retaining a full Pydantic tree for each line of a 100 MB log. Only the fields
+// that Python's filters read are visible to them.
 struct Entry {
     json: Result<Vec<u8>, Exception>,
     kind: &'static str,
-    text: Option<String>,
+    scalar: Option<Input>,
     fields: Vec<(&'static str, Entry)>,
 }
 
+/// The keys the filters read of the dict at `key`.
+fn members(key: &str) -> &'static [&'static str] {
+    match key {
+        "" => &["record", "level", "message", "time"],
+        "record" => &["level", "message", "time"],
+        "level" => &["name"],
+        "time" => &["timestamp"],
+        _ => &[],
+    }
+}
+
 impl Entry {
-    fn project(value: &Value, keys: &[&'static str]) -> Self {
+    fn project(value: &Value, key: &str) -> Self {
         let mut fields = Vec::new();
-        let kind = match value {
+        let (kind, scalar) = match value {
             Value::Dict(dict) => {
-                for &key in keys {
-                    if let Some(item) = dict.get_str(key) {
-                        let children: &[&str] = if key == "level" { &["name"] } else { &[] };
-                        fields.push((key, Self::project(item, children)));
+                for &member in members(key) {
+                    if let Some(item) = dict.get_str(member) {
+                        fields.push((member, Self::project(item, member)));
                     }
                 }
-                "dict"
+                ("dict", None)
             }
-            Value::Bool(_) => "bool",
-            Value::Int(_) => "int",
-            Value::Float(_) => "float",
-            Value::List(_) => "list",
-            Value::Str(_) => "str",
-            _ => "NoneType",
+            Value::Bool(b) => ("bool", Some(Input::Bool(*b))),
+            Value::Int(Int::Small(i)) => ("int", Some(Input::Int(*i))),
+            Value::Int(Int::Big(i)) => ("int", i.to_string().parse().ok().map(Input::Float)),
+            Value::Float(x) => ("float", Some(Input::Float(*x))),
+            Value::List(_) => ("list", None),
+            Value::Str(text) => ("str", Some(Input::Str(text.clone()))),
+            _ => ("NoneType", Some(Input::None)),
         };
         Self {
             json: Ok(Vec::new()),
             kind,
-            text: value.as_str_like().map(str::to_owned),
+            scalar,
             fields,
         }
     }
@@ -111,10 +120,16 @@ impl JsonEntry for Entry {
         self.kind
     }
     fn as_str(&self) -> Option<Result<&str, LoneSurrogate>> {
-        self.text.as_deref().map(Ok)
+        match &self.scalar {
+            Some(Input::Str(text)) => Some(Ok(text)),
+            _ => None,
+        }
     }
     fn get(&self, key: &str) -> Option<Option<&Self>> {
         (self.kind == "dict").then(|| self.fields.iter().find(|(k, _)| *k == key).map(|(_, v)| v))
+    }
+    fn scalar(&self) -> Option<Input> {
+        self.scalar.clone()
     }
 }
 
@@ -138,97 +153,78 @@ impl JsonLoads for Lines {
                 };
             }
         };
-        let mut flat;
-        let searchable = if let Value::Dict(outer) = &value
-            && let Some(Value::Dict(record)) = outer.get_str("record")
-        {
-            flat = record.clone();
-            if let Some(Value::Dict(time)) = record.get_str("time")
-                && let Some(Value::Float(stamp)) = time.get_str("timestamp")
-                && let Ok(dt) = eos_time::datetimeutil::from_timestamp(
-                    eos_time::timedelta::Num::Float(*stamp),
-                    &eos_time::tz::TzArg::Name("UTC".into()),
-                )
-                && let Ok(iso) = dt.to_iso8601_string()
+        if let Some(component) = &self.component {
+            let record = match &value {
+                Value::Dict(outer) => outer.get_str("record").unwrap_or(&value),
+                _ => &value,
+            };
+            if !matches!(record,Value::Dict(d) if d.get_str("name").and_then(Value::as_str_like)==Some(component.as_str()))
             {
-                flat.insert("time".into(), Value::Str(iso));
+                return Ok(None);
             }
-            &Value::Dict(flat)
-        } else {
-            &value
-        };
-        if let Some(component) = &self.component
-            && !matches!(searchable,Value::Dict(d) if d.get_str("name").and_then(Value::as_str_like)==Some(component.as_str()))
-        {
-            return Ok(None);
         }
-        let mut entry = Entry::project(searchable, &["level", "message", "time"]);
+        let mut entry = Entry::project(&value, "");
         // JSONResponse rejects non-finite floats only if the entry survives filtering.
-        entry.json = render_json(if self.flat { searchable } else { &value });
+        entry.json = match flat(&value) {
+            Some(record) if self.flat => render_json(&record),
+            _ => render_json(&value),
+        };
         Ok(Some(entry))
     }
 }
 
-// The core reader builds readlines() before filtering. Cap both the bytes and
-// the number of short/blank lines before it expands them into owned strings.
-// Rotation counts the final message in characters. Allow one multibyte line
-// to cross the byte threshold until the next write.
-const MAX_LINE: u64 = 1024 * 1024;
-const MAX_BYTES: u64 = files::ROTATION + MAX_LINE;
-
-fn check_size(file: &mut std::fs::File) -> Result<(), Raised> {
-    if file.metadata().map_err(|_| failed())?.len() > MAX_BYTES {
-        return Err(failed());
+/// The record of a line of the file sink with its time as an ISO 8601 text (`view=flat`).
+fn flat(line: &Value) -> Option<Value> {
+    let Value::Dict(line) = line else {
+        return None;
+    };
+    let Value::Dict(record) = line.get_str("record")? else {
+        return None;
+    };
+    let mut record = record.clone();
+    if let Some(Value::Dict(time)) = record.get_str("time")
+        && let Some(Value::Float(stamp)) = time.get_str("timestamp")
+        && let Ok(time) = eos_time::datetimeutil::from_timestamp(
+            eos_time::timedelta::Num::Float(*stamp),
+            &eos_time::tz::TzArg::Name("UTC".into()),
+        )
+        && let Ok(iso) = time.to_iso8601_string()
+    {
+        record.insert("time".into(), Value::Str(iso));
     }
-    let mut bytes = 0;
-    let mut lines = 0;
-    let mut length = 0;
-    let mut buffer = [0; 16 * 1024];
-    loop {
-        let count = file.read(&mut buffer).map_err(|_| failed())?;
-        if count == 0 {
-            return Ok(());
-        }
-        bytes += count as u64;
-        if bytes > MAX_BYTES {
-            return Err(failed());
-        }
-        for &byte in &buffer[..count] {
-            if matches!(byte, b'\r' | b'\n') {
-                lines += 1;
-                if lines > 500_000 {
-                    return Err(failed());
-                }
-                length = 0;
-            } else {
-                length += 1;
-                if length > MAX_LINE {
-                    return Err(failed());
-                }
-            }
-        }
-    }
+    Some(Value::Dict(record))
 }
+
+// The matching entries stay in memory. A log file of the server is rotated at
+// ROTATION, counted in characters, after a last line of at most this many bytes.
+const MAX_BYTES: u64 = files::ROTATION + 1024 * 1024;
 
 /// GET `/v1/logging/log`. The path is computed even while the file sink is off.
 ///
 /// # Errors
 ///
-/// Query validation uses the HTTP layer's 422 handler. As in EOS, only
-/// ValueError becomes a 400 problem. Unsupported searches return 400. Missing files reach the
-/// unexpected-exception handler.
+/// Query validation uses the HTTP layer's 422 handler. As in EOS, a missing file is a 404
+/// problem and a ValueError a 400 one. Other faults reach the unexpected-exception handler.
 pub fn handle(row: &RouteRow, request: Request, config: &ConfigEos) -> HandlerResult {
     if row.2 != "fastapi_logging_get_log" {
         return Err(failed());
     }
     let args = arguments(row, &request)?;
-    let options = options(&args);
+    let timezone = config
+        .get_nested_value("general/timezone")
+        .map_err(|_| failed())?;
+    let options = options(&args, timezone.as_str_like());
     let path = file_path(config).ok_or_else(|| bad_value("Log file path is not configured"))?;
-    let mut file = files::open(Path::new(path.as_os_str()), false).map_err(|_| failed())?;
-    if options.regex.is_some_and(|pattern| pattern.len() > 4096) {
-        return Err(bad_value("Search patterns allow up to 4096 bytes."));
+    let file =
+        files::open(Path::new(path.as_os_str()), false).map_err(|error| match error.kind() {
+            io::ErrorKind::NotFound => {
+                EosProblem::new(404, "Log file not found", "Log file not found").into()
+            }
+            _ => failed(),
+        })?;
+    if file.metadata().map_err(|_| failed())?.len() > MAX_BYTES {
+        return Err(failed());
     }
-    check_size(&mut file)?;
     // Reopen the checked inode, even if a concurrent rotation replaces eos.log.
     let pinned = PyPath::new(format!("/proc/self/fd/{}", file.as_raw_fd()));
     let entries = logread::read_file_log(
@@ -242,13 +238,6 @@ pub fn handle(row: &RouteRow, request: Request, config: &ConfigEos) -> HandlerRe
     )
     .map_err(|error| match error {
         ReadError::Py(error) if error.is_value_error() => bad_value(&error.message),
-        ReadError::Py(error)
-            if error.kind == Kind::NotImplementedError
-                && options.regex.is_some()
-                && request.query_param("view").as_deref() == Some("flat") =>
-        {
-            bad_value("Unsupported search pattern. Use plain text or alternatives separated by |.")
-        }
         _ => failed(),
     })?;
     let mut body = vec![b'['];

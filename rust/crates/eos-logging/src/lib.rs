@@ -1,9 +1,9 @@
 //! Live sinks for `core/logging.py` and the log reader of `server/eos.py`.
 //!
 //! Share one [`Logger`] with the HTTP application and the configuration owner.
-//! Call [`Logger::update`] at startup and on explicit logging assignments, and
-//! [`Logger::refresh`] when rebuilding configuration. Writes are synchronous, so a
-//! subsequent log request can see them without waiting for a background task.
+//! Call [`Logger::update`] at startup and whenever the configuration changed. Writes are
+//! synchronous, so a subsequent log request can see them without waiting for a background
+//! task.
 
 mod endpoint;
 mod files;
@@ -17,7 +17,9 @@ use std::time::Instant;
 
 use eos_commonsettings::logsettings;
 use eos_config::config::ConfigEos;
-use eos_core::logging::{HandlerIds, TrackAction, TrackedLogging, track_config_plan};
+use eos_core::logging::{
+    HandlerIds, TrackAction, TrackedLogging, is_polling_access_record, track_config_plan,
+};
 use eos_core::loguru::{self, LevelArg, Record};
 use eos_core::pathlib::PyPath;
 use eos_http::log::{Level, LogRecord, LogSink};
@@ -29,7 +31,7 @@ pub use endpoint::handle;
 /// Setup failures omit configuration values, paths and OS messages.
 #[derive(Debug, PartialEq, Eq)]
 pub enum Error {
-    /// Invalid logging configuration, including a rejected environment fallback.
+    /// Invalid logging configuration.
     Settings,
     /// The configured output cannot be opened for logging.
     File,
@@ -67,24 +69,13 @@ fn settings(
         Ok(Value::Str(text)) => Ok(Some(text)),
         _ => Err(Error::Settings),
     };
-    let mut tracked = TrackedLogging {
+    let tracked = TrackedLogging {
         console_level: level("logging/console_level")?,
         file_level: level("logging/file_level")?,
         file_path: file_path(config),
     };
-    let mut env = Value::None;
-    if (tracked.console_level.is_none() || tracked.file_level.is_none())
-        && let Some(text) = fallback
-    {
-        env = logsettings::validate_level(&Value::from(text)).map_err(|_| Error::Settings)?;
-    }
-    let actions = track_config_plan(
-        "logging",
-        &mut tracked,
-        env.as_str_like(),
-        HandlerIds::default(),
-    )
-    .map_err(|_| Error::Settings)?;
+    let actions = track_config_plan("logging", &tracked, fallback, HandlerIds::default())
+        .map_err(|_| Error::Settings)?;
     Ok((tracked, actions))
 }
 
@@ -144,40 +135,13 @@ impl Logger {
         }
     }
 
-    /// Apply `logging_track_config` to the live model. Assignments of the default
-    /// levels affect the current model only. Unchanged settings reuse the sinks.
+    /// Apply `logging_track_config` to the live model. A level of the environment is used
+    /// and not written to the configuration. Unchanged settings reuse the sinks.
     ///
     /// # Errors
     ///
     /// Returns a safe setup error. A failed file switch leaves file logging disabled.
-    pub fn update(&self, config: &mut ConfigEos) -> Result<(), Error> {
-        let (settings, actions) = settings(config, self.fallback.as_deref())?;
-        for (field, value) in [
-            ("console_level", &settings.console_level),
-            ("file_level", &settings.file_level),
-        ] {
-            if let Some(value) = value
-                && matches!(
-                    config.get_nested_value(&format!("logging/{field}")),
-                    Ok(Value::None)
-                )
-            {
-                config
-                    .assign("logging", field, Value::from(value.as_str()))
-                    .map_err(|_| Error::Settings)?;
-            }
-        }
-        self.configure(settings, actions)
-    }
-
-    /// Refresh sinks after a merge, reset, reload or output directory change.
-    /// These operations leave unset levels null in the configuration returned
-    /// by REST, since Python's nested logging callback did not run.
-    ///
-    /// # Errors
-    ///
-    /// As for [`Logger::update`].
-    pub fn refresh(&self, config: &ConfigEos) -> Result<(), Error> {
+    pub fn update(&self, config: &ConfigEos) -> Result<(), Error> {
         let (settings, actions) = settings(config, self.fallback.as_deref())?;
         self.configure(settings, actions)
     }
@@ -191,6 +155,7 @@ impl Logger {
         output.file = None;
         let level_no =
             |name: &str| loguru::sink_levelno(LevelArg::Name(name)).map_err(|_| Error::Settings);
+        let mut errors = Vec::new();
         for action in actions {
             match action {
                 TrackAction::AddConsole { level } => output.console_level = level_no(&level)?,
@@ -199,12 +164,21 @@ impl Logger {
                     output.file = Some((path, level_no(&level)?));
                 }
                 TrackAction::Info(message) => {
+                    for error in errors.drain(..) {
+                        output.write(&record::build(self.started, "ERROR", "logging", error)?)?;
+                    }
                     output.write(&record::build(self.started, "INFO", "logging", &message)?)?;
                 }
-                // The fallback warning occurs after removal, before either sink is
-                // added. HTTP redirection is permanent through the LogSink impl.
-                TrackAction::Error(_)
-                | TrackAction::RemoveFile(_)
+                // Python logs an unknown console level again once the sinks are there
+                // (`effective_console_level` in `run_eos`). The text names the level,
+                // which can only come from the environment, and stays out of the log.
+                TrackAction::Error(message) => errors.push(if message.contains("console") {
+                    "Invalid console log level - forced to INFO."
+                } else {
+                    "Invalid file log level - forced to INFO."
+                }),
+                // HTTP redirection is permanent through the LogSink impl.
+                TrackAction::RemoveFile(_)
                 | TrackAction::RemoveConsole(_)
                 | TrackAction::RedirectStandardLogging => {}
             }
@@ -276,7 +250,16 @@ impl Logger {
 impl LogSink for Logger {
     fn log(&self, record: LogRecord) {
         let (source, message) = record::http_summary(&record);
-        self.emit(record::level_name(record.level), source, &message);
+        // The periodic polling is noise at INFO (`InterceptHandler.emit`).
+        let level = if record.logger == "uvicorn.access"
+            && matches!(record.level, Level::Info)
+            && is_polling_access_record(&record.message)
+        {
+            Level::Debug
+        } else {
+            record.level
+        };
+        self.emit(record::level_name(level), source, &message);
     }
 
     fn provider_failure(&self, id: &'static str, enabled: bool) {

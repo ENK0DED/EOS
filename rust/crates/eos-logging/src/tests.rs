@@ -11,7 +11,7 @@ use std::sync::{Arc, Mutex};
 use eos_config::config::ConfigEos;
 use eos_http::app::{App, Reply};
 use eos_http::eosroutes::ROUTES;
-use eos_http::log::{Level, LogRecord, MemoryLog};
+use eos_http::log::{Level, LogRecord, LogSink, MemoryLog};
 use eos_http::request::Request;
 use eos_http::response::Response;
 use eos_pydantic::value::{Dict, Value};
@@ -63,6 +63,7 @@ fn replay(case: &str, count: usize) {
     }
     let config = config(&world);
     let mut compared = 0;
+    let mut differ = Vec::new();
     for exchange in case["exchanges"].as_array().unwrap() {
         let target = exchange["request"]["target"].as_str().unwrap();
         if !target.starts_with("/v1/logging/log") {
@@ -71,23 +72,21 @@ fn replay(case: &str, count: usize) {
         assert_eq!(exchange["request"]["method"], "GET");
         let actual = get(&config, target);
         let expected = &exchange["response"];
-        assert_eq!(actual.status, expected["status"], "{target}");
-        assert_eq!(
-            String::from_utf8(actual.body.clone()).unwrap(),
-            expected["body"]["text"],
-            "{target}"
-        );
+        let mut same = expected["status"] == actual.status
+            && expected["body"]["text"] == String::from_utf8(actual.body.clone()).unwrap();
         let headers = expected["headers"].as_array().unwrap();
-        assert_eq!(actual.headers.len(), headers.len());
-        for pair in headers {
-            assert_eq!(
-                actual.header(pair[0].as_str().unwrap()).unwrap(),
-                pair[1].as_str().unwrap().as_bytes()
-            );
+        same &= actual.headers.len() == headers.len()
+            && headers.iter().all(|pair| {
+                actual.header(pair[0].as_str().unwrap()) == pair[1].as_str().map(str::as_bytes)
+            });
+        if !same {
+            let body = String::from_utf8_lossy(&actual.body).into_owned();
+            differ.push(format!("{target}: {} {body}", actual.status));
         }
         compared += 1;
     }
     assert_eq!(compared, count);
+    assert_eq!(differ, Vec::<String>::new());
 }
 
 #[test]
@@ -136,27 +135,24 @@ fn reconfigure_levels_directory_and_reset() {
     let mut config = config(&world);
     let console = Console::default();
     let logger = console.logger(None);
-    logger.update(&mut config).unwrap();
-    logger.update(&mut config).unwrap();
+    logger.update(&config).unwrap();
+    logger.update(&config).unwrap();
     assert_eq!(console.text().lines().count(), 1);
     assert!(
         console
             .text()
             .contains("Logger reconfigured - console: INFO, file: None.")
     );
-    assert_eq!(
-        config
-            .get_nested_value("logging/console_level")
-            .unwrap()
-            .as_str_like(),
-        Some("INFO")
-    );
+    assert!(matches!(
+        config.get_nested_value("logging/console_level"),
+        Ok(Value::None)
+    ));
     let first = world.root.join("output/eos.log");
     assert!(!first.exists());
 
     set(&mut config, "logging/console_level", "warning");
     set(&mut config, "logging/file_level", "debug");
-    logger.update(&mut config).unwrap();
+    logger.update(&config).unwrap();
     logger.event(Level::Debug, "debug only");
     logger.event(Level::Warning, "warning visible");
     let text = fs::read_to_string(&first).unwrap();
@@ -169,7 +165,7 @@ fn reconfigure_levels_directory_and_reset() {
 
     set(&mut config, "general/data_output_subpath", "new-output");
     set(&mut config, "logging/file_level", "error");
-    logger.refresh(&config).unwrap();
+    logger.update(&config).unwrap();
     logger.event(Level::Info, "quiet");
     logger.ems_error("OPTIMIZATION");
     let second = world.root.join("new-output/eos.log");
@@ -178,12 +174,12 @@ fn reconfigure_levels_directory_and_reset() {
     assert!(line.contains("Energy management failed - phase OPTIMIZATION"));
     assert_eq!(fs::read_to_string(&first).unwrap(), text);
     set(&mut config, "logging/file_level", "NONE");
-    logger.update(&mut config).unwrap();
+    logger.update(&config).unwrap();
     logger.event(Level::Error, "disabled");
     assert_eq!(fs::read_to_string(&second).unwrap(), line);
     assert_eq!(get(&config, "/v1/logging/log").status, 200);
     config.reset_settings().unwrap();
-    logger.refresh(&config).unwrap();
+    logger.update(&config).unwrap();
     assert!(matches!(
         config.get_nested_value("logging/console_level"),
         Ok(Value::None)
@@ -196,18 +192,16 @@ fn reconfigure_levels_directory_and_reset() {
 #[test]
 fn sensitive_details_never_reach_the_sinks_or_readback() {
     let world = support::World::new("log-readback");
-    let mut config = config(&world);
+    let config = config(&world);
     let console = Console::default();
     let log = Arc::new(console.logger(Some("debug")));
-    log.update(&mut config).unwrap();
+    log.update(&config).unwrap();
     for field in ["console_level", "file_level"] {
-        assert_eq!(
-            config
-                .get_nested_value(&format!("logging/{field}"))
-                .unwrap()
-                .as_str_like(),
-            Some("DEBUG")
-        );
+        // The level of the environment is used, but not written to the settings.
+        assert!(matches!(
+            config.get_nested_value(&format!("logging/{field}")),
+            Ok(Value::None)
+        ));
     }
     let app = App::new(log.clone());
     app.log.log(LogRecord::uvicorn_access(
@@ -273,10 +267,6 @@ fn sensitive_details_never_reach_the_sinks_or_readback() {
             .all(|r| r["record"]["level"]["name"] == "INFO"
                 && r["record"]["message"].as_str().unwrap().contains("GET"))
     );
-    for prefix in ["", "view=flat&"] {
-        let path = format!("/v1/logging/log?{prefix}regex={}", "a".repeat(4097));
-        assert_eq!(get(&config, &path).status, 400);
-    }
     let selected = get(
         &config,
         "/v1/logging/log?level=INFO&component=uvicorn.access&contains=GET&view=flat",
@@ -287,10 +277,10 @@ fn sensitive_details_never_reach_the_sinks_or_readback() {
         && r["level"]["name"] == "INFO"
         && r["message"].as_str().unwrap().contains("GET")
         && r["time"].is_string()));
-    assert_eq!(
-        get(&config, "/v1/logging/log?view=flat&regex=%5Cw").status,
-        400
-    );
+    let newest = get(&config, "/v1/logging/log?tail=true&limit=1&view=flat");
+    let newest: Vec<Json> = serde_json::from_slice(&newest.body).unwrap();
+    assert_eq!(newest.len(), 1);
+    assert_eq!(newest[0]["message"], "café 🦀");
 }
 
 #[test]
@@ -298,13 +288,19 @@ fn environment_validation_and_unsafe_files() {
     let world = support::World::new("log-files");
     let mut config = config(&world);
     let console = Console::default();
-    assert_eq!(
-        console.logger(Some("private")).update(&mut config),
-        Err(Error::Settings)
-    );
-    assert!(console.text().is_empty());
+    assert_eq!(get(&config, "/v1/logging/log").status, 404);
+    console.logger(Some("private")).update(&config).unwrap();
+    assert!(!console.text().contains("private"));
+    for sink in ["console", "file"] {
+        assert!(
+            console
+                .text()
+                .contains(&format!("Invalid {sink} log level - forced to INFO."))
+        );
+    }
+    fs::remove_file(world.root.join("output/eos.log")).unwrap();
     let logger = console.logger(Some("none"));
-    logger.update(&mut config).unwrap();
+    logger.update(&config).unwrap();
     assert!(!world.root.join("output/eos.log").exists());
     fs::create_dir_all(world.root.join("output")).unwrap();
     let log = world.root.join("output/eos.log");
@@ -313,7 +309,7 @@ fn environment_validation_and_unsafe_files() {
     symlink(&target, &log).unwrap();
     set(&mut config, "logging/file_level", "DEBUG");
     for _ in 0..2 {
-        assert_eq!(logger.update(&mut config), Err(Error::File));
+        assert_eq!(logger.update(&config), Err(Error::File));
         let response = get(&config, "/v1/logging/log");
         assert_eq!(response.status, 500);
         assert!(
@@ -329,7 +325,7 @@ fn environment_validation_and_unsafe_files() {
         r#"{"token":"private"}"#
     );
     fs::remove_file(&log).unwrap();
-    logger.update(&mut config).unwrap();
+    logger.update(&config).unwrap();
     assert!(
         fs::read_to_string(log)
             .unwrap()
@@ -340,9 +336,9 @@ fn environment_validation_and_unsafe_files() {
 #[test]
 fn rotate_sparse_log_and_prune_only_expired_archives() {
     let world = support::World::new("log-rotate");
-    let mut config = config(&world);
+    let config = config(&world);
     let logger = Console::default().logger(Some("INFO"));
-    logger.update(&mut config).unwrap();
+    logger.update(&config).unwrap();
     let dir = world.root.join("output");
     let log = dir.join("eos.log");
     fs::OpenOptions::new()
@@ -380,12 +376,19 @@ fn wide_limits_tail_and_serialization_errors() {
     let config = config(&world);
     fs::create_dir_all(world.root.join("output")).unwrap();
     let log = world.root.join("output/eos.log");
-    fs::write(&log, "1\n2\n3\n").unwrap();
+    fs::write(&log, "{\"a\":1}\n{\"a\":2}\n{\"a\":3}\n").unwrap();
     for (query, expected) in [
-        ("limit=99999999999999999999999999", "[1,2,3]"),
-        ("limit=-99999999999999999999999999", "[1]"),
-        ("limit=-99999999999999999999999999&tail=true", "[]"),
-        ("tail=on&limit=1", "[1]"),
+        (
+            "limit=99999999999999999999999999",
+            r#"[{"a":1},{"a":2},{"a":3}]"#,
+        ),
+        ("limit=-99999999999999999999999999", r#"[{"a":1}]"#),
+        (
+            "limit=-99999999999999999999999999&tail=true",
+            r#"[{"a":3}]"#,
+        ),
+        ("tail=on&limit=1", r#"[{"a":3}]"#),
+        ("tail=on&limit=2", r#"[{"a":2},{"a":3}]"#),
     ] {
         assert_eq!(
             get(&config, &format!("/v1/logging/log?{query}")).body,
@@ -393,7 +396,11 @@ fn wide_limits_tail_and_serialization_errors() {
         );
     }
     fs::write(&log, b"\xff\n").unwrap();
-    assert_eq!(get(&config, "/v1/logging/log").status, 400);
+    assert_eq!(get(&config, "/v1/logging/log").body, b"[]");
+    // Upstream raises for such a line in tail mode only.
+    assert_eq!(get(&config, "/v1/logging/log?tail=true").status, 400);
+    fs::write(&log, "[1]\n").unwrap();
+    assert_eq!(get(&config, "/v1/logging/log").status, 500);
     fs::write(&log, r#"{"value":NaN}"#).unwrap();
     assert_eq!(get(&config, "/v1/logging/log").status, 400);
     assert_eq!(get(&config, "/v1/logging/log?level=INFO").body, b"[]");
@@ -402,7 +409,7 @@ fn wide_limits_tail_and_serialization_errors() {
 #[test]
 fn explicit_environment_levels_override_fallback_and_concurrent_lines_stay_whole() {
     let world = support::World::new("log-environment");
-    let mut config = world
+    let config = world
         .config(
             vec![
                 ("EOS_DIR".into(), world.text.clone()),
@@ -417,7 +424,7 @@ fn explicit_environment_levels_override_fallback_and_concurrent_lines_stay_whole
         .unwrap();
     let console = Console::default();
     let logger = console.logger(Some("debug"));
-    logger.update(&mut config).unwrap();
+    logger.update(&config).unwrap();
     std::thread::scope(|scope| {
         for _ in 0..3 {
             scope.spawn(|| {
@@ -442,4 +449,48 @@ fn explicit_environment_levels_override_fallback_and_concurrent_lines_stay_whole
             3
         );
     }
+}
+
+#[test]
+fn polling_requests_are_debug_and_bounds_use_the_zone_of_the_location() {
+    let world = support::World::new("log-polling");
+    let mut config = config(&world);
+    set(&mut config, "logging/file_level", "DEBUG");
+    let console = Console::default();
+    let logger = console.logger(None);
+    logger.update(&config).unwrap();
+    for path in ["/v1/health", "/eosdash/footer", "/v1/config"] {
+        let line = format!(r#"127.0.0.1:1 - "GET {path} HTTP/1.1" 200"#);
+        LogSink::log(&logger, LogRecord::uvicorn_access(&line));
+    }
+    assert_eq!(console.text().matches("GET request").count(), 1);
+    let count = |query: &str| {
+        let body = get(&config, &format!("/v1/logging/log?{query}")).body;
+        serde_json::from_slice::<Vec<Json>>(&body).unwrap().len()
+    };
+    assert_eq!(count("contains=get%20request"), 3);
+    assert_eq!(count("contains=GET&level=debug"), 2);
+
+    config
+        .set_nested_value("general/latitude", &Value::from(52.52))
+        .unwrap();
+    config
+        .set_nested_value("general/longitude", &Value::from(13.405))
+        .unwrap();
+    // 00:30 in Berlin.
+    let log = world.root.join("output/eos.log");
+    fs::write(
+        &log,
+        r#"{"record": {"time": {"repr": "", "timestamp": 1767223800.0}}}"#,
+    )
+    .unwrap();
+    let count = |query: &str| {
+        let response = get(&config, &format!("/v1/logging/log?{query}"));
+        serde_json::from_slice::<Vec<Json>>(&response.body)
+            .unwrap()
+            .len()
+    };
+    assert_eq!(count("from_time=2026-01-01T00:15"), 1);
+    assert_eq!(count("from_time=2026-01-01T00:45"), 0);
+    assert_eq!(count("from_time=2026-01-01T00:15Z"), 0);
 }

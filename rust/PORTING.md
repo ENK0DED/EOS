@@ -1708,7 +1708,7 @@ the bullet says how it was checked.
   - ERROR, the message of the `ValueError` raised right after it: `to_datetime`
     "Unsupported date input type"; `to_duration` "Expected tuple/list length 4, got
     {n}", "Input string exceeds maximum allowed length", "Invalid time string format",
-    "Unsupported time unit", "Unsupported input type", "Cannot express a non-positive
+    "Unsupported input type", "Cannot express a non-positive
     duration ... as a pandas frequency string" and "Unsupported as_string value".
   - TRACE: `to_time`, one line per failed parser ("Custom parser failed", "Pendulum
     parser failed", "ISO time parser failed", "Full datetime parser failed");
@@ -2555,8 +2555,8 @@ named by their folder under `parity/golden/`; the targets are
 
 - The settings models `LoggingCommonSettings` (`core/logsettings.py`),
   `UtilsCommonSettings` (`utils/utils.py`) and `CacheCommonSettings` need eos-pydantic.
-  `logging_track_config` gets the three attributes of `config_eos.logging` it reads and
-  writes (`TrackedLogging`), without the validation and callbacks of the model;
+  `logging_track_config` gets the three attributes of `config_eos.logging` it reads
+  (`TrackedLogging`), without the validation and callbacks of the model;
   `configured_grid_interpolator_backend` gets the setting as data (`ConfiguredBackend`).
 - `json.loads` and `json.dumps`. The port of eos-coremodel (`pyjson`) is built on the
   values of eos-pydantic, which this crate cannot use yet, and writes only
@@ -2567,14 +2567,6 @@ named by their folder under `parity/golden/`; the targets are
   messages coloured with `opt(colors=True)`, levels added with `logger.level(name, ...)`,
   formats other than the default, `extra` values other than `None`, bool, int, float and
   str, the sinks themselves (rotation, retention, the queue of `enqueue=True`).
-- Of `re` in `read_file_log`: patterns outside a subset (`logread::compile_user_regex`)
-  are a typed `NotImplementedError`, the invalid ones too (their `re.error` is not
-  ported). So is a `$` with more pattern after it (`a$\n`, `^a$\s`, `a$[\n]`, `a$$`,
-  `(a$|b)\n`): Python's `$` takes no character and the new line it matches before can be
-  matched next, while `pyre` writes `$` as `(?:\n?\z)`, which takes the new line, and the
-  `regex` crate has no lookahead. A `$` that ends a top-level alternative (`a$`, `a$|b`,
-  `(a$)|b`) runs. Case `core/logging/read_file_log_file` "text: refused regex 'a$\n'"
-  (the replay checks the refusal), "text: regex '(a$)|b'".
 - `version.py`: file names that are not UTF-8 in messages, where a lone surrogate is
   written `\udcXX`; not recorded. (The `IndexError` of a package root without two
   parents is ported: `DIR_PACKAGE_ROOT.parents[1]` of `/akkudoktoreos` raises
@@ -2596,8 +2588,8 @@ named by their folder under `parity/golden/`; the targets are
 | `int(output)` of `git log` | `pystr::int` | Unicode digits, underscores and a sign are accepted. | same case, "clean, Unicode digits", "clean, underscores and sign" |
 | `datetime.fromtimestamp(t, timezone.utc)` | `version::from_timestamp` | `2**62` raises `OSError [Errno 75]`, `2**63` `OverflowError: timestamp out of range for platform time_t`; neither is caught. | same case, "clean, 2**62", "clean, 2**63" |
 | `Path.read_text()` of the version date file | `Fs::read_text`: whole file, strict UTF-8, universal newlines | `UnicodeDecodeError` and `OverflowError` propagate; `IsADirectoryError` and the other `OSError`s are caught. Its error positions count from the start of the file (one `read()`). | same case, "no git, date file not UTF-8", "no git, date file is a folder" |
-| `open(..., "r").readlines()` of the log file | `logread::text_lines` | `TextIOWrapper` decodes chunks of 8192 bytes: a `UnicodeDecodeError` counts its position from the start of its chunk, with the bytes of a sequence the chunk before left open; at the end an open sequence is "unexpected end of data". CPython's incremental decoder leaves open what `Utf8Error::error_len()` calls incomplete and also `ED A0` to `ED BF` at the end of a chunk (a truncated surrogate, invalid in Rust at once): its error comes with the next chunk, at position 0 of that one. No other prefix of one to three bytes differs (all checked against `codecs.utf_8_decode`). | `core/logging/read_file_log_file` "text: error past the first chunk, shift 0..5", "text: sequence across the chunk border, shift 0..5", "text: truncated at the end"; `core/logging/read_file_log_border` "8192: eda080 split after 2", "65536: edbf at the end of the file" |
-| `bytes.decode("utf-8", errors="ignore")` | `str::from_utf8` per valid chunk (`utf8_chunks`) | Each invalid sequence is dropped as a whole. | `core/logging/read_file_log_file` "tail: invalid UTF-8 is dropped" |
+| `open(..., "r", encoding="utf-8", errors="replace")` of the log file | `logread::for_text_lines` | Decoded line by line: a new line ends every open sequence, so the text is that of the whole file; each invalid sequence is one U+FFFD (as `String::from_utf8_lossy`). | `core/logging/read_file_log_file` "text: invalid start byte", "text: truncated at the end"; `core/logging/read_file_log_border` |
+| `json.loads(bytes)` of tail mode | `logread::json_text` | A BOM is dropped, and a line that is no UTF-8 raises `UnicodeDecodeError`, a `ValueError` that leaves `read_file_log`. Python also guesses UTF-16 and UTF-32 from NUL bytes; such a line is UTF-8 here, which is no JSON. | `core/logging/read_file_log_file` "tail: invalid UTF-8 raises", "tail: BOM" |
 | `open(source, "rb")` of a str and of a `Path` | `Fs::read_file` (the name as given), `Fs::read_bytes` (a `PyPath`); `gridinterpolator::load_grid_interpolator_str`, `load_grid_interpolator_path` | `open` takes a str as it is: `"tables/1/"` with a file `tables/1` is `NotADirectoryError`, `"./missing//file"` stays so in the message, `""` is `FileNotFoundError`; a `Path` is its normalized text (`tables/1`, `missing/file`, `.`, which is `IsADirectoryError`). A NUL byte is `ValueError: embedded null byte` for both (`os.stat` says `embedded null character in path`). | `core/gridinterpolator/load_grid_interpolator_tree` "str 'tables/1/'", "Path 'tables/1/'", "str ''", "Path ''", "str 'a\x00b'" |
 | `open(path, "rb")` of a folder | `IsADirectoryError` with the name | Rust opens a folder; the port checks the metadata and raises errno 21. | `core/logging/read_file_log_file` "folder, tail"; `core/gridinterpolator/configured_table_values` "folder as table" |
 
@@ -2614,19 +2606,19 @@ named by their folder under `parity/golden/`; the targets are
 
 | Python | Rust form | What to know | Case |
 |---|---|---|---|
-| `read_file_log` filters | `logread::read_file_log` | They read the top-level keys `level`, `message` and `time`, which loguru's lines do not have (they hold `text` and `record`): with a level, a substring or a truthy parsed time bound no loguru line matches (a zero duration or interval filters nothing); a regex that matches the empty string matches them all. | `core/logging/read_file_log_file` "text: loguru lines, level filter", "... regex matching empty" |
+| `read_file_log` filters | `logread::read_file_log` | They read `level`, `message` and `time` of the entry's `record`, or of the entry itself without one. A `time` dict counts with `float(timestamp)`, another value with `to_datetime`; a record without time is now. The bounds are POSIX timestamps, without a UTC offset in `timezone` (UTC without one). An entry or a record that is no dict raises `AttributeError`, also without a filter. | `core/logging/read_file_log_file` "text: loguru lines, level filter", "text: forms of the timestamp", "text: no time is now", "text: record no dict" |
 | the filters on other shapes | `AttributeError`, `TypeError`, as `dict.get`, `str.lower` and `re.search` raise | An entry that is no dict raises `'list' object has no attribute 'get'` under a level, substring or regex filter; a message that is no str raises under `contains` and `regex`; under a time filter alone such entries are skipped (`except Exception`). | "text: non-dict, level", "text: message not a str", "text: message null, regex", "text: non-dict, time" |
 | `level.upper()`, `contains.lower()` | `pystr::upper`, `pystr::lower` | `straße` lowers to itself and does not find `STRASSE`. | "text: flat, contains ß" |
 | `pendulum.parse` of the times | `eos_time::parsing::parse` | Errors of the filter times become `ValueError: Invalid date/time format: <error>`; durations and intervals compare as `timedelta`, a duration with a date-time raises `TypeError: '<' not supported between instances of 'Duration' and 'DateTime'`. Both times are parsed first; then the guards test their truth, not their presence: a duration or interval whose `timedelta` is zero (`P0D`, `PT0S`, `P0Y0M`, equal end points) is false and filters nothing, so it is never compared, and with only such bounds a line without `time` is kept. | "invalid from_time", "text: durations", "text: duration against a time", "text: interval", "text: zero duration from", "text: time and a zero duration", "text: equal end points" |
-| `limit` of the route (an unbounded int) | `logread::saturating_limit(&BigInt)` | Saturated to `i64`; the result cannot differ, as both checks compare it with a count of lines of one file (at most one per byte, a file holds less than `2**63` bytes): every limit from `i64::MAX` up reads everything, every limit of 0 and below behaves as 0. | `core/logging/read_file_log_wide_limit` "text: limit 9223372036854775808", "tail: limit -9223372036854775809" |
+| `limit` of the route (an unbounded int) | `logread::saturating_limit(&BigInt)` | Saturated to `i64`; the result cannot differ, as it is compared with a count of lines of one file (at most one per byte, a file holds less than `2**63` bytes): every limit from `i64::MAX` up reads everything, every limit of 0 and below returns one match. | `core/logging/read_file_log_wide_limit` "text: limit 9223372036854775808", "tail: limit -9223372036854775809" |
 | `limit` | the same checks | Text mode stops after the match that reaches the limit, so a limit of 0 or below returns one entry; tail mode reads at most `limit * 5` whole lines from the end (none for a limit of 0): it counts a line at the `\n` before it and stops there, so no line is cut; the first line of the file counts only when the loop reaches the start. | "text: flat, limit 0", "tail: flat, limit 0", "tail: 40 lines, limit 7", "tail: the cap ends after a whole line" |
 | `not line.strip()` | `pystr::strip` | `\x1c`, `\x85` and the other Python whitespace make a line blank. | "text: blank lines" |
 | tail mode | `logread::tail_lines` | `\r` stays in the line: a file with only `\r` line ends is one line. | "tail: CR only" |
 | loguru's default format | `loguru::format_record`, `console_line` | `{time:YYYY-MM-DD HH:mm:ss.SSS Z}` writes the offset as `+HH:MM`, with `:SS` or `:SS.ffffff` when it has seconds; the level is padded to 8; a name of `None` is written `None`; the message is not formatted (braces stay). Coloured, each field is `codes + text + "\x1b[0m"`; a level given by number has no codes but keeps the reset. | `core/logging/loguru_lines` "zone odd", "zone odder", "zone micro", "name None", "'{braces} and {0}'", "level 15" |
 | `logger.log(level)` | `loguru::record_level` | A number gives `Level <no>` with the icon `" "`; a negative number and an unknown or lower-case name raise `ValueError`. | "level 15", "level -1", "level 'info'" |
 | `_serialize_record` | `loguru::serialize` | `elapsed.repr` and `time.repr` are `str()` of the values (`default=str`), `seconds` and `timestamp` floats. | `core/logging/loguru_lines` (entry `serialized`) |
-| `logging_track_config` | `logging::track_config_plan`, `apply_track_config` | A path is tracked when it starts with `logging` (also `loggingfoo`); an empty level takes `EOS_LOGGING__LEVEL`; a handler id of 0 is no handler and is not removed; levels outside `LOGGING_LEVELS` (case matters, `SUCCESS` too) are forced to `INFO`, and the error for the file level shows the console level; a failing removal is logged at DEBUG. The plan takes validated values: in the reference each assignment to `config_eos.logging` runs `LoggingCommonSettings.validate_level`, which the plan does not do, so the caller passes the levels and `EOS_LOGGING__LEVEL` as the model stores them. With both levels unset, `EOS_LOGGING__LEVEL=debug` gives `DEBUG` in both (pass `DEBUG`), `invalid` raises `ValidationError` on `console_level` before any handler is removed (no plan), `NONE` gives `None` (pass `None`). The cases record the plan with raw values on a stand-in of the model. | `core/logging/logging_track_config_state` "path loggingfoo", "handler ids 0", "invalid file level", "failing removals", "invalid environment" |
-| `InterceptHandler.emit` | `logging::intercept_emit` | `logger.level(levelname)` raises `ValueError` for a name loguru does not know (`NOTSET`, `Level 15`, `WARN`), which `except AttributeError` does not catch, so the mapping is never used and the error escapes `emit`. `logging.currentframe()` is the frame of `emit` in Python 3.13: the depth is always 2. DEBUG and lower of `matplotlib*` loggers is dropped. | `core/logging/intercept_emit` "app 15 Level 15 via logger False", "app 20 INFO via logger True", "matplotlib 10 DEBUG via logger False" |
+| `logging_track_config` | `logging::track_config_plan`, `apply_track_config` | A path is tracked when it starts with `logging` (also `loggingfoo`); an empty level takes `EOS_LOGGING__LEVEL` (in upper case; `NONE` is none), which is not written back to the settings; a handler id of 0 is no handler and is not removed; levels outside `LOGGING_LEVELS` (case matters, `SUCCESS` too) are forced to `INFO`; a failing removal is logged at DEBUG. | `core/logging/logging_track_config_state` "path loggingfoo", "handler ids 0", "invalid file level", "failing removals", "invalid environment"; `core/logging/effective_console_level` |
+| `InterceptHandler.emit` | `logging::intercept_emit` | `logger.level(levelname)` raises `ValueError` for a name loguru does not know (`NOTSET`, `Level 15`, `WARN`), which `except AttributeError` does not catch, so the mapping is never used and the error escapes `emit`. `logging.currentframe()` is the frame of `emit` in Python 3.13: the depth is always 2. DEBUG and lower of `matplotlib*` and `urllib3*` loggers is dropped. An INFO record of `uvicorn.access` for `GET /v1/health` or `GET /eosdash/footer` becomes DEBUG. | `core/logging/intercept_emit` "app 15 Level 15 via logger False", "app 20 INFO via logger True", "matplotlib 10 DEBUG via logger False" |
 
 ### Grid interpolator
 
@@ -2674,8 +2666,8 @@ a path given as str, the same way.
 - **A str with a lone surrogate.** `json.loads` turns `"\ud800x"` into a str that a Rust
   `str` cannot hold. `JsonEntry::as_str` returns `Err(LoneSurrogate)` for it: a level
   filter compares it unequal (as Python does, `level.upper()` has no surrogate); a
-  `contains`, `regex` or time filter that reads it raises the typed
-  `NotImplementedError` (Python lowers, searches and parses the code points). The
+  `contains` filter that reads it raises the typed `NotImplementedError` (Python lowers
+  the code points). The
   recorder stores such a str as `{"code_points": [...]}`. Case
   `core/logging/read_file_log_file` "text: lone surrogate", "text: lone surrogate,
   level", "text: refused lone surrogate, contains" (the replay checks the refusal).
@@ -2689,10 +2681,6 @@ a path given as str, the same way.
 - **`logging_track_config` is a plan.** `track_config_plan` returns the actions in
   their order and `apply_track_config` runs them on a `LoguruControl`; the case records
   the calls of stand-ins for loguru and the standard logging.
-- **A regex of a user is checked before it runs.** Patterns of the ported subset run on
-  the `regex` crate after `pyre::translate`; a pattern nested deeper than the `regex`
-  crate takes is refused with the typed error (test
-  `deep_regex_is_refused_without_overflow`, on a thread with 2 MiB of stack).
 
 ## pandas (`eos-pandas`)
 
@@ -12172,9 +12160,9 @@ are read-only runtime assets. No EOSdash process or Python runtime is needed.
 ## Live logging (`eos-logging`)
 
 `Logger::update` applies `core/logging.py:logging_track_config` to the live
-configuration at startup and after a nested logging assignment. Use
-`Logger::refresh` after rebuilding the model or changing the output directory.
-This preserves the null console setting of a reset (`a/config`). HTTP and EMS
+configuration at startup and after every change of it. A level of the environment
+is used but not written to the settings. An unknown one is `INFO` with an error that
+does not repeat it. Requests of the periodic polling are logged at DEBUG. HTTP and EMS
 events use safe summaries. The sinks write synchronously to stderr and UTF-8
 Loguru JSON lines. Record metadata describes the Rust caller. Tracebacks,
 request targets and raw exception text are omitted.
@@ -12183,19 +12171,12 @@ The file rotates at 100 MB. Archive names use Loguru's Linux mtime fallback.
 Rotation requires hard links and prunes only timestamped EOS archives at least
 three days old. The reader opens the configured regular, single-link file
 through Linux `/proc/self/fd` even with the sink disabled. Existing log contents
-are trusted. Keep secrets out of files placed there. To bound `readlines()`,
-the reader rejects files over 100 MB plus one 1 MiB line, lines over 1 MiB,
-more than 500,000 CR or LF bytes and regexes over 4 KiB.
+are trusted. Keep secrets out of files placed there. The
+reader refuses files over 100 MB plus 1 MiB.
 
 `handle` replays `a/logging`, `a/logging_file` and the two log requests of
-`b/config`. Native filters inspect both top-level and nested Loguru records.
-The optional `view=flat` returns the inner record with an ISO timestamp,
-and `component` matches its name. Tail searches the last five times the limit.
-The regex language is the subset in `eos_core::logread`. A missing file
-returns 500. Both views reject patterns over 4 KiB with 400. For patterns
-inside that limit, unsupported syntax returns 400 in the flat view and
-the recorded 500 in the default view. The owner-approved reliability work
-intentionally fixes searches over nested records in both views, unlike EOS.
+`b/config`. The optional `view=flat` returns the inner record with an ISO timestamp,
+and `component` matches its name. A missing file is a 404 problem.
 See `sensitive_details_never_reach_the_sinks_or_readback`.
 
 ## Presence and profile REST (`eos-presencerest`)

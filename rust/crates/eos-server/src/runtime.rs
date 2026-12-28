@@ -233,7 +233,7 @@ impl Application {
         if !offline && let Some(user) = text(&config, "server/run_as_user") {
             crate::launch::check_account(&user)?;
         }
-        log.update(&mut config).map_err(io_error)?;
+        log.update(&config).map_err(io_error)?;
         if warning.0.load(std::sync::atomic::Ordering::Relaxed) {
             log.event(Level::Warning, eos_config::configmigrate::STORAGE_UPGRADE);
         }
@@ -569,7 +569,7 @@ impl Application {
         // A refresh failure must not mask a handler or job result. Retry only
         // the unapplied work, and report a failure once per settings change.
         if self.log_generation != generation {
-            if self.log.refresh(&self.config).is_ok() {
+            if self.log.update(&self.config).is_ok() {
                 self.log_generation = generation;
             } else if changed {
                 self.log

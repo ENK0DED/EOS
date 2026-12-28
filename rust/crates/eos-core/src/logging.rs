@@ -10,10 +10,11 @@
 //!
 //! The settings model `LoggingCommonSettings` (`core/logsettings.py`) needs eos-pydantic
 //! and is not ported: `logging_track_config` gets the three attributes of
-//! `config_eos.logging` it reads and writes ([`TrackedLogging`]), without the
-//! validation and the callbacks of the model.
+//! `config_eos.logging` it reads ([`TrackedLogging`]), without the validation and the
+//! callbacks of the model.
 
 use eos_time::error::{PyError, PyResult};
+use eos_time::pystr;
 
 use crate::loguru;
 use crate::pathlib::PyPath;
@@ -31,7 +32,11 @@ pub const REDIRECTED_LOGGERS: [&str; 3] = ["uvicorn", "uvicorn.error", "fastapi"
 /// The template of the DEBUG message of a failing `logger.remove`.
 pub const REMOVE_FAILED_TEMPLATE: &str = "Exception on logger.remove: {}";
 
-/// The attributes of `config_eos.logging` that `logging_track_config` reads and writes.
+/// `QUIET_ACCESS_PATHS`: the access log requests of the periodic polling (health check,
+/// dashboard footer).
+pub const QUIET_ACCESS_PATHS: [&str; 2] = ["GET /v1/health ", "GET /eosdash/footer "];
+
+/// The attributes of `config_eos.logging` that `logging_track_config` reads.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TrackedLogging {
     /// `console_level`.
@@ -62,15 +67,15 @@ pub enum TrackAction {
     RemoveFile(i64),
     /// `logger.error(message)`.
     Error(String),
-    /// `logger.add(sys.stderr, enqueue=True, backtrace=True, level=level)`; its id
-    /// becomes `console_handler_id`.
+    /// `logger.add(sys.stderr, enqueue=True, backtrace=True, diagnose=False,
+    /// level=level)`; its id becomes `console_handler_id`.
     AddConsole {
         /// `level`.
         level: String,
     },
     /// `logger.add(sink=path, rotation=FILE_ROTATION, retention=FILE_RETENTION,
-    /// enqueue=True, backtrace=True, level=level, serialize=True)`; its id becomes
-    /// `file_handler_id`.
+    /// enqueue=True, backtrace=True, diagnose=False, level=level, serialize=True)`; its id
+    /// becomes `file_handler_id`.
     AddFile {
         /// `sink`.
         path: PyPath,
@@ -85,65 +90,70 @@ pub enum TrackAction {
     Info(String),
 }
 
-/// `not value` of an optional str.
-fn is_unset(value: Option<&str>) -> bool {
-    value.is_none_or(str::is_empty)
+/// `value or None` of an optional str.
+fn given(value: Option<&str>) -> Option<&str> {
+    value.filter(|text| !text.is_empty())
 }
 
-/// The `str()` of an optional str in an f-string.
-fn shown(value: Option<&str>) -> &str {
-    value.unwrap_or("None")
+/// `_environment_level()` of the value of `EOS_LOGGING__LEVEL`: in upper case, `None` for
+/// no value, an empty one or `NONE`.
+pub fn environment_level(value: Option<&str>) -> Option<String> {
+    given(value)
+        .map(pystr::upper)
+        .filter(|level| level != "NONE")
+}
+
+/// `_known_level(level, name)`: the level, or `INFO` with the message of the error for a
+/// level outside [`LOGGING_LEVELS`] (case matters, `SUCCESS` is outside).
+fn known_level(level: &str, name: &str) -> (String, Option<String>) {
+    if LOGGING_LEVELS.contains(&level) {
+        return (level.to_owned(), None);
+    }
+    (
+        "INFO".to_owned(),
+        Some(format!(
+            "Invalid {name} log level '{level}' - forced to INFO."
+        )),
+    )
+}
+
+/// `effective_console_level(config_eos)`: the configured level, else the one of the
+/// environment, else `INFO`; and the message `logger.error` gets for an unknown one.
+pub fn effective_console_level(
+    console_level: Option<&str>,
+    env_level: Option<&str>,
+) -> (String, Option<String>) {
+    let level = given(console_level).map(str::to_owned);
+    let level = level.or_else(|| environment_level(env_level));
+    known_level(level.as_deref().unwrap_or("INFO"), "console")
 }
 
 /// `logging_track_config(config_eos, path, old_value, value)` up to the calls of loguru:
-/// the levels it writes back to `logging`, and the actions in their order.
+/// the actions in their order.
 ///
 /// Rules of the reference kept here: a path is tracked when it starts with `logging`
-/// (also `loggingfoo`); an empty or missing level takes `EOS_LOGGING__LEVEL` (which may
-/// be missing); a handler id of 0 counts as no handler (`if console_handler_id:`) and is
-/// not removed; a level outside [`LOGGING_LEVELS`] (case matters, `SUCCESS` is outside)
-/// is forced to `INFO` with an error whose text for the file handler shows the console
-/// level; the file handler is added only with a file level and a file path.
-///
-/// # Validated values
-///
-/// The plan does not validate. In the reference every assignment to
-/// `config_eos.logging` runs `LoggingCommonSettings.validate_level`
-/// (`core/logsettings.py`): it upper-cases the level, gives `None` for `NONE` and raises
-/// for any other text outside [`LOGGING_LEVELS`]. So `logging` holds the levels as the
-/// model holds them (an upper-cased level of [`LOGGING_LEVELS`] or `None`) and
-/// `env_level` is `EOS_LOGGING__LEVEL` as the model would store it; the caller validates
-/// it first. With both levels unset:
-///
-/// - `EOS_LOGGING__LEVEL=debug`: the model stores `DEBUG` in both levels; pass
-///   `Some("DEBUG")` (`Some("debug")` plans an error and `INFO`).
-/// - `EOS_LOGGING__LEVEL=invalid`: the model raises `ValidationError` on `console_level`,
-///   before any handler is removed; the plan is not called.
-/// - `EOS_LOGGING__LEVEL=NONE`: the model stores `None`; pass `None` (`Some("NONE")`
-///   plans an error that shows `NONE`).
-///
-/// The cases (`core/logging/logging_track_config_state`) record the plan with raw values
-/// on a stand-in of the model: they test the plan, not the validation.
+/// (also `loggingfoo`); an empty or missing level takes the one of `env_level`, the raw
+/// value of `EOS_LOGGING__LEVEL`, which is not written back to the settings; a handler id
+/// of 0 counts as no handler (`if console_handler_id:`) and is not removed; an unknown
+/// level is forced to `INFO` with an error; the file handler is added only with a file
+/// level and a file path. The last message shows an unknown file level as it is where no
+/// file path is set.
 ///
 /// # Errors
 ///
-/// `ValueError: Logging shall not track '<path>'` for another path, before anything
-/// changes.
+/// `ValueError: Logging shall not track '<path>'` for another path.
 pub fn track_config_plan(
     path: &str,
-    logging: &mut TrackedLogging,
+    logging: &TrackedLogging,
     env_level: Option<&str>,
     handlers: HandlerIds,
 ) -> PyResult<Vec<TrackAction>> {
     if !path.starts_with("logging") {
         return Err(PyError::value(format!("Logging shall not track '{path}'")));
     }
-    if is_unset(logging.console_level.as_deref()) {
-        logging.console_level = env_level.map(str::to_owned);
-    }
-    if is_unset(logging.file_level.as_deref()) {
-        logging.file_level = env_level.map(str::to_owned);
-    }
+    let mut file_level = given(logging.file_level.as_deref())
+        .map(str::to_owned)
+        .or_else(|| environment_level(env_level));
     let mut actions = Vec::new();
     if let Some(id) = handlers.console.filter(|&id| id != 0) {
         actions.push(TrackAction::RemoveConsole(id));
@@ -151,38 +161,25 @@ pub fn track_config_plan(
     if let Some(id) = handlers.file.filter(|&id| id != 0) {
         actions.push(TrackAction::RemoveFile(id));
     }
-    let valid = |level: Option<&str>| level.is_some_and(|l| LOGGING_LEVELS.contains(&l));
-    if !valid(logging.console_level.as_deref()) {
-        actions.push(TrackAction::Error(format!(
-            "Invalid console log level '{} - forced to INFO'.",
-            shown(logging.console_level.as_deref())
-        )));
-        logging.console_level = Some("INFO".to_owned());
-    }
+    let (console_level, error) =
+        effective_console_level(logging.console_level.as_deref(), env_level);
+    actions.extend(error.map(TrackAction::Error));
     actions.push(TrackAction::AddConsole {
-        level: shown(logging.console_level.as_deref()).to_owned(),
+        level: console_level.clone(),
     });
-    if let (false, Some(file_path)) = (
-        is_unset(logging.file_level.as_deref()),
-        logging.file_path.clone(),
-    ) {
-        if !valid(logging.file_level.as_deref()) {
-            actions.push(TrackAction::Error(format!(
-                "Invalid file log level '{}' - forced to INFO.",
-                shown(logging.console_level.as_deref())
-            )));
-            logging.file_level = Some("INFO".to_owned());
-        }
+    if let (Some(level), Some(file_path)) = (&mut file_level, &logging.file_path) {
+        let (known, error) = known_level(level, "file");
+        actions.extend(error.map(TrackAction::Error));
+        level.clone_from(&known);
         actions.push(TrackAction::AddFile {
-            path: file_path,
-            level: shown(logging.file_level.as_deref()).to_owned(),
+            path: file_path.clone(),
+            level: known,
         });
     }
     actions.push(TrackAction::RedirectStandardLogging);
     actions.push(TrackAction::Info(format!(
-        "Logger reconfigured - console: {}, file: {}.",
-        shown(logging.console_level.as_deref()),
-        shown(logging.file_level.as_deref())
+        "Logger reconfigured - console: {console_level}, file: {}.",
+        file_level.as_deref().unwrap_or("None")
     )));
     Ok(actions)
 }
@@ -301,8 +298,16 @@ pub fn intercept_depth(frame_files: &[&str], logging_file: &str) -> i64 {
     2_i64.saturating_add(i64::try_from(skipped).unwrap_or(i64::MAX))
 }
 
+/// `is_polling_access_record(record)` on the message of the record: whether an access log
+/// record is a periodic polling request.
+pub fn is_polling_access_record(message: &str) -> bool {
+    QUIET_ACCESS_PATHS.iter().any(|path| message.contains(path))
+}
+
 /// `InterceptHandler.emit(record)`: `None` for a DEBUG (or lower) record of a logger whose
-/// name starts with `matplotlib`, else what goes to loguru.
+/// name starts with `urllib3` (its text holds request URLs, some with a credential) or
+/// `matplotlib`, else what goes to loguru. An INFO record of `uvicorn.access` for a
+/// periodic polling request goes there at DEBUG.
 ///
 /// # Errors
 ///
@@ -313,10 +318,20 @@ pub fn intercept_emit(
     frame_files: &[&str],
     logging_file: &str,
 ) -> PyResult<Option<Forward>> {
-    if record.name.starts_with("matplotlib") && record.levelno <= 10 {
+    if ["urllib3", "matplotlib"]
+        .iter()
+        .any(|name| record.name.starts_with(name))
+        && record.levelno <= 10
+    {
         return Ok(None);
     }
-    let level = loguru::level_by_name(&record.levelname)?.name;
+    let mut level = loguru::level_by_name(&record.levelname)?.name;
+    if record.name == "uvicorn.access"
+        && record.levelno == 20
+        && is_polling_access_record(&record.message)
+    {
+        "DEBUG".clone_into(&mut level);
+    }
     Ok(Some(Forward {
         depth: intercept_depth(frame_files, logging_file),
         exception: record.exception,
