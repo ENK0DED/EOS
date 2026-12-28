@@ -28,6 +28,8 @@ pub struct Exception {
     pub class: String,
     /// `str(exc)`.
     pub message: String,
+    /// `report_id_of(exc)`: the UUID of the report of the failed energy management run.
+    pub report_id: Option<String>,
 }
 
 impl Exception {
@@ -36,6 +38,7 @@ impl Exception {
         Self {
             class: class.to_owned(),
             message: message.to_owned(),
+            report_id: None,
         }
     }
 }
@@ -362,7 +365,7 @@ pub fn handle(raised: &Raised, request: &Request, log: &dyn LogSink) -> Response
                 "An unexpected error occurred.",
                 "/problems/internal-server-error",
                 Some(LogRecord::exception(&error.class, &error.message)),
-                None,
+                error.report_id.as_deref(),
                 log,
             );
             // ServerErrorMiddleware raises the exception again; uvicorn logs it and,

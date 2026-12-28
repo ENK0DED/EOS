@@ -315,7 +315,7 @@ fn arguments(row: &RouteRow, request: &Request, config: &ConfigEos) -> Result<Ar
     config.scoped(|| signature.solve(request))
 }
 
-/// Dispatch the eight configuration operations on the worker's active configuration.
+/// Dispatch the configuration operations on the worker's active configuration.
 ///
 /// # Errors
 ///
@@ -371,6 +371,9 @@ pub(crate) fn handle_with_logger(
         "fastapi_config_put" => {
             write_settings(config, argument("settings")?, &request)
                 .map_err(|e| update_error(e, ""))?;
+        }
+        "fastapi_config_readiness_get" => {
+            return Ok(Reply::Content(config.readiness().map_err(unexpected)?));
         }
         "fastapi_config_get_key" => return read_key(config, text("path")?),
         "fastapi_config_put_key" => {

@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import Any
 
 from parity.rest import format as fmt
-from parity.rest import harness
+from parity.rest import harness, newendpoints
 from parity.rest.harness import Fixture
 from parity.rest.scenario import BUNDLED_PROFILES, NEW_PID, PID, Scenario, Step
 
@@ -2868,6 +2868,11 @@ def scenarios() -> tuple[Scenario, ...]:
         *_group_a(),
         *_group_b(),
         *_group_c(),
+        newendpoints.readiness(),
+        newendpoints.reports(),
+        newendpoints.no_reports(),
+        *newendpoints.location(),
+        *newendpoints.overview(),
         *_group_d(),
         *_naive_time_cases(),
         *_group_e(),

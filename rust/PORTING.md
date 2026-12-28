@@ -10989,6 +10989,7 @@ Recorded by `parity/targets/configeos.py` (golden `parity/golden/config`), repla
 | `config/eos/environment` | 36 | Starts with environment variables: nested names, lists, JSON sections, case, unknown and invalid values. |
 | `config/migrate/migrate_file_data` | 40 | Nine configuration fixtures from `tests/testdata` and 31 edge cases. |
 | `config/migrate/remove_empty` | 9 | Nested empty values, and the paths of the settings that keep them. |
+| `config/readiness/config_readiness` | 123 | `config/readiness.py` (`parity/targets/configreadiness.py`): every provider without its settings, every check and its texts, inside and outside of an add-on. |
 
 `deep_values.rs` runs JSON as deep as `json.loads` reads (990 levels) through the file, the
 runtime settings and the migration, and 100 000 levels through the helpers that do not
@@ -11033,6 +11034,9 @@ The REST handlers call:
 - `PUT /v1/config/revert`: `config.revert_settings(id)`, 404 for an unknown backup and 400
   for one that cannot be used.
 - `GET /v1/config/backup`: `config.list_backups()`.
+- `GET /v1/config/readiness`: `config.readiness()`. The dump leaves the entity ids of Home
+  Assistant out, as they would be fetched. The weather fallback changes nothing: it is only
+  used after a selected provider.
 - For on-disk migration, `configmigrate::migrate_config_file` returns success and
   `migrate_file_data` returns cleaned JSON data. `migrate_config_data` returns the model
   and a `Migration` with `mapped_count`, `auto_count` and `skipped_paths`. Python logs
@@ -12046,6 +12050,23 @@ unused decorator options and the unused database load hint referring to a missin
 configuration attribute. The store loads its namespace on first access. Offline
 tests include the provider list in REST case `a/prediction`.
 
+## Home Assistant location (`eos-server`)
+
+Module `location` ports `server/rest/homeassistant.py` and `server/location.py`. Golden case
+`server/location/coordinates` (`parity/targets/serverlocation.py`), REST cases
+`a/location*`, stand-in on 127.0.0.1 in `tests/location.rs`.
+
+| Rule | Case |
+|---|---|
+| The address and the token of the settings, else the Supervisor with `SUPERVISOR_TOKEN`. An address without a token is no access (503): the Supervisor's token never goes elsewhere. | `a/location_url`, `a/location_url_no_token`, `a/location`, `a/location_no_access` |
+| Coordinates are numbers or texts that `float()` reads, finite and in range; `true` is none. | `server/location/coordinates` |
+| Every other answer, a redirect and no connection give the same 502. Its cause is not logged: address, token and answer are private. | the other `a/location_*`, `reads_one_answer_and_follows_no_redirect` |
+
+An answer over the limits of the feeds (`eos_loadfeed::support::check_body`) is a 502 too;
+the reference has no limit. In an add-on without `/data` both servers put their configuration
+into a new temporary folder. The cases set `TMPDIR` to their root for this. The recorder
+keeps the folder it started with, so record them with `TMPDIR` set.
+
 ## Server startup and maintenance (`eos-server`)
 
 The Linux CLI source (`eos_server::startup`) passes the known server options
@@ -12381,6 +12402,30 @@ The load of both routes comes from `eos_loadfeed::legacyload`, which reads neith
 settings nor stored forecasts. An invalid reading is 400 and changes nothing
 (`f/load`).
 
+### The overview (`overview`)
+
+`overview::build` ports `server/rest/predictionoverview.py` as a function of the
+settings, the time, a `Source` of stored series and the `Extras` of other packages
+(plan, learning status, absences). `overview/stores.rs` reads the containers, the
+server fills in the extras. Golden cases: `predictionoverview/{days,sections,prices,plans,heat}`,
+REST cases: `d/overview`, `d/overview_autumn`, `d/overview_zone`, `e/overview`.
+
+| Rule | Case |
+|---|---|
+| Days are calendar days of the site: 23 and 25 hours at the clock changes, also for zones with half hours. | `days`, `d/overview_zone`, `d/overview_autumn` |
+| `Series.round` scales and rounds (`np::round_digits`), `round(float(x), n)` rounds the exact decimal (`py::round_digits`). Both occur in one answer. | `sections`, `prices` |
+| A missing series, meter or setting leaves out its part only. | `sections` |
+| A part that cannot be read (plan, learning, absences) is left out with a warning. | `runtime/overview.rs` |
+
+The request reads only: it starts no forecast and creates no adaptive PV archive
+(`Archive::stored_status`) and no file (`prediction_overview_creates_and_changes_no_file`).
+
+Own limits: 500,000 stored forecast values per answer and 10,000,000 meter readings
+(400), 4 MiB for the file with the price quantiles, which must be a regular file.
+
+Deliberate difference: a quantile file with empty `hours_utc` raises a `TypeError`
+in pandas (500). Here the answer has no price band.
+
 ### Outside the parity bar
 
 The HTTP layer refuses more than 250,000 JSON entries or 64 nested containers,
@@ -12391,6 +12436,35 @@ validation copies. The data layer's import dtype and resampling limits apply.
 Unexpected failures omit Python tracebacks and input documents. The offline
 tests use the same CSV inputs as `eos-pvlocal`, with the old SAM tables under
 `EOS_PVLIB_DATA_DIR` or the shared Python environment's pvlib data directory.
+
+## Reports of failed runs (`eos-diagnostics`)
+
+Ports `core/emsdiagnostics.py`, the two routes below `/v1/energy-management/reports` and
+`EnergyManagement._diagnose_run`. The run does not know of reports: `eos-ems` leaves a
+`Failure` (stage, events, error), `Diagnostics::finished` decides, the server saves the
+report and adds `report_id` to the answer (`eos-server/src/runtime/diagnostics.rs`). A
+report that cannot be saved is logged and changes nothing.
+
+| Rule | Case |
+|---|---|
+| A report names the class of an error, never its message. | `emsdiagnostics/report_text` |
+| No report for a `PlanningRejection`, its subclasses, a `BatteryResolutionError`, a failed update of the predictions, or a `ValueError` before the task is resolved. | `emsdiagnostics/diagnose` |
+| A scheduled run that fails for a gap in the forecasts gets one, once until other series are incomplete or a run ends otherwise. | `emsdiagnostics/diagnose` |
+| Settings without location, addresses, accounts, imports and names; times of devices in UTC; secrets masked. | `emsdiagnostics/snapshot`, `snapshot_adapter` |
+| The list leaves out damaged and other files; its times need a zone and are in UTC. | `emsdiagnostics/listing`, `a/reports` |
+| The task is resolved after the last check of the inputs (`Services::before_planning`), which the reference does inside `resolve`. | `eos-ems` `acquisition_publication_and_dispatch` |
+
+### What the port does differently
+
+- `python` is `none (Wattwerk)` and the only `traceback` entry has no frames: an error of
+  the port carries none. A panic is not reported.
+- `eosdash.home` (names of rooms and vehicles), which only Wattwerk has, is left out. A new
+  setting of Wattwerk needs an entry in `private.json`, or `snapshot` fails if it is shown
+  by default.
+- Files have mode 0600. A report has at most 4 MiB, when written and when read. A list has
+  at most 100 reports, the newest files first. The reference limits neither.
+- `load_report` checks that the opened file is the one it looked up, so a name that becomes
+  a link in between is refused.
 
 ## On-demand histories (`eos-data`)
 

@@ -33,8 +33,10 @@ use eos_time::{datetime::DateTime, tz::TzArg};
 use std::{io, sync::Arc};
 use tokio::sync::watch;
 
+mod diagnostics;
 mod identification;
 mod models;
+mod overview;
 mod publication;
 
 pub(crate) const NATIVE_ROUTES: &[RouteRow] = &[
@@ -147,12 +149,14 @@ pub(crate) struct Application {
     log_generation: u64,
     stop: watch::Sender<Option<Exit>>,
     started: String,
+    supervisor_token: Option<String>,
     profiles: Arc<Profiles>,
     archive: eos_livepv::Archive,
     price_models: eos_liveprices::PriceModels,
     weather: eos_solar::WeatherStatus,
     presence_fit: std::rc::Rc<std::cell::RefCell<eos_presencerest::PresenceFit>>,
     ems: EnergyManagement,
+    diagnostics: eos_diagnostics::Diagnostics,
     connections: Connections,
     legacy: Legacy,
     resources: ResourceRegistry,
@@ -160,6 +164,13 @@ pub(crate) struct Application {
 
 fn io_error(error: impl std::fmt::Display) -> io::Error {
     io::Error::other(error.to_string())
+}
+
+/// The stage in which the last run failed; the current one is idle again by then.
+fn failed_stage(ems: &EnergyManagement) -> &'static str {
+    ems.failure()
+        .map_or(ems.stage(), |failure| failure.stage)
+        .as_str()
 }
 
 fn internal(_: impl std::fmt::Debug) -> Raised {
@@ -204,6 +215,7 @@ impl Application {
         } else {
             Arc::new(Network::new())
         };
+        let supervisor_token = token.clone();
         let adapter = Adapter::new(token.clone());
         let mut sections = Sections::live(&inputs);
         let profiles = Profiles::install(&inputs, &mut sections);
@@ -341,9 +353,11 @@ impl Application {
         let mut app = Self {
             monitor,
             started,
+            supervisor_token,
             config,
             data,
             ems,
+            diagnostics: eos_diagnostics::Diagnostics::default(),
             connections,
             settings,
             published: publication::Publication::default(),
@@ -423,6 +437,16 @@ impl Application {
         if path.starts_with("/v1/admin/") {
             return self.data.stores().handle(row.2);
         }
+        if path.starts_with("/v1/energy-management/reports") {
+            return self.reports(row, &request);
+        }
+        if path == "/v1/homeassistant/location" {
+            return crate::location::handle(
+                &self.config,
+                self.connections.transport.as_ref(),
+                self.supervisor_token.as_deref(),
+            );
+        }
         let config = &mut self.config;
         if path.starts_with("/v1/config") {
             return configrest::handle_with_logger(row, request, config, Some(&self.log));
@@ -475,6 +499,7 @@ impl Application {
                 ems,
                 changes,
                 connections: &mut self.connections,
+                archive: &self.archive,
             };
             return eos_predictionrest::handle(
                 row,
@@ -509,7 +534,7 @@ impl Application {
                 "/v1/energy-management/run" | "/v1/optimize" | "/optimize"
             )
         {
-            self.log.ems_error(ems.stage().as_str());
+            self.log.ems_error(failed_stage(ems));
         }
         result
     }
@@ -517,15 +542,22 @@ impl Application {
     pub(crate) fn scheduled_run(&mut self, changes: &mut RunChanges) -> eos_ems::Result<()> {
         let mut run = changes.track(&mut self.data.prediction, &mut self.connections);
         let mut services = eos_emsrest::with_legacy(&mut run, &mut self.legacy);
-        self.ems
+        let result = self
+            .ems
             .run_mut(
                 &mut self.config,
                 &mut self.data.measurement,
                 &mut services,
                 &RunOptions::default(),
             )
-            .map(drop)
-            .inspect_err(|_| self.log.ems_error(self.ems.stage().as_str()))
+            .map(drop);
+        // The services hold parts of the application until here.
+        drop(services);
+        if result.is_err() {
+            self.log.ems_error(failed_stage(&self.ems));
+        }
+        self.report_run(true);
+        result
     }
 
     pub(crate) fn finish(
@@ -628,6 +660,7 @@ impl Service for Application {
         eos_time::context::with_context(context, || {
             let mut changes = RunChanges::default();
             let reply = self.dispatch(row, request, &mut changes);
+            let reply = self.diagnose(reply);
             if row.0 != "GET" && self.pins.is_none() {
                 // Only the compiled operation name. Never include request fields, identifiers or URLs.
                 self.log.event(
@@ -655,6 +688,7 @@ struct Forecast<'a> {
     ems: &'a mut EnergyManagement,
     changes: &'a mut RunChanges,
     connections: &'a mut Connections,
+    archive: &'a eos_livepv::Archive,
 }
 
 impl eos_predictionrest::Runtime for Forecast<'_> {
@@ -696,6 +730,9 @@ impl eos_predictionrest::Runtime for Forecast<'_> {
         self.ems
             .update_prediction_provider(c, m, &mut run, id, force_enable, force_update)
             .map_err(|error| DataError::new(error.class, error.message))
+    }
+    fn overview(&mut self, c: &ConfigEos, now: &DateTime) -> eos_predictionrest::overview::Extras {
+        overview::extras(self.ems, self.archive, c, now)
     }
 }
 
@@ -742,7 +779,11 @@ mod tests;
 #[cfg(test)]
 mod settings_tests {
     use super::*;
-    use eos_http::{eosroutes::ROUTES, parity::instant_us};
+    use eos_http::{
+        eosroutes::ROUTES,
+        parity::instant_us,
+        problem::{EosProblem, Exception},
+    };
     use std::fs;
 
     fn application(world: &support::World) -> Application {
@@ -864,6 +905,156 @@ mod settings_tests {
             &before
         ));
         assert!(success(config(&mut app, "GET", "logging/file_level", "")).is_null());
+    }
+
+    #[test]
+    fn prediction_overview_creates_and_changes_no_file() {
+        fn files(folder: &std::path::Path, found: &mut Vec<(std::path::PathBuf, Vec<u8>)>) {
+            for entry in fs::read_dir(folder).unwrap() {
+                let path = entry.unwrap().path();
+                if path.is_dir() {
+                    files(&path, found);
+                    found.push((path, vec![]));
+                } else {
+                    let content = fs::read(&path).unwrap();
+                    found.push((path, content));
+                }
+            }
+            found.sort();
+        }
+        let world = support::World::new("overview-read-only");
+        let mut app = application(&world);
+        let update = r#"{"pvforecast":{"provider":"PVForecastAdaptiveAkkudoktor"},
+            "presence":{"provider":"PresenceHistory","zones":{"home":{"measurement_key":"away"}}},
+            "measurement":{"channels":{"away":{"quantity":"presence","unit":"1"}}}}"#;
+        success(config(&mut app, "PUT", "", update));
+        let row = ROUTES
+            .iter()
+            .find(|row| row.1 == "/v1/prediction/overview")
+            .unwrap();
+        let (mut before, mut after) = (vec![], vec![]);
+        files(&world.root, &mut before);
+        let answer = success(app.handle(
+            row,
+            Request {
+                method: "GET".into(),
+                path: row.1.into(),
+                ..Request::default()
+            },
+        ));
+        assert_eq!(answer["notes"][0]["code"], "no_data", "{answer}");
+        files(&world.root, &mut after);
+        assert_eq!(before, after);
+    }
+
+    #[test]
+    fn failed_run_leaves_a_report_that_the_answer_and_the_routes_name() {
+        struct Broken(&'static str);
+        impl eos_ems::Services for Broken {
+            fn raw_series(
+                &mut self,
+                _: &str,
+            ) -> eos_ems::Result<Option<eos_optimization::forecast::RawSeries>> {
+                Err(eos_ems::Error::new(self.0, "password=hunter2"))
+            }
+        }
+        fn get(app: &mut Application, path: &str, id: &str, query: &str) -> HandlerResult {
+            let row = ROUTES.iter().find(|row| row.1 == path).unwrap();
+            let request = Request {
+                method: "GET".into(),
+                path: path.replace("{report_id}", id),
+                path_params: vec![("report_id".into(), id.into())],
+                query_string: query.into(),
+                ..Request::default()
+            };
+            app.handle(row, request)
+        }
+        const LIST: &str = "/v1/energy-management/reports";
+        const REPORT: &str = "/v1/energy-management/reports/{report_id}";
+
+        let world = support::World::new("failed-run");
+        let mut app = application(&world);
+        let settings = r#"{"ems":{"mode":"OPTIMIZATION"},"general":{"latitude":52.520008,"longitude":13.404954},
+            "pvforecast":{"homeassistant":{"token":"private-token"}}}"#;
+        success(config(&mut app, "PUT", "", settings));
+        let fail = |app: &mut Application, class| {
+            let options = RunOptions::default();
+            let run = app.ems.run_mut(
+                &mut app.config,
+                &mut app.data.measurement,
+                &mut Broken(class),
+                &options,
+            );
+            let error = run.err().unwrap();
+            assert_eq!(error.class, class);
+            assert_eq!(failed_stage(&app.ems), "OPTIMIZATION");
+        };
+
+        // Wrong input needs no report.
+        fail(&mut app, "ValueError");
+        let error = app.diagnose(Err(Raised::other("ValueError", "text")));
+        assert!(matches!(error, Err(Raised::Other(e)) if e.report_id.is_none()));
+        assert!(
+            success(get(&mut app, LIST, "", ""))
+                .as_array()
+                .unwrap()
+                .is_empty()
+        );
+        assert!(!world.root.join("output/ems-reports").exists());
+
+        fail(&mut app, "RuntimeError");
+        let error = app.diagnose(Err(Raised::other("RuntimeError", "text")));
+        let Err(Raised::Other(error)) = error else {
+            panic!("expected the error of the run")
+        };
+        let id = error.report_id.unwrap();
+        let problem = eos_http::problem::handle(
+            &Raised::Other(Box::new(Exception {
+                report_id: Some(id.clone()),
+                ..Exception::new("RuntimeError", "text")
+            })),
+            &Request::default(),
+            &eos_http::log::MemoryLog::default(),
+        );
+        let problem: serde_json::Value = serde_json::from_slice(&problem.body).unwrap();
+        assert_eq!(problem["report_id"], id.as_str());
+        let report = success(get(&mut app, REPORT, &id, ""));
+        assert_eq!(report["report_id"], id.as_str());
+        assert_eq!(report["stage"], "OPTIMIZATION");
+        assert_eq!(report["algorithm"], "OHMRAKEL42");
+        assert_eq!(
+            report["config"]["pvforecast"]["homeassistant"]["token"],
+            "***"
+        );
+        let text = report.to_string();
+        for private in ["hunter2", "private-token", "52.52", "13.40", &world.text] {
+            assert!(!text.contains(private), "{private}");
+        }
+
+        // A scheduled run has no answer to add the id to; a problem document takes it too.
+        fail(&mut app, "RuntimeError");
+        assert!(app.report_run(true).is_some());
+        fail(&mut app, "KeyError");
+        let problem = EosProblem::new(422, "Planning failed", "text");
+        let error = app.diagnose(Err(problem.into()));
+        assert!(
+            matches!(error, Err(Raised::Problem(p)) if p.report_id.is_some() && p.cause.is_some())
+        );
+        assert_eq!(
+            success(get(&mut app, LIST, "", ""))
+                .as_array()
+                .unwrap()
+                .len(),
+            3
+        );
+
+        // A folder that cannot be written changes nothing for the caller.
+        let folder = world.root.join("output/ems-reports");
+        fs::remove_dir_all(&folder).unwrap();
+        fs::write(&folder, "").unwrap();
+        fail(&mut app, "RuntimeError");
+        let error = app.diagnose(Err(Raised::other("RuntimeError", "text")));
+        assert!(matches!(error, Err(Raised::Other(e)) if e.report_id.is_none()));
     }
 
     #[test]

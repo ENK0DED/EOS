@@ -16,6 +16,9 @@ eos-emplan.workspace = true
 eos-adapter.workspace = true
 eos-ems.workspace = true
 eos-emsrest.workspace = true
+eos-devsettings.workspace = true
+eos-diagnostics.workspace = true
+eos-loadfeed.workspace = true
 eos-logging.workspace = true
 eos-livepv.workspace = true
 eos-presencerest.workspace = true
@@ -44,6 +47,7 @@ socket2.workspace = true
 tokio.workspace = true
 eos-numeric.workspace = true
 eos-pydantic.workspace = true
+eos-pydantic-time.workspace = true
 
 [dev-dependencies]
 tokio = { workspace = true, features = ["test-util"] }
@@ -51,8 +55,6 @@ eos-database.workspace = true
 zstd.workspace = true
 eos-residualload.workspace = true
 eos-providersettings.workspace = true
-eos-devsettings.workspace = true
 eos-profile.workspace = true
 eos-parity.workspace = true
-eos-pydantic-time.workspace = true
 num-bigint.workspace = true

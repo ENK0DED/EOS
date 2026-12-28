@@ -27,6 +27,14 @@ pub type RouteRow = (&'static str, &'static str, &'static str, Kind, bool, bool)
 /// The operations of the reference after the documentation routes and before `/site-map`.
 pub const ROUTES: &[RouteRow] = &[
     (
+        "GET",
+        "/v1/homeassistant/location",
+        "get_homeassistant_location",
+        Kind::Sync,
+        false,
+        true,
+    ),
+    (
         "POST",
         "/v1/measurement/battery-capacity/{battery_id}",
         "post_battery_capacity",
@@ -332,6 +340,14 @@ pub const ROUTES: &[RouteRow] = &[
     ),
     (
         "GET",
+        "/v1/config/readiness",
+        "fastapi_config_readiness_get",
+        Kind::Sync,
+        false,
+        true,
+    ),
+    (
+        "GET",
         "/v1/config/{path:path}",
         "fastapi_config_get_key",
         Kind::Sync,
@@ -459,6 +475,14 @@ pub const ROUTES: &[RouteRow] = &[
         true,
     ),
     (
+        "GET",
+        "/v1/prediction/overview",
+        "fastapi_prediction_overview_get",
+        Kind::Async,
+        false,
+        true,
+    ),
+    (
         "PUT",
         "/v1/prediction/import/{provider_id}",
         "fastapi_prediction_import_provider",
@@ -566,6 +590,22 @@ pub const ROUTES: &[RouteRow] = &[
         "GET",
         "/v1/energy-management/thermal-plan",
         "fastapi_energy_management_thermal_plan_get",
+        Kind::Sync,
+        false,
+        true,
+    ),
+    (
+        "GET",
+        "/v1/energy-management/reports",
+        "fastapi_energy_management_reports_get",
+        Kind::Async,
+        false,
+        true,
+    ),
+    (
+        "GET",
+        "/v1/energy-management/reports/{report_id}",
+        "fastapi_energy_management_report_get",
         Kind::Sync,
         false,
         true,
