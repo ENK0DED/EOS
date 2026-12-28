@@ -69,7 +69,7 @@ solver and release build. Python, Bun and the compiler stay outside the runtime.
 
 ```fish
 docker build --network=none --pull=false --build-arg START_USER=10001:10001 -t wattwerk:local "$context"
-docker run -d --name wattwerk --restart unless-stopped \
+docker run -d --name wattwerk --restart unless-stopped --stop-timeout 60 \
     -p 127.0.0.1:8513:8503 -v wattwerk-data:/data wattwerk:local
 docker inspect --format '{{.State.Health.Status}}' wattwerk
 ```

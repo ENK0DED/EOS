@@ -30,6 +30,11 @@ class TestWattwerkPackage(TestCase):
         self.assertEqual(self.app["ports"], {"8503/tcp": None})
         self.assertIs(self.app["homeassistant_api"], True)
         self.assertFalse(self.app.get("host_network"))
+        # Without it the Supervisor sends each request body whole, with its length.
+        self.assertFalse(self.app.get("ingress_stream"))
+        self.assertEqual(self.app["services"], ["mqtt:want"])
+        self.assertEqual(self.app["backup_exclude"], ["cache"])
+        self.assertEqual(self.app["timeout"], 60)
         self.assertIn('CMD ["--host", "0.0.0.0", "--port", "8503"]', self.dockerfile)
         self.assertEqual(re.findall(r"^EXPOSE (.*)$", self.dockerfile, re.M), ["8503"])
 

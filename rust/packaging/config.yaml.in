@@ -10,13 +10,20 @@ startup: application
 boot: auto
 init: false
 homeassistant_api: true
+services:
+  - mqtt:want
 ingress: true
 ingress_port: 8503
-ingress_stream: true
 panel_icon: mdi:home-lightning-bolt
 ports:
   8503/tcp: null
 ports_description:
   8503/tcp: Optional direct HTTP access to the dashboard and EOS API
+# Home Assistant compares the pattern with the end of the path on the host. Only what
+# Wattwerk can create again: output can hold the only copy of a PV learning archive.
+backup_exclude:
+  - cache
+# Seconds for a stop: it waits for a running optimization and then saves the state.
+timeout: 60
 options: {}
 schema: {}
