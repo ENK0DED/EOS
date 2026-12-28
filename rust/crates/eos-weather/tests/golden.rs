@@ -183,9 +183,75 @@ fn run(call: &Call, id: &str) -> Result<Golden, Error> {
     ]))
 }
 
-fn replay(name: &str, id: &str) -> Result<(), Error> {
+/// The reference quotes the answer, this port names its kind and size.
+const BRIGHTSKY: [(&str, Option<&str>); 2] = [
+    (
+        "BrightSky schema change. `wheather`expected to be part of BrightSky data: {}.",
+        Some(
+            "BrightSky schema change. `wheather`expected to be part of BrightSky data: dict of size 0.",
+        ),
+    ),
+    (
+        "BrightSky schema change. `wheather`expected to be part of BrightSky data: [].",
+        Some(
+            "BrightSky schema change. `wheather`expected to be part of BrightSky data: list of size 0.",
+        ),
+    ),
+];
+
+/// As [`BRIGHTSKY`].
+const OPENMETEO: [(&str, Option<&str>); 2] = [
+    (
+        "Open-Meteo schema change. `hourly` expected to be part of Open-Meteo data: {}.",
+        Some(
+            "Open-Meteo schema change. `hourly` expected to be part of Open-Meteo data: dict of size 0.",
+        ),
+    ),
+    (
+        "Open-Meteo schema change. `hourly` expected to be part of Open-Meteo data: [].",
+        Some(
+            "Open-Meteo schema change. `hourly` expected to be part of Open-Meteo data: list of size 0.",
+        ),
+    ),
+];
+
+/// As [`BRIGHTSKY`].
+const CLEAROUTSIDE: [(&str, Option<&str>); 7] = [
+    (
+        "Clearoutside schema change. Could not get '<h2>Generated:', got None from b''.",
+        Some("Clearoutside schema change. Could not get '<h2>Generated:', got None from 0 bytes."),
+    ),
+    (
+        "Clearoutside schema change. Could not extract forecast start and end dates from <h2>Generated: 26/10/24 16:27:13. Next: 26/10/24 to 01/11/24. Timezone: UTC+2.00</h2>.",
+        Some(
+            "Clearoutside schema change. Could not extract forecast start and end dates from a heading of 76 characters.",
+        ),
+    ),
+    (
+        "Clearoutside schema change. Unexpected detail name 'Satellite'.",
+        Some("Clearoutside schema change. Unexpected detail name at index 4 (9 characters)."),
+    ),
+    (
+        "Clearoutside schema change. Unexpected detail name 'Clouds'.",
+        Some("Clearoutside schema change. Unexpected detail name at index 0 (6 characters)."),
+    ),
+    (
+        "Clearoutside schema change. Unexpected detail name 'Temp'.",
+        Some("Clearoutside schema change. Unexpected detail name at index 12 (4 characters)."),
+    ),
+    (
+        "Clearoutside schema change. Unexpected detail name 'Humidity'.",
+        Some("Clearoutside schema change. Unexpected detail name at index 15 (8 characters)."),
+    ),
+    (
+        "Clearoutside schema change. Could not get '<h2>Generated:', got None from b'<html>maintenance</html>'.",
+        Some("Clearoutside schema change. Could not get '<h2>Generated:', got None from 24 bytes."),
+    ),
+];
+
+fn replay(name: &str, id: &str, own: &[(&str, Option<&str>)]) -> Result<(), Error> {
     let mut report = Report::new();
-    for call in &Case::load(name)?.calls {
+    for call in &Case::load(name)?.own_messages(own)?.calls {
         assert_eq!(id, call.arg("name")?.as_str()?);
         let ctx = Context::new(
             TzSource::Bundled,
@@ -220,6 +286,7 @@ fn brightsky() -> Result<(), Error> {
     replay(
         "weather/brightsky/update_data",
         weatherbrightsky::PROVIDER_ID,
+        &BRIGHTSKY,
     )
 }
 #[test]
@@ -227,6 +294,7 @@ fn openmeteo() -> Result<(), Error> {
     replay(
         "weather/openmeteo/update_data",
         weatheropenmeteo::PROVIDER_ID,
+        &OPENMETEO,
     )
 }
 #[test]
@@ -234,5 +302,6 @@ fn clearoutside() -> Result<(), Error> {
     replay(
         "weather/clearoutside/update_data",
         weatherclearoutside::PROVIDER_ID,
+        &CLEAROUTSIDE,
     )
 }

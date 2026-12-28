@@ -1468,6 +1468,65 @@ impl Case {
         case.registered(&path, &content)
     }
 
+    /// Replaces recorded log messages by those of this port, where the port says something
+    /// else on purpose: the reference quotes the answers of others in its log.
+    ///
+    /// Each row is one message `[level, module, text]` of the recording, by its text, and
+    /// the text of the port, or `None` if the port does not log it. The rows are in the
+    /// order of the recording. A row stands for one message, the last row of a text also
+    /// for the later messages of the same text. Everything else stays as it is recorded.
+    ///
+    /// # Errors
+    ///
+    /// If a row stands for no message.
+    pub fn own_messages(mut self, rows: &[(&str, Option<&str>)]) -> Result<Self, Error> {
+        fn walk(value: &mut Value, rows: &[(&str, Option<&str>)], used: &mut [bool]) {
+            match value {
+                Value::List(items) => items.retain_mut(|item| {
+                    if let Value::List(message) = item
+                        && let [Value::Str(_), Value::Str(_), Value::Str(text)] = &mut message[..]
+                    {
+                        let mut same = rows.iter().enumerate().filter(|(_, row)| row.0 == text);
+                        let next = same.clone().find(|(n, _)| !used[*n]);
+                        if let Some((n, (_, own))) = next.or_else(|| same.next_back()) {
+                            used[n] = true;
+                            let Some(own) = own else { return false };
+                            *text = (*own).to_owned();
+                        }
+                    } else {
+                        walk(item, rows, used);
+                    }
+                    true
+                }),
+                Value::Map(map) => {
+                    let entries = std::mem::take(map);
+                    *map = entries
+                        .iter()
+                        .map(|(key, value)| {
+                            let mut value = value.clone();
+                            walk(&mut value, rows, used);
+                            (key.to_owned(), value)
+                        })
+                        .collect();
+                }
+                _ => {}
+            }
+        }
+        let mut used = vec![false; rows.len()];
+        for call in &mut self.calls {
+            if let Some(result) = &mut call.result {
+                walk(result, rows, &mut used);
+            }
+        }
+        match used.iter().position(|used| !used) {
+            Some(n) => Err(Error::Value(format!(
+                "{}: no recorded message {:?}",
+                self.name, rows[n].0
+            ))),
+            None => Ok(self),
+        }
+    }
+
     /// Loads the case with the given name like [`Case::load`], without registering its
     /// calls for a replay.
     ///

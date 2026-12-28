@@ -6,6 +6,7 @@
 //! - [`store`]: persistent and in-memory implementations of `RecordStore`,
 //! - [`import`]: `DataImportMixin` (dict, JSON text, file, data frame),
 //! - [`provider`] and [`container`]: `DataProvider` and `DataContainer`,
+//! - [`foreign`]: what a log message says of an answer from outside,
 //! - [`measurement`], [`batterycapacity`], [`quality`]: the measurement sequence.
 
 pub mod batterycapacity;
@@ -14,6 +15,7 @@ mod covered;
 mod database;
 pub mod difflib;
 pub mod error;
+pub mod foreign;
 mod household;
 pub mod import;
 pub mod measurement;

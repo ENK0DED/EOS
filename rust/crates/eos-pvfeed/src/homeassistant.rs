@@ -1,6 +1,6 @@
 //! prediction/pvforecasthomeassistant.py. Entity state to AC power.
 use super::*;
-use eos_data::{pyjson, timestamp::instant_us};
+use eos_data::{foreign::Skipped, pyjson, timestamp::instant_us};
 use eos_numeric::py;
 use eos_requests::Transport;
 /// PVForecastHomeAssistant.provider_id.
@@ -98,20 +98,21 @@ pub fn parse(data: &Value, settings: &Value, zone: Option<&str>) -> Result<Vec<(
     if parts.len() > MAX_ROWS {
         return Err(limit());
     }
-    for entry in rows(forecast)?.iter().chain(&parts) {
+    let mut skipped = Skipped::new(
+        eos_log::Level::Error,
+        MODULE,
+        "Skipping malformed forecast entry",
+    );
+    for (index, entry) in rows(forecast)?.iter().chain(&parts).enumerate() {
         match row(entry) {
             Ok(values) => parsed.push(values),
             Err(e) if e.is_value_error() || e.is_type_error() || e.is_key_error() => {
-                eos_log::error!(
-                    MODULE,
-                    "Skipping malformed forecast entry {}: {}",
-                    entry.repr(),
-                    e.py_str()
-                );
+                skipped.entry(index, entry, &e);
             }
             Err(e) => return Err(e),
         }
     }
+    drop(skipped);
     if parsed.is_empty() {
         return Err(unusable(format!(
             "Entity '{entity}' attribute '{attr}' contained no usable forecast entries."

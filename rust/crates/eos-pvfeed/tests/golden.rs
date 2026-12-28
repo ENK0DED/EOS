@@ -48,9 +48,169 @@ fn class() -> Arc<ModelClass> {
         },
     )
 }
-fn updates(name: &str) {
+/// The reference quotes the damaged entries, this port names position and kind.
+const HOMEASSISTANT: [(&str, Option<&str>); 14] = [
+    (
+        "Skipping malformed forecast entry 'a': string indices must be integers, not 'str'",
+        Some(
+            "Skipping malformed forecast entry at index 0 (str of size 1): TypeError: string indices must be integers, not 'str'",
+        ),
+    ),
+    (
+        "Skipping malformed forecast entry 'b': string indices must be integers, not 'str'",
+        Some(
+            "Skipping malformed forecast entry at index 1 (str of size 1): TypeError: string indices must be integers, not 'str'",
+        ),
+    ),
+    (
+        "Skipping malformed forecast entry 'c': string indices must be integers, not 'str'",
+        Some(
+            "Skipping malformed forecast entry at index 2 (str of size 1): TypeError: string indices must be integers, not 'str'",
+        ),
+    ),
+    (
+        "Skipping malformed forecast entry 'a': string indices must be integers, not 'str'",
+        Some(
+            "Skipping malformed forecast entry at index 0 (str of size 1): TypeError: string indices must be integers, not 'str'",
+        ),
+    ),
+    (
+        "Skipping malformed forecast entry {'datetime': '2026-08-18T06:15:00+02:00'}: 'watts'",
+        Some("Skipping malformed forecast entry at index 1 (dict of size 1): KeyError: 'watts'"),
+    ),
+    (
+        "Skipping malformed forecast entry {'watts': 3.0}: 'datetime'",
+        Some("Skipping malformed forecast entry at index 2 (dict of size 1): KeyError: 'datetime'"),
+    ),
+    (
+        "Skipping malformed forecast entry {'datetime': 'garbage', 'watts': 4.0}: Date string garbage does not match any known formats.",
+        Some("Skipping malformed forecast entry at index 3 (dict of size 2): ValueError"),
+    ),
+    (
+        "Skipping malformed forecast entry {'datetime': '2026-08-18T06:45:00+02:00', 'watts': 'x'}: could not convert string to float: 'x'",
+        Some("Skipping malformed forecast entry at index 5 (dict of size 2): ValueError"),
+    ),
+    (
+        "Skipping malformed forecast entry {'datetime': '2026-08-18T07:00:00+02:00', 'watts': None}: float() argument must be a string or a real number, not 'NoneType'",
+        Some(
+            "Skipping malformed forecast entry at index 6 (dict of size 2): TypeError: float() argument must be a string or a real number, not 'NoneType'",
+        ),
+    ),
+    (
+        "Skipping malformed forecast entry {'datetime': 1787033700.5, 'watts': [1]}: float() argument must be a string or a real number, not 'list'",
+        Some("Skipping malformed forecast entry: 9 in this answer, the first 5 are named above."),
+    ),
+    (
+        "Skipping malformed forecast entry {'datetime': [1], 'watts': 6.0}: Unsupported date input type: <class 'list'>",
+        None,
+    ),
+    (
+        "Skipping malformed forecast entry 'not an entry': string indices must be integers, not 'str'",
+        None,
+    ),
+    (
+        "Skipping malformed forecast entry 3: 'int' object is not subscriptable",
+        None,
+    ),
+    (
+        "Skipping malformed forecast entry {'datetime': 'x', 'watts': 1.0}: Date string x does not match any known formats.",
+        Some("Skipping malformed forecast entry at index 0 (dict of size 2): ValueError"),
+    ),
+];
+
+/// As [`HOMEASSISTANT`].
+const FORECASTSOLAR: [(&str, Option<&str>); 13] = [
+    (
+        "Forecast.Solar: skipping unparseable timestamp 'not a date': Unable to parse string [not a date]",
+        Some(
+            "Forecast.Solar: skipping unparseable timestamp at index 11 (str of size 10): ParserError",
+        ),
+    ),
+    (
+        "Forecast.Solar: skipping unparseable timestamp '2025-13-01 12:00:00': Unable to parse string [2025-13-01 12:00:00]",
+        Some(
+            "Forecast.Solar: skipping unparseable timestamp at index 13 (str of size 19): ParserError",
+        ),
+    ),
+    (
+        "Forecast.Solar: skipping unparseable timestamp '2025-01-01 07:41:12': Mars/Base",
+        Some(
+            "Forecast.Solar: skipping unparseable timestamp at index 0 (str of size 19): InvalidTimezone",
+        ),
+    ),
+    (
+        "Forecast.Solar: skipping unparseable timestamp '2025-01-01 08:00:00': Mars/Base",
+        Some(
+            "Forecast.Solar: skipping unparseable timestamp at index 1 (str of size 19): InvalidTimezone",
+        ),
+    ),
+    (
+        "Forecast.Solar: skipping unparseable timestamp '2025-01-01 09:00:00': Mars/Base",
+        Some(
+            "Forecast.Solar: skipping unparseable timestamp at index 2 (str of size 19): InvalidTimezone",
+        ),
+    ),
+    (
+        "Forecast.Solar: skipping unparseable timestamp '2025-01-01 10:00:00': Mars/Base",
+        Some(
+            "Forecast.Solar: skipping unparseable timestamp at index 3 (str of size 19): InvalidTimezone",
+        ),
+    ),
+    (
+        "Forecast.Solar: skipping unparseable timestamp '2025-01-01 11:00:00': Mars/Base",
+        Some(
+            "Forecast.Solar: skipping unparseable timestamp at index 4 (str of size 19): InvalidTimezone",
+        ),
+    ),
+    (
+        "Forecast.Solar: skipping unparseable timestamp '2025-01-01 12:00:00': Mars/Base",
+        Some(
+            "Forecast.Solar: skipping unparseable timestamp: 11 in this answer, the first 5 are named above.",
+        ),
+    ),
+    (
+        "Forecast.Solar: skipping unparseable timestamp '2025-01-01 13:00:00': Mars/Base",
+        None,
+    ),
+    (
+        "Forecast.Solar: skipping unparseable timestamp '2025-01-01 14:00:00': Mars/Base",
+        None,
+    ),
+    (
+        "Forecast.Solar: skipping unparseable timestamp '2025-01-01 15:00:00': Mars/Base",
+        None,
+    ),
+    (
+        "Forecast.Solar: skipping unparseable timestamp '2025-01-01 16:00:00': Mars/Base",
+        None,
+    ),
+    (
+        "Forecast.Solar: skipping unparseable timestamp '2025-01-01 16:52:40': Mars/Base",
+        None,
+    ),
+];
+
+/// As [`HOMEASSISTANT`].
+const PVNODE: [(&str, Option<&str>); 2] = [
+    (
+        "pvnode: skipping unparseable timestamp 'garbage': Unable to parse string [garbage]",
+        Some("pvnode: skipping unparseable timestamp at index 8 (str of size 7): ParserError"),
+    ),
+    (
+        "pvnode: skipping unparseable timestamp 12345: Unable to parse string [12345]",
+        Some("pvnode: skipping unparseable timestamp at index 9 (int): ParserError"),
+    ),
+];
+
+/// As [`HOMEASSISTANT`].
+const SOLCAST: [(&str, Option<&str>); 1] = [(
+    "Solcast: skipping unparseable period_end 'garbage': Date string garbage does not match any known formats.",
+    Some("Solcast: skipping unparseable period_end at index 4 (str of size 7): ValueError"),
+)];
+
+fn updates(name: &str, own: &[(&str, Option<&str>)]) {
     let class = class();
-    replay(name, |c| {
+    replay_own(name, own, |c| {
         let id = c.arg("provider").unwrap().as_str().unwrap();
         let model = settings(&class, &value(c.arg("settings").unwrap()));
         assert!(enabled(&model, id));
@@ -151,27 +311,27 @@ fn updates(name: &str) {
 }
 #[test]
 fn akkudoktor_updates() {
-    updates("pvfeed/akkudoktor/update_data")
+    updates("pvfeed/akkudoktor/update_data", &[])
 }
 #[test]
 fn solar_updates() {
-    updates("pvfeed/forecastsolar/update_data")
+    updates("pvfeed/forecastsolar/update_data", &FORECASTSOLAR)
 }
 #[test]
 fn solcast_updates() {
-    updates("pvfeed/solcast/update_data")
+    updates("pvfeed/solcast/update_data", &SOLCAST)
 }
 #[test]
 fn homeassistant_updates() {
-    updates("pvfeed/homeassistant/update_data")
+    updates("pvfeed/homeassistant/update_data", &HOMEASSISTANT)
 }
 #[test]
 fn pvnode_updates() {
-    updates("pvfeed/pvnode/update_data")
+    updates("pvfeed/pvnode/update_data", &PVNODE)
 }
 #[test]
 fn vrm_updates() {
-    updates("pvfeed/vrm/update_data")
+    updates("pvfeed/vrm/update_data", &[])
 }
 #[test]
 fn period_minutes() {

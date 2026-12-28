@@ -334,9 +334,8 @@ pub(crate) fn decode(source: Source, bytes: &[u8]) -> PyResult<Value> {
             .remove(&Value::from(key))
             .ok_or_else(|| PyError::value("Missing weather data")),
         Value::Dict(_) | Value::List(_) | Value::Str(_) => {
-            let text = format!("{message}: {}.", data.repr());
-            eos_log::error!(module, "{text}");
-            Err(PyError::value(text))
+            eos_log::error!(module, "{message}: {}.", eos_data::foreign::kind(&data));
+            Err(PyError::value(format!("{message}: {}.", data.repr())))
         }
         _ => Err(PyError::type_error(format!(
             "argument of type '{}' is not iterable",

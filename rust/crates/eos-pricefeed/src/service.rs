@@ -1,5 +1,6 @@
 //! Bounded request and response operations common to the price services.
 use crate::{DataError, Result};
+use eos_pydantic::errors::ValidationError;
 use eos_pydantic::model::{self, Error};
 use eos_pydantic::schema::{Field, ModelBuilder, ModelClass, Type};
 use eos_pydantic::value::Value;
@@ -112,39 +113,56 @@ pub(crate) enum Service {
     Tibber,
 }
 
-pub(crate) fn validate(body: &[u8], class: &Arc<ModelClass>, service: Service) -> Result<Value> {
-    model::model_validate_json(class, bounded(body)?, None).map_err(|mut e| {
-        if let Service::Smard(kind) = service {
-            // The provider validates bytes. A JSON syntax error retains its original input.
-            if let Error::Validation(validation) = &mut e {
-                for line in &mut validation.errors {
-                    if line.kind.type_name == "json_invalid" {
-                        line.input = Value::Bytes(body.to_vec());
-                    }
-                }
+/// The places and reasons of the errors, without the rejected values.
+fn places(validation: &ValidationError) -> String {
+    let mut text = String::new();
+    for line in &validation.errors {
+        let path = line
+            .loc
+            .iter()
+            .map(ToString::to_string)
+            .collect::<Vec<_>>()
+            .join(" -> ");
+        let _ = writeln!(
+            text,
+            "Field: {path}\nError: {}\nType: {}",
+            line.kind.message(validation.input_type),
+            line.kind.type_name
+        );
+    }
+    text
+}
+
+/// The error holds the text of pydantic with the rejected values, as in the reference. The
+/// reference logs the same text; the log of this port names places and reasons only.
+fn smard_error(kind: &str, mut error: Error, body: &[u8]) -> DataError {
+    if let Error::Validation(validation) = &mut error {
+        // The provider validates bytes. A JSON syntax error retains its original input.
+        for line in &mut validation.errors {
+            if line.kind.type_name == "json_invalid" {
+                line.input = Value::Bytes(body.to_vec());
             }
-            let text = format!("SMARD {kind} schema change: {e}");
-            eos_log::error!("prediction.elecpricesmard", "{text}");
-            return DataError::value(text);
+        }
+        eos_log::error!(
+            "prediction.elecpricesmard",
+            "SMARD {kind} schema change: {}",
+            places(validation)
+        );
+    } else {
+        eos_log::error!("prediction.elecpricesmard", "SMARD {kind} schema change");
+    }
+    DataError::value(format!("SMARD {kind} schema change: {error}"))
+}
+
+pub(crate) fn validate(body: &[u8], class: &Arc<ModelClass>, service: Service) -> Result<Value> {
+    model::model_validate_json(class, bounded(body)?, None).map_err(|e| {
+        if let Service::Smard(kind) = service {
+            return smard_error(kind, e, body);
         }
         let Error::Validation(validation) = e else {
             return DataError::from_model(e);
         };
-        let mut text = String::new();
-        for line in validation.errors {
-            let path = line
-                .loc
-                .iter()
-                .map(ToString::to_string)
-                .collect::<Vec<_>>()
-                .join(" -> ");
-            let _ = writeln!(
-                text,
-                "Field: {path}\nError: {}\nType: {}",
-                line.kind.message(validation.input_type),
-                line.kind.type_name
-            );
-        }
+        let text = places(&validation);
         let (module, name) = match service {
             Service::Tibber => ("prediction.elecpricetibber", "Tibber"),
             Service::Akkudoktor => ("prediction.elecpriceakkudoktor", "Akkudoktor"),
