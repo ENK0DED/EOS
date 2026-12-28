@@ -12,6 +12,10 @@
 //! dropped, so a sink cannot wait for itself. A thread that a crate starts works for the
 //! caller: hand its sink on with [`current`] and [`with_sink`].
 
+mod address;
+
+pub use address::{Address, address};
+
 use std::cell::{Cell, RefCell};
 use std::fmt::Arguments;
 use std::panic::Location;
