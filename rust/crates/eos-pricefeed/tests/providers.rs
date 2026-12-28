@@ -493,3 +493,35 @@ fn metadata() -> Result<(), Error> {
     report.finish();
     Ok(())
 }
+
+/// `ElecPriceEnergyCharts._update_data` checks the start before it drops the prices of the
+/// former market.
+#[test]
+fn prices_of_another_market_stay_without_a_start() {
+    let schema = elec_price_energy_charts_common_settings(&energy_charts_bidding_zones());
+    let Value::Model(settings) = model_validate_json(&schema, "{}", None).unwrap() else {
+        panic!("settings")
+    };
+    let mut seq = DataSequence::new(record_class(), ec::PROVIDER_ID);
+    let stamp = datetime_utc(1_733_785_200_000_000).unwrap();
+    seq.update_value(&stamp, vec![(KEYS.raw.into(), Value::Float(1e-4))])
+        .unwrap();
+    let mut state = State::default();
+    state.source.updated("AT", true);
+    for (start, held) in [(None, 1), (Some(&stamp), 0)] {
+        let mut inputs = PriceInputs {
+            cache: None,
+            settings: &settings,
+            timezone: "Europe/Berlin",
+            start,
+            hours: Some(48),
+            force_update: false,
+            fees: None,
+            state: &mut state,
+            wait: &|_| {},
+        };
+        ec::update(&mut seq, &mut inputs, &Fixtures::new(vec![])).expect_err("no answer");
+        let raw = seq.key_to_raw_series(KEYS.raw, None, None, true).unwrap();
+        assert_eq!(raw.len(), held);
+    }
+}
