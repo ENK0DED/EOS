@@ -340,8 +340,13 @@ pub fn apply(seq: &mut DataSequence, i: &AkkudoktorInputs<'_>, data: &Value) -> 
     let zone = i.site.zone;
     let answer = text(field(data, "meta"), "timezone");
     if zone != Some(answer) {
+        // The name of a zone is told, any other text is not.
+        let answer = match i.start.in_timezone(&TzArg::Name(answer.into())) {
+            Ok(_) => format!("'{answer}'"),
+            Err(_) => format!("({})", kind(&answer.into())),
+        };
         return Err(schema_change(format!(
-            "Configured timezone '{}' does not match Akkudoktor timezone '{answer}'.",
+            "Configured timezone '{}' does not match Akkudoktor timezone {answer}.",
             zone.unwrap_or("None")
         )));
     }
@@ -399,10 +404,9 @@ pub fn apply(seq: &mut DataSequence, i: &AkkudoktorInputs<'_>, data: &Value) -> 
     let hours = seq.db_count_records()?;
     if (hours as i64) < count {
         return Err(DataError::value(format!(
-            "The forecast must cover at least {count} hours, but only {} hours starting from {} were predicted.\n{}",
+            "The forecast must cover at least {count} hours, but only {} hours starting from {} were predicted.",
             hours,
-            i.start.str()?,
-            data.str()
+            i.start.str()?
         )));
     }
     Ok(())
