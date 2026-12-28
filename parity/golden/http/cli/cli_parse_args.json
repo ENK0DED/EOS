@@ -769,6 +769,89 @@
    }
   },
   {
+   "label": "log level with a dash",
+   "args": {
+    "argv0": "eos",
+    "argv": ["--log-level", "debug"],
+    "columns": "80"
+   },
+   "result": {
+    "args": {
+     "host": "None",
+     "port": "None",
+     "log_level": "'debug'",
+     "reload": "None",
+     "startup_eosdash": "None",
+     "run_as_user": "None"
+    },
+    "unknown": []
+   }
+  },
+  {
+   "label": "log level with a dash and equals",
+   "args": {
+    "argv0": "eos",
+    "argv": ["--log-level=debug"],
+    "columns": "80"
+   },
+   "result": {
+    "args": {
+     "host": "None",
+     "port": "None",
+     "log_level": "'debug'",
+     "reload": "None",
+     "startup_eosdash": "None",
+     "run_as_user": "None"
+    },
+    "unknown": []
+   }
+  },
+  {
+   "label": "log level with a dash abbreviated",
+   "args": {
+    "argv0": "eos",
+    "argv": ["--log-", "debug"],
+    "columns": "80"
+   },
+   "result": {
+    "args": {
+     "host": "None",
+     "port": "None",
+     "log_level": "'debug'",
+     "reload": "None",
+     "startup_eosdash": "None",
+     "run_as_user": "None"
+    },
+    "unknown": []
+   }
+  },
+  {
+   "label": "log level abbreviated for both spellings",
+   "args": {
+    "argv0": "eos",
+    "argv": ["--log", "debug"],
+    "columns": "80"
+   },
+   "result": {
+    "exit": 2,
+    "stdout": "",
+    "stderr": "usage: eos [-h] [--host HOST] [--port PORT] [--log_level LOG_LEVEL]\n           [--reload RELOAD] [--startup_eosdash STARTUP_EOSDASH]\n           [--run_as_user RUN_AS_USER]\neos: error: ambiguous option: --log could match --log_level, --log-level\n"
+   }
+  },
+  {
+   "label": "log level with a dash without a value",
+   "args": {
+    "argv0": "eos",
+    "argv": ["--log-level"],
+    "columns": "80"
+   },
+   "result": {
+    "exit": 2,
+    "stdout": "",
+    "stderr": "usage: eos [-h] [--host HOST] [--port PORT] [--log_level LOG_LEVEL]\n           [--reload RELOAD] [--startup_eosdash STARTUP_EOSDASH]\n           [--run_as_user RUN_AS_USER]\neos: error: argument --log_level/--log-level: expected one argument\n"
+   }
+  },
+  {
    "label": "reload yes",
    "args": {
     "argv0": "eos",
