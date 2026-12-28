@@ -43,6 +43,7 @@ def native_url(tmp_path: Path, socket_enabled: None, configured: bool) -> Iterat
         "EOS_DATA_DIR": str(tmp_path),
         "EOS_CONFIG_DIR": str(tmp_path),
         "EOS_HEALTHCHECK_PORT_FILE": str(marker),
+        "EOS_SERVER__MDNS_ENABLED": "false",  # Never announce a test server.
         "WATTWERK_PACKAGE_ROOT": str(Path(__file__).resolve().parents[1] / "src/akkudoktoreos"),
     }
     with subprocess.Popen(  # noqa: S603 - explicitly selected local test executable
