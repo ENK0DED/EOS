@@ -11,7 +11,7 @@
 //! with a synchronous executor (the result of a start does not depend on the others).
 
 use std::collections::{BTreeSet, HashMap, HashSet};
-use std::sync::OnceLock;
+use std::sync::{Arc, OnceLock};
 use std::time::Instant;
 
 use eos_kernel::{Plan, PlanningProblem, SimulationResult, simulate};
@@ -40,6 +40,60 @@ pub const STOP_TIME: &str = "time";
 pub trait Clock {
     /// Returns the time of the clock \[s\]; only differences and the order count.
     fn perf_counter(&mut self) -> f64;
+
+    /// Whether the search has to end now, as if its time was over. The reference has none:
+    /// there a stop ends the task that waits for the search.
+    fn stopped(&self) -> bool {
+        false
+    }
+
+    /// A clock for a start that is searched in its own thread; it reads the same time.
+    /// Without one the starts are searched one after the other.
+    fn for_thread(&self) -> Option<Box<dyn Clock + Send>> {
+        None
+    }
+}
+
+/// Tells whether a search has to end.
+pub type Stop = Arc<dyn Fn() -> bool + Send + Sync>;
+
+/// A clock with an end that comes from outside.
+pub struct StoppableClock<C> {
+    clock: C,
+    stop: Stop,
+}
+
+impl<C: Clock> StoppableClock<C> {
+    /// Returns `clock` with the end that `stop` tells.
+    #[must_use]
+    pub fn new(clock: C, stop: Stop) -> Self {
+        Self { clock, stop }
+    }
+}
+
+impl<C: Clock> Clock for StoppableClock<C> {
+    fn perf_counter(&mut self) -> f64 {
+        self.clock.perf_counter()
+    }
+    fn stopped(&self) -> bool {
+        (self.stop)()
+    }
+    fn for_thread(&self) -> Option<Box<dyn Clock + Send>> {
+        let clock = self.clock.for_thread()?;
+        Some(Box::new(StoppableClock::new(clock, self.stop.clone())))
+    }
+}
+
+impl Clock for Box<dyn Clock + Send> {
+    fn perf_counter(&mut self) -> f64 {
+        self.as_mut().perf_counter()
+    }
+    fn stopped(&self) -> bool {
+        self.as_ref().stopped()
+    }
+    fn for_thread(&self) -> Option<Box<dyn Clock + Send>> {
+        self.as_ref().for_thread()
+    }
 }
 
 /// The real clock: seconds since its creation.
@@ -67,6 +121,9 @@ impl Default for PerfCounter {
 impl Clock for PerfCounter {
     fn perf_counter(&mut self) -> f64 {
         self.origin.elapsed().as_secs_f64()
+    }
+    fn for_thread(&self) -> Option<Box<dyn Clock + Send>> {
+        Some(Box::new(*self))
     }
 }
 
@@ -102,8 +159,7 @@ impl Clock for StepClock {
     }
 }
 
-/// The clocks of a search: one shared clock for all starts, or the real clock, which
-/// every thread of a start reads through a copy.
+/// The clocks of a search: a clock of the caller, or the real clock.
 enum Clocks<'c> {
     Shared(&'c mut dyn Clock),
     Real(PerfCounter),
@@ -115,6 +171,16 @@ impl Clocks<'_> {
             Self::Shared(clock) => clock.perf_counter(),
             Self::Real(clock) => clock.perf_counter(),
         }
+    }
+
+    /// A clock for each of `count` threads, if the clock allows several.
+    fn for_threads(&self, count: usize) -> Option<Vec<Box<dyn Clock + Send>>> {
+        (0..count)
+            .map(|_| match self {
+                Self::Shared(clock) => clock.for_thread(),
+                Self::Real(clock) => clock.for_thread(),
+            })
+            .collect()
     }
 }
 
@@ -695,8 +761,8 @@ impl<'a> DeviceSearch<'a> {
         })
     }
 
-    /// Searches every start: one after the other on a shared clock, in threads on the
-    /// real clock (each with a copy of it, so all read one clock), as the reference does.
+    /// Searches every start: in threads where the clock allows it (each with a clock of its
+    /// own that reads the same time), else one after the other, as the reference does.
     /// Every start runs to its end, also after another failed; the outcomes are in the order
     /// of the starts, and the first error in that order counts.
     fn search_all(
@@ -705,15 +771,17 @@ impl<'a> DeviceSearch<'a> {
         deadline: Option<f64>,
         clocks: &mut Clocks<'_>,
     ) -> Result<Vec<Outcome>, Error> {
-        match clocks {
-            Clocks::Real(real) if jobs.len() > 1 => {
-                let real = *real;
+        let threads = (jobs.len() > 1)
+            .then(|| clocks.for_threads(jobs.len()))
+            .flatten();
+        match threads {
+            Some(threads) => {
                 let results: Vec<Result<Outcome, Error>> = std::thread::scope(|scope| {
                     let handles: Vec<_> = jobs
                         .into_iter()
-                        .map(|(settings, plan, order, affected)| {
+                        .zip(threads)
+                        .map(|((settings, plan, order, affected), mut clock)| {
                             scope.spawn(move || {
-                                let mut clock = real;
                                 self.search_from(
                                     settings, plan, order, affected, deadline, &mut clock,
                                 )
@@ -730,7 +798,7 @@ impl<'a> DeviceSearch<'a> {
                 });
                 results.into_iter().collect()
             }
-            clocks => {
+            None => {
                 // Every start runs, also after one failed: the executor of the reference runs
                 // every submitted start, and `future.result()` raises the first error in the
                 // order of the starts once all were submitted (the synchronous executor of
@@ -889,6 +957,9 @@ impl Run<'_, '_> {
     }
 
     fn out_of_time(&mut self) -> bool {
+        if self.clock.stopped() {
+            return true;
+        }
         match self.deadline {
             Some(deadline) => self.now() >= deadline,
             None => false,

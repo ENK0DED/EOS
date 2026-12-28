@@ -25,6 +25,8 @@ pub use eos_optimization::{
 };
 use eos_profile::profilestore::ProfileStore;
 use eos_pydantic::value::Value;
+pub use eos_search::search::Stop;
+use eos_search::search::{Clock, PerfCounter, StepClock, StoppableClock};
 use eos_time::datetime::DateTime;
 use eos_time::datetimeutil::from_timestamp;
 use eos_time::timedelta::Num;
@@ -200,8 +202,23 @@ pub trait Services {
     fn notify(&mut self, _url: &str, _event: &serde_json::Value) -> Result<()> {
         Ok(())
     }
+    /// Tells whether the server ends this run, also from another thread. The run then fails
+    /// with [`CANCELLED_ERROR`] at the next step, without a plan or a control command.
+    fn stop(&self) -> Option<Stop> {
+        None
+    }
 }
 impl Services for () {}
+
+/// Class of the error of a run that the server has ended (`asyncio.CancelledError`).
+pub const CANCELLED_ERROR: &str = "CancelledError";
+
+fn check_stop(services: &dyn Services) -> Result<()> {
+    if services.stop().is_some_and(|stop| stop()) {
+        return Err(Error::new(CANCELLED_ERROR, "The server is stopping."));
+    }
+    Ok(())
+}
 
 enum Access<'a> {
     Read(&'a ConfigEos),
@@ -567,7 +584,9 @@ impl EnergyManagement {
         let interval = integer(section(config, "optimization")?, "interval_sec")?;
         let mut start = self.set_start_datetime(observation.clone(), interval)?;
         CacheEnergyManagementStore::clear(&self.cache);
+        check_stop(services)?;
         self.adapter(&mut access, services, &start, &observation, measurement);
+        check_stop(services)?;
         let config = access.config();
         let acquired_interval = integer(section(config, "optimization")?, "interval_sec")?;
         if acquired_interval != interval {
@@ -607,6 +626,7 @@ impl EnergyManagement {
                 self.stage().as_str()
             ));
         }
+        check_stop(services)?;
         let Some(settings) = settings else {
             if update.is_err() && options.mode == Some(Mode::Prediction) {
                 return Err(Error::new(
@@ -685,20 +705,26 @@ impl EnergyManagement {
                 data: Some(&history),
             },
         };
-        let mut clock = eos_search::search::StepClock::new(0.0, 0.0);
+        let mut frozen = StepClock::new(0.0, 0.0);
+        let mut stoppable = prediction
+            .services
+            .stop()
+            .map(|stop| StoppableClock::new(PerfCounter::new(), stop));
         let run = PlanningRun {
             previous: self.previous.as_ref(),
             changed_devices: &inputs.changed_devices,
             plan_ttl_seconds: settings.plan_ttl_seconds,
             clock: if self.frozen_search {
-                Some(&mut clock)
+                Some(&mut frozen)
             } else {
-                None
+                stoppable.as_mut().map(|clock| clock as &mut dyn Clock)
             },
         };
         let task = request.resolve(&mut prediction, &mut self.log)?;
         services.before_planning(&task)?;
+        check_stop(services)?;
         let outcome = run_planning(task, run)?;
+        check_stop(services)?;
         self.log.extend(outcome.task.warnings.iter().map(|warning| {
             if warning.code == "thermal_not_planned" {
                 format!(
@@ -749,6 +775,7 @@ impl EnergyManagement {
             }
             self.notify_failing = result.is_err();
         }
+        check_stop(services)?;
         self.times.set_stage(Stage::ControlDispatch);
         self.adapter(&mut access, services, &start, &observation, measurement);
         self.last_run = Some(DateTime::now(&TzArg::Local)?);
