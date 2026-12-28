@@ -1224,7 +1224,7 @@ mod settings_tests {
         let log = fs::read_to_string(world.root.join("output/eos.log")).unwrap();
         assert_eq!(
             log.lines()
-                .filter(|line| line.contains("Database open failed") && !line.contains(&world.text))
+                .filter(|line| line.contains("Database open failed"))
                 .count(),
             1
         );
@@ -1234,6 +1234,7 @@ mod settings_tests {
                 .count(),
             1
         );
+        assert!(!log.contains(&world.text));
     }
 
     #[test]
