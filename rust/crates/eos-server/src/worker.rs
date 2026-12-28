@@ -7,7 +7,8 @@
 use crate::monitor::Monitor;
 use std::io;
 use std::path::Path;
-use std::sync::Arc;
+use std::pin::Pin;
+use std::sync::{Arc, OnceLock};
 use std::thread;
 
 use eos_http::app::{App, Handler, HandlerResult};
@@ -49,11 +50,19 @@ pub trait Service {
 
 type Job<S> = Box<dyn FnOnce(&mut S) + Send>;
 
+/// Work after an accepted request and before its answer.
+pub(crate) type Completion =
+    Arc<dyn Fn() -> Pin<Box<dyn Future<Output = ()> + Send>> + Send + Sync>;
+
+/// The operation that is answered only when its [`Completion`] has ended.
+const RESTART: &str = "fastapi_admin_server_restart_post";
+
 /// A handle to the shared service. Clones access the same owner.
 pub struct Worker<S> {
     pub(crate) monitor: Monitor,
     queue: mpsc::Sender<Job<S>>,
     probes: Arc<[(&'static str, Probe)]>,
+    pub(crate) restart: Arc<OnceLock<Completion>>,
 }
 
 impl<S> Clone for Worker<S> {
@@ -62,6 +71,7 @@ impl<S> Clone for Worker<S> {
             monitor: self.monitor.clone(),
             queue: self.queue.clone(),
             probes: self.probes.clone(),
+            restart: self.restart.clone(),
         }
     }
 }
@@ -121,6 +131,7 @@ impl<S: Service + 'static> Worker<S> {
             queue,
             monitor,
             probes: probes.into(),
+            restart: Arc::default(),
         })
     }
 
@@ -134,9 +145,29 @@ impl<S: Service + 'static> Worker<S> {
         &self,
         operation: impl FnOnce(&mut S) -> R + Send + 'static,
     ) -> Result<R, Raised> {
+        self.submit(operation, false).await
+    }
+
+    /// [`Worker::call`] for an operation that is of no use without the caller: it is left out
+    /// if the result is no longer awaited when its turn comes.
+    pub(crate) async fn call_while_awaited<R: Send + 'static>(
+        &self,
+        operation: impl FnOnce(&mut S) -> R + Send + 'static,
+    ) -> Result<R, Raised> {
+        self.submit(operation, true).await
+    }
+
+    async fn submit<R: Send + 'static>(
+        &self,
+        operation: impl FnOnce(&mut S) -> R + Send + 'static,
+        while_awaited: bool,
+    ) -> Result<R, Raised> {
         let (answer, result) = oneshot::channel();
         self.queue
             .send(Box::new(move |state| {
+                if while_awaited && answer.is_closed() {
+                    return;
+                }
                 let result =
                     std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| operation(state)))
                         .map_err(|_| Raised::other("RuntimeError", "EOS operation failed"));
@@ -185,7 +216,14 @@ impl<S: Service + 'static> Worker<S> {
                             return Err(HttpException::new(503, "EOS service stopped").into());
                         }
                         if row.0 != "GET" {
-                            return worker.monitor.begin(row, &request)?.run(|| probe());
+                            let reply = worker.monitor.begin(row, &request)?.run(|| probe());
+                            if reply.is_ok()
+                                && row.2 == RESTART
+                                && let Some(completion) = worker.restart.get()
+                            {
+                                completion().await;
+                            }
+                            return reply;
                         }
                         return probe();
                     }

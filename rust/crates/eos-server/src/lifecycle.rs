@@ -2,9 +2,10 @@
 //!
 //! The longest waits of a stop follow one after the other: 30 s for the running requests
 //! (`eos_http::wire::ServerConfig::shutdown_timeout`), 10 s for the background jobs
-//! (`eos_http::lifespan::SHUTDOWN_TIMEOUT`) and [`SAVE_TIMEOUT`]. Together they stay below
+//! (`eos_http::lifespan::SHUTDOWN_TIMEOUT`) and [`Limits`]. Together they stay below
 //! the 60 s that the container settings grant.
 use crate::{
+    checkpoint::{Part, Saved, Scope},
     installation::{integer, text},
     runtime::Application,
     worker::Worker,
@@ -21,9 +22,28 @@ use eos_pydantic::value::Value;
 use std::{collections::BTreeMap, sync::Arc, time::Duration};
 use tokio::sync::watch;
 
-/// The reference grants 5 s each to the measurements and the predictions and some seconds
-/// to EOSdash. Here one thread owns all stores and may still be busy with a run.
-const SAVE_TIMEOUT: Duration = Duration::from_secs(15);
+/// The longest time for each part of a save, and the time between the answer to a restart
+/// and the stop.
+#[derive(Clone, Copy)]
+pub(crate) struct Limits {
+    pub(crate) configuration: Duration,
+    pub(crate) measurements: Duration,
+    pub(crate) predictions: Duration,
+    pub(crate) cache: Duration,
+    pub(crate) restart: Duration,
+}
+
+impl Default for Limits {
+    fn default() -> Self {
+        Self {
+            configuration: Duration::from_secs(3),
+            measurements: Duration::from_secs(5),
+            predictions: Duration::from_secs(5),
+            cache: Duration::from_secs(2),
+            restart: Duration::from_secs(5),
+        }
+    }
+}
 
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) enum Exit {
@@ -98,7 +118,9 @@ fn failed(e: impl std::fmt::Display) -> PyException {
 #[derive(Copy, Clone)]
 enum Operation {
     Load,
-    Save,
+    /// The last operation before the process ends: the predictions, which only the owner can
+    /// save, and what else has to be closed on its thread.
+    Exit,
     Autosave,
     Clear,
     Measurements,
@@ -108,46 +130,7 @@ enum Operation {
 }
 
 impl Application {
-    /// `save_eos_state`: a configuration change may still be waiting for its periodic
-    /// save, and the configuration decides whether it is saved automatically at all. The
-    /// measurements come before the predictions, as they cannot be read again. A part that
-    /// fails is logged and does not prevent the others.
-    fn save_for_exit(&mut self) {
-        let config = self.autosave_settings().is_ok();
-        let mut stores = self.data.stores();
-        for (part, saved, failure) in [
-            ("configuration", config, "Cannot save the configuration."),
-            (
-                "measurements",
-                stores.save_measurements().is_ok(),
-                "Could not save EOS measurements before shutdown or restart.",
-            ),
-            (
-                "predictions",
-                stores.save_predictions().is_ok(),
-                "Could not save EOS predictions before shutdown or restart.",
-            ),
-            (
-                "cache",
-                stores.save_cache().is_ok(),
-                "Could not save EOS cache before shutdown or restart.",
-            ),
-        ] {
-            self.monitor.saved(part, saved);
-            if !saved {
-                self.log.event(Level::Error, failure);
-            }
-        }
-    }
-
-    fn autosave_settings(&mut self) -> Result<(), PyException> {
-        self.config.autosave().map_err(failed)
-    }
-
     fn perform(&mut self, job: Operation) -> Result<(), PyException> {
-        if self.monitor.draining() && !matches!(job, Operation::Save) {
-            return Ok(());
-        }
         let context = self
             .pins
             .as_ref()
@@ -156,32 +139,161 @@ impl Application {
         eos_time::context::with_context(context, || {
             let mut changes = crate::services::RunChanges::default();
             let _schedule = matches!(job, Operation::Schedule).then(|| self.monitor.scheduled());
+            let scope = match job {
+                Operation::Schedule | Operation::Compact => Scope::Everything,
+                _ => Scope::Nothing,
+            };
+            let offer = self.offer(scope);
             let result = match job {
                 Operation::Load => self.data.stores().load().map_err(failed),
-                Operation::Save => {
-                    self.save_for_exit();
-                    Ok(())
-                }
-                Operation::Autosave => self.autosave_settings(),
+                Operation::Autosave => self.config.autosave().map_err(failed),
                 Operation::Clear => {
                     eos_cache::filestore::cache_clear(&self.data.cache, false).map_err(failed)
                 }
-                Operation::Measurements => {
-                    let result = self.data.stores().save_measurements().map_err(failed);
-                    self.monitor.saved("measurements", result.is_ok());
-                    result
-                }
-                Operation::Predictions => {
-                    let result = self.data.stores().save_predictions().map_err(failed);
-                    self.monitor.saved("predictions", result.is_ok());
-                    result
+                Operation::Measurements => self.data.stores().save_measurements().map_err(failed),
+                Operation::Predictions | Operation::Exit => {
+                    self.data.stores().save_predictions().map_err(failed)
                 }
                 Operation::Compact => self.data.stores().compact().map_err(failed),
                 Operation::Schedule => self.scheduled_run(&mut changes).map_err(failed),
             };
+            drop(offer);
             self.finish(changes, None);
             result
         })
+    }
+}
+
+/// Saves the parts of the state. None of them waits for a long operation of the owner except
+/// the predictions, which that operation may be changing.
+#[derive(Clone)]
+struct Saver {
+    owner: Worker<Application>,
+    log: Arc<Logger>,
+    limits: Limits,
+}
+
+impl Saver {
+    /// Saves one part, by the owner or from its checkpoint, whichever is possible first.
+    async fn part(&self, part: Part) -> Result<(), PyException> {
+        let job = match part {
+            Part::Configuration => Operation::Autosave,
+            Part::Measurements => Operation::Measurements,
+        };
+        tokio::select! {
+            biased;
+            saved = self.owner.call_while_awaited(move |app| app.perform(job)) => {
+                saved.map_err(|_| failed("Service unavailable"))?
+            }
+            saved = self.owner.monitor.checkpoint.save(part) => match saved {
+                Saved::Done => Ok(()),
+                Saved::Edited => {
+                    self.log.event(
+                        Level::Warning,
+                        "The configuration file was edited, the current configuration is not saved.",
+                    );
+                    Ok(())
+                }
+                Saved::Failed => Err(failed("The state could not be saved")),
+            }
+        }
+    }
+
+    async fn predictions(&self, job: Operation) -> Result<(), PyException> {
+        self.owner
+            .call_while_awaited(move |app| app.perform(job))
+            .await
+            .map_err(|_| failed("Service unavailable"))?
+    }
+
+    async fn cache(&self) -> Result<(), PyException> {
+        let checkpoint = self.owner.monitor.checkpoint.clone();
+        match tokio::task::spawn_blocking(move || checkpoint.save_cache()).await {
+            Ok(true) => Ok(()),
+            _ => Err(failed("The cache index could not be saved")),
+        }
+    }
+
+    /// `save_eos_state`: a configuration change may still be waiting for its periodic
+    /// save, and the configuration decides whether it is saved automatically at all. The
+    /// measurements come before the predictions, as they cannot be read again. A part that
+    /// fails or takes too long is logged and does not prevent the others.
+    async fn all(&self, predictions: Operation) {
+        let limits = self.limits;
+        self.within(
+            limits.configuration,
+            "configuration",
+            self.part(Part::Configuration),
+            [
+                "Cannot save the configuration.",
+                "The save of the configuration did not end in time, EOS goes on without \
+                 waiting for it.",
+            ],
+        )
+        .await;
+        self.within(
+            limits.measurements,
+            "measurements",
+            self.part(Part::Measurements),
+            [
+                "Could not save EOS measurements before shutdown or restart.",
+                "The save of the measurements did not end in time, EOS goes on without waiting \
+                 for it.",
+            ],
+        )
+        .await;
+        self.within(
+            limits.predictions,
+            "predictions",
+            self.predictions(predictions),
+            [
+                "Could not save EOS predictions before shutdown or restart.",
+                "The save of the predictions did not end in time, EOS goes on without waiting \
+                 for it.",
+            ],
+        )
+        .await;
+        self.within(
+            limits.cache,
+            "cache",
+            self.cache(),
+            [
+                "Could not save EOS cache before shutdown or restart.",
+                "The save of the cache did not end in time, EOS goes on without waiting for it.",
+            ],
+        )
+        .await;
+    }
+
+    async fn within(
+        &self,
+        limit: Duration,
+        part: &'static str,
+        save: impl Future<Output = Result<(), PyException>>,
+        [failure, late]: [&'static str; 2],
+    ) {
+        let message = match tokio::time::timeout(limit, save).await {
+            Ok(Ok(())) => None,
+            Ok(Err(_)) => Some(failure),
+            Err(_) => Some(late),
+        };
+        self.owner.monitor.saved(part, message.is_none());
+        if let Some(message) = message {
+            self.log.event(Level::Error, message);
+        }
+    }
+
+    /// The rest of an accepted restart: save, then answer, then stop after a pause in which
+    /// a stop can still replace the restart. It goes on without the client.
+    async fn restart(self) {
+        let (saved, answer) = tokio::sync::oneshot::channel();
+        tokio::spawn(async move {
+            self.all(Operation::Predictions).await;
+            let _ = saved.send(());
+            tokio::time::sleep(self.limits.restart).await;
+            self.owner.monitor.restart_now();
+        });
+        let _ = answer.await;
     }
 }
 
@@ -193,6 +305,15 @@ pub(crate) fn lifespan(
     settings: watch::Receiver<Settings>,
     log: Arc<Logger>,
 ) -> Lifespan {
+    lifespan_with(worker, settings, log, Limits::default())
+}
+
+pub(crate) fn lifespan_with(
+    worker: &Worker<Application>,
+    settings: watch::Receiver<Settings>,
+    log: Arc<Logger>,
+    limits: Limits,
+) -> Lifespan {
     let ready = JobFn::Sync(Arc::new(|| Ok(())));
     let operation = |job| {
         let worker = worker.clone();
@@ -200,31 +321,54 @@ pub(crate) fn lifespan(
             let owner = worker.clone();
             Box::pin(async move {
                 owner
-                    .call(move |app| app.perform(job))
+                    .call(move |app| {
+                        // The save of the stop follows.
+                        if app.monitor.draining() {
+                            return Ok(());
+                        }
+                        app.perform(job)
+                    })
                     .await
                     .map_err(|_| failed("Service unavailable"))?
             })
         }))
     };
-    let owner = worker.clone();
-    let save = JobFn::Async(Arc::new(move || {
-        let (owner, log) = (owner.clone(), log.clone());
-        Box::pin(async move {
-            // The owner may be busy with a run that does not end in time. It keeps the
-            // operation in its queue, so what it still finishes is saved.
-            let saving = owner.call(|app| app.perform(Operation::Save));
-            match tokio::time::timeout(SAVE_TIMEOUT, saving).await {
-                Ok(saved) => saved.map_err(|_| failed("Service unavailable"))?,
-                Err(_) => {
-                    owner.monitor.saved("measurements", false);
-                    log.event(
-                        Level::Error,
-                        "The save of the EOS state did not end in time, EOS goes on without \
-                         waiting for it.",
-                    );
-                    Ok(())
+    let saver = Saver {
+        owner: worker.clone(),
+        log,
+        limits,
+    };
+    let save = |part: Option<Part>, reported: Option<&'static str>| {
+        let saver = saver.clone();
+        JobFn::Async(Arc::new(move || {
+            let saver = saver.clone();
+            Box::pin(async move {
+                if saver.owner.monitor.draining() {
+                    return Ok(());
                 }
-            }
+                let result = match part {
+                    Some(part) => saver.part(part).await,
+                    None => saver.predictions(Operation::Predictions).await,
+                };
+                if let Some(name) = reported {
+                    saver.owner.monitor.saved(name, result.is_ok());
+                }
+                result
+            })
+        }))
+    };
+    let restart = saver.clone();
+    let _ = worker
+        .restart
+        .set(Arc::new(move || Box::pin(restart.clone().restart())));
+    let last = saver.clone();
+    let exit = JobFn::Async(Arc::new(move || {
+        let saver = last.clone();
+        Box::pin(async move {
+            // The time of the background jobs is over.
+            saver.owner.monitor.cancel();
+            saver.all(Operation::Exit).await;
+            Ok(())
         })
     }));
     Lifespan {
@@ -243,15 +387,15 @@ pub(crate) fn lifespan(
         }),
         jobs: [
             ready.clone(),
-            operation(Operation::Autosave),
+            save(Some(Part::Configuration), None),
             operation(Operation::Clear),
-            operation(Operation::Measurements),
-            operation(Operation::Predictions),
+            save(Some(Part::Measurements), Some("measurements")),
+            save(None, Some("predictions")),
             operation(Operation::Compact),
             operation(Operation::Schedule),
         ],
         config_eos_ready: Condition::Sync(Arc::new(|| Ok(true))),
-        save_eos_state: save,
+        save_eos_state: exit,
         stop_eosdash: ready,
     }
 }

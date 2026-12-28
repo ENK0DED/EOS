@@ -32,6 +32,33 @@ pub struct Connections {
     pub wait: fn(u64),
 }
 
+/// Sends no request any more for an operation that the server has ended.
+pub(crate) struct Stoppable {
+    pub(crate) transport: Arc<dyn Transport + Send + Sync>,
+    pub(crate) monitor: crate::monitor::Monitor,
+}
+
+impl Transport for Stoppable {
+    fn check_environment(&self) -> eos_requests::Result<()> {
+        self.transport.check_environment()
+    }
+
+    fn send(
+        &self,
+        pools: &mut eos_requests::Pools,
+        request: &eos_requests::PreparedRequest,
+        timeout: &eos_requests::Timeout,
+    ) -> eos_requests::Result<eos_requests::Reply> {
+        if self.monitor.cancelled() {
+            return Err(eos_requests::Error::new(
+                eos_requests::Class::ConnectionError,
+                "The server is stopping.",
+            ));
+        }
+        self.transport.send(pools, request, timeout)
+    }
+}
+
 /// A single bounded sender keeps a slow notification target off the planning worker.
 pub struct Notifications(mpsc::SyncSender<UrlRequest>, crate::monitor::Monitor);
 
@@ -114,7 +141,21 @@ pub struct Run<'a> {
     pub connections: &'a mut Connections,
 }
 
+/// The delay between two attempts of a provider, none after the server has ended the run.
+fn retry_delay(connections: &Connections) -> impl Fn(u64) + '_ {
+    |seconds| {
+        if !connections.monitor.cancelled() {
+            (connections.wait)(seconds);
+        }
+    }
+}
+
 impl Services for Run<'_> {
+    fn stop(&self) -> Option<eos_ems::Stop> {
+        let monitor = self.connections.monitor.clone();
+        Some(Arc::new(move || monitor.cancelled()))
+    }
+
     fn update_provider(
         &mut self,
         config: &ConfigEos,
@@ -132,7 +173,8 @@ impl Services for Run<'_> {
             &c.cache,
             c.transport.as_ref(),
         );
-        inputs.wait = &c.wait;
+        let wait = retry_delay(c);
+        inputs.wait = &wait;
         self.prediction
             .update_provider(id, &mut inputs, force_enable, force_update)
             .map_err(|error| {
@@ -160,7 +202,8 @@ impl Services for Run<'_> {
             &c.cache,
             c.transport.as_ref(),
         );
-        inputs.wait = &c.wait;
+        let wait = retry_delay(c);
+        inputs.wait = &wait;
         self.prediction
             .update_reporting(&mut inputs, force_enable, force_update, |id, enabled| {
                 c.log.provider_failure(id, enabled);
@@ -215,6 +258,10 @@ impl Services for Run<'_> {
         if stage == Stage::DataAcquisition {
             self.changes.adapter_settings |=
                 c.adapter.meter_keys_changed() || generation != config.settings_generation();
+        }
+        if stage == Stage::DataAcquisition {
+            // The run goes on to the network. What was read just now can be saved meanwhile.
+            c.monitor.checkpoint.refresh(config, measurement);
         }
         if enabled {
             let failures = (0..c.adapter.diagnostics().len())
