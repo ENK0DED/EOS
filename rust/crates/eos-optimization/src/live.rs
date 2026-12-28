@@ -161,11 +161,8 @@ pub struct LiveMeasurements<'a> {
 }
 
 impl MeasurementSource for LiveMeasurements<'_> {
-    /// Answers with the value nearest to the observation within the maximum age, as before
-    /// upstream `d461b80d`. `Measurement.latest_reading` of the reference (the latest valid
-    /// reading at or before the observation) is ported with the measurement store, in
-    /// `eos_data::measurement::Measurement::latest_reading`; where that exists, this body is
-    /// `self.store.borrow_mut().latest_reading(key, self.observation, &age)`.
+    /// `Measurement.latest_reading`: the latest valid reading at or before the observation,
+    /// at most [`DEVICE_MEASUREMENT_MAX_AGE`] old.
     fn latest_reading(&self, key: &str) -> std::result::Result<Option<f64>, String> {
         let Formatted::Value(age) =
             to_duration(&Input::Str(DEVICE_MEASUREMENT_MAX_AGE.into()), &Input::None)
@@ -173,19 +170,10 @@ impl MeasurementSource for LiveMeasurements<'_> {
         else {
             return Err("Expected duration".into());
         };
-        let value = self
-            .store
+        self.store
             .borrow_mut()
-            .sequence
-            .key_to_value(key, self.observation, Some(&age))
-            .map_err(|e| e.py_str())?;
-        match value {
-            Value::None => Ok(None),
-            Value::Str(s) => eos_time::pystr::float(&s)
-                .map(Some)
-                .map_err(|e| e.to_string()),
-            _ => Ok(float_of(&value)),
-        }
+            .latest_reading(key, self.observation, &age)
+            .map_err(|e| e.py_str())
     }
 }
 

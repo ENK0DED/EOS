@@ -7,53 +7,9 @@ use eos_numeric::py::{max as py_max, min as py_min, modulo};
 /// Inclusive control grid bound and exclusive live forecast array bound.
 pub const MAX_FORECAST_SLOTS: usize = 400 * 96;
 
-/// A stored value is valid for one hour at most (`MAX_VALIDITY_SECONDS`).
-pub const MAX_VALIDITY_SECONDS: f64 = 3600.0;
-
-/// Number of following distances that must be at least as long before a longer distance
-/// counts as a new time grid instead of a gap (`GRID_CHANGE_DISTANCES`).
-pub const GRID_CHANGE_DISTANCES: usize = 4;
-
-/// `validity_seconds(stamps, record_stamps)`: how long each stored value is valid, at most
-/// until the next one.
-///
-/// A longer distance to the next value counts if the following distances confirm it as the
-/// new time grid. Any other longer distance is a gap, and the value keeps the validity
-/// before. Both slices are ascending and unique, in seconds; `record_stamps` has all
-/// records, also those without a value. Without a stamp the result is empty (the reference
-/// raises `IndexError`; its callers never pass none).
-#[must_use]
-pub fn validity_seconds(stamps: &[f64], record_stamps: &[f64]) -> Vec<f64> {
-    let Some(&first) = stamps.first() else {
-        return Vec::new();
-    };
-    let distances: Vec<f64> = stamps.windows(2).map(|pair| pair[1] - pair[0]).collect();
-    let shortest = |values: &[f64]| values.iter().copied().fold(f64::INFINITY, py_min);
-    let head = &distances[..distances.len().min(GRID_CHANGE_DISTANCES)];
-    let mut current = py_min(MAX_VALIDITY_SECONDS, shortest(head));
-    if let Some(next) = record_stamps.get(record_stamps.partition_point(|&stamp| stamp <= first)) {
-        current = py_min(current, next - first);
-    }
-    let mut validity = Vec::with_capacity(stamps.len());
-    for (position, &distance) in distances.iter().enumerate() {
-        let confirmed = distances
-            .get(position..position + GRID_CHANGE_DISTANCES)
-            .map_or(0.0, shortest);
-        // The tolerance covers the float rounding of timestamps with a fraction of a second.
-        if distance <= py_max(current, confirmed) + 1e-3 {
-            current = distance;
-        }
-        validity.push(current);
-    }
-    validity.push(current);
-    // `np.minimum(validity, MAX_VALIDITY_SECONDS)`
-    for value in &mut validity {
-        if *value > MAX_VALIDITY_SECONDS {
-            *value = MAX_VALIDITY_SECONDS;
-        }
-    }
-    validity
-}
+/// `validity_seconds`, `MAX_VALIDITY_SECONDS` and `GRID_CHANGE_DISTANCES` of the reference:
+/// the store of the data needs them too and holds them.
+pub use eos_data::validity::{GRID_CHANGE_DISTANCES, MAX_VALIDITY_SECONDS, validity_seconds};
 
 /// Requested slots and valid counts per series in one forecast window
 /// (`ForecastCoverageWindow`).

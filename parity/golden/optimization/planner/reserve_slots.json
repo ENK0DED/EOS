@@ -65,6 +65,13 @@
    "result": {"$shared": "s0"}
   },
   {
+   "label": "many~holdshave",
+   "args": {
+    "problem": "many~holdshave"
+   },
+   "result": {"$shared": "s0"}
+  },
+  {
    "label": "rough",
    "args": {
     "problem": "rough"

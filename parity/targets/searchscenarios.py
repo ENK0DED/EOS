@@ -120,6 +120,14 @@ def _many_hold(p: PlanningProblem) -> dict[str, Any]:
     return {"batteries": tuple(batteries)}
 
 
+def _many_holdshave(p: PlanningProblem) -> dict[str, Any]:
+    # the battery with a reserve and an import threshold holds a full charge into its
+    # reserve window (slots 10 to 29)
+    batteries = list(p.batteries)
+    batteries[1] = replace(batteries[1], full_charge_hold_slots=13)
+    return {"batteries": tuple(batteries)}
+
+
 def _many_vstep(p: PlanningProblem) -> dict[str, Any]:
     (step,) = _rough(10, 1, 400.0, 900.0)
     return {"vehicles": _vehicle(p, 0, charge_power_step_w=step)}
@@ -249,6 +257,7 @@ VARIANTS: dict[str, Callable[[PlanningProblem], dict[str, Any]]] = {
     "small~limit": _small_limit,
     "small~level": _small_level,
     "many~hold": _many_hold,
+    "many~holdshave": _many_holdshave,
     "many~vstep": _many_vstep,
     "many~away": _many_away,
     "quarter~hold": _quarter_hold,

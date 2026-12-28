@@ -271,6 +271,70 @@
    "result": {"$shared": "s27"}
   },
   {
+   "label": "many~holdshave None",
+   "args": {
+    "problem": "many~holdshave",
+    "plan": {
+     "battery_grid_charge": {"$shared": "s2"},
+     "battery_discharge_limit": {"$shared": "s3"},
+     "battery_pv_charge": {"$shared": "s3"},
+     "battery_export": {"$shared": "s2"},
+     "vehicle_charge": {"$shared": "s4"},
+     "appliance_starts": {"$shared": "s5"},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 48], "b64": ""}}
+    }
+   },
+   "result": {"$shared": "s6"}
+  },
+  {
+   "label": "many~holdshave 0",
+   "args": {
+    "problem": "many~holdshave",
+    "plan": {
+     "battery_grid_charge": {"$shared": "s7"},
+     "battery_discharge_limit": {"$shared": "s8"},
+     "battery_pv_charge": {"$shared": "s9"},
+     "battery_export": {"$shared": "s10"},
+     "vehicle_charge": {"$shared": "s11"},
+     "appliance_starts": {"$shared": "s12"},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 48], "b64": ""}}
+    }
+   },
+   "result": {"$shared": "s13"}
+  },
+  {
+   "label": "many~holdshave 1",
+   "args": {
+    "problem": "many~holdshave",
+    "plan": {
+     "battery_grid_charge": {"$shared": "s14"},
+     "battery_discharge_limit": {"$shared": "s15"},
+     "battery_pv_charge": {"$shared": "s16"},
+     "battery_export": {"$shared": "s17"},
+     "vehicle_charge": {"$shared": "s18"},
+     "appliance_starts": {"$shared": "s19"},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 48], "b64": ""}}
+    }
+   },
+   "result": {"$shared": "s20"}
+  },
+  {
+   "label": "many~holdshave 2",
+   "args": {
+    "problem": "many~holdshave",
+    "plan": {
+     "battery_grid_charge": {"$shared": "s21"},
+     "battery_discharge_limit": {"$shared": "s22"},
+     "battery_pv_charge": {"$shared": "s23"},
+     "battery_export": {"$shared": "s24"},
+     "vehicle_charge": {"$shared": "s25"},
+     "appliance_starts": {"$shared": "s26"},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 48], "b64": ""}}
+    }
+   },
+   "result": {"$shared": "s27"}
+  },
+  {
    "label": "rough None",
    "args": {
     "problem": "rough",

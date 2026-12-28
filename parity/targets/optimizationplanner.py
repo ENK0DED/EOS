@@ -610,7 +610,16 @@ def _cases() -> list[Case]:
         "battery_import_thresholds of random plans: the connection limit, the reserve, both, "
         "none; grid charging and a held full charge in a reserve window.",
     )
-    for problem in ("standby", "many", "many~hold", "rough", "house", "small~limit", "bare"):
+    for problem in (
+        "standby",
+        "many",
+        "many~hold",
+        "many~holdshave",
+        "rough",
+        "house",
+        "small~limit",
+        "bare",
+    ):
         reserved.call(problem, problem)
         for choice in (None, 0, 1, 2):
             for case in (limited, imports, thresholds):
