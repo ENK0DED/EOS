@@ -2,7 +2,7 @@
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import SettingsField from "./SettingsField.vue";
-import { getAt } from "./draft";
+import { deepEqual, getAt } from "./draft";
 import { nodeAt, usesPlanes, type Path } from "./schema";
 import { activeSettings, planeFields, type Block } from "./sections";
 
@@ -37,7 +37,10 @@ const planes = computed(() => {
   return {
     node: nodeAt(["pvforecast", "planes"]),
     used: usesPlanes(selected),
-    present: Array.isArray(list) && list.length > 0,
+    // Also a list that was just emptied, whose edit needs its field.
+    present:
+      (Array.isArray(list) && list.length > 0) ||
+      !deepEqual(list ?? null, getAt(props.base, ["pvforecast", "planes"]) ?? null),
   };
 });
 /** An older server does not report the settings of a newer adapter and would refuse them. */

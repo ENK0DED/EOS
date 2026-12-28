@@ -656,19 +656,19 @@ describe("answers of the newer server", () => {
   const json = (body: string, status = 200, headers = {}) =>
     new Response(body, { status, headers: { "content-type": "application/json", ...headers } });
   const read = (file: string, label: string) => {
-    const { body, status } = golden(file).get(label)!;
-    return json(body, status);
+    const { body, status, contentType } = golden(file).get(label)!;
+    return new Response(body, { status, headers: { "content-type": contentType } });
   };
 
   it("sends the tag of a value it read and tells a value that changed meanwhile", async () => {
     const { api, sent } = fake(
       json("48.1", 200, { etag: '"tag"' }),
-      json('{"title":"Configuration changed meanwhile","status":412}', 412),
+      read("c/conditional", "changed meanwhile"),
       json("{}"),
     );
-    const read = await Effect.runPromise(api.configValue("general/latitude"));
-    expect(read).toEqual({ value: 48.1, etag: '"tag"' });
-    expect(isStale(await failure(api.setConfig("general/latitude", 48.2, read.etag)))).toBe(true);
+    const { value, etag } = await Effect.runPromise(api.configValue("general/latitude"));
+    expect([value, etag]).toEqual([48.1, '"tag"']);
+    expect(isStale(await failure(api.setConfig("general/latitude", 48.2, etag)))).toBe(true);
     await Effect.runPromise(api.setConfig("general/latitude", 48.2, null));
     expect(sent.map(({ headers }) => headers["If-Match"])).toEqual([undefined, '"tag"', undefined]);
   });

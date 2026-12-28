@@ -22,17 +22,23 @@ and retry to send only the unconfirmed edits.
 
 Before each write the page checks that the server still has the value you saw. If somebody
 changed it meanwhile, nothing is written and you choose between the new value and yours.
-This also holds between the writes of one Apply and for a field whose JSON is incomplete. When
-the check itself fails, nothing is written and your edit stays. When the answer to a write is
-lost, the page reads the settings again, and a change that took effect still waits for **Save**.
+This also holds between the writes of one Apply and for a field whose JSON is incomplete. The
+check counts only with a decoded value, or with the server's own problem document for a missing
+key. After an empty answer or a page of a proxy nothing is written and your edit stays. A write
+is refused only if the server says so in a problem document with status 4xx. After any other
+failure the page reads the settings again, and a change that took effect still waits for **Save**.
+After a restore or reset without an answer nothing can be changed or saved until all settings
+have been read again.
 A server without `ETag` leaves a short gap between the check and the write.
 A stored secret stays hidden. A replacement stays in its field until it is applied, the reason
-for a refused one is not shown, and the `ETag` tells whether somebody else replaced it.
+for a refused one is not shown, and the `ETag` tells whether somebody else replaced it, also
+after you decided to keep your replacement.
 Names of new devices use letters, digits, `-` and `_`. Blank list and map entries are refused.
 
 **Set-up** lists for each step what the server still needs before it can plan, and on the
-last step what is open elsewhere. If that check fails, it says so. The page applies its own
-rules only with a server that has no `GET /v1/config/readiness`. In the **Location** step you can search for a place.
+last step what is open elsewhere. If that check fails, it says so and offers to try again. The
+page applies its own, smaller set of rules (forecast sources, solar panels and horizons) only
+without an answer of `GET /v1/config/readiness`. In the **Location** step you can search for a place.
 The browser sends the text to [Open-Meteo](https://open-meteo.com/en/docs/geocoding-api) only
 when you start the search, and Wattwerk does not store it. **Ask Home Assistant** reads the
 position of the home that Home Assistant knows. Both only fill in the fields. In **Solar**,

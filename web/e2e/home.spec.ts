@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { test, expect } from "@playwright/test";
-import { base, ingress, fits, newerServer, recording } from "./ingress";
+import { base, ingress, fits, newerServer, problem, recording } from "./ingress";
 import { golden } from "../src/api/fixtures/golden";
 import { answers } from "../src/api/fixtures/recorded.json";
 
@@ -412,8 +412,11 @@ for (const [width, language] of [
         const review = page.locator("section", { has: page.locator("table") });
         await expect(review).toHaveCount(2);
         await expect(review.last()).toContainText(language === "de" ? "32,1" : "32.1");
-        const range = language === "de" ? "Möglich (8 von 10)" : "Possible (8 in 10)";
-        await expect(review.first().getByRole("columnheader", { name: range })).toBeVisible();
+        const range = language === "de" ? /^Wahrscheinlich 7,0 bis / : /^Likely 7\.0 to /;
+        await expect(review.first().getByRole("cell", { name: range })).toBeVisible();
+        const table = review.first().locator("div:has(> table)");
+        if (width >= 390)
+          expect(await table.evaluate((box) => box.scrollWidth - box.clientWidth)).toBe(0);
       }
       if (path === "models") await expect(page.locator("main h2")).toHaveCount(6);
       await expect(page.locator("main")).not.toContainText(/(?:devices|ui|settings|models)\.\w+/, {
@@ -529,7 +532,7 @@ test("choosing a provider preserves its masked setting and clears a replacement 
     tags.push(request.headers()["if-match"]);
     if (!refuse) return route.fulfill({ json: config });
     const detail = "Not a token: " + request.postDataJSON();
-    return route.fulfill({ status: 422, json: { title: "Refused", detail, status: 422 } });
+    return route.fulfill(problem(422, "Refused", detail));
   });
   await key.fill("unit-test-other");
   const apply = page.getByRole("button", { name: "Apply", exact: true });
@@ -571,6 +574,58 @@ test("a confirmed reset goes to the file while cancel keeps the current settings
   await reset.click();
   await confirm.getByRole("button", { name: "Reset to file" }).click();
   await expect.poll(() => resets).toBe(1);
+  app.check();
+});
+
+test("a restore without an answer allows no save before the settings are read again", async ({
+  page,
+}) => {
+  const app = await ingress(page);
+  const config = JSON.parse(recording("config"));
+  config.general.config_save_mode = "MANUAL";
+  let readable = true;
+  let saves = 0;
+  const lost = { status: 502, json: { title: "Bad gateway", status: 502 } };
+  await page.route("**/v1/config", (route) => route.fulfill(readable ? { json: config } : lost));
+  await page.route("**/v1/config/file", (route) => {
+    saves += 1;
+    return route.fulfill({ json: config });
+  });
+  await page.route("**/v1/config/backup", (route) =>
+    route.fulfill({ json: { b1: { date_time: "2026-09-15T08:00:00Z", version: "0.4.0" } } }),
+  );
+  await page.route("**/v1/config/revert?*", (route) => {
+    readable = false;
+    config.general.latitude = 47.5;
+    return route.fulfill(lost);
+  });
+  await page.goto(base + "#/settings/backups");
+  await page.getByRole("button", { name: "Restore", exact: true }).first().click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Restore" }).click();
+  const unread = page.getByText(/could not be read again/);
+  await expect(unread).toBeVisible();
+  const save = page.getByRole("button", { name: "Save", exact: true });
+  await expect(save).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Reset to file" })).toBeDisabled();
+  await page.getByRole("link", { name: "Home & location" }).click();
+  const latitude = page.getByLabel("Latitude (°)", { exact: true });
+  await expect(latitude).toBeDisabled();
+  // Leaving the page does not end the lock, and neither does another failed read.
+  await page.getByRole("link", { name: "System", exact: true }).click();
+  await page.getByRole("link", { name: /^Settings/ }).click();
+  const retry = page.locator(".content").getByRole("button", { name: "Try again" });
+  await retry.click();
+  await expect(retry).toBeEnabled();
+  await expect(save).toBeDisabled();
+  readable = true;
+  await retry.click();
+  await expect(latitude).toHaveValue("47.5");
+  await expect(unread).toHaveCount(0);
+  await expect(page.getByText("In effect, not saved")).toBeVisible();
+  expect(saves).toBe(0);
+  await save.click();
+  await expect(page.getByText("Saved", { exact: true })).toBeVisible();
+  expect(saves).toBe(1);
   app.check();
 });
 
@@ -1066,14 +1121,13 @@ test("Save retries only the refused coordinate before writing the file", async (
     const path = request.url().split("/v1/config/")[1]!;
     writes.push(path);
     if (writes.length === 2)
-      return route.fulfill({
-        status: 422,
-        contentType: "application/problem+json",
-        json: { title: "Invalid location", detail: "Check this coordinate", status: 422 },
-      });
+      return route.fulfill(problem(422, "Invalid location", "Check this coordinate"));
     if (path.startsWith("general/")) config.general[path.slice(8)] = request.postDataJSON();
+    if (request.postDataJSON() === 52.5)
+      return route.fulfill(problem(412, "Configuration changed meanwhile", "changed"));
     return route.fulfill({ json: config });
   });
+  await page.route("**/v1/config", (route) => route.fulfill({ json: config }));
   await page.goto(base + "#/settings/location");
   const latitude = page.getByLabel(/Latitude \(°\)/);
   const longitude = page.getByLabel(/Longitude \(°\)/);
@@ -1092,6 +1146,12 @@ test("Save retries only the refused coordinate before writing the file", async (
   await expect(page.getByText("Saved", { exact: true })).toBeVisible();
   expect(writes).toEqual(["general/latitude", "general/longitude", "general/longitude", "file"]);
   expect(config.general.longitude).toBe(7.6);
+  // The browser repeated a write that had taken effect: the file still has to be written.
+  await latitude.fill("52.5");
+  await latitude.press("Tab");
+  await save.click();
+  await expect.poll(() => writes.slice(4)).toEqual(["general/latitude", "file"]);
+  await expect(page.getByText("Saved", { exact: true })).toBeVisible();
   app.check();
 });
 
@@ -1666,7 +1726,7 @@ test("conflicting removals need a decision and discard restores the server entry
     if (route.request().method() === "GET") return route.fulfill(answer);
     puts += 1;
     config.general.latitude = route.request().postDataJSON();
-    return route.abort("connectionreset");
+    return route.fulfill({ status: 502, json: { title: "Bad gateway", status: 502 } });
   });
   await apply.click();
   await expect(page.getByText(/could not check the current value/).first()).toBeVisible();
@@ -1692,6 +1752,116 @@ test("conflicting removals need a decision and discard restores the server entry
   await expect(penalties).toHaveValue(/"ev_soc_miss": 25/);
   await expect(apply).toHaveCount(0);
   expect(app.calls.some((c) => c.startsWith("PUT config/"))).toBe(false);
+  app.check();
+});
+
+test("keeping a secret that somebody set meanwhile still asks when it changes again", async ({
+  page,
+}) => {
+  const app = await ingress(page);
+  const config = JSON.parse(recording("config"));
+  config.load.vrm.token = null;
+  let tag = '"none"';
+  const written: unknown[] = [];
+  await page.route("**/v1/config", (route) => route.fulfill({ json: config }));
+  await page.route("**/v1/config/load/vrm/token", (route) => {
+    if (route.request().method() === "GET")
+      return route.fulfill({ json: config.load.vrm.token, headers: { etag: tag } });
+    written.push(route.request().headers()["if-match"]);
+    return route.fulfill({ json: config });
+  });
+  await page.goto(base + "#/settings/advanced?part=load");
+  const token = page.locator('[id="field-load/vrm/token"] input');
+  await token.fill("mine");
+  await token.press("Tab");
+  const rotate = (next: string) => {
+    config.load.vrm.token = "***";
+    tag = next;
+  };
+  rotate('"first"');
+  await refreshSettings(page);
+  const keep = page.getByRole("button", { name: "Keep my change" });
+  // Without the read the write below goes through, which is what must not happen.
+  const tagRead = () =>
+    page.waitForResponse("**/v1/config/load/vrm/token", { timeout: 3000 }).catch(() => null);
+  const read = tagRead();
+  await keep.click();
+  await read;
+  rotate('"second"');
+  const apply = page.getByRole("button", { name: "Apply", exact: true });
+  await apply.click();
+  await expect(keep).toBeVisible();
+  expect(written).toEqual([]);
+  const again = tagRead();
+  await keep.click();
+  await again;
+  await apply.click();
+  await expect.poll(() => written).toEqual(['"second"']);
+  app.check();
+});
+
+test("the set-up keeps edits in view and tells a failed check from nothing missing", async ({
+  page,
+}) => {
+  const app = await ingress(page);
+  const config = JSON.parse(recording("config"));
+  config.elecfee.provider = "ElecFeeFixed";
+  config.prediction.hours = 12;
+  await page.route("**/v1/config", (route) => route.fulfill({ json: config }));
+  await page.route("**/v1/config/**", (route) => {
+    const request = route.request();
+    if (request.method() !== "PUT") return route.fallback();
+    const [section, key] = request.url().split("/v1/config/")[1]!.split("/");
+    if (key) config[section!][key] = request.postDataJSON();
+    return route.fulfill({ json: config });
+  });
+  await page.goto(base + "#/settings/setup");
+  const steps = page.locator(".steps");
+  await steps.getByRole("button", { name: /Prices/ }).click();
+  // Clearing the fees keeps their field until the change is applied.
+  const fees = page.locator('[id="field-elecfee/provider"]');
+  await fees.getByRole("combobox").click();
+  await page.getByRole("option", { name: "Not set" }).click();
+  await expect(fees.getByRole("combobox")).toContainText("Not set");
+  await page.getByRole("button", { name: "Apply and continue" }).click();
+  await expect(steps.locator("[aria-current=step]")).toContainText("Planning");
+  expect(config.elecfee.provider).toBeNull();
+  // An older server does not check, so the page tells that the forecasts end too early.
+  await expect(page.getByText(/^The forecasts cover 12 h, but the plan covers 24 h/)).toBeVisible();
+  let ready: (() => void) | undefined;
+  await page.route("**/v1/config/readiness", async (route) => {
+    await new Promise<void>((resolve) => {
+      ready = resolve;
+    });
+    return route.fulfill(problem(503, "Busy", "Busy"));
+  });
+  // An edit during the check after the save stays in view.
+  const finish = page.getByRole("button", { name: "Apply and save all changes", exact: true });
+  await finish.click();
+  await expect.poll(() => ready).toBeDefined();
+  const hours = page.locator('[id="field-prediction/hours"] input[type=text]');
+  await hours.fill("20");
+  await hours.press("Tab");
+  ready!();
+  await expect(page.getByText("Wattwerk could not check what is still missing.")).toBeVisible();
+  await expect(hours).toHaveValue("20");
+  await expect(page.locator(".done")).toHaveCount(0);
+  await page.unroute("**/v1/config/readiness");
+  let status = 503;
+  await page.route("**/v1/config/readiness", (route) =>
+    status === 503
+      ? route.fulfill(problem(503, "Busy", "Busy"))
+      : route.fulfill({ body: golden("c/readiness").get("first start")!.body }),
+  );
+  await finish.click();
+  const result = page.locator(".done");
+  await expect(result).toContainText("could not check everything, but some settings");
+  status = 200;
+  await result.getByRole("button", { name: "Try again" }).click();
+  await expect(result).not.toContainText("could not check");
+  await steps.getByRole("button", { name: /Planning/ }).click();
+  await expect(result).toHaveCount(0);
+  await expect(hours).toHaveValue("20");
   app.check();
 });
 

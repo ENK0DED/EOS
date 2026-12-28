@@ -4,7 +4,15 @@ import { Config } from "@/api";
 import configured from "./fixtures/config-configured.json";
 import fresh from "./fixtures/config-default.json";
 import { blockPaths } from "./sections";
-import { needsSetup, openSteps, plansAutomatically, setupGaps, steps, setupBlocks } from "./setup";
+import {
+  needsSetup,
+  openSteps,
+  plansAutomatically,
+  setupBlocks,
+  setupGaps,
+  setupPaths,
+  steps,
+} from "./setup";
 
 const decode = (value: unknown): Config => Schema.decodeUnknownSync(Config)(value);
 const withSection = (base: Config, section: string, patch: Record<string, unknown>): Config =>
@@ -61,6 +69,9 @@ describe("needsSetup", () => {
     expect(openSteps(decode(fresh), { ready: false, areas, hints: {} })).toEqual(["weather"]);
     expect(openSteps(decode(fresh), "failed")).toEqual(["solar", "load", "prices"]);
     expect(openSteps(decode(configured), "absent")).toEqual([]);
+    const short = withSection(decode(configured), "prediction", { hours: 1 });
+    expect(openSteps(short, "absent")).toEqual(["planning"]);
+    expect(needsSetup(short)).toBe(false);
   });
 
   it("treats an empty provider like a missing one", () => {
@@ -98,6 +109,29 @@ describe("wizard write scope", () => {
       "prediction/hours",
       "optimization/horizon_hours",
     ]);
+  });
+  it("keeps the parts with an edit, and writes the settings of a deselected provider", () => {
+    const step = (id: string) => steps.find((step) => step.id === id)!;
+    const kinds = (id: string, draft: unknown, config: unknown) =>
+      setupBlocks(step(id), draft, config).map((block) =>
+        "section" in block ? block.section : block.kind,
+      );
+    const fees = { elecfee: { provider: "ElecFeeFixed", elecfeefixed: { fee: 1 } } };
+    const cleared = { elecfee: { provider: null, elecfeefixed: { fee: 2 } } };
+    expect(kinds("prices", cleared, fees)).toContain("elecfee");
+    expect(kinds("prices", cleared, cleared)).not.toContain("elecfee");
+    const fields = setupBlocks(step("prices"), cleared, fees);
+    expect(setupPaths(fields, cleared)).toContainEqual(["elecfee"]);
+    const hours = (value: number) => ({
+      prediction: { hours: value },
+      optimization: { horizon_hours: 24 },
+    });
+    expect(kinds("planning", hours(24), hours(48))).toHaveLength(2);
+    expect(kinds("planning", hours(48), hours(48))).toHaveLength(1);
+    const planes = (list: unknown[]) => ({
+      pvforecast: { provider: "PVForecastImport", planes: list },
+    });
+    expect(kinds("solar", planes([]), planes([{}]))).toContain("planes");
   });
   it("updates solar and load measurements only for providers that use them", () => {
     expect(paths("solar", { pvforecast: { provider: "PVForecastAkkudoktor" } })).toEqual([

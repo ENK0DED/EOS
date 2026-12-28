@@ -208,7 +208,16 @@ function validationIssues(value: unknown): readonly ValidationIssue[] {
   return issues;
 }
 
-function validationError(request: ErrorRequest, fields: ErrorFields) {
+/** Whether the error has the media type and the members of the server's problem documents. */
+function isServerDocument(status: number, contentType: string, fields: ErrorFields): boolean {
+  return (
+    contentType.split(";")[0]!.trim().toLowerCase() === "application/problem+json" &&
+    fields.status === status &&
+    [fields.type, fields.title, fields.instance].every((member) => textOf(member) !== null)
+  );
+}
+
+function validationError(request: ErrorRequest, fields: ErrorFields, fromServer: boolean) {
   const native = fields.type === "/problems/validation";
   const listed = native ? validationIssues(fields.errors) : [];
   const issues = listed.length ? listed : validationIssues(fields.detail);
@@ -222,11 +231,17 @@ function validationError(request: ErrorRequest, fields: ErrorFields) {
     title: title ?? "Validation Error",
     detail,
     issues,
+    fromServer,
     message: detail ?? fieldMessage ?? title ?? "Request validation failed.",
   });
 }
 
-function problemError(request: ErrorRequest, fields: ErrorFields, reason: string) {
+function problemError(
+  request: ErrorRequest,
+  fields: ErrorFields,
+  reason: string,
+  fromServer: boolean,
+) {
   const title = textOf(fields.title);
   const detail = textOf(fields.detail);
   const message = detail ?? title;
@@ -238,6 +253,7 @@ function problemError(request: ErrorRequest, fields: ErrorFields, reason: string
     detail,
     instance: textOf(fields.instance),
     reportId: textOf(fields.report_id),
+    fromServer,
     message,
   });
 }
@@ -246,6 +262,7 @@ function problemError(request: ErrorRequest, fields: ErrorFields, reason: string
 function errorFromAnswer(
   status: number,
   statusText: string,
+  contentType: string,
   text: string,
   method: string,
   url: string,
@@ -254,7 +271,10 @@ function errorFromAnswer(
   const reason = statusText.trim();
   const fields = errorFields(text);
   if (fields) {
-    const problem = validationError(request, fields) ?? problemError(request, fields, reason);
+    const fromServer = isServerDocument(status, contentType, fields);
+    const problem =
+      validationError(request, fields, fromServer) ??
+      problemError(request, fields, reason, fromServer);
     if (problem) return problem;
   }
   return new HttpError({
@@ -338,7 +358,8 @@ function sendTagged<S extends Schema.Codec<unknown, unknown, never, never>>(
         });
         const text = await response.text();
         const { status, statusText, ok } = response;
-        return { status, statusText, ok, text, etag: response.headers.get("etag") };
+        const contentType = response.headers.get("content-type") ?? "";
+        return { status, statusText, contentType, ok, text, etag: response.headers.get("etag") };
       } catch (cause) {
         if (controller.signal.aborted && !signal.aborted) {
           throw new NetworkError({
@@ -371,7 +392,14 @@ function sendTagged<S extends Schema.Codec<unknown, unknown, never, never>>(
     Effect.flatMap((answer): Effect.Effect<Answer<S["Type"]>, ApiError> => {
       if (!answer.ok) {
         return Effect.fail(
-          errorFromAnswer(answer.status, answer.statusText, answer.text, method, url),
+          errorFromAnswer(
+            answer.status,
+            answer.statusText,
+            answer.contentType,
+            answer.text,
+            method,
+            url,
+          ),
         );
       }
       let json: unknown = null;
@@ -657,7 +685,19 @@ export function makeEosApi(transport: TransportShape): EosApiShape {
             cache: "no-store",
           }),
         ),
-        Effect.map(({ value, etag }) => ({ value, etag })),
+        // An empty body is no value: JSON writes a value that is not set as null.
+        Effect.flatMap(({ value, etag, text }) =>
+          text.trim() === ""
+            ? Effect.fail(
+                new DecodeError({
+                  status: 200,
+                  message: `The answer of GET v1/config/${path} is empty`,
+                  method: "GET",
+                  url: `${transport.baseUrl}v1/config/${path}`,
+                }),
+              )
+            : Effect.succeed({ value, etag }),
+        ),
       ),
     readiness: () => get("v1/config/readiness", Readiness),
     homeLocation: () => get("v1/homeassistant/location", HomeLocation),

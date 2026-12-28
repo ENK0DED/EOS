@@ -160,12 +160,19 @@ function override(route: Route, { name, method }: Call, state: State) {
     return reply(route, answers.planMissing);
 }
 
+/** A refusal by the server itself, unlike JSON or a page of a proxy. */
+export const problem = (status: number, title: string, detail: string) => ({
+  status,
+  contentType: "application/problem+json",
+  body: JSON.stringify({ type: "about:blank", title, status, detail, instance: "/v1/config/x" }),
+});
+
 /** One value of the configuration, as the page checks it before a write. */
 async function configValue(route: Route, path: string[], state: State) {
   let value = await state.config;
   for (const key of path) value = (value as Record<string, unknown> | null)?.[key];
   return value === undefined
-    ? route.fulfill({ status: 404, json: { title: "KeyError", status: 404 } })
+    ? route.fulfill(problem(404, "Error on config value retrieval", path.join("/") + ": missing"))
     : route.fulfill({ json: value });
 }
 

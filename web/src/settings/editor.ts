@@ -2,6 +2,8 @@
 import { shallowReactive, type InjectionKey } from "vue";
 import { Effect, Result } from "effect";
 import {
+  isMissingValue,
+  isRefused,
   isStale,
   isUnreachable,
   type ApiError,
@@ -106,15 +108,10 @@ export function acceptServer(
 
 type Write = (path: string, value: unknown, latest?: Config) => Effect.Effect<Config, ApiError>;
 
-/** The server has no value at the path, instead of failing to tell. Older ones answer 400. */
-const isAbsent = (error: ApiError): boolean =>
-  (error._tag === "ProblemError" || error._tag === "HttpError") &&
-  (error.status === 404 || error.status === 400);
-
 /**
  * Write a value only while the server still has the one the page shows, and fail with status 412
- * otherwise. Without an answer that tells the value of the server nothing is written. A server
- * without entity tags leaves a short gap between the check and the write.
+ * otherwise. Nothing is written before the server has told its value, or has said itself that
+ * there is none. A server without entity tags leaves a short gap between the check and the write.
  */
 export function guardedWrite(
   api: Pick<EosApiShape, "configValue" | "setConfig">,
@@ -125,10 +122,15 @@ export function guardedWrite(
     const path = text.split("/");
     const node = nodeAt(path);
     const before = getAt(latest ?? shown, path);
+    // The configuration leaves out settings that have their default. The page fills in some.
+    const filledIn = path[0] === "prediction" && path.length === 2 && omitted.includes(path[1]!);
+    const isDefault = (value: unknown) =>
+      node?.default !== undefined && deepEqual(value, node.default);
     const same = (now: unknown) =>
-      deepEqual(writable(node, now ?? null), writable(node, before ?? null)) ||
-      // A setting that is left out has its default.
-      ((before === undefined || now === undefined) && deepEqual(now ?? before, node?.default));
+      before === undefined
+        ? isDefault(now)
+        : deepEqual(writable(node, now), writable(node, before));
+    const sameMissing = before === undefined || (filledIn && isDefault(before));
     const stale = new ProblemError({
       status: 412,
       type: "about:blank",
@@ -136,44 +138,47 @@ export function guardedWrite(
       detail: null,
       instance: null,
       reportId: null,
+      fromServer: true,
       method: "PUT",
       url: text,
       message: "Configuration changed meanwhile",
     });
     return Effect.gen(function* () {
-      const now = yield* api.configValue(text).pipe(
-        Effect.catch((error) => {
-          if (!isAbsent(error)) return Effect.fail(error);
-          if (same(undefined)) return Effect.succeed({ value: before, etag: null });
-          return Effect.fail(error.status === 404 ? stale : error);
-        }),
-      );
-      if (!same(now.value)) return yield* Effect.fail(stale);
+      const now = yield* api
+        .configValue(text)
+        .pipe(
+          Effect.catch((error) =>
+            isMissingValue(error) ? Effect.succeed(null) : Effect.fail(error),
+          ),
+        );
+      if (now ? !same(now.value) : !sameMissing) return yield* Effect.fail(stale);
       for (const secret of secrets.below(text)) {
-        const { etag } = secret === text ? now : yield* api.configValue(secret);
+        const { etag } = secret === text && now ? now : yield* api.configValue(secret);
         const seen = yield* Effect.promise(() => secrets.seen(secret));
         if (seen !== etag) return yield* Effect.fail(stale);
       }
-      return yield* api.setConfig(text, value, now.etag);
+      return yield* api.setConfig(text, value, now?.etag ?? null);
     });
   };
 }
 
-/** Whether the value at the path is a hidden credential, which cannot be compared. */
-export const isHidden = (path: Path, value: unknown): boolean => {
+/** The paths of the hidden credentials at or below the path. They cannot be compared. */
+export function hiddenPaths(path: Path, value: unknown): Path[] {
   const key = path.at(-1);
-  return key !== undefined && isSecretKey(key) && isMasked(key, value);
-};
+  if (key !== undefined && isSecretKey(key) && isMasked(key, value)) return [path];
+  if (value === null || typeof value !== "object") return [];
+  return Object.entries(value).flatMap(([name, item]) => hiddenPaths([...path, name], item));
+}
 
 /**
  * Why a write was not confirmed: refused as out of date, not sent because the server is away or
- * could not tell its value, or sent without a usable answer. Null for a refused value.
+ * could not tell its value, or sent without an answer of the server. Null for a refused value.
  */
 export function refusal(error: ApiError): "stale" | "unsent" | "unchecked" | "unanswered" | null {
   if (isStale(error)) return "stale";
   if (!("method" in error)) return null;
   if (error.method === "GET") return isUnreachable(error) ? "unsent" : "unchecked";
-  return isUnreachable(error) || error._tag === "DecodeError" ? "unanswered" : null;
+  return isRefused(error) ? null : "unanswered";
 }
 
 /**

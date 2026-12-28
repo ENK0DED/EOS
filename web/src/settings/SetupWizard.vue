@@ -18,7 +18,15 @@ import { getAt } from "./draft";
 import { nodeAt, type Path } from "./schema";
 import { blockPaths } from "./sections";
 import type { ReadinessState } from "./readiness";
-import { openSteps, plansAutomatically, setupGaps, setupBlocks, steps } from "./setup";
+import {
+  openSteps,
+  plansAutomatically,
+  setupBlocks,
+  setupGaps,
+  setupPaths,
+  steps,
+  type SetupGap,
+} from "./setup";
 
 const props = withDefaults(
   defineProps<{
@@ -31,7 +39,7 @@ const props = withDefaults(
     readiness?: ReadinessState;
     /** Writes the open changes below the paths; false when one was refused. */
     apply: (paths: readonly Path[]) => Promise<boolean>;
-    /** Writes everything and saves the file; false when that failed. */
+    /** Writes everything and saves the file; false when that failed or left edits open. */
     finish: () => Promise<boolean>;
   }>(),
   { readiness: "absent" },
@@ -46,7 +54,7 @@ const firstGap = steps.findIndex((step) => missing.value.has(step.id));
 const index = shallowRef(firstGap < 0 ? 0 : firstGap);
 const current = computed(() => steps[index.value]!);
 const blocks = computed(() => setupBlocks(current.value, props.draft, props.config));
-const paths = computed(() => blockPaths(blocks.value, props.draft));
+const paths = computed(() => setupPaths(blocks.value, props.draft));
 const last = computed(() => index.value === steps.length - 1);
 const open = computed(() =>
   Object.entries(answer.value?.areas ?? {}).flatMap(([area, texts]) =>
@@ -55,11 +63,27 @@ const open = computed(() =>
 );
 /** What the last step does not complete, with links to the settings that do. */
 const elsewhere = computed(() => open.value.filter((area) => area !== current.value.area));
+/** What the result says. It names a failed check, whatever the rules of this page find. */
 const outcome = computed(() => {
-  if (gaps.value.length + open.value.length > 0) return "stillMissing";
-  return answer.value || props.readiness === "absent" ? "doneText" : "doneUnknown";
+  const unknown = !answer.value && props.readiness !== "absent";
+  const missing = gaps.value.length + open.value.length > 0;
+  if (missing) return unknown ? "unknownMissing" : "stillMissing";
+  if (unknown) return "doneUnknown";
+  return plansAutomatically(props.config) ? "doneText" : "doneManual";
 });
 const done = shallowRef(false);
+const gapText = ({ reason, section }: SetupGap) =>
+  reason === "horizon"
+    ? t("settings.readiness.horizon", {
+        hours: props.config.prediction?.hours ?? 0,
+        horizon: props.config.optimization?.horizon_hours ?? 0,
+      })
+    : t(`settings.setup.gap.${reason}`, { section: t(`settings.group.${section}`) });
+
+function show(position: number) {
+  index.value = position;
+  done.value = false;
+}
 
 async function next() {
   if (!(await props.apply(paths.value))) return;
@@ -79,7 +103,7 @@ async function complete() {
         :aria-current="position === index ? 'step' : undefined"
         :data-missing="missing.has(step.id) || undefined"
       >
-        <Button variant="ghost" size="pill" :disabled="disabled" @click="index = position">
+        <Button variant="ghost" size="pill" :disabled="disabled" @click="show(position)">
           <span class="number">
             <HugeiconsIcon
               :icon="AlertCircleIcon"
@@ -99,10 +123,16 @@ async function complete() {
       <HugeiconsIcon :icon="Tick02Icon" :stroke-width="2" aria-hidden="true" />
       <div>
         <h2>{{ t("settings.setup.doneTitle") }}</h2>
-        <p class="muted">
-          {{ t(`settings.setup.${outcome}`) }}
-        </p>
+        <p class="muted">{{ t(`settings.setup.${outcome}`) }}</p>
       </div>
+      <Button
+        v-if="readiness === 'failed'"
+        variant="outline"
+        class="col-start-2 justify-self-start"
+        :disabled="disabled"
+        @click="emit('recheck')"
+        >{{ t("ui.retry") }}</Button
+      >
       <RouterLink :to="{ name: 'overview' }" class="link">{{
         t("settings.setup.toOverview")
       }}</RouterLink>
@@ -127,9 +157,7 @@ async function complete() {
             v-for="gap in gaps.filter((item) => item.step === current.id)"
             :key="gap.section + gap.reason"
           >
-            {{
-              t(`settings.setup.gap.${gap.reason}`, { section: t(`settings.group.${gap.section}`) })
-            }}
+            {{ gapText(gap) }}
           </li>
         </ul>
         <p v-if="!answer && current.id === 'planning' && !plansAutomatically(config)" class="muted">

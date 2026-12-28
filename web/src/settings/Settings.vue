@@ -5,7 +5,7 @@ import {
   createJsonDrafts,
   createSecretTags,
   guardedWrite,
-  isHidden,
+  hiddenPaths,
   jsonDraftKey,
   refusal,
   saveEdits,
@@ -20,7 +20,15 @@ import { Tick02Icon, AlertCircleIcon } from "@hugeicons/core-free-icons";
 import { Select } from "@ui-sdk/vue/select";
 import SelectOptions from "@/components/SelectOptions.vue";
 import { Field, FieldLabel } from "@ui-sdk/vue/field";
-import { api, isApiError, isNotFound, type ApiError, type Config } from "@/api";
+import {
+  api,
+  isApiError,
+  isMissingValue,
+  isNotFound,
+  type ApiError,
+  type Config,
+  type EosApiShape,
+} from "@/api";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useHome } from "@/state";
@@ -61,15 +69,27 @@ const { t, te } = useI18n();
 const route = useRoute();
 const router = useRouter();
 provide("initialField", typeof route.query.path === "string" ? route.query.path : "");
-const { config, busy, unsaved, loading, loadError, execute, read, applyConfig, refresh } =
-  useHome();
+const {
+  config,
+  busy,
+  unsaved,
+  unseen,
+  loading,
+  loadError,
+  error: notice,
+  execute,
+  read,
+  applyConfig,
+  refresh,
+} = useHome();
 
 const readiness = shallowRef<ReadinessState>("loading");
 let readinessCheck = 0;
 async function checkReadiness() {
   const check = ++readinessCheck;
+  // An older server takes the route for the path of a setting it does not have.
   const answer = await read(api.readiness()).catch((error: unknown) =>
-    isApiError(error) && isNotFound(error) ? "absent" : "failed",
+    isApiError(error) && (isNotFound(error) || isMissingValue(error)) ? "absent" : "failed",
   );
   if (check === readinessCheck) readiness.value = answer;
 }
@@ -120,12 +140,11 @@ const heading = useTemplateRef("heading");
 const conflictList = useTemplateRef("conflictList");
 async function settle(conflict: Conflict, useServer: boolean) {
   const { path } = conflict;
-  const replaced = secretTags.below(pathText(path));
   secretTags.forget(pathText(path));
   if (useServer && draft.value) {
     for (const field of invalid.value) if (touches(field, path)) jsonDrafts.change(field.path);
     draft.value = takeOver(draft.value, base.value, path);
-  } else replaced.forEach(secretTags.begin);
+  } else beginSecrets(path);
   clearErrors(path);
   raised.value = raised.value.filter((item) => item !== conflict);
   // The pressed button is gone: go on with the next decision, or with the page.
@@ -181,14 +200,20 @@ const counts = computed(() =>
 const problems = computed(() =>
   open.value.flatMap((change) => problemsAt(change.path, change.value)),
 );
-const disabled = computed(() => busy.value !== null);
+const disabled = computed(() => busy.value !== null || unseen.value);
 
+/** Remember the tags of the hidden credentials at or below the path that the draft replaces. */
+function beginSecrets(path: Path) {
+  for (const secret of hiddenPaths(path, getAt(base.value, path))) {
+    const own = getAt(draft.value, secret);
+    if (own === getAt(base.value, secret)) secretTags.forget(pathText(secret));
+    else if (own !== undefined) secretTags.begin(pathText(secret));
+  }
+}
 function update(path: Path, value: unknown) {
   if (!draft.value) return;
-  const stored = getAt(base.value, path);
-  if (value === stored) secretTags.forget(pathText(path));
-  else if (isHidden(path, stored)) secretTags.begin(pathText(path));
   draft.value = setAt(draft.value, path, value);
+  beginSecrets(path);
   raise([]);
   clearErrors(path);
 }
@@ -208,6 +233,7 @@ function stageWeatherPreset() {
 
 /** Write the open changes below the paths one after another; stop at the first refusal. */
 async function apply(paths: readonly Path[] = [[]]): Promise<boolean> {
+  if (unseen.value) return false;
   if (conflicts.value.some((item) => paths.some((scope) => touches(item, scope)))) return false;
   const edits = open.value;
   const write = guardedWrite(api, base.value, secretTags);
@@ -237,8 +263,11 @@ async function apply(paths: readonly Path[] = [[]]): Promise<boolean> {
   if (reason === "stale")
     raise(secretTags.below(path).map((key) => ({ path: key.split("/"), removal: false })));
   const edit = edits.find((change) => pathText(change.path) === path);
-  if (reason === "unanswered" && !open.value.some((change) => pathText(change.path) === path)) {
-    // Read back: the server has the value.
+  const written = !open.value.some((change) => pathText(change.path) === path);
+  if ((reason === "unanswered" || reason === "stale") && written) {
+    // Read back: the server has the value. A browser repeats a write whose connection broke, and
+    // the repetition finds the value changed by the first one.
+    unsaved.value = true;
     errors.value = {};
     return changesIn(pending.value, paths).length === 0;
   }
@@ -260,33 +289,46 @@ function discard() {
 async function save(): Promise<boolean> {
   if (!(await apply())) return false;
   const saved = await execute(saveEdits(api.saveConfig), "save");
-  if (!saved) return false;
+  if (!saved) {
+    unsaved.value = true;
+    return false;
+  }
   applyConfig(saved.last, false);
   return true;
 }
-/** Save everything, then tell with a fresh answer whether something is missing. */
+/**
+ * Save everything, then tell with a fresh answer whether something is missing. False also with
+ * edits made during that check, so that no result takes the place of their fields.
+ */
 async function finish(): Promise<boolean> {
   if (!(await save())) return false;
   await checkReadiness();
-  return true;
+  return pending.value.length === 0;
 }
-async function reset() {
-  const next = await execute(api.resetConfig(), "reset");
-  if (next) {
-    discard();
-    applyConfig(next, false);
-  }
-}
-async function revert(id: string) {
+
+/**
+ * Replace all settings. Without an answer of the server the page no longer knows them, and
+ * nothing can be saved before it has read them again.
+ */
+async function replaceAll(answer: ReturnType<EosApiShape["config"]>, action: string, dirty = true) {
   const lost = (error: ApiError) =>
     Effect.sync(() => {
-      if (refusal(error) === "unanswered") unsaved.value = true;
+      if (refusal(error) === "unanswered") unsaved.value = unseen.value = true;
     });
-  const next = await execute(api.revertConfig(id).pipe(Effect.tapError(lost)), "revert");
+  const next = await execute(answer.pipe(Effect.tapError(lost)), action);
   if (next) {
     discard();
-    applyConfig(next, true);
-  }
+    applyConfig(next, dirty);
+  } else if (unseen.value) await readAgain();
+}
+const reset = () => replaceAll(api.resetConfig(), "reset", false);
+const revert = (id: string) => replaceAll(api.revertConfig(id), "revert");
+async function readAgain() {
+  const next = await execute(api.config(), "read");
+  if (!next) return;
+  discard();
+  applyConfig(next, true);
+  notice.value = t("settings.replaced");
 }
 
 const confirmDiscard = shallowRef(false);
@@ -367,6 +409,12 @@ const status = computed(() => {
       <SettingsNavigation :section="section" :setup-needed="setupNeeded" :counts="counts" />
 
       <div class="content panel">
+        <div v-if="unseen" class="line flex-wrap gap-3">
+          <p role="alert" class="problem min-w-0 flex-1 basis-64">{{ t("settings.unseen") }}</p>
+          <Button variant="outline" :disabled="busy !== null" @click="readAgain">{{
+            t("ui.retry")
+          }}</Button>
+        </div>
         <div v-if="conflicts.length" ref="conflictList" class="grid gap-4">
           <div
             v-for="item in conflicts"

@@ -50,11 +50,34 @@ it("draws the real length of the points and the estimates after the last price",
   expect(chart.known).toBe("M0 50H6.25V50H12.5");
   expect(chart.estimated).toBe("M12.5 50H18.75V50H25V25H50V0H75V0H100");
   expect(chart.wide).toMatch(/^M25 0H50/);
+  // A single estimate lasts an hour as well.
+  const single = outlookChart(
+    {
+      ...price,
+      price: [0, 1, 2, 3].map((index) => [index * quarter, 20]),
+      estimate_beyond_horizon: [[hour, 30]],
+      estimated_from: null,
+      band: [{ ...price.band[0]!, time: hour }],
+    },
+    [],
+  )!;
+  expect(single.estimated).toMatch(/H100$/);
+  expect(single.wide).toBe("M50 0H100V75H50Z");
 });
 
 it("gives the range of the estimates of one day", () => {
-  const band = [0, 1, 2].map((at) => ({ time: at, p10: 9 - at, p25: 0, p50: 0, p75: 0, p90: at }));
-  expect(dayRange(band, (at) => at < 2)).toEqual({ low: 8, high: 1 });
+  const band = [0, 1, 2].map((at) => ({
+    time: at,
+    p10: 9 - at,
+    p25: 19 - at,
+    p50: 20,
+    p75: 21 + at,
+    p90: 31 + at,
+  }));
+  expect(dayRange(band, (at) => at < 2)).toEqual({
+    wide: { low: 8, high: 32 },
+    narrow: { low: 18, high: 22 },
+  });
   expect(dayRange(band, () => false)).toBeNull();
   expect(dayRange(null, () => true)).toBeNull();
 });

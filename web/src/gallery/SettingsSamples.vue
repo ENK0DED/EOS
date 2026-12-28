@@ -89,12 +89,15 @@ const bars = {
 };
 const fresh = { ...config, pvforecast: {}, load: {}, elecprice: {} };
 const accept = async () => true;
+const short = { ...config, prediction: { ...config.prediction, hours: 12 } };
 const lastStep = useTemplateRef("lastStep");
+const result = useTemplateRef("result");
 const peakPower = ["pvforecast", "planes", "0", "peakpower"];
 const finder = useTemplateRef("finder");
 const modules = useTemplateRef("modules");
 onMounted(() => {
   void clickAll(lastStep.value, ".steps li:last-child button");
+  void clickAll(result.value, ".steps li:last-child button", ".actions button:last-child");
   void clickAll(modules.value, "button[aria-expanded]");
   void fill(finder.value, "input", "Muster").then(() => clickAll(finder.value, '[type="submit"]'));
 });
@@ -251,6 +254,19 @@ const backups: Record<string, Partial<HomeStore>> = {
       </div>
     </Specimen>
   </div>
+  <Specimen component="SetupWizard" title="result after a failed check" panel>
+    <div ref="result">
+      <SetupWizard
+        :config="short"
+        :draft="short"
+        :base="short"
+        :errors="{}"
+        readiness="failed"
+        :apply="accept"
+        :finish="accept"
+      />
+    </div>
+  </Specimen>
   <Specimen component="SetupWizard" title="last step, nothing missing" panel>
     <div ref="lastStep">
       <SetupWizard

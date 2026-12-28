@@ -6,8 +6,8 @@ type Price = NonNullable<Overview["price"]>;
 const hour = 3_600_000;
 
 /**
- * When each value ends: at the next one, or after a time like the one before it at the end and
- * before a gap. Prices of a quarter of an hour can be followed by estimates of an hour.
+ * When each planned price ends: at the next one, or after a time like the one before it at the
+ * end and before a gap.
  */
 function ends(times: readonly number[]): number[] {
   let length = hour;
@@ -18,6 +18,10 @@ function ends(times: readonly number[]): number[] {
   });
 }
 
+/** Estimates are hourly, also a single one and after prices of a quarter of an hour. */
+const hourEnds = (times: readonly number[]): number[] =>
+  times.map((at, index) => Math.min(at + hour, times[index + 1] ?? Infinity));
+
 /** Lines of the price and areas of its expected range, null when the server sends no range. */
 export function outlookChart(
   { price: planned, estimate_beyond_horizon: beyond, band, estimated_from: from }: Price,
@@ -25,9 +29,14 @@ export function outlookChart(
 ) {
   if (!band?.length || !planned.length) return null;
   const price = [...planned, ...(beyond ?? [])];
-  const priceEnds = ends(price.map(([at]) => at));
-  const bandEnds = ends(band.map(({ time }) => time));
   const start = Math.min(price[0]![0], band[0]!.time);
+  const later = hourEnds((beyond ?? []).map(([at]) => at));
+  // The last planned price lasts no longer than to the first estimate.
+  const plannedEnds = ends(planned.map(([at]) => at)).map((at) =>
+    Math.min(at, beyond?.[0]?.[0] ?? Infinity),
+  );
+  const priceEnds = [...plannedEnds, ...later];
+  const bandEnds = hourEnds(band.map(({ time }) => time));
   const end = Math.max(priceEnds.at(-1)!, bandEnds.at(-1)!);
   const values = [...price.map(([, value]) => value), ...band.flatMap((row) => [row.p10, row.p90])];
   const { low, high, ticks } = niceScale(Math.min(0, ...values), Math.max(...values));
@@ -60,13 +69,19 @@ export function outlookChart(
   };
 }
 
-/** The lowest and highest price of the expected range among the hours of one day. */
+/** The lowest and highest price of both expected ranges among the hours of one day. */
 export function dayRange(band: Price["band"], inDay: (at: number) => boolean) {
   const rows = (band ?? []).filter(({ time }) => inDay(time));
   if (!rows.length) return null;
   return {
-    low: Math.min(...rows.map(({ p10 }) => p10)),
-    high: Math.max(...rows.map(({ p90 }) => p90)),
+    wide: {
+      low: Math.min(...rows.map(({ p10 }) => p10)),
+      high: Math.max(...rows.map(({ p90 }) => p90)),
+    },
+    narrow: {
+      low: Math.min(...rows.map(({ p25 }) => p25)),
+      high: Math.max(...rows.map(({ p75 }) => p75)),
+    },
   };
 }
 

@@ -1,11 +1,13 @@
 import { Effect, Result, Schema } from "effect";
-import { Config, type ApiError, type Tagged } from "@/api";
-import { DecodeError, HttpError, NetworkError, ProblemError } from "@/api/errors";
+import { Config, makeEosApi, makeTransport } from "@/api";
+import { NetworkError } from "@/api/errors";
+import { golden } from "@/api/fixtures/golden";
 import {
   acceptServer,
   applyEdits,
   createSecretTags,
   guardedWrite,
+  hiddenPaths,
   refusal,
   saveEdits,
 } from "./editor";
@@ -379,65 +381,97 @@ describe("values that changed on the server", () => {
     expect(writes(base, draft)).toEqual([[map, { a: "sensor.a", "devices/b": "sensor.b" }]]);
   });
 
-  it("writes only over the value it shows", async () => {
-    const config = configured as unknown as Config;
-    const missing = new HttpError({
-      status: 404,
-      message: "",
-      body: "",
-      method: "GET",
-      url: "",
-    });
-    const attempt = async (
-      path: string,
-      now: Effect.Effect<Tagged<unknown>, ApiError>,
-      server = config,
-    ) => {
-      const sent: unknown[] = [];
-      const write = guardedWrite(
-        {
-          configValue: () => now,
-          setConfig: (...put) => {
-            sent.push(put);
-            return Effect.succeed(config);
-          },
-        },
-        server,
-      );
-      const result = await Effect.runPromise(Effect.result(write(path, 1)));
-      return Result.isFailure(result) ? refusal(result.failure) : sent;
+  type Reply = [status: number, body: string, type?: string, etag?: string];
+  const problem = (status: number, title: string, detail = "", type = "about:blank"): Reply => [
+    status,
+    JSON.stringify({ type, title, status, detail, instance: "/v1/config/x" }),
+    "application/problem+json",
+  ];
+  /** Write over the shown configuration: what was sent, or why the write is not confirmed. */
+  const attempt = async (path: string, get: Reply | null, put?: Reply, server = shown.base) => {
+    const sent: unknown[] = [];
+    const answer = ([status, body, type = "application/json", etag]: Reply) =>
+      new Response(body, {
+        status,
+        headers: { "content-type": type, ...(etag ? { etag } : {}) },
+      });
+    const fetch = async (_url: string, { method, body, headers }: RequestInit) => {
+      if (method === "GET") return get ? answer(get) : Promise.reject(new TypeError("offline"));
+      sent.push([body, (headers as Record<string, string>)["If-Match"]]);
+      return answer(put ?? [200, JSON.stringify(configured)]);
     };
-    const latitude = config.general!.latitude;
-    const value = (value: unknown, etag: string | null = null) => Effect.succeed({ value, etag });
-    expect(await attempt("general/latitude", value(latitude, '"t"'))).toEqual([
-      ["general/latitude", 1, '"t"'],
+    const write = guardedWrite(makeEosApi(makeTransport({ fetch })), server);
+    const result = await Effect.runPromise(Effect.result(write(path, 1)));
+    const reason = Result.isFailure(result) ? (refusal(result.failure) ?? "refused") : null;
+    expect(sent).toHaveLength(put || !reason ? 1 : 0);
+    return reason ?? sent[0];
+  };
+  const recordedGone = golden("c/groups").get("former battery")!;
+  const gone: Reply = [recordedGone.status, recordedGone.body, recordedGone.contentType];
+
+  it("writes only over the value it shows", async () => {
+    const latitude = String(shown.base.general!.latitude);
+    const tagged: Reply = [200, latitude, "application/json", '"t"'];
+    expect(await attempt("general/latitude", tagged)).toEqual(["1", '"t"']);
+    expect(await attempt("general/latitude", [200, latitude])).toEqual(["1", undefined]);
+    expect(await attempt("general/latitude", [200, "1.5"])).toBe("stale");
+    expect(await attempt("general/latitude", null)).toBe("unsent");
+    const [bat, added] = ["devices/batteries/bat1", "devices/batteries/new"];
+    expect(await attempt(bat, gone)).toBe("stale");
+    expect(await attempt(added, gone)).toEqual(["1", undefined]);
+    expect(await attempt(added, [200, '{"device_id":"new"}'])).toBe("stale");
+    // A missing value and null differ, unless null is the default the configuration left out.
+    expect(await attempt(added, [200, "null"])).toBe("stale");
+    const unset = edit(configured, "general/timezone_override", null) as Config;
+    expect(await attempt("general/timezone_override", gone, undefined, unset)).toBe("stale");
+    expect(await attempt("general/timezone_override", [200, "null"], undefined, unset)).toEqual([
+      "1",
+      undefined,
     ]);
-    expect(await attempt("general/latitude", value(latitude))).toEqual([
-      ["general/latitude", 1, null],
-    ]);
-    expect(await attempt("general/latitude", value(1.5))).toBe("stale");
-    expect(await attempt("devices/batteries/bat1", Effect.fail(missing))).toBe("stale");
-    expect(await attempt("devices/batteries/new", Effect.fail(missing))).toHaveLength(1);
-    expect(await attempt("devices/batteries/new", value({ device_id: "new" }))).toBe("stale");
-    // The server leaves out settings that have their default.
-    const { base } = acceptServer(config, []);
-    expect(
-      await attempt("prediction/price_lookback_days", Effect.fail(missing), base),
-    ).toHaveLength(1);
-    const offline = new NetworkError({ method: "GET", url: "", status: 0, message: "" });
-    expect(await attempt("general/latitude", Effect.fail(offline))).toBe("unsent");
-    // Without the value of the server nothing is written, also over a missing or default one.
-    const problem = { type: "", title: "", detail: null, instance: null, reportId: null };
-    const request = { method: "GET", url: "", message: "" };
-    const unusable = [500, 503, 422].map(
-      (status) => new ProblemError({ ...problem, ...request, status }),
-    );
-    for (const error of [...unusable, new DecodeError({ ...request, status: 200 })]) {
-      expect(await attempt("general/latitude", Effect.fail(error))).toBe("unchecked");
-      expect(await attempt("devices/batteries/new", Effect.fail(error))).toBe("unchecked");
-    }
-    const garbled = new DecodeError({ ...request, method: "PUT", status: 200 });
-    expect(refusal(garbled)).toBe("unanswered");
+    // The server leaves out settings that have their default, and older servers lack some.
+    const { base } = acceptServer(shown.base, []);
+    const lookback = "prediction/price_lookback_days";
+    expect(await attempt(lookback, gone, undefined, base)).toEqual(["1", undefined]);
+    const older = "Error on config value retrieval";
+    const index = "Invalid list index at 'x/7': 7; list index out of range,'x/7', ";
+    expect(await attempt(added, problem(400, older, index))).toHaveLength(2);
+    // Anything else does not tell the value, so nothing is written.
+    const html = "text/html";
+    for (const unusable of [
+      [404, "<html>Not found</html>", html],
+      [400, "", html],
+      [404, '{"title":"Error on config value retrieval","status":404}'],
+      problem(404, "Not Found"),
+      problem(400, older, "The value cannot be read"),
+      problem(503, "Busy"),
+      [200, ""],
+      [200, "<html></html>", html],
+    ] satisfies Reply[])
+      for (const path of ["general/latitude", added, lookback])
+        expect(await attempt(path, unusable, undefined, base), String(unusable)).toBe("unchecked");
+  });
+
+  it("counts a write as refused only if the server itself says so", async () => {
+    const now: Reply = [200, String(shown.base.general!.latitude)];
+    const write = (put: Reply) => attempt("general/latitude", now, put);
+    expect(await write(problem(400, "Error on update of configuration"))).toBe("refused");
+    const invalid = problem(422, "Validation Error", "", "/problems/validation");
+    expect(await write(invalid)).toBe("refused");
+    expect(await write(problem(412, "Configuration changed meanwhile"))).toBe("stale");
+    for (const uncertain of [
+      [502, '{"title":"Bad gateway","status":502}'],
+      problem(503, "Busy"),
+      problem(500, "Internal Server Error"),
+      [404, "<html>Not found</html>", "text/html"],
+      [412, '{"title":"Precondition failed","status":412}'],
+      [200, ""],
+    ] satisfies Reply[])
+      expect(await write(uncertain), String(uncertain)).toBe("unanswered");
+  });
+
+  it("finds every hidden credential of an entry", () => {
+    const entry = { name: "a", access: { token: MASK, api_key: "typed" }, list: [{ dsn: MASK }] };
+    expect(hiddenPaths(["x"], entry).map(pathText)).toEqual(["x/access/token", "x/list/0/dsn"]);
   });
 
   it("replaces a hidden secret only while it has the tag of the start of the edit", async () => {

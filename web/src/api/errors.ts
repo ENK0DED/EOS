@@ -26,7 +26,10 @@ export class NetworkError extends Data.TaggedError("NetworkError")<{
   readonly cause?: unknown;
 }> {}
 
-/** The server answered with a problem document (`EOSProblem`, HTTP errors, 500). */
+/**
+ * An error with a title or a detail. `fromServer` tells whether it is a whole problem document
+ * as the server writes them (`EOSProblem`, HTTP errors, 500), not JSON of a proxy before it.
+ */
 export class ProblemError extends Data.TaggedError("ProblemError")<{
   readonly status: number;
   readonly message: string;
@@ -37,6 +40,7 @@ export class ProblemError extends Data.TaggedError("ProblemError")<{
   readonly instance: string | null;
   /** Diagnostic report of a failed run (`GET /v1/energy-management/reports/{id}`). */
   readonly reportId: string | null;
+  readonly fromServer: boolean;
   readonly method: string;
   readonly url: string;
 }> {}
@@ -49,6 +53,7 @@ export class ValidationError extends Data.TaggedError("ValidationError")<{
   readonly detail: string | null;
   /** Locations and messages, when the server gave them (the reference server does not). */
   readonly issues: readonly ValidationIssue[];
+  readonly fromServer: boolean;
   readonly method: string;
   readonly url: string;
 }> {}
@@ -128,9 +133,45 @@ export function isNotFound(error: ApiError): boolean {
   return (error._tag === "ProblemError" || error._tag === "HttpError") && error.status === 404;
 }
 
+/**
+ * Tell whether the server itself refused a request, so that it changed nothing. Any other
+ * failure of a write, also JSON of a gateway, leaves open whether the write is in effect.
+ *
+ * @param error - An API error.
+ * @returns True for a problem document of the server with status 4xx.
+ */
+export function isRefused(error: ApiError): boolean {
+  return (
+    (error._tag === "ProblemError" || error._tag === "ValidationError") &&
+    error.fromServer &&
+    error.status >= 400 &&
+    error.status < 500
+  );
+}
+
 /** Tell whether a conditional write was refused because the value changed meanwhile. */
 export function isStale(error: ApiError): boolean {
-  return (error._tag === "ProblemError" || error._tag === "HttpError") && error.status === 412;
+  return isRefused(error) && error.status === 412;
+}
+
+/** How the servers name a missing key; older ones answer some of them with status 400. */
+const missingKey =
+  /not found in model|Invalid dict key at|list index out of range|object has no attribute/;
+
+/**
+ * Tell whether the server says that the configuration has no value at a path. A missing page of
+ * a proxy says nothing about the configuration.
+ *
+ * @param error - The error of `GET /v1/config/{path}`.
+ * @returns True only for the problem document the server writes for a missing key.
+ */
+export function isMissingValue(error: ApiError): boolean {
+  return (
+    error._tag === "ProblemError" &&
+    error.fromServer &&
+    error.title === "Error on config value retrieval" &&
+    (error.status === 404 || (error.status === 400 && missingKey.test(error.detail ?? "")))
+  );
 }
 
 /**
