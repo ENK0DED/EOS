@@ -17,8 +17,19 @@ export function wattsProblem(watts: number | null): Problem | null {
   return watts > largestModule ? { code: "max", limit: largestModule } : null;
 }
 
+/**
+ * Round to three decimals like `round` of Python, as the set-up of EOSdash does: by
+ * the stored binary value, and half to even where that is exactly in the middle. Only odd
+ * sixteenths are, and `toFixed` rounds them up.
+ */
+function roundToWatts(kilowatts: number): number {
+  if ((kilowatts * 16) % 2 !== 1) return Number(kilowatts.toFixed(3));
+  const down = Math.floor(kilowatts * 1000);
+  return (down + (down % 2)) / 1000;
+}
+
 /** Peak power [kWp] of a number of equal solar modules, null for unusable numbers. */
 export function modulesPower(count: number | null, watts: number | null): number | null {
   if (count === null || watts === null || countProblem(count) || wattsProblem(watts)) return null;
-  return Math.round(count * watts) / 1000;
+  return roundToWatts((count * watts) / 1000);
 }
