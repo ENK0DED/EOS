@@ -12,6 +12,9 @@ environment, separate from the environment of the server.
 uv venv --python 3.14 /var/tmp/wattwerk-venv
 uv pip install --python /var/tmp/wattwerk-venv/bin/python \
     pytest-homeassistant-custom-component pytest-cov mypy
+# Home Assistant pins packages that its own metadata leaves open.
+uv pip install --python /var/tmp/wattwerk-venv/bin/python habluetooth \
+    -c /var/tmp/wattwerk-venv/lib/python3.14/site-packages/homeassistant/package_constraints.txt
 /var/tmp/wattwerk-venv/bin/python -m pytest tests_wattwerk -q
 ```
 

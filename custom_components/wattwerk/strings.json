@@ -357,6 +357,9 @@
     "server_refused": {
       "message": "The server refused the request: {detail}"
     },
+    "server_failed": {
+      "message": "The server reports an error: {error}"
+    },
     "cannot_connect": {
       "message": "The server cannot be reached: {error}"
     },

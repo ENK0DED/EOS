@@ -7,7 +7,7 @@ import json
 from typing import Any
 
 import pytest
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant_custom_component.common import MockConfigEntry, async_fire_time_changed
 from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
 
 from custom_components.wattwerk.const import DOMAIN
@@ -208,6 +208,18 @@ async def test_update_forecasts(
     await _action(hass, "update_forecasts", loaded, response=False)
     calls = requests(aioclient_mock, "post", "/v1/prediction/update")
     assert calls[0][1].query["force_update"] == "false"
+
+    # A failing provider: the server says so and has updated the others, so they are read.
+    aioclient_mock.clear_requests()
+    mock_server(aioclient_mock)
+    answer(aioclient_mock, "post", "/v1/prediction/update", "prediction_update_failing")
+    with pytest.raises(HomeAssistantError, match="At least one enabled") as error:
+        await _action(hass, "update_forecasts", loaded, response=False)
+    assert error.value.translation_key == "server_failed"
+    # Home Assistant joins refreshes that follow each other within 10 seconds.
+    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=11))
+    await hass.async_block_till_done()
+    assert requests(aioclient_mock, "get", "/v1/prediction/dataframe")
 
 
 async def test_set_measurement(

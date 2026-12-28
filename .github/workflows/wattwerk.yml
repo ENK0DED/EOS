@@ -46,6 +46,9 @@ jobs:
           python -m pip install uv
           uv venv --python 3.14 "$UV_PROJECT_ENVIRONMENT"
           uv pip install --python "$UV_PROJECT_ENVIRONMENT/bin/python" pytest-homeassistant-custom-component==0.13.375 mypy==2.4.1 ruff==0.16.3
+          # Home Assistant pins packages that its own metadata leaves open.
+          uv pip install --python "$UV_PROJECT_ENVIRONMENT/bin/python" habluetooth \
+            -c "$(echo "$UV_PROJECT_ENVIRONMENT"/lib/python*/site-packages/homeassistant/package_constraints.txt)"
           export PATH="$UV_PROJECT_ENVIRONMENT/bin:$PATH"
           ruff check custom_components tests_wattwerk rust/packaging
           ruff format --check custom_components tests_wattwerk rust/packaging

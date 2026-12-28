@@ -24,7 +24,7 @@ from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.service import async_register_admin_service
 from homeassistant.util import dt as dt_util
 
-from .api import Plan, WattwerkError
+from .api import Plan, WattwerkConnectionError, WattwerkError
 from .const import DOMAIN, FORECAST_KEYS
 from .coordinator import server_error
 from .measurements import MeasurementUnits, valid_value
@@ -273,12 +273,20 @@ async def async_update_forecasts(
         HomeAssistantError: The server refused or cannot be reached.
     """
     runtime = entry.runtime_data
+    failure: WattwerkConnectionError | None = None
     try:
         await runtime.client.update_predictions(force=force)
+    except WattwerkConnectionError as err:
+        if err.status is None:
+            raise server_error(err) from err
+        # A provider failed. The server has updated the others.
+        failure = err
     except WattwerkError as err:
         raise server_error(err) from err
     runtime.plan.request_full_refresh()
     await runtime.plan.async_request_refresh()
+    if failure is not None:
+        raise server_error(failure) from failure
 
 
 async def _run_optimization(hass: HomeAssistant, call: ServiceCall) -> ServiceResponse:

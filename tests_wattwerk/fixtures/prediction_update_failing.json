@@ -1,4 +1,10 @@
 {
- "body": null,
- "status": 200
+ "body": {
+  "detail": "At least one enabled prediction provider failed, see the EOS log. The other providers were updated.",
+  "instance": "/v1/prediction/update",
+  "status": 503,
+  "title": "Prediction update failed",
+  "type": "about:blank"
+ },
+ "status": 503
 }

@@ -101,6 +101,12 @@ def server_error(err: WattwerkError) -> HomeAssistantError:
             translation_key="server_refused",
             translation_placeholders={"detail": err.detail or err.title},
         )
+    if isinstance(err, WattwerkConnectionError) and err.status is not None:
+        return HomeAssistantError(
+            translation_domain=DOMAIN,
+            translation_key="server_failed",
+            translation_placeholders={"error": str(err)},
+        )
     return HomeAssistantError(
         translation_domain=DOMAIN,
         translation_key="cannot_connect",
