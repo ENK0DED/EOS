@@ -56,7 +56,8 @@ fn refresh_and_read_share_the_public_registry() {
         .raw_series_with_config(&config, "elecprice_marketprice_wh")
         .unwrap()
         .unwrap();
-    assert_eq!(series.records.len(), 2);
+    // An empty schedule covers the default horizon of 48 hours.
+    assert_eq!(series.records.len(), 192);
     assert_eq!(series.records[1].0 - series.records[0].0, 900_000_000_000);
     assert_eq!(
         prediction
@@ -64,7 +65,7 @@ fn refresh_and_read_share_the_public_registry() {
             .unwrap()
             .sequence
             .len(),
-        2
+        192
     );
     assert!(transport.outgoing().is_empty());
     prediction

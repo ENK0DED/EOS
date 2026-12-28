@@ -213,7 +213,9 @@ fn file_then_inline_and_error_paths() -> Result<()> {
     refresh(&mut p, &c)?;
     assert_eq!(values(&mut p, &c, eos_loadfeed::POWER), [4., 2., 3.]);
     let tariff = w.root.join("tariff.json");
-    std::fs::write(&tariff, r#"{"feed_in_tariff_wh":[0.0001,0.0002]}"#).unwrap();
+    // Only a plain dict is filtered by the prefix of the section, the number makes it one.
+    let text = r#"{"feed_in_tariff_wh":[0.0001,0.0002],"version":1}"#;
+    std::fs::write(&tariff, text).unwrap();
     merge(&mut c,&w.rooted_in(r#"{"feedintariff":{"provider":"FeedInTariffImport","feedintariffimport":{"import_file_path":"<root>/tariff.json"}}}"#));
     refresh(&mut p, &c)?;
     assert_eq!(values(&mut p, &c, "feed_in_tariff_wh"), [0.0001, 0.0002]);

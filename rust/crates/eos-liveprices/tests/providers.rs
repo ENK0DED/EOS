@@ -431,6 +431,22 @@ fn another_market_is_requested_at_once_past_the_cache() {
 }
 
 #[test]
+fn a_tariff_updated_alone_does_not_mirror_the_market_before() {
+    at(0, || {
+        let mut run = energy_with_fees();
+        run.set("feedintariff/direct_marketing_enabled", true);
+        run.update("ElecPriceEnergyCharts", false).unwrap();
+        run.set("elecprice/energycharts/bidding_zone", "FR");
+        run.set("feedintariff/energycharts/bidding_zone", "FR");
+        run.update("FeedInTariffEnergyCharts", false).unwrap();
+        // The purchase prices are of DE-LU until their next update.
+        let calls = run.transport.outgoing();
+        assert_eq!(calls.len(), 2);
+        assert!(calls[1].contains("bzn=FR&"));
+    });
+}
+
+#[test]
 fn a_mirrored_market_is_requested_when_the_tariff_fetches_again() {
     at(0, || {
         let mut run = Run::new(vec![energy()], None);
