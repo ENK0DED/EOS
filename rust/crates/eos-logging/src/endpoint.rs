@@ -131,6 +131,10 @@ impl JsonEntry for Entry {
     fn scalar(&self) -> Option<Input> {
         self.scalar.clone()
     }
+    fn accept(&mut self) {
+        // Only the JSON is needed from now on.
+        self.fields = Vec::new();
+    }
 }
 
 struct Lines {
@@ -196,8 +200,8 @@ fn flat(line: &Value) -> Option<Value> {
 }
 
 // The matching entries stay in memory. A log file of the server is rotated at
-// ROTATION, counted in characters, after a last line of at most this many bytes.
-const MAX_BYTES: u64 = files::ROTATION + 1024 * 1024;
+// ROTATION, counted in characters: one multibyte line may cross it.
+const MAX_BYTES: u64 = files::ROTATION + logread::MAX_LINE as u64;
 
 /// GET `/v1/logging/log`. The path is computed even while the file sink is off.
 ///

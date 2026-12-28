@@ -101,8 +101,7 @@ fn planning_workload(config: &ConfigEos) -> HandlerResult {
     )))
 }
 
-/// Forwards what the configuration reports to the user. Its other messages can hold
-/// source values or entity ids.
+/// Forwards the warnings and errors of the configuration to the log.
 struct ConfigurationLog {
     log: Arc<Logger>,
     storage_imported: std::sync::atomic::AtomicBool,

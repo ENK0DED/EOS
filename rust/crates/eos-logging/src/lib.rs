@@ -219,13 +219,17 @@ impl Logger {
         self.emit("CRITICAL", "server", message);
     }
 
-    /// A record of the configuration, if it is a report for the user
-    /// ([`eos_config::configmigrate::is_report`]).
+    /// A record of the configuration, if it is a warning or an error: the user may have to
+    /// act on it. These records name settings, devices and entities. The messages of pydantic
+    /// leave out the rejected value, which may be a credential. The other records are for
+    /// developers and can hold any value.
     pub fn configuration(&self, level: &str, message: &str) {
-        if eos_config::configmigrate::is_report(message) {
-            let level = if level == "ERROR" { "ERROR" } else { "WARNING" };
-            self.emit(level, "config", message);
-        }
+        let level = match level {
+            "WARNING" => "WARNING",
+            "ERROR" => "ERROR",
+            _ => return,
+        };
+        self.emit(level, "config", message);
     }
 
     /// Record the most recent `EnergyManagement.log`. Diagnostic details can
