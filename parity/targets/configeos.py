@@ -1359,7 +1359,7 @@ def _sessions() -> list[tuple[str, list[list[str]], dict[str, str], list[str], l
         )
     add(
         (
-            "current file with an invalid value stops",
+            "current file with an invalid value starts",
             HERE,
             {FILE: _current({"general": {"latitude": "north"}})},
             [],

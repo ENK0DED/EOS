@@ -2504,9 +2504,7 @@ The cases record these as the reference answers them; a port answers the same.
 - A 500 where a 400 would be expected: `GET /v1/prediction/dataframe` with a malformed
   start or end (the parsing is outside its `try`, `d/prediction_reads`; the list and the
   series answer 400), a failing import
-  (`"many"` as data) and an import of `null` (`d/update`), a malformed regex of the log
-  (`a/logging_file`), the log without a file (`a/logging`), revert to a backup id that
-  does not exist, also right after a save (`a/config`), `/strompreis` without network
+  (`"many"` as data) and an import of `null` (`d/update`), the log without a file (`a/logging`), `/strompreis` without network
   (`a/legacy`).
 - An import with `force_enable=true` to a disabled provider answers 200, and the key
   is still unknown to `GET /v1/prediction/list` afterwards (404, `d/update`).
@@ -2530,8 +2528,8 @@ The cases record these as the reference answers them; a port answers the same.
 - Reads depend on earlier requests of the process: the last plan, the hourly
   snapshot of `/optimize` (GENETIC0 answers it until a newer configured run,
   `e/sequence`), the provider selection of the legacy endpoints.
-- `GET /v1/logging/log?tail=true&limit=n` reads the last `5 n` lines and returns the
-  first `n` matches of them.
+- `GET /v1/logging/log?tail=true&limit=n` reads the file from its end and returns the last
+  `n` matches in the order of the file.
 - An index past the end of a list in `PUT /v1/config/{path}` is 200 (`c/lifecycle`).
 - The historical solution formats (GENETIC, GENETIC0) answer 409 for a plan with more
   than one battery (`e/configured`).
@@ -2611,9 +2609,9 @@ named by their folder under `parity/golden/`; the targets are
 | `level.upper()`, `contains.lower()` | `pystr::upper`, `pystr::lower` | `straße` lowers to itself and does not find `STRASSE`. | "text: flat, contains ß" |
 | `pendulum.parse` of the times | `eos_time::parsing::parse` | Errors of the filter times become `ValueError: Invalid date/time format: <error>`; durations and intervals compare as `timedelta`, a duration with a date-time raises `TypeError: '<' not supported between instances of 'Duration' and 'DateTime'`. Both times are parsed first; then the guards test their truth, not their presence: a duration or interval whose `timedelta` is zero (`P0D`, `PT0S`, `P0Y0M`, equal end points) is false and filters nothing, so it is never compared, and with only such bounds a line without `time` is kept. | "invalid from_time", "text: durations", "text: duration against a time", "text: interval", "text: zero duration from", "text: time and a zero duration", "text: equal end points" |
 | `limit` of the route (an unbounded int) | `logread::saturating_limit(&BigInt)` | Saturated to `i64`; the result cannot differ, as it is compared with a count of lines of one file (at most one per byte, a file holds less than `2**63` bytes): every limit from `i64::MAX` up reads everything, every limit of 0 and below returns one match. | `core/logging/read_file_log_wide_limit` "text: limit 9223372036854775808", "tail: limit -9223372036854775809" |
-| `limit` | the same checks | Text mode stops after the match that reaches the limit, so a limit of 0 or below returns one entry; tail mode reads at most `limit * 5` whole lines from the end (none for a limit of 0): it counts a line at the `\n` before it and stops there, so no line is cut; the first line of the file counts only when the loop reaches the start. | "text: flat, limit 0", "tail: flat, limit 0", "tail: 40 lines, limit 7", "tail: the cap ends after a whole line" |
+| `limit` | the same checks | Text mode stops after the match that reaches the limit, so a limit of 0 or below returns one entry; tail mode reads the lines from the end and stops the same way. | "text: flat, limit 0", "tail: flat, limit 0", "tail: 40 lines, limit 7", "tail: the cap ends after a whole line" |
 | `not line.strip()` | `pystr::strip` | `\x1c`, `\x85` and the other Python whitespace make a line blank. | "text: blank lines" |
-| tail mode | `logread::tail_lines` | `\r` stays in the line: a file with only `\r` line ends is one line. | "tail: CR only" |
+| tail mode | `logread::for_lines_reverse` | `\r` stays in the line: a file with only `\r` line ends is one line. | "tail: CR only" |
 | loguru's default format | `loguru::format_record`, `console_line` | `{time:YYYY-MM-DD HH:mm:ss.SSS Z}` writes the offset as `+HH:MM`, with `:SS` or `:SS.ffffff` when it has seconds; the level is padded to 8; a name of `None` is written `None`; the message is not formatted (braces stay). Coloured, each field is `codes + text + "\x1b[0m"`; a level given by number has no codes but keeps the reset. | `core/logging/loguru_lines` "zone odd", "zone odder", "zone micro", "name None", "'{braces} and {0}'", "level 15" |
 | `logger.log(level)` | `loguru::record_level` | A number gives `Level <no>` with the icon `" "`; a negative number and an unknown or lower-case name raise `ValueError`. | "level 15", "level -1", "level 'info'" |
 | `_serialize_record` | `loguru::serialize` | `elapsed.repr` and `time.repr` are `str()` of the values (`default=str`), `seconds` and `timestamp` floats. | `core/logging/loguru_lines` (entry `serialized`) |
@@ -6546,9 +6544,11 @@ that was made to the port, and a call (by its label) that then failed.
   swapped: "data dir before eos dir"; absolute link target appended: "link
   absolute"). `lazy_data_folder_path_settings` (`config.py:863-876`): case
   `settings/eos/lazy_data_folder_path_settings`.
-- `ConfigEOS._get_config_file_path` (`config.py:1447-1534`): case
-  `settings/eos/get_config_file_path` (the `EOS_DIR/EOS_CONFIG_DIR` folder dropped:
-  "eos dir and config dir").
+- `ConfigEOS._get_config_file_path`: case `settings/eos/get_config_file_path` (the
+  `EOS_DIR/EOS_CONFIG_DIR` folder dropped: "eos dir and config dir"). A folder that
+  `EOS_CONFIG_DIR` names is used and created although it does not exist, else the
+  configuration in it would silently be another one (`config_session` "missing
+  EOS_CONFIG_DIR is created").
 - `ConfigEOS._setup_config_file` (`config.py:1536-1577`) and the file part of
   `lazy_config_file_settings` (`config.py:822-861`, with the package-root check
   `_setup_config_file` lacks): the minimum file `{ "general": { "version": "…" } }`, and in
@@ -10904,26 +10904,29 @@ Recorded by `parity/targets/configeos.py` (golden `parity/golden/config`), repla
 
 | Case | Calls | What |
 |---|---|---|
-| `config/eos/config_session` | 34 | Sessions in a temporary folder: defaults, `EOS_DIR`/`EOS_CONFIG_DIR`/platform folder, environment, command line, init values, the nine EOS configuration fixtures in `tests/testdata`, unreadable files (invalid JSON, empty, BOM, list, number, list of pairs), a current file with an invalid value (stops), an old file with an invalid value (starts), an old file that cannot be migrated (blocks planning and saving), backups and revert, former planning paths, devices set at runtime, schedules and stored estimates across autosave and restart. Each step observes the state, `to_config_json`, `_settings_data`, the file, the folder, the dump. |
+| `config/eos/config_session` | 56 | Sessions in a temporary folder: defaults, `EOS_DIR`/`EOS_CONFIG_DIR`/platform folder, environment, command line, init values, the nine EOS configuration fixtures in `tests/testdata`, unreadable files (invalid JSON, empty, BOM, list, number, list of pairs), files with an invalid value (start with the defaults), an old file that cannot be migrated (blocks planning and saving), a file edited, removed or broken while EOS runs, a read-only folder, a symbolic link, backups and revert, former planning paths, groups replaced at runtime, refused updates, the zone of the site, schedules and stored estimates across autosave and restart. Each step observes the state, `to_config_json`, `_settings_data`, the file, the folder, the dump. |
 | `config/eos/nested_value` | 168 | 76 reads and 92 writes through `get_nested_value` and `set_nested_value`, covering valid, coerced, invalid, read-only, unknown, former and device paths. Each write includes a readback and the runtime settings. |
 | `config/eos/environment` | 36 | Starts with environment variables: nested names, lists, JSON sections, case, unknown and invalid values. |
-| `config/migrate/migrate_file_data` | 29 | Nine configuration fixtures from `tests/testdata` and 20 edge cases. |
-| `config/migrate/remove_empty` | 6 | Nested empty values. |
+| `config/migrate/migrate_file_data` | 40 | Nine configuration fixtures from `tests/testdata` and 31 edge cases. |
+| `config/migrate/remove_empty` | 9 | Nested empty values, and the paths of the settings that keep them. |
 
-`rest_config_answers` replays the REST case `parity/rest/golden/a/config.json` through the
-calls the handlers make: `GET /v1/config` (the default dump), the backups, a read, a
-write, a merge, the save, the reset and the revert to a backup that does not exist (an
-error: the server's 500). `deep_values.rs` runs JSON as deep as `json.loads` reads (990
-levels) through the file, the runtime settings and the migration, and 100 000 levels
-through the helpers that do not validate, on a 2 MiB stack.
+`deep_values.rs` runs JSON as deep as `json.loads` reads (990 levels) through the file, the
+runtime settings and the migration, and 100 000 levels through the helpers that do not
+validate, on a 2 MiB stack. The handlers replay the REST cases `a/config`, `b/config` and
+`c/*` in `crates/eos-server/tests/configrest.rs`.
 
 **How the server holds it.** Python's singleton and its class variables (`_runtime_settings`,
-`_source_settings`, `_config_file_load_error`, `_planning_block`, `_settings_generation`,
-the file path) are one value, `ConfigEos`, which the caller owns. The server keeps it
+`_runtime_groups`, `_source_settings`, `_config_file_load_error`, `_planning_block`,
+`_settings_generation`, the file path and its last known content) are one value, `ConfigEos`, which the caller owns. The server keeps it
 behind a lock (`RwLock<ConfigEos>`): reads (`to_json_data`, `get_nested_value`,
 `planning_block`, `list_backups`) take `&self`, every change takes `&mut self` and runs
 the setup again where Python does. While a method runs, the models read the configuration
-through `eos_commonsettings::runtime::scoped`. The inputs Python reads from the process
+through `eos_commonsettings::runtime::scoped`. Only one owner changes it, so the locks of
+Python (`_settings_lock`, `_one_at_a_time`, `configuration_change`) have no counterpart: a
+reader never sees a half-made change, and a failed one restores all of the state above.
+While settings are validated together, their date-times are read in the zone of the site
+these settings name (`runtime::validating_with`, `runtime::site_timezone`), not in that of
+the configuration in use. The inputs Python reads from the process
 (`os.environ`, the working folder, `platformdirs`, the version, the package root, the
 parsed command line) are `config::Inputs`; the clock, the backup timestamp and `mkdtemp`
 are `config::Host`.
@@ -10932,26 +10935,30 @@ The REST handlers call:
 
 - `GET /v1/config`: `config.to_json_data()`, then the server's `redact`.
 - `GET /v1/config/{path}` uses `config.value_json_data(&config.get_nested_value(path)?)`.
-  The server masks a secret scalar by its final key or redacts the encoded value.
+  The server masks a secret scalar by its final key or redacts the encoded value. The
+  `ETag` is an HMAC of the path and the unmasked value under a key of the process. A
+  missing key is a 404, another rejected path a 400.
 - `PUT /v1/config/{path}` uses `config.set_nested_value_detailed(path, &value)`
   for the validation locations and messages. The original setter keeps the Python
-  `ValueError` wrapper. For a masked
-  secret the server only checks the path with `get_nested_value`. For an object containing
+  `ValueError` wrapper. With `If-Match`, a value that is not the one read is a 412. For a
+  masked secret the server only checks the path with `get_nested_value`. For an object containing
   masks it strips them, wraps the update in the path and calls `merge_settings_from_dict`.
 - `PUT /v1/config` also handles dashboard file import. The server validates `SettingsEOS`,
   converts former device and optimization settings from the raw body, excludes null,
   unset and computed fields, strips masks and calls `config.merge_settings_from_dict(&update)`.
 - `PUT /v1/config/file`: `config.planning_block()` (409 when `Some`), then
   `config.to_config_file()`.
-- `POST /v1/config/reset`: `config.reset_settings()`.
-- `PUT /v1/config/revert`: `config.revert_settings(id)`.
+- `POST /v1/config/reset`: `config.reset_settings()`. A file that cannot be loaded is a 400
+  and leaves the configuration as it is.
+- `PUT /v1/config/revert`: `config.revert_settings(id)`, 404 for an unknown backup and 400
+  for one that cannot be used.
 - `GET /v1/config/backup`: `config.list_backups()`.
 - For on-disk migration, `configmigrate::migrate_config_file` returns success and
   `migrate_file_data` returns cleaned JSON data. `migrate_config_data` returns the model
   and a `Migration` with `mapped_count`, `auto_count` and `skipped_paths`. Python logs
   these results. It has no REST endpoint listing migrations.
-- The server's logging setup: `config.assign("logging", "console_level", "INFO")`
-  (`config_eos.logging.console_level = ...`).
+
+An exception that rejects no setting (`configrest::is_rejection`) stays the 500 it is.
 
 ### Live configuration
 
@@ -10961,8 +10968,7 @@ services in `Sections::live(&inputs)` and pass it to `ConfigEos::new` with `Syst
 The default Home Assistant entity lists are empty. `config.scoped` exposes the configured
 data folder to profile lookups, including after a folder change.
 
-All 273 configuration calls and nine REST exchanges compare schedules and empty objects
-without filtering. The REST replay simulates masking from the expected response.
+All 309 configuration calls compare schedules and empty objects without filtering.
 Time windows retain the duration serializer's `PT0S` under `exclude_defaults`.
 A scalar REST read uses ISO dates and times or seconds for durations. A model dump uses
 the model serializers. Private attribute inheritance keeps subclass defaults distinct.
@@ -10981,9 +10987,11 @@ the model serializers. Private attribute inheritance keeps subclass defaults dis
 
 ### Not ported
 
-- The log records of the configuration (`logger.*`, `_log_device_profile_problems`,
-  `validate_optimization_horizons`, which only logs and is called by the optimization
-  request).
+- Most log records of the configuration (`logger.*`, `_log_device_profile_problems`,
+  `_settings_for_log`, `validate_optimization_horizons`, which only logs and is called by
+  the optimization request). The records that tell why a file is not in use or not saved
+  are made and reach the log (`configmigrate::is_report`): they name settings, but no
+  rejected value.
 - Configuration and backup reads accept regular files up to 16 MiB. Larger files and
   special files such as pipes raise a typed error to bound memory and avoid blocking.
   At startup this sets `load_error` and prevents autosave (`oversize_configuration_and_backup`).
@@ -10996,14 +11004,16 @@ the model serializers. Private attribute inheritance keeps subclass defaults dis
 ### Reference behaviour worth knowing
 
 - An old file with an invalid value starts EOS: the migration skips the field. A file of
-  the current version with an invalid value stops it with the `ValidationError`. A file
-  that is invalid JSON, empty or starts with a BOM starts EOS with the defaults and is
-  never overwritten by the automatic save (`load_error`). A number does the same and also
+  the current version with an invalid value, and one that is invalid JSON, empty or starts
+  with a BOM, start EOS with the defaults (`load_error`). Such a file is never overwritten
+  by the automatic save; an explicit save keeps a copy. A number does the same and also
   blocks planning (its migration fails). A list, also of pairs, is migrated as
   `dict(list)`.
-- The server's logging setup sets `logging.console_level` to `INFO` by assignment. The
-  next merge, reset or update runs the setup again, and `GET /v1/config` then answers
-  `null` (REST case `a/config`, exchanges 3 and 4).
+- The automatic save also keeps a file that was edited since EOS read or saved it. The save
+  at the end of the server comes before the stores, so a full disk cannot lose settings.
+- `PUT devices/heat_sources` with a thermal zone nobody defines is accepted (the setting
+  answers `null`), while every later update fails on it (`config_session` "group with
+  members other settings need").
 - `migrate_config_file` writes with `indent=4` in the order of the keys, `to_config_file`
   sorted: a migrated file changes its key order at the first save.
 - The device groups of a former file are converted in set order, which depends on
@@ -12162,7 +12172,7 @@ are read-only runtime assets. No EOSdash process or Python runtime is needed.
 `Logger::update` applies `core/logging.py:logging_track_config` to the live
 configuration at startup and after every change of it. A level of the environment
 is used but not written to the settings. An unknown one is `INFO` with an error that
-does not repeat it. Requests of the periodic polling are logged at DEBUG. HTTP and EMS
+does not repeat it. `Logger::configuration` logs the records about the configuration file. Requests of the periodic polling are logged at DEBUG. HTTP and EMS
 events use safe summaries. The sinks write synchronously to stderr and UTF-8
 Loguru JSON lines. Record metadata describes the Rust caller. Tracebacks,
 request targets and raw exception text are omitted.

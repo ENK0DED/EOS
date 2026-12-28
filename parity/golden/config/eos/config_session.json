@@ -1390,7 +1390,7 @@
    ]
   },
   {
-   "label": "current file with an invalid value stops",
+   "label": "current file with an invalid value starts",
    "args": {
     "environ": [
      ["EOS_DIR", "<root>"],
