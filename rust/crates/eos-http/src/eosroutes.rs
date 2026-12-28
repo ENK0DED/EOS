@@ -587,6 +587,22 @@ pub const ROUTES: &[RouteRow] = &[
         true,
     ),
     (
+        "GET",
+        "/v1/energy-management/reports",
+        "fastapi_energy_management_reports_get",
+        Kind::Async,
+        false,
+        true,
+    ),
+    (
+        "GET",
+        "/v1/energy-management/reports/{report_id}",
+        "fastapi_energy_management_report_get",
+        Kind::Sync,
+        false,
+        true,
+    ),
+    (
         "POST",
         "/v1/energy-management/run",
         "fastapi_energy_management_run_post",

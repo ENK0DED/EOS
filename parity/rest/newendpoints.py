@@ -88,6 +88,67 @@ def readiness() -> Scenario:
     )
 
 
+def reports() -> Scenario:
+    """The routes of the reports of failed energy management runs, with saved ones."""
+    path = "/v1/energy-management/reports"
+    folder = "output/ems-reports"
+
+    def name(number: int) -> str:
+        return f"00000000-0000-4000-8000-{number:012x}"
+
+    def report(number: int, timestamp: str, **more: Any) -> tuple[str, bytes]:
+        content = {"report_id": name(number), "timestamp": timestamp, **more}
+        return f"{folder}/{name(number)}.json", json.dumps(content, indent=2).encode()
+
+    return Scenario(
+        "a/reports",
+        "The saved reports, newest first and without damaged and other files. One report for "
+        "review and for download, unknown and invalid ids, names that lead elsewhere.",
+        (
+            _get("list", path),
+            _get("list with a query", path + "?limit=1"),
+            _get("report", f"{path}/{name(2)}"),
+            _get("download", f"{path}/{name(2)}?download=true"),
+            _get("no download", f"{path}/{name(2)}?download=0"),
+            _get("download wrong", f"{path}/{name(2)}?download=maybe"),
+            _get("id in capitals", f"{path}/{name(0xABC).upper()}"),
+            _get("id without hyphens", f"{path}/{name(2).replace('-', '')}"),
+            _get("damaged report", f"{path}/{name(3)}"),
+            _get("unknown id", f"{path}/{name(9)}"),
+            _get("unknown id, download", f"{path}/{name(9)}?download=true"),
+            _get("no id", f"{path}/other"),
+            _get("no id, download wrong", f"{path}/other?download=maybe"),
+            _get("path in the id", f"{path}/..%2F..%2FEOS.config.json"),
+            _get("path below the id", f"{path}/{name(2)}/config"),
+            _get("empty id", f"{path}/"),
+            Step("head", "HEAD", path),
+            Step("delete", "DELETE", f"{path}/{name(2)}"),
+            Step("post", "POST", path),
+        ),
+        files=(
+            report(1, "2026-09-14T12:00:00Z", error="RuntimeError"),
+            report(2, "2026-09-16T08:00:00.250000+02:00", error="KeyError", config={"a": [1.0]}),
+            (f"{folder}/{name(3)}.json", b"{"),
+            report(4, "2026-09-15"),
+            report(0xABC, "2026-09-15T12:00:00Z"),
+            (f"{folder}/other.json", b"{}"),
+        ),
+    )
+
+
+def no_reports() -> Scenario:
+    """The routes of the reports of an installation without a failed run."""
+    path = "/v1/energy-management/reports"
+    return Scenario(
+        "a/no_reports",
+        "No run has failed: an empty list, no report, and no folder made for them.",
+        (
+            _get("list", path),
+            _get("report", f"{path}/00000000-0000-4000-8000-000000000001"),
+        ),
+    )
+
+
 def _config_file(settings: dict[str, Any]) -> tuple[tuple[str, bytes], ...]:
     """The configuration file of a server that starts with settings of the current version."""
     from akkudoktoreos.core.version import __version__

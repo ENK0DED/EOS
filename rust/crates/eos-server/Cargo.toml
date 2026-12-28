@@ -16,6 +16,7 @@ eos-emplan.workspace = true
 eos-adapter.workspace = true
 eos-ems.workspace = true
 eos-emsrest.workspace = true
+eos-diagnostics.workspace = true
 eos-logging.workspace = true
 eos-livepv.workspace = true
 eos-presencerest.workspace = true
