@@ -204,6 +204,21 @@ const field: Record<string, Pair> = {
   load_emr_keys: ["Consumption meter keys", "Schlüssel der Verbrauchszähler"],
   pv_production_emr_keys: ["Solar meter keys", "Schlüssel der Solarzähler"],
   provider: ["Provider", "Anbieter"],
+  mqtt: ["MQTT", "MQTT"],
+  username: ["User name", "Benutzername"],
+  password: ["Password", "Passwort"],
+  homeassistant_discovery: ["Announce to Home Assistant", "Bei Home Assistant anmelden"],
+  discovery_prefix: ["Discovery prefix", "Discovery-Präfix"],
+  base_topic: ["Base topic", "Basis-Topic"],
+  solution_keys: ["Published plan results", "Veröffentlichte Planergebnisse"],
+  device_ids: ["Published devices", "Veröffentlichte Geräte"],
+  mdns_enabled: ["Announce in the network (mDNS)", "Im Netzwerk bekannt machen (mDNS)"],
+  mdns_host: ["Announced address", "Bekannt gemachte Adresse"],
+  adapter_supports_pv_charge_limit: [
+    "Connection applies the solar charge limit",
+    "Anbindung setzt das Solar-Ladelimit um",
+  ],
+  reserve_mode: ["Use of the reserve", "Umgang mit der Reserve"],
 };
 
 const option: Record<string, Pair> = {
@@ -218,6 +233,10 @@ const option: Record<string, Pair> = {
   STRICT: ["Strictly", "Verbindlich"],
   electric_room: ["Electric heater", "Elektroheizung"],
   heat_pump: ["Heat pump", "Wärmepumpe"],
+  window: ["Keep it in the battery", "Im Speicher halten"],
+  load_margin: ["Plan it as extra consumption", "Als Mehrverbrauch einplanen"],
+  local: ["Computed by Wattwerk", "Von Wattwerk berechnet"],
+  remote: ["Service api.akkudoktor.net", "Dienst api.akkudoktor.net"],
 };
 
 const group: Record<string, Pair> = {
@@ -238,6 +257,11 @@ const group: Record<string, Pair> = {
   prediction: ["Forecasts", "Prognosen"],
   adapter_nodered: ["Node-RED", "Node-RED"],
   adapter_homeassistant: ["Home Assistant", "Home Assistant"],
+  adapter_mqtt: ["MQTT", "MQTT"],
+  adapter_mqttHint: [
+    "Publishes the plan to an MQTT broker once MQTT is chosen above.",
+    "Veröffentlicht den Plan über einen MQTT-Broker, sobald oben MQTT gewählt ist.",
+  ],
   pvforecast: ["Solar forecast", "Solarprognose"],
   load: ["Consumption forecast", "Verbrauchsprognose"],
   elecprice: ["Electricity price", "Strompreis"],
@@ -336,7 +360,66 @@ const settings: Copy = {
   part,
   partLabel: ["Part of the configuration", "Teil der Konfiguration"],
   field,
+  /** By key, or by path with underscores where a key means something else elsewhere. */
   hint: {
+    adapter_homeassistant_base_url: [
+      "For example http://homeassistant.local:8123. Leave it empty in the Home Assistant app.",
+      "Zum Beispiel http://homeassistant.local:8123. In der Home-Assistant-App leer lassen.",
+    ],
+    adapter_homeassistant_token: [
+      "A long-lived access token from your Home Assistant profile. Leave it empty in the Home Assistant app.",
+      "Ein langlebiges Zugriffstoken aus deinem Home-Assistant-Profil. In der Home-Assistant-App leer lassen.",
+    ],
+    adapter_mqtt_host: [
+      "Name or address of the broker, without mqtt://. Leave it empty in the Home Assistant app to use its broker and login.",
+      "Name oder Adresse des Brokers, ohne mqtt://. In der Home-Assistant-App leer lassen, um deren Broker und Anmeldung zu nutzen.",
+    ],
+    adapter_mqtt_port: [
+      "Usually 1883. Used only with a host.",
+      "Meist 1883. Gilt nur mit einem Host.",
+    ],
+    adapter_mqtt_username: ["Used only with a host.", "Gilt nur mit einem Host."],
+    adapter_mqtt_password: ["Used only with a host.", "Gilt nur mit einem Host."],
+    homeassistant_discovery: [
+      "Home Assistant then creates the entities by itself. Turn it off for a broker Home Assistant does not use.",
+      "Home Assistant legt die Entitäten dann selbst an. Schalte es aus, wenn Home Assistant diesen Broker nicht nutzt.",
+    ],
+    discovery_prefix: [
+      "The topic Home Assistant listens on for new devices.",
+      "Das Topic, auf dem Home Assistant neue Geräte erwartet.",
+    ],
+    base_topic: [
+      "Give every Wattwerk server on the same broker its own topic.",
+      "Gib jedem Wattwerk-Server am selben Broker ein eigenes Topic.",
+    ],
+    solution_keys: [
+      "For example costs_amt. Leave the list unset to publish all results.",
+      "Zum Beispiel costs_amt. Ohne Liste werden alle Ergebnisse veröffentlicht.",
+    ],
+    device_ids: [
+      "Leave the list unset to publish the instructions of all devices.",
+      "Ohne Liste werden die Anweisungen aller Geräte veröffentlicht.",
+    ],
+    mdns_enabled: [
+      "Home Assistant and other clients then find this server by themselves. Takes effect after a restart.",
+      "Home Assistant und andere Programme finden diesen Server dann von selbst. Gilt nach einem Neustart.",
+    ],
+    mdns_host: [
+      "Set it only if this server is reached at another address than its own, for example behind a proxy. Takes effect after a restart.",
+      "Nur nötig, wenn dieser Server unter einer anderen als der eigenen Adresse erreichbar ist, etwa hinter einem Proxy. Gilt nach einem Neustart.",
+    ],
+    adapter_supports_pv_charge_limit: [
+      "Turn it on only if your automation limits solar charging to pv_charge_limit_w. With an export limit, the plan can then feed in first and charge from the rest.",
+      "Nur einschalten, wenn deine Automation das Laden mit Solarstrom auf pv_charge_limit_w begrenzt. Mit einer Einspeisegrenze kann der Plan dann zuerst einspeisen und mit dem Rest laden.",
+    ],
+    reserve_mode: [
+      "Either planned discharge stops at the reserve, or the reserve is added to the expected consumption of the coming time windows.",
+      "Entweder endet die geplante Entladung bei der Reserve, oder die Reserve zählt als zusätzlicher Verbrauch der kommenden Zeitfenster.",
+    ],
+    pvforecast_akkudoktor_backend: [
+      "Wattwerk computes the forecast from Open-Meteo weather. The service api.akkudoktor.net is often overloaded and refuses some orientations.",
+      "Wattwerk berechnet die Prognose aus dem Wetter von Open-Meteo. Der Dienst api.akkudoktor.net ist oft überlastet und lehnt manche Ausrichtungen ab.",
+    ],
     weather_fallback_providers: [
       "If the primary provider fails, Wattwerk tries the providers below in order. We recommend OpenMeteo as the primary provider, then BrightSky and optionally ClearOutside.",
       "Fällt der Hauptanbieter aus, versucht Wattwerk die folgenden Anbieter der Reihe nach. Wir empfehlen OpenMeteo als Hauptanbieter, danach BrightSky und bei Bedarf ClearOutside.",

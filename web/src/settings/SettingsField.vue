@@ -52,8 +52,8 @@ const kind = computed(() =>
 );
 const id = computed(() => pathText(props.path) || "config");
 const hint = computed(() => {
-  const message = `settings.hint.${key.value}`;
-  if (te(message)) return t(message);
+  for (const name of [props.path.join("_"), key.value])
+    if (te(`settings.hint.${name}`)) return t(`settings.hint.${name}`);
   return locale.value === "de" ? undefined : resolved.value.description;
 });
 const jsonDrafts = inject(jsonDraftKey, null);
