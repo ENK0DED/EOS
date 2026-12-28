@@ -5,22 +5,22 @@
  "description": "akkudoktoreos.utils.datetimeutil:to_datetime. Inputs of tests/test_datetimeutil.py (their parametrize marks; the local zone of the test as ctx.local, Atlantic/Canary where the test leaves it to set_other_timezone), every input class and string format, timestamps in and out of range, every format token of as_string, and wall times in DST gaps and folds of zones with special rules.",
  "causes": true,
  "reference": {
-  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
   "python": "3.13.13",
-  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "lock": "f4308e1a7c924b50e665dd134cec9d59c572392790a48d5d74553b9fb1c0676f",
   "libraries": {
    "numpy": "2.4.6",
    "numba": "0.68.1",
    "llvmlite": "0.50.0",
    "scipy": "1.17.1",
-   "pandas": "3.1.1",
+   "pandas": "3.1.2",
    "scikit-learn": "1.9.1",
    "statsmodels": "0.15.0",
-   "pvlib": "0.16.1",
+   "pvlib": "0.16.2",
    "pendulum": "3.3.0",
    "pydantic": "2.14.4",
    "pydantic-core": "2.50.5",
-   "fastapi": "0.162.0"
+   "fastapi": "0.168.4"
   },
   "platform": {
    "system": "Linux",
@@ -6634,6 +6634,24 @@
    }
   },
   {
+   "label": "iso instant out of range '2024-01-01T00:00:00+01:00:60'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "date_input": "2024-01-01T00:00:00+01:00:60",
+    "as_string": null,
+    "in_timezone": "UTC",
+    "to_naiv": null,
+    "to_maxtime": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Date string 2024-01-01T00:00:00+01:00:60 does not match any known formats."
+   }
+  },
+  {
    "label": "unix timestamp 1768517100",
    "args": {
     "ctx": {
@@ -9131,14 +9149,14 @@
    "result": {
     "kind": "datetime",
     "class": "pendulum",
-    "fields": [2024, 3, 31, 9, 0, 0, 0],
-    "fold": 0,
+    "fields": [2024, 3, 31, 0, 0, 0, 0],
+    "fold": 1,
     "tz": {
      "type": "Timezone",
      "key": "Asia/Tokyo"
     },
     "offset_us": 32400000000,
-    "epoch_us": 1711843200000000,
+    "epoch_us": 1711810800000000,
     "tzname": "JST",
     "dst_us": 0
    }
@@ -9163,14 +9181,14 @@
    "result": {
     "kind": "datetime",
     "class": "pendulum",
-    "fields": [2024, 4, 1, 8, 59, 59, 999999],
-    "fold": 0,
+    "fields": [2024, 3, 31, 23, 59, 59, 999999],
+    "fold": 1,
     "tz": {
      "type": "Timezone",
      "key": "Asia/Tokyo"
     },
     "offset_us": 32400000000,
-    "epoch_us": 1711929599999999,
+    "epoch_us": 1711897199999999,
     "tzname": "JST",
     "dst_us": 0
    }
@@ -9195,14 +9213,14 @@
    "result": {
     "kind": "datetime",
     "class": "pendulum",
-    "fields": [2024, 3, 31, 1, 0, 0, 0],
-    "fold": 0,
+    "fields": [2024, 3, 31, 0, 0, 0, 0],
+    "fold": 1,
     "tz": {
      "type": "Timezone",
      "key": "Europe/Berlin"
     },
     "offset_us": 3600000000,
-    "epoch_us": 1711843200000000,
+    "epoch_us": 1711839600000000,
     "tzname": "CET",
     "dst_us": 0
    }
@@ -9227,14 +9245,14 @@
    "result": {
     "kind": "datetime",
     "class": "pendulum",
-    "fields": [2024, 4, 1, 1, 59, 59, 999999],
-    "fold": 0,
+    "fields": [2024, 3, 31, 23, 59, 59, 999999],
+    "fold": 1,
     "tz": {
      "type": "Timezone",
      "key": "Europe/Berlin"
     },
     "offset_us": 7200000000,
-    "epoch_us": 1711929599999999,
+    "epoch_us": 1711922399999999,
     "tzname": "CEST",
     "dst_us": 3600000000
    }
@@ -9259,14 +9277,14 @@
    "result": {
     "kind": "datetime",
     "class": "pendulum",
-    "fields": [2024, 3, 30, 21, 0, 0, 0],
-    "fold": 0,
+    "fields": [2024, 3, 31, 0, 0, 0, 0],
+    "fold": 1,
     "tz": {
      "type": "Timezone",
      "key": "America/Santiago"
     },
     "offset_us": -10800000000,
-    "epoch_us": 1711843200000000,
+    "epoch_us": 1711854000000000,
     "tzname": "-03",
     "dst_us": 3600000000
    }
@@ -9291,14 +9309,14 @@
    "result": {
     "kind": "datetime",
     "class": "pendulum",
-    "fields": [2024, 3, 31, 20, 59, 59, 999999],
-    "fold": 0,
+    "fields": [2024, 3, 31, 23, 59, 59, 999999],
+    "fold": 1,
     "tz": {
      "type": "Timezone",
      "key": "America/Santiago"
     },
     "offset_us": -10800000000,
-    "epoch_us": 1711929599999999,
+    "epoch_us": 1711940399999999,
     "tzname": "-03",
     "dst_us": 3600000000
    }
@@ -9323,14 +9341,14 @@
    "result": {
     "kind": "datetime",
     "class": "pendulum",
-    "fields": [2024, 10, 27, 9, 0, 0, 0],
-    "fold": 0,
+    "fields": [2024, 10, 27, 0, 0, 0, 0],
+    "fold": 1,
     "tz": {
      "type": "Timezone",
      "key": "Asia/Tokyo"
     },
     "offset_us": 32400000000,
-    "epoch_us": 1729987200000000,
+    "epoch_us": 1729954800000000,
     "tzname": "JST",
     "dst_us": 0
    }
@@ -9355,14 +9373,14 @@
    "result": {
     "kind": "datetime",
     "class": "pendulum",
-    "fields": [2024, 10, 28, 8, 59, 59, 999999],
-    "fold": 0,
+    "fields": [2024, 10, 27, 23, 59, 59, 999999],
+    "fold": 1,
     "tz": {
      "type": "Timezone",
      "key": "Asia/Tokyo"
     },
     "offset_us": 32400000000,
-    "epoch_us": 1730073599999999,
+    "epoch_us": 1730041199999999,
     "tzname": "JST",
     "dst_us": 0
    }
@@ -9387,14 +9405,14 @@
    "result": {
     "kind": "datetime",
     "class": "pendulum",
-    "fields": [2024, 10, 27, 2, 0, 0, 0],
-    "fold": 0,
+    "fields": [2024, 10, 27, 0, 0, 0, 0],
+    "fold": 1,
     "tz": {
      "type": "Timezone",
      "key": "Europe/Berlin"
     },
     "offset_us": 7200000000,
-    "epoch_us": 1729987200000000,
+    "epoch_us": 1729980000000000,
     "tzname": "CEST",
     "dst_us": 3600000000
    }
@@ -9419,14 +9437,14 @@
    "result": {
     "kind": "datetime",
     "class": "pendulum",
-    "fields": [2024, 10, 28, 0, 59, 59, 999999],
-    "fold": 0,
+    "fields": [2024, 10, 27, 23, 59, 59, 999999],
+    "fold": 1,
     "tz": {
      "type": "Timezone",
      "key": "Europe/Berlin"
     },
     "offset_us": 3600000000,
-    "epoch_us": 1730073599999999,
+    "epoch_us": 1730069999999999,
     "tzname": "CET",
     "dst_us": 0
    }
@@ -9451,14 +9469,14 @@
    "result": {
     "kind": "datetime",
     "class": "pendulum",
-    "fields": [2024, 10, 26, 21, 0, 0, 0],
-    "fold": 0,
+    "fields": [2024, 10, 27, 0, 0, 0, 0],
+    "fold": 1,
     "tz": {
      "type": "Timezone",
      "key": "America/Santiago"
     },
     "offset_us": -10800000000,
-    "epoch_us": 1729987200000000,
+    "epoch_us": 1729998000000000,
     "tzname": "-03",
     "dst_us": 3600000000
    }
@@ -9483,14 +9501,14 @@
    "result": {
     "kind": "datetime",
     "class": "pendulum",
-    "fields": [2024, 10, 27, 20, 59, 59, 999999],
-    "fold": 0,
+    "fields": [2024, 10, 27, 23, 59, 59, 999999],
+    "fold": 1,
     "tz": {
      "type": "Timezone",
      "key": "America/Santiago"
     },
     "offset_us": -10800000000,
-    "epoch_us": 1730073599999999,
+    "epoch_us": 1730084399999999,
     "tzname": "-03",
     "dst_us": 3600000000
    }
@@ -12354,9 +12372,12 @@
     "to_naiv": true,
     "to_maxtime": null
    },
-   "raises": {
-    "type": "ValueError",
-    "message": "offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24)."
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [1970, 1, 2, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": null
    }
   },
   {
@@ -12372,10 +12393,7 @@
     "to_naiv": null,
     "to_maxtime": null
    },
-   "raises": {
-    "type": "ValueError",
-    "message": "offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24)."
-   }
+   "result": "1970"
   },
   {
    "label": "int zone -86400, '2024-01-01'",
@@ -12552,9 +12570,12 @@
     "to_naiv": true,
     "to_maxtime": null
    },
-   "raises": {
-    "type": "ValueError",
-    "message": "offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24)."
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [1969, 12, 31, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": null
    }
   },
   {
@@ -12570,10 +12591,7 @@
     "to_naiv": null,
     "to_maxtime": null
    },
-   "raises": {
-    "type": "ValueError",
-    "message": "offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24)."
-   }
+   "result": "1969"
   },
   {
    "label": "int zone 432000, '2024-01-01'",
@@ -12750,9 +12768,12 @@
     "to_naiv": true,
     "to_maxtime": null
    },
-   "raises": {
-    "type": "ValueError",
-    "message": "offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24)."
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [1970, 1, 6, 0, 0, 0, 0],
+    "fold": 0,
+    "tz": null
    }
   },
   {
@@ -12768,10 +12789,7 @@
     "to_naiv": null,
     "to_maxtime": null
    },
-   "raises": {
-    "type": "ValueError",
-    "message": "offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24)."
-   }
+   "result": "1970"
   },
   {
    "label": "int zone 2147483648, '2024-01-01'",
@@ -12948,9 +12966,12 @@
     "to_naiv": true,
     "to_maxtime": null
    },
-   "raises": {
-    "type": "ValueError",
-    "message": "offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24)."
+   "result": {
+    "kind": "datetime",
+    "class": "pendulum",
+    "fields": [2038, 1, 19, 3, 14, 8, 0],
+    "fold": 0,
+    "tz": null
    }
   },
   {
@@ -12966,10 +12987,7 @@
     "to_naiv": null,
     "to_maxtime": null
    },
-   "raises": {
-    "type": "ValueError",
-    "message": "offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24)."
-   }
+   "result": "2038"
   },
   {
    "label": "int zone 4611686018427387904, '2024-01-01'",

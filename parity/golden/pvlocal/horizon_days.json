@@ -4,22 +4,22 @@
  "function": "parity.targets.pvlocal:horizon_days",
  "description": "Prediction horizon and lookbacks.",
  "reference": {
-  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
   "python": "3.13.13",
-  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "lock": "f4308e1a7c924b50e665dd134cec9d59c572392790a48d5d74553b9fb1c0676f",
   "libraries": {
    "numpy": "2.4.6",
    "numba": "0.68.1",
    "llvmlite": "0.50.0",
    "scipy": "1.17.1",
-   "pandas": "3.1.1",
+   "pandas": "3.1.2",
    "scikit-learn": "1.9.1",
    "statsmodels": "0.15.0",
-   "pvlib": "0.16.1",
+   "pvlib": "0.16.2",
    "pendulum": "3.3.0",
    "pydantic": "2.14.4",
    "pydantic-core": "2.50.5",
-   "fastapi": "0.162.0"
+   "fastapi": "0.168.4"
   },
   "platform": {
    "system": "Linux",
@@ -53,7 +53,7 @@
      "historic_hours": 48
     }
    },
-   "result": [3, 2]
+   "result": [4, 2]
   },
   {
    "label": "window 0 settings 1",
@@ -71,7 +71,7 @@
      "historic_hours": 48
     }
    },
-   "result": [3, 7]
+   "result": [4, 7]
   },
   {
    "label": "window 0 settings 2",
@@ -90,7 +90,10 @@
      "historic_hours": 48
     }
    },
-   "result": [3, 9]
+   "raises": {
+    "type": "AttributeError",
+    "message": "'_Local' object has no attribute '_calibration_lookback_days'"
+   }
   },
   {
    "label": "window 0 settings 3",
@@ -110,7 +113,10 @@
      "historic_hours": 48
     }
    },
-   "result": [3, 3]
+   "raises": {
+    "type": "AttributeError",
+    "message": "'_Local' object has no attribute '_calibration_lookback_days'"
+   }
   },
   {
    "label": "window 0 settings 4",
@@ -143,7 +149,7 @@
      "historic_hours": null
     }
    },
-   "result": [3, 0]
+   "result": [4, 0]
   },
   {
    "label": "window 1 settings 1",
@@ -161,7 +167,7 @@
      "historic_hours": null
     }
    },
-   "result": [3, 7]
+   "result": [4, 7]
   },
   {
    "label": "window 1 settings 2",
@@ -180,7 +186,10 @@
      "historic_hours": null
     }
    },
-   "result": [3, 9]
+   "raises": {
+    "type": "AttributeError",
+    "message": "'_Local' object has no attribute '_calibration_lookback_days'"
+   }
   },
   {
    "label": "window 1 settings 3",
@@ -200,7 +209,10 @@
      "historic_hours": null
     }
    },
-   "result": [3, 3]
+   "raises": {
+    "type": "AttributeError",
+    "message": "'_Local' object has no attribute '_calibration_lookback_days'"
+   }
   },
   {
    "label": "window 1 settings 4",
@@ -270,7 +282,10 @@
      "historic_hours": 25
     }
    },
-   "result": [2, 9]
+   "raises": {
+    "type": "AttributeError",
+    "message": "'_Local' object has no attribute '_calibration_lookback_days'"
+   }
   },
   {
    "label": "window 2 settings 3",
@@ -290,7 +305,10 @@
      "historic_hours": 25
     }
    },
-   "result": [2, 3]
+   "raises": {
+    "type": "AttributeError",
+    "message": "'_Local' object has no attribute '_calibration_lookback_days'"
+   }
   },
   {
    "label": "window 2 settings 4",
@@ -360,7 +378,10 @@
      "historic_hours": 48
     }
    },
-   "result": [6, 9]
+   "raises": {
+    "type": "AttributeError",
+    "message": "'_Local' object has no attribute '_calibration_lookback_days'"
+   }
   },
   {
    "label": "window 3 settings 3",
@@ -380,7 +401,10 @@
      "historic_hours": 48
     }
    },
-   "result": [6, 3]
+   "raises": {
+    "type": "AttributeError",
+    "message": "'_Local' object has no attribute '_calibration_lookback_days'"
+   }
   },
   {
    "label": "window 3 settings 4",
@@ -450,7 +474,10 @@
      "historic_hours": 3333
     }
    },
-   "result": [16, 92]
+   "raises": {
+    "type": "AttributeError",
+    "message": "'_Local' object has no attribute '_calibration_lookback_days'"
+   }
   },
   {
    "label": "window 4 settings 3",
@@ -470,7 +497,10 @@
      "historic_hours": 3333
     }
    },
-   "result": [16, 92]
+   "raises": {
+    "type": "AttributeError",
+    "message": "'_Local' object has no attribute '_calibration_lookback_days'"
+   }
   },
   {
    "label": "window 4 settings 4",

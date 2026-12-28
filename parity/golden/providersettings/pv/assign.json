@@ -4,22 +4,22 @@
  "function": "parity.targets.providersettings:assign",
  "description": "Assignment with validate_assignment: validators, nested models, computed fields and unknown attributes.",
  "reference": {
-  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
   "python": "3.13.13",
-  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "lock": "f4308e1a7c924b50e665dd134cec9d59c572392790a48d5d74553b9fb1c0676f",
   "libraries": {
    "numpy": "2.4.6",
    "numba": "0.68.1",
    "llvmlite": "0.50.0",
    "scipy": "1.17.1",
-   "pandas": "3.1.1",
+   "pandas": "3.1.2",
    "scikit-learn": "1.9.1",
    "statsmodels": "0.15.0",
-   "pvlib": "0.16.1",
+   "pvlib": "0.16.2",
    "pendulum": "3.3.0",
    "pydantic": "2.14.4",
    "pydantic-core": "2.50.5",
-   "fastapi": "0.162.0"
+   "fastapi": "0.168.4"
   },
   "platform": {
    "system": "Linux",
@@ -72,14 +72,14 @@
     },
     "state": {
      "repr": {
-      "ok": "PVForecastAkkudoktorLocalCommonSettings(backend='remote', resolution_minutes=15, forecast_days=None, past_days=None, weather_models=['best_match'], transposition_model='perez', albedo=0.25, inverter_efficiency=0.96, temperature_coefficient=-0.36, apply_iam=True, shift_to_interval_start=True, calibration_enabled=False, calibration_days=30, calibration_reference_days=30, calibration_outage_filter_enabled=True, calibration_outage_threshold=0.55, calibration_min_healthy_days=3, calibration_azimuth_bin_degrees=45, calibration_prior_kwh=5.0, calibration_min_factor=0.5, calibration_max_factor=1.5, snow_enabled=False, snow_lookback_days=7, snow_threshold_snowfall_cm_per_hour=0.5, snow_threshold_depth_cm=1.0, snow_feedback_enabled=True, snow_feedback_gain=0.8, snow_feedback_min_fraction=0.05, snow_feedback_memory_hours=12.0, snow_detection_ratio=0.5)"
+      "ok": "PVForecastAkkudoktorLocalCommonSettings(backend='local', resolution_minutes=15, forecast_days=None, past_days=None, weather_models=['best_match'], transposition_model='perez', albedo=0.25, inverter_efficiency=0.96, temperature_coefficient=-0.36, apply_iam=True, shift_to_interval_start=True, calibration_enabled=False, calibration_days=30, calibration_reference_days=30, calibration_outage_filter_enabled=True, calibration_outage_threshold=0.55, calibration_min_healthy_days=3, calibration_azimuth_bin_degrees=45, calibration_prior_kwh=5.0, calibration_min_factor=0.5, calibration_max_factor=1.5, snow_enabled=False, snow_lookback_days=7, snow_threshold_snowfall_cm_per_hour=0.5, snow_threshold_depth_cm=1.0, snow_feedback_enabled=True, snow_feedback_gain=0.8, snow_feedback_min_fraction=0.05, snow_feedback_memory_hours=12.0, snow_detection_ratio=0.5)"
      },
      "fields_set": [],
      "value": [
       "model",
       "PVForecastAkkudoktorLocalCommonSettings",
       {
-       "backend": "remote",
+       "backend": "local",
        "resolution_minutes": 15,
        "forecast_days": null,
        "past_days": null,
@@ -115,7 +115,7 @@
      ],
      "dump": {
       "ok": {
-       "backend": "remote",
+       "backend": "local",
        "resolution_minutes": 15,
        "forecast_days": null,
        "past_days": null,
@@ -149,7 +149,7 @@
      },
      "dump_json_mode": {
       "ok": {
-       "backend": "remote",
+       "backend": "local",
        "resolution_minutes": 15,
        "forecast_days": null,
        "past_days": null,
@@ -182,7 +182,7 @@
       }
      },
      "dump_json": {
-      "ok": "{\"backend\":\"remote\",\"resolution_minutes\":15,\"forecast_days\":null,\"past_days\":null,\"weather_models\":[\"best_match\"],\"transposition_model\":\"perez\",\"albedo\":0.25,\"inverter_efficiency\":0.96,\"temperature_coefficient\":-0.36,\"apply_iam\":true,\"shift_to_interval_start\":true,\"calibration_enabled\":false,\"calibration_days\":30,\"calibration_reference_days\":30,\"calibration_outage_filter_enabled\":true,\"calibration_outage_threshold\":0.55,\"calibration_min_healthy_days\":3,\"calibration_azimuth_bin_degrees\":45,\"calibration_prior_kwh\":5.0,\"calibration_min_factor\":0.5,\"calibration_max_factor\":1.5,\"snow_enabled\":false,\"snow_lookback_days\":7,\"snow_threshold_snowfall_cm_per_hour\":0.5,\"snow_threshold_depth_cm\":1.0,\"snow_feedback_enabled\":true,\"snow_feedback_gain\":0.8,\"snow_feedback_min_fraction\":0.05,\"snow_feedback_memory_hours\":12.0,\"snow_detection_ratio\":0.5}"
+      "ok": "{\"backend\":\"local\",\"resolution_minutes\":15,\"forecast_days\":null,\"past_days\":null,\"weather_models\":[\"best_match\"],\"transposition_model\":\"perez\",\"albedo\":0.25,\"inverter_efficiency\":0.96,\"temperature_coefficient\":-0.36,\"apply_iam\":true,\"shift_to_interval_start\":true,\"calibration_enabled\":false,\"calibration_days\":30,\"calibration_reference_days\":30,\"calibration_outage_filter_enabled\":true,\"calibration_outage_threshold\":0.55,\"calibration_min_healthy_days\":3,\"calibration_azimuth_bin_degrees\":45,\"calibration_prior_kwh\":5.0,\"calibration_min_factor\":0.5,\"calibration_max_factor\":1.5,\"snow_enabled\":false,\"snow_lookback_days\":7,\"snow_threshold_snowfall_cm_per_hour\":0.5,\"snow_threshold_depth_cm\":1.0,\"snow_feedback_enabled\":true,\"snow_feedback_gain\":0.8,\"snow_feedback_min_fraction\":0.05,\"snow_feedback_memory_hours\":12.0,\"snow_detection_ratio\":0.5}"
      }
     }
    }
@@ -199,14 +199,14 @@
     "ok": true,
     "state": {
      "repr": {
-      "ok": "PVForecastAkkudoktorLocalCommonSettings(backend='remote', resolution_minutes=60, forecast_days=None, past_days=None, weather_models=['best_match'], transposition_model='perez', albedo=0.25, inverter_efficiency=0.96, temperature_coefficient=-0.36, apply_iam=True, shift_to_interval_start=True, calibration_enabled=False, calibration_days=30, calibration_reference_days=30, calibration_outage_filter_enabled=True, calibration_outage_threshold=0.55, calibration_min_healthy_days=3, calibration_azimuth_bin_degrees=45, calibration_prior_kwh=5.0, calibration_min_factor=0.5, calibration_max_factor=1.5, snow_enabled=False, snow_lookback_days=7, snow_threshold_snowfall_cm_per_hour=0.5, snow_threshold_depth_cm=1.0, snow_feedback_enabled=True, snow_feedback_gain=0.8, snow_feedback_min_fraction=0.05, snow_feedback_memory_hours=12.0, snow_detection_ratio=0.5)"
+      "ok": "PVForecastAkkudoktorLocalCommonSettings(backend='local', resolution_minutes=60, forecast_days=None, past_days=None, weather_models=['best_match'], transposition_model='perez', albedo=0.25, inverter_efficiency=0.96, temperature_coefficient=-0.36, apply_iam=True, shift_to_interval_start=True, calibration_enabled=False, calibration_days=30, calibration_reference_days=30, calibration_outage_filter_enabled=True, calibration_outage_threshold=0.55, calibration_min_healthy_days=3, calibration_azimuth_bin_degrees=45, calibration_prior_kwh=5.0, calibration_min_factor=0.5, calibration_max_factor=1.5, snow_enabled=False, snow_lookback_days=7, snow_threshold_snowfall_cm_per_hour=0.5, snow_threshold_depth_cm=1.0, snow_feedback_enabled=True, snow_feedback_gain=0.8, snow_feedback_min_fraction=0.05, snow_feedback_memory_hours=12.0, snow_detection_ratio=0.5)"
      },
      "fields_set": ["resolution_minutes"],
      "value": [
       "model",
       "PVForecastAkkudoktorLocalCommonSettings",
       {
-       "backend": "remote",
+       "backend": "local",
        "resolution_minutes": 60,
        "forecast_days": null,
        "past_days": null,
@@ -242,7 +242,7 @@
      ],
      "dump": {
       "ok": {
-       "backend": "remote",
+       "backend": "local",
        "resolution_minutes": 60,
        "forecast_days": null,
        "past_days": null,
@@ -276,7 +276,7 @@
      },
      "dump_json_mode": {
       "ok": {
-       "backend": "remote",
+       "backend": "local",
        "resolution_minutes": 60,
        "forecast_days": null,
        "past_days": null,
@@ -309,7 +309,7 @@
       }
      },
      "dump_json": {
-      "ok": "{\"backend\":\"remote\",\"resolution_minutes\":60,\"forecast_days\":null,\"past_days\":null,\"weather_models\":[\"best_match\"],\"transposition_model\":\"perez\",\"albedo\":0.25,\"inverter_efficiency\":0.96,\"temperature_coefficient\":-0.36,\"apply_iam\":true,\"shift_to_interval_start\":true,\"calibration_enabled\":false,\"calibration_days\":30,\"calibration_reference_days\":30,\"calibration_outage_filter_enabled\":true,\"calibration_outage_threshold\":0.55,\"calibration_min_healthy_days\":3,\"calibration_azimuth_bin_degrees\":45,\"calibration_prior_kwh\":5.0,\"calibration_min_factor\":0.5,\"calibration_max_factor\":1.5,\"snow_enabled\":false,\"snow_lookback_days\":7,\"snow_threshold_snowfall_cm_per_hour\":0.5,\"snow_threshold_depth_cm\":1.0,\"snow_feedback_enabled\":true,\"snow_feedback_gain\":0.8,\"snow_feedback_min_fraction\":0.05,\"snow_feedback_memory_hours\":12.0,\"snow_detection_ratio\":0.5}"
+      "ok": "{\"backend\":\"local\",\"resolution_minutes\":60,\"forecast_days\":null,\"past_days\":null,\"weather_models\":[\"best_match\"],\"transposition_model\":\"perez\",\"albedo\":0.25,\"inverter_efficiency\":0.96,\"temperature_coefficient\":-0.36,\"apply_iam\":true,\"shift_to_interval_start\":true,\"calibration_enabled\":false,\"calibration_days\":30,\"calibration_reference_days\":30,\"calibration_outage_filter_enabled\":true,\"calibration_outage_threshold\":0.55,\"calibration_min_healthy_days\":3,\"calibration_azimuth_bin_degrees\":45,\"calibration_prior_kwh\":5.0,\"calibration_min_factor\":0.5,\"calibration_max_factor\":1.5,\"snow_enabled\":false,\"snow_lookback_days\":7,\"snow_threshold_snowfall_cm_per_hour\":0.5,\"snow_threshold_depth_cm\":1.0,\"snow_feedback_enabled\":true,\"snow_feedback_gain\":0.8,\"snow_feedback_min_fraction\":0.05,\"snow_feedback_memory_hours\":12.0,\"snow_detection_ratio\":0.5}"
      }
     }
    }
@@ -326,14 +326,14 @@
     "ok": true,
     "state": {
      "repr": {
-      "ok": "PVForecastAkkudoktorLocalCommonSettings(backend='remote', resolution_minutes=15, forecast_days=None, past_days=None, weather_models=['best_match'], transposition_model='king', albedo=0.25, inverter_efficiency=0.96, temperature_coefficient=-0.36, apply_iam=True, shift_to_interval_start=True, calibration_enabled=False, calibration_days=30, calibration_reference_days=30, calibration_outage_filter_enabled=True, calibration_outage_threshold=0.55, calibration_min_healthy_days=3, calibration_azimuth_bin_degrees=45, calibration_prior_kwh=5.0, calibration_min_factor=0.5, calibration_max_factor=1.5, snow_enabled=False, snow_lookback_days=7, snow_threshold_snowfall_cm_per_hour=0.5, snow_threshold_depth_cm=1.0, snow_feedback_enabled=True, snow_feedback_gain=0.8, snow_feedback_min_fraction=0.05, snow_feedback_memory_hours=12.0, snow_detection_ratio=0.5)"
+      "ok": "PVForecastAkkudoktorLocalCommonSettings(backend='local', resolution_minutes=15, forecast_days=None, past_days=None, weather_models=['best_match'], transposition_model='king', albedo=0.25, inverter_efficiency=0.96, temperature_coefficient=-0.36, apply_iam=True, shift_to_interval_start=True, calibration_enabled=False, calibration_days=30, calibration_reference_days=30, calibration_outage_filter_enabled=True, calibration_outage_threshold=0.55, calibration_min_healthy_days=3, calibration_azimuth_bin_degrees=45, calibration_prior_kwh=5.0, calibration_min_factor=0.5, calibration_max_factor=1.5, snow_enabled=False, snow_lookback_days=7, snow_threshold_snowfall_cm_per_hour=0.5, snow_threshold_depth_cm=1.0, snow_feedback_enabled=True, snow_feedback_gain=0.8, snow_feedback_min_fraction=0.05, snow_feedback_memory_hours=12.0, snow_detection_ratio=0.5)"
      },
      "fields_set": ["transposition_model"],
      "value": [
       "model",
       "PVForecastAkkudoktorLocalCommonSettings",
       {
-       "backend": "remote",
+       "backend": "local",
        "resolution_minutes": 15,
        "forecast_days": null,
        "past_days": null,
@@ -369,7 +369,7 @@
      ],
      "dump": {
       "ok": {
-       "backend": "remote",
+       "backend": "local",
        "resolution_minutes": 15,
        "forecast_days": null,
        "past_days": null,
@@ -403,7 +403,7 @@
      },
      "dump_json_mode": {
       "ok": {
-       "backend": "remote",
+       "backend": "local",
        "resolution_minutes": 15,
        "forecast_days": null,
        "past_days": null,
@@ -436,7 +436,7 @@
       }
      },
      "dump_json": {
-      "ok": "{\"backend\":\"remote\",\"resolution_minutes\":15,\"forecast_days\":null,\"past_days\":null,\"weather_models\":[\"best_match\"],\"transposition_model\":\"king\",\"albedo\":0.25,\"inverter_efficiency\":0.96,\"temperature_coefficient\":-0.36,\"apply_iam\":true,\"shift_to_interval_start\":true,\"calibration_enabled\":false,\"calibration_days\":30,\"calibration_reference_days\":30,\"calibration_outage_filter_enabled\":true,\"calibration_outage_threshold\":0.55,\"calibration_min_healthy_days\":3,\"calibration_azimuth_bin_degrees\":45,\"calibration_prior_kwh\":5.0,\"calibration_min_factor\":0.5,\"calibration_max_factor\":1.5,\"snow_enabled\":false,\"snow_lookback_days\":7,\"snow_threshold_snowfall_cm_per_hour\":0.5,\"snow_threshold_depth_cm\":1.0,\"snow_feedback_enabled\":true,\"snow_feedback_gain\":0.8,\"snow_feedback_min_fraction\":0.05,\"snow_feedback_memory_hours\":12.0,\"snow_detection_ratio\":0.5}"
+      "ok": "{\"backend\":\"local\",\"resolution_minutes\":15,\"forecast_days\":null,\"past_days\":null,\"weather_models\":[\"best_match\"],\"transposition_model\":\"king\",\"albedo\":0.25,\"inverter_efficiency\":0.96,\"temperature_coefficient\":-0.36,\"apply_iam\":true,\"shift_to_interval_start\":true,\"calibration_enabled\":false,\"calibration_days\":30,\"calibration_reference_days\":30,\"calibration_outage_filter_enabled\":true,\"calibration_outage_threshold\":0.55,\"calibration_min_healthy_days\":3,\"calibration_azimuth_bin_degrees\":45,\"calibration_prior_kwh\":5.0,\"calibration_min_factor\":0.5,\"calibration_max_factor\":1.5,\"snow_enabled\":false,\"snow_lookback_days\":7,\"snow_threshold_snowfall_cm_per_hour\":0.5,\"snow_threshold_depth_cm\":1.0,\"snow_feedback_enabled\":true,\"snow_feedback_gain\":0.8,\"snow_feedback_min_fraction\":0.05,\"snow_feedback_memory_hours\":12.0,\"snow_detection_ratio\":0.5}"
      }
     }
    }
@@ -463,7 +463,7 @@
         "model",
         "PVForecastAkkudoktorLocalCommonSettings",
         {
-         "backend": "remote",
+         "backend": "local",
          "resolution_minutes": 15,
          "forecast_days": null,
          "past_days": null,
@@ -505,19 +505,19 @@
      ],
      "str": "1 validation error for PVForecastAkkudoktorLocalCommonSettings\n  Value error, calibration_min_factor must not exceed calibration_max_factor [type=value_error, input_value=PVForecastAkkudoktorLocal...now_detection_ratio=0.5), input_type=PVForecastAkkudoktorLocalCommonSettings]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
      "json": {
-      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, calibration_min_factor must not exceed calibration_max_factor\",\"input\":{\"backend\":\"remote\",\"resolution_minutes\":15,\"forecast_days\":null,\"past_days\":null,\"weather_models\":[\"best_match\"],\"transposition_model\":\"perez\",\"albedo\":0.25,\"inverter_efficiency\":0.96,\"temperature_coefficient\":-0.36,\"apply_iam\":true,\"shift_to_interval_start\":true,\"calibration_enabled\":false,\"calibration_days\":30,\"calibration_reference_days\":30,\"calibration_outage_filter_enabled\":true,\"calibration_outage_threshold\":0.55,\"calibration_min_healthy_days\":3,\"calibration_azimuth_bin_degrees\":45,\"calibration_prior_kwh\":5.0,\"calibration_min_factor\":0.5,\"calibration_max_factor\":0.4,\"snow_enabled\":false,\"snow_lookback_days\":7,\"snow_threshold_snowfall_cm_per_hour\":0.5,\"snow_threshold_depth_cm\":1.0,\"snow_feedback_enabled\":true,\"snow_feedback_gain\":0.8,\"snow_feedback_min_fraction\":0.05,\"snow_feedback_memory_hours\":12.0,\"snow_detection_ratio\":0.5},\"ctx\":{\"error\":\"calibration_min_factor must not exceed calibration_max_factor\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, calibration_min_factor must not exceed calibration_max_factor\",\"input\":{\"backend\":\"local\",\"resolution_minutes\":15,\"forecast_days\":null,\"past_days\":null,\"weather_models\":[\"best_match\"],\"transposition_model\":\"perez\",\"albedo\":0.25,\"inverter_efficiency\":0.96,\"temperature_coefficient\":-0.36,\"apply_iam\":true,\"shift_to_interval_start\":true,\"calibration_enabled\":false,\"calibration_days\":30,\"calibration_reference_days\":30,\"calibration_outage_filter_enabled\":true,\"calibration_outage_threshold\":0.55,\"calibration_min_healthy_days\":3,\"calibration_azimuth_bin_degrees\":45,\"calibration_prior_kwh\":5.0,\"calibration_min_factor\":0.5,\"calibration_max_factor\":0.4,\"snow_enabled\":false,\"snow_lookback_days\":7,\"snow_threshold_snowfall_cm_per_hour\":0.5,\"snow_threshold_depth_cm\":1.0,\"snow_feedback_enabled\":true,\"snow_feedback_gain\":0.8,\"snow_feedback_min_fraction\":0.05,\"snow_feedback_memory_hours\":12.0,\"snow_detection_ratio\":0.5},\"ctx\":{\"error\":\"calibration_min_factor must not exceed calibration_max_factor\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
      }
     },
     "state": {
      "repr": {
-      "ok": "PVForecastAkkudoktorLocalCommonSettings(backend='remote', resolution_minutes=15, forecast_days=None, past_days=None, weather_models=['best_match'], transposition_model='perez', albedo=0.25, inverter_efficiency=0.96, temperature_coefficient=-0.36, apply_iam=True, shift_to_interval_start=True, calibration_enabled=False, calibration_days=30, calibration_reference_days=30, calibration_outage_filter_enabled=True, calibration_outage_threshold=0.55, calibration_min_healthy_days=3, calibration_azimuth_bin_degrees=45, calibration_prior_kwh=5.0, calibration_min_factor=0.5, calibration_max_factor=0.4, snow_enabled=False, snow_lookback_days=7, snow_threshold_snowfall_cm_per_hour=0.5, snow_threshold_depth_cm=1.0, snow_feedback_enabled=True, snow_feedback_gain=0.8, snow_feedback_min_fraction=0.05, snow_feedback_memory_hours=12.0, snow_detection_ratio=0.5)"
+      "ok": "PVForecastAkkudoktorLocalCommonSettings(backend='local', resolution_minutes=15, forecast_days=None, past_days=None, weather_models=['best_match'], transposition_model='perez', albedo=0.25, inverter_efficiency=0.96, temperature_coefficient=-0.36, apply_iam=True, shift_to_interval_start=True, calibration_enabled=False, calibration_days=30, calibration_reference_days=30, calibration_outage_filter_enabled=True, calibration_outage_threshold=0.55, calibration_min_healthy_days=3, calibration_azimuth_bin_degrees=45, calibration_prior_kwh=5.0, calibration_min_factor=0.5, calibration_max_factor=0.4, snow_enabled=False, snow_lookback_days=7, snow_threshold_snowfall_cm_per_hour=0.5, snow_threshold_depth_cm=1.0, snow_feedback_enabled=True, snow_feedback_gain=0.8, snow_feedback_min_fraction=0.05, snow_feedback_memory_hours=12.0, snow_detection_ratio=0.5)"
      },
      "fields_set": ["calibration_max_factor"],
      "value": [
       "model",
       "PVForecastAkkudoktorLocalCommonSettings",
       {
-       "backend": "remote",
+       "backend": "local",
        "resolution_minutes": 15,
        "forecast_days": null,
        "past_days": null,
@@ -553,7 +553,7 @@
      ],
      "dump": {
       "ok": {
-       "backend": "remote",
+       "backend": "local",
        "resolution_minutes": 15,
        "forecast_days": null,
        "past_days": null,
@@ -587,7 +587,7 @@
      },
      "dump_json_mode": {
       "ok": {
-       "backend": "remote",
+       "backend": "local",
        "resolution_minutes": 15,
        "forecast_days": null,
        "past_days": null,
@@ -620,7 +620,7 @@
       }
      },
      "dump_json": {
-      "ok": "{\"backend\":\"remote\",\"resolution_minutes\":15,\"forecast_days\":null,\"past_days\":null,\"weather_models\":[\"best_match\"],\"transposition_model\":\"perez\",\"albedo\":0.25,\"inverter_efficiency\":0.96,\"temperature_coefficient\":-0.36,\"apply_iam\":true,\"shift_to_interval_start\":true,\"calibration_enabled\":false,\"calibration_days\":30,\"calibration_reference_days\":30,\"calibration_outage_filter_enabled\":true,\"calibration_outage_threshold\":0.55,\"calibration_min_healthy_days\":3,\"calibration_azimuth_bin_degrees\":45,\"calibration_prior_kwh\":5.0,\"calibration_min_factor\":0.5,\"calibration_max_factor\":0.4,\"snow_enabled\":false,\"snow_lookback_days\":7,\"snow_threshold_snowfall_cm_per_hour\":0.5,\"snow_threshold_depth_cm\":1.0,\"snow_feedback_enabled\":true,\"snow_feedback_gain\":0.8,\"snow_feedback_min_fraction\":0.05,\"snow_feedback_memory_hours\":12.0,\"snow_detection_ratio\":0.5}"
+      "ok": "{\"backend\":\"local\",\"resolution_minutes\":15,\"forecast_days\":null,\"past_days\":null,\"weather_models\":[\"best_match\"],\"transposition_model\":\"perez\",\"albedo\":0.25,\"inverter_efficiency\":0.96,\"temperature_coefficient\":-0.36,\"apply_iam\":true,\"shift_to_interval_start\":true,\"calibration_enabled\":false,\"calibration_days\":30,\"calibration_reference_days\":30,\"calibration_outage_filter_enabled\":true,\"calibration_outage_threshold\":0.55,\"calibration_min_healthy_days\":3,\"calibration_azimuth_bin_degrees\":45,\"calibration_prior_kwh\":5.0,\"calibration_min_factor\":0.5,\"calibration_max_factor\":0.4,\"snow_enabled\":false,\"snow_lookback_days\":7,\"snow_threshold_snowfall_cm_per_hour\":0.5,\"snow_threshold_depth_cm\":1.0,\"snow_feedback_enabled\":true,\"snow_feedback_gain\":0.8,\"snow_feedback_min_fraction\":0.05,\"snow_feedback_memory_hours\":12.0,\"snow_detection_ratio\":0.5}"
      }
     }
    }
@@ -2694,7 +2694,7 @@
     "ok": true,
     "state": {
      "repr": {
-      "ok": "PVForecastCommonSettings(provider='PVForecastVrm', akkudoktor=PVForecastAkkudoktorLocalCommonSettings(backend='remote', resolution_minutes=15, forecast_days=None, past_days=None, weather_models=['best_match'], transposition_model='perez', albedo=0.25, inverter_efficiency=0.96, temperature_coefficient=-0.36, apply_iam=True, shift_to_interval_start=True, calibration_enabled=False, calibration_days=30, calibration_reference_days=30, calibration_outage_filter_enabled=True, calibration_outage_threshold=0.55, calibration_min_healthy_days=3, calibration_azimuth_bin_degrees=45, calibration_prior_kwh=5.0, calibration_min_factor=0.5, calibration_max_factor=1.5, snow_enabled=False, snow_lookback_days=7, snow_threshold_snowfall_cm_per_hour=0.5, snow_threshold_depth_cm=1.0, snow_feedback_enabled=True, snow_feedback_gain=0.8, snow_feedback_min_fraction=0.05, snow_feedback_memory_hours=12.0, snow_detection_ratio=0.5), adaptive=PVForecastAdaptiveAkkudoktorCommonSettings(backend='local', resolution_minutes=15, forecast_days=None, past_days=None, weather_models=['best_match', 'icon_d2'], transposition_model='perez', albedo=0.25, inverter_efficiency=0.96, temperature_coefficient=-0.36, apply_iam=True, shift_to_interval_start=True, calibration_enabled=False, calibration_days=30, calibration_reference_days=30, calibration_outage_filter_enabled=True, calibration_outage_threshold=0.55, calibration_min_healthy_days=3, calibration_azimuth_bin_degrees=45, calibration_prior_kwh=5.0, calibration_min_factor=0.5, calibration_max_factor=1.5, snow_enabled=False, snow_lookback_days=7, snow_threshold_snowfall_cm_per_hour=0.5, snow_threshold_depth_cm=1.0, snow_feedback_enabled=True, snow_feedback_gain=0.8, snow_feedback_min_fraction=0.05, snow_feedback_memory_hours=12.0, snow_detection_ratio=0.5, regional_weather_model='icon_d2', regional_horizon_hours=6, learning_days=21, min_training_days=5, max_ac_power_w=0, nominal_total_peakpower_kw=None, diagnostics_days=7, archive_retention_days=60, nowcast_enabled=True, trend_enabled=True, solar_response_enabled=True, weather_response_enabled=True, correction_mode='auto', validation_days=7, min_validation_days=3, min_validation_samples=32, min_validation_improvement=0.02, training_delay_minutes=15, total_measurement_key=None, total_curtailment_sensitive=False, total_curtailment_key=None, total_learning_guard_key=None, total_learning_guard_max=None, total_learning_guard_max_gap_seconds=600), pvforecastimport=PVForecastImportCommonSettings(import_file_path=None, import_json=None), vrm=PVForecastVrmCommonSettings(token='your-token', site_id=12345), homeassistant=PVForecastHomeAssistantCommonSettings(entity_id='sensor.pv_forecast', attribute='forecast', datetime_key='datetime', value_key='watts', value_unit='W', base_url=None, token=None), pvlib=PVForecastPVLibCommonSettings(), pvnode=PVForecastPVNodeCommonSettings(api_key='', site_id=None, forecast_days=2), forecastsolar=PVForecastForecastSolarCommonSettings(api_key=None), solcast=PVForecastSolcastCommonSettings(api_key='', site_id=''), planes=None, max_planes=0, providers=['PVForecastAkkudoktor', 'PVForecastAdaptiveAkkudoktor', 'PVForecastForecastSolar', 'PVForecastHomeAssistant', 'PVForecastImport', 'PVForecastPVLib', 'PVForecastPVNode', 'PVForecastSolcast', 'PVForecastVrm'], planes_peakpower=[], planes_azimuth=[], planes_tilt=[], planes_userhorizon=[], planes_inverter_paco=[])"
+      "ok": "PVForecastCommonSettings(provider='PVForecastVrm', akkudoktor=PVForecastAkkudoktorLocalCommonSettings(backend='local', resolution_minutes=15, forecast_days=None, past_days=None, weather_models=['best_match'], transposition_model='perez', albedo=0.25, inverter_efficiency=0.96, temperature_coefficient=-0.36, apply_iam=True, shift_to_interval_start=True, calibration_enabled=False, calibration_days=30, calibration_reference_days=30, calibration_outage_filter_enabled=True, calibration_outage_threshold=0.55, calibration_min_healthy_days=3, calibration_azimuth_bin_degrees=45, calibration_prior_kwh=5.0, calibration_min_factor=0.5, calibration_max_factor=1.5, snow_enabled=False, snow_lookback_days=7, snow_threshold_snowfall_cm_per_hour=0.5, snow_threshold_depth_cm=1.0, snow_feedback_enabled=True, snow_feedback_gain=0.8, snow_feedback_min_fraction=0.05, snow_feedback_memory_hours=12.0, snow_detection_ratio=0.5), adaptive=PVForecastAdaptiveAkkudoktorCommonSettings(backend='local', resolution_minutes=15, forecast_days=None, past_days=None, weather_models=['best_match', 'icon_d2'], transposition_model='perez', albedo=0.25, inverter_efficiency=0.96, temperature_coefficient=-0.36, apply_iam=True, shift_to_interval_start=True, calibration_enabled=False, calibration_days=30, calibration_reference_days=30, calibration_outage_filter_enabled=True, calibration_outage_threshold=0.55, calibration_min_healthy_days=3, calibration_azimuth_bin_degrees=45, calibration_prior_kwh=5.0, calibration_min_factor=0.5, calibration_max_factor=1.5, snow_enabled=False, snow_lookback_days=7, snow_threshold_snowfall_cm_per_hour=0.5, snow_threshold_depth_cm=1.0, snow_feedback_enabled=True, snow_feedback_gain=0.8, snow_feedback_min_fraction=0.05, snow_feedback_memory_hours=12.0, snow_detection_ratio=0.5, regional_weather_model='icon_d2', regional_horizon_hours=6, learning_days=21, min_training_days=5, max_ac_power_w=0, nominal_total_peakpower_kw=None, diagnostics_days=7, archive_retention_days=60, nowcast_enabled=True, trend_enabled=True, solar_response_enabled=True, weather_response_enabled=True, correction_mode='auto', validation_days=7, min_validation_days=3, min_validation_samples=32, min_validation_improvement=0.02, training_delay_minutes=15, total_measurement_key=None, total_curtailment_sensitive=False, total_curtailment_key=None, total_learning_guard_key=None, total_learning_guard_max=None, total_learning_guard_max_gap_seconds=600), pvforecastimport=PVForecastImportCommonSettings(import_file_path=None, import_json=None), vrm=PVForecastVrmCommonSettings(token='your-token', site_id=12345), homeassistant=PVForecastHomeAssistantCommonSettings(base_url=None, token=None, entity_id='sensor.pv_forecast', attribute='forecast', datetime_key='datetime', value_key='watts', value_unit='W'), pvlib=PVForecastPVLibCommonSettings(), pvnode=PVForecastPVNodeCommonSettings(api_key='', site_id=None, forecast_days=2), forecastsolar=PVForecastForecastSolarCommonSettings(api_key=None), solcast=PVForecastSolcastCommonSettings(api_key='', site_id=''), planes=None, max_planes=0, providers=['PVForecastAkkudoktor', 'PVForecastAdaptiveAkkudoktor', 'PVForecastForecastSolar', 'PVForecastHomeAssistant', 'PVForecastImport', 'PVForecastPVLib', 'PVForecastPVNode', 'PVForecastSolcast', 'PVForecastVrm'], planes_peakpower=[], planes_azimuth=[], planes_tilt=[], planes_userhorizon=[], planes_inverter_paco=[])"
      },
      "fields_set": ["provider"],
      "value": [
@@ -2706,7 +2706,7 @@
         "model",
         "PVForecastAkkudoktorLocalCommonSettings",
         {
-         "backend": "remote",
+         "backend": "local",
          "resolution_minutes": 15,
          "forecast_days": null,
          "past_days": null,
@@ -2826,13 +2826,13 @@
         "model",
         "PVForecastHomeAssistantCommonSettings",
         {
+         "base_url": null,
+         "token": null,
          "entity_id": "sensor.pv_forecast",
          "attribute": "forecast",
          "datetime_key": "datetime",
          "value_key": "watts",
-         "value_unit": "W",
-         "base_url": null,
-         "token": null
+         "value_unit": "W"
         },
         [],
         null
@@ -2884,7 +2884,7 @@
       "ok": {
        "provider": "PVForecastVrm",
        "akkudoktor": {
-        "backend": "remote",
+        "backend": "local",
         "resolution_minutes": 15,
         "forecast_days": null,
         "past_days": null,
@@ -2980,13 +2980,13 @@
         "site_id": 12345
        },
        "homeassistant": {
+        "base_url": null,
+        "token": null,
         "entity_id": "sensor.pv_forecast",
         "attribute": "forecast",
         "datetime_key": "datetime",
         "value_key": "watts",
-        "value_unit": "W",
-        "base_url": null,
-        "token": null
+        "value_unit": "W"
        },
        "pvlib": {},
        "pvnode": {
@@ -3015,7 +3015,7 @@
       "ok": {
        "provider": "PVForecastVrm",
        "akkudoktor": {
-        "backend": "remote",
+        "backend": "local",
         "resolution_minutes": 15,
         "forecast_days": null,
         "past_days": null,
@@ -3111,13 +3111,13 @@
         "site_id": 12345
        },
        "homeassistant": {
+        "base_url": null,
+        "token": null,
         "entity_id": "sensor.pv_forecast",
         "attribute": "forecast",
         "datetime_key": "datetime",
         "value_key": "watts",
-        "value_unit": "W",
-        "base_url": null,
-        "token": null
+        "value_unit": "W"
        },
        "pvlib": {},
        "pvnode": {
@@ -3143,7 +3143,7 @@
       }
      },
      "dump_json": {
-      "ok": "{\"provider\":\"PVForecastVrm\",\"akkudoktor\":{\"backend\":\"remote\",\"resolution_minutes\":15,\"forecast_days\":null,\"past_days\":null,\"weather_models\":[\"best_match\"],\"transposition_model\":\"perez\",\"albedo\":0.25,\"inverter_efficiency\":0.96,\"temperature_coefficient\":-0.36,\"apply_iam\":true,\"shift_to_interval_start\":true,\"calibration_enabled\":false,\"calibration_days\":30,\"calibration_reference_days\":30,\"calibration_outage_filter_enabled\":true,\"calibration_outage_threshold\":0.55,\"calibration_min_healthy_days\":3,\"calibration_azimuth_bin_degrees\":45,\"calibration_prior_kwh\":5.0,\"calibration_min_factor\":0.5,\"calibration_max_factor\":1.5,\"snow_enabled\":false,\"snow_lookback_days\":7,\"snow_threshold_snowfall_cm_per_hour\":0.5,\"snow_threshold_depth_cm\":1.0,\"snow_feedback_enabled\":true,\"snow_feedback_gain\":0.8,\"snow_feedback_min_fraction\":0.05,\"snow_feedback_memory_hours\":12.0,\"snow_detection_ratio\":0.5},\"adaptive\":{\"backend\":\"local\",\"resolution_minutes\":15,\"forecast_days\":null,\"past_days\":null,\"weather_models\":[\"best_match\",\"icon_d2\"],\"transposition_model\":\"perez\",\"albedo\":0.25,\"inverter_efficiency\":0.96,\"temperature_coefficient\":-0.36,\"apply_iam\":true,\"shift_to_interval_start\":true,\"calibration_enabled\":false,\"calibration_days\":30,\"calibration_reference_days\":30,\"calibration_outage_filter_enabled\":true,\"calibration_outage_threshold\":0.55,\"calibration_min_healthy_days\":3,\"calibration_azimuth_bin_degrees\":45,\"calibration_prior_kwh\":5.0,\"calibration_min_factor\":0.5,\"calibration_max_factor\":1.5,\"snow_enabled\":false,\"snow_lookback_days\":7,\"snow_threshold_snowfall_cm_per_hour\":0.5,\"snow_threshold_depth_cm\":1.0,\"snow_feedback_enabled\":true,\"snow_feedback_gain\":0.8,\"snow_feedback_min_fraction\":0.05,\"snow_feedback_memory_hours\":12.0,\"snow_detection_ratio\":0.5,\"regional_weather_model\":\"icon_d2\",\"regional_horizon_hours\":6.0,\"learning_days\":21,\"min_training_days\":5,\"max_ac_power_w\":0.0,\"nominal_total_peakpower_kw\":null,\"diagnostics_days\":7,\"archive_retention_days\":60,\"nowcast_enabled\":true,\"trend_enabled\":true,\"solar_response_enabled\":true,\"weather_response_enabled\":true,\"correction_mode\":\"auto\",\"validation_days\":7,\"min_validation_days\":3,\"min_validation_samples\":32,\"min_validation_improvement\":0.02,\"training_delay_minutes\":15,\"total_measurement_key\":null,\"total_curtailment_sensitive\":false,\"total_curtailment_key\":null,\"total_learning_guard_key\":null,\"total_learning_guard_max\":null,\"total_learning_guard_max_gap_seconds\":600},\"pvforecastimport\":{\"import_file_path\":null,\"import_json\":null},\"vrm\":{\"token\":\"your-token\",\"site_id\":12345},\"homeassistant\":{\"entity_id\":\"sensor.pv_forecast\",\"attribute\":\"forecast\",\"datetime_key\":\"datetime\",\"value_key\":\"watts\",\"value_unit\":\"W\",\"base_url\":null,\"token\":null},\"pvlib\":{},\"pvnode\":{\"api_key\":\"\",\"site_id\":null,\"forecast_days\":2},\"forecastsolar\":{\"api_key\":null},\"solcast\":{\"api_key\":\"\",\"site_id\":\"\"},\"planes\":null,\"max_planes\":0,\"providers\":[\"PVForecastAkkudoktor\",\"PVForecastAdaptiveAkkudoktor\",\"PVForecastForecastSolar\",\"PVForecastHomeAssistant\",\"PVForecastImport\",\"PVForecastPVLib\",\"PVForecastPVNode\",\"PVForecastSolcast\",\"PVForecastVrm\"],\"planes_peakpower\":[],\"planes_azimuth\":[],\"planes_tilt\":[],\"planes_userhorizon\":[],\"planes_inverter_paco\":[]}"
+      "ok": "{\"provider\":\"PVForecastVrm\",\"akkudoktor\":{\"backend\":\"local\",\"resolution_minutes\":15,\"forecast_days\":null,\"past_days\":null,\"weather_models\":[\"best_match\"],\"transposition_model\":\"perez\",\"albedo\":0.25,\"inverter_efficiency\":0.96,\"temperature_coefficient\":-0.36,\"apply_iam\":true,\"shift_to_interval_start\":true,\"calibration_enabled\":false,\"calibration_days\":30,\"calibration_reference_days\":30,\"calibration_outage_filter_enabled\":true,\"calibration_outage_threshold\":0.55,\"calibration_min_healthy_days\":3,\"calibration_azimuth_bin_degrees\":45,\"calibration_prior_kwh\":5.0,\"calibration_min_factor\":0.5,\"calibration_max_factor\":1.5,\"snow_enabled\":false,\"snow_lookback_days\":7,\"snow_threshold_snowfall_cm_per_hour\":0.5,\"snow_threshold_depth_cm\":1.0,\"snow_feedback_enabled\":true,\"snow_feedback_gain\":0.8,\"snow_feedback_min_fraction\":0.05,\"snow_feedback_memory_hours\":12.0,\"snow_detection_ratio\":0.5},\"adaptive\":{\"backend\":\"local\",\"resolution_minutes\":15,\"forecast_days\":null,\"past_days\":null,\"weather_models\":[\"best_match\",\"icon_d2\"],\"transposition_model\":\"perez\",\"albedo\":0.25,\"inverter_efficiency\":0.96,\"temperature_coefficient\":-0.36,\"apply_iam\":true,\"shift_to_interval_start\":true,\"calibration_enabled\":false,\"calibration_days\":30,\"calibration_reference_days\":30,\"calibration_outage_filter_enabled\":true,\"calibration_outage_threshold\":0.55,\"calibration_min_healthy_days\":3,\"calibration_azimuth_bin_degrees\":45,\"calibration_prior_kwh\":5.0,\"calibration_min_factor\":0.5,\"calibration_max_factor\":1.5,\"snow_enabled\":false,\"snow_lookback_days\":7,\"snow_threshold_snowfall_cm_per_hour\":0.5,\"snow_threshold_depth_cm\":1.0,\"snow_feedback_enabled\":true,\"snow_feedback_gain\":0.8,\"snow_feedback_min_fraction\":0.05,\"snow_feedback_memory_hours\":12.0,\"snow_detection_ratio\":0.5,\"regional_weather_model\":\"icon_d2\",\"regional_horizon_hours\":6.0,\"learning_days\":21,\"min_training_days\":5,\"max_ac_power_w\":0.0,\"nominal_total_peakpower_kw\":null,\"diagnostics_days\":7,\"archive_retention_days\":60,\"nowcast_enabled\":true,\"trend_enabled\":true,\"solar_response_enabled\":true,\"weather_response_enabled\":true,\"correction_mode\":\"auto\",\"validation_days\":7,\"min_validation_days\":3,\"min_validation_samples\":32,\"min_validation_improvement\":0.02,\"training_delay_minutes\":15,\"total_measurement_key\":null,\"total_curtailment_sensitive\":false,\"total_curtailment_key\":null,\"total_learning_guard_key\":null,\"total_learning_guard_max\":null,\"total_learning_guard_max_gap_seconds\":600},\"pvforecastimport\":{\"import_file_path\":null,\"import_json\":null},\"vrm\":{\"token\":\"your-token\",\"site_id\":12345},\"homeassistant\":{\"base_url\":null,\"token\":null,\"entity_id\":\"sensor.pv_forecast\",\"attribute\":\"forecast\",\"datetime_key\":\"datetime\",\"value_key\":\"watts\",\"value_unit\":\"W\"},\"pvlib\":{},\"pvnode\":{\"api_key\":\"\",\"site_id\":null,\"forecast_days\":2},\"forecastsolar\":{\"api_key\":null},\"solcast\":{\"api_key\":\"\",\"site_id\":\"\"},\"planes\":null,\"max_planes\":0,\"providers\":[\"PVForecastAkkudoktor\",\"PVForecastAdaptiveAkkudoktor\",\"PVForecastForecastSolar\",\"PVForecastHomeAssistant\",\"PVForecastImport\",\"PVForecastPVLib\",\"PVForecastPVNode\",\"PVForecastSolcast\",\"PVForecastVrm\"],\"planes_peakpower\":[],\"planes_azimuth\":[],\"planes_tilt\":[],\"planes_userhorizon\":[],\"planes_inverter_paco\":[]}"
      }
     }
    }
@@ -3172,7 +3172,7 @@
          "model",
          "PVForecastAkkudoktorLocalCommonSettings",
          {
-          "backend": "remote",
+          "backend": "local",
           "resolution_minutes": 15,
           "forecast_days": null,
           "past_days": null,
@@ -3292,13 +3292,13 @@
          "model",
          "PVForecastHomeAssistantCommonSettings",
          {
+          "base_url": null,
+          "token": null,
           "entity_id": "sensor.pv_forecast",
           "attribute": "forecast",
           "datetime_key": "datetime",
           "value_key": "watts",
-          "value_unit": "W",
-          "base_url": null,
-          "token": null
+          "value_unit": "W"
          },
          [],
          null
@@ -3351,12 +3351,12 @@
      ],
      "str": "1 validation error for PVForecastCommonSettings\n  Value error, pvforecast.akkudoktor settings must be an object [type=value_error, input_value={'provider': 'PVForecastA...: None, 'max_planes': 0}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
      "json": {
-      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, pvforecast.akkudoktor settings must be an object\",\"input\":{\"provider\":\"PVForecastAkkudoktorLocal\",\"akkudoktor\":{\"backend\":\"remote\",\"resolution_minutes\":15,\"forecast_days\":null,\"past_days\":null,\"weather_models\":[\"best_match\"],\"transposition_model\":\"perez\",\"albedo\":0.25,\"inverter_efficiency\":0.96,\"temperature_coefficient\":-0.36,\"apply_iam\":true,\"shift_to_interval_start\":true,\"calibration_enabled\":false,\"calibration_days\":30,\"calibration_reference_days\":30,\"calibration_outage_filter_enabled\":true,\"calibration_outage_threshold\":0.55,\"calibration_min_healthy_days\":3,\"calibration_azimuth_bin_degrees\":45,\"calibration_prior_kwh\":5.0,\"calibration_min_factor\":0.5,\"calibration_max_factor\":1.5,\"snow_enabled\":false,\"snow_lookback_days\":7,\"snow_threshold_snowfall_cm_per_hour\":0.5,\"snow_threshold_depth_cm\":1.0,\"snow_feedback_enabled\":true,\"snow_feedback_gain\":0.8,\"snow_feedback_min_fraction\":0.05,\"snow_feedback_memory_hours\":12.0,\"snow_detection_ratio\":0.5},\"adaptive\":{\"backend\":\"local\",\"resolution_minutes\":15,\"forecast_days\":null,\"past_days\":null,\"weather_models\":[\"best_match\",\"icon_d2\"],\"transposition_model\":\"perez\",\"albedo\":0.25,\"inverter_efficiency\":0.96,\"temperature_coefficient\":-0.36,\"apply_iam\":true,\"shift_to_interval_start\":true,\"calibration_enabled\":false,\"calibration_days\":30,\"calibration_reference_days\":30,\"calibration_outage_filter_enabled\":true,\"calibration_outage_threshold\":0.55,\"calibration_min_healthy_days\":3,\"calibration_azimuth_bin_degrees\":45,\"calibration_prior_kwh\":5.0,\"calibration_min_factor\":0.5,\"calibration_max_factor\":1.5,\"snow_enabled\":false,\"snow_lookback_days\":7,\"snow_threshold_snowfall_cm_per_hour\":0.5,\"snow_threshold_depth_cm\":1.0,\"snow_feedback_enabled\":true,\"snow_feedback_gain\":0.8,\"snow_feedback_min_fraction\":0.05,\"snow_feedback_memory_hours\":12.0,\"snow_detection_ratio\":0.5,\"regional_weather_model\":\"icon_d2\",\"regional_horizon_hours\":6.0,\"learning_days\":21,\"min_training_days\":5,\"max_ac_power_w\":0.0,\"nominal_total_peakpower_kw\":null,\"diagnostics_days\":7,\"archive_retention_days\":60,\"nowcast_enabled\":true,\"trend_enabled\":true,\"solar_response_enabled\":true,\"weather_response_enabled\":true,\"correction_mode\":\"auto\",\"validation_days\":7,\"min_validation_days\":3,\"min_validation_samples\":32,\"min_validation_improvement\":0.02,\"training_delay_minutes\":15,\"total_measurement_key\":null,\"total_curtailment_sensitive\":false,\"total_curtailment_key\":null,\"total_learning_guard_key\":null,\"total_learning_guard_max\":null,\"total_learning_guard_max_gap_seconds\":600},\"pvforecastimport\":{\"import_file_path\":null,\"import_json\":null},\"vrm\":{\"token\":\"your-token\",\"site_id\":12345},\"homeassistant\":{\"entity_id\":\"sensor.pv_forecast\",\"attribute\":\"forecast\",\"datetime_key\":\"datetime\",\"value_key\":\"watts\",\"value_unit\":\"W\",\"base_url\":null,\"token\":null},\"pvlib\":{},\"pvnode\":{\"api_key\":\"\",\"site_id\":null,\"forecast_days\":2},\"forecastsolar\":{\"api_key\":null},\"solcast\":{\"api_key\":\"\",\"site_id\":\"\"},\"planes\":null,\"max_planes\":0},\"ctx\":{\"error\":\"pvforecast.akkudoktor settings must be an object\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, pvforecast.akkudoktor settings must be an object\",\"input\":{\"provider\":\"PVForecastAkkudoktorLocal\",\"akkudoktor\":{\"backend\":\"local\",\"resolution_minutes\":15,\"forecast_days\":null,\"past_days\":null,\"weather_models\":[\"best_match\"],\"transposition_model\":\"perez\",\"albedo\":0.25,\"inverter_efficiency\":0.96,\"temperature_coefficient\":-0.36,\"apply_iam\":true,\"shift_to_interval_start\":true,\"calibration_enabled\":false,\"calibration_days\":30,\"calibration_reference_days\":30,\"calibration_outage_filter_enabled\":true,\"calibration_outage_threshold\":0.55,\"calibration_min_healthy_days\":3,\"calibration_azimuth_bin_degrees\":45,\"calibration_prior_kwh\":5.0,\"calibration_min_factor\":0.5,\"calibration_max_factor\":1.5,\"snow_enabled\":false,\"snow_lookback_days\":7,\"snow_threshold_snowfall_cm_per_hour\":0.5,\"snow_threshold_depth_cm\":1.0,\"snow_feedback_enabled\":true,\"snow_feedback_gain\":0.8,\"snow_feedback_min_fraction\":0.05,\"snow_feedback_memory_hours\":12.0,\"snow_detection_ratio\":0.5},\"adaptive\":{\"backend\":\"local\",\"resolution_minutes\":15,\"forecast_days\":null,\"past_days\":null,\"weather_models\":[\"best_match\",\"icon_d2\"],\"transposition_model\":\"perez\",\"albedo\":0.25,\"inverter_efficiency\":0.96,\"temperature_coefficient\":-0.36,\"apply_iam\":true,\"shift_to_interval_start\":true,\"calibration_enabled\":false,\"calibration_days\":30,\"calibration_reference_days\":30,\"calibration_outage_filter_enabled\":true,\"calibration_outage_threshold\":0.55,\"calibration_min_healthy_days\":3,\"calibration_azimuth_bin_degrees\":45,\"calibration_prior_kwh\":5.0,\"calibration_min_factor\":0.5,\"calibration_max_factor\":1.5,\"snow_enabled\":false,\"snow_lookback_days\":7,\"snow_threshold_snowfall_cm_per_hour\":0.5,\"snow_threshold_depth_cm\":1.0,\"snow_feedback_enabled\":true,\"snow_feedback_gain\":0.8,\"snow_feedback_min_fraction\":0.05,\"snow_feedback_memory_hours\":12.0,\"snow_detection_ratio\":0.5,\"regional_weather_model\":\"icon_d2\",\"regional_horizon_hours\":6.0,\"learning_days\":21,\"min_training_days\":5,\"max_ac_power_w\":0.0,\"nominal_total_peakpower_kw\":null,\"diagnostics_days\":7,\"archive_retention_days\":60,\"nowcast_enabled\":true,\"trend_enabled\":true,\"solar_response_enabled\":true,\"weather_response_enabled\":true,\"correction_mode\":\"auto\",\"validation_days\":7,\"min_validation_days\":3,\"min_validation_samples\":32,\"min_validation_improvement\":0.02,\"training_delay_minutes\":15,\"total_measurement_key\":null,\"total_curtailment_sensitive\":false,\"total_curtailment_key\":null,\"total_learning_guard_key\":null,\"total_learning_guard_max\":null,\"total_learning_guard_max_gap_seconds\":600},\"pvforecastimport\":{\"import_file_path\":null,\"import_json\":null},\"vrm\":{\"token\":\"your-token\",\"site_id\":12345},\"homeassistant\":{\"base_url\":null,\"token\":null,\"entity_id\":\"sensor.pv_forecast\",\"attribute\":\"forecast\",\"datetime_key\":\"datetime\",\"value_key\":\"watts\",\"value_unit\":\"W\"},\"pvlib\":{},\"pvnode\":{\"api_key\":\"\",\"site_id\":null,\"forecast_days\":2},\"forecastsolar\":{\"api_key\":null},\"solcast\":{\"api_key\":\"\",\"site_id\":\"\"},\"planes\":null,\"max_planes\":0},\"ctx\":{\"error\":\"pvforecast.akkudoktor settings must be an object\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
      }
     },
     "state": {
      "repr": {
-      "ok": "PVForecastCommonSettings(provider=None, akkudoktor=PVForecastAkkudoktorLocalCommonSettings(backend='remote', resolution_minutes=15, forecast_days=None, past_days=None, weather_models=['best_match'], transposition_model='perez', albedo=0.25, inverter_efficiency=0.96, temperature_coefficient=-0.36, apply_iam=True, shift_to_interval_start=True, calibration_enabled=False, calibration_days=30, calibration_reference_days=30, calibration_outage_filter_enabled=True, calibration_outage_threshold=0.55, calibration_min_healthy_days=3, calibration_azimuth_bin_degrees=45, calibration_prior_kwh=5.0, calibration_min_factor=0.5, calibration_max_factor=1.5, snow_enabled=False, snow_lookback_days=7, snow_threshold_snowfall_cm_per_hour=0.5, snow_threshold_depth_cm=1.0, snow_feedback_enabled=True, snow_feedback_gain=0.8, snow_feedback_min_fraction=0.05, snow_feedback_memory_hours=12.0, snow_detection_ratio=0.5), adaptive=PVForecastAdaptiveAkkudoktorCommonSettings(backend='local', resolution_minutes=15, forecast_days=None, past_days=None, weather_models=['best_match', 'icon_d2'], transposition_model='perez', albedo=0.25, inverter_efficiency=0.96, temperature_coefficient=-0.36, apply_iam=True, shift_to_interval_start=True, calibration_enabled=False, calibration_days=30, calibration_reference_days=30, calibration_outage_filter_enabled=True, calibration_outage_threshold=0.55, calibration_min_healthy_days=3, calibration_azimuth_bin_degrees=45, calibration_prior_kwh=5.0, calibration_min_factor=0.5, calibration_max_factor=1.5, snow_enabled=False, snow_lookback_days=7, snow_threshold_snowfall_cm_per_hour=0.5, snow_threshold_depth_cm=1.0, snow_feedback_enabled=True, snow_feedback_gain=0.8, snow_feedback_min_fraction=0.05, snow_feedback_memory_hours=12.0, snow_detection_ratio=0.5, regional_weather_model='icon_d2', regional_horizon_hours=6, learning_days=21, min_training_days=5, max_ac_power_w=0, nominal_total_peakpower_kw=None, diagnostics_days=7, archive_retention_days=60, nowcast_enabled=True, trend_enabled=True, solar_response_enabled=True, weather_response_enabled=True, correction_mode='auto', validation_days=7, min_validation_days=3, min_validation_samples=32, min_validation_improvement=0.02, training_delay_minutes=15, total_measurement_key=None, total_curtailment_sensitive=False, total_curtailment_key=None, total_learning_guard_key=None, total_learning_guard_max=None, total_learning_guard_max_gap_seconds=600), pvforecastimport=PVForecastImportCommonSettings(import_file_path=None, import_json=None), vrm=PVForecastVrmCommonSettings(token='your-token', site_id=12345), homeassistant=PVForecastHomeAssistantCommonSettings(entity_id='sensor.pv_forecast', attribute='forecast', datetime_key='datetime', value_key='watts', value_unit='W', base_url=None, token=None), pvlib=PVForecastPVLibCommonSettings(), pvnode=PVForecastPVNodeCommonSettings(api_key='', site_id=None, forecast_days=2), forecastsolar=PVForecastForecastSolarCommonSettings(api_key=None), solcast=PVForecastSolcastCommonSettings(api_key='', site_id=''), planes=None, max_planes=0, providers=['PVForecastAkkudoktor', 'PVForecastAdaptiveAkkudoktor', 'PVForecastForecastSolar', 'PVForecastHomeAssistant', 'PVForecastImport', 'PVForecastPVLib', 'PVForecastPVNode', 'PVForecastSolcast', 'PVForecastVrm'], planes_peakpower=[], planes_azimuth=[], planes_tilt=[], planes_userhorizon=[], planes_inverter_paco=[])"
+      "ok": "PVForecastCommonSettings(provider=None, akkudoktor=PVForecastAkkudoktorLocalCommonSettings(backend='local', resolution_minutes=15, forecast_days=None, past_days=None, weather_models=['best_match'], transposition_model='perez', albedo=0.25, inverter_efficiency=0.96, temperature_coefficient=-0.36, apply_iam=True, shift_to_interval_start=True, calibration_enabled=False, calibration_days=30, calibration_reference_days=30, calibration_outage_filter_enabled=True, calibration_outage_threshold=0.55, calibration_min_healthy_days=3, calibration_azimuth_bin_degrees=45, calibration_prior_kwh=5.0, calibration_min_factor=0.5, calibration_max_factor=1.5, snow_enabled=False, snow_lookback_days=7, snow_threshold_snowfall_cm_per_hour=0.5, snow_threshold_depth_cm=1.0, snow_feedback_enabled=True, snow_feedback_gain=0.8, snow_feedback_min_fraction=0.05, snow_feedback_memory_hours=12.0, snow_detection_ratio=0.5), adaptive=PVForecastAdaptiveAkkudoktorCommonSettings(backend='local', resolution_minutes=15, forecast_days=None, past_days=None, weather_models=['best_match', 'icon_d2'], transposition_model='perez', albedo=0.25, inverter_efficiency=0.96, temperature_coefficient=-0.36, apply_iam=True, shift_to_interval_start=True, calibration_enabled=False, calibration_days=30, calibration_reference_days=30, calibration_outage_filter_enabled=True, calibration_outage_threshold=0.55, calibration_min_healthy_days=3, calibration_azimuth_bin_degrees=45, calibration_prior_kwh=5.0, calibration_min_factor=0.5, calibration_max_factor=1.5, snow_enabled=False, snow_lookback_days=7, snow_threshold_snowfall_cm_per_hour=0.5, snow_threshold_depth_cm=1.0, snow_feedback_enabled=True, snow_feedback_gain=0.8, snow_feedback_min_fraction=0.05, snow_feedback_memory_hours=12.0, snow_detection_ratio=0.5, regional_weather_model='icon_d2', regional_horizon_hours=6, learning_days=21, min_training_days=5, max_ac_power_w=0, nominal_total_peakpower_kw=None, diagnostics_days=7, archive_retention_days=60, nowcast_enabled=True, trend_enabled=True, solar_response_enabled=True, weather_response_enabled=True, correction_mode='auto', validation_days=7, min_validation_days=3, min_validation_samples=32, min_validation_improvement=0.02, training_delay_minutes=15, total_measurement_key=None, total_curtailment_sensitive=False, total_curtailment_key=None, total_learning_guard_key=None, total_learning_guard_max=None, total_learning_guard_max_gap_seconds=600), pvforecastimport=PVForecastImportCommonSettings(import_file_path=None, import_json=None), vrm=PVForecastVrmCommonSettings(token='your-token', site_id=12345), homeassistant=PVForecastHomeAssistantCommonSettings(base_url=None, token=None, entity_id='sensor.pv_forecast', attribute='forecast', datetime_key='datetime', value_key='watts', value_unit='W'), pvlib=PVForecastPVLibCommonSettings(), pvnode=PVForecastPVNodeCommonSettings(api_key='', site_id=None, forecast_days=2), forecastsolar=PVForecastForecastSolarCommonSettings(api_key=None), solcast=PVForecastSolcastCommonSettings(api_key='', site_id=''), planes=None, max_planes=0, providers=['PVForecastAkkudoktor', 'PVForecastAdaptiveAkkudoktor', 'PVForecastForecastSolar', 'PVForecastHomeAssistant', 'PVForecastImport', 'PVForecastPVLib', 'PVForecastPVNode', 'PVForecastSolcast', 'PVForecastVrm'], planes_peakpower=[], planes_azimuth=[], planes_tilt=[], planes_userhorizon=[], planes_inverter_paco=[])"
      },
      "fields_set": [],
      "value": [
@@ -3368,7 +3368,7 @@
         "model",
         "PVForecastAkkudoktorLocalCommonSettings",
         {
-         "backend": "remote",
+         "backend": "local",
          "resolution_minutes": 15,
          "forecast_days": null,
          "past_days": null,
@@ -3488,13 +3488,13 @@
         "model",
         "PVForecastHomeAssistantCommonSettings",
         {
+         "base_url": null,
+         "token": null,
          "entity_id": "sensor.pv_forecast",
          "attribute": "forecast",
          "datetime_key": "datetime",
          "value_key": "watts",
-         "value_unit": "W",
-         "base_url": null,
-         "token": null
+         "value_unit": "W"
         },
         [],
         null
@@ -3546,7 +3546,7 @@
       "ok": {
        "provider": null,
        "akkudoktor": {
-        "backend": "remote",
+        "backend": "local",
         "resolution_minutes": 15,
         "forecast_days": null,
         "past_days": null,
@@ -3642,13 +3642,13 @@
         "site_id": 12345
        },
        "homeassistant": {
+        "base_url": null,
+        "token": null,
         "entity_id": "sensor.pv_forecast",
         "attribute": "forecast",
         "datetime_key": "datetime",
         "value_key": "watts",
-        "value_unit": "W",
-        "base_url": null,
-        "token": null
+        "value_unit": "W"
        },
        "pvlib": {},
        "pvnode": {
@@ -3677,7 +3677,7 @@
       "ok": {
        "provider": null,
        "akkudoktor": {
-        "backend": "remote",
+        "backend": "local",
         "resolution_minutes": 15,
         "forecast_days": null,
         "past_days": null,
@@ -3773,13 +3773,13 @@
         "site_id": 12345
        },
        "homeassistant": {
+        "base_url": null,
+        "token": null,
         "entity_id": "sensor.pv_forecast",
         "attribute": "forecast",
         "datetime_key": "datetime",
         "value_key": "watts",
-        "value_unit": "W",
-        "base_url": null,
-        "token": null
+        "value_unit": "W"
        },
        "pvlib": {},
        "pvnode": {
@@ -3805,7 +3805,7 @@
       }
      },
      "dump_json": {
-      "ok": "{\"provider\":null,\"akkudoktor\":{\"backend\":\"remote\",\"resolution_minutes\":15,\"forecast_days\":null,\"past_days\":null,\"weather_models\":[\"best_match\"],\"transposition_model\":\"perez\",\"albedo\":0.25,\"inverter_efficiency\":0.96,\"temperature_coefficient\":-0.36,\"apply_iam\":true,\"shift_to_interval_start\":true,\"calibration_enabled\":false,\"calibration_days\":30,\"calibration_reference_days\":30,\"calibration_outage_filter_enabled\":true,\"calibration_outage_threshold\":0.55,\"calibration_min_healthy_days\":3,\"calibration_azimuth_bin_degrees\":45,\"calibration_prior_kwh\":5.0,\"calibration_min_factor\":0.5,\"calibration_max_factor\":1.5,\"snow_enabled\":false,\"snow_lookback_days\":7,\"snow_threshold_snowfall_cm_per_hour\":0.5,\"snow_threshold_depth_cm\":1.0,\"snow_feedback_enabled\":true,\"snow_feedback_gain\":0.8,\"snow_feedback_min_fraction\":0.05,\"snow_feedback_memory_hours\":12.0,\"snow_detection_ratio\":0.5},\"adaptive\":{\"backend\":\"local\",\"resolution_minutes\":15,\"forecast_days\":null,\"past_days\":null,\"weather_models\":[\"best_match\",\"icon_d2\"],\"transposition_model\":\"perez\",\"albedo\":0.25,\"inverter_efficiency\":0.96,\"temperature_coefficient\":-0.36,\"apply_iam\":true,\"shift_to_interval_start\":true,\"calibration_enabled\":false,\"calibration_days\":30,\"calibration_reference_days\":30,\"calibration_outage_filter_enabled\":true,\"calibration_outage_threshold\":0.55,\"calibration_min_healthy_days\":3,\"calibration_azimuth_bin_degrees\":45,\"calibration_prior_kwh\":5.0,\"calibration_min_factor\":0.5,\"calibration_max_factor\":1.5,\"snow_enabled\":false,\"snow_lookback_days\":7,\"snow_threshold_snowfall_cm_per_hour\":0.5,\"snow_threshold_depth_cm\":1.0,\"snow_feedback_enabled\":true,\"snow_feedback_gain\":0.8,\"snow_feedback_min_fraction\":0.05,\"snow_feedback_memory_hours\":12.0,\"snow_detection_ratio\":0.5,\"regional_weather_model\":\"icon_d2\",\"regional_horizon_hours\":6.0,\"learning_days\":21,\"min_training_days\":5,\"max_ac_power_w\":0.0,\"nominal_total_peakpower_kw\":null,\"diagnostics_days\":7,\"archive_retention_days\":60,\"nowcast_enabled\":true,\"trend_enabled\":true,\"solar_response_enabled\":true,\"weather_response_enabled\":true,\"correction_mode\":\"auto\",\"validation_days\":7,\"min_validation_days\":3,\"min_validation_samples\":32,\"min_validation_improvement\":0.02,\"training_delay_minutes\":15,\"total_measurement_key\":null,\"total_curtailment_sensitive\":false,\"total_curtailment_key\":null,\"total_learning_guard_key\":null,\"total_learning_guard_max\":null,\"total_learning_guard_max_gap_seconds\":600},\"pvforecastimport\":{\"import_file_path\":null,\"import_json\":null},\"vrm\":{\"token\":\"your-token\",\"site_id\":12345},\"homeassistant\":{\"entity_id\":\"sensor.pv_forecast\",\"attribute\":\"forecast\",\"datetime_key\":\"datetime\",\"value_key\":\"watts\",\"value_unit\":\"W\",\"base_url\":null,\"token\":null},\"pvlib\":{},\"pvnode\":{\"api_key\":\"\",\"site_id\":null,\"forecast_days\":2},\"forecastsolar\":{\"api_key\":null},\"solcast\":{\"api_key\":\"\",\"site_id\":\"\"},\"planes\":null,\"max_planes\":0,\"providers\":[\"PVForecastAkkudoktor\",\"PVForecastAdaptiveAkkudoktor\",\"PVForecastForecastSolar\",\"PVForecastHomeAssistant\",\"PVForecastImport\",\"PVForecastPVLib\",\"PVForecastPVNode\",\"PVForecastSolcast\",\"PVForecastVrm\"],\"planes_peakpower\":[],\"planes_azimuth\":[],\"planes_tilt\":[],\"planes_userhorizon\":[],\"planes_inverter_paco\":[]}"
+      "ok": "{\"provider\":null,\"akkudoktor\":{\"backend\":\"local\",\"resolution_minutes\":15,\"forecast_days\":null,\"past_days\":null,\"weather_models\":[\"best_match\"],\"transposition_model\":\"perez\",\"albedo\":0.25,\"inverter_efficiency\":0.96,\"temperature_coefficient\":-0.36,\"apply_iam\":true,\"shift_to_interval_start\":true,\"calibration_enabled\":false,\"calibration_days\":30,\"calibration_reference_days\":30,\"calibration_outage_filter_enabled\":true,\"calibration_outage_threshold\":0.55,\"calibration_min_healthy_days\":3,\"calibration_azimuth_bin_degrees\":45,\"calibration_prior_kwh\":5.0,\"calibration_min_factor\":0.5,\"calibration_max_factor\":1.5,\"snow_enabled\":false,\"snow_lookback_days\":7,\"snow_threshold_snowfall_cm_per_hour\":0.5,\"snow_threshold_depth_cm\":1.0,\"snow_feedback_enabled\":true,\"snow_feedback_gain\":0.8,\"snow_feedback_min_fraction\":0.05,\"snow_feedback_memory_hours\":12.0,\"snow_detection_ratio\":0.5},\"adaptive\":{\"backend\":\"local\",\"resolution_minutes\":15,\"forecast_days\":null,\"past_days\":null,\"weather_models\":[\"best_match\",\"icon_d2\"],\"transposition_model\":\"perez\",\"albedo\":0.25,\"inverter_efficiency\":0.96,\"temperature_coefficient\":-0.36,\"apply_iam\":true,\"shift_to_interval_start\":true,\"calibration_enabled\":false,\"calibration_days\":30,\"calibration_reference_days\":30,\"calibration_outage_filter_enabled\":true,\"calibration_outage_threshold\":0.55,\"calibration_min_healthy_days\":3,\"calibration_azimuth_bin_degrees\":45,\"calibration_prior_kwh\":5.0,\"calibration_min_factor\":0.5,\"calibration_max_factor\":1.5,\"snow_enabled\":false,\"snow_lookback_days\":7,\"snow_threshold_snowfall_cm_per_hour\":0.5,\"snow_threshold_depth_cm\":1.0,\"snow_feedback_enabled\":true,\"snow_feedback_gain\":0.8,\"snow_feedback_min_fraction\":0.05,\"snow_feedback_memory_hours\":12.0,\"snow_detection_ratio\":0.5,\"regional_weather_model\":\"icon_d2\",\"regional_horizon_hours\":6.0,\"learning_days\":21,\"min_training_days\":5,\"max_ac_power_w\":0.0,\"nominal_total_peakpower_kw\":null,\"diagnostics_days\":7,\"archive_retention_days\":60,\"nowcast_enabled\":true,\"trend_enabled\":true,\"solar_response_enabled\":true,\"weather_response_enabled\":true,\"correction_mode\":\"auto\",\"validation_days\":7,\"min_validation_days\":3,\"min_validation_samples\":32,\"min_validation_improvement\":0.02,\"training_delay_minutes\":15,\"total_measurement_key\":null,\"total_curtailment_sensitive\":false,\"total_curtailment_key\":null,\"total_learning_guard_key\":null,\"total_learning_guard_max\":null,\"total_learning_guard_max_gap_seconds\":600},\"pvforecastimport\":{\"import_file_path\":null,\"import_json\":null},\"vrm\":{\"token\":\"your-token\",\"site_id\":12345},\"homeassistant\":{\"base_url\":null,\"token\":null,\"entity_id\":\"sensor.pv_forecast\",\"attribute\":\"forecast\",\"datetime_key\":\"datetime\",\"value_key\":\"watts\",\"value_unit\":\"W\"},\"pvlib\":{},\"pvnode\":{\"api_key\":\"\",\"site_id\":null,\"forecast_days\":2},\"forecastsolar\":{\"api_key\":null},\"solcast\":{\"api_key\":\"\",\"site_id\":\"\"},\"planes\":null,\"max_planes\":0,\"providers\":[\"PVForecastAkkudoktor\",\"PVForecastAdaptiveAkkudoktor\",\"PVForecastForecastSolar\",\"PVForecastHomeAssistant\",\"PVForecastImport\",\"PVForecastPVLib\",\"PVForecastPVNode\",\"PVForecastSolcast\",\"PVForecastVrm\"],\"planes_peakpower\":[],\"planes_azimuth\":[],\"planes_tilt\":[],\"planes_userhorizon\":[],\"planes_inverter_paco\":[]}"
      }
     }
    }
@@ -3827,7 +3827,7 @@
     "ok": true,
     "state": {
      "repr": {
-      "ok": "PVForecastCommonSettings(provider=None, akkudoktor=PVForecastAkkudoktorLocalCommonSettings(backend='remote', resolution_minutes=15, forecast_days=None, past_days=None, weather_models=['best_match'], transposition_model='perez', albedo=0.25, inverter_efficiency=0.96, temperature_coefficient=-0.36, apply_iam=True, shift_to_interval_start=True, calibration_enabled=False, calibration_days=30, calibration_reference_days=30, calibration_outage_filter_enabled=True, calibration_outage_threshold=0.55, calibration_min_healthy_days=3, calibration_azimuth_bin_degrees=45, calibration_prior_kwh=5.0, calibration_min_factor=0.5, calibration_max_factor=1.5, snow_enabled=False, snow_lookback_days=7, snow_threshold_snowfall_cm_per_hour=0.5, snow_threshold_depth_cm=1.0, snow_feedback_enabled=True, snow_feedback_gain=0.8, snow_feedback_min_fraction=0.05, snow_feedback_memory_hours=12.0, snow_detection_ratio=0.5), adaptive=PVForecastAdaptiveAkkudoktorCommonSettings(backend='local', resolution_minutes=15, forecast_days=None, past_days=None, weather_models=['best_match', 'icon_d2'], transposition_model='perez', albedo=0.25, inverter_efficiency=0.96, temperature_coefficient=-0.36, apply_iam=True, shift_to_interval_start=True, calibration_enabled=False, calibration_days=30, calibration_reference_days=30, calibration_outage_filter_enabled=True, calibration_outage_threshold=0.55, calibration_min_healthy_days=3, calibration_azimuth_bin_degrees=45, calibration_prior_kwh=5.0, calibration_min_factor=0.5, calibration_max_factor=1.5, snow_enabled=False, snow_lookback_days=7, snow_threshold_snowfall_cm_per_hour=0.5, snow_threshold_depth_cm=1.0, snow_feedback_enabled=True, snow_feedback_gain=0.8, snow_feedback_min_fraction=0.05, snow_feedback_memory_hours=12.0, snow_detection_ratio=0.5, regional_weather_model='icon_d2', regional_horizon_hours=6, learning_days=21, min_training_days=5, max_ac_power_w=0, nominal_total_peakpower_kw=None, diagnostics_days=7, archive_retention_days=60, nowcast_enabled=True, trend_enabled=True, solar_response_enabled=True, weather_response_enabled=True, correction_mode='auto', validation_days=7, min_validation_days=3, min_validation_samples=32, min_validation_improvement=0.02, training_delay_minutes=15, total_measurement_key=None, total_curtailment_sensitive=False, total_curtailment_key=None, total_learning_guard_key=None, total_learning_guard_max=None, total_learning_guard_max_gap_seconds=600), pvforecastimport=PVForecastImportCommonSettings(import_file_path=None, import_json=None), vrm=PVForecastVrmCommonSettings(token='your-token', site_id=12345), homeassistant=PVForecastHomeAssistantCommonSettings(entity_id='sensor.pv_forecast', attribute='forecast', datetime_key='datetime', value_key='watts', value_unit='W', base_url=None, token=None), pvlib=PVForecastPVLibCommonSettings(), pvnode=PVForecastPVNodeCommonSettings(api_key='', site_id=None, forecast_days=2), forecastsolar=PVForecastForecastSolarCommonSettings(api_key=None), solcast=PVForecastSolcastCommonSettings(api_key='', site_id=''), planes=[PVForecastPlaneSetting(name=None, measurement_key=None, nowcast_reference=False, curtailment_sensitive=False, parameters_estimated=False, correction_group=None, curtailment_key=None, learning_guard_key=None, learning_guard_max=None, learning_guard_max_gap_seconds=600, surface_tilt=30.0, surface_azimuth=180.0, userhorizon=None, peakpower=2.0, pvtechchoice='crystSi', mountingplace='building', loss=14.0, trackingtype=None, optimal_surface_tilt=False, optimalangles=False, albedo=0.2, module_model=None, inverter_model=None, inverter_paco=None, modules_per_string=None, strings_per_inverter=None)], max_planes=0, providers=['PVForecastAkkudoktor', 'PVForecastAdaptiveAkkudoktor', 'PVForecastForecastSolar', 'PVForecastHomeAssistant', 'PVForecastImport', 'PVForecastPVLib', 'PVForecastPVNode', 'PVForecastSolcast', 'PVForecastVrm'], planes_peakpower=[2.0], planes_azimuth=[180.0], planes_tilt=[30.0], planes_userhorizon=[[0.0, 0.0]], planes_inverter_paco=[25000.0])"
+      "ok": "PVForecastCommonSettings(provider=None, akkudoktor=PVForecastAkkudoktorLocalCommonSettings(backend='local', resolution_minutes=15, forecast_days=None, past_days=None, weather_models=['best_match'], transposition_model='perez', albedo=0.25, inverter_efficiency=0.96, temperature_coefficient=-0.36, apply_iam=True, shift_to_interval_start=True, calibration_enabled=False, calibration_days=30, calibration_reference_days=30, calibration_outage_filter_enabled=True, calibration_outage_threshold=0.55, calibration_min_healthy_days=3, calibration_azimuth_bin_degrees=45, calibration_prior_kwh=5.0, calibration_min_factor=0.5, calibration_max_factor=1.5, snow_enabled=False, snow_lookback_days=7, snow_threshold_snowfall_cm_per_hour=0.5, snow_threshold_depth_cm=1.0, snow_feedback_enabled=True, snow_feedback_gain=0.8, snow_feedback_min_fraction=0.05, snow_feedback_memory_hours=12.0, snow_detection_ratio=0.5), adaptive=PVForecastAdaptiveAkkudoktorCommonSettings(backend='local', resolution_minutes=15, forecast_days=None, past_days=None, weather_models=['best_match', 'icon_d2'], transposition_model='perez', albedo=0.25, inverter_efficiency=0.96, temperature_coefficient=-0.36, apply_iam=True, shift_to_interval_start=True, calibration_enabled=False, calibration_days=30, calibration_reference_days=30, calibration_outage_filter_enabled=True, calibration_outage_threshold=0.55, calibration_min_healthy_days=3, calibration_azimuth_bin_degrees=45, calibration_prior_kwh=5.0, calibration_min_factor=0.5, calibration_max_factor=1.5, snow_enabled=False, snow_lookback_days=7, snow_threshold_snowfall_cm_per_hour=0.5, snow_threshold_depth_cm=1.0, snow_feedback_enabled=True, snow_feedback_gain=0.8, snow_feedback_min_fraction=0.05, snow_feedback_memory_hours=12.0, snow_detection_ratio=0.5, regional_weather_model='icon_d2', regional_horizon_hours=6, learning_days=21, min_training_days=5, max_ac_power_w=0, nominal_total_peakpower_kw=None, diagnostics_days=7, archive_retention_days=60, nowcast_enabled=True, trend_enabled=True, solar_response_enabled=True, weather_response_enabled=True, correction_mode='auto', validation_days=7, min_validation_days=3, min_validation_samples=32, min_validation_improvement=0.02, training_delay_minutes=15, total_measurement_key=None, total_curtailment_sensitive=False, total_curtailment_key=None, total_learning_guard_key=None, total_learning_guard_max=None, total_learning_guard_max_gap_seconds=600), pvforecastimport=PVForecastImportCommonSettings(import_file_path=None, import_json=None), vrm=PVForecastVrmCommonSettings(token='your-token', site_id=12345), homeassistant=PVForecastHomeAssistantCommonSettings(base_url=None, token=None, entity_id='sensor.pv_forecast', attribute='forecast', datetime_key='datetime', value_key='watts', value_unit='W'), pvlib=PVForecastPVLibCommonSettings(), pvnode=PVForecastPVNodeCommonSettings(api_key='', site_id=None, forecast_days=2), forecastsolar=PVForecastForecastSolarCommonSettings(api_key=None), solcast=PVForecastSolcastCommonSettings(api_key='', site_id=''), planes=[PVForecastPlaneSetting(name=None, measurement_key=None, nowcast_reference=False, curtailment_sensitive=False, parameters_estimated=False, correction_group=None, curtailment_key=None, learning_guard_key=None, learning_guard_max=None, learning_guard_max_gap_seconds=600, surface_tilt=30.0, surface_azimuth=180.0, userhorizon=None, peakpower=2.0, pvtechchoice='crystSi', mountingplace='building', loss=14.0, trackingtype=None, optimal_surface_tilt=False, optimalangles=False, albedo=0.2, module_model=None, inverter_model=None, inverter_paco=None, modules_per_string=None, strings_per_inverter=None)], max_planes=0, providers=['PVForecastAkkudoktor', 'PVForecastAdaptiveAkkudoktor', 'PVForecastForecastSolar', 'PVForecastHomeAssistant', 'PVForecastImport', 'PVForecastPVLib', 'PVForecastPVNode', 'PVForecastSolcast', 'PVForecastVrm'], planes_peakpower=[2.0], planes_azimuth=[180.0], planes_tilt=[30.0], planes_userhorizon=[[0.0, 0.0]], planes_inverter_paco=[25000.0])"
      },
      "fields_set": ["planes"],
      "value": [
@@ -3839,7 +3839,7 @@
         "model",
         "PVForecastAkkudoktorLocalCommonSettings",
         {
-         "backend": "remote",
+         "backend": "local",
          "resolution_minutes": 15,
          "forecast_days": null,
          "past_days": null,
@@ -3959,13 +3959,13 @@
         "model",
         "PVForecastHomeAssistantCommonSettings",
         {
+         "base_url": null,
+         "token": null,
          "entity_id": "sensor.pv_forecast",
          "attribute": "forecast",
          "datetime_key": "datetime",
          "value_key": "watts",
-         "value_unit": "W",
-         "base_url": null,
-         "token": null
+         "value_unit": "W"
         },
         [],
         null
@@ -4053,7 +4053,7 @@
       "ok": {
        "provider": null,
        "akkudoktor": {
-        "backend": "remote",
+        "backend": "local",
         "resolution_minutes": 15,
         "forecast_days": null,
         "past_days": null,
@@ -4149,13 +4149,13 @@
         "site_id": 12345
        },
        "homeassistant": {
+        "base_url": null,
+        "token": null,
         "entity_id": "sensor.pv_forecast",
         "attribute": "forecast",
         "datetime_key": "datetime",
         "value_key": "watts",
-        "value_unit": "W",
-        "base_url": null,
-        "token": null
+        "value_unit": "W"
        },
        "pvlib": {},
        "pvnode": {
@@ -4233,7 +4233,7 @@
       "ok": {
        "provider": null,
        "akkudoktor": {
-        "backend": "remote",
+        "backend": "local",
         "resolution_minutes": 15,
         "forecast_days": null,
         "past_days": null,
@@ -4329,13 +4329,13 @@
         "site_id": 12345
        },
        "homeassistant": {
+        "base_url": null,
+        "token": null,
         "entity_id": "sensor.pv_forecast",
         "attribute": "forecast",
         "datetime_key": "datetime",
         "value_key": "watts",
-        "value_unit": "W",
-        "base_url": null,
-        "token": null
+        "value_unit": "W"
        },
        "pvlib": {},
        "pvnode": {
@@ -4410,7 +4410,7 @@
       }
      },
      "dump_json": {
-      "ok": "{\"provider\":null,\"akkudoktor\":{\"backend\":\"remote\",\"resolution_minutes\":15,\"forecast_days\":null,\"past_days\":null,\"weather_models\":[\"best_match\"],\"transposition_model\":\"perez\",\"albedo\":0.25,\"inverter_efficiency\":0.96,\"temperature_coefficient\":-0.36,\"apply_iam\":true,\"shift_to_interval_start\":true,\"calibration_enabled\":false,\"calibration_days\":30,\"calibration_reference_days\":30,\"calibration_outage_filter_enabled\":true,\"calibration_outage_threshold\":0.55,\"calibration_min_healthy_days\":3,\"calibration_azimuth_bin_degrees\":45,\"calibration_prior_kwh\":5.0,\"calibration_min_factor\":0.5,\"calibration_max_factor\":1.5,\"snow_enabled\":false,\"snow_lookback_days\":7,\"snow_threshold_snowfall_cm_per_hour\":0.5,\"snow_threshold_depth_cm\":1.0,\"snow_feedback_enabled\":true,\"snow_feedback_gain\":0.8,\"snow_feedback_min_fraction\":0.05,\"snow_feedback_memory_hours\":12.0,\"snow_detection_ratio\":0.5},\"adaptive\":{\"backend\":\"local\",\"resolution_minutes\":15,\"forecast_days\":null,\"past_days\":null,\"weather_models\":[\"best_match\",\"icon_d2\"],\"transposition_model\":\"perez\",\"albedo\":0.25,\"inverter_efficiency\":0.96,\"temperature_coefficient\":-0.36,\"apply_iam\":true,\"shift_to_interval_start\":true,\"calibration_enabled\":false,\"calibration_days\":30,\"calibration_reference_days\":30,\"calibration_outage_filter_enabled\":true,\"calibration_outage_threshold\":0.55,\"calibration_min_healthy_days\":3,\"calibration_azimuth_bin_degrees\":45,\"calibration_prior_kwh\":5.0,\"calibration_min_factor\":0.5,\"calibration_max_factor\":1.5,\"snow_enabled\":false,\"snow_lookback_days\":7,\"snow_threshold_snowfall_cm_per_hour\":0.5,\"snow_threshold_depth_cm\":1.0,\"snow_feedback_enabled\":true,\"snow_feedback_gain\":0.8,\"snow_feedback_min_fraction\":0.05,\"snow_feedback_memory_hours\":12.0,\"snow_detection_ratio\":0.5,\"regional_weather_model\":\"icon_d2\",\"regional_horizon_hours\":6.0,\"learning_days\":21,\"min_training_days\":5,\"max_ac_power_w\":0.0,\"nominal_total_peakpower_kw\":null,\"diagnostics_days\":7,\"archive_retention_days\":60,\"nowcast_enabled\":true,\"trend_enabled\":true,\"solar_response_enabled\":true,\"weather_response_enabled\":true,\"correction_mode\":\"auto\",\"validation_days\":7,\"min_validation_days\":3,\"min_validation_samples\":32,\"min_validation_improvement\":0.02,\"training_delay_minutes\":15,\"total_measurement_key\":null,\"total_curtailment_sensitive\":false,\"total_curtailment_key\":null,\"total_learning_guard_key\":null,\"total_learning_guard_max\":null,\"total_learning_guard_max_gap_seconds\":600},\"pvforecastimport\":{\"import_file_path\":null,\"import_json\":null},\"vrm\":{\"token\":\"your-token\",\"site_id\":12345},\"homeassistant\":{\"entity_id\":\"sensor.pv_forecast\",\"attribute\":\"forecast\",\"datetime_key\":\"datetime\",\"value_key\":\"watts\",\"value_unit\":\"W\",\"base_url\":null,\"token\":null},\"pvlib\":{},\"pvnode\":{\"api_key\":\"\",\"site_id\":null,\"forecast_days\":2},\"forecastsolar\":{\"api_key\":null},\"solcast\":{\"api_key\":\"\",\"site_id\":\"\"},\"planes\":[{\"name\":null,\"measurement_key\":null,\"nowcast_reference\":false,\"curtailment_sensitive\":false,\"parameters_estimated\":false,\"correction_group\":null,\"curtailment_key\":null,\"learning_guard_key\":null,\"learning_guard_max\":null,\"learning_guard_max_gap_seconds\":600,\"surface_tilt\":30.0,\"surface_azimuth\":180.0,\"userhorizon\":null,\"peakpower\":2.0,\"pvtechchoice\":\"crystSi\",\"mountingplace\":\"building\",\"loss\":14.0,\"trackingtype\":null,\"optimal_surface_tilt\":false,\"optimalangles\":false,\"albedo\":0.2,\"module_model\":null,\"inverter_model\":null,\"inverter_paco\":null,\"modules_per_string\":null,\"strings_per_inverter\":null}],\"max_planes\":0,\"providers\":[\"PVForecastAkkudoktor\",\"PVForecastAdaptiveAkkudoktor\",\"PVForecastForecastSolar\",\"PVForecastHomeAssistant\",\"PVForecastImport\",\"PVForecastPVLib\",\"PVForecastPVNode\",\"PVForecastSolcast\",\"PVForecastVrm\"],\"planes_peakpower\":[2.0],\"planes_azimuth\":[180.0],\"planes_tilt\":[30.0],\"planes_userhorizon\":[[0.0,0.0]],\"planes_inverter_paco\":[25000.0]}"
+      "ok": "{\"provider\":null,\"akkudoktor\":{\"backend\":\"local\",\"resolution_minutes\":15,\"forecast_days\":null,\"past_days\":null,\"weather_models\":[\"best_match\"],\"transposition_model\":\"perez\",\"albedo\":0.25,\"inverter_efficiency\":0.96,\"temperature_coefficient\":-0.36,\"apply_iam\":true,\"shift_to_interval_start\":true,\"calibration_enabled\":false,\"calibration_days\":30,\"calibration_reference_days\":30,\"calibration_outage_filter_enabled\":true,\"calibration_outage_threshold\":0.55,\"calibration_min_healthy_days\":3,\"calibration_azimuth_bin_degrees\":45,\"calibration_prior_kwh\":5.0,\"calibration_min_factor\":0.5,\"calibration_max_factor\":1.5,\"snow_enabled\":false,\"snow_lookback_days\":7,\"snow_threshold_snowfall_cm_per_hour\":0.5,\"snow_threshold_depth_cm\":1.0,\"snow_feedback_enabled\":true,\"snow_feedback_gain\":0.8,\"snow_feedback_min_fraction\":0.05,\"snow_feedback_memory_hours\":12.0,\"snow_detection_ratio\":0.5},\"adaptive\":{\"backend\":\"local\",\"resolution_minutes\":15,\"forecast_days\":null,\"past_days\":null,\"weather_models\":[\"best_match\",\"icon_d2\"],\"transposition_model\":\"perez\",\"albedo\":0.25,\"inverter_efficiency\":0.96,\"temperature_coefficient\":-0.36,\"apply_iam\":true,\"shift_to_interval_start\":true,\"calibration_enabled\":false,\"calibration_days\":30,\"calibration_reference_days\":30,\"calibration_outage_filter_enabled\":true,\"calibration_outage_threshold\":0.55,\"calibration_min_healthy_days\":3,\"calibration_azimuth_bin_degrees\":45,\"calibration_prior_kwh\":5.0,\"calibration_min_factor\":0.5,\"calibration_max_factor\":1.5,\"snow_enabled\":false,\"snow_lookback_days\":7,\"snow_threshold_snowfall_cm_per_hour\":0.5,\"snow_threshold_depth_cm\":1.0,\"snow_feedback_enabled\":true,\"snow_feedback_gain\":0.8,\"snow_feedback_min_fraction\":0.05,\"snow_feedback_memory_hours\":12.0,\"snow_detection_ratio\":0.5,\"regional_weather_model\":\"icon_d2\",\"regional_horizon_hours\":6.0,\"learning_days\":21,\"min_training_days\":5,\"max_ac_power_w\":0.0,\"nominal_total_peakpower_kw\":null,\"diagnostics_days\":7,\"archive_retention_days\":60,\"nowcast_enabled\":true,\"trend_enabled\":true,\"solar_response_enabled\":true,\"weather_response_enabled\":true,\"correction_mode\":\"auto\",\"validation_days\":7,\"min_validation_days\":3,\"min_validation_samples\":32,\"min_validation_improvement\":0.02,\"training_delay_minutes\":15,\"total_measurement_key\":null,\"total_curtailment_sensitive\":false,\"total_curtailment_key\":null,\"total_learning_guard_key\":null,\"total_learning_guard_max\":null,\"total_learning_guard_max_gap_seconds\":600},\"pvforecastimport\":{\"import_file_path\":null,\"import_json\":null},\"vrm\":{\"token\":\"your-token\",\"site_id\":12345},\"homeassistant\":{\"base_url\":null,\"token\":null,\"entity_id\":\"sensor.pv_forecast\",\"attribute\":\"forecast\",\"datetime_key\":\"datetime\",\"value_key\":\"watts\",\"value_unit\":\"W\"},\"pvlib\":{},\"pvnode\":{\"api_key\":\"\",\"site_id\":null,\"forecast_days\":2},\"forecastsolar\":{\"api_key\":null},\"solcast\":{\"api_key\":\"\",\"site_id\":\"\"},\"planes\":[{\"name\":null,\"measurement_key\":null,\"nowcast_reference\":false,\"curtailment_sensitive\":false,\"parameters_estimated\":false,\"correction_group\":null,\"curtailment_key\":null,\"learning_guard_key\":null,\"learning_guard_max\":null,\"learning_guard_max_gap_seconds\":600,\"surface_tilt\":30.0,\"surface_azimuth\":180.0,\"userhorizon\":null,\"peakpower\":2.0,\"pvtechchoice\":\"crystSi\",\"mountingplace\":\"building\",\"loss\":14.0,\"trackingtype\":null,\"optimal_surface_tilt\":false,\"optimalangles\":false,\"albedo\":0.2,\"module_model\":null,\"inverter_model\":null,\"inverter_paco\":null,\"modules_per_string\":null,\"strings_per_inverter\":null}],\"max_planes\":0,\"providers\":[\"PVForecastAkkudoktor\",\"PVForecastAdaptiveAkkudoktor\",\"PVForecastForecastSolar\",\"PVForecastHomeAssistant\",\"PVForecastImport\",\"PVForecastPVLib\",\"PVForecastPVNode\",\"PVForecastSolcast\",\"PVForecastVrm\"],\"planes_peakpower\":[2.0],\"planes_azimuth\":[180.0],\"planes_tilt\":[30.0],\"planes_userhorizon\":[[0.0,0.0]],\"planes_inverter_paco\":[25000.0]}"
      }
     }
    }
@@ -4467,7 +4467,7 @@
     },
     "state": {
      "repr": {
-      "ok": "PVForecastCommonSettings(provider=None, akkudoktor=PVForecastAkkudoktorLocalCommonSettings(backend='remote', resolution_minutes=15, forecast_days=None, past_days=None, weather_models=['best_match'], transposition_model='perez', albedo=0.25, inverter_efficiency=0.96, temperature_coefficient=-0.36, apply_iam=True, shift_to_interval_start=True, calibration_enabled=False, calibration_days=30, calibration_reference_days=30, calibration_outage_filter_enabled=True, calibration_outage_threshold=0.55, calibration_min_healthy_days=3, calibration_azimuth_bin_degrees=45, calibration_prior_kwh=5.0, calibration_min_factor=0.5, calibration_max_factor=1.5, snow_enabled=False, snow_lookback_days=7, snow_threshold_snowfall_cm_per_hour=0.5, snow_threshold_depth_cm=1.0, snow_feedback_enabled=True, snow_feedback_gain=0.8, snow_feedback_min_fraction=0.05, snow_feedback_memory_hours=12.0, snow_detection_ratio=0.5), adaptive=PVForecastAdaptiveAkkudoktorCommonSettings(backend='local', resolution_minutes=15, forecast_days=None, past_days=None, weather_models=['best_match', 'icon_d2'], transposition_model='perez', albedo=0.25, inverter_efficiency=0.96, temperature_coefficient=-0.36, apply_iam=True, shift_to_interval_start=True, calibration_enabled=False, calibration_days=30, calibration_reference_days=30, calibration_outage_filter_enabled=True, calibration_outage_threshold=0.55, calibration_min_healthy_days=3, calibration_azimuth_bin_degrees=45, calibration_prior_kwh=5.0, calibration_min_factor=0.5, calibration_max_factor=1.5, snow_enabled=False, snow_lookback_days=7, snow_threshold_snowfall_cm_per_hour=0.5, snow_threshold_depth_cm=1.0, snow_feedback_enabled=True, snow_feedback_gain=0.8, snow_feedback_min_fraction=0.05, snow_feedback_memory_hours=12.0, snow_detection_ratio=0.5, regional_weather_model='icon_d2', regional_horizon_hours=6, learning_days=21, min_training_days=5, max_ac_power_w=0, nominal_total_peakpower_kw=None, diagnostics_days=7, archive_retention_days=60, nowcast_enabled=True, trend_enabled=True, solar_response_enabled=True, weather_response_enabled=True, correction_mode='auto', validation_days=7, min_validation_days=3, min_validation_samples=32, min_validation_improvement=0.02, training_delay_minutes=15, total_measurement_key=None, total_curtailment_sensitive=False, total_curtailment_key=None, total_learning_guard_key=None, total_learning_guard_max=None, total_learning_guard_max_gap_seconds=600), pvforecastimport=PVForecastImportCommonSettings(import_file_path=None, import_json=None), vrm=PVForecastVrmCommonSettings(token='your-token', site_id=12345), homeassistant=PVForecastHomeAssistantCommonSettings(entity_id='sensor.pv_forecast', attribute='forecast', datetime_key='datetime', value_key='watts', value_unit='W', base_url=None, token=None), pvlib=PVForecastPVLibCommonSettings(), pvnode=PVForecastPVNodeCommonSettings(api_key='', site_id=None, forecast_days=2), forecastsolar=PVForecastForecastSolarCommonSettings(api_key=None), solcast=PVForecastSolcastCommonSettings(api_key='', site_id=''), planes=None, max_planes=0, providers=['PVForecastAkkudoktor', 'PVForecastAdaptiveAkkudoktor', 'PVForecastForecastSolar', 'PVForecastHomeAssistant', 'PVForecastImport', 'PVForecastPVLib', 'PVForecastPVNode', 'PVForecastSolcast', 'PVForecastVrm'], planes_peakpower=[], planes_azimuth=[], planes_tilt=[], planes_userhorizon=[], planes_inverter_paco=[])"
+      "ok": "PVForecastCommonSettings(provider=None, akkudoktor=PVForecastAkkudoktorLocalCommonSettings(backend='local', resolution_minutes=15, forecast_days=None, past_days=None, weather_models=['best_match'], transposition_model='perez', albedo=0.25, inverter_efficiency=0.96, temperature_coefficient=-0.36, apply_iam=True, shift_to_interval_start=True, calibration_enabled=False, calibration_days=30, calibration_reference_days=30, calibration_outage_filter_enabled=True, calibration_outage_threshold=0.55, calibration_min_healthy_days=3, calibration_azimuth_bin_degrees=45, calibration_prior_kwh=5.0, calibration_min_factor=0.5, calibration_max_factor=1.5, snow_enabled=False, snow_lookback_days=7, snow_threshold_snowfall_cm_per_hour=0.5, snow_threshold_depth_cm=1.0, snow_feedback_enabled=True, snow_feedback_gain=0.8, snow_feedback_min_fraction=0.05, snow_feedback_memory_hours=12.0, snow_detection_ratio=0.5), adaptive=PVForecastAdaptiveAkkudoktorCommonSettings(backend='local', resolution_minutes=15, forecast_days=None, past_days=None, weather_models=['best_match', 'icon_d2'], transposition_model='perez', albedo=0.25, inverter_efficiency=0.96, temperature_coefficient=-0.36, apply_iam=True, shift_to_interval_start=True, calibration_enabled=False, calibration_days=30, calibration_reference_days=30, calibration_outage_filter_enabled=True, calibration_outage_threshold=0.55, calibration_min_healthy_days=3, calibration_azimuth_bin_degrees=45, calibration_prior_kwh=5.0, calibration_min_factor=0.5, calibration_max_factor=1.5, snow_enabled=False, snow_lookback_days=7, snow_threshold_snowfall_cm_per_hour=0.5, snow_threshold_depth_cm=1.0, snow_feedback_enabled=True, snow_feedback_gain=0.8, snow_feedback_min_fraction=0.05, snow_feedback_memory_hours=12.0, snow_detection_ratio=0.5, regional_weather_model='icon_d2', regional_horizon_hours=6, learning_days=21, min_training_days=5, max_ac_power_w=0, nominal_total_peakpower_kw=None, diagnostics_days=7, archive_retention_days=60, nowcast_enabled=True, trend_enabled=True, solar_response_enabled=True, weather_response_enabled=True, correction_mode='auto', validation_days=7, min_validation_days=3, min_validation_samples=32, min_validation_improvement=0.02, training_delay_minutes=15, total_measurement_key=None, total_curtailment_sensitive=False, total_curtailment_key=None, total_learning_guard_key=None, total_learning_guard_max=None, total_learning_guard_max_gap_seconds=600), pvforecastimport=PVForecastImportCommonSettings(import_file_path=None, import_json=None), vrm=PVForecastVrmCommonSettings(token='your-token', site_id=12345), homeassistant=PVForecastHomeAssistantCommonSettings(base_url=None, token=None, entity_id='sensor.pv_forecast', attribute='forecast', datetime_key='datetime', value_key='watts', value_unit='W'), pvlib=PVForecastPVLibCommonSettings(), pvnode=PVForecastPVNodeCommonSettings(api_key='', site_id=None, forecast_days=2), forecastsolar=PVForecastForecastSolarCommonSettings(api_key=None), solcast=PVForecastSolcastCommonSettings(api_key='', site_id=''), planes=None, max_planes=0, providers=['PVForecastAkkudoktor', 'PVForecastAdaptiveAkkudoktor', 'PVForecastForecastSolar', 'PVForecastHomeAssistant', 'PVForecastImport', 'PVForecastPVLib', 'PVForecastPVNode', 'PVForecastSolcast', 'PVForecastVrm'], planes_peakpower=[], planes_azimuth=[], planes_tilt=[], planes_userhorizon=[], planes_inverter_paco=[])"
      },
      "fields_set": [],
      "value": [
@@ -4479,7 +4479,7 @@
         "model",
         "PVForecastAkkudoktorLocalCommonSettings",
         {
-         "backend": "remote",
+         "backend": "local",
          "resolution_minutes": 15,
          "forecast_days": null,
          "past_days": null,
@@ -4599,13 +4599,13 @@
         "model",
         "PVForecastHomeAssistantCommonSettings",
         {
+         "base_url": null,
+         "token": null,
          "entity_id": "sensor.pv_forecast",
          "attribute": "forecast",
          "datetime_key": "datetime",
          "value_key": "watts",
-         "value_unit": "W",
-         "base_url": null,
-         "token": null
+         "value_unit": "W"
         },
         [],
         null
@@ -4657,7 +4657,7 @@
       "ok": {
        "provider": null,
        "akkudoktor": {
-        "backend": "remote",
+        "backend": "local",
         "resolution_minutes": 15,
         "forecast_days": null,
         "past_days": null,
@@ -4753,13 +4753,13 @@
         "site_id": 12345
        },
        "homeassistant": {
+        "base_url": null,
+        "token": null,
         "entity_id": "sensor.pv_forecast",
         "attribute": "forecast",
         "datetime_key": "datetime",
         "value_key": "watts",
-        "value_unit": "W",
-        "base_url": null,
-        "token": null
+        "value_unit": "W"
        },
        "pvlib": {},
        "pvnode": {
@@ -4788,7 +4788,7 @@
       "ok": {
        "provider": null,
        "akkudoktor": {
-        "backend": "remote",
+        "backend": "local",
         "resolution_minutes": 15,
         "forecast_days": null,
         "past_days": null,
@@ -4884,13 +4884,13 @@
         "site_id": 12345
        },
        "homeassistant": {
+        "base_url": null,
+        "token": null,
         "entity_id": "sensor.pv_forecast",
         "attribute": "forecast",
         "datetime_key": "datetime",
         "value_key": "watts",
-        "value_unit": "W",
-        "base_url": null,
-        "token": null
+        "value_unit": "W"
        },
        "pvlib": {},
        "pvnode": {
@@ -4916,7 +4916,7 @@
       }
      },
      "dump_json": {
-      "ok": "{\"provider\":null,\"akkudoktor\":{\"backend\":\"remote\",\"resolution_minutes\":15,\"forecast_days\":null,\"past_days\":null,\"weather_models\":[\"best_match\"],\"transposition_model\":\"perez\",\"albedo\":0.25,\"inverter_efficiency\":0.96,\"temperature_coefficient\":-0.36,\"apply_iam\":true,\"shift_to_interval_start\":true,\"calibration_enabled\":false,\"calibration_days\":30,\"calibration_reference_days\":30,\"calibration_outage_filter_enabled\":true,\"calibration_outage_threshold\":0.55,\"calibration_min_healthy_days\":3,\"calibration_azimuth_bin_degrees\":45,\"calibration_prior_kwh\":5.0,\"calibration_min_factor\":0.5,\"calibration_max_factor\":1.5,\"snow_enabled\":false,\"snow_lookback_days\":7,\"snow_threshold_snowfall_cm_per_hour\":0.5,\"snow_threshold_depth_cm\":1.0,\"snow_feedback_enabled\":true,\"snow_feedback_gain\":0.8,\"snow_feedback_min_fraction\":0.05,\"snow_feedback_memory_hours\":12.0,\"snow_detection_ratio\":0.5},\"adaptive\":{\"backend\":\"local\",\"resolution_minutes\":15,\"forecast_days\":null,\"past_days\":null,\"weather_models\":[\"best_match\",\"icon_d2\"],\"transposition_model\":\"perez\",\"albedo\":0.25,\"inverter_efficiency\":0.96,\"temperature_coefficient\":-0.36,\"apply_iam\":true,\"shift_to_interval_start\":true,\"calibration_enabled\":false,\"calibration_days\":30,\"calibration_reference_days\":30,\"calibration_outage_filter_enabled\":true,\"calibration_outage_threshold\":0.55,\"calibration_min_healthy_days\":3,\"calibration_azimuth_bin_degrees\":45,\"calibration_prior_kwh\":5.0,\"calibration_min_factor\":0.5,\"calibration_max_factor\":1.5,\"snow_enabled\":false,\"snow_lookback_days\":7,\"snow_threshold_snowfall_cm_per_hour\":0.5,\"snow_threshold_depth_cm\":1.0,\"snow_feedback_enabled\":true,\"snow_feedback_gain\":0.8,\"snow_feedback_min_fraction\":0.05,\"snow_feedback_memory_hours\":12.0,\"snow_detection_ratio\":0.5,\"regional_weather_model\":\"icon_d2\",\"regional_horizon_hours\":6.0,\"learning_days\":21,\"min_training_days\":5,\"max_ac_power_w\":0.0,\"nominal_total_peakpower_kw\":null,\"diagnostics_days\":7,\"archive_retention_days\":60,\"nowcast_enabled\":true,\"trend_enabled\":true,\"solar_response_enabled\":true,\"weather_response_enabled\":true,\"correction_mode\":\"auto\",\"validation_days\":7,\"min_validation_days\":3,\"min_validation_samples\":32,\"min_validation_improvement\":0.02,\"training_delay_minutes\":15,\"total_measurement_key\":null,\"total_curtailment_sensitive\":false,\"total_curtailment_key\":null,\"total_learning_guard_key\":null,\"total_learning_guard_max\":null,\"total_learning_guard_max_gap_seconds\":600},\"pvforecastimport\":{\"import_file_path\":null,\"import_json\":null},\"vrm\":{\"token\":\"your-token\",\"site_id\":12345},\"homeassistant\":{\"entity_id\":\"sensor.pv_forecast\",\"attribute\":\"forecast\",\"datetime_key\":\"datetime\",\"value_key\":\"watts\",\"value_unit\":\"W\",\"base_url\":null,\"token\":null},\"pvlib\":{},\"pvnode\":{\"api_key\":\"\",\"site_id\":null,\"forecast_days\":2},\"forecastsolar\":{\"api_key\":null},\"solcast\":{\"api_key\":\"\",\"site_id\":\"\"},\"planes\":null,\"max_planes\":0,\"providers\":[\"PVForecastAkkudoktor\",\"PVForecastAdaptiveAkkudoktor\",\"PVForecastForecastSolar\",\"PVForecastHomeAssistant\",\"PVForecastImport\",\"PVForecastPVLib\",\"PVForecastPVNode\",\"PVForecastSolcast\",\"PVForecastVrm\"],\"planes_peakpower\":[],\"planes_azimuth\":[],\"planes_tilt\":[],\"planes_userhorizon\":[],\"planes_inverter_paco\":[]}"
+      "ok": "{\"provider\":null,\"akkudoktor\":{\"backend\":\"local\",\"resolution_minutes\":15,\"forecast_days\":null,\"past_days\":null,\"weather_models\":[\"best_match\"],\"transposition_model\":\"perez\",\"albedo\":0.25,\"inverter_efficiency\":0.96,\"temperature_coefficient\":-0.36,\"apply_iam\":true,\"shift_to_interval_start\":true,\"calibration_enabled\":false,\"calibration_days\":30,\"calibration_reference_days\":30,\"calibration_outage_filter_enabled\":true,\"calibration_outage_threshold\":0.55,\"calibration_min_healthy_days\":3,\"calibration_azimuth_bin_degrees\":45,\"calibration_prior_kwh\":5.0,\"calibration_min_factor\":0.5,\"calibration_max_factor\":1.5,\"snow_enabled\":false,\"snow_lookback_days\":7,\"snow_threshold_snowfall_cm_per_hour\":0.5,\"snow_threshold_depth_cm\":1.0,\"snow_feedback_enabled\":true,\"snow_feedback_gain\":0.8,\"snow_feedback_min_fraction\":0.05,\"snow_feedback_memory_hours\":12.0,\"snow_detection_ratio\":0.5},\"adaptive\":{\"backend\":\"local\",\"resolution_minutes\":15,\"forecast_days\":null,\"past_days\":null,\"weather_models\":[\"best_match\",\"icon_d2\"],\"transposition_model\":\"perez\",\"albedo\":0.25,\"inverter_efficiency\":0.96,\"temperature_coefficient\":-0.36,\"apply_iam\":true,\"shift_to_interval_start\":true,\"calibration_enabled\":false,\"calibration_days\":30,\"calibration_reference_days\":30,\"calibration_outage_filter_enabled\":true,\"calibration_outage_threshold\":0.55,\"calibration_min_healthy_days\":3,\"calibration_azimuth_bin_degrees\":45,\"calibration_prior_kwh\":5.0,\"calibration_min_factor\":0.5,\"calibration_max_factor\":1.5,\"snow_enabled\":false,\"snow_lookback_days\":7,\"snow_threshold_snowfall_cm_per_hour\":0.5,\"snow_threshold_depth_cm\":1.0,\"snow_feedback_enabled\":true,\"snow_feedback_gain\":0.8,\"snow_feedback_min_fraction\":0.05,\"snow_feedback_memory_hours\":12.0,\"snow_detection_ratio\":0.5,\"regional_weather_model\":\"icon_d2\",\"regional_horizon_hours\":6.0,\"learning_days\":21,\"min_training_days\":5,\"max_ac_power_w\":0.0,\"nominal_total_peakpower_kw\":null,\"diagnostics_days\":7,\"archive_retention_days\":60,\"nowcast_enabled\":true,\"trend_enabled\":true,\"solar_response_enabled\":true,\"weather_response_enabled\":true,\"correction_mode\":\"auto\",\"validation_days\":7,\"min_validation_days\":3,\"min_validation_samples\":32,\"min_validation_improvement\":0.02,\"training_delay_minutes\":15,\"total_measurement_key\":null,\"total_curtailment_sensitive\":false,\"total_curtailment_key\":null,\"total_learning_guard_key\":null,\"total_learning_guard_max\":null,\"total_learning_guard_max_gap_seconds\":600},\"pvforecastimport\":{\"import_file_path\":null,\"import_json\":null},\"vrm\":{\"token\":\"your-token\",\"site_id\":12345},\"homeassistant\":{\"base_url\":null,\"token\":null,\"entity_id\":\"sensor.pv_forecast\",\"attribute\":\"forecast\",\"datetime_key\":\"datetime\",\"value_key\":\"watts\",\"value_unit\":\"W\"},\"pvlib\":{},\"pvnode\":{\"api_key\":\"\",\"site_id\":null,\"forecast_days\":2},\"forecastsolar\":{\"api_key\":null},\"solcast\":{\"api_key\":\"\",\"site_id\":\"\"},\"planes\":null,\"max_planes\":0,\"providers\":[\"PVForecastAkkudoktor\",\"PVForecastAdaptiveAkkudoktor\",\"PVForecastForecastSolar\",\"PVForecastHomeAssistant\",\"PVForecastImport\",\"PVForecastPVLib\",\"PVForecastPVNode\",\"PVForecastSolcast\",\"PVForecastVrm\"],\"planes_peakpower\":[],\"planes_azimuth\":[],\"planes_tilt\":[],\"planes_userhorizon\":[],\"planes_inverter_paco\":[]}"
      }
     }
    }
@@ -4933,48 +4933,48 @@
     "ok": true,
     "state": {
      "repr": {
-      "ok": "PVForecastHomeAssistantCommonSettings(entity_id='sensor.pv_forecast', attribute='forecast', datetime_key='datetime', value_key='watts', value_unit='kW', base_url=None, token=None)"
+      "ok": "PVForecastHomeAssistantCommonSettings(base_url=None, token=None, entity_id='sensor.pv_forecast', attribute='forecast', datetime_key='datetime', value_key='watts', value_unit='kW')"
      },
      "fields_set": ["value_unit"],
      "value": [
       "model",
       "PVForecastHomeAssistantCommonSettings",
       {
+       "base_url": null,
+       "token": null,
        "entity_id": "sensor.pv_forecast",
        "attribute": "forecast",
        "datetime_key": "datetime",
        "value_key": "watts",
-       "value_unit": "kW",
-       "base_url": null,
-       "token": null
+       "value_unit": "kW"
       },
       ["value_unit"],
       null
      ],
      "dump": {
       "ok": {
+       "base_url": null,
+       "token": null,
        "entity_id": "sensor.pv_forecast",
        "attribute": "forecast",
        "datetime_key": "datetime",
        "value_key": "watts",
-       "value_unit": "kW",
-       "base_url": null,
-       "token": null
+       "value_unit": "kW"
       }
      },
      "dump_json_mode": {
       "ok": {
+       "base_url": null,
+       "token": null,
        "entity_id": "sensor.pv_forecast",
        "attribute": "forecast",
        "datetime_key": "datetime",
        "value_key": "watts",
-       "value_unit": "kW",
-       "base_url": null,
-       "token": null
+       "value_unit": "kW"
       }
      },
      "dump_json": {
-      "ok": "{\"entity_id\":\"sensor.pv_forecast\",\"attribute\":\"forecast\",\"datetime_key\":\"datetime\",\"value_key\":\"watts\",\"value_unit\":\"kW\",\"base_url\":null,\"token\":null}"
+      "ok": "{\"base_url\":null,\"token\":null,\"entity_id\":\"sensor.pv_forecast\",\"attribute\":\"forecast\",\"datetime_key\":\"datetime\",\"value_key\":\"watts\",\"value_unit\":\"kW\"}"
      }
     }
    }

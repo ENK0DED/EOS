@@ -531,7 +531,7 @@ fn databases() -> pvlib::Databases {
         .map(PathBuf::from)
         .unwrap_or_else(|| {
             PathBuf::from(std::env::var_os("HOME").unwrap())
-                .join(".cache/eos-venv/lib/python3.13/site-packages/pvlib/data")
+                .join(".cache/eos-venv-d7ec2cbe/lib/python3.13/site-packages/pvlib/data")
         });
     let csv = |kind: &str| {
         [

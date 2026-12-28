@@ -2,7 +2,7 @@
 
 pydantic-core puts a ``TzInfo`` into every aware date-time it parses
 (``TypeAdapter(datetime).validate_python("2024-03-10T12:00:00+01:00").tzinfo``), so the
-values EOS gives pandas can carry one. pandas 3.1.1 does not know the class: it is no UTC
+values EOS gives pandas can carry one. pandas 3.1.2 does not know the class: it is no UTC
 for ``is_utc`` (not even the singleton ``TzInfo(0)``), a fixed offset for
 ``is_fixed_offset``, and is compared with other zones by its ``__eq__``.
 

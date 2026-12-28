@@ -4,22 +4,22 @@
  "function": "parity.targets.dataimport:run",
  "description": "import_from_file (the import providers): JSON files with CRLF and CR line ends, a byte order mark, bytes that are no UTF-8, a missing file and a folder.",
  "reference": {
-  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
   "python": "3.13.13",
-  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "lock": "f4308e1a7c924b50e665dd134cec9d59c572392790a48d5d74553b9fb1c0676f",
   "libraries": {
    "numpy": "2.4.6",
    "numba": "0.68.1",
    "llvmlite": "0.50.0",
    "scipy": "1.17.1",
-   "pandas": "3.1.1",
+   "pandas": "3.1.2",
    "scikit-learn": "1.9.1",
    "statsmodels": "0.15.0",
-   "pvlib": "0.16.1",
+   "pvlib": "0.16.2",
    "pendulum": "3.3.0",
    "pydantic": "2.14.4",
    "pydantic-core": "2.50.5",
-   "fastapi": "0.162.0"
+   "fastapi": "0.168.4"
   },
   "platform": {
    "system": "Linux",
@@ -71,50 +71,17 @@
    },
    "result": [
     {
-     "error": ["ValueError", "Error processing values for key 'date_time': parity.datastandin.ParityRecord() got multiple values for keyword argument 'date_time'"]
+     "error": ["RuntimeError", "Config access before init."]
     },
     {
-     "ok": null
+     "error": ["RuntimeError", "Config access before init."]
     },
     {
      "state": {
       "dict": [
        [
         "records",
-        [
-         {
-          "dict": [
-           [
-            "date_time",
-            {
-             "dt": "2024-03-31T00:00:00+01:00",
-             "tz": "Europe/Berlin"
-            }
-           ],
-           [
-            "configured_data",
-            {
-             "dict": [
-              [
-               "load0_mr",
-               {"$f64": "40a0b81fbe76c8b4", "repr": "2140.062"}
-              ]
-             ]
-            }
-           ],
-           ["power_w", null],
-           [
-            "price_wh",
-            {"$f64": "4088a6e560418937", "repr": "788.862"}
-           ],
-           ["label", null],
-           [
-            "price_kwh",
-            {"$f64": "412812fc00000000", "repr": "788862.0"}
-           ]
-          ]
-         }
-        ]
+        []
        ]
       ]
      }
@@ -152,10 +119,10 @@
    },
    "result": [
     {
-     "error": ["ValueError", "Invalid JSON string '\ufeff{\"power_w\": [1.0]}': Unexpected UTF-8 BOM (decode using utf-8-sig): line 1 column 1 (char 0)"]
+     "error": ["RuntimeError", "Config access before init."]
     },
     {
-     "ok": null
+     "error": ["RuntimeError", "Config access before init."]
     },
     {
      "state": {
@@ -225,7 +192,7 @@
    },
    "result": [
     {
-     "error": ["ValueError", "Invalid JSON string '{\"start_datetime\": null, \"date_time\": [\"2024-10-27T03:00:00+01:00\", \"2024-03-31\", null]}': Error processing values for key 'date_time': parity.datastandin.ParityRecord() got multiple values for keyword argument 'date_time'"]
+     "error": ["RuntimeError", "Config access before init."]
     },
     {
      "state": {
@@ -263,7 +230,7 @@
    },
    "result": [
     {
-     "ok": null
+     "error": ["RuntimeError", "Config access before init."]
     },
     {
      "state": {
@@ -301,87 +268,14 @@
    },
    "result": [
     {
-     "ok": null
+     "error": ["RuntimeError", "Config access before init."]
     },
     {
      "state": {
       "dict": [
        [
         "records",
-        [
-         {
-          "dict": [
-           [
-            "date_time",
-            {
-             "dt": "2024-10-27T00:00:00+02:00",
-             "tz": "Europe/Berlin"
-            }
-           ],
-           [
-            "configured_data",
-            {
-             "dict": []
-            }
-           ],
-           [
-            "power_w",
-            {"$f64": "40914854fdf3b646", "repr": "1106.083"}
-           ],
-           ["price_wh", null],
-           ["label", null],
-           ["price_kwh", null]
-          ]
-         },
-         {
-          "dict": [
-           [
-            "date_time",
-            {
-             "dt": "2024-10-27T01:00:00+02:00",
-             "tz": "Europe/Berlin"
-            }
-           ],
-           [
-            "configured_data",
-            {
-             "dict": []
-            }
-           ],
-           [
-            "power_w",
-            {"$f64": "4057dec8b4395810", "repr": "95.481"}
-           ],
-           ["price_wh", null],
-           ["label", null],
-           ["price_kwh", null]
-          ]
-         },
-         {
-          "dict": [
-           [
-            "date_time",
-            {
-             "dt": "2024-10-27T02:00:00+02:00",
-             "tz": "Europe/Berlin"
-            }
-           ],
-           [
-            "configured_data",
-            {
-             "dict": []
-            }
-           ],
-           [
-            "power_w",
-            {"$f64": "3ff0000000000000", "repr": "1.0"}
-           ],
-           ["price_wh", null],
-           ["label", null],
-           ["price_kwh", null]
-          ]
-         }
-        ]
+        []
        ]
       ]
      }
@@ -454,87 +348,14 @@
    },
    "result": [
     {
-     "ok": null
+     "error": ["RuntimeError", "Config access before init."]
     },
     {
      "state": {
       "dict": [
        [
         "records",
-        [
-         {
-          "dict": [
-           [
-            "date_time",
-            {
-             "dt": "2024-10-27T00:00:00+02:00",
-             "tz": "Europe/Berlin"
-            }
-           ],
-           [
-            "configured_data",
-            {
-             "dict": []
-            }
-           ],
-           [
-            "power_w",
-            {"$f64": "3ff0000000000000", "repr": "1.0"}
-           ],
-           ["price_wh", null],
-           ["label", null],
-           ["price_kwh", null]
-          ]
-         },
-         {
-          "dict": [
-           [
-            "date_time",
-            {
-             "dt": "2024-10-27T01:00:00+02:00",
-             "tz": "Europe/Berlin"
-            }
-           ],
-           [
-            "configured_data",
-            {
-             "dict": []
-            }
-           ],
-           [
-            "power_w",
-            {"$f64": "3ff0000000000000", "repr": "1.0"}
-           ],
-           ["price_wh", null],
-           ["label", null],
-           ["price_kwh", null]
-          ]
-         },
-         {
-          "dict": [
-           [
-            "date_time",
-            {
-             "dt": "2024-10-27T02:00:00+02:00",
-             "tz": "Europe/Berlin"
-            }
-           ],
-           [
-            "configured_data",
-            {
-             "dict": []
-            }
-           ],
-           [
-            "power_w",
-            {"$f64": "3ff0000000000000", "repr": "1.0"}
-           ],
-           ["price_wh", null],
-           ["label", null],
-           ["price_kwh", null]
-          ]
-         }
-        ]
+        []
        ]
       ]
      }
@@ -566,7 +387,7 @@
    },
    "result": [
     {
-     "ok": null
+     "error": ["RuntimeError", "Config access before init."]
     },
     {
      "error": ["FileNotFoundError", "[Errno 2] No such file or directory: '@DIR@/import.json'"]
@@ -607,7 +428,7 @@
    },
    "result": [
     {
-     "error": ["ValueError", "Invalid JSON string '\ufeff{\"power_w\": [1.0]}': Unexpected UTF-8 BOM (decode using utf-8-sig): line 1 column 1 (char 0)"]
+     "error": ["RuntimeError", "Config access before init."]
     },
     {
      "state": {
@@ -646,7 +467,7 @@
    },
    "result": [
     {
-     "ok": null
+     "error": ["RuntimeError", "Config access before init."]
     },
     {
      "error": ["IsADirectoryError", "[Errno 21] Is a directory: '@DIR@/import.json'"]
@@ -694,10 +515,10 @@
    },
    "result": [
     {
-     "error": ["ValueError", "Invalid JSON string '{\"start_datetime\": \"2024-10-26T22:00:00+00:00\", \"power_w\": [null, [1, 2], null, 1850.689, [1.0]], \"unknown_w\": [2264.259, 2292.685, null], \"load0_mr\": [-100.339, null, 2000.279, 1300.592, -23.892]}': The truth value of an array with more than one element is ambiguous. Use a.any() or a.all()"]
+     "error": ["RuntimeError", "Config access before init."]
     },
     {
-     "error": ["ValueError", "Invalid JSON string '\ufeff{\"power_w\": [1.0]}': Unexpected UTF-8 BOM (decode using utf-8-sig): line 1 column 1 (char 0)"]
+     "error": ["RuntimeError", "Config access before init."]
     },
     {
      "state": {
@@ -742,10 +563,10 @@
    },
    "result": [
     {
-     "error": ["ValueError", "Value for key 'label' must be a list, tuple, or array"]
+     "error": ["RuntimeError", "Config access before init."]
     },
     {
-     "error": ["ValueError", "Invalid JSON string '{\"interval\": 3600, \"label\": [3, \"\"]}': Timezone-aware datetime required"]
+     "error": ["RuntimeError", "Config access before init."]
     },
     {
      "state": {
@@ -783,7 +604,7 @@
    },
    "result": [
     {
-     "ok": null
+     "error": ["RuntimeError", "Config access before init."]
     },
     {
      "state": {
@@ -821,7 +642,7 @@
    },
    "result": [
     {
-     "error": ["ValueError", "Timezone-aware datetime required"]
+     "error": ["RuntimeError", "Config access before init."]
     },
     {
      "state": {
@@ -859,7 +680,7 @@
    },
    "result": [
     {
-     "ok": null
+     "error": ["RuntimeError", "Config access before init."]
     },
     {
      "state": {
@@ -897,7 +718,7 @@
    },
    "result": [
     {
-     "error": ["ValueError", "Invalid JSON string '{\n  \"interval\": \"1 hour\",\n  \"unknown_w\": [\n    null,\n    [],\n    1739.991,\n    995.794\n  ],\n  \"price_wh\": [\n    1052.025,\n    \"abc\",\n    [],\n    2392.4,\n    true\n  ]\n}': Timezone-aware datetime required"]
+     "error": ["RuntimeError", "Config access before init."]
     },
     {
      "state": {
@@ -942,90 +763,17 @@
    },
    "result": [
     {
-     "error": ["ValueError", "Invalid JSON string '{\n  \"start_datetime\": \"2024-10-27T02:30:00+02:00\",\n  \"interval\": \"15 minutes\",\n  \"power_w\": [\n    375.594,\n    637.714,\n    1349.338,\n    [\n      [\n        2\n      ]\n    ],\n    -157.479\n  ],\n  \"load0_mr\": [\n    1078.576,\n    \"abc\",\n    -68.839,\n    -246.06,\n    [\n      1.0\n    ]\n  ],\n  \"date_time\": [\n    null,\n    1,\n    1,\n    null,\n    \"2024-10-27T03:00:00+01:00\"\n  ]\n}': 1 validation error for ParityRecord\npower_w\n  Input should be a valid number [type=float_type, input_value=[[2]], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type"]
+     "error": ["RuntimeError", "Config access before init."]
     },
     {
-     "error": ["ValueError", "Invalid JSON string '{\n  \"start_datetime\": \"yesterday-ish\",\n  \"label\": [\n    null,\n    \"\",\n    \"\",\n    \"off\"\n  ],\n  \"date_time\": [\n    null,\n    1,\n    1,\n    1\n  ]\n}': Invalid start_datetime in import data: Date string yesterday-ish does not match any known formats."]
+     "error": ["RuntimeError", "Config access before init."]
     },
     {
      "state": {
       "dict": [
        [
         "records",
-        [
-         {
-          "dict": [
-           [
-            "date_time",
-            {
-             "dt": "2024-10-27T02:30:00+02:00",
-             "tz": "Europe/Berlin"
-            }
-           ],
-           [
-            "configured_data",
-            {
-             "dict": []
-            }
-           ],
-           [
-            "power_w",
-            {"$f64": "407779810624dd2f", "repr": "375.594"}
-           ],
-           ["price_wh", null],
-           ["label", null],
-           ["price_kwh", null]
-          ]
-         },
-         {
-          "dict": [
-           [
-            "date_time",
-            {
-             "dt": "2024-10-27T02:45:00+02:00",
-             "tz": "Europe/Berlin"
-            }
-           ],
-           [
-            "configured_data",
-            {
-             "dict": []
-            }
-           ],
-           [
-            "power_w",
-            {"$f64": "4083edb645a1cac1", "repr": "637.714"}
-           ],
-           ["price_wh", null],
-           ["label", null],
-           ["price_kwh", null]
-          ]
-         },
-         {
-          "dict": [
-           [
-            "date_time",
-            {
-             "dt": "2024-10-27T02:00:00+01:00",
-             "tz": "Europe/Berlin"
-            }
-           ],
-           [
-            "configured_data",
-            {
-             "dict": []
-            }
-           ],
-           [
-            "power_w",
-            {"$f64": "4095155a1cac0831", "repr": "1349.338"}
-           ],
-           ["price_wh", null],
-           ["label", null],
-           ["price_kwh", null]
-          ]
-         }
-        ]
+        []
        ]
       ]
      }
@@ -1131,10 +879,10 @@
    },
    "result": [
     {
-     "error": ["ValueError", "Invalid JSON string '\ufeff{\"power_w\": [1.0]}': Unexpected UTF-8 BOM (decode using utf-8-sig): line 1 column 1 (char 0)"]
+     "error": ["RuntimeError", "Config access before init."]
     },
     {
-     "error": ["ValueError", "Invalid JSON string '\ufeff{\"power_w\": [1.0]}': Unexpected UTF-8 BOM (decode using utf-8-sig): line 1 column 1 (char 0)"]
+     "error": ["RuntimeError", "Config access before init."]
     },
     {
      "state": {
@@ -1211,7 +959,7 @@
    },
    "result": [
     {
-     "error": ["ValueError", "Error processing column 'label': 1 validation error for ParityRecord\nlabel\n  Input should be a valid string [type=string_type, input_value=2.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type"]
+     "error": ["RuntimeError", "Config access before init."]
     },
     {
      "error": ["UnicodeDecodeError", "'utf-8' codec can't decode byte 0xff in position 0: invalid start byte"]
@@ -1259,10 +1007,10 @@
    },
    "result": [
     {
-     "error": ["ZeroDivisionError", "float division by zero"]
+     "error": ["RuntimeError", "Config access before init."]
     },
     {
-     "ok": null
+     "error": ["RuntimeError", "Config access before init."]
     },
     {
      "state": {
@@ -1301,7 +1049,7 @@
    },
    "result": [
     {
-     "ok": null
+     "error": ["RuntimeError", "Config access before init."]
     },
     {
      "error": ["FileNotFoundError", "[Errno 2] No such file or directory: '@DIR@/import.json'"]
@@ -1342,7 +1090,7 @@
    },
    "result": [
     {
-     "error": ["NotImplementedError", "Interval 2 hours does not fit into hour."]
+     "error": ["RuntimeError", "Config access before init."]
     },
     {
      "state": {
@@ -1380,7 +1128,7 @@
    },
    "result": [
     {
-     "error": ["ValueError", "Invalid JSON string '{\n  \"start_datetime\": \"2024-10-27 02:30\",\n  \"interval\": null\n}': Invalid interval in import data: Unsupported input type: <class 'NoneType'>"]
+     "error": ["RuntimeError", "Config access before init."]
     },
     {
      "state": {
@@ -1418,87 +1166,14 @@
    },
    "result": [
     {
-     "ok": null
+     "error": ["RuntimeError", "Config access before init."]
     },
     {
      "state": {
       "dict": [
        [
         "records",
-        [
-         {
-          "dict": [
-           [
-            "date_time",
-            {
-             "dt": "2024-10-27T00:00:00+02:00",
-             "tz": "Europe/Berlin"
-            }
-           ],
-           [
-            "configured_data",
-            {
-             "dict": []
-            }
-           ],
-           [
-            "power_w",
-            {"$f64": "4094c31fbe76c8b4", "repr": "1328.781"}
-           ],
-           ["price_wh", null],
-           ["label", null],
-           ["price_kwh", null]
-          ]
-         },
-         {
-          "dict": [
-           [
-            "date_time",
-            {
-             "dt": "2024-10-27T01:00:00+02:00",
-             "tz": "Europe/Berlin"
-            }
-           ],
-           [
-            "configured_data",
-            {
-             "dict": []
-            }
-           ],
-           [
-            "power_w",
-            {"$f64": "404e474bc6a7ef9e", "repr": "60.557"}
-           ],
-           ["price_wh", null],
-           ["label", null],
-           ["price_kwh", null]
-          ]
-         },
-         {
-          "dict": [
-           [
-            "date_time",
-            {
-             "dt": "2024-10-27T02:00:00+02:00",
-             "tz": "Europe/Berlin"
-            }
-           ],
-           [
-            "configured_data",
-            {
-             "dict": []
-            }
-           ],
-           [
-            "power_w",
-            {"$f64": "4076dd126e978d50", "repr": "365.817"}
-           ],
-           ["price_wh", null],
-           ["label", null],
-           ["price_kwh", null]
-          ]
-         }
-        ]
+        []
        ]
       ]
      }
@@ -1529,7 +1204,7 @@
    },
    "result": [
     {
-     "error": ["ValueError", "Invalid JSON string '{\"start_datetime\": \"yesterday-ish\", \"unknown_w\": [null, 1290.793, -413.553, 1326.75]}': Invalid start_datetime in import data: Date string yesterday-ish does not match any known formats."]
+     "error": ["RuntimeError", "Config access before init."]
     },
     {
      "state": {
@@ -1609,7 +1284,7 @@
    },
    "result": [
     {
-     "error": ["ValueError", "Invalid JSON string '{\n  \"start_datetime\": \"yesterday-ish\",\n  \"label\": [\n    3\n  ]\n}': Invalid start_datetime in import data: Date string yesterday-ish does not match any known formats."]
+     "error": ["RuntimeError", "Config access before init."]
     },
     {
      "state": {
@@ -1647,7 +1322,7 @@
    },
    "result": [
     {
-     "error": ["ValueError", "Invalid JSON string '{\"start_datetime\": \"yesterday-ish\", \"interval\": null}': Invalid start_datetime in import data: Date string yesterday-ish does not match any known formats."]
+     "error": ["RuntimeError", "Config access before init."]
     },
     {
      "state": {
@@ -1721,7 +1396,7 @@
      "error": ["FileNotFoundError", "[Errno 2] No such file or directory: '@DIR@/import.json'"]
     },
     {
-     "ok": null
+     "error": ["RuntimeError", "Config access before init."]
     },
     {
      "state": {
@@ -1769,7 +1444,7 @@
      "error": ["UnicodeDecodeError", "'utf-8' codec can't decode byte 0xff in position 0: invalid start byte"]
     },
     {
-     "ok": null
+     "error": ["RuntimeError", "Config access before init."]
     },
     {
      "state": {
@@ -1808,7 +1483,7 @@
    },
    "result": [
     {
-     "ok": null
+     "error": ["RuntimeError", "Config access before init."]
     },
     {
      "error": ["FileNotFoundError", "[Errno 2] No such file or directory: '@DIR@/import.json'"]
@@ -1856,90 +1531,17 @@
    },
    "result": [
     {
-     "ok": null
+     "error": ["RuntimeError", "Config access before init."]
     },
     {
-     "ok": null
+     "error": ["RuntimeError", "Config access before init."]
     },
     {
      "state": {
       "dict": [
        [
         "records",
-        [
-         {
-          "dict": [
-           [
-            "date_time",
-            {
-             "dt": "2024-10-27T00:00:00+02:00",
-             "tz": "Europe/Berlin"
-            }
-           ],
-           [
-            "configured_data",
-            {
-             "dict": []
-            }
-           ],
-           [
-            "power_w",
-            {"$f64": "3ff0000000000000", "repr": "1.0"}
-           ],
-           ["price_wh", null],
-           ["label", null],
-           ["price_kwh", null]
-          ]
-         },
-         {
-          "dict": [
-           [
-            "date_time",
-            {
-             "dt": "2024-10-27T01:00:00+02:00",
-             "tz": "Europe/Berlin"
-            }
-           ],
-           [
-            "configured_data",
-            {
-             "dict": []
-            }
-           ],
-           [
-            "power_w",
-            {"$f64": "3ff0000000000000", "repr": "1.0"}
-           ],
-           ["price_wh", null],
-           ["label", null],
-           ["price_kwh", null]
-          ]
-         },
-         {
-          "dict": [
-           [
-            "date_time",
-            {
-             "dt": "2024-10-27T02:00:00+02:00",
-             "tz": "Europe/Berlin"
-            }
-           ],
-           [
-            "configured_data",
-            {
-             "dict": []
-            }
-           ],
-           [
-            "power_w",
-            {"$f64": "3ff0000000000000", "repr": "1.0"}
-           ],
-           ["price_wh", null],
-           ["label", null],
-           ["price_kwh", null]
-          ]
-         }
-        ]
+        []
        ]
       ]
      }
@@ -1974,7 +1576,7 @@
      "error": ["IsADirectoryError", "[Errno 21] Is a directory: '@DIR@/import.json'"]
     },
     {
-     "error": ["ValueError", "Invalid JSON string '\ufeff{\"power_w\": [1.0]}': Unexpected UTF-8 BOM (decode using utf-8-sig): line 1 column 1 (char 0)"]
+     "error": ["RuntimeError", "Config access before init."]
     },
     {
      "state": {
@@ -2057,39 +1659,17 @@
    },
    "result": [
     {
-     "error": ["ValueError", "Error processing column 'label': 1 validation error for ParityRecord\nlabel\n  Input should be a valid string [type=string_type, input_value=2.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type"]
+     "error": ["RuntimeError", "Config access before init."]
     },
     {
-     "error": ["ValueError", "Invalid JSON string '\ufeff{\"power_w\": [1.0]}': Unexpected UTF-8 BOM (decode using utf-8-sig): line 1 column 1 (char 0)"]
+     "error": ["RuntimeError", "Config access before init."]
     },
     {
      "state": {
       "dict": [
        [
         "records",
-        [
-         {
-          "dict": [
-           [
-            "date_time",
-            {
-             "dt": "2024-10-27T00:00:00+02:00",
-             "tz": "Europe/Berlin"
-            }
-           ],
-           [
-            "configured_data",
-            {
-             "dict": []
-            }
-           ],
-           ["power_w", null],
-           ["price_wh", null],
-           ["label", "off"],
-           ["price_kwh", null]
-          ]
-         }
-        ]
+        []
        ]
       ]
      }
@@ -2152,7 +1732,7 @@
    },
    "result": [
     {
-     "ok": null
+     "error": ["RuntimeError", "Config access before init."]
     },
     {
      "state": {
@@ -2228,63 +1808,14 @@
    },
    "result": [
     {
-     "error": ["ValueError", "Error processing column 'date_time': parity.datastandin.ParityRecord() got multiple values for keyword argument 'date_time'"]
+     "error": ["RuntimeError", "Config access before init."]
     },
     {
      "state": {
       "dict": [
        [
         "records",
-        [
-         {
-          "dict": [
-           [
-            "date_time",
-            {
-             "dt": "2024-10-27T00:00:00+02:00",
-             "tz": "Europe/Berlin"
-            }
-           ],
-           [
-            "configured_data",
-            {
-             "dict": []
-            }
-           ],
-           [
-            "power_w",
-            {"$f64": "4097e16560418937", "repr": "1528.349"}
-           ],
-           ["price_wh", null],
-           ["label", null],
-           ["price_kwh", null]
-          ]
-         },
-         {
-          "dict": [
-           [
-            "date_time",
-            {
-             "dt": "2024-10-27T01:00:00+02:00",
-             "tz": "Europe/Berlin"
-            }
-           ],
-           [
-            "configured_data",
-            {
-             "dict": []
-            }
-           ],
-           [
-            "power_w",
-            {"$f64": "3ff8000000000000", "repr": "1.5"}
-           ],
-           ["price_wh", null],
-           ["label", null],
-           ["price_kwh", null]
-          ]
-         }
-        ]
+        []
        ]
       ]
      }
@@ -2322,10 +1853,10 @@
    },
    "result": [
     {
-     "error": ["ValueError", "Error processing values for key 'date_time': parity.datastandin.ParityRecord() got multiple values for keyword argument 'date_time'"]
+     "error": ["RuntimeError", "Config access before init."]
     },
     {
-     "ok": null
+     "error": ["RuntimeError", "Config access before init."]
     },
     {
      "state": {
@@ -2363,7 +1894,7 @@
    },
    "result": [
     {
-     "ok": null
+     "error": ["RuntimeError", "Config access before init."]
     },
     {
      "state": {
@@ -2401,7 +1932,7 @@
    },
    "result": [
     {
-     "ok": null
+     "error": ["RuntimeError", "Config access before init."]
     },
     {
      "state": {
@@ -2439,7 +1970,7 @@
    },
    "result": [
     {
-     "ok": null
+     "error": ["RuntimeError", "Config access before init."]
     },
     {
      "state": {
@@ -2484,7 +2015,7 @@
    },
    "result": [
     {
-     "error": ["NotImplementedError", "Interval 2 hours does not fit into hour."]
+     "error": ["RuntimeError", "Config access before init."]
     },
     {
      "error": ["UnicodeDecodeError", "'utf-8' codec can't decode byte 0xff in position 0: invalid start byte"]
@@ -2526,7 +2057,7 @@
    },
    "result": [
     {
-     "error": ["ValueError", "Invalid JSON string '{\n  \"start_datetime\": [\n    2024,\n    10,\n    27\n  ],\n  \"interval\": \"1 hour\",\n  \"date_time\": [\n    null,\n    \"2024-10-27T03:00:00+01:00\",\n    null,\n    \"2024-10-27T03:00:00+01:00\"\n  ]\n}': Invalid start_datetime in import data: Unsupported date input type: <class 'list'>"]
+     "error": ["RuntimeError", "Config access before init."]
     },
     {
      "error": ["IsADirectoryError", "[Errno 21] Is a directory: '@DIR@/import.json'"]
@@ -2574,10 +2105,10 @@
    },
    "result": [
     {
-     "error": ["ValueError", "Invalid JSON string '\ufeff{\"power_w\": [1.0]}': Unexpected UTF-8 BOM (decode using utf-8-sig): line 1 column 1 (char 0)"]
+     "error": ["RuntimeError", "Config access before init."]
     },
     {
-     "error": ["ValueError", "Invalid JSON string '{\"start_datetime\": [2024, 10, 27], \"price_wh\": [1931.347, 126.002, 2312.582], \"power_w\": [\"1.5\", [1, 2], 1794.195], \"load0_mr\": [2484.291, true, 727.086]}': Invalid start_datetime in import data: Unsupported date input type: <class 'list'>"]
+     "error": ["RuntimeError", "Config access before init."]
     },
     {
      "state": {
@@ -2647,7 +2178,7 @@
    },
    "result": [
     {
-     "error": ["ValueError", "Error processing column 'label': 1 validation error for ParityRecord\nlabel\n  Input should be a valid string [type=string_type, input_value=False, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type"]
+     "error": ["RuntimeError", "Config access before init."]
     },
     {
      "state": {
@@ -2692,10 +2223,10 @@
    },
    "result": [
     {
-     "error": ["ValueError", "Invalid JSON string '{\"start_datetime\": 5, \"interval\": \"2 hours\"}': Interval <Interval [2024-10-26 00:00:00+00:00 -> 2024-10-26 02:00:00+00:00]> does not fit into hour."]
+     "error": ["RuntimeError", "Config access before init."]
     },
     {
-     "error": ["ValueError", "Invalid JSON string '\ufeff{\"power_w\": [1.0]}': Unexpected UTF-8 BOM (decode using utf-8-sig): line 1 column 1 (char 0)"]
+     "error": ["RuntimeError", "Config access before init."]
     },
     {
      "state": {
@@ -2733,7 +2264,7 @@
    },
    "result": [
     {
-     "ok": null
+     "error": ["RuntimeError", "Config access before init."]
     },
     {
      "state": {
@@ -2810,10 +2341,10 @@
    },
    "result": [
     {
-     "ok": null
+     "error": ["RuntimeError", "Config access before init."]
     },
     {
-     "ok": null
+     "error": ["RuntimeError", "Config access before init."]
     },
     {
      "state": {
@@ -2851,7 +2382,7 @@
    },
    "result": [
     {
-     "error": ["ValueError", "Invalid JSON string '{\n  \"start_datetime\": \"yesterday-ish\",\n  \"date_time\": [\n    \"2024-03-31\"\n  ],\n  \"label\": [\n    \"\"\n  ],\n  \"price_wh\": [\n    [\n      1.0\n    ]\n  ]\n}': Invalid start_datetime in import data: Date string yesterday-ish does not match any known formats."]
+     "error": ["RuntimeError", "Config access before init."]
     },
     {
      "state": {
@@ -2921,63 +2452,14 @@
    },
    "result": [
     {
-     "ok": null
+     "error": ["RuntimeError", "Config access before init."]
     },
     {
      "state": {
       "dict": [
        [
         "records",
-        [
-         {
-          "dict": [
-           [
-            "date_time",
-            {
-             "dt": "2024-10-27T02:30:00+02:00",
-             "tz": "Europe/Berlin"
-            }
-           ],
-           [
-            "configured_data",
-            {
-             "dict": []
-            }
-           ],
-           [
-            "power_w",
-            {"$f64": "3ff8000000000000", "repr": "1.5"}
-           ],
-           ["price_wh", null],
-           ["label", null],
-           ["price_kwh", null]
-          ]
-         },
-         {
-          "dict": [
-           [
-            "date_time",
-            {
-             "dt": "2024-10-27T02:30:00+01:00",
-             "tz": "Europe/Berlin"
-            }
-           ],
-           [
-            "configured_data",
-            {
-             "dict": []
-            }
-           ],
-           [
-            "power_w",
-            {"$f64": "4081c26666666666", "repr": "568.3"}
-           ],
-           ["price_wh", null],
-           ["label", null],
-           ["price_kwh", null]
-          ]
-         }
-        ]
+        []
        ]
       ]
      }

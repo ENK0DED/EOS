@@ -4,22 +4,22 @@
  "function": "parity.emplanmodels:dump",
  "description": "model_dump in both modes and model_dump_json of pydantic and of PydanticBaseModel, with each option alone and in combination, for the minimal and the full input of every model, in both processes.",
  "reference": {
-  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
   "python": "3.13.13",
-  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "lock": "f4308e1a7c924b50e665dd134cec9d59c572392790a48d5d74553b9fb1c0676f",
   "libraries": {
    "numpy": "2.4.6",
    "numba": "0.68.1",
    "llvmlite": "0.50.0",
    "scipy": "1.17.1",
-   "pandas": "3.1.1",
+   "pandas": "3.1.2",
    "scikit-learn": "1.9.1",
    "statsmodels": "0.15.0",
-   "pvlib": "0.16.1",
+   "pvlib": "0.16.2",
    "pendulum": "3.3.0",
    "pydantic": "2.14.4",
    "pydantic-core": "2.50.5",
-   "fastapi": "0.162.0"
+   "fastapi": "0.168.4"
   },
   "platform": {
    "system": "Linux",
@@ -50812,6 +50812,7 @@
      "operation_mode_id": "charge",
      "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
      "peak_shaving_threshold_w": {"$f64": "40bf400000000000", "repr": "8000.0"},
+     "pv_charge_limit_w": null,
      "resource_id": "battery1"
     },
     "python_json": {
@@ -50823,9 +50824,10 @@
      "operation_mode_id": "charge",
      "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
      "peak_shaving_threshold_w": {"$f64": "40bf400000000000", "repr": "8000.0"},
+     "pv_charge_limit_w": null,
      "resource_id": "battery1"
     },
-    "json": "{\"id\":\"battery1@00000000-0000-4000-8000-0000000000bb\",\"execution_time\":\"2024-10-27T03:00:00+01:00\",\"abnormal_condition\":false,\"type\":\"FRBCInstruction\",\"actuator_id\":\"inverter\",\"operation_mode_id\":\"charge\",\"operation_mode_factor\":0.5,\"peak_shaving_threshold_w\":8000.0,\"resource_id\":\"battery1\"}",
+    "json": "{\"id\":\"battery1@00000000-0000-4000-8000-0000000000bb\",\"execution_time\":\"2024-10-27T03:00:00+01:00\",\"abnormal_condition\":false,\"type\":\"FRBCInstruction\",\"actuator_id\":\"inverter\",\"operation_mode_id\":\"charge\",\"operation_mode_factor\":0.5,\"peak_shaving_threshold_w\":8000.0,\"pv_charge_limit_w\":null,\"resource_id\":\"battery1\"}",
     "eos_python": {
      "id": "battery1@00000000-0000-4000-8000-0000000000bb",
      "execution_time": [
@@ -50841,9 +50843,10 @@
      "operation_mode_id": "charge",
      "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
      "peak_shaving_threshold_w": {"$f64": "40bf400000000000", "repr": "8000.0"},
+     "pv_charge_limit_w": null,
      "resource_id": "battery1"
     },
-    "eos_json": "{\"id\": \"battery1@00000000-0000-4000-8000-0000000000bb\", \"execution_time\": \"2024-10-27 03:00:00+01:00\", \"abnormal_condition\": false, \"type\": \"FRBCInstruction\", \"actuator_id\": \"inverter\", \"operation_mode_id\": \"charge\", \"operation_mode_factor\": 0.5, \"peak_shaving_threshold_w\": 8000.0, \"resource_id\": \"battery1\"}"
+    "eos_json": "{\"id\": \"battery1@00000000-0000-4000-8000-0000000000bb\", \"execution_time\": \"2024-10-27 03:00:00+01:00\", \"abnormal_condition\": false, \"type\": \"FRBCInstruction\", \"actuator_id\": \"inverter\", \"operation_mode_id\": \"charge\", \"operation_mode_factor\": 0.5, \"peak_shaving_threshold_w\": 8000.0, \"pv_charge_limit_w\": null, \"resource_id\": \"battery1\"}"
    }
   },
   {
@@ -50883,6 +50886,7 @@
      "operation_mode_id": "charge",
      "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
      "peak_shaving_threshold_w": {"$f64": "40bf400000000000", "repr": "8000.0"},
+     "pv_charge_limit_w": null,
      "resource_id": "battery1"
     },
     "python_json": {
@@ -50894,9 +50898,10 @@
      "operation_mode_id": "charge",
      "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
      "peak_shaving_threshold_w": {"$f64": "40bf400000000000", "repr": "8000.0"},
+     "pv_charge_limit_w": null,
      "resource_id": "battery1"
     },
-    "json": "{\"id\":\"battery1@00000000-0000-4000-8000-0000000000bb\",\"execution_time\":\"2024-10-27T03:00:00+01:00\",\"abnormal_condition\":false,\"type\":\"FRBCInstruction\",\"actuator_id\":\"inverter\",\"operation_mode_id\":\"charge\",\"operation_mode_factor\":0.5,\"peak_shaving_threshold_w\":8000.0,\"resource_id\":\"battery1\"}",
+    "json": "{\"id\":\"battery1@00000000-0000-4000-8000-0000000000bb\",\"execution_time\":\"2024-10-27T03:00:00+01:00\",\"abnormal_condition\":false,\"type\":\"FRBCInstruction\",\"actuator_id\":\"inverter\",\"operation_mode_id\":\"charge\",\"operation_mode_factor\":0.5,\"peak_shaving_threshold_w\":8000.0,\"pv_charge_limit_w\":null,\"resource_id\":\"battery1\"}",
     "eos_python": {
      "id": "battery1@00000000-0000-4000-8000-0000000000bb",
      "execution_time": [
@@ -50912,9 +50917,10 @@
      "operation_mode_id": "charge",
      "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
      "peak_shaving_threshold_w": {"$f64": "40bf400000000000", "repr": "8000.0"},
+     "pv_charge_limit_w": null,
      "resource_id": "battery1"
     },
-    "eos_json": "{\"id\": \"battery1@00000000-0000-4000-8000-0000000000bb\", \"execution_time\": \"2024-10-27 03:00:00+01:00\", \"abnormal_condition\": false, \"type\": \"FRBCInstruction\", \"actuator_id\": \"inverter\", \"operation_mode_id\": \"charge\", \"operation_mode_factor\": 0.5, \"peak_shaving_threshold_w\": 8000.0, \"resource_id\": \"battery1\"}"
+    "eos_json": "{\"id\": \"battery1@00000000-0000-4000-8000-0000000000bb\", \"execution_time\": \"2024-10-27 03:00:00+01:00\", \"abnormal_condition\": false, \"type\": \"FRBCInstruction\", \"actuator_id\": \"inverter\", \"operation_mode_id\": \"charge\", \"operation_mode_factor\": 0.5, \"peak_shaving_threshold_w\": 8000.0, \"pv_charge_limit_w\": null, \"resource_id\": \"battery1\"}"
    }
   },
   {
@@ -50955,6 +50961,7 @@
      "operation_mode_id": "charge",
      "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
      "peak_shaving_threshold_w": {"$f64": "40bf400000000000", "repr": "8000.0"},
+     "pv_charge_limit_w": null,
      "resource_id": "battery1"
     },
     "python_json": {
@@ -50966,9 +50973,10 @@
      "operation_mode_id": "charge",
      "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
      "peak_shaving_threshold_w": {"$f64": "40bf400000000000", "repr": "8000.0"},
+     "pv_charge_limit_w": null,
      "resource_id": "battery1"
     },
-    "json": "{\"id\":\"battery1@00000000-0000-4000-8000-0000000000bb\",\"execution_time\":\"2024-10-27T03:00:00+01:00\",\"abnormal_condition\":false,\"type\":\"FRBCInstruction\",\"actuator_id\":\"inverter\",\"operation_mode_id\":\"charge\",\"operation_mode_factor\":0.5,\"peak_shaving_threshold_w\":8000.0,\"resource_id\":\"battery1\"}",
+    "json": "{\"id\":\"battery1@00000000-0000-4000-8000-0000000000bb\",\"execution_time\":\"2024-10-27T03:00:00+01:00\",\"abnormal_condition\":false,\"type\":\"FRBCInstruction\",\"actuator_id\":\"inverter\",\"operation_mode_id\":\"charge\",\"operation_mode_factor\":0.5,\"peak_shaving_threshold_w\":8000.0,\"pv_charge_limit_w\":null,\"resource_id\":\"battery1\"}",
     "eos_python": {
      "id": "battery1@00000000-0000-4000-8000-0000000000bb",
      "execution_time": [
@@ -50984,9 +50992,10 @@
      "operation_mode_id": "charge",
      "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
      "peak_shaving_threshold_w": {"$f64": "40bf400000000000", "repr": "8000.0"},
+     "pv_charge_limit_w": null,
      "resource_id": "battery1"
     },
-    "eos_json": "{\"id\": \"battery1@00000000-0000-4000-8000-0000000000bb\", \"execution_time\": \"2024-10-27 03:00:00+01:00\", \"abnormal_condition\": false, \"type\": \"FRBCInstruction\", \"actuator_id\": \"inverter\", \"operation_mode_id\": \"charge\", \"operation_mode_factor\": 0.5, \"peak_shaving_threshold_w\": 8000.0, \"resource_id\": \"battery1\"}"
+    "eos_json": "{\"id\": \"battery1@00000000-0000-4000-8000-0000000000bb\", \"execution_time\": \"2024-10-27 03:00:00+01:00\", \"abnormal_condition\": false, \"type\": \"FRBCInstruction\", \"actuator_id\": \"inverter\", \"operation_mode_id\": \"charge\", \"operation_mode_factor\": 0.5, \"peak_shaving_threshold_w\": 8000.0, \"pv_charge_limit_w\": null, \"resource_id\": \"battery1\"}"
    }
   },
   {
@@ -51236,7 +51245,8 @@
      "actuator_id": "inverter",
      "operation_mode_id": "charge",
      "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-     "peak_shaving_threshold_w": {"$f64": "40bf400000000000", "repr": "8000.0"}
+     "peak_shaving_threshold_w": {"$f64": "40bf400000000000", "repr": "8000.0"},
+     "pv_charge_limit_w": null
     },
     "python_json": {
      "id": "battery1@00000000-0000-4000-8000-0000000000bb",
@@ -51246,9 +51256,10 @@
      "actuator_id": "inverter",
      "operation_mode_id": "charge",
      "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-     "peak_shaving_threshold_w": {"$f64": "40bf400000000000", "repr": "8000.0"}
+     "peak_shaving_threshold_w": {"$f64": "40bf400000000000", "repr": "8000.0"},
+     "pv_charge_limit_w": null
     },
-    "json": "{\"id\":\"battery1@00000000-0000-4000-8000-0000000000bb\",\"execution_time\":\"2024-10-27T03:00:00+01:00\",\"abnormal_condition\":false,\"type\":\"FRBCInstruction\",\"actuator_id\":\"inverter\",\"operation_mode_id\":\"charge\",\"operation_mode_factor\":0.5,\"peak_shaving_threshold_w\":8000.0}",
+    "json": "{\"id\":\"battery1@00000000-0000-4000-8000-0000000000bb\",\"execution_time\":\"2024-10-27T03:00:00+01:00\",\"abnormal_condition\":false,\"type\":\"FRBCInstruction\",\"actuator_id\":\"inverter\",\"operation_mode_id\":\"charge\",\"operation_mode_factor\":0.5,\"peak_shaving_threshold_w\":8000.0,\"pv_charge_limit_w\":null}",
     "eos_python": {
      "id": "battery1@00000000-0000-4000-8000-0000000000bb",
      "execution_time": [
@@ -51263,9 +51274,10 @@
      "actuator_id": "inverter",
      "operation_mode_id": "charge",
      "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-     "peak_shaving_threshold_w": {"$f64": "40bf400000000000", "repr": "8000.0"}
+     "peak_shaving_threshold_w": {"$f64": "40bf400000000000", "repr": "8000.0"},
+     "pv_charge_limit_w": null
     },
-    "eos_json": "{\"id\": \"battery1@00000000-0000-4000-8000-0000000000bb\", \"execution_time\": \"2024-10-27 03:00:00+01:00\", \"abnormal_condition\": false, \"type\": \"FRBCInstruction\", \"actuator_id\": \"inverter\", \"operation_mode_id\": \"charge\", \"operation_mode_factor\": 0.5, \"peak_shaving_threshold_w\": 8000.0}"
+    "eos_json": "{\"id\": \"battery1@00000000-0000-4000-8000-0000000000bb\", \"execution_time\": \"2024-10-27 03:00:00+01:00\", \"abnormal_condition\": false, \"type\": \"FRBCInstruction\", \"actuator_id\": \"inverter\", \"operation_mode_id\": \"charge\", \"operation_mode_factor\": 0.5, \"peak_shaving_threshold_w\": 8000.0, \"pv_charge_limit_w\": null}"
    }
   },
   {
@@ -51306,6 +51318,7 @@
      "operation_mode_id": "charge",
      "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
      "peak_shaving_threshold_w": {"$f64": "40bf400000000000", "repr": "8000.0"},
+     "pv_charge_limit_w": null,
      "resource_id": "battery1"
     },
     "python_json": {
@@ -51317,9 +51330,10 @@
      "operation_mode_id": "charge",
      "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
      "peak_shaving_threshold_w": {"$f64": "40bf400000000000", "repr": "8000.0"},
+     "pv_charge_limit_w": null,
      "resource_id": "battery1"
     },
-    "json": "{\"id\":\"battery1@00000000-0000-4000-8000-0000000000bb\",\"execution_time\":\"2024-10-27T03:00:00+01:00\",\"abnormal_condition\":false,\"type\":\"FRBCInstruction\",\"actuator_id\":\"inverter\",\"operation_mode_id\":\"charge\",\"operation_mode_factor\":0.5,\"peak_shaving_threshold_w\":8000.0,\"resource_id\":\"battery1\"}",
+    "json": "{\"id\":\"battery1@00000000-0000-4000-8000-0000000000bb\",\"execution_time\":\"2024-10-27T03:00:00+01:00\",\"abnormal_condition\":false,\"type\":\"FRBCInstruction\",\"actuator_id\":\"inverter\",\"operation_mode_id\":\"charge\",\"operation_mode_factor\":0.5,\"peak_shaving_threshold_w\":8000.0,\"pv_charge_limit_w\":null,\"resource_id\":\"battery1\"}",
     "eos_python": {
      "id": "battery1@00000000-0000-4000-8000-0000000000bb",
      "execution_time": [
@@ -51334,9 +51348,10 @@
      "actuator_id": "inverter",
      "operation_mode_id": "charge",
      "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-     "peak_shaving_threshold_w": {"$f64": "40bf400000000000", "repr": "8000.0"}
+     "peak_shaving_threshold_w": {"$f64": "40bf400000000000", "repr": "8000.0"},
+     "pv_charge_limit_w": null
     },
-    "eos_json": "{\"id\": \"battery1@00000000-0000-4000-8000-0000000000bb\", \"execution_time\": \"2024-10-27 03:00:00+01:00\", \"abnormal_condition\": false, \"type\": \"FRBCInstruction\", \"actuator_id\": \"inverter\", \"operation_mode_id\": \"charge\", \"operation_mode_factor\": 0.5, \"peak_shaving_threshold_w\": 8000.0}"
+    "eos_json": "{\"id\": \"battery1@00000000-0000-4000-8000-0000000000bb\", \"execution_time\": \"2024-10-27 03:00:00+01:00\", \"abnormal_condition\": false, \"type\": \"FRBCInstruction\", \"actuator_id\": \"inverter\", \"operation_mode_id\": \"charge\", \"operation_mode_factor\": 0.5, \"peak_shaving_threshold_w\": 8000.0, \"pv_charge_limit_w\": null}"
    }
   },
   {
@@ -51378,6 +51393,7 @@
      "operation_mode_id": "charge",
      "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
      "peak_shaving_threshold_w": {"$f64": "40bf400000000000", "repr": "8000.0"},
+     "pv_charge_limit_w": null,
      "resource_id": "battery1"
     },
     "python_json": {
@@ -51389,9 +51405,10 @@
      "operation_mode_id": "charge",
      "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
      "peak_shaving_threshold_w": {"$f64": "40bf400000000000", "repr": "8000.0"},
+     "pv_charge_limit_w": null,
      "resource_id": "battery1"
     },
-    "json": "{\"id\":\"battery1@00000000-0000-4000-8000-0000000000bb\",\"execution_time\":\"2024-10-27T03:00:00+01:00\",\"abnormal_condition\":false,\"type\":\"FRBCInstruction\",\"actuator_id\":\"inverter\",\"operation_mode_id\":\"charge\",\"operation_mode_factor\":0.5,\"peak_shaving_threshold_w\":8000.0,\"resource_id\":\"battery1\"}",
+    "json": "{\"id\":\"battery1@00000000-0000-4000-8000-0000000000bb\",\"execution_time\":\"2024-10-27T03:00:00+01:00\",\"abnormal_condition\":false,\"type\":\"FRBCInstruction\",\"actuator_id\":\"inverter\",\"operation_mode_id\":\"charge\",\"operation_mode_factor\":0.5,\"peak_shaving_threshold_w\":8000.0,\"pv_charge_limit_w\":null,\"resource_id\":\"battery1\"}",
     "eos_python": {
      "id": "battery1@00000000-0000-4000-8000-0000000000bb",
      "execution_time": [
@@ -51407,9 +51424,10 @@
      "operation_mode_id": "charge",
      "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
      "peak_shaving_threshold_w": {"$f64": "40bf400000000000", "repr": "8000.0"},
+     "pv_charge_limit_w": null,
      "resource_id": "battery1"
     },
-    "eos_json": "{\"id\": \"battery1@00000000-0000-4000-8000-0000000000bb\", \"execution_time\": \"2024-10-27 03:00:00+01:00\", \"abnormal_condition\": false, \"type\": \"FRBCInstruction\", \"actuator_id\": \"inverter\", \"operation_mode_id\": \"charge\", \"operation_mode_factor\": 0.5, \"peak_shaving_threshold_w\": 8000.0, \"resource_id\": \"battery1\"}"
+    "eos_json": "{\"id\": \"battery1@00000000-0000-4000-8000-0000000000bb\", \"execution_time\": \"2024-10-27 03:00:00+01:00\", \"abnormal_condition\": false, \"type\": \"FRBCInstruction\", \"actuator_id\": \"inverter\", \"operation_mode_id\": \"charge\", \"operation_mode_factor\": 0.5, \"peak_shaving_threshold_w\": 8000.0, \"pv_charge_limit_w\": null, \"resource_id\": \"battery1\"}"
    }
   },
   {
@@ -51449,7 +51467,8 @@
      "actuator_id": "inverter",
      "operation_mode_id": "charge",
      "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-     "peak_shaving_threshold_w": {"$f64": "40bf400000000000", "repr": "8000.0"}
+     "peak_shaving_threshold_w": {"$f64": "40bf400000000000", "repr": "8000.0"},
+     "pv_charge_limit_w": null
     },
     "python_json": {
      "id": "battery1@00000000-0000-4000-8000-0000000000bb",
@@ -51459,9 +51478,10 @@
      "actuator_id": "inverter",
      "operation_mode_id": "charge",
      "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-     "peak_shaving_threshold_w": {"$f64": "40bf400000000000", "repr": "8000.0"}
+     "peak_shaving_threshold_w": {"$f64": "40bf400000000000", "repr": "8000.0"},
+     "pv_charge_limit_w": null
     },
-    "json": "{\"id\":\"battery1@00000000-0000-4000-8000-0000000000bb\",\"execution_time\":\"2024-10-27T03:00:00+01:00\",\"abnormal_condition\":false,\"type\":\"FRBCInstruction\",\"actuator_id\":\"inverter\",\"operation_mode_id\":\"charge\",\"operation_mode_factor\":0.5,\"peak_shaving_threshold_w\":8000.0}",
+    "json": "{\"id\":\"battery1@00000000-0000-4000-8000-0000000000bb\",\"execution_time\":\"2024-10-27T03:00:00+01:00\",\"abnormal_condition\":false,\"type\":\"FRBCInstruction\",\"actuator_id\":\"inverter\",\"operation_mode_id\":\"charge\",\"operation_mode_factor\":0.5,\"peak_shaving_threshold_w\":8000.0,\"pv_charge_limit_w\":null}",
     "eos_python": {
      "id": "battery1@00000000-0000-4000-8000-0000000000bb",
      "execution_time": [
@@ -51476,9 +51496,10 @@
      "actuator_id": "inverter",
      "operation_mode_id": "charge",
      "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-     "peak_shaving_threshold_w": {"$f64": "40bf400000000000", "repr": "8000.0"}
+     "peak_shaving_threshold_w": {"$f64": "40bf400000000000", "repr": "8000.0"},
+     "pv_charge_limit_w": null
     },
-    "eos_json": "{\"id\": \"battery1@00000000-0000-4000-8000-0000000000bb\", \"execution_time\": \"2024-10-27 03:00:00+01:00\", \"abnormal_condition\": false, \"type\": \"FRBCInstruction\", \"actuator_id\": \"inverter\", \"operation_mode_id\": \"charge\", \"operation_mode_factor\": 0.5, \"peak_shaving_threshold_w\": 8000.0}"
+    "eos_json": "{\"id\": \"battery1@00000000-0000-4000-8000-0000000000bb\", \"execution_time\": \"2024-10-27 03:00:00+01:00\", \"abnormal_condition\": false, \"type\": \"FRBCInstruction\", \"actuator_id\": \"inverter\", \"operation_mode_id\": \"charge\", \"operation_mode_factor\": 0.5, \"peak_shaving_threshold_w\": 8000.0, \"pv_charge_limit_w\": null}"
    }
   },
   {

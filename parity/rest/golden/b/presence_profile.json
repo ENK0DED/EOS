@@ -3,22 +3,22 @@
  "case": "b/presence_profile",
  "description": "Absence and profile requests that fail validation.",
  "reference": {
-  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
   "python": "3.13.13",
-  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "lock": "f4308e1a7c924b50e665dd134cec9d59c572392790a48d5d74553b9fb1c0676f",
   "libraries": {
    "numpy": "2.4.6",
    "numba": "0.68.1",
    "llvmlite": "0.50.0",
    "scipy": "1.17.1",
-   "pandas": "3.1.1",
+   "pandas": "3.1.2",
    "scikit-learn": "1.9.1",
    "statsmodels": "0.15.0",
-   "pvlib": "0.16.1",
+   "pvlib": "0.16.2",
    "pendulum": "3.3.0",
    "pydantic": "2.14.4",
    "pydantic-core": "2.50.5",
-   "fastapi": "0.162.0"
+   "fastapi": "0.168.4"
   },
   "platform": {
    "system": "Linux",
@@ -75,7 +75,7 @@
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/thermal/absences\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body.11: JSON decode error\",\"instance\":\"/v1/thermal/absences\"}"
     }
    },
    "files": {},
@@ -104,11 +104,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "143"],
+     ["content-length", "190"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/thermal/absences\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body: Input should be a valid dictionary or object to extract fields from\",\"instance\":\"/v1/thermal/absences\"}"
     }
    },
    "files": {},
@@ -137,11 +137,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "143"],
+     ["content-length", "190"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/thermal/absences\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body: Input should be a valid dictionary or object to extract fields from\",\"instance\":\"/v1/thermal/absences\"}"
     }
    },
    "files": {},
@@ -170,11 +170,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "143"],
+     ["content-length", "190"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/thermal/absences\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body: Input should be a valid dictionary or object to extract fields from\",\"instance\":\"/v1/thermal/absences\"}"
     }
    },
    "files": {},
@@ -202,11 +202,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "143"],
+     ["content-length", "190"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/thermal/absences\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body: Input should be a valid dictionary or object to extract fields from\",\"instance\":\"/v1/thermal/absences\"}"
     }
    },
    "files": {},
@@ -235,11 +235,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "143"],
+     ["content-length", "166"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/thermal/absences\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body.parity_extra: Extra inputs are not permitted\",\"instance\":\"/v1/thermal/absences\"}"
     }
    },
    "files": {},
@@ -268,11 +268,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "143"],
+     ["content-length", "189"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/thermal/absences\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body.start: Input should be a valid datetime or date, input is too short\",\"instance\":\"/v1/thermal/absences\"}"
     }
    },
    "files": {},
@@ -300,11 +300,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "143"],
+     ["content-length", "137"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/thermal/absences\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body: Field required\",\"instance\":\"/v1/thermal/absences\"}"
     }
    },
    "files": {},
@@ -333,11 +333,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "143"],
+     ["content-length", "137"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/thermal/absences\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body: Field required\",\"instance\":\"/v1/thermal/absences\"}"
     }
    },
    "files": {},
@@ -403,7 +403,7 @@
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/thermal/absences/trip1\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body.11: JSON decode error\",\"instance\":\"/v1/thermal/absences/trip1\"}"
     }
    },
    "files": {},
@@ -432,11 +432,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "149"],
+     ["content-length", "196"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/thermal/absences/trip1\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body: Input should be a valid dictionary or object to extract fields from\",\"instance\":\"/v1/thermal/absences/trip1\"}"
     }
    },
    "files": {},
@@ -465,11 +465,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "149"],
+     ["content-length", "196"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/thermal/absences/trip1\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body: Input should be a valid dictionary or object to extract fields from\",\"instance\":\"/v1/thermal/absences/trip1\"}"
     }
    },
    "files": {},
@@ -498,11 +498,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "149"],
+     ["content-length", "196"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/thermal/absences/trip1\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body: Input should be a valid dictionary or object to extract fields from\",\"instance\":\"/v1/thermal/absences/trip1\"}"
     }
    },
    "files": {},
@@ -530,11 +530,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "149"],
+     ["content-length", "196"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/thermal/absences/trip1\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body: Input should be a valid dictionary or object to extract fields from\",\"instance\":\"/v1/thermal/absences/trip1\"}"
     }
    },
    "files": {},
@@ -563,11 +563,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "149"],
+     ["content-length", "172"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/thermal/absences/trip1\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body.parity_extra: Extra inputs are not permitted\",\"instance\":\"/v1/thermal/absences/trip1\"}"
     }
    },
    "files": {},
@@ -596,11 +596,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "149"],
+     ["content-length", "193"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/thermal/absences/trip1\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body.end: Input should be a valid datetime or date, input is too short\",\"instance\":\"/v1/thermal/absences/trip1\"}"
     }
    },
    "files": {},
@@ -628,11 +628,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "149"],
+     ["content-length", "143"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/thermal/absences/trip1\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body: Field required\",\"instance\":\"/v1/thermal/absences/trip1\"}"
     }
    },
    "files": {},
@@ -661,11 +661,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "149"],
+     ["content-length", "143"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/thermal/absences/trip1\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body: Field required\",\"instance\":\"/v1/thermal/absences/trip1\"}"
     }
    },
    "files": {},
@@ -922,7 +922,7 @@
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/profile/battery/parity-b\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body.11: JSON decode error\",\"instance\":\"/v1/profile/battery/parity-b\"}"
     }
    },
    "files": {},
@@ -951,11 +951,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "151"],
+     ["content-length", "165"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/profile/battery/parity-b\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body: Input should be a valid dictionary\",\"instance\":\"/v1/profile/battery/parity-b\"}"
     }
    },
    "files": {},
@@ -975,20 +975,20 @@
      ["Connection", "keep-alive"],
      ["user-agent", "testclient"],
      ["content-type", "text/plain"],
-     ["Content-Length", "3266"]
+     ["Content-Length", "3297"]
     ],
     "body": {
-     "text": "{\"schema_version\":\"1.0\",\"battery_model\":\"Generic LFP home battery\",\"chemistry\":\"LFP\",\"nominal_voltage_v\":null,\"technical_min_soc_percent\":0.0,\"technical_max_soc_percent\":100.0,\"units\":{\"temperature\":\"degC\",\"soc\":\"percent\",\"limit\":\"C-rate\"},\"interpolation\":\"bilinear\",\"out_of_range_behavior\":\"clamp_to_nearest\",\"axes\":{\"temperature_degC\":[-10.0,-7.5,-5.0,-2.5,0.0,2.5,5.0,7.5,10.0,12.5,15.0,20.0,25.0,35.0,48.0,55.0,60.0],\"soc_percent\":[0,40,80,100]},\"charge_limit_crate\":{\"description\":\"Max charge C-rate; rows = temperature, cols = SOC. Rows below 0 degC are zero because the datasheet curve ends at 0 degC with C-rate 0 and the charge hard cutoff is at 0 degC. Above 80 % SOC the limit tapers linearly to the value of the 100 % SOC column.\",\"values\":[[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.1,0.1,0.1,0.1],[0.1,0.1,0.1,0.1],[0.38,0.38,0.38,0.38],[0.38,0.38,0.38,0.38],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[1.0,1.0,1.0,0.75],[1.0,1.0,1.0,0.8],[1.0,1.0,1.0,0.8],[0.8,0.8,0.8,0.8],[0.27,0.27,0.27,0.27],[0.0,0.0,0.0,0.0]]},\"discharge_limit_crate\":{\"description\":\"Generic continuous discharge C-rate for an LFP home battery. 0.5C in the normal range, derated near the low and high temperature ends. Peak discharge (typically around 1C) is deliberately not represented; only the continuous rating is stored, which is the safe value for controller-side power limiting.\",\"values\":[[0.0,0.0,0.0,0.0],[0.1,0.1,0.1,0.1],[0.2,0.2,0.2,0.2],[0.3,0.3,0.3,0.3],[0.3,0.3,0.3,0.3],[0.3,0.3,0.3,0.3],[0.3,0.3,0.3,0.3],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.3,0.3,0.3,0.3],[0.2,0.2,0.2,0.2],[0.0,0.0,0.0,0.0]]},\"charge_efficiency\":{\"description\":\"Generic one-way DC charge efficiency of an LFP battery pack (cells and BMS) versus absolute C-rate. Losses grow with current (I^2 R), so efficiency falls slowly with C-rate. AC/DC conversion losses are not included; they belong to the inverter profile (AC to DC efficiency curve).\",\"c_rate\":[0.05,0.1,0.25,0.5,0.75,1.0],\"efficiency\":[0.975,0.975,0.97,0.96,0.95,0.94],\"interpolation\":\"linear\",\"out_of_range_behavior\":\"clamp_to_nearest\"},\"discharge_efficiency\":{\"description\":\"Generic one-way DC discharge efficiency of an LFP battery pack (cells and BMS) versus absolute C-rate. The curve ends at the 0.5C continuous discharge rating of this profile; higher C-rates are clamped to the last point. DC/AC conversion losses are not included; they belong to the inverter profile (DC to AC efficiency curve).\",\"c_rate\":[0.05,0.1,0.25,0.5],\"efficiency\":[0.975,0.975,0.97,0.96],\"interpolation\":\"linear\",\"out_of_range_behavior\":\"clamp_to_nearest\"},\"hard_cutoffs\":{\"charge_allowed_below_degC\":0.0,\"charge_allowed_above_degC\":60.0,\"discharge_allowed_below_degC\":-10.0,\"discharge_allowed_above_degC\":60.0,\"description\":\"Charge is inhibited strictly below 0 degC and strictly above 60 degC. At exactly 0 degC and exactly 60 degC the charge map returns 0.0, so charging is effectively disabled there too. Discharge is inhibited strictly below -10 degC and strictly above 60 degC; the discharge map already reaches 0.0 at both ends, so the hard cutoff only governs whether the accessor returns None or 0.0.\"}}"
+     "text": "{\"schema_version\":\"1.0\",\"scale_efficiency_curves\":true,\"battery_model\":\"Generic LFP home battery\",\"chemistry\":\"LFP\",\"nominal_voltage_v\":null,\"technical_min_soc_percent\":0.0,\"technical_max_soc_percent\":100.0,\"units\":{\"temperature\":\"degC\",\"soc\":\"percent\",\"limit\":\"C-rate\"},\"interpolation\":\"bilinear\",\"out_of_range_behavior\":\"clamp_to_nearest\",\"axes\":{\"temperature_degC\":[-10.0,-7.5,-5.0,-2.5,0.0,2.5,5.0,7.5,10.0,12.5,15.0,20.0,25.0,35.0,48.0,55.0,60.0],\"soc_percent\":[0,40,80,100]},\"charge_limit_crate\":{\"description\":\"Max charge C-rate; rows = temperature, cols = SOC. Rows below 0 degC are zero because the datasheet curve ends at 0 degC with C-rate 0 and the charge hard cutoff is at 0 degC. Above 80 % SOC the limit tapers linearly to the value of the 100 % SOC column.\",\"values\":[[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.1,0.1,0.1,0.1],[0.1,0.1,0.1,0.1],[0.38,0.38,0.38,0.38],[0.38,0.38,0.38,0.38],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[1.0,1.0,1.0,0.75],[1.0,1.0,1.0,0.8],[1.0,1.0,1.0,0.8],[0.8,0.8,0.8,0.8],[0.27,0.27,0.27,0.27],[0.0,0.0,0.0,0.0]]},\"discharge_limit_crate\":{\"description\":\"Generic continuous discharge C-rate for an LFP home battery. 0.5C in the normal range, derated near the low and high temperature ends. Peak discharge (typically around 1C) is deliberately not represented; only the continuous rating is stored, which is the safe value for controller-side power limiting.\",\"values\":[[0.0,0.0,0.0,0.0],[0.1,0.1,0.1,0.1],[0.2,0.2,0.2,0.2],[0.3,0.3,0.3,0.3],[0.3,0.3,0.3,0.3],[0.3,0.3,0.3,0.3],[0.3,0.3,0.3,0.3],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.3,0.3,0.3,0.3],[0.2,0.2,0.2,0.2],[0.0,0.0,0.0,0.0]]},\"charge_efficiency\":{\"description\":\"Generic one-way DC charge efficiency of an LFP battery pack (cells and BMS) versus absolute C-rate. Losses grow with current (I^2 R), so efficiency falls slowly with C-rate. AC/DC conversion losses are not included; they belong to the inverter profile (AC to DC efficiency curve).\",\"c_rate\":[0.05,0.1,0.25,0.5,0.75,1.0],\"efficiency\":[0.975,0.975,0.97,0.96,0.95,0.94],\"interpolation\":\"linear\",\"out_of_range_behavior\":\"clamp_to_nearest\"},\"discharge_efficiency\":{\"description\":\"Generic one-way DC discharge efficiency of an LFP battery pack (cells and BMS) versus absolute C-rate. The curve ends at the 0.5C continuous discharge rating of this profile; higher C-rates are clamped to the last point. DC/AC conversion losses are not included; they belong to the inverter profile (DC to AC efficiency curve).\",\"c_rate\":[0.05,0.1,0.25,0.5],\"efficiency\":[0.975,0.975,0.97,0.96],\"interpolation\":\"linear\",\"out_of_range_behavior\":\"clamp_to_nearest\"},\"hard_cutoffs\":{\"charge_allowed_below_degC\":0.0,\"charge_allowed_above_degC\":60.0,\"discharge_allowed_below_degC\":-10.0,\"discharge_allowed_above_degC\":60.0,\"description\":\"Charge is inhibited strictly below 0 degC and strictly above 60 degC. At exactly 0 degC and exactly 60 degC the charge map returns 0.0, so charging is effectively disabled there too. Discharge is inhibited strictly below -10 degC and strictly above 60 degC; the discharge map already reaches 0.0 at both ends, so the hard cutoff only governs whether the accessor returns None or 0.0.\"}}"
     }
    },
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "151"],
+     ["content-length", "165"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/profile/battery/parity-b\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body: Input should be a valid dictionary\",\"instance\":\"/v1/profile/battery/parity-b\"}"
     }
    },
    "files": {},
@@ -1017,11 +1017,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "151"],
+     ["content-length", "165"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/profile/battery/parity-b\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body: Input should be a valid dictionary\",\"instance\":\"/v1/profile/battery/parity-b\"}"
     }
    },
    "files": {},
@@ -1040,20 +1040,20 @@
      ["Accept-Encoding", "gzip, deflate"],
      ["Connection", "keep-alive"],
      ["user-agent", "testclient"],
-     ["Content-Length", "3266"]
+     ["Content-Length", "3297"]
     ],
     "body": {
-     "text": "{\"schema_version\":\"1.0\",\"battery_model\":\"Generic LFP home battery\",\"chemistry\":\"LFP\",\"nominal_voltage_v\":null,\"technical_min_soc_percent\":0.0,\"technical_max_soc_percent\":100.0,\"units\":{\"temperature\":\"degC\",\"soc\":\"percent\",\"limit\":\"C-rate\"},\"interpolation\":\"bilinear\",\"out_of_range_behavior\":\"clamp_to_nearest\",\"axes\":{\"temperature_degC\":[-10.0,-7.5,-5.0,-2.5,0.0,2.5,5.0,7.5,10.0,12.5,15.0,20.0,25.0,35.0,48.0,55.0,60.0],\"soc_percent\":[0,40,80,100]},\"charge_limit_crate\":{\"description\":\"Max charge C-rate; rows = temperature, cols = SOC. Rows below 0 degC are zero because the datasheet curve ends at 0 degC with C-rate 0 and the charge hard cutoff is at 0 degC. Above 80 % SOC the limit tapers linearly to the value of the 100 % SOC column.\",\"values\":[[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.1,0.1,0.1,0.1],[0.1,0.1,0.1,0.1],[0.38,0.38,0.38,0.38],[0.38,0.38,0.38,0.38],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[1.0,1.0,1.0,0.75],[1.0,1.0,1.0,0.8],[1.0,1.0,1.0,0.8],[0.8,0.8,0.8,0.8],[0.27,0.27,0.27,0.27],[0.0,0.0,0.0,0.0]]},\"discharge_limit_crate\":{\"description\":\"Generic continuous discharge C-rate for an LFP home battery. 0.5C in the normal range, derated near the low and high temperature ends. Peak discharge (typically around 1C) is deliberately not represented; only the continuous rating is stored, which is the safe value for controller-side power limiting.\",\"values\":[[0.0,0.0,0.0,0.0],[0.1,0.1,0.1,0.1],[0.2,0.2,0.2,0.2],[0.3,0.3,0.3,0.3],[0.3,0.3,0.3,0.3],[0.3,0.3,0.3,0.3],[0.3,0.3,0.3,0.3],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.3,0.3,0.3,0.3],[0.2,0.2,0.2,0.2],[0.0,0.0,0.0,0.0]]},\"charge_efficiency\":{\"description\":\"Generic one-way DC charge efficiency of an LFP battery pack (cells and BMS) versus absolute C-rate. Losses grow with current (I^2 R), so efficiency falls slowly with C-rate. AC/DC conversion losses are not included; they belong to the inverter profile (AC to DC efficiency curve).\",\"c_rate\":[0.05,0.1,0.25,0.5,0.75,1.0],\"efficiency\":[0.975,0.975,0.97,0.96,0.95,0.94],\"interpolation\":\"linear\",\"out_of_range_behavior\":\"clamp_to_nearest\"},\"discharge_efficiency\":{\"description\":\"Generic one-way DC discharge efficiency of an LFP battery pack (cells and BMS) versus absolute C-rate. The curve ends at the 0.5C continuous discharge rating of this profile; higher C-rates are clamped to the last point. DC/AC conversion losses are not included; they belong to the inverter profile (DC to AC efficiency curve).\",\"c_rate\":[0.05,0.1,0.25,0.5],\"efficiency\":[0.975,0.975,0.97,0.96],\"interpolation\":\"linear\",\"out_of_range_behavior\":\"clamp_to_nearest\"},\"hard_cutoffs\":{\"charge_allowed_below_degC\":0.0,\"charge_allowed_above_degC\":60.0,\"discharge_allowed_below_degC\":-10.0,\"discharge_allowed_above_degC\":60.0,\"description\":\"Charge is inhibited strictly below 0 degC and strictly above 60 degC. At exactly 0 degC and exactly 60 degC the charge map returns 0.0, so charging is effectively disabled there too. Discharge is inhibited strictly below -10 degC and strictly above 60 degC; the discharge map already reaches 0.0 at both ends, so the hard cutoff only governs whether the accessor returns None or 0.0.\"}}"
+     "text": "{\"schema_version\":\"1.0\",\"scale_efficiency_curves\":true,\"battery_model\":\"Generic LFP home battery\",\"chemistry\":\"LFP\",\"nominal_voltage_v\":null,\"technical_min_soc_percent\":0.0,\"technical_max_soc_percent\":100.0,\"units\":{\"temperature\":\"degC\",\"soc\":\"percent\",\"limit\":\"C-rate\"},\"interpolation\":\"bilinear\",\"out_of_range_behavior\":\"clamp_to_nearest\",\"axes\":{\"temperature_degC\":[-10.0,-7.5,-5.0,-2.5,0.0,2.5,5.0,7.5,10.0,12.5,15.0,20.0,25.0,35.0,48.0,55.0,60.0],\"soc_percent\":[0,40,80,100]},\"charge_limit_crate\":{\"description\":\"Max charge C-rate; rows = temperature, cols = SOC. Rows below 0 degC are zero because the datasheet curve ends at 0 degC with C-rate 0 and the charge hard cutoff is at 0 degC. Above 80 % SOC the limit tapers linearly to the value of the 100 % SOC column.\",\"values\":[[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.1,0.1,0.1,0.1],[0.1,0.1,0.1,0.1],[0.38,0.38,0.38,0.38],[0.38,0.38,0.38,0.38],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[1.0,1.0,1.0,0.75],[1.0,1.0,1.0,0.8],[1.0,1.0,1.0,0.8],[0.8,0.8,0.8,0.8],[0.27,0.27,0.27,0.27],[0.0,0.0,0.0,0.0]]},\"discharge_limit_crate\":{\"description\":\"Generic continuous discharge C-rate for an LFP home battery. 0.5C in the normal range, derated near the low and high temperature ends. Peak discharge (typically around 1C) is deliberately not represented; only the continuous rating is stored, which is the safe value for controller-side power limiting.\",\"values\":[[0.0,0.0,0.0,0.0],[0.1,0.1,0.1,0.1],[0.2,0.2,0.2,0.2],[0.3,0.3,0.3,0.3],[0.3,0.3,0.3,0.3],[0.3,0.3,0.3,0.3],[0.3,0.3,0.3,0.3],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.3,0.3,0.3,0.3],[0.2,0.2,0.2,0.2],[0.0,0.0,0.0,0.0]]},\"charge_efficiency\":{\"description\":\"Generic one-way DC charge efficiency of an LFP battery pack (cells and BMS) versus absolute C-rate. Losses grow with current (I^2 R), so efficiency falls slowly with C-rate. AC/DC conversion losses are not included; they belong to the inverter profile (AC to DC efficiency curve).\",\"c_rate\":[0.05,0.1,0.25,0.5,0.75,1.0],\"efficiency\":[0.975,0.975,0.97,0.96,0.95,0.94],\"interpolation\":\"linear\",\"out_of_range_behavior\":\"clamp_to_nearest\"},\"discharge_efficiency\":{\"description\":\"Generic one-way DC discharge efficiency of an LFP battery pack (cells and BMS) versus absolute C-rate. The curve ends at the 0.5C continuous discharge rating of this profile; higher C-rates are clamped to the last point. DC/AC conversion losses are not included; they belong to the inverter profile (DC to AC efficiency curve).\",\"c_rate\":[0.05,0.1,0.25,0.5],\"efficiency\":[0.975,0.975,0.97,0.96],\"interpolation\":\"linear\",\"out_of_range_behavior\":\"clamp_to_nearest\"},\"hard_cutoffs\":{\"charge_allowed_below_degC\":0.0,\"charge_allowed_above_degC\":60.0,\"discharge_allowed_below_degC\":-10.0,\"discharge_allowed_above_degC\":60.0,\"description\":\"Charge is inhibited strictly below 0 degC and strictly above 60 degC. At exactly 0 degC and exactly 60 degC the charge map returns 0.0, so charging is effectively disabled there too. Discharge is inhibited strictly below -10 degC and strictly above 60 degC; the discharge map already reaches 0.0 at both ends, so the hard cutoff only governs whether the accessor returns None or 0.0.\"}}"
     }
    },
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "151"],
+     ["content-length", "165"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/profile/battery/parity-b\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body: Input should be a valid dictionary\",\"instance\":\"/v1/profile/battery/parity-b\"}"
     }
    },
    "files": {},
@@ -1073,10 +1073,10 @@
      ["Connection", "keep-alive"],
      ["user-agent", "testclient"],
      ["content-type", "application/json"],
-     ["Content-Length", "3283"]
+     ["Content-Length", "3314"]
     ],
     "body": {
-     "text": "{\"schema_version\":\"1.0\",\"battery_model\":\"Generic LFP home battery\",\"chemistry\":\"LFP\",\"nominal_voltage_v\":null,\"technical_min_soc_percent\":0.0,\"technical_max_soc_percent\":100.0,\"units\":{\"temperature\":\"degC\",\"soc\":\"percent\",\"limit\":\"C-rate\"},\"interpolation\":\"bilinear\",\"out_of_range_behavior\":\"clamp_to_nearest\",\"axes\":{\"temperature_degC\":[-10.0,-7.5,-5.0,-2.5,0.0,2.5,5.0,7.5,10.0,12.5,15.0,20.0,25.0,35.0,48.0,55.0,60.0],\"soc_percent\":[0,40,80,100]},\"charge_limit_crate\":{\"description\":\"Max charge C-rate; rows = temperature, cols = SOC. Rows below 0 degC are zero because the datasheet curve ends at 0 degC with C-rate 0 and the charge hard cutoff is at 0 degC. Above 80 % SOC the limit tapers linearly to the value of the 100 % SOC column.\",\"values\":[[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.1,0.1,0.1,0.1],[0.1,0.1,0.1,0.1],[0.38,0.38,0.38,0.38],[0.38,0.38,0.38,0.38],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[1.0,1.0,1.0,0.75],[1.0,1.0,1.0,0.8],[1.0,1.0,1.0,0.8],[0.8,0.8,0.8,0.8],[0.27,0.27,0.27,0.27],[0.0,0.0,0.0,0.0]]},\"discharge_limit_crate\":{\"description\":\"Generic continuous discharge C-rate for an LFP home battery. 0.5C in the normal range, derated near the low and high temperature ends. Peak discharge (typically around 1C) is deliberately not represented; only the continuous rating is stored, which is the safe value for controller-side power limiting.\",\"values\":[[0.0,0.0,0.0,0.0],[0.1,0.1,0.1,0.1],[0.2,0.2,0.2,0.2],[0.3,0.3,0.3,0.3],[0.3,0.3,0.3,0.3],[0.3,0.3,0.3,0.3],[0.3,0.3,0.3,0.3],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.3,0.3,0.3,0.3],[0.2,0.2,0.2,0.2],[0.0,0.0,0.0,0.0]]},\"charge_efficiency\":{\"description\":\"Generic one-way DC charge efficiency of an LFP battery pack (cells and BMS) versus absolute C-rate. Losses grow with current (I^2 R), so efficiency falls slowly with C-rate. AC/DC conversion losses are not included; they belong to the inverter profile (AC to DC efficiency curve).\",\"c_rate\":[0.05,0.1,0.25,0.5,0.75,1.0],\"efficiency\":[0.975,0.975,0.97,0.96,0.95,0.94],\"interpolation\":\"linear\",\"out_of_range_behavior\":\"clamp_to_nearest\"},\"discharge_efficiency\":{\"description\":\"Generic one-way DC discharge efficiency of an LFP battery pack (cells and BMS) versus absolute C-rate. The curve ends at the 0.5C continuous discharge rating of this profile; higher C-rates are clamped to the last point. DC/AC conversion losses are not included; they belong to the inverter profile (DC to AC efficiency curve).\",\"c_rate\":[0.05,0.1,0.25,0.5],\"efficiency\":[0.975,0.975,0.97,0.96],\"interpolation\":\"linear\",\"out_of_range_behavior\":\"clamp_to_nearest\"},\"hard_cutoffs\":{\"charge_allowed_below_degC\":0.0,\"charge_allowed_above_degC\":60.0,\"discharge_allowed_below_degC\":-10.0,\"discharge_allowed_above_degC\":60.0,\"description\":\"Charge is inhibited strictly below 0 degC and strictly above 60 degC. At exactly 0 degC and exactly 60 degC the charge map returns 0.0, so charging is effectively disabled there too. Discharge is inhibited strictly below -10 degC and strictly above 60 degC; the discharge map already reaches 0.0 at both ends, so the hard cutoff only governs whether the accessor returns None or 0.0.\"},\"parity_extra\":1}"
+     "text": "{\"schema_version\":\"1.0\",\"scale_efficiency_curves\":true,\"battery_model\":\"Generic LFP home battery\",\"chemistry\":\"LFP\",\"nominal_voltage_v\":null,\"technical_min_soc_percent\":0.0,\"technical_max_soc_percent\":100.0,\"units\":{\"temperature\":\"degC\",\"soc\":\"percent\",\"limit\":\"C-rate\"},\"interpolation\":\"bilinear\",\"out_of_range_behavior\":\"clamp_to_nearest\",\"axes\":{\"temperature_degC\":[-10.0,-7.5,-5.0,-2.5,0.0,2.5,5.0,7.5,10.0,12.5,15.0,20.0,25.0,35.0,48.0,55.0,60.0],\"soc_percent\":[0,40,80,100]},\"charge_limit_crate\":{\"description\":\"Max charge C-rate; rows = temperature, cols = SOC. Rows below 0 degC are zero because the datasheet curve ends at 0 degC with C-rate 0 and the charge hard cutoff is at 0 degC. Above 80 % SOC the limit tapers linearly to the value of the 100 % SOC column.\",\"values\":[[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.1,0.1,0.1,0.1],[0.1,0.1,0.1,0.1],[0.38,0.38,0.38,0.38],[0.38,0.38,0.38,0.38],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[1.0,1.0,1.0,0.75],[1.0,1.0,1.0,0.8],[1.0,1.0,1.0,0.8],[0.8,0.8,0.8,0.8],[0.27,0.27,0.27,0.27],[0.0,0.0,0.0,0.0]]},\"discharge_limit_crate\":{\"description\":\"Generic continuous discharge C-rate for an LFP home battery. 0.5C in the normal range, derated near the low and high temperature ends. Peak discharge (typically around 1C) is deliberately not represented; only the continuous rating is stored, which is the safe value for controller-side power limiting.\",\"values\":[[0.0,0.0,0.0,0.0],[0.1,0.1,0.1,0.1],[0.2,0.2,0.2,0.2],[0.3,0.3,0.3,0.3],[0.3,0.3,0.3,0.3],[0.3,0.3,0.3,0.3],[0.3,0.3,0.3,0.3],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.3,0.3,0.3,0.3],[0.2,0.2,0.2,0.2],[0.0,0.0,0.0,0.0]]},\"charge_efficiency\":{\"description\":\"Generic one-way DC charge efficiency of an LFP battery pack (cells and BMS) versus absolute C-rate. Losses grow with current (I^2 R), so efficiency falls slowly with C-rate. AC/DC conversion losses are not included; they belong to the inverter profile (AC to DC efficiency curve).\",\"c_rate\":[0.05,0.1,0.25,0.5,0.75,1.0],\"efficiency\":[0.975,0.975,0.97,0.96,0.95,0.94],\"interpolation\":\"linear\",\"out_of_range_behavior\":\"clamp_to_nearest\"},\"discharge_efficiency\":{\"description\":\"Generic one-way DC discharge efficiency of an LFP battery pack (cells and BMS) versus absolute C-rate. The curve ends at the 0.5C continuous discharge rating of this profile; higher C-rates are clamped to the last point. DC/AC conversion losses are not included; they belong to the inverter profile (DC to AC efficiency curve).\",\"c_rate\":[0.05,0.1,0.25,0.5],\"efficiency\":[0.975,0.975,0.97,0.96],\"interpolation\":\"linear\",\"out_of_range_behavior\":\"clamp_to_nearest\"},\"hard_cutoffs\":{\"charge_allowed_below_degC\":0.0,\"charge_allowed_above_degC\":60.0,\"discharge_allowed_below_degC\":-10.0,\"discharge_allowed_above_degC\":60.0,\"description\":\"Charge is inhibited strictly below 0 degC and strictly above 60 degC. At exactly 0 degC and exactly 60 degC the charge map returns 0.0, so charging is effectively disabled there too. Discharge is inhibited strictly below -10 degC and strictly above 60 degC; the discharge map already reaches 0.0 at both ends, so the hard cutoff only governs whether the accessor returns None or 0.0.\"},\"parity_extra\":1}"
     }
    },
    "response": {
@@ -1106,10 +1106,10 @@
      ["Connection", "keep-alive"],
      ["user-agent", "testclient"],
      ["content-type", "application/json"],
-     ["Content-Length", "3262"]
+     ["Content-Length", "3293"]
     ],
     "body": {
-     "text": "{\"schema_version\":\"1.0\",\"battery_model\":\"Generic LFP home battery\",\"chemistry\":5,\"nominal_voltage_v\":null,\"technical_min_soc_percent\":0.0,\"technical_max_soc_percent\":100.0,\"units\":{\"temperature\":\"degC\",\"soc\":\"percent\",\"limit\":\"C-rate\"},\"interpolation\":\"bilinear\",\"out_of_range_behavior\":\"clamp_to_nearest\",\"axes\":{\"temperature_degC\":[-10.0,-7.5,-5.0,-2.5,0.0,2.5,5.0,7.5,10.0,12.5,15.0,20.0,25.0,35.0,48.0,55.0,60.0],\"soc_percent\":[0,40,80,100]},\"charge_limit_crate\":{\"description\":\"Max charge C-rate; rows = temperature, cols = SOC. Rows below 0 degC are zero because the datasheet curve ends at 0 degC with C-rate 0 and the charge hard cutoff is at 0 degC. Above 80 % SOC the limit tapers linearly to the value of the 100 % SOC column.\",\"values\":[[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.1,0.1,0.1,0.1],[0.1,0.1,0.1,0.1],[0.38,0.38,0.38,0.38],[0.38,0.38,0.38,0.38],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[1.0,1.0,1.0,0.75],[1.0,1.0,1.0,0.8],[1.0,1.0,1.0,0.8],[0.8,0.8,0.8,0.8],[0.27,0.27,0.27,0.27],[0.0,0.0,0.0,0.0]]},\"discharge_limit_crate\":{\"description\":\"Generic continuous discharge C-rate for an LFP home battery. 0.5C in the normal range, derated near the low and high temperature ends. Peak discharge (typically around 1C) is deliberately not represented; only the continuous rating is stored, which is the safe value for controller-side power limiting.\",\"values\":[[0.0,0.0,0.0,0.0],[0.1,0.1,0.1,0.1],[0.2,0.2,0.2,0.2],[0.3,0.3,0.3,0.3],[0.3,0.3,0.3,0.3],[0.3,0.3,0.3,0.3],[0.3,0.3,0.3,0.3],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.3,0.3,0.3,0.3],[0.2,0.2,0.2,0.2],[0.0,0.0,0.0,0.0]]},\"charge_efficiency\":{\"description\":\"Generic one-way DC charge efficiency of an LFP battery pack (cells and BMS) versus absolute C-rate. Losses grow with current (I^2 R), so efficiency falls slowly with C-rate. AC/DC conversion losses are not included; they belong to the inverter profile (AC to DC efficiency curve).\",\"c_rate\":[0.05,0.1,0.25,0.5,0.75,1.0],\"efficiency\":[0.975,0.975,0.97,0.96,0.95,0.94],\"interpolation\":\"linear\",\"out_of_range_behavior\":\"clamp_to_nearest\"},\"discharge_efficiency\":{\"description\":\"Generic one-way DC discharge efficiency of an LFP battery pack (cells and BMS) versus absolute C-rate. The curve ends at the 0.5C continuous discharge rating of this profile; higher C-rates are clamped to the last point. DC/AC conversion losses are not included; they belong to the inverter profile (DC to AC efficiency curve).\",\"c_rate\":[0.05,0.1,0.25,0.5],\"efficiency\":[0.975,0.975,0.97,0.96],\"interpolation\":\"linear\",\"out_of_range_behavior\":\"clamp_to_nearest\"},\"hard_cutoffs\":{\"charge_allowed_below_degC\":0.0,\"charge_allowed_above_degC\":60.0,\"discharge_allowed_below_degC\":-10.0,\"discharge_allowed_above_degC\":60.0,\"description\":\"Charge is inhibited strictly below 0 degC and strictly above 60 degC. At exactly 0 degC and exactly 60 degC the charge map returns 0.0, so charging is effectively disabled there too. Discharge is inhibited strictly below -10 degC and strictly above 60 degC; the discharge map already reaches 0.0 at both ends, so the hard cutoff only governs whether the accessor returns None or 0.0.\"}}"
+     "text": "{\"schema_version\":\"1.0\",\"scale_efficiency_curves\":true,\"battery_model\":\"Generic LFP home battery\",\"chemistry\":5,\"nominal_voltage_v\":null,\"technical_min_soc_percent\":0.0,\"technical_max_soc_percent\":100.0,\"units\":{\"temperature\":\"degC\",\"soc\":\"percent\",\"limit\":\"C-rate\"},\"interpolation\":\"bilinear\",\"out_of_range_behavior\":\"clamp_to_nearest\",\"axes\":{\"temperature_degC\":[-10.0,-7.5,-5.0,-2.5,0.0,2.5,5.0,7.5,10.0,12.5,15.0,20.0,25.0,35.0,48.0,55.0,60.0],\"soc_percent\":[0,40,80,100]},\"charge_limit_crate\":{\"description\":\"Max charge C-rate; rows = temperature, cols = SOC. Rows below 0 degC are zero because the datasheet curve ends at 0 degC with C-rate 0 and the charge hard cutoff is at 0 degC. Above 80 % SOC the limit tapers linearly to the value of the 100 % SOC column.\",\"values\":[[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.1,0.1,0.1,0.1],[0.1,0.1,0.1,0.1],[0.38,0.38,0.38,0.38],[0.38,0.38,0.38,0.38],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[1.0,1.0,1.0,0.75],[1.0,1.0,1.0,0.8],[1.0,1.0,1.0,0.8],[0.8,0.8,0.8,0.8],[0.27,0.27,0.27,0.27],[0.0,0.0,0.0,0.0]]},\"discharge_limit_crate\":{\"description\":\"Generic continuous discharge C-rate for an LFP home battery. 0.5C in the normal range, derated near the low and high temperature ends. Peak discharge (typically around 1C) is deliberately not represented; only the continuous rating is stored, which is the safe value for controller-side power limiting.\",\"values\":[[0.0,0.0,0.0,0.0],[0.1,0.1,0.1,0.1],[0.2,0.2,0.2,0.2],[0.3,0.3,0.3,0.3],[0.3,0.3,0.3,0.3],[0.3,0.3,0.3,0.3],[0.3,0.3,0.3,0.3],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.3,0.3,0.3,0.3],[0.2,0.2,0.2,0.2],[0.0,0.0,0.0,0.0]]},\"charge_efficiency\":{\"description\":\"Generic one-way DC charge efficiency of an LFP battery pack (cells and BMS) versus absolute C-rate. Losses grow with current (I^2 R), so efficiency falls slowly with C-rate. AC/DC conversion losses are not included; they belong to the inverter profile (AC to DC efficiency curve).\",\"c_rate\":[0.05,0.1,0.25,0.5,0.75,1.0],\"efficiency\":[0.975,0.975,0.97,0.96,0.95,0.94],\"interpolation\":\"linear\",\"out_of_range_behavior\":\"clamp_to_nearest\"},\"discharge_efficiency\":{\"description\":\"Generic one-way DC discharge efficiency of an LFP battery pack (cells and BMS) versus absolute C-rate. The curve ends at the 0.5C continuous discharge rating of this profile; higher C-rates are clamped to the last point. DC/AC conversion losses are not included; they belong to the inverter profile (DC to AC efficiency curve).\",\"c_rate\":[0.05,0.1,0.25,0.5],\"efficiency\":[0.975,0.975,0.97,0.96],\"interpolation\":\"linear\",\"out_of_range_behavior\":\"clamp_to_nearest\"},\"hard_cutoffs\":{\"charge_allowed_below_degC\":0.0,\"charge_allowed_above_degC\":60.0,\"discharge_allowed_below_degC\":-10.0,\"discharge_allowed_above_degC\":60.0,\"description\":\"Charge is inhibited strictly below 0 degC and strictly above 60 degC. At exactly 0 degC and exactly 60 degC the charge map returns 0.0, so charging is effectively disabled there too. Discharge is inhibited strictly below -10 degC and strictly above 60 degC; the discharge map already reaches 0.0 at both ends, so the hard cutoff only governs whether the accessor returns None or 0.0.\"}}"
     }
    },
    "response": {
@@ -1147,11 +1147,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "151"],
+     ["content-length", "145"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/profile/battery/parity-b\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body: Field required\",\"instance\":\"/v1/profile/battery/parity-b\"}"
     }
    },
    "files": {},
@@ -1180,11 +1180,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "151"],
+     ["content-length", "145"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/profile/battery/parity-b\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body: Field required\",\"instance\":\"/v1/profile/battery/parity-b\"}"
     }
    },
    "files": {},
@@ -1204,10 +1204,10 @@
      ["Connection", "keep-alive"],
      ["user-agent", "testclient"],
      ["content-type", "application/json"],
-     ["Content-Length", "3266"]
+     ["Content-Length", "3297"]
     ],
     "body": {
-     "text": "{\"schema_version\":\"1.0\",\"battery_model\":\"Generic LFP home battery\",\"chemistry\":\"LFP\",\"nominal_voltage_v\":null,\"technical_min_soc_percent\":0.0,\"technical_max_soc_percent\":100.0,\"units\":{\"temperature\":\"degC\",\"soc\":\"percent\",\"limit\":\"C-rate\"},\"interpolation\":\"bilinear\",\"out_of_range_behavior\":\"clamp_to_nearest\",\"axes\":{\"temperature_degC\":[-10.0,-7.5,-5.0,-2.5,0.0,2.5,5.0,7.5,10.0,12.5,15.0,20.0,25.0,35.0,48.0,55.0,60.0],\"soc_percent\":[0,40,80,100]},\"charge_limit_crate\":{\"description\":\"Max charge C-rate; rows = temperature, cols = SOC. Rows below 0 degC are zero because the datasheet curve ends at 0 degC with C-rate 0 and the charge hard cutoff is at 0 degC. Above 80 % SOC the limit tapers linearly to the value of the 100 % SOC column.\",\"values\":[[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.1,0.1,0.1,0.1],[0.1,0.1,0.1,0.1],[0.38,0.38,0.38,0.38],[0.38,0.38,0.38,0.38],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[1.0,1.0,1.0,0.75],[1.0,1.0,1.0,0.8],[1.0,1.0,1.0,0.8],[0.8,0.8,0.8,0.8],[0.27,0.27,0.27,0.27],[0.0,0.0,0.0,0.0]]},\"discharge_limit_crate\":{\"description\":\"Generic continuous discharge C-rate for an LFP home battery. 0.5C in the normal range, derated near the low and high temperature ends. Peak discharge (typically around 1C) is deliberately not represented; only the continuous rating is stored, which is the safe value for controller-side power limiting.\",\"values\":[[0.0,0.0,0.0,0.0],[0.1,0.1,0.1,0.1],[0.2,0.2,0.2,0.2],[0.3,0.3,0.3,0.3],[0.3,0.3,0.3,0.3],[0.3,0.3,0.3,0.3],[0.3,0.3,0.3,0.3],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.3,0.3,0.3,0.3],[0.2,0.2,0.2,0.2],[0.0,0.0,0.0,0.0]]},\"charge_efficiency\":{\"description\":\"Generic one-way DC charge efficiency of an LFP battery pack (cells and BMS) versus absolute C-rate. Losses grow with current (I^2 R), so efficiency falls slowly with C-rate. AC/DC conversion losses are not included; they belong to the inverter profile (AC to DC efficiency curve).\",\"c_rate\":[0.05,0.1,0.25,0.5,0.75,1.0],\"efficiency\":[0.975,0.975,0.97,0.96,0.95,0.94],\"interpolation\":\"linear\",\"out_of_range_behavior\":\"clamp_to_nearest\"},\"discharge_efficiency\":{\"description\":\"Generic one-way DC discharge efficiency of an LFP battery pack (cells and BMS) versus absolute C-rate. The curve ends at the 0.5C continuous discharge rating of this profile; higher C-rates are clamped to the last point. DC/AC conversion losses are not included; they belong to the inverter profile (DC to AC efficiency curve).\",\"c_rate\":[0.05,0.1,0.25,0.5],\"efficiency\":[0.975,0.975,0.97,0.96],\"interpolation\":\"linear\",\"out_of_range_behavior\":\"clamp_to_nearest\"},\"hard_cutoffs\":{\"charge_allowed_below_degC\":0.0,\"charge_allowed_above_degC\":60.0,\"discharge_allowed_below_degC\":-10.0,\"discharge_allowed_above_degC\":60.0,\"description\":\"Charge is inhibited strictly below 0 degC and strictly above 60 degC. At exactly 0 degC and exactly 60 degC the charge map returns 0.0, so charging is effectively disabled there too. Discharge is inhibited strictly below -10 degC and strictly above 60 degC; the discharge map already reaches 0.0 at both ends, so the hard cutoff only governs whether the accessor returns None or 0.0.\"}}"
+     "text": "{\"schema_version\":\"1.0\",\"scale_efficiency_curves\":true,\"battery_model\":\"Generic LFP home battery\",\"chemistry\":\"LFP\",\"nominal_voltage_v\":null,\"technical_min_soc_percent\":0.0,\"technical_max_soc_percent\":100.0,\"units\":{\"temperature\":\"degC\",\"soc\":\"percent\",\"limit\":\"C-rate\"},\"interpolation\":\"bilinear\",\"out_of_range_behavior\":\"clamp_to_nearest\",\"axes\":{\"temperature_degC\":[-10.0,-7.5,-5.0,-2.5,0.0,2.5,5.0,7.5,10.0,12.5,15.0,20.0,25.0,35.0,48.0,55.0,60.0],\"soc_percent\":[0,40,80,100]},\"charge_limit_crate\":{\"description\":\"Max charge C-rate; rows = temperature, cols = SOC. Rows below 0 degC are zero because the datasheet curve ends at 0 degC with C-rate 0 and the charge hard cutoff is at 0 degC. Above 80 % SOC the limit tapers linearly to the value of the 100 % SOC column.\",\"values\":[[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.1,0.1,0.1,0.1],[0.1,0.1,0.1,0.1],[0.38,0.38,0.38,0.38],[0.38,0.38,0.38,0.38],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[1.0,1.0,1.0,0.75],[1.0,1.0,1.0,0.8],[1.0,1.0,1.0,0.8],[0.8,0.8,0.8,0.8],[0.27,0.27,0.27,0.27],[0.0,0.0,0.0,0.0]]},\"discharge_limit_crate\":{\"description\":\"Generic continuous discharge C-rate for an LFP home battery. 0.5C in the normal range, derated near the low and high temperature ends. Peak discharge (typically around 1C) is deliberately not represented; only the continuous rating is stored, which is the safe value for controller-side power limiting.\",\"values\":[[0.0,0.0,0.0,0.0],[0.1,0.1,0.1,0.1],[0.2,0.2,0.2,0.2],[0.3,0.3,0.3,0.3],[0.3,0.3,0.3,0.3],[0.3,0.3,0.3,0.3],[0.3,0.3,0.3,0.3],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.3,0.3,0.3,0.3],[0.2,0.2,0.2,0.2],[0.0,0.0,0.0,0.0]]},\"charge_efficiency\":{\"description\":\"Generic one-way DC charge efficiency of an LFP battery pack (cells and BMS) versus absolute C-rate. Losses grow with current (I^2 R), so efficiency falls slowly with C-rate. AC/DC conversion losses are not included; they belong to the inverter profile (AC to DC efficiency curve).\",\"c_rate\":[0.05,0.1,0.25,0.5,0.75,1.0],\"efficiency\":[0.975,0.975,0.97,0.96,0.95,0.94],\"interpolation\":\"linear\",\"out_of_range_behavior\":\"clamp_to_nearest\"},\"discharge_efficiency\":{\"description\":\"Generic one-way DC discharge efficiency of an LFP battery pack (cells and BMS) versus absolute C-rate. The curve ends at the 0.5C continuous discharge rating of this profile; higher C-rates are clamped to the last point. DC/AC conversion losses are not included; they belong to the inverter profile (DC to AC efficiency curve).\",\"c_rate\":[0.05,0.1,0.25,0.5],\"efficiency\":[0.975,0.975,0.97,0.96],\"interpolation\":\"linear\",\"out_of_range_behavior\":\"clamp_to_nearest\"},\"hard_cutoffs\":{\"charge_allowed_below_degC\":0.0,\"charge_allowed_above_degC\":60.0,\"discharge_allowed_below_degC\":-10.0,\"discharge_allowed_above_degC\":60.0,\"description\":\"Charge is inhibited strictly below 0 degC and strictly above 60 degC. At exactly 0 degC and exactly 60 degC the charge map returns 0.0, so charging is effectively disabled there too. Discharge is inhibited strictly below -10 degC and strictly above 60 degC; the discharge map already reaches 0.0 at both ends, so the hard cutoff only governs whether the accessor returns None or 0.0.\"}}"
     }
    },
    "response": {

@@ -18,7 +18,7 @@ const FORMAT: &str = "eos-golden/3";
 
 /// The commit of the Python sources that are the reference: `COMMIT` of
 /// `parity/reference.py`. A case recorded from another commit does not load.
-pub const REFERENCE_COMMIT: &str = "4b3ac88911852e6dea6b5954b720609c171d1bb5";
+pub const REFERENCE_COMMIT: &str = "d7ec2cbeddcde44327d22a8e899880f965bcbf5c";
 
 /// Returns the folder of the golden cases.
 ///

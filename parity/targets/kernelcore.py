@@ -113,6 +113,8 @@ def shave_peak_each(
     slot_h: float,
     scale: float,
     floor_wh: np.ndarray,
+    grid_factor: np.ndarray,
+    count_standby: bool,
 ) -> np.ndarray:
     """Call ``core.shave_peak`` once per import, each time from the same state.
 
@@ -127,8 +129,8 @@ def shave_peak_each(
         discharged_ac = np.zeros(storages)
         left, losses = core.shave_peak(
             s_fields, s_tables, state, np.zeros(storages), np.zeros(storages), discharged_ac,
-            i_fields, curve_x, curve_y, plan_discharge_limit, spare.copy(), slot, float(value),
-            import_cap, slot_h, scale, floor_wh,
+            i_fields, curve_x, curve_y, plan_discharge_limit, grid_factor, spare.copy(), slot,
+            float(value), import_cap, count_standby, slot_h, scale, floor_wh,
         )  # fmt: skip
         rows.append([left, losses, *state, *discharged_ac])
     return np.array(rows)
@@ -507,7 +509,7 @@ def _excess_above_delivery(many: dict[str, np.ndarray], soc: np.ndarray, relativ
         core.shave_peak(
             many["s_fields"], many["s_tables"], soc.copy(), np.zeros(storages), np.zeros(storages),
             discharged_ac, many["i_fields"], many["curve_x"], many["curve_y"], limits,
-            np.full(4, 1e6), 0, excess, 0.0, 1.0, 1.0, np.zeros(storages),
+            np.zeros(4), np.full(4, 1e6), 0, excess, 0.0, False, 1.0, 1.0, np.zeros(storages),
         )  # fmt: skip
         return float(discharged_ac[1])
 
@@ -557,13 +559,14 @@ def _shave_cases(rng: np.random.Generator) -> list[Case]:
         ("an infinite import", held, 0, INF, 3000.0, 4000.0, full, 0.0),
         ("a negative limit", held, 0, 500.0, -100.0, 4000.0, full, 0.0),
     ):
-        case.call(
-            label,
-            fields, many["s_tables"], soc.copy(), np.zeros(storages), np.zeros(storages),
-            np.zeros(storages), many["i_fields"], many["curve_x"], many["curve_y"], limits,
-            np.full(inverters, spare), slot, import_wh, cap, 1.0, 1.0,
-            fields[:, sto.F_CAPACITY_WH] * floor,
-        )  # fmt: skip
+        for count_standby in (False, True):
+            case.call(
+                label if not count_standby else f"{label}, standby counted",
+                fields, many["s_tables"], soc.copy(), np.zeros(storages), np.zeros(storages),
+                np.zeros(storages), many["i_fields"], many["curve_x"], many["curve_y"], limits,
+                np.zeros(inverters), np.full(inverters, spare), slot, import_wh, cap, count_standby, 1.0, 1.0,
+                fields[:, sto.F_CAPACITY_WH] * floor,
+            )  # fmt: skip
     low = np.zeros(storages)
     low[1] = fields[1, sto.F_MIN_SOC_PCT] / 100.0 * fields[1, sto.F_CAPACITY_WH] + 180.0
     only_first = np.ones((3, 1))
@@ -573,8 +576,8 @@ def _shave_cases(rng: np.random.Generator) -> list[Case]:
             f"an excess {relative} above what the battery delivers",
             fields, many["s_tables"], low.copy(), np.zeros(storages), np.zeros(storages),
             np.zeros(storages), many["i_fields"], many["curve_x"], many["curve_y"], only_first,
-            np.full(inverters, 1e6), 0, _excess_above_delivery(many, low, relative), 0.0, 1.0, 1.0,
-            np.zeros(storages),
+            np.zeros(inverters), np.full(inverters, 1e6), 0,
+            _excess_above_delivery(many, low, relative), 0.0, False, 1.0, 1.0, np.zeros(storages),
         )  # fmt: skip
 
     each = Case(
@@ -601,6 +604,7 @@ def _shave_cases(rng: np.random.Generator) -> list[Case]:
             packed["i_fields"], packed["curve_x"], packed["curve_y"], limits_held,
             packed["i_fields"][:, inv.F_MAX_POWER_W] * slot_h, 0,
             cap + rng.uniform(0.0, 1.1, SWEEP * 2) * rated, cap, slot_h, 1.0, np.zeros(count),
+            np.zeros(packed["i_fields"].shape[0]), name == "rough",
         )  # fmt: skip
     return [case, each]
 

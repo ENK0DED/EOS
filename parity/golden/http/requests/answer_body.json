@@ -4,22 +4,22 @@
  "function": "parity.targets.httprequests:answer",
  "description": "Bodies: a model (valid, missing fields, wrong types, out of bounds, extra fields ignored or refused), any value (null, numbers, strings, no body), a list with a length limit, a default factory with no body, a dict; content types (JSON with a charset, upper case, a vendor +json type, a type with two slashes, text/plain, none); bytes JSON reads (malformed JSON with its position, NaN, big numbers, duplicate keys, a UTF-8 BOM, UTF-16 with and without BOM, UTF-32, invalid UTF-8), and errors of several places together.",
  "reference": {
-  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
   "python": "3.13.13",
-  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "lock": "f4308e1a7c924b50e665dd134cec9d59c572392790a48d5d74553b9fb1c0676f",
   "libraries": {
    "numpy": "2.4.6",
    "numba": "0.68.1",
    "llvmlite": "0.50.0",
    "scipy": "1.17.1",
-   "pandas": "3.1.1",
+   "pandas": "3.1.2",
    "scikit-learn": "1.9.1",
    "statsmodels": "0.15.0",
-   "pvlib": "0.16.1",
+   "pvlib": "0.16.2",
    "pendulum": "3.3.0",
    "pydantic": "2.14.4",
    "pydantic-core": "2.50.5",
-   "fastapi": "0.162.0"
+   "fastapi": "0.168.4"
   },
   "platform": {
    "system": "Linux",
@@ -42,9 +42,8 @@
  "shared": {
   "s0": {"$bytes": "eyJzdGFydCI6IjIwMjYtMDktMTZUMTA6MDA6MDArMDI6MDAiLCJob3VycyI6Mi41fQ=="},
   "s1": {"$bytes": "eyJib2R5Ijp7InN0YXJ0IjoiMjAyNi0wOS0xNlQxMDowMDowMCswMjowMCIsImhvdXJzIjoyLjUsIm5vdGUiOm51bGx9fQ=="},
-  "s2": {"$bytes": "eyJ0eXBlIjoiL3Byb2JsZW1zL3ZhbGlkYXRpb24iLCJ0aXRsZSI6IlZhbGlkYXRpb24gRXJyb3IiLCJzdGF0dXMiOjQyMiwiZGV0YWlsIjoiUmVxdWVzdCB2YWxpZGF0aW9uIGZhaWxlZC4iLCJpbnN0YW5jZSI6Ii9ib2R5L21vZGVsIn0="},
-  "s3": {"$bytes": "eyJkZXRhaWwiOiJUaGVyZSB3YXMgYW4gZXJyb3IgcGFyc2luZyB0aGUgYm9keSJ9"},
-  "s4": {"$bytes": "eyJ0eXBlIjoiL3Byb2JsZW1zL3ZhbGlkYXRpb24iLCJ0aXRsZSI6IlZhbGlkYXRpb24gRXJyb3IiLCJzdGF0dXMiOjQyMiwiZGV0YWlsIjoiUmVxdWVzdCB2YWxpZGF0aW9uIGZhaWxlZC4iLCJpbnN0YW5jZSI6Ii9ib2R5L2xpc3QifQ=="}
+  "s2": {"$bytes": "eyJ0eXBlIjoiL3Byb2JsZW1zL3ZhbGlkYXRpb24iLCJ0aXRsZSI6IlZhbGlkYXRpb24gRXJyb3IiLCJzdGF0dXMiOjQyMiwiZGV0YWlsIjoiYm9keTogSW5wdXQgc2hvdWxkIGJlIGEgdmFsaWQgZGljdGlvbmFyeSBvciBvYmplY3QgdG8gZXh0cmFjdCBmaWVsZHMgZnJvbSIsImluc3RhbmNlIjoiL2JvZHkvbW9kZWwifQ=="},
+  "s3": {"$bytes": "eyJkZXRhaWwiOiJUaGVyZSB3YXMgYW4gZXJyb3IgcGFyc2luZyB0aGUgYm9keSJ9"}
  },
  "calls": [
   {
@@ -167,7 +166,7 @@
      ["content-length", "134"],
      ["content-type", "application/problem+json"]
     ],
-    "body": {"$shared": "s2"},
+    "body": {"$bytes": "eyJ0eXBlIjoiL3Byb2JsZW1zL3ZhbGlkYXRpb24iLCJ0aXRsZSI6IlZhbGlkYXRpb24gRXJyb3IiLCJzdGF0dXMiOjQyMiwiZGV0YWlsIjoiYm9keS5zdGFydDogRmllbGQgcmVxdWlyZWQiLCJpbnN0YW5jZSI6Ii9ib2R5L21vZGVsIn0="},
     "errors": ["{'type': 'missing', 'loc': ('body', 'start'), 'msg': 'Field required', 'input': {'hours': 1}}"]
    }
   },
@@ -195,10 +194,10 @@
    "result": {
     "status": 422,
     "headers": [
-     ["content-length", "134"],
+     ["content-length", "162"],
      ["content-type", "application/problem+json"]
     ],
-    "body": {"$shared": "s2"},
+    "body": {"$bytes": "eyJ0eXBlIjoiL3Byb2JsZW1zL3ZhbGlkYXRpb24iLCJ0aXRsZSI6IlZhbGlkYXRpb24gRXJyb3IiLCJzdGF0dXMiOjQyMiwiZGV0YWlsIjoiYm9keS5zdGFydDogRmllbGQgcmVxdWlyZWRcbmJvZHkuaG91cnM6IEZpZWxkIHJlcXVpcmVkIiwiaW5zdGFuY2UiOiIvYm9keS9tb2RlbCJ9"},
     "errors": ["{'type': 'missing', 'loc': ('body', 'start'), 'msg': 'Field required', 'input': {}}", "{'type': 'missing', 'loc': ('body', 'hours'), 'msg': 'Field required', 'input': {}}"]
    }
   },
@@ -226,10 +225,10 @@
    "result": {
     "status": 422,
     "headers": [
-     ["content-length", "134"],
+     ["content-length", "230"],
      ["content-type", "application/problem+json"]
     ],
-    "body": {"$shared": "s2"},
+    "body": {"$bytes": "eyJ0eXBlIjoiL3Byb2JsZW1zL3ZhbGlkYXRpb24iLCJ0aXRsZSI6IlZhbGlkYXRpb24gRXJyb3IiLCJzdGF0dXMiOjQyMiwiZGV0YWlsIjoiYm9keS5zdGFydDogSW5wdXQgc2hvdWxkIGJlIGEgdmFsaWQgc3RyaW5nXG5ib2R5LmhvdXJzOiBJbnB1dCBzaG91bGQgYmUgYSB2YWxpZCBudW1iZXIsIHVuYWJsZSB0byBwYXJzZSBzdHJpbmcgYXMgYSBudW1iZXIiLCJpbnN0YW5jZSI6Ii9ib2R5L21vZGVsIn0="},
     "errors": ["{'type': 'string_type', 'loc': ('body', 'start'), 'msg': 'Input should be a valid string', 'input': 1}", "{'type': 'float_parsing', 'loc': ('body', 'hours'), 'msg': 'Input should be a valid number, unable to parse string as a number', 'input': 'many'}"]
    }
   },
@@ -257,10 +256,10 @@
    "result": {
     "status": 422,
     "headers": [
-     ["content-length", "134"],
+     ["content-length", "150"],
      ["content-type", "application/problem+json"]
     ],
-    "body": {"$shared": "s2"},
+    "body": {"$bytes": "eyJ0eXBlIjoiL3Byb2JsZW1zL3ZhbGlkYXRpb24iLCJ0aXRsZSI6IlZhbGlkYXRpb24gRXJyb3IiLCJzdGF0dXMiOjQyMiwiZGV0YWlsIjoiYm9keS5ob3VyczogSW5wdXQgc2hvdWxkIGJlIGdyZWF0ZXIgdGhhbiAwIiwiaW5zdGFuY2UiOiIvYm9keS9tb2RlbCJ9"},
     "errors": ["{'type': 'greater_than', 'loc': ('body', 'hours'), 'msg': 'Input should be greater than 0', 'input': 0, 'ctx': {'gt': 0.0}}"]
    }
   },
@@ -319,7 +318,7 @@
    "result": {
     "status": 422,
     "headers": [
-     ["content-length", "134"],
+     ["content-length", "181"],
      ["content-type", "application/problem+json"]
     ],
     "body": {"$shared": "s2"},
@@ -350,7 +349,7 @@
    "result": {
     "status": 422,
     "headers": [
-     ["content-length", "134"],
+     ["content-length", "181"],
      ["content-type", "application/problem+json"]
     ],
     "body": {"$shared": "s2"},
@@ -381,10 +380,10 @@
    "result": {
     "status": 422,
     "headers": [
-     ["content-length", "134"],
+     ["content-length", "128"],
      ["content-type", "application/problem+json"]
     ],
-    "body": {"$shared": "s2"},
+    "body": {"$bytes": "eyJ0eXBlIjoiL3Byb2JsZW1zL3ZhbGlkYXRpb24iLCJ0aXRsZSI6IlZhbGlkYXRpb24gRXJyb3IiLCJzdGF0dXMiOjQyMiwiZGV0YWlsIjoiYm9keTogRmllbGQgcmVxdWlyZWQiLCJpbnN0YW5jZSI6Ii9ib2R5L21vZGVsIn0="},
     "errors": ["{'type': 'missing', 'loc': ('body',), 'msg': 'Field required', 'input': None}"]
    }
   },
@@ -415,7 +414,7 @@
      ["content-length", "134"],
      ["content-type", "application/problem+json"]
     ],
-    "body": {"$shared": "s2"},
+    "body": {"$bytes": "eyJ0eXBlIjoiL3Byb2JsZW1zL3ZhbGlkYXRpb24iLCJ0aXRsZSI6IlZhbGlkYXRpb24gRXJyb3IiLCJzdGF0dXMiOjQyMiwiZGV0YWlsIjoiYm9keS4xMDogSlNPTiBkZWNvZGUgZXJyb3IiLCJpbnN0YW5jZSI6Ii9ib2R5L21vZGVsIn0="},
     "errors": ["{'type': 'json_invalid', 'loc': ('body', 10), 'msg': 'JSON decode error', 'input': {}, 'ctx': {'error': 'Expecting value'}}"]
    }
   },
@@ -446,7 +445,7 @@
      ["content-length", "134"],
      ["content-type", "application/problem+json"]
     ],
-    "body": {"$shared": "s2"},
+    "body": {"$bytes": "eyJ0eXBlIjoiL3Byb2JsZW1zL3ZhbGlkYXRpb24iLCJ0aXRsZSI6IlZhbGlkYXRpb24gRXJyb3IiLCJzdGF0dXMiOjQyMiwiZGV0YWlsIjoiYm9keS4yNTogSlNPTiBkZWNvZGUgZXJyb3IiLCJpbnN0YW5jZSI6Ii9ib2R5L21vZGVsIn0="},
     "errors": ["{'type': 'json_invalid', 'loc': ('body', 25), 'msg': 'JSON decode error', 'input': {}, 'ctx': {'error': 'Illegal trailing comma before end of object'}}"]
    }
   },
@@ -477,7 +476,7 @@
      ["content-length", "134"],
      ["content-type", "application/problem+json"]
     ],
-    "body": {"$shared": "s2"},
+    "body": {"$bytes": "eyJ0eXBlIjoiL3Byb2JsZW1zL3ZhbGlkYXRpb24iLCJ0aXRsZSI6IlZhbGlkYXRpb24gRXJyb3IiLCJzdGF0dXMiOjQyMiwiZGV0YWlsIjoiYm9keS41MDogSlNPTiBkZWNvZGUgZXJyb3IiLCJpbnN0YW5jZSI6Ii9ib2R5L21vZGVsIn0="},
     "errors": ["{'type': 'json_invalid', 'loc': ('body', 50), 'msg': 'JSON decode error', 'input': {}, 'ctx': {'error': 'Extra data'}}"]
    }
   },
@@ -505,7 +504,7 @@
    "result": {
     "status": 422,
     "headers": [
-     ["content-length", "134"],
+     ["content-length", "181"],
      ["content-type", "application/problem+json"]
     ],
     "body": {"$shared": "s2"},
@@ -532,7 +531,7 @@
    "result": {
     "status": 422,
     "headers": [
-     ["content-length", "134"],
+     ["content-length", "181"],
      ["content-type", "application/problem+json"]
     ],
     "body": {"$shared": "s2"},
@@ -656,7 +655,7 @@
    "result": {
     "status": 422,
     "headers": [
-     ["content-length", "134"],
+     ["content-length", "181"],
      ["content-type", "application/problem+json"]
     ],
     "body": {"$shared": "s2"},
@@ -718,7 +717,7 @@
    "result": {
     "status": 422,
     "headers": [
-     ["content-length", "134"],
+     ["content-length", "181"],
      ["content-type", "application/problem+json"]
     ],
     "body": {"$shared": "s2"},
@@ -749,7 +748,7 @@
    "result": {
     "status": 422,
     "headers": [
-     ["content-length", "134"],
+     ["content-length", "181"],
      ["content-type", "application/problem+json"]
     ],
     "body": {"$shared": "s2"},
@@ -997,10 +996,10 @@
    "result": {
     "status": 422,
     "headers": [
-     ["content-length", "135"],
+     ["content-length", "189"],
      ["content-type", "application/problem+json"]
     ],
-    "body": {"$bytes": "eyJ0eXBlIjoiL3Byb2JsZW1zL3ZhbGlkYXRpb24iLCJ0aXRsZSI6IlZhbGlkYXRpb24gRXJyb3IiLCJzdGF0dXMiOjQyMiwiZGV0YWlsIjoiUmVxdWVzdCB2YWxpZGF0aW9uIGZhaWxlZC4iLCJpbnN0YW5jZSI6Ii9ib2R5L3N0cmljdCJ9"},
+    "body": {"$bytes": "eyJ0eXBlIjoiL3Byb2JsZW1zL3ZhbGlkYXRpb24iLCJ0aXRsZSI6IlZhbGlkYXRpb24gRXJyb3IiLCJzdGF0dXMiOjQyMiwiZGV0YWlsIjoiYm9keS56ejogRXh0cmEgaW5wdXRzIGFyZSBub3QgcGVybWl0dGVkXG5ib2R5Lnl5OiBFeHRyYSBpbnB1dHMgYXJlIG5vdCBwZXJtaXR0ZWQiLCJpbnN0YW5jZSI6Ii9ib2R5L3N0cmljdCJ9"},
     "errors": ["{'type': 'extra_forbidden', 'loc': ('body', 'zz'), 'msg': 'Extra inputs are not permitted', 'input': 1}", "{'type': 'extra_forbidden', 'loc': ('body', 'yy'), 'msg': 'Extra inputs are not permitted', 'input': 2}"]
    }
   },
@@ -1489,10 +1488,10 @@
    "result": {
     "status": 422,
     "headers": [
-     ["content-length", "133"],
+     ["content-length", "169"],
      ["content-type", "application/problem+json"]
     ],
-    "body": {"$shared": "s4"},
+    "body": {"$bytes": "eyJ0eXBlIjoiL3Byb2JsZW1zL3ZhbGlkYXRpb24iLCJ0aXRsZSI6IlZhbGlkYXRpb24gRXJyb3IiLCJzdGF0dXMiOjQyMiwiZGV0YWlsIjoiYm9keTogTGlzdCBzaG91bGQgaGF2ZSBhdCBtb3N0IDMgaXRlbXMgYWZ0ZXIgdmFsaWRhdGlvbiwgbm90IDQiLCJpbnN0YW5jZSI6Ii9ib2R5L2xpc3QifQ=="},
     "errors": ["{'type': 'too_long', 'loc': ('body',), 'msg': 'List should have at most 3 items after validation, not 4', 'input': [{'key': 'a', 'value': 1}, {'key': 'a', 'value': 1}, {'key': 'a', 'value': 1}, {'key': 'a', 'value': 1}], 'ctx': {'field_type': 'List', 'max_length': 3, 'actual_length': 4}}"]
    }
   },
@@ -1520,10 +1519,10 @@
    "result": {
     "status": 422,
     "headers": [
-     ["content-length", "133"],
+     ["content-length", "245"],
      ["content-type", "application/problem+json"]
     ],
-    "body": {"$shared": "s4"},
+    "body": {"$bytes": "eyJ0eXBlIjoiL3Byb2JsZW1zL3ZhbGlkYXRpb24iLCJ0aXRsZSI6IlZhbGlkYXRpb24gRXJyb3IiLCJzdGF0dXMiOjQyMiwiZGV0YWlsIjoiYm9keS4wLnZhbHVlOiBGaWVsZCByZXF1aXJlZFxuYm9keS4xLmtleTogRmllbGQgcmVxdWlyZWRcbmJvZHkuMS52YWx1ZTogSW5wdXQgc2hvdWxkIGJlIGEgdmFsaWQgbnVtYmVyLCB1bmFibGUgdG8gcGFyc2Ugc3RyaW5nIGFzIGEgbnVtYmVyIiwiaW5zdGFuY2UiOiIvYm9keS9saXN0In0="},
     "errors": ["{'type': 'missing', 'loc': ('body', 0, 'value'), 'msg': 'Field required', 'input': {'key': 'a'}}", "{'type': 'missing', 'loc': ('body', 1, 'key'), 'msg': 'Field required', 'input': {'value': 'x'}}", "{'type': 'float_parsing', 'loc': ('body', 1, 'value'), 'msg': 'Input should be a valid number, unable to parse string as a number', 'input': 'x'}"]
    }
   },
@@ -1551,10 +1550,10 @@
    "result": {
     "status": 422,
     "headers": [
-     ["content-length", "133"],
+     ["content-length", "141"],
      ["content-type", "application/problem+json"]
     ],
-    "body": {"$shared": "s4"},
+    "body": {"$bytes": "eyJ0eXBlIjoiL3Byb2JsZW1zL3ZhbGlkYXRpb24iLCJ0aXRsZSI6IlZhbGlkYXRpb24gRXJyb3IiLCJzdGF0dXMiOjQyMiwiZGV0YWlsIjoiYm9keTogSW5wdXQgc2hvdWxkIGJlIGEgdmFsaWQgbGlzdCIsImluc3RhbmNlIjoiL2JvZHkvbGlzdCJ9"},
     "errors": ["{'type': 'list_type', 'loc': ('body',), 'msg': 'Input should be a valid list', 'input': {'key': 'a', 'value': 1}}"]
    }
   },
@@ -1613,10 +1612,10 @@
    "result": {
     "status": 422,
     "headers": [
-     ["content-length", "133"],
+     ["content-length", "147"],
      ["content-type", "application/problem+json"]
     ],
-    "body": {"$bytes": "eyJ0eXBlIjoiL3Byb2JsZW1zL3ZhbGlkYXRpb24iLCJ0aXRsZSI6IlZhbGlkYXRpb24gRXJyb3IiLCJzdGF0dXMiOjQyMiwiZGV0YWlsIjoiUmVxdWVzdCB2YWxpZGF0aW9uIGZhaWxlZC4iLCJpbnN0YW5jZSI6Ii9ib2R5L2RpY3QifQ=="},
+    "body": {"$bytes": "eyJ0eXBlIjoiL3Byb2JsZW1zL3ZhbGlkYXRpb24iLCJ0aXRsZSI6IlZhbGlkYXRpb24gRXJyb3IiLCJzdGF0dXMiOjQyMiwiZGV0YWlsIjoiYm9keTogSW5wdXQgc2hvdWxkIGJlIGEgdmFsaWQgZGljdGlvbmFyeSIsImluc3RhbmNlIjoiL2JvZHkvZGljdCJ9"},
     "errors": ["{'type': 'dict_type', 'loc': ('body',), 'msg': 'Input should be a valid dictionary', 'input': [1]}"]
    }
   },
@@ -1675,10 +1674,10 @@
    "result": {
     "status": 422,
     "headers": [
-     ["content-length", "131"],
+     ["content-length", "247"],
      ["content-type", "application/problem+json"]
     ],
-    "body": {"$bytes": "eyJ0eXBlIjoiL3Byb2JsZW1zL3ZhbGlkYXRpb24iLCJ0aXRsZSI6IlZhbGlkYXRpb24gRXJyb3IiLCJzdGF0dXMiOjQyMiwiZGV0YWlsIjoiUmVxdWVzdCB2YWxpZGF0aW9uIGZhaWxlZC4iLCJpbnN0YW5jZSI6Ii9taXhlZC94In0="},
+    "body": {"$bytes": "eyJ0eXBlIjoiL3Byb2JsZW1zL3ZhbGlkYXRpb24iLCJ0aXRsZSI6IlZhbGlkYXRpb24gRXJyb3IiLCJzdGF0dXMiOjQyMiwiZGV0YWlsIjoicXVlcnkuZmxhZzogSW5wdXQgc2hvdWxkIGJlIGEgdmFsaWQgYm9vbGVhbiwgdW5hYmxlIHRvIGludGVycHJldCBpbnB1dFxuYm9keS5zdGFydDogRmllbGQgcmVxdWlyZWRcbmJvZHkuaG91cnM6IElucHV0IHNob3VsZCBiZSBncmVhdGVyIHRoYW4gMCIsImluc3RhbmNlIjoiL21peGVkL3gifQ=="},
     "errors": ["{'type': 'bool_parsing', 'loc': ('query', 'flag'), 'msg': 'Input should be a valid boolean, unable to interpret input', 'input': 'maybe'}", "{'type': 'missing', 'loc': ('body', 'start'), 'msg': 'Field required', 'input': {'hours': -1}}", "{'type': 'greater_than', 'loc': ('body', 'hours'), 'msg': 'Input should be greater than 0', 'input': -1, 'ctx': {'gt': 0.0}}"]
    }
   },

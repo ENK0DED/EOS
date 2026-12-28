@@ -4,22 +4,22 @@
  "function": "parity.targets.profilestore:scenario",
  "description": "ProfileStore on temporary directories: locations, listing, loading (CRLF, BOM, other encodings, syntax and validation errors, folders, missing and unreadable files), saving (bytes and mode of the file, the log message, folders that cannot be written, over a symbolic link, a failing fsync), deleting, the cache of compiled profiles (same object, recompiled after a change of size or time, stale after a change that keeps size and time), the recent checks (their age, the eviction of the oldest) and the delegates of BatteryProfileSettings.",
  "reference": {
-  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
   "python": "3.13.13",
-  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "lock": "f4308e1a7c924b50e665dd134cec9d59c572392790a48d5d74553b9fb1c0676f",
   "libraries": {
    "numpy": "2.4.6",
    "numba": "0.68.1",
    "llvmlite": "0.50.0",
    "scipy": "1.17.1",
-   "pandas": "3.1.1",
+   "pandas": "3.1.2",
    "scikit-learn": "1.9.1",
    "statsmodels": "0.15.0",
-   "pvlib": "0.16.1",
+   "pvlib": "0.16.2",
    "pendulum": "3.3.0",
    "pydantic": "2.14.4",
    "pydantic-core": "2.50.5",
-   "fastapi": "0.162.0"
+   "fastapi": "0.168.4"
   },
   "platform": {
    "system": "Linux",
@@ -41,7 +41,7 @@
  },
  "shared": {
   "s0": {"$nd": {"dtype": "<f8", "shape": [31, 11], "writeable": false, "zlib": "eNrtxTEBAAAIA6BFW0MrawwPeEhOp7Ft27YfvQKdaQs="}},
-  "s1": {"$bytes": "ewogICJzY2hlbWFfdmVyc2lvbiI6ICIxLjEiLAogICJiYXR0ZXJ5X21vZGVsIjogInNtYWxsIiwKICAiY2hlbWlzdHJ5IjogbnVsbCwKICAibm9taW5hbF92b2x0YWdlX3YiOiBudWxsLAogICJub21pbmFsX2NhcGFjaXR5X3doIjogbnVsbCwKICAibWF4X2NoYXJnZV9wb3dlcl93IjogbnVsbCwKICAibWF4X2Rpc2NoYXJnZV9wb3dlcl93IjogbnVsbCwKICAidGVjaG5pY2FsX21pbl9zb2NfcGVyY2VudCI6IDUuMCwKICAidGVjaG5pY2FsX21heF9zb2NfcGVyY2VudCI6IDk1LjAsCiAgImZ1bGxfY2hhcmdlX2ludGVydmFsX2RheXMiOiBudWxsLAogICJmdWxsX2NoYXJnZV9kZXRlY3RfcGVyY2VudGFnZSI6IDk5LAogICJjaGFyZ2VfZWZmaWNpZW5jeSI6IHsKICAgICJkZXNjcmlwdGlvbiI6IG51bGwsCiAgICAiY19yYXRlIjogWwogICAgICAwLjEsCiAgICAgIDEuMAogICAgXSwKICAgICJlZmZpY2llbmN5IjogWwogICAgICAwLjk1LAogICAgICAwLjkKICAgIF0sCiAgICAiaW50ZXJwb2xhdGlvbiI6ICJsaW5lYXIiLAogICAgIm91dF9vZl9yYW5nZV9iZWhhdmlvciI6ICJjbGFtcF90b19uZWFyZXN0IgogIH0sCiAgImRpc2NoYXJnZV9lZmZpY2llbmN5IjogewogICAgImRlc2NyaXB0aW9uIjogbnVsbCwKICAgICJjX3JhdGUiOiBbCiAgICAgIDAuMSwKICAgICAgMS4wCiAgICBdLAogICAgImVmZmljaWVuY3kiOiBbCiAgICAgIDAuOTYsCiAgICAgIDAuOTEKICAgIF0sCiAgICAiaW50ZXJwb2xhdGlvbiI6ICJuZWFyZXN0IiwKICAgICJvdXRfb2ZfcmFuZ2VfYmVoYXZpb3IiOiAiY2xhbXBfdG9fbmVhcmVzdCIKICB9LAogICJ1bml0cyI6IHsKICAgICJ0ZW1wZXJhdHVyZSI6ICJkZWdDIiwKICAgICJzb2MiOiAicGVyY2VudCIsCiAgICAibGltaXQiOiAiQy1yYXRlIgogIH0sCiAgImludGVycG9sYXRpb24iOiAiYmlsaW5lYXIiLAogICJvdXRfb2ZfcmFuZ2VfYmVoYXZpb3IiOiAiY2xhbXBfdG9fbmVhcmVzdCIsCiAgImF4ZXMiOiB7CiAgICAidGVtcGVyYXR1cmVfZGVnQyI6IFsKICAgICAgMC4wLAogICAgICAxMC4wLAogICAgICAyNS4wCiAgICBdLAogICAgInNvY19wZXJjZW50IjogWwogICAgICAwLjAsCiAgICAgIDUwLjAsCiAgICAgIDEwMC4wCiAgICBdCiAgfSwKICAiY2hhcmdlX2xpbWl0X2NyYXRlIjogewogICAgImRlc2NyaXB0aW9uIjogbnVsbCwKICAgICJ2YWx1ZXMiOiBbCiAgICAgIFsKICAgICAgICAwLjEsCiAgICAgICAgMC4yLAogICAgICAgIDAuMwogICAgICBdLAogICAgICBbCiAgICAgICAgMC40LAogICAgICAgIDAuNSwKICAgICAgICAwLjYKICAgICAgXSwKICAgICAgWwogICAgICAgIDAuNywKICAgICAgICAwLjgsCiAgICAgICAgMC45CiAgICAgIF0KICAgIF0KICB9LAogICJkaXNjaGFyZ2VfbGltaXRfY3JhdGUiOiB7CiAgICAiZGVzY3JpcHRpb24iOiBudWxsLAogICAgInZhbHVlcyI6IFsKICAgICAgWwogICAgICAgIDEuMCwKICAgICAgICAwLjksCiAgICAgICAgMC44CiAgICAgIF0sCiAgICAgIFsKICAgICAgICAwLjcsCiAgICAgICAgMC42LAogICAgICAgIDAuNQogICAgICBdLAogICAgICBbCiAgICAgICAgMC40LAogICAgICAgIDAuMywKICAgICAgICAwLjIKICAgICAgXQogICAgXQogIH0sCiAgImhhcmRfY3V0b2ZmcyI6IHsKICAgICJkZXNjcmlwdGlvbiI6IG51bGwsCiAgICAiY2hhcmdlX2FsbG93ZWRfYmVsb3dfZGVnQyI6IC0yLjAsCiAgICAiY2hhcmdlX2FsbG93ZWRfYWJvdmVfZGVnQyI6IDI3LjUsCiAgICAiZGlzY2hhcmdlX2FsbG93ZWRfYmVsb3dfZGVnQyI6IC00LjUsCiAgICAiZGlzY2hhcmdlX2FsbG93ZWRfYWJvdmVfZGVnQyI6IDMwLjAKICB9Cn0="},
+  "s1": {"$bytes": "ewogICJzY2hlbWFfdmVyc2lvbiI6ICIxLjEiLAogICJiYXR0ZXJ5X21vZGVsIjogInNtYWxsIiwKICAiY2hlbWlzdHJ5IjogbnVsbCwKICAibm9taW5hbF92b2x0YWdlX3YiOiBudWxsLAogICJzY2FsZV9lZmZpY2llbmN5X2N1cnZlcyI6IGZhbHNlLAogICJlZmZpY2llbmN5X3JlZmVyZW5jZV9jYXBhY2l0eV93aCI6IG51bGwsCiAgIm5vbWluYWxfY2FwYWNpdHlfd2giOiBudWxsLAogICJtYXhfY2hhcmdlX3Bvd2VyX3ciOiBudWxsLAogICJtYXhfZGlzY2hhcmdlX3Bvd2VyX3ciOiBudWxsLAogICJ0ZWNobmljYWxfbWluX3NvY19wZXJjZW50IjogNS4wLAogICJ0ZWNobmljYWxfbWF4X3NvY19wZXJjZW50IjogOTUuMCwKICAiZnVsbF9jaGFyZ2VfaW50ZXJ2YWxfZGF5cyI6IG51bGwsCiAgImZ1bGxfY2hhcmdlX2RldGVjdF9wZXJjZW50YWdlIjogOTksCiAgImNoYXJnZV9lZmZpY2llbmN5IjogewogICAgImRlc2NyaXB0aW9uIjogbnVsbCwKICAgICJjX3JhdGUiOiBbCiAgICAgIDAuMSwKICAgICAgMS4wCiAgICBdLAogICAgImVmZmljaWVuY3kiOiBbCiAgICAgIDAuOTUsCiAgICAgIDAuOQogICAgXSwKICAgICJpbnRlcnBvbGF0aW9uIjogImxpbmVhciIsCiAgICAib3V0X29mX3JhbmdlX2JlaGF2aW9yIjogImNsYW1wX3RvX25lYXJlc3QiCiAgfSwKICAiZGlzY2hhcmdlX2VmZmljaWVuY3kiOiB7CiAgICAiZGVzY3JpcHRpb24iOiBudWxsLAogICAgImNfcmF0ZSI6IFsKICAgICAgMC4xLAogICAgICAxLjAKICAgIF0sCiAgICAiZWZmaWNpZW5jeSI6IFsKICAgICAgMC45NiwKICAgICAgMC45MQogICAgXSwKICAgICJpbnRlcnBvbGF0aW9uIjogIm5lYXJlc3QiLAogICAgIm91dF9vZl9yYW5nZV9iZWhhdmlvciI6ICJjbGFtcF90b19uZWFyZXN0IgogIH0sCiAgInVuaXRzIjogewogICAgInRlbXBlcmF0dXJlIjogImRlZ0MiLAogICAgInNvYyI6ICJwZXJjZW50IiwKICAgICJsaW1pdCI6ICJDLXJhdGUiCiAgfSwKICAiaW50ZXJwb2xhdGlvbiI6ICJiaWxpbmVhciIsCiAgIm91dF9vZl9yYW5nZV9iZWhhdmlvciI6ICJjbGFtcF90b19uZWFyZXN0IiwKICAiYXhlcyI6IHsKICAgICJ0ZW1wZXJhdHVyZV9kZWdDIjogWwogICAgICAwLjAsCiAgICAgIDEwLjAsCiAgICAgIDI1LjAKICAgIF0sCiAgICAic29jX3BlcmNlbnQiOiBbCiAgICAgIDAuMCwKICAgICAgNTAuMCwKICAgICAgMTAwLjAKICAgIF0KICB9LAogICJjaGFyZ2VfbGltaXRfY3JhdGUiOiB7CiAgICAiZGVzY3JpcHRpb24iOiBudWxsLAogICAgInZhbHVlcyI6IFsKICAgICAgWwogICAgICAgIDAuMSwKICAgICAgICAwLjIsCiAgICAgICAgMC4zCiAgICAgIF0sCiAgICAgIFsKICAgICAgICAwLjQsCiAgICAgICAgMC41LAogICAgICAgIDAuNgogICAgICBdLAogICAgICBbCiAgICAgICAgMC43LAogICAgICAgIDAuOCwKICAgICAgICAwLjkKICAgICAgXQogICAgXQogIH0sCiAgImRpc2NoYXJnZV9saW1pdF9jcmF0ZSI6IHsKICAgICJkZXNjcmlwdGlvbiI6IG51bGwsCiAgICAidmFsdWVzIjogWwogICAgICBbCiAgICAgICAgMS4wLAogICAgICAgIDAuOSwKICAgICAgICAwLjgKICAgICAgXSwKICAgICAgWwogICAgICAgIDAuNywKICAgICAgICAwLjYsCiAgICAgICAgMC41CiAgICAgIF0sCiAgICAgIFsKICAgICAgICAwLjQsCiAgICAgICAgMC4zLAogICAgICAgIDAuMgogICAgICBdCiAgICBdCiAgfSwKICAiaGFyZF9jdXRvZmZzIjogewogICAgImRlc2NyaXB0aW9uIjogbnVsbCwKICAgICJjaGFyZ2VfYWxsb3dlZF9iZWxvd19kZWdDIjogLTIuMCwKICAgICJjaGFyZ2VfYWxsb3dlZF9hYm92ZV9kZWdDIjogMjcuNSwKICAgICJkaXNjaGFyZ2VfYWxsb3dlZF9iZWxvd19kZWdDIjogLTQuNSwKICAgICJkaXNjaGFyZ2VfYWxsb3dlZF9hYm92ZV9kZWdDIjogMzAuMAogIH0KfQ=="},
   "s2": {"$nd": {"dtype": "<f8", "shape": [35, 101], "writeable": false, "zlib": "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"}},
   "s3": {"$nd": {"dtype": "<f8", "shape": [35, 101], "writeable": false, "zlib": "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"}},
   "s4": {"$bytes": "eyJiYXR0ZXJ5X21vZGVsIjogInNtYWxsIiwgInRlY2huaWNhbF9taW5fc29jX3BlcmNlbnQiOiA1LjAsICJ0ZWNobmljYWxfbWF4X3NvY19wZXJjZW50IjogOTUuMCwgInVuaXRzIjogeyJsaW1pdCI6ICJDLXJhdGUifSwgImF4ZXMiOiB7InRlbXBlcmF0dXJlX2RlZ0MiOiBbMC4wLCAxMC4wLCAyNS4wXSwgInNvY19wZXJjZW50IjogWzAuMCwgNTAuMCwgMTAwLjBdfSwgImNoYXJnZV9saW1pdF9jcmF0ZSI6IHsidmFsdWVzIjogW1swLjEsIDAuMiwgMC4zXSwgWzAuNCwgMC41LCAwLjZdLCBbMC43LCAwLjgsIDAuOV1dfSwgImRpc2NoYXJnZV9saW1pdF9jcmF0ZSI6IHsidmFsdWVzIjogW1sxLjAsIDAuOSwgMC44XSwgWzAuNywgMC42LCAwLjVdLCBbMC40LCAwLjMsIDAuMl1dfSwgImNoYXJnZV9lZmZpY2llbmN5IjogeyJjX3JhdGUiOiBbMC4xLCAxLjBdLCAiZWZmaWNpZW5jeSI6IFswLjk1LCAwLjldfSwgImRpc2NoYXJnZV9lZmZpY2llbmN5IjogeyJjX3JhdGUiOiBbMC4xLCAxLjBdLCAiZWZmaWNpZW5jeSI6IFswLjk2LCAwLjkxXSwgImludGVycG9sYXRpb24iOiAibmVhcmVzdCJ9LCAiaGFyZF9jdXRvZmZzIjogeyJjaGFyZ2VfYWxsb3dlZF9iZWxvd19kZWdDIjogLTIuMCwgImNoYXJnZV9hbGxvd2VkX2Fib3ZlX2RlZ0MiOiAyNy41LCAiZGlzY2hhcmdlX2FsbG93ZWRfYmVsb3dfZGVnQyI6IC00LjUsICJkaXNjaGFyZ2VfYWxsb3dlZF9hYm92ZV9kZWdDIjogMzAuMH19"},
@@ -49,7 +49,7 @@
   "s6": {"$bytes": "eyJiYXR0ZXJ5X21vZGVsIjogIm90aGVyIHR3byIsICJ0ZWNobmljYWxfbWluX3NvY19wZXJjZW50IjogNS4wLCAidGVjaG5pY2FsX21heF9zb2NfcGVyY2VudCI6IDk1LjAsICJ1bml0cyI6IHsibGltaXQiOiAiQy1yYXRlIn0sICJheGVzIjogeyJ0ZW1wZXJhdHVyZV9kZWdDIjogWzAuMCwgMTAuMCwgMjUuMF0sICJzb2NfcGVyY2VudCI6IFswLjAsIDUwLjAsIDEwMC4wXX0sICJjaGFyZ2VfbGltaXRfY3JhdGUiOiB7InZhbHVlcyI6IFtbMC4xLCAwLjIsIDAuM10sIFswLjQsIDAuNSwgMC42XSwgWzAuNywgMC44LCAwLjldXX0sICJkaXNjaGFyZ2VfbGltaXRfY3JhdGUiOiB7InZhbHVlcyI6IFtbMS4wLCAwLjksIDAuOF0sIFswLjcsIDAuNiwgMC41XSwgWzAuNCwgMC4zLCAwLjJdXX0sICJjaGFyZ2VfZWZmaWNpZW5jeSI6IHsiY19yYXRlIjogWzAuMSwgMS4wXSwgImVmZmljaWVuY3kiOiBbMC45NSwgMC45XX0sICJkaXNjaGFyZ2VfZWZmaWNpZW5jeSI6IHsiY19yYXRlIjogWzAuMSwgMS4wXSwgImVmZmljaWVuY3kiOiBbMC45NiwgMC45MV0sICJpbnRlcnBvbGF0aW9uIjogIm5lYXJlc3QifSwgImhhcmRfY3V0b2ZmcyI6IHsiY2hhcmdlX2FsbG93ZWRfYmVsb3dfZGVnQyI6IC0yLjAsICJjaGFyZ2VfYWxsb3dlZF9hYm92ZV9kZWdDIjogMjcuNSwgImRpc2NoYXJnZV9hbGxvd2VkX2JlbG93X2RlZ0MiOiAtNC41LCAiZGlzY2hhcmdlX2FsbG93ZWRfYWJvdmVfZGVnQyI6IDMwLjB9fQ=="},
   "s7": {"$nd": {"dtype": "<f8", "shape": [18, 101], "writeable": false, "zlib": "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"}},
   "s8": {"$nd": {"dtype": "<f8", "shape": [18, 101], "writeable": false, "zlib": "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"}},
-  "s9": {"$bytes": "ewogICJzY2hlbWFfdmVyc2lvbiI6ICIxLjEiLAogICJiYXR0ZXJ5X21vZGVsIjogIm90aGVyIG9uZSIsCiAgImNoZW1pc3RyeSI6IG51bGwsCiAgIm5vbWluYWxfdm9sdGFnZV92IjogbnVsbCwKICAibm9taW5hbF9jYXBhY2l0eV93aCI6IG51bGwsCiAgIm1heF9jaGFyZ2VfcG93ZXJfdyI6IG51bGwsCiAgIm1heF9kaXNjaGFyZ2VfcG93ZXJfdyI6IG51bGwsCiAgInRlY2huaWNhbF9taW5fc29jX3BlcmNlbnQiOiA1LjAsCiAgInRlY2huaWNhbF9tYXhfc29jX3BlcmNlbnQiOiA5NS4wLAogICJmdWxsX2NoYXJnZV9pbnRlcnZhbF9kYXlzIjogbnVsbCwKICAiZnVsbF9jaGFyZ2VfZGV0ZWN0X3BlcmNlbnRhZ2UiOiA5OSwKICAiY2hhcmdlX2VmZmljaWVuY3kiOiB7CiAgICAiZGVzY3JpcHRpb24iOiBudWxsLAogICAgImNfcmF0ZSI6IFsKICAgICAgMC4xLAogICAgICAxLjAKICAgIF0sCiAgICAiZWZmaWNpZW5jeSI6IFsKICAgICAgMC45NSwKICAgICAgMC45CiAgICBdLAogICAgImludGVycG9sYXRpb24iOiAibGluZWFyIiwKICAgICJvdXRfb2ZfcmFuZ2VfYmVoYXZpb3IiOiAiY2xhbXBfdG9fbmVhcmVzdCIKICB9LAogICJkaXNjaGFyZ2VfZWZmaWNpZW5jeSI6IHsKICAgICJkZXNjcmlwdGlvbiI6IG51bGwsCiAgICAiY19yYXRlIjogWwogICAgICAwLjEsCiAgICAgIDEuMAogICAgXSwKICAgICJlZmZpY2llbmN5IjogWwogICAgICAwLjk2LAogICAgICAwLjkxCiAgICBdLAogICAgImludGVycG9sYXRpb24iOiAibmVhcmVzdCIsCiAgICAib3V0X29mX3JhbmdlX2JlaGF2aW9yIjogImNsYW1wX3RvX25lYXJlc3QiCiAgfSwKICAidW5pdHMiOiB7CiAgICAidGVtcGVyYXR1cmUiOiAiZGVnQyIsCiAgICAic29jIjogInBlcmNlbnQiLAogICAgImxpbWl0IjogIkMtcmF0ZSIKICB9LAogICJpbnRlcnBvbGF0aW9uIjogImJpbGluZWFyIiwKICAib3V0X29mX3JhbmdlX2JlaGF2aW9yIjogImNsYW1wX3RvX25lYXJlc3QiLAogICJheGVzIjogewogICAgInRlbXBlcmF0dXJlX2RlZ0MiOiBbCiAgICAgIDAuMCwKICAgICAgMTAuMCwKICAgICAgMjUuMAogICAgXSwKICAgICJzb2NfcGVyY2VudCI6IFsKICAgICAgMC4wLAogICAgICA1MC4wLAogICAgICAxMDAuMAogICAgXQogIH0sCiAgImNoYXJnZV9saW1pdF9jcmF0ZSI6IHsKICAgICJkZXNjcmlwdGlvbiI6IG51bGwsCiAgICAidmFsdWVzIjogWwogICAgICBbCiAgICAgICAgMC4xLAogICAgICAgIDAuMiwKICAgICAgICAwLjMKICAgICAgXSwKICAgICAgWwogICAgICAgIDAuNCwKICAgICAgICAwLjUsCiAgICAgICAgMC42CiAgICAgIF0sCiAgICAgIFsKICAgICAgICAwLjcsCiAgICAgICAgMC44LAogICAgICAgIDAuOQogICAgICBdCiAgICBdCiAgfSwKICAiZGlzY2hhcmdlX2xpbWl0X2NyYXRlIjogewogICAgImRlc2NyaXB0aW9uIjogbnVsbCwKICAgICJ2YWx1ZXMiOiBbCiAgICAgIFsKICAgICAgICAxLjAsCiAgICAgICAgMC45LAogICAgICAgIDAuOAogICAgICBdLAogICAgICBbCiAgICAgICAgMC43LAogICAgICAgIDAuNiwKICAgICAgICAwLjUKICAgICAgXSwKICAgICAgWwogICAgICAgIDAuNCwKICAgICAgICAwLjMsCiAgICAgICAgMC4yCiAgICAgIF0KICAgIF0KICB9LAogICJoYXJkX2N1dG9mZnMiOiB7CiAgICAiZGVzY3JpcHRpb24iOiBudWxsLAogICAgImNoYXJnZV9hbGxvd2VkX2JlbG93X2RlZ0MiOiAtMi4wLAogICAgImNoYXJnZV9hbGxvd2VkX2Fib3ZlX2RlZ0MiOiAyNy41LAogICAgImRpc2NoYXJnZV9hbGxvd2VkX2JlbG93X2RlZ0MiOiAtNC41LAogICAgImRpc2NoYXJnZV9hbGxvd2VkX2Fib3ZlX2RlZ0MiOiAzMC4wCiAgfQp9"}
+  "s9": {"$bytes": "ewogICJzY2hlbWFfdmVyc2lvbiI6ICIxLjEiLAogICJiYXR0ZXJ5X21vZGVsIjogIm90aGVyIG9uZSIsCiAgImNoZW1pc3RyeSI6IG51bGwsCiAgIm5vbWluYWxfdm9sdGFnZV92IjogbnVsbCwKICAic2NhbGVfZWZmaWNpZW5jeV9jdXJ2ZXMiOiBmYWxzZSwKICAiZWZmaWNpZW5jeV9yZWZlcmVuY2VfY2FwYWNpdHlfd2giOiBudWxsLAogICJub21pbmFsX2NhcGFjaXR5X3doIjogbnVsbCwKICAibWF4X2NoYXJnZV9wb3dlcl93IjogbnVsbCwKICAibWF4X2Rpc2NoYXJnZV9wb3dlcl93IjogbnVsbCwKICAidGVjaG5pY2FsX21pbl9zb2NfcGVyY2VudCI6IDUuMCwKICAidGVjaG5pY2FsX21heF9zb2NfcGVyY2VudCI6IDk1LjAsCiAgImZ1bGxfY2hhcmdlX2ludGVydmFsX2RheXMiOiBudWxsLAogICJmdWxsX2NoYXJnZV9kZXRlY3RfcGVyY2VudGFnZSI6IDk5LAogICJjaGFyZ2VfZWZmaWNpZW5jeSI6IHsKICAgICJkZXNjcmlwdGlvbiI6IG51bGwsCiAgICAiY19yYXRlIjogWwogICAgICAwLjEsCiAgICAgIDEuMAogICAgXSwKICAgICJlZmZpY2llbmN5IjogWwogICAgICAwLjk1LAogICAgICAwLjkKICAgIF0sCiAgICAiaW50ZXJwb2xhdGlvbiI6ICJsaW5lYXIiLAogICAgIm91dF9vZl9yYW5nZV9iZWhhdmlvciI6ICJjbGFtcF90b19uZWFyZXN0IgogIH0sCiAgImRpc2NoYXJnZV9lZmZpY2llbmN5IjogewogICAgImRlc2NyaXB0aW9uIjogbnVsbCwKICAgICJjX3JhdGUiOiBbCiAgICAgIDAuMSwKICAgICAgMS4wCiAgICBdLAogICAgImVmZmljaWVuY3kiOiBbCiAgICAgIDAuOTYsCiAgICAgIDAuOTEKICAgIF0sCiAgICAiaW50ZXJwb2xhdGlvbiI6ICJuZWFyZXN0IiwKICAgICJvdXRfb2ZfcmFuZ2VfYmVoYXZpb3IiOiAiY2xhbXBfdG9fbmVhcmVzdCIKICB9LAogICJ1bml0cyI6IHsKICAgICJ0ZW1wZXJhdHVyZSI6ICJkZWdDIiwKICAgICJzb2MiOiAicGVyY2VudCIsCiAgICAibGltaXQiOiAiQy1yYXRlIgogIH0sCiAgImludGVycG9sYXRpb24iOiAiYmlsaW5lYXIiLAogICJvdXRfb2ZfcmFuZ2VfYmVoYXZpb3IiOiAiY2xhbXBfdG9fbmVhcmVzdCIsCiAgImF4ZXMiOiB7CiAgICAidGVtcGVyYXR1cmVfZGVnQyI6IFsKICAgICAgMC4wLAogICAgICAxMC4wLAogICAgICAyNS4wCiAgICBdLAogICAgInNvY19wZXJjZW50IjogWwogICAgICAwLjAsCiAgICAgIDUwLjAsCiAgICAgIDEwMC4wCiAgICBdCiAgfSwKICAiY2hhcmdlX2xpbWl0X2NyYXRlIjogewogICAgImRlc2NyaXB0aW9uIjogbnVsbCwKICAgICJ2YWx1ZXMiOiBbCiAgICAgIFsKICAgICAgICAwLjEsCiAgICAgICAgMC4yLAogICAgICAgIDAuMwogICAgICBdLAogICAgICBbCiAgICAgICAgMC40LAogICAgICAgIDAuNSwKICAgICAgICAwLjYKICAgICAgXSwKICAgICAgWwogICAgICAgIDAuNywKICAgICAgICAwLjgsCiAgICAgICAgMC45CiAgICAgIF0KICAgIF0KICB9LAogICJkaXNjaGFyZ2VfbGltaXRfY3JhdGUiOiB7CiAgICAiZGVzY3JpcHRpb24iOiBudWxsLAogICAgInZhbHVlcyI6IFsKICAgICAgWwogICAgICAgIDEuMCwKICAgICAgICAwLjksCiAgICAgICAgMC44CiAgICAgIF0sCiAgICAgIFsKICAgICAgICAwLjcsCiAgICAgICAgMC42LAogICAgICAgIDAuNQogICAgICBdLAogICAgICBbCiAgICAgICAgMC40LAogICAgICAgIDAuMywKICAgICAgICAwLjIKICAgICAgXQogICAgXQogIH0sCiAgImhhcmRfY3V0b2ZmcyI6IHsKICAgICJkZXNjcmlwdGlvbiI6IG51bGwsCiAgICAiY2hhcmdlX2FsbG93ZWRfYmVsb3dfZGVnQyI6IC0yLjAsCiAgICAiY2hhcmdlX2FsbG93ZWRfYWJvdmVfZGVnQyI6IDI3LjUsCiAgICAiZGlzY2hhcmdlX2FsbG93ZWRfYmVsb3dfZGVnQyI6IC00LjUsCiAgICAiZGlzY2hhcmdlX2FsbG93ZWRfYWJvdmVfZGVnQyI6IDMwLjAKICB9Cn0="}
  },
  "calls": [
   {
@@ -124,6 +124,17 @@
        "model",
        "ProfileEntry",
        {
+        "name": "generic-ev",
+        "source": "package",
+        "packaged": true
+       },
+       ["name", "packaged", "source"],
+       null
+      ],
+      [
+       "model",
+       "ProfileEntry",
+       {
         "name": "generic-lfp",
         "source": "package",
         "packaged": true
@@ -151,6 +162,17 @@
        "ProfileEntry",
        {
         "name": "generic-hybrid",
+        "source": "package",
+        "packaged": true
+       },
+       ["name", "packaged", "source"],
+       null
+      ],
+      [
+       "model",
+       "ProfileEntry",
+       {
+        "name": "legacy-flat",
         "source": "package",
         "packaged": true
        },
@@ -265,7 +287,9 @@
         "n_soc": 101,
         "fill": null,
         "allowed_min_degC": {"$f64": "0000000000000000", "repr": "0.0"},
-        "allowed_max_degC": {"$f64": "404e000000000000", "repr": "60.0"}
+        "allowed_max_degC": {"$f64": "404e000000000000", "repr": "60.0"},
+        "clamp": true,
+        "points": null
        },
        "discharge_map": {
         "grid": {"$nd": {"dtype": "<f8", "shape": [71, 101], "writeable": false, "zlib": "eNrt27FLlHEcx/GDBsGGBhWH6BwMGhwcHBoixJajzfMfENoFFZQ4RWjwD8jN2yJnITA5h6TBRaTU7vROT+tu1sGgwcGh3z02f28OXh/e8Hr+gS/P8PDkcmbWbcv9m4V2aWOcZDe3SAbu5FevipVdkoFL2b3skQwsr3e2TzKwkr1XvpMMvC52no5JBo5lq5IkSZIkSZIkSfKfU9kHxwbJwLmXvfWPs5ckA+//1mqRJEmSJEmSJEmSJEmSJEmSJEmSJEmSJEmSJEmSJEmSJMn/yPGbB6lfJANXWj2pnyQDvxw9TF2SDLz7+ih1QTLwxae+VJNkYOnDYOqcZODO+8epM5KBt++GUg2Sgc/nh1N1koGLb56lTkkGfp4aSZ2QDPzzajRVIxk4lq1KMnDt6evUD5KBvwemU8ckAyd7FlJHJAOns4M5JBmYr008qU18Ixl4sT3T3J45IBlYXu9sn2TgUv9moV3aIxlYya9eFSu7JAOXs3vZIhn4NnODZGDOzLruL1imL2Y="}},
@@ -277,11 +301,15 @@
         "n_soc": 101,
         "fill": null,
         "allowed_min_degC": {"$f64": "c024000000000000", "repr": "-10.0"},
-        "allowed_max_degC": {"$f64": "404e000000000000", "repr": "60.0"}
+        "allowed_max_degC": {"$f64": "404e000000000000", "repr": "60.0"},
+        "clamp": true,
+        "points": null
        },
        "nominal_capacity_wh": null,
        "full_charge_interval_days": null,
-       "full_charge_detect_percentage": 99
+       "full_charge_detect_percentage": 99,
+       "efficiency_reference_capacity_wh": null,
+       "scale_efficiency_curves": true
       }
      }
     },
@@ -420,7 +448,9 @@
          {"$f64": "404a400000000000", "repr": "52.5"},
          {"$f64": "404f400000000000", "repr": "62.5"}
         ]
-       }
+       },
+       "standby_power_w": {"$f64": "402a000000000000", "repr": "13.0"},
+       "scale_efficiency_curves": true
       }
      }
     },
@@ -438,6 +468,8 @@
        "battery_model": "Battery with the settings of EOS 0.4.0rc3 and earlier",
        "chemistry": null,
        "nominal_voltage_v": null,
+       "scale_efficiency_curves": false,
+       "efficiency_reference_capacity_wh": null,
        "nominal_capacity_wh": null,
        "max_charge_power_w": null,
        "max_discharge_power_w": null,
@@ -589,6 +621,8 @@
        "battery_model": "Battery with the settings of EOS 0.4.0rc3 and earlier",
        "chemistry": null,
        "nominal_voltage_v": null,
+       "scale_efficiency_curves": false,
+       "efficiency_reference_capacity_wh": null,
        "nominal_capacity_wh": null,
        "max_charge_power_w": null,
        "max_discharge_power_w": null,
@@ -795,7 +829,9 @@
         "n_soc": 11,
         "fill": null,
         "allowed_min_degC": {"$f64": "c049000000000000", "repr": "-50.0"},
-        "allowed_max_degC": {"$f64": "4059000000000000", "repr": "100.0"}
+        "allowed_max_degC": {"$f64": "4059000000000000", "repr": "100.0"},
+        "clamp": true,
+        "points": null
        },
        "discharge_map": {
         "grid": {"$shared": "s0"},
@@ -807,11 +843,15 @@
         "n_soc": 11,
         "fill": null,
         "allowed_min_degC": {"$f64": "c049000000000000", "repr": "-50.0"},
-        "allowed_max_degC": {"$f64": "4059000000000000", "repr": "100.0"}
+        "allowed_max_degC": {"$f64": "4059000000000000", "repr": "100.0"},
+        "clamp": true,
+        "points": null
        },
        "nominal_capacity_wh": null,
        "full_charge_interval_days": null,
-       "full_charge_detect_percentage": 99
+       "full_charge_detect_percentage": 99,
+       "efficiency_reference_capacity_wh": null,
+       "scale_efficiency_curves": false
       }
      }
     },
@@ -921,7 +961,9 @@
         "n_soc": 101,
         "fill": null,
         "allowed_min_degC": {"$f64": "0000000000000000", "repr": "0.0"},
-        "allowed_max_degC": {"$f64": "404e000000000000", "repr": "60.0"}
+        "allowed_max_degC": {"$f64": "404e000000000000", "repr": "60.0"},
+        "clamp": true,
+        "points": null
        },
        "discharge_map": {
         "grid": {"$nd": {"dtype": "<f8", "shape": [29, 101], "writeable": false, "zlib": "eNrt3LEJAjEYhuHsoM5gYWlp4SiCQ7jDjaBw7mBpY28jyIFERBA3cANzZ/+fnRbPywfPBCGQIilJ6muzbtvPSfZ5JBk47WpIkiRJ8ud+Xr0eJEmSJEmSJEmSJEmSJMk/c5urOld3koGz3aDsRjLw2h6XOpMMXC3HZReSgcPuYmlIBr5Gi7IzycDDc1J2IhnofybyW/33R0YmSb29AcDtI7Q="}},
@@ -933,11 +975,15 @@
         "n_soc": 101,
         "fill": null,
         "allowed_min_degC": {"$f64": "c024000000000000", "repr": "-10.0"},
-        "allowed_max_degC": {"$f64": "404e000000000000", "repr": "60.0"}
+        "allowed_max_degC": {"$f64": "404e000000000000", "repr": "60.0"},
+        "clamp": true,
+        "points": null
        },
        "nominal_capacity_wh": null,
        "full_charge_interval_days": null,
-       "full_charge_detect_percentage": 99
+       "full_charge_detect_percentage": 99,
+       "efficiency_reference_capacity_wh": null,
+       "scale_efficiency_curves": true
       }
      }
     }
@@ -991,6 +1037,17 @@
     },
     {
      "ok": [
+      [
+       "model",
+       "ProfileEntry",
+       {
+        "name": "generic-ev",
+        "source": "package",
+        "packaged": true
+       },
+       ["name", "packaged", "source"],
+       null
+      ],
       [
        "model",
        "ProfileEntry",
@@ -1082,7 +1139,9 @@
         "n_soc": 101,
         "fill": null,
         "allowed_min_degC": {"$f64": "c000000000000000", "repr": "-2.0"},
-        "allowed_max_degC": {"$f64": "403b800000000000", "repr": "27.5"}
+        "allowed_max_degC": {"$f64": "403b800000000000", "repr": "27.5"},
+        "clamp": true,
+        "points": null
        },
        "discharge_map": {
         "grid": {"$shared": "s3"},
@@ -1094,11 +1153,15 @@
         "n_soc": 101,
         "fill": null,
         "allowed_min_degC": {"$f64": "c012000000000000", "repr": "-4.5"},
-        "allowed_max_degC": {"$f64": "403e000000000000", "repr": "30.0"}
+        "allowed_max_degC": {"$f64": "403e000000000000", "repr": "30.0"},
+        "clamp": true,
+        "points": null
        },
        "nominal_capacity_wh": null,
        "full_charge_interval_days": null,
-       "full_charge_detect_percentage": 99
+       "full_charge_detect_percentage": 99,
+       "efficiency_reference_capacity_wh": null,
+       "scale_efficiency_curves": false
       }
      }
     },
@@ -1110,6 +1173,17 @@
     },
     {
      "ok": [
+      [
+       "model",
+       "ProfileEntry",
+       {
+        "name": "generic-ev",
+        "source": "package",
+        "packaged": true
+       },
+       ["name", "packaged", "source"],
+       null
+      ],
       [
        "model",
        "ProfileEntry",
@@ -1228,7 +1302,9 @@
         "n_soc": 3,
         "fill": null,
         "allowed_min_degC": {"$f64": "0000000000000000", "repr": "0.0"},
-        "allowed_max_degC": {"$f64": "404e000000000000", "repr": "60.0"}
+        "allowed_max_degC": {"$f64": "404e000000000000", "repr": "60.0"},
+        "clamp": true,
+        "points": null
        },
        "discharge_map": {
         "grid": {"$nd": {"dtype": "<f8", "shape": [8, 3], "writeable": false, "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMzMzMzMz0z8zMzMzMzPTPzMzMzMzM9M/AAAAAAAA4D8AAAAAAADgPwAAAAAAAOA/AAAAAAAA4D8AAAAAAADgPwAAAAAAAOA/AAAAAAAA4D8AAAAAAADgPwAAAAAAAOA/O7ETO7ET2z87sRM7sRPbPzuxEzuxE9s/8RVf8RVf0T/xFV/xFV/RP/EVX/EVX9E/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
@@ -1240,11 +1316,15 @@
         "n_soc": 3,
         "fill": null,
         "allowed_min_degC": {"$f64": "c024000000000000", "repr": "-10.0"},
-        "allowed_max_degC": {"$f64": "404e000000000000", "repr": "60.0"}
+        "allowed_max_degC": {"$f64": "404e000000000000", "repr": "60.0"},
+        "clamp": true,
+        "points": null
        },
        "nominal_capacity_wh": null,
        "full_charge_interval_days": null,
-       "full_charge_detect_percentage": 99
+       "full_charge_detect_percentage": 99,
+       "efficiency_reference_capacity_wh": null,
+       "scale_efficiency_curves": true
       }
      }
     },
@@ -1422,7 +1502,7 @@
     },
     {
      "ok": {
-      "bytes": {"$bytes": "ewogICJzY2hlbWFfdmVyc2lvbiI6ICIxLjEiLAogICJiYXR0ZXJ5X21vZGVsIjogIkFra3UgXHUwMGU0XHUyMGFjXHVkODNkXHVkZDBiIFwicXVvdGVkXCJcbiIsCiAgImNoZW1pc3RyeSI6IG51bGwsCiAgIm5vbWluYWxfdm9sdGFnZV92IjogSW5maW5pdHksCiAgIm5vbWluYWxfY2FwYWNpdHlfd2giOiAxMDI0MC4wMDAwMDAwMDAwMDIsCiAgIm1heF9jaGFyZ2VfcG93ZXJfdyI6IDUwMDAuMCwKICAibWF4X2Rpc2NoYXJnZV9wb3dlcl93IjogbnVsbCwKICAidGVjaG5pY2FsX21pbl9zb2NfcGVyY2VudCI6IDUuMCwKICAidGVjaG5pY2FsX21heF9zb2NfcGVyY2VudCI6IDk1LjAwMDAwMDAwMDAwMDAxLAogICJmdWxsX2NoYXJnZV9pbnRlcnZhbF9kYXlzIjogMWUtMDcsCiAgImZ1bGxfY2hhcmdlX2RldGVjdF9wZXJjZW50YWdlIjogOTksCiAgImNoYXJnZV9lZmZpY2llbmN5IjogewogICAgImRlc2NyaXB0aW9uIjogbnVsbCwKICAgICJjX3JhdGUiOiBbCiAgICAgIDAuMSwKICAgICAgMS4wCiAgICBdLAogICAgImVmZmljaWVuY3kiOiBbCiAgICAgIDAuOTUsCiAgICAgIDAuOQogICAgXSwKICAgICJpbnRlcnBvbGF0aW9uIjogImxpbmVhciIsCiAgICAib3V0X29mX3JhbmdlX2JlaGF2aW9yIjogImNsYW1wX3RvX25lYXJlc3QiCiAgfSwKICAiZGlzY2hhcmdlX2VmZmljaWVuY3kiOiB7CiAgICAiZGVzY3JpcHRpb24iOiBudWxsLAogICAgImNfcmF0ZSI6IFsKICAgICAgMC4xLAogICAgICAxLjAKICAgIF0sCiAgICAiZWZmaWNpZW5jeSI6IFsKICAgICAgMC45NiwKICAgICAgMC45MQogICAgXSwKICAgICJpbnRlcnBvbGF0aW9uIjogIm5lYXJlc3QiLAogICAgIm91dF9vZl9yYW5nZV9iZWhhdmlvciI6ICJjbGFtcF90b19uZWFyZXN0IgogIH0sCiAgInVuaXRzIjogewogICAgInRlbXBlcmF0dXJlIjogImRlZ0MiLAogICAgInNvYyI6ICJwZXJjZW50IiwKICAgICJsaW1pdCI6ICJDLXJhdGUiCiAgfSwKICAiaW50ZXJwb2xhdGlvbiI6ICJiaWxpbmVhciIsCiAgIm91dF9vZl9yYW5nZV9iZWhhdmlvciI6ICJjbGFtcF90b19uZWFyZXN0IiwKICAiYXhlcyI6IHsKICAgICJ0ZW1wZXJhdHVyZV9kZWdDIjogWwogICAgICAtMWUrMTYsCiAgICAgIDAuMSwKICAgICAgMWUrMTYKICAgIF0sCiAgICAic29jX3BlcmNlbnQiOiBbCiAgICAgIDAuMCwKICAgICAgMzMuMzMzMzMzMzMzMzMzMzM2LAogICAgICAxMDAuMAogICAgXQogIH0sCiAgImNoYXJnZV9saW1pdF9jcmF0ZSI6IHsKICAgICJkZXNjcmlwdGlvbiI6IG51bGwsCiAgICAidmFsdWVzIjogWwogICAgICBbCiAgICAgICAgMC4xLAogICAgICAgIDAuMiwKICAgICAgICAwLjMKICAgICAgXSwKICAgICAgWwogICAgICAgIDAuNCwKICAgICAgICAwLjUsCiAgICAgICAgMC42CiAgICAgIF0sCiAgICAgIFsKICAgICAgICAwLjcsCiAgICAgICAgMC44LAogICAgICAgIDAuOQogICAgICBdCiAgICBdCiAgfSwKICAiZGlzY2hhcmdlX2xpbWl0X2NyYXRlIjogewogICAgImRlc2NyaXB0aW9uIjogbnVsbCwKICAgICJ2YWx1ZXMiOiBbCiAgICAgIFsKICAgICAgICAxLjAsCiAgICAgICAgMC45LAogICAgICAgIDAuOAogICAgICBdLAogICAgICBbCiAgICAgICAgMC43LAogICAgICAgIDAuNiwKICAgICAgICAwLjUKICAgICAgXSwKICAgICAgWwogICAgICAgIDAuNCwKICAgICAgICAwLjMsCiAgICAgICAgMC4yCiAgICAgIF0KICAgIF0KICB9LAogICJoYXJkX2N1dG9mZnMiOiB7CiAgICAiZGVzY3JpcHRpb24iOiBudWxsLAogICAgImNoYXJnZV9hbGxvd2VkX2JlbG93X2RlZ0MiOiBOYU4sCiAgICAiY2hhcmdlX2FsbG93ZWRfYWJvdmVfZGVnQyI6IDI3LjUsCiAgICAiZGlzY2hhcmdlX2FsbG93ZWRfYmVsb3dfZGVnQyI6IC00LjUsCiAgICAiZGlzY2hhcmdlX2FsbG93ZWRfYWJvdmVfZGVnQyI6IDMwLjAKICB9Cn0="},
+      "bytes": {"$bytes": "ewogICJzY2hlbWFfdmVyc2lvbiI6ICIxLjEiLAogICJiYXR0ZXJ5X21vZGVsIjogIkFra3UgXHUwMGU0XHUyMGFjXHVkODNkXHVkZDBiIFwicXVvdGVkXCJcbiIsCiAgImNoZW1pc3RyeSI6IG51bGwsCiAgIm5vbWluYWxfdm9sdGFnZV92IjogSW5maW5pdHksCiAgInNjYWxlX2VmZmljaWVuY3lfY3VydmVzIjogZmFsc2UsCiAgImVmZmljaWVuY3lfcmVmZXJlbmNlX2NhcGFjaXR5X3doIjogbnVsbCwKICAibm9taW5hbF9jYXBhY2l0eV93aCI6IDEwMjQwLjAwMDAwMDAwMDAwMiwKICAibWF4X2NoYXJnZV9wb3dlcl93IjogNTAwMC4wLAogICJtYXhfZGlzY2hhcmdlX3Bvd2VyX3ciOiBudWxsLAogICJ0ZWNobmljYWxfbWluX3NvY19wZXJjZW50IjogNS4wLAogICJ0ZWNobmljYWxfbWF4X3NvY19wZXJjZW50IjogOTUuMDAwMDAwMDAwMDAwMDEsCiAgImZ1bGxfY2hhcmdlX2ludGVydmFsX2RheXMiOiAxZS0wNywKICAiZnVsbF9jaGFyZ2VfZGV0ZWN0X3BlcmNlbnRhZ2UiOiA5OSwKICAiY2hhcmdlX2VmZmljaWVuY3kiOiB7CiAgICAiZGVzY3JpcHRpb24iOiBudWxsLAogICAgImNfcmF0ZSI6IFsKICAgICAgMC4xLAogICAgICAxLjAKICAgIF0sCiAgICAiZWZmaWNpZW5jeSI6IFsKICAgICAgMC45NSwKICAgICAgMC45CiAgICBdLAogICAgImludGVycG9sYXRpb24iOiAibGluZWFyIiwKICAgICJvdXRfb2ZfcmFuZ2VfYmVoYXZpb3IiOiAiY2xhbXBfdG9fbmVhcmVzdCIKICB9LAogICJkaXNjaGFyZ2VfZWZmaWNpZW5jeSI6IHsKICAgICJkZXNjcmlwdGlvbiI6IG51bGwsCiAgICAiY19yYXRlIjogWwogICAgICAwLjEsCiAgICAgIDEuMAogICAgXSwKICAgICJlZmZpY2llbmN5IjogWwogICAgICAwLjk2LAogICAgICAwLjkxCiAgICBdLAogICAgImludGVycG9sYXRpb24iOiAibmVhcmVzdCIsCiAgICAib3V0X29mX3JhbmdlX2JlaGF2aW9yIjogImNsYW1wX3RvX25lYXJlc3QiCiAgfSwKICAidW5pdHMiOiB7CiAgICAidGVtcGVyYXR1cmUiOiAiZGVnQyIsCiAgICAic29jIjogInBlcmNlbnQiLAogICAgImxpbWl0IjogIkMtcmF0ZSIKICB9LAogICJpbnRlcnBvbGF0aW9uIjogImJpbGluZWFyIiwKICAib3V0X29mX3JhbmdlX2JlaGF2aW9yIjogImNsYW1wX3RvX25lYXJlc3QiLAogICJheGVzIjogewogICAgInRlbXBlcmF0dXJlX2RlZ0MiOiBbCiAgICAgIC0xZSsxNiwKICAgICAgMC4xLAogICAgICAxZSsxNgogICAgXSwKICAgICJzb2NfcGVyY2VudCI6IFsKICAgICAgMC4wLAogICAgICAzMy4zMzMzMzMzMzMzMzMzMzYsCiAgICAgIDEwMC4wCiAgICBdCiAgfSwKICAiY2hhcmdlX2xpbWl0X2NyYXRlIjogewogICAgImRlc2NyaXB0aW9uIjogbnVsbCwKICAgICJ2YWx1ZXMiOiBbCiAgICAgIFsKICAgICAgICAwLjEsCiAgICAgICAgMC4yLAogICAgICAgIDAuMwogICAgICBdLAogICAgICBbCiAgICAgICAgMC40LAogICAgICAgIDAuNSwKICAgICAgICAwLjYKICAgICAgXSwKICAgICAgWwogICAgICAgIDAuNywKICAgICAgICAwLjgsCiAgICAgICAgMC45CiAgICAgIF0KICAgIF0KICB9LAogICJkaXNjaGFyZ2VfbGltaXRfY3JhdGUiOiB7CiAgICAiZGVzY3JpcHRpb24iOiBudWxsLAogICAgInZhbHVlcyI6IFsKICAgICAgWwogICAgICAgIDEuMCwKICAgICAgICAwLjksCiAgICAgICAgMC44CiAgICAgIF0sCiAgICAgIFsKICAgICAgICAwLjcsCiAgICAgICAgMC42LAogICAgICAgIDAuNQogICAgICBdLAogICAgICBbCiAgICAgICAgMC40LAogICAgICAgIDAuMywKICAgICAgICAwLjIKICAgICAgXQogICAgXQogIH0sCiAgImhhcmRfY3V0b2ZmcyI6IHsKICAgICJkZXNjcmlwdGlvbiI6IG51bGwsCiAgICAiY2hhcmdlX2FsbG93ZWRfYmVsb3dfZGVnQyI6IE5hTiwKICAgICJjaGFyZ2VfYWxsb3dlZF9hYm92ZV9kZWdDIjogMjcuNSwKICAgICJkaXNjaGFyZ2VfYWxsb3dlZF9iZWxvd19kZWdDIjogLTQuNSwKICAgICJkaXNjaGFyZ2VfYWxsb3dlZF9hYm92ZV9kZWdDIjogMzAuMAogIH0KfQ=="},
       "mode": 384
      }
     },
@@ -1435,6 +1515,8 @@
        "battery_model": "Akku \u00e4\u20ac\ud83d\udd0b \"quoted\"\n",
        "chemistry": null,
        "nominal_voltage_v": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "scale_efficiency_curves": false,
+       "efficiency_reference_capacity_wh": null,
        "nominal_capacity_wh": {"$f64": "40c4000000000001", "repr": "10240.000000000002"},
        "max_charge_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"},
        "max_discharge_power_w": null,
@@ -1591,7 +1673,7 @@
         null
        ]
       },
-      ["axes", "battery_model", "charge_efficiency", "charge_limit_crate", "chemistry", "discharge_efficiency", "discharge_limit_crate", "full_charge_detect_percentage", "full_charge_interval_days", "hard_cutoffs", "interpolation", "max_charge_power_w", "max_discharge_power_w", "nominal_capacity_wh", "nominal_voltage_v", "out_of_range_behavior", "schema_version", "technical_max_soc_percent", "technical_min_soc_percent", "units"],
+      ["axes", "battery_model", "charge_efficiency", "charge_limit_crate", "chemistry", "discharge_efficiency", "discharge_limit_crate", "efficiency_reference_capacity_wh", "full_charge_detect_percentage", "full_charge_interval_days", "hard_cutoffs", "interpolation", "max_charge_power_w", "max_discharge_power_w", "nominal_capacity_wh", "nominal_voltage_v", "out_of_range_behavior", "scale_efficiency_curves", "schema_version", "technical_max_soc_percent", "technical_min_soc_percent", "units"],
       null
      ]
     },
@@ -1603,7 +1685,7 @@
     },
     {
      "ok": {
-      "bytes": {"$bytes": "ewogICJzY2hlbWFfdmVyc2lvbiI6ICIxLjAiLAogICJpbnZlcnRlcl9tb2RlbCI6ICJXZWNoc2VscmljaHRlciBcdTAwZTQiLAogICJub21pbmFsX3Bvd2VyX3ciOiAxMDAwMC4wLAogICJtYXhfYWNfY2hhcmdlX3Bvd2VyX3ciOiBudWxsLAogICJhY19jaGFyZ2VfbGltaXRzX3RvdGFsX2NoYXJnZSI6IGZhbHNlLAogICJkY190b19hY19lZmZpY2llbmN5IjogewogICAgImRlc2NyaXB0aW9uIjogbnVsbCwKICAgICJsb2FkX2ZyYWN0aW9uIjogWwogICAgICAwLjA1LAogICAgICAwLjUsCiAgICAgIDEuMAogICAgXSwKICAgICJlZmZpY2llbmN5IjogWwogICAgICAwLjksCiAgICAgIDAuOTcsCiAgICAgIDAuOTYKICAgIF0KICB9LAogICJhY190b19kY19lZmZpY2llbmN5IjogewogICAgImRlc2NyaXB0aW9uIjogbnVsbCwKICAgICJsb2FkX2ZyYWN0aW9uIjogWwogICAgICAwLjA1LAogICAgICAxLjAKICAgIF0sCiAgICAiZWZmaWNpZW5jeSI6IFsKICAgICAgMC44OCwKICAgICAgMC45NQogICAgXQogIH0sCiAgInBvd2VyX2RlcmF0aW5nIjogewogICAgImRlc2NyaXB0aW9uIjogbnVsbCwKICAgICJ0ZW1wZXJhdHVyZV9kZWdDIjogWwogICAgICA0NS4wLAogICAgICA2MC4wCiAgICBdLAogICAgInBvd2VyX2ZyYWN0aW9uIjogWwogICAgICAxLjAsCiAgICAgIDAuNQogICAgXQogIH0KfQ=="},
+      "bytes": {"$bytes": "ewogICJzY2hlbWFfdmVyc2lvbiI6ICIxLjAiLAogICJpbnZlcnRlcl9tb2RlbCI6ICJXZWNoc2VscmljaHRlciBcdTAwZTQiLAogICJzY2FsZV9lZmZpY2llbmN5X2N1cnZlcyI6IGZhbHNlLAogICJzdGFuZGJ5X3Bvd2VyX3ciOiAwLjAsCiAgIm5vbWluYWxfcG93ZXJfdyI6IDEwMDAwLjAsCiAgIm1heF9hY19jaGFyZ2VfcG93ZXJfdyI6IG51bGwsCiAgImFjX2NoYXJnZV9saW1pdHNfdG90YWxfY2hhcmdlIjogZmFsc2UsCiAgImRjX3RvX2FjX2VmZmljaWVuY3kiOiB7CiAgICAiZGVzY3JpcHRpb24iOiBudWxsLAogICAgImxvYWRfZnJhY3Rpb24iOiBbCiAgICAgIDAuMDUsCiAgICAgIDAuNSwKICAgICAgMS4wCiAgICBdLAogICAgImVmZmljaWVuY3kiOiBbCiAgICAgIDAuOSwKICAgICAgMC45NywKICAgICAgMC45NgogICAgXQogIH0sCiAgImFjX3RvX2RjX2VmZmljaWVuY3kiOiB7CiAgICAiZGVzY3JpcHRpb24iOiBudWxsLAogICAgImxvYWRfZnJhY3Rpb24iOiBbCiAgICAgIDAuMDUsCiAgICAgIDEuMAogICAgXSwKICAgICJlZmZpY2llbmN5IjogWwogICAgICAwLjg4LAogICAgICAwLjk1CiAgICBdCiAgfSwKICAicG93ZXJfZGVyYXRpbmciOiB7CiAgICAiZGVzY3JpcHRpb24iOiBudWxsLAogICAgInRlbXBlcmF0dXJlX2RlZ0MiOiBbCiAgICAgIDQ1LjAsCiAgICAgIDYwLjAKICAgIF0sCiAgICAicG93ZXJfZnJhY3Rpb24iOiBbCiAgICAgIDEuMCwKICAgICAgMC41CiAgICBdCiAgfQp9"},
       "mode": 384
      }
     },
@@ -1697,7 +1779,9 @@
         "midpoints": [
          {"$f64": "404a400000000000", "repr": "52.5"}
         ]
-       }
+       },
+       "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+       "scale_efficiency_curves": false
       }
      }
     }
@@ -2101,6 +2185,8 @@
        "battery_model": "small",
        "chemistry": null,
        "nominal_voltage_v": null,
+       "scale_efficiency_curves": false,
+       "efficiency_reference_capacity_wh": null,
        "nominal_capacity_wh": null,
        "max_charge_power_w": null,
        "max_discharge_power_w": null,
@@ -2336,6 +2422,8 @@
        "battery_model": "small",
        "chemistry": null,
        "nominal_voltage_v": null,
+       "scale_efficiency_curves": false,
+       "efficiency_reference_capacity_wh": null,
        "nominal_capacity_wh": null,
        "max_charge_power_w": null,
        "max_discharge_power_w": null,
@@ -2553,6 +2641,8 @@
        "battery_model": "other one",
        "chemistry": null,
        "nominal_voltage_v": null,
+       "scale_efficiency_curves": false,
+       "efficiency_reference_capacity_wh": null,
        "nominal_capacity_wh": null,
        "max_charge_power_w": null,
        "max_discharge_power_w": null,
@@ -2795,7 +2885,9 @@
         "n_soc": 6,
         "fill": null,
         "allowed_min_degC": {"$f64": "c000000000000000", "repr": "-2.0"},
-        "allowed_max_degC": {"$f64": "403b800000000000", "repr": "27.5"}
+        "allowed_max_degC": {"$f64": "403b800000000000", "repr": "27.5"},
+        "clamp": true,
+        "points": null
        },
        "discharge_map": {
         "grid": {"$nd": {"dtype": "<f8", "shape": [18, 6], "writeable": false, "zlib": "eNq1kTFPwlAUhTszw8pcfwSesa46d3auK66UlRlWnTsz42QCJkRDMSaGloLQFuKCM97bQ02eQyfu1ve+8717by1L6hvDpp9dD/e4a9XCB2+HC7c3Otg54nY9cKIUg77UFtaZeTl1e3s4kVzsmM+ZT5nfMr/BoycHOfTTzdAIJJliMpbaoPubavpfuJRYa116PMOjz0Vr9rHCjYIJxvR0DM+PLcEE+lywxK1WXHr6hkdjtSWeZLxRhHvB2gv2sYLq7IT5mPmI+QUUr3+y3z9uYHANcr72+1Hp65Ir5pn/8524jsEV884qfSduLuOHr5W+kNyVNj4t5zgY3IycQ67Y44T9v3PfIff8BtVkU/7/F3LPZ+ePWJq6DA=="}},
@@ -2807,11 +2899,15 @@
         "n_soc": 6,
         "fill": null,
         "allowed_min_degC": {"$f64": "c012000000000000", "repr": "-4.5"},
-        "allowed_max_degC": {"$f64": "403e000000000000", "repr": "30.0"}
+        "allowed_max_degC": {"$f64": "403e000000000000", "repr": "30.0"},
+        "clamp": true,
+        "points": null
        },
        "nominal_capacity_wh": null,
        "full_charge_interval_days": null,
-       "full_charge_detect_percentage": 99
+       "full_charge_detect_percentage": 99,
+       "efficiency_reference_capacity_wh": null,
+       "scale_efficiency_curves": false
       }
      }
     },
@@ -2976,6 +3072,8 @@
        "battery_model": "small",
        "chemistry": null,
        "nominal_voltage_v": null,
+       "scale_efficiency_curves": false,
+       "efficiency_reference_capacity_wh": null,
        "nominal_capacity_wh": null,
        "max_charge_power_w": null,
        "max_discharge_power_w": null,
@@ -3132,7 +3230,7 @@
         null
        ]
       },
-      ["axes", "battery_model", "charge_efficiency", "charge_limit_crate", "chemistry", "discharge_efficiency", "discharge_limit_crate", "full_charge_detect_percentage", "full_charge_interval_days", "hard_cutoffs", "interpolation", "max_charge_power_w", "max_discharge_power_w", "nominal_capacity_wh", "nominal_voltage_v", "out_of_range_behavior", "schema_version", "technical_max_soc_percent", "technical_min_soc_percent", "units"],
+      ["axes", "battery_model", "charge_efficiency", "charge_limit_crate", "chemistry", "discharge_efficiency", "discharge_limit_crate", "efficiency_reference_capacity_wh", "full_charge_detect_percentage", "full_charge_interval_days", "hard_cutoffs", "interpolation", "max_charge_power_w", "max_discharge_power_w", "nominal_capacity_wh", "nominal_voltage_v", "out_of_range_behavior", "scale_efficiency_curves", "schema_version", "technical_max_soc_percent", "technical_min_soc_percent", "units"],
       null
      ]
     }
@@ -3190,6 +3288,8 @@
        "battery_model": "small",
        "chemistry": null,
        "nominal_voltage_v": null,
+       "scale_efficiency_curves": false,
+       "efficiency_reference_capacity_wh": null,
        "nominal_capacity_wh": null,
        "max_charge_power_w": null,
        "max_discharge_power_w": null,
@@ -3359,6 +3459,8 @@
        "battery_model": "small",
        "chemistry": null,
        "nominal_voltage_v": null,
+       "scale_efficiency_curves": false,
+       "efficiency_reference_capacity_wh": null,
        "nominal_capacity_wh": null,
        "max_charge_power_w": null,
        "max_discharge_power_w": null,
@@ -3534,6 +3636,8 @@
        "battery_model": "small",
        "chemistry": null,
        "nominal_voltage_v": null,
+       "scale_efficiency_curves": false,
+       "efficiency_reference_capacity_wh": null,
        "nominal_capacity_wh": null,
        "max_charge_power_w": null,
        "max_discharge_power_w": null,
@@ -3788,7 +3892,9 @@
         "n_soc": 101,
         "fill": null,
         "allowed_min_degC": {"$f64": "c000000000000000", "repr": "-2.0"},
-        "allowed_max_degC": {"$f64": "403b800000000000", "repr": "27.5"}
+        "allowed_max_degC": {"$f64": "403b800000000000", "repr": "27.5"},
+        "clamp": true,
+        "points": null
        },
        "discharge_map": {
         "grid": {"$shared": "s3"},
@@ -3800,11 +3906,15 @@
         "n_soc": 101,
         "fill": null,
         "allowed_min_degC": {"$f64": "c012000000000000", "repr": "-4.5"},
-        "allowed_max_degC": {"$f64": "403e000000000000", "repr": "30.0"}
+        "allowed_max_degC": {"$f64": "403e000000000000", "repr": "30.0"},
+        "clamp": true,
+        "points": null
        },
        "nominal_capacity_wh": null,
        "full_charge_interval_days": null,
-       "full_charge_detect_percentage": 99
+       "full_charge_detect_percentage": 99,
+       "efficiency_reference_capacity_wh": null,
+       "scale_efficiency_curves": false
       }
      }
     },
@@ -3965,7 +4075,9 @@
         "n_soc": 101,
         "fill": null,
         "allowed_min_degC": {"$f64": "c000000000000000", "repr": "-2.0"},
-        "allowed_max_degC": {"$f64": "403b800000000000", "repr": "27.5"}
+        "allowed_max_degC": {"$f64": "403b800000000000", "repr": "27.5"},
+        "clamp": true,
+        "points": null
        },
        "discharge_map": {
         "grid": {"$shared": "s3"},
@@ -3977,11 +4089,15 @@
         "n_soc": 101,
         "fill": null,
         "allowed_min_degC": {"$f64": "c012000000000000", "repr": "-4.5"},
-        "allowed_max_degC": {"$f64": "403e000000000000", "repr": "30.0"}
+        "allowed_max_degC": {"$f64": "403e000000000000", "repr": "30.0"},
+        "clamp": true,
+        "points": null
        },
        "nominal_capacity_wh": null,
        "full_charge_interval_days": null,
-       "full_charge_detect_percentage": 99
+       "full_charge_detect_percentage": 99,
+       "efficiency_reference_capacity_wh": null,
+       "scale_efficiency_curves": false
       }
      }
     },
@@ -4097,7 +4213,9 @@
         "n_soc": 101,
         "fill": null,
         "allowed_min_degC": {"$f64": "c000000000000000", "repr": "-2.0"},
-        "allowed_max_degC": {"$f64": "403b800000000000", "repr": "27.5"}
+        "allowed_max_degC": {"$f64": "403b800000000000", "repr": "27.5"},
+        "clamp": true,
+        "points": null
        },
        "discharge_map": {
         "grid": {"$shared": "s3"},
@@ -4109,11 +4227,15 @@
         "n_soc": 101,
         "fill": null,
         "allowed_min_degC": {"$f64": "c012000000000000", "repr": "-4.5"},
-        "allowed_max_degC": {"$f64": "403e000000000000", "repr": "30.0"}
+        "allowed_max_degC": {"$f64": "403e000000000000", "repr": "30.0"},
+        "clamp": true,
+        "points": null
        },
        "nominal_capacity_wh": null,
        "full_charge_interval_days": null,
-       "full_charge_detect_percentage": 99
+       "full_charge_detect_percentage": 99,
+       "efficiency_reference_capacity_wh": null,
+       "scale_efficiency_curves": false
       }
      }
     },
@@ -4434,7 +4556,9 @@
         "n_soc": 101,
         "fill": null,
         "allowed_min_degC": {"$f64": "c000000000000000", "repr": "-2.0"},
-        "allowed_max_degC": {"$f64": "403b800000000000", "repr": "27.5"}
+        "allowed_max_degC": {"$f64": "403b800000000000", "repr": "27.5"},
+        "clamp": true,
+        "points": null
        },
        "discharge_map": {
         "grid": {"$shared": "s3"},
@@ -4446,11 +4570,15 @@
         "n_soc": 101,
         "fill": null,
         "allowed_min_degC": {"$f64": "c012000000000000", "repr": "-4.5"},
-        "allowed_max_degC": {"$f64": "403e000000000000", "repr": "30.0"}
+        "allowed_max_degC": {"$f64": "403e000000000000", "repr": "30.0"},
+        "clamp": true,
+        "points": null
        },
        "nominal_capacity_wh": null,
        "full_charge_interval_days": null,
-       "full_charge_detect_percentage": 99
+       "full_charge_detect_percentage": 99,
+       "efficiency_reference_capacity_wh": null,
+       "scale_efficiency_curves": false
       }
      }
     },
@@ -4762,7 +4890,9 @@
         "n_soc": 101,
         "fill": null,
         "allowed_min_degC": {"$f64": "c000000000000000", "repr": "-2.0"},
-        "allowed_max_degC": {"$f64": "403b800000000000", "repr": "27.5"}
+        "allowed_max_degC": {"$f64": "403b800000000000", "repr": "27.5"},
+        "clamp": true,
+        "points": null
        },
        "discharge_map": {
         "grid": {"$shared": "s3"},
@@ -4774,11 +4904,15 @@
         "n_soc": 101,
         "fill": null,
         "allowed_min_degC": {"$f64": "c012000000000000", "repr": "-4.5"},
-        "allowed_max_degC": {"$f64": "403e000000000000", "repr": "30.0"}
+        "allowed_max_degC": {"$f64": "403e000000000000", "repr": "30.0"},
+        "clamp": true,
+        "points": null
        },
        "nominal_capacity_wh": null,
        "full_charge_interval_days": null,
-       "full_charge_detect_percentage": 99
+       "full_charge_detect_percentage": 99,
+       "efficiency_reference_capacity_wh": null,
+       "scale_efficiency_curves": false
       }
      }
     },
@@ -4859,7 +4993,9 @@
         "n_soc": 101,
         "fill": null,
         "allowed_min_degC": {"$f64": "c000000000000000", "repr": "-2.0"},
-        "allowed_max_degC": {"$f64": "403b800000000000", "repr": "27.5"}
+        "allowed_max_degC": {"$f64": "403b800000000000", "repr": "27.5"},
+        "clamp": true,
+        "points": null
        },
        "discharge_map": {
         "grid": {"$shared": "s3"},
@@ -4871,11 +5007,15 @@
         "n_soc": 101,
         "fill": null,
         "allowed_min_degC": {"$f64": "c012000000000000", "repr": "-4.5"},
-        "allowed_max_degC": {"$f64": "403e000000000000", "repr": "30.0"}
+        "allowed_max_degC": {"$f64": "403e000000000000", "repr": "30.0"},
+        "clamp": true,
+        "points": null
        },
        "nominal_capacity_wh": null,
        "full_charge_interval_days": null,
-       "full_charge_detect_percentage": 99
+       "full_charge_detect_percentage": 99,
+       "efficiency_reference_capacity_wh": null,
+       "scale_efficiency_curves": false
       }
      }
     },
@@ -4952,7 +5092,9 @@
         "n_soc": 101,
         "fill": null,
         "allowed_min_degC": {"$f64": "c000000000000000", "repr": "-2.0"},
-        "allowed_max_degC": {"$f64": "403b800000000000", "repr": "27.5"}
+        "allowed_max_degC": {"$f64": "403b800000000000", "repr": "27.5"},
+        "clamp": true,
+        "points": null
        },
        "discharge_map": {
         "grid": {"$shared": "s3"},
@@ -4964,11 +5106,15 @@
         "n_soc": 101,
         "fill": null,
         "allowed_min_degC": {"$f64": "c012000000000000", "repr": "-4.5"},
-        "allowed_max_degC": {"$f64": "403e000000000000", "repr": "30.0"}
+        "allowed_max_degC": {"$f64": "403e000000000000", "repr": "30.0"},
+        "clamp": true,
+        "points": null
        },
        "nominal_capacity_wh": null,
        "full_charge_interval_days": null,
-       "full_charge_detect_percentage": 99
+       "full_charge_detect_percentage": 99,
+       "efficiency_reference_capacity_wh": null,
+       "scale_efficiency_curves": false
       }
      }
     },
@@ -4995,6 +5141,8 @@
        "battery_model": "other two",
        "chemistry": null,
        "nominal_voltage_v": null,
+       "scale_efficiency_curves": false,
+       "efficiency_reference_capacity_wh": null,
        "nominal_capacity_wh": null,
        "max_charge_power_w": null,
        "max_discharge_power_w": null,
@@ -5219,7 +5367,9 @@
         "n_soc": 101,
         "fill": null,
         "allowed_min_degC": {"$f64": "c000000000000000", "repr": "-2.0"},
-        "allowed_max_degC": {"$f64": "403b800000000000", "repr": "27.5"}
+        "allowed_max_degC": {"$f64": "403b800000000000", "repr": "27.5"},
+        "clamp": true,
+        "points": null
        },
        "discharge_map": {
         "grid": {"$shared": "s8"},
@@ -5231,11 +5381,15 @@
         "n_soc": 101,
         "fill": null,
         "allowed_min_degC": {"$f64": "c012000000000000", "repr": "-4.5"},
-        "allowed_max_degC": {"$f64": "403e000000000000", "repr": "30.0"}
+        "allowed_max_degC": {"$f64": "403e000000000000", "repr": "30.0"},
+        "clamp": true,
+        "points": null
        },
        "nominal_capacity_wh": null,
        "full_charge_interval_days": null,
-       "full_charge_detect_percentage": 99
+       "full_charge_detect_percentage": 99,
+       "efficiency_reference_capacity_wh": null,
+       "scale_efficiency_curves": false
       }
      }
     },
@@ -5335,7 +5489,9 @@
         "n_soc": 101,
         "fill": null,
         "allowed_min_degC": {"$f64": "c000000000000000", "repr": "-2.0"},
-        "allowed_max_degC": {"$f64": "403b800000000000", "repr": "27.5"}
+        "allowed_max_degC": {"$f64": "403b800000000000", "repr": "27.5"},
+        "clamp": true,
+        "points": null
        },
        "discharge_map": {
         "grid": {"$shared": "s3"},
@@ -5347,11 +5503,15 @@
         "n_soc": 101,
         "fill": null,
         "allowed_min_degC": {"$f64": "c012000000000000", "repr": "-4.5"},
-        "allowed_max_degC": {"$f64": "403e000000000000", "repr": "30.0"}
+        "allowed_max_degC": {"$f64": "403e000000000000", "repr": "30.0"},
+        "clamp": true,
+        "points": null
        },
        "nominal_capacity_wh": null,
        "full_charge_interval_days": null,
-       "full_charge_detect_percentage": 99
+       "full_charge_detect_percentage": 99,
+       "efficiency_reference_capacity_wh": null,
+       "scale_efficiency_curves": false
       }
      }
     },
@@ -5425,7 +5585,9 @@
         "n_soc": 101,
         "fill": null,
         "allowed_min_degC": {"$f64": "c000000000000000", "repr": "-2.0"},
-        "allowed_max_degC": {"$f64": "403b800000000000", "repr": "27.5"}
+        "allowed_max_degC": {"$f64": "403b800000000000", "repr": "27.5"},
+        "clamp": true,
+        "points": null
        },
        "discharge_map": {
         "grid": {"$shared": "s3"},
@@ -5437,11 +5599,15 @@
         "n_soc": 101,
         "fill": null,
         "allowed_min_degC": {"$f64": "c012000000000000", "repr": "-4.5"},
-        "allowed_max_degC": {"$f64": "403e000000000000", "repr": "30.0"}
+        "allowed_max_degC": {"$f64": "403e000000000000", "repr": "30.0"},
+        "clamp": true,
+        "points": null
        },
        "nominal_capacity_wh": null,
        "full_charge_interval_days": null,
-       "full_charge_detect_percentage": 99
+       "full_charge_detect_percentage": 99,
+       "efficiency_reference_capacity_wh": null,
+       "scale_efficiency_curves": false
       }
      }
     },
@@ -5526,7 +5692,9 @@
         "midpoints": [
          {"$f64": "404a400000000000", "repr": "52.5"}
         ]
-       }
+       },
+       "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
+       "scale_efficiency_curves": false
       }
      }
     },
@@ -5611,7 +5779,9 @@
         "n_soc": 101,
         "fill": null,
         "allowed_min_degC": {"$f64": "c000000000000000", "repr": "-2.0"},
-        "allowed_max_degC": {"$f64": "403b800000000000", "repr": "27.5"}
+        "allowed_max_degC": {"$f64": "403b800000000000", "repr": "27.5"},
+        "clamp": true,
+        "points": null
        },
        "discharge_map": {
         "grid": {"$shared": "s3"},
@@ -5623,11 +5793,15 @@
         "n_soc": 101,
         "fill": null,
         "allowed_min_degC": {"$f64": "c012000000000000", "repr": "-4.5"},
-        "allowed_max_degC": {"$f64": "403e000000000000", "repr": "30.0"}
+        "allowed_max_degC": {"$f64": "403e000000000000", "repr": "30.0"},
+        "clamp": true,
+        "points": null
        },
        "nominal_capacity_wh": null,
        "full_charge_interval_days": null,
-       "full_charge_detect_percentage": 99
+       "full_charge_detect_percentage": 99,
+       "efficiency_reference_capacity_wh": null,
+       "scale_efficiency_curves": false
       }
      }
     },
@@ -5700,7 +5874,9 @@
         "n_soc": 51,
         "fill": null,
         "allowed_min_degC": {"$f64": "c000000000000000", "repr": "-2.0"},
-        "allowed_max_degC": {"$f64": "403b800000000000", "repr": "27.5"}
+        "allowed_max_degC": {"$f64": "403b800000000000", "repr": "27.5"},
+        "clamp": true,
+        "points": null
        },
        "discharge_map": {
         "grid": {"$nd": {"dtype": "<f8", "shape": [35, 51], "writeable": false, "zlib": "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"}},
@@ -5712,11 +5888,15 @@
         "n_soc": 51,
         "fill": null,
         "allowed_min_degC": {"$f64": "c012000000000000", "repr": "-4.5"},
-        "allowed_max_degC": {"$f64": "403e000000000000", "repr": "30.0"}
+        "allowed_max_degC": {"$f64": "403e000000000000", "repr": "30.0"},
+        "clamp": true,
+        "points": null
        },
        "nominal_capacity_wh": null,
        "full_charge_interval_days": null,
-       "full_charge_detect_percentage": 99
+       "full_charge_detect_percentage": 99,
+       "efficiency_reference_capacity_wh": null,
+       "scale_efficiency_curves": false
       }
      }
     },
@@ -5905,7 +6085,9 @@
         "n_soc": 101,
         "fill": null,
         "allowed_min_degC": {"$f64": "c000000000000000", "repr": "-2.0"},
-        "allowed_max_degC": {"$f64": "403b800000000000", "repr": "27.5"}
+        "allowed_max_degC": {"$f64": "403b800000000000", "repr": "27.5"},
+        "clamp": true,
+        "points": null
        },
        "discharge_map": {
         "grid": {"$shared": "s3"},
@@ -5917,11 +6099,15 @@
         "n_soc": 101,
         "fill": null,
         "allowed_min_degC": {"$f64": "c012000000000000", "repr": "-4.5"},
-        "allowed_max_degC": {"$f64": "403e000000000000", "repr": "30.0"}
+        "allowed_max_degC": {"$f64": "403e000000000000", "repr": "30.0"},
+        "clamp": true,
+        "points": null
        },
        "nominal_capacity_wh": null,
        "full_charge_interval_days": null,
-       "full_charge_detect_percentage": 99
+       "full_charge_detect_percentage": 99,
+       "efficiency_reference_capacity_wh": null,
+       "scale_efficiency_curves": false
       }
      }
     },
@@ -6011,7 +6197,9 @@
         "n_soc": 101,
         "fill": null,
         "allowed_min_degC": {"$f64": "c000000000000000", "repr": "-2.0"},
-        "allowed_max_degC": {"$f64": "403b800000000000", "repr": "27.5"}
+        "allowed_max_degC": {"$f64": "403b800000000000", "repr": "27.5"},
+        "clamp": true,
+        "points": null
        },
        "discharge_map": {
         "grid": {"$shared": "s3"},
@@ -6023,11 +6211,15 @@
         "n_soc": 101,
         "fill": null,
         "allowed_min_degC": {"$f64": "c012000000000000", "repr": "-4.5"},
-        "allowed_max_degC": {"$f64": "403e000000000000", "repr": "30.0"}
+        "allowed_max_degC": {"$f64": "403e000000000000", "repr": "30.0"},
+        "clamp": true,
+        "points": null
        },
        "nominal_capacity_wh": null,
        "full_charge_interval_days": null,
-       "full_charge_detect_percentage": 99
+       "full_charge_detect_percentage": 99,
+       "efficiency_reference_capacity_wh": null,
+       "scale_efficiency_curves": false
       }
      }
     },
@@ -6109,7 +6301,9 @@
         "n_soc": 101,
         "fill": null,
         "allowed_min_degC": {"$f64": "c000000000000000", "repr": "-2.0"},
-        "allowed_max_degC": {"$f64": "403b800000000000", "repr": "27.5"}
+        "allowed_max_degC": {"$f64": "403b800000000000", "repr": "27.5"},
+        "clamp": true,
+        "points": null
        },
        "discharge_map": {
         "grid": {"$shared": "s8"},
@@ -6121,11 +6315,15 @@
         "n_soc": 101,
         "fill": null,
         "allowed_min_degC": {"$f64": "c012000000000000", "repr": "-4.5"},
-        "allowed_max_degC": {"$f64": "403e000000000000", "repr": "30.0"}
+        "allowed_max_degC": {"$f64": "403e000000000000", "repr": "30.0"},
+        "clamp": true,
+        "points": null
        },
        "nominal_capacity_wh": null,
        "full_charge_interval_days": null,
-       "full_charge_detect_percentage": 99
+       "full_charge_detect_percentage": 99,
+       "efficiency_reference_capacity_wh": null,
+       "scale_efficiency_curves": false
       }
      }
     },
@@ -6207,7 +6405,9 @@
         "n_soc": 101,
         "fill": null,
         "allowed_min_degC": {"$f64": "c000000000000000", "repr": "-2.0"},
-        "allowed_max_degC": {"$f64": "403b800000000000", "repr": "27.5"}
+        "allowed_max_degC": {"$f64": "403b800000000000", "repr": "27.5"},
+        "clamp": true,
+        "points": null
        },
        "discharge_map": {
         "grid": {"$shared": "s8"},
@@ -6219,11 +6419,15 @@
         "n_soc": 101,
         "fill": null,
         "allowed_min_degC": {"$f64": "c012000000000000", "repr": "-4.5"},
-        "allowed_max_degC": {"$f64": "403e000000000000", "repr": "30.0"}
+        "allowed_max_degC": {"$f64": "403e000000000000", "repr": "30.0"},
+        "clamp": true,
+        "points": null
        },
        "nominal_capacity_wh": null,
        "full_charge_interval_days": null,
-       "full_charge_detect_percentage": 99
+       "full_charge_detect_percentage": 99,
+       "efficiency_reference_capacity_wh": null,
+       "scale_efficiency_curves": false
       }
      }
     },
@@ -6291,7 +6495,9 @@
         "n_soc": 101,
         "fill": null,
         "allowed_min_degC": {"$f64": "c000000000000000", "repr": "-2.0"},
-        "allowed_max_degC": {"$f64": "403b800000000000", "repr": "27.5"}
+        "allowed_max_degC": {"$f64": "403b800000000000", "repr": "27.5"},
+        "clamp": true,
+        "points": null
        },
        "discharge_map": {
         "grid": {"$shared": "s3"},
@@ -6303,11 +6509,15 @@
         "n_soc": 101,
         "fill": null,
         "allowed_min_degC": {"$f64": "c012000000000000", "repr": "-4.5"},
-        "allowed_max_degC": {"$f64": "403e000000000000", "repr": "30.0"}
+        "allowed_max_degC": {"$f64": "403e000000000000", "repr": "30.0"},
+        "clamp": true,
+        "points": null
        },
        "nominal_capacity_wh": null,
        "full_charge_interval_days": null,
-       "full_charge_detect_percentage": 99
+       "full_charge_detect_percentage": 99,
+       "efficiency_reference_capacity_wh": null,
+       "scale_efficiency_curves": false
       }
      }
     }
@@ -10141,7 +10351,9 @@
         "n_soc": 101,
         "fill": null,
         "allowed_min_degC": {"$f64": "c000000000000000", "repr": "-2.0"},
-        "allowed_max_degC": {"$f64": "403b800000000000", "repr": "27.5"}
+        "allowed_max_degC": {"$f64": "403b800000000000", "repr": "27.5"},
+        "clamp": true,
+        "points": null
        },
        "discharge_map": {
         "grid": {"$shared": "s3"},
@@ -10153,11 +10365,15 @@
         "n_soc": 101,
         "fill": null,
         "allowed_min_degC": {"$f64": "c012000000000000", "repr": "-4.5"},
-        "allowed_max_degC": {"$f64": "403e000000000000", "repr": "30.0"}
+        "allowed_max_degC": {"$f64": "403e000000000000", "repr": "30.0"},
+        "clamp": true,
+        "points": null
        },
        "nominal_capacity_wh": null,
        "full_charge_interval_days": null,
-       "full_charge_detect_percentage": 99
+       "full_charge_detect_percentage": 99,
+       "efficiency_reference_capacity_wh": null,
+       "scale_efficiency_curves": false
       }
      }
     },
@@ -10261,7 +10477,9 @@
         "n_soc": 101,
         "fill": null,
         "allowed_min_degC": {"$f64": "c000000000000000", "repr": "-2.0"},
-        "allowed_max_degC": {"$f64": "403b800000000000", "repr": "27.5"}
+        "allowed_max_degC": {"$f64": "403b800000000000", "repr": "27.5"},
+        "clamp": true,
+        "points": null
        },
        "discharge_map": {
         "grid": {"$shared": "s3"},
@@ -10273,11 +10491,15 @@
         "n_soc": 101,
         "fill": null,
         "allowed_min_degC": {"$f64": "c012000000000000", "repr": "-4.5"},
-        "allowed_max_degC": {"$f64": "403e000000000000", "repr": "30.0"}
+        "allowed_max_degC": {"$f64": "403e000000000000", "repr": "30.0"},
+        "clamp": true,
+        "points": null
        },
        "nominal_capacity_wh": null,
        "full_charge_interval_days": null,
-       "full_charge_detect_percentage": 99
+       "full_charge_detect_percentage": 99,
+       "efficiency_reference_capacity_wh": null,
+       "scale_efficiency_curves": false
       }
      }
     }
@@ -10383,7 +10605,9 @@
         "n_soc": 101,
         "fill": null,
         "allowed_min_degC": {"$f64": "c000000000000000", "repr": "-2.0"},
-        "allowed_max_degC": {"$f64": "403b800000000000", "repr": "27.5"}
+        "allowed_max_degC": {"$f64": "403b800000000000", "repr": "27.5"},
+        "clamp": true,
+        "points": null
        },
        "discharge_map": {
         "grid": {"$shared": "s3"},
@@ -10395,11 +10619,15 @@
         "n_soc": 101,
         "fill": null,
         "allowed_min_degC": {"$f64": "c012000000000000", "repr": "-4.5"},
-        "allowed_max_degC": {"$f64": "403e000000000000", "repr": "30.0"}
+        "allowed_max_degC": {"$f64": "403e000000000000", "repr": "30.0"},
+        "clamp": true,
+        "points": null
        },
        "nominal_capacity_wh": null,
        "full_charge_interval_days": null,
-       "full_charge_detect_percentage": 99
+       "full_charge_detect_percentage": 99,
+       "efficiency_reference_capacity_wh": null,
+       "scale_efficiency_curves": false
       }
      }
     },
@@ -10672,6 +10900,8 @@
        "battery_model": "small",
        "chemistry": null,
        "nominal_voltage_v": null,
+       "scale_efficiency_curves": false,
+       "efficiency_reference_capacity_wh": null,
        "nominal_capacity_wh": null,
        "max_charge_power_w": null,
        "max_discharge_power_w": null,

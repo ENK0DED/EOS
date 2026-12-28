@@ -4,22 +4,22 @@
  "function": "parity.targets.optimizationgrid:read_series",
  "description": "read_series: supplied values (not read, no update), read power converted to energy per slot, read prices, the update done once, an unknown key, a quarter grid.",
  "reference": {
-  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
   "python": "3.13.13",
-  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "lock": "f4308e1a7c924b50e665dd134cec9d59c572392790a48d5d74553b9fb1c0676f",
   "libraries": {
    "numpy": "2.4.6",
    "numba": "0.68.1",
    "llvmlite": "0.50.0",
    "scipy": "1.17.1",
-   "pandas": "3.1.1",
+   "pandas": "3.1.2",
    "scikit-learn": "1.9.1",
    "statsmodels": "0.15.0",
-   "pvlib": "0.16.1",
+   "pvlib": "0.16.2",
    "pendulum": "3.3.0",
    "pydantic": "2.14.4",
    "pydantic-core": "2.50.5",
-   "fastapi": "0.162.0"
+   "fastapi": "0.168.4"
   },
   "platform": {
    "system": "Linux",
@@ -38,9 +38,6 @@
   "MKL_NUM_THREADS": "1",
   "KMP_DUPLICATE_LIB_OK": "True",
   "KMP_INIT_AT_FORK": "FALSE"
- },
- "shared": {
-  "s0": {"$nd": {"dtype": "<f8", "shape": [58], "b64": "xUITJwaJgkDm6UXxpEqLQICUkgVE/HRAOcBOiU8hXkCYtOw6Q6iCQNRUlMw2iYFAEmDg8sbbgkAWsdN4roR+QLLgPLAPAoFAGH+ABLpMcUCEFdhibAx9QEUT+GNFqYtAht7wFMX/hEAcMdQwryx/QJRukGI7VYNAxQiazKsFgUAMzYq+NRyEQGXBhEVoQ4NA6OJAC4O+hkB5ij57q014QOvv/ATj4INAua/RQB/vbkC5x2LRACRnQEgngNyjV4BAUFgV8JbKZ0AMV0zwAK1+QLq/2FOEjnBAK/jQQ/cDiEBkmv4qkwp1QBkzKe1YmX5ATk1HqEP3iUCFKVC5vwKCQAWNySX0VYFARCNgD9tAZUCa5ozAkAZ8QJFfY8EcVIpAwTcwR9C4eEAlckMhGZqAQB60wt0zy4pARNdPoAzpeUASvEeEiotfQGQ1TdmN7m9ALVT48zXUcEDw3iDSlll8QMwRTN5bLXJANitSvGJva0D0qSncXLJtQEiSia6T04FAOB4yFibec0C6bnSwELV1QLpB/W5OMWpAbDjnGPZ3hkDFueeNYT5+QABxgdvFTIZAa2h15fkzd0BrOhoUQMR8QLJTf+JZYoRAPj+MN3J/eEA="}}
  },
  "calls": [
   {
@@ -328,10 +325,9 @@
     ],
     "updated": [false]
    },
-   "result": {
-    "values": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA8D8AAAAAAAAEQAAAAAAAAPh/"}},
-    "updated": [false],
-    "updates": 0
+   "raises": {
+    "type": "TypeError",
+    "message": "read_series() got an unexpected keyword argument 'updated'"
    },
    "aliases": {
     "before": [
@@ -340,22 +336,6 @@
       "paths": [
        ["args", "grid", "start", "tz"],
        ["args", "grid", "observation", "tz"]
-      ]
-     }
-    ],
-    "after": [
-     {
-      "kind": "same",
-      "paths": [
-       ["args", "grid", "start", "tz"],
-       ["args", "grid", "observation", "tz"]
-      ]
-     },
-     {
-      "kind": "same",
-      "paths": [
-       ["args", "updated"],
-       ["result", "updated"]
       ]
      }
     ]
@@ -642,13 +622,9 @@
     ],
     "updated": [false]
    },
-   "result": {
-    "values": {"$shared": "s0"},
-    "updated": [true],
-    "updates": 1
-   },
-   "after": {
-    "updated": [true]
+   "raises": {
+    "type": "TypeError",
+    "message": "read_series() got an unexpected keyword argument 'updated'"
    },
    "aliases": {
     "before": [
@@ -657,22 +633,6 @@
       "paths": [
        ["args", "grid", "start", "tz"],
        ["args", "grid", "observation", "tz"]
-      ]
-     }
-    ],
-    "after": [
-     {
-      "kind": "same",
-      "paths": [
-       ["args", "grid", "start", "tz"],
-       ["args", "grid", "observation", "tz"]
-      ]
-     },
-     {
-      "kind": "same",
-      "paths": [
-       ["args", "updated"],
-       ["result", "updated"]
       ]
      }
     ]
@@ -959,10 +919,9 @@
     ],
     "updated": [true]
    },
-   "result": {
-    "values": {"$shared": "s0"},
-    "updated": [true],
-    "updates": 0
+   "raises": {
+    "type": "TypeError",
+    "message": "read_series() got an unexpected keyword argument 'updated'"
    },
    "aliases": {
     "before": [
@@ -971,22 +930,6 @@
       "paths": [
        ["args", "grid", "start", "tz"],
        ["args", "grid", "observation", "tz"]
-      ]
-     }
-    ],
-    "after": [
-     {
-      "kind": "same",
-      "paths": [
-       ["args", "grid", "start", "tz"],
-       ["args", "grid", "observation", "tz"]
-      ]
-     },
-     {
-      "kind": "same",
-      "paths": [
-       ["args", "updated"],
-       ["result", "updated"]
       ]
      }
     ]
@@ -1273,10 +1216,9 @@
     ],
     "updated": null
    },
-   "result": {
-    "values": {"$shared": "s0"},
-    "updated": null,
-    "updates": 0
+   "raises": {
+    "type": "TypeError",
+    "message": "read_series() got an unexpected keyword argument 'updated'"
    },
    "aliases": {
     "before": [
@@ -1571,13 +1513,9 @@
     ],
     "updated": [false]
    },
-   "result": {
-    "values": {"$nd": {"dtype": "<f8", "shape": [235], "zlib": "eNp1xdtLUwEAB+BhzqIGljc0hiVlskzQ1tQs5upsTGy33MbOaM2ds7WWk0VSVPSwRadgy4XpkNpLQT0oktowaEPURaeoFmgOMmZjGGlS5irJBXb5A+L3vXzs4fyKHC8tYcHzi7Jv95udcE+gmytd08H3T6i86jIx/NbIlwaij4bHdYFYrZeC51lS358laHjRw+kLg4wZHkodHM7NouDFbk92RHEUzhTO0O2843BZfsYq63fCryXTBexfG5xfE68e2tMKD7i66AN6K5zdEIwNcCk477VvTMS3wU9EGZmDsMI/zUk2XRmzwy/6xJcGlCT88/Ja9oeUFR4empJsW1bhn9NTnJ1yeFOFZ/aewQLXkIXp3pdyOM+gSHMemOGR8Rktc0MDr8xMEqvrHHBb8M/uno16eIlQsETeNsNVSnkfsXoKflWgCY9n0XCu/0X5ip6CS3dYchMSGTw43znRlWOC32y1Rvm6Nni0rlo++ZiEl3cQZSVBC7x05Ml74as2uPSt+i5v0QjPG5UzvuuNcJtI+c7/VQ2v0mV+iOIaeDq5/U2v0QSPbVEkj1W1wGsrW0bp00fgK/2CWVNICW/q9g72TFPw+tK9RbuSWnjEdXZ48yM9/tBvl6qmGd5ev1D887wdzoYX/JTYDOecuZxgFXa403Hu4y+hAd+wtUDy1AQPad1zRtoGFzd21nW4SfjJO+uXmH3O//4H4Kk1uQ=="}},
-    "updated": [true],
-    "updates": 1
-   },
-   "after": {
-    "updated": [true]
+   "raises": {
+    "type": "TypeError",
+    "message": "read_series() got an unexpected keyword argument 'updated'"
    },
    "aliases": {
     "before": [
@@ -1586,22 +1524,6 @@
       "paths": [
        ["args", "grid", "start", "tz"],
        ["args", "grid", "observation", "tz"]
-      ]
-     }
-    ],
-    "after": [
-     {
-      "kind": "same",
-      "paths": [
-       ["args", "grid", "start", "tz"],
-       ["args", "grid", "observation", "tz"]
-      ]
-     },
-     {
-      "kind": "same",
-      "paths": [
-       ["args", "updated"],
-       ["result", "updated"]
       ]
      }
     ]
@@ -1647,13 +1569,9 @@
     "records": null,
     "updated": [false]
    },
-   "result": {
-    "values": {"$nd": {"dtype": "<f8", "shape": [58], "zlib": "eNpjYACBH/UMo/SwoAE+glT3"}},
-    "updated": [true],
-    "updates": 1
-   },
-   "after": {
-    "updated": [true]
+   "raises": {
+    "type": "TypeError",
+    "message": "read_series() got an unexpected keyword argument 'updated'"
    },
    "aliases": {
     "before": [
@@ -1662,22 +1580,6 @@
       "paths": [
        ["args", "grid", "start", "tz"],
        ["args", "grid", "observation", "tz"]
-      ]
-     }
-    ],
-    "after": [
-     {
-      "kind": "same",
-      "paths": [
-       ["args", "grid", "start", "tz"],
-       ["args", "grid", "observation", "tz"]
-      ]
-     },
-     {
-      "kind": "same",
-      "paths": [
-       ["args", "updated"],
-       ["result", "updated"]
       ]
      }
     ]

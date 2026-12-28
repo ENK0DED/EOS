@@ -4,22 +4,22 @@
  "function": "parity.targets.providersettings:validate_field",
  "description": "Each field validated alone with values of every JSON type and the strings an environment variable gives, Python and JSON input: the field or the errors.",
  "reference": {
-  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
   "python": "3.13.13",
-  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "lock": "f4308e1a7c924b50e665dd134cec9d59c572392790a48d5d74553b9fb1c0676f",
   "libraries": {
    "numpy": "2.4.6",
    "numba": "0.68.1",
    "llvmlite": "0.50.0",
    "scipy": "1.17.1",
-   "pandas": "3.1.1",
+   "pandas": "3.1.2",
    "scikit-learn": "1.9.1",
    "statsmodels": "0.15.0",
-   "pvlib": "0.16.1",
+   "pvlib": "0.16.2",
    "pendulum": "3.3.0",
    "pydantic": "2.14.4",
    "pydantic-core": "2.50.5",
-   "fastapi": "0.162.0"
+   "fastapi": "0.168.4"
   },
   "platform": {
    "system": "Linux",
@@ -40,6 +40,2530 @@
   "KMP_INIT_AT_FORK": "FALSE"
  },
  "calls": [
+  {
+   "label": "HomeAssistantAdapterCommonSettings.base_url python None",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "base_url",
+    "value": null,
+    "kind": "python"
+   },
+   "result": {
+    "ok": null
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.base_url json null",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "base_url",
+    "value": "null",
+    "kind": "json"
+   },
+   "result": {
+    "ok": null
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.base_url python True",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "base_url",
+    "value": true,
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "HomeAssistantAdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "base_url"],
+       "msg": "Input should be a valid string",
+       "input": true,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for HomeAssistantAdapterCommonSettings\nbase_url\n  Input should be a valid string [type=string_type, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"base_url\"],\"msg\":\"Input should be a valid string\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.base_url json true",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "base_url",
+    "value": "true",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "HomeAssistantAdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "base_url"],
+       "msg": "Input should be a valid string",
+       "input": true,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for HomeAssistantAdapterCommonSettings\nbase_url\n  Input should be a valid string [type=string_type, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"base_url\"],\"msg\":\"Input should be a valid string\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.base_url python False",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "base_url",
+    "value": false,
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "HomeAssistantAdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "base_url"],
+       "msg": "Input should be a valid string",
+       "input": false,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for HomeAssistantAdapterCommonSettings\nbase_url\n  Input should be a valid string [type=string_type, input_value=False, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"base_url\"],\"msg\":\"Input should be a valid string\",\"input\":false,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.base_url json false",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "base_url",
+    "value": "false",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "HomeAssistantAdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "base_url"],
+       "msg": "Input should be a valid string",
+       "input": false,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for HomeAssistantAdapterCommonSettings\nbase_url\n  Input should be a valid string [type=string_type, input_value=False, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"base_url\"],\"msg\":\"Input should be a valid string\",\"input\":false,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.base_url python 0",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "base_url",
+    "value": 0,
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "HomeAssistantAdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "base_url"],
+       "msg": "Input should be a valid string",
+       "input": 0,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for HomeAssistantAdapterCommonSettings\nbase_url\n  Input should be a valid string [type=string_type, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"base_url\"],\"msg\":\"Input should be a valid string\",\"input\":0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.base_url json 0",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "base_url",
+    "value": "0",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "HomeAssistantAdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "base_url"],
+       "msg": "Input should be a valid string",
+       "input": 0,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for HomeAssistantAdapterCommonSettings\nbase_url\n  Input should be a valid string [type=string_type, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"base_url\"],\"msg\":\"Input should be a valid string\",\"input\":0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.base_url python 1",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "base_url",
+    "value": 1,
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "HomeAssistantAdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "base_url"],
+       "msg": "Input should be a valid string",
+       "input": 1,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for HomeAssistantAdapterCommonSettings\nbase_url\n  Input should be a valid string [type=string_type, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"base_url\"],\"msg\":\"Input should be a valid string\",\"input\":1,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.base_url json 1",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "base_url",
+    "value": "1",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "HomeAssistantAdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "base_url"],
+       "msg": "Input should be a valid string",
+       "input": 1,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for HomeAssistantAdapterCommonSettings\nbase_url\n  Input should be a valid string [type=string_type, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"base_url\"],\"msg\":\"Input should be a valid string\",\"input\":1,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.base_url python -1",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "base_url",
+    "value": -1,
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "HomeAssistantAdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "base_url"],
+       "msg": "Input should be a valid string",
+       "input": -1,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for HomeAssistantAdapterCommonSettings\nbase_url\n  Input should be a valid string [type=string_type, input_value=-1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"base_url\"],\"msg\":\"Input should be a valid string\",\"input\":-1,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.base_url json -1",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "base_url",
+    "value": "-1",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "HomeAssistantAdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "base_url"],
+       "msg": "Input should be a valid string",
+       "input": -1,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for HomeAssistantAdapterCommonSettings\nbase_url\n  Input should be a valid string [type=string_type, input_value=-1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"base_url\"],\"msg\":\"Input should be a valid string\",\"input\":-1,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.base_url python 9223372036854775808",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "base_url",
+    "value": ["int", "9223372036854775808"],
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "HomeAssistantAdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "base_url"],
+       "msg": "Input should be a valid string",
+       "input": ["int", "9223372036854775808"],
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for HomeAssistantAdapterCommonSettings\nbase_url\n  Input should be a valid string [type=string_type, input_value=9223372036854775808, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"base_url\"],\"msg\":\"Input should be a valid string\",\"input\":9223372036854775808,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.base_url json 9223372036854775808",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "base_url",
+    "value": "9223372036854775808",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "HomeAssistantAdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "base_url"],
+       "msg": "Input should be a valid string",
+       "input": ["int", "9223372036854775808"],
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for HomeAssistantAdapterCommonSettings\nbase_url\n  Input should be a valid string [type=string_type, input_value=9223372036854775808, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"base_url\"],\"msg\":\"Input should be a valid string\",\"input\":9223372036854775808,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.base_url python 1.5",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "base_url",
+    "value": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "HomeAssistantAdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "base_url"],
+       "msg": "Input should be a valid string",
+       "input": {"$f64": "3ff8000000000000", "repr": "1.5"},
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for HomeAssistantAdapterCommonSettings\nbase_url\n  Input should be a valid string [type=string_type, input_value=1.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"base_url\"],\"msg\":\"Input should be a valid string\",\"input\":1.5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.base_url json 1.5",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "base_url",
+    "value": "1.5",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "HomeAssistantAdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "base_url"],
+       "msg": "Input should be a valid string",
+       "input": {"$f64": "3ff8000000000000", "repr": "1.5"},
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for HomeAssistantAdapterCommonSettings\nbase_url\n  Input should be a valid string [type=string_type, input_value=1.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"base_url\"],\"msg\":\"Input should be a valid string\",\"input\":1.5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.base_url python -0.0",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "base_url",
+    "value": {"$f64": "8000000000000000", "repr": "-0.0"},
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "HomeAssistantAdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "base_url"],
+       "msg": "Input should be a valid string",
+       "input": {"$f64": "8000000000000000", "repr": "-0.0"},
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for HomeAssistantAdapterCommonSettings\nbase_url\n  Input should be a valid string [type=string_type, input_value=-0.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"base_url\"],\"msg\":\"Input should be a valid string\",\"input\":-0.0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.base_url json -0.0",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "base_url",
+    "value": "-0.0",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "HomeAssistantAdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "base_url"],
+       "msg": "Input should be a valid string",
+       "input": {"$f64": "8000000000000000", "repr": "-0.0"},
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for HomeAssistantAdapterCommonSettings\nbase_url\n  Input should be a valid string [type=string_type, input_value=-0.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"base_url\"],\"msg\":\"Input should be a valid string\",\"input\":-0.0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.base_url python nan",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "base_url",
+    "value": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "HomeAssistantAdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "base_url"],
+       "msg": "Input should be a valid string",
+       "input": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for HomeAssistantAdapterCommonSettings\nbase_url\n  Input should be a valid string [type=string_type, input_value=nan, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"base_url\"],\"msg\":\"Input should be a valid string\",\"input\":NaN,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.base_url json NaN",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "base_url",
+    "value": "NaN",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "HomeAssistantAdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "base_url"],
+       "msg": "Input should be a valid string",
+       "input": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for HomeAssistantAdapterCommonSettings\nbase_url\n  Input should be a valid string [type=string_type, input_value=nan, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"base_url\"],\"msg\":\"Input should be a valid string\",\"input\":NaN,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.base_url python inf",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "base_url",
+    "value": {"$f64": "7ff0000000000000", "repr": "inf"},
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "HomeAssistantAdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "base_url"],
+       "msg": "Input should be a valid string",
+       "input": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for HomeAssistantAdapterCommonSettings\nbase_url\n  Input should be a valid string [type=string_type, input_value=inf, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"base_url\"],\"msg\":\"Input should be a valid string\",\"input\":Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.base_url json Infinity",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "base_url",
+    "value": "Infinity",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "HomeAssistantAdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "base_url"],
+       "msg": "Input should be a valid string",
+       "input": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for HomeAssistantAdapterCommonSettings\nbase_url\n  Input should be a valid string [type=string_type, input_value=inf, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"base_url\"],\"msg\":\"Input should be a valid string\",\"input\":Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.base_url python ''",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "base_url",
+    "value": "",
+    "kind": "python"
+   },
+   "result": {
+    "ok": ""
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.base_url json \"\"",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "base_url",
+    "value": "\"\"",
+    "kind": "json"
+   },
+   "result": {
+    "ok": ""
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.base_url python '1'",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "base_url",
+    "value": "1",
+    "kind": "python"
+   },
+   "result": {
+    "ok": "1"
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.base_url json \"1\"",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "base_url",
+    "value": "\"1\"",
+    "kind": "json"
+   },
+   "result": {
+    "ok": "1"
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.base_url python 'true'",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "base_url",
+    "value": "true",
+    "kind": "python"
+   },
+   "result": {
+    "ok": "true"
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.base_url json \"true\"",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "base_url",
+    "value": "\"true\"",
+    "kind": "json"
+   },
+   "result": {
+    "ok": "true"
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.base_url python 'off'",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "base_url",
+    "value": "off",
+    "kind": "python"
+   },
+   "result": {
+    "ok": "off"
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.base_url json \"off\"",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "base_url",
+    "value": "\"off\"",
+    "kind": "json"
+   },
+   "result": {
+    "ok": "off"
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.base_url python ' 5 '",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "base_url",
+    "value": " 5 ",
+    "kind": "python"
+   },
+   "result": {
+    "ok": " 5 "
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.base_url json \" 5 \"",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "base_url",
+    "value": "\" 5 \"",
+    "kind": "json"
+   },
+   "result": {
+    "ok": " 5 "
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.base_url python 'null'",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "base_url",
+    "value": "null",
+    "kind": "python"
+   },
+   "result": {
+    "ok": "null"
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.base_url json \"null\"",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "base_url",
+    "value": "\"null\"",
+    "kind": "json"
+   },
+   "result": {
+    "ok": "null"
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.base_url python 'None'",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "base_url",
+    "value": "None",
+    "kind": "python"
+   },
+   "result": {
+    "ok": "None"
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.base_url json \"None\"",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "base_url",
+    "value": "\"None\"",
+    "kind": "json"
+   },
+   "result": {
+    "ok": "None"
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.base_url python '[1, 2]'",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "base_url",
+    "value": "[1, 2]",
+    "kind": "python"
+   },
+   "result": {
+    "ok": "[1, 2]"
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.base_url json \"[1, 2]\"",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "base_url",
+    "value": "\"[1, 2]\"",
+    "kind": "json"
+   },
+   "result": {
+    "ok": "[1, 2]"
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.base_url python '{\"a\": 1}'",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "base_url",
+    "value": "{\"a\": 1}",
+    "kind": "python"
+   },
+   "result": {
+    "ok": "{\"a\": 1}"
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.base_url json \"{\\\"a\\\": 1}\"",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "base_url",
+    "value": "\"{\\\"a\\\": 1}\"",
+    "kind": "json"
+   },
+   "result": {
+    "ok": "{\"a\": 1}"
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.base_url python 'x'",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "base_url",
+    "value": "x",
+    "kind": "python"
+   },
+   "result": {
+    "ok": "x"
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.base_url json \"x\"",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "base_url",
+    "value": "\"x\"",
+    "kind": "json"
+   },
+   "result": {
+    "ok": "x"
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.base_url python []",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "base_url",
+    "value": ["list"],
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "HomeAssistantAdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "base_url"],
+       "msg": "Input should be a valid string",
+       "input": ["list"],
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for HomeAssistantAdapterCommonSettings\nbase_url\n  Input should be a valid string [type=string_type, input_value=[], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"base_url\"],\"msg\":\"Input should be a valid string\",\"input\":[],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.base_url json []",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "base_url",
+    "value": "[]",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "HomeAssistantAdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "base_url"],
+       "msg": "Input should be a valid string",
+       "input": ["list"],
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for HomeAssistantAdapterCommonSettings\nbase_url\n  Input should be a valid string [type=string_type, input_value=[], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"base_url\"],\"msg\":\"Input should be a valid string\",\"input\":[],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.base_url python ['a']",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "base_url",
+    "value": ["list", "a"],
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "HomeAssistantAdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "base_url"],
+       "msg": "Input should be a valid string",
+       "input": ["list", "a"],
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for HomeAssistantAdapterCommonSettings\nbase_url\n  Input should be a valid string [type=string_type, input_value=['a'], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"base_url\"],\"msg\":\"Input should be a valid string\",\"input\":[\"a\"],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.base_url json [\"a\"]",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "base_url",
+    "value": "[\"a\"]",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "HomeAssistantAdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "base_url"],
+       "msg": "Input should be a valid string",
+       "input": ["list", "a"],
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for HomeAssistantAdapterCommonSettings\nbase_url\n  Input should be a valid string [type=string_type, input_value=['a'], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"base_url\"],\"msg\":\"Input should be a valid string\",\"input\":[\"a\"],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.base_url python {}",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "base_url",
+    "value": {},
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "HomeAssistantAdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "base_url"],
+       "msg": "Input should be a valid string",
+       "input": {},
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for HomeAssistantAdapterCommonSettings\nbase_url\n  Input should be a valid string [type=string_type, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"base_url\"],\"msg\":\"Input should be a valid string\",\"input\":{},\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.base_url json {}",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "base_url",
+    "value": "{}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "HomeAssistantAdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "base_url"],
+       "msg": "Input should be a valid string",
+       "input": {},
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for HomeAssistantAdapterCommonSettings\nbase_url\n  Input should be a valid string [type=string_type, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"base_url\"],\"msg\":\"Input should be a valid string\",\"input\":{},\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.base_url python {'a': 1}",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "base_url",
+    "value": {
+     "a": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "HomeAssistantAdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "base_url"],
+       "msg": "Input should be a valid string",
+       "input": {
+        "a": 1
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for HomeAssistantAdapterCommonSettings\nbase_url\n  Input should be a valid string [type=string_type, input_value={'a': 1}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"base_url\"],\"msg\":\"Input should be a valid string\",\"input\":{\"a\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.base_url json {\"a\": 1}",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "base_url",
+    "value": "{\"a\": 1}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "HomeAssistantAdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "base_url"],
+       "msg": "Input should be a valid string",
+       "input": {
+        "a": 1
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for HomeAssistantAdapterCommonSettings\nbase_url\n  Input should be a valid string [type=string_type, input_value={'a': 1}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"base_url\"],\"msg\":\"Input should be a valid string\",\"input\":{\"a\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.base_url python ['sensor.eos_a']",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "base_url",
+    "value": ["list", "sensor.eos_a"],
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "HomeAssistantAdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "base_url"],
+       "msg": "Input should be a valid string",
+       "input": ["list", "sensor.eos_a"],
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for HomeAssistantAdapterCommonSettings\nbase_url\n  Input should be a valid string [type=string_type, input_value=['sensor.eos_a'], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"base_url\"],\"msg\":\"Input should be a valid string\",\"input\":[\"sensor.eos_a\"],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.base_url json [\"sensor.eos_a\"]",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "base_url",
+    "value": "[\"sensor.eos_a\"]",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "HomeAssistantAdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "base_url"],
+       "msg": "Input should be a valid string",
+       "input": ["list", "sensor.eos_a"],
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for HomeAssistantAdapterCommonSettings\nbase_url\n  Input should be a valid string [type=string_type, input_value=['sensor.eos_a'], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"base_url\"],\"msg\":\"Input should be a valid string\",\"input\":[\"sensor.eos_a\"],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.base_url python ['b']",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "base_url",
+    "value": ["list", "b"],
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "HomeAssistantAdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "base_url"],
+       "msg": "Input should be a valid string",
+       "input": ["list", "b"],
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for HomeAssistantAdapterCommonSettings\nbase_url\n  Input should be a valid string [type=string_type, input_value=['b'], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"base_url\"],\"msg\":\"Input should be a valid string\",\"input\":[\"b\"],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.base_url json [\"b\"]",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "base_url",
+    "value": "[\"b\"]",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "HomeAssistantAdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "base_url"],
+       "msg": "Input should be a valid string",
+       "input": ["list", "b"],
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for HomeAssistantAdapterCommonSettings\nbase_url\n  Input should be a valid string [type=string_type, input_value=['b'], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"base_url\"],\"msg\":\"Input should be a valid string\",\"input\":[\"b\"],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.base_url python {'a': 'sensor.b'}",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "base_url",
+    "value": {
+     "a": "sensor.b"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "HomeAssistantAdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "base_url"],
+       "msg": "Input should be a valid string",
+       "input": {
+        "a": "sensor.b"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for HomeAssistantAdapterCommonSettings\nbase_url\n  Input should be a valid string [type=string_type, input_value={'a': 'sensor.b'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"base_url\"],\"msg\":\"Input should be a valid string\",\"input\":{\"a\":\"sensor.b\"},\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.base_url json {\"a\": \"sensor.b\"}",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "base_url",
+    "value": "{\"a\": \"sensor.b\"}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "HomeAssistantAdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "base_url"],
+       "msg": "Input should be a valid string",
+       "input": {
+        "a": "sensor.b"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for HomeAssistantAdapterCommonSettings\nbase_url\n  Input should be a valid string [type=string_type, input_value={'a': 'sensor.b'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"base_url\"],\"msg\":\"Input should be a valid string\",\"input\":{\"a\":\"sensor.b\"},\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.token python None",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "token",
+    "value": null,
+    "kind": "python"
+   },
+   "result": {
+    "ok": null
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.token json null",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "token",
+    "value": "null",
+    "kind": "json"
+   },
+   "result": {
+    "ok": null
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.token python True",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "token",
+    "value": true,
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "HomeAssistantAdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "token"],
+       "msg": "Input should be a valid string",
+       "input": true,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for HomeAssistantAdapterCommonSettings\ntoken\n  Input should be a valid string [type=string_type, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"token\"],\"msg\":\"Input should be a valid string\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.token json true",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "token",
+    "value": "true",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "HomeAssistantAdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "token"],
+       "msg": "Input should be a valid string",
+       "input": true,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for HomeAssistantAdapterCommonSettings\ntoken\n  Input should be a valid string [type=string_type, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"token\"],\"msg\":\"Input should be a valid string\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.token python False",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "token",
+    "value": false,
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "HomeAssistantAdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "token"],
+       "msg": "Input should be a valid string",
+       "input": false,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for HomeAssistantAdapterCommonSettings\ntoken\n  Input should be a valid string [type=string_type, input_value=False, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"token\"],\"msg\":\"Input should be a valid string\",\"input\":false,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.token json false",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "token",
+    "value": "false",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "HomeAssistantAdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "token"],
+       "msg": "Input should be a valid string",
+       "input": false,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for HomeAssistantAdapterCommonSettings\ntoken\n  Input should be a valid string [type=string_type, input_value=False, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"token\"],\"msg\":\"Input should be a valid string\",\"input\":false,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.token python 0",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "token",
+    "value": 0,
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "HomeAssistantAdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "token"],
+       "msg": "Input should be a valid string",
+       "input": 0,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for HomeAssistantAdapterCommonSettings\ntoken\n  Input should be a valid string [type=string_type, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"token\"],\"msg\":\"Input should be a valid string\",\"input\":0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.token json 0",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "token",
+    "value": "0",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "HomeAssistantAdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "token"],
+       "msg": "Input should be a valid string",
+       "input": 0,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for HomeAssistantAdapterCommonSettings\ntoken\n  Input should be a valid string [type=string_type, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"token\"],\"msg\":\"Input should be a valid string\",\"input\":0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.token python 1",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "token",
+    "value": 1,
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "HomeAssistantAdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "token"],
+       "msg": "Input should be a valid string",
+       "input": 1,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for HomeAssistantAdapterCommonSettings\ntoken\n  Input should be a valid string [type=string_type, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"token\"],\"msg\":\"Input should be a valid string\",\"input\":1,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.token json 1",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "token",
+    "value": "1",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "HomeAssistantAdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "token"],
+       "msg": "Input should be a valid string",
+       "input": 1,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for HomeAssistantAdapterCommonSettings\ntoken\n  Input should be a valid string [type=string_type, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"token\"],\"msg\":\"Input should be a valid string\",\"input\":1,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.token python -1",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "token",
+    "value": -1,
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "HomeAssistantAdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "token"],
+       "msg": "Input should be a valid string",
+       "input": -1,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for HomeAssistantAdapterCommonSettings\ntoken\n  Input should be a valid string [type=string_type, input_value=-1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"token\"],\"msg\":\"Input should be a valid string\",\"input\":-1,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.token json -1",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "token",
+    "value": "-1",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "HomeAssistantAdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "token"],
+       "msg": "Input should be a valid string",
+       "input": -1,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for HomeAssistantAdapterCommonSettings\ntoken\n  Input should be a valid string [type=string_type, input_value=-1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"token\"],\"msg\":\"Input should be a valid string\",\"input\":-1,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.token python 9223372036854775808",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "token",
+    "value": ["int", "9223372036854775808"],
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "HomeAssistantAdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "token"],
+       "msg": "Input should be a valid string",
+       "input": ["int", "9223372036854775808"],
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for HomeAssistantAdapterCommonSettings\ntoken\n  Input should be a valid string [type=string_type, input_value=9223372036854775808, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"token\"],\"msg\":\"Input should be a valid string\",\"input\":9223372036854775808,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.token json 9223372036854775808",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "token",
+    "value": "9223372036854775808",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "HomeAssistantAdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "token"],
+       "msg": "Input should be a valid string",
+       "input": ["int", "9223372036854775808"],
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for HomeAssistantAdapterCommonSettings\ntoken\n  Input should be a valid string [type=string_type, input_value=9223372036854775808, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"token\"],\"msg\":\"Input should be a valid string\",\"input\":9223372036854775808,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.token python 1.5",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "token",
+    "value": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "HomeAssistantAdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "token"],
+       "msg": "Input should be a valid string",
+       "input": {"$f64": "3ff8000000000000", "repr": "1.5"},
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for HomeAssistantAdapterCommonSettings\ntoken\n  Input should be a valid string [type=string_type, input_value=1.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"token\"],\"msg\":\"Input should be a valid string\",\"input\":1.5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.token json 1.5",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "token",
+    "value": "1.5",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "HomeAssistantAdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "token"],
+       "msg": "Input should be a valid string",
+       "input": {"$f64": "3ff8000000000000", "repr": "1.5"},
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for HomeAssistantAdapterCommonSettings\ntoken\n  Input should be a valid string [type=string_type, input_value=1.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"token\"],\"msg\":\"Input should be a valid string\",\"input\":1.5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.token python -0.0",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "token",
+    "value": {"$f64": "8000000000000000", "repr": "-0.0"},
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "HomeAssistantAdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "token"],
+       "msg": "Input should be a valid string",
+       "input": {"$f64": "8000000000000000", "repr": "-0.0"},
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for HomeAssistantAdapterCommonSettings\ntoken\n  Input should be a valid string [type=string_type, input_value=-0.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"token\"],\"msg\":\"Input should be a valid string\",\"input\":-0.0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.token json -0.0",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "token",
+    "value": "-0.0",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "HomeAssistantAdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "token"],
+       "msg": "Input should be a valid string",
+       "input": {"$f64": "8000000000000000", "repr": "-0.0"},
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for HomeAssistantAdapterCommonSettings\ntoken\n  Input should be a valid string [type=string_type, input_value=-0.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"token\"],\"msg\":\"Input should be a valid string\",\"input\":-0.0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.token python nan",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "token",
+    "value": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "HomeAssistantAdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "token"],
+       "msg": "Input should be a valid string",
+       "input": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for HomeAssistantAdapterCommonSettings\ntoken\n  Input should be a valid string [type=string_type, input_value=nan, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"token\"],\"msg\":\"Input should be a valid string\",\"input\":NaN,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.token json NaN",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "token",
+    "value": "NaN",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "HomeAssistantAdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "token"],
+       "msg": "Input should be a valid string",
+       "input": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for HomeAssistantAdapterCommonSettings\ntoken\n  Input should be a valid string [type=string_type, input_value=nan, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"token\"],\"msg\":\"Input should be a valid string\",\"input\":NaN,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.token python inf",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "token",
+    "value": {"$f64": "7ff0000000000000", "repr": "inf"},
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "HomeAssistantAdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "token"],
+       "msg": "Input should be a valid string",
+       "input": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for HomeAssistantAdapterCommonSettings\ntoken\n  Input should be a valid string [type=string_type, input_value=inf, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"token\"],\"msg\":\"Input should be a valid string\",\"input\":Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.token json Infinity",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "token",
+    "value": "Infinity",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "HomeAssistantAdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "token"],
+       "msg": "Input should be a valid string",
+       "input": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for HomeAssistantAdapterCommonSettings\ntoken\n  Input should be a valid string [type=string_type, input_value=inf, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"token\"],\"msg\":\"Input should be a valid string\",\"input\":Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.token python ''",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "token",
+    "value": "",
+    "kind": "python"
+   },
+   "result": {
+    "ok": ""
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.token json \"\"",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "token",
+    "value": "\"\"",
+    "kind": "json"
+   },
+   "result": {
+    "ok": ""
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.token python '1'",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "token",
+    "value": "1",
+    "kind": "python"
+   },
+   "result": {
+    "ok": "1"
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.token json \"1\"",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "token",
+    "value": "\"1\"",
+    "kind": "json"
+   },
+   "result": {
+    "ok": "1"
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.token python 'true'",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "token",
+    "value": "true",
+    "kind": "python"
+   },
+   "result": {
+    "ok": "true"
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.token json \"true\"",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "token",
+    "value": "\"true\"",
+    "kind": "json"
+   },
+   "result": {
+    "ok": "true"
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.token python 'off'",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "token",
+    "value": "off",
+    "kind": "python"
+   },
+   "result": {
+    "ok": "off"
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.token json \"off\"",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "token",
+    "value": "\"off\"",
+    "kind": "json"
+   },
+   "result": {
+    "ok": "off"
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.token python ' 5 '",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "token",
+    "value": " 5 ",
+    "kind": "python"
+   },
+   "result": {
+    "ok": " 5 "
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.token json \" 5 \"",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "token",
+    "value": "\" 5 \"",
+    "kind": "json"
+   },
+   "result": {
+    "ok": " 5 "
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.token python 'null'",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "token",
+    "value": "null",
+    "kind": "python"
+   },
+   "result": {
+    "ok": "null"
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.token json \"null\"",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "token",
+    "value": "\"null\"",
+    "kind": "json"
+   },
+   "result": {
+    "ok": "null"
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.token python 'None'",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "token",
+    "value": "None",
+    "kind": "python"
+   },
+   "result": {
+    "ok": "None"
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.token json \"None\"",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "token",
+    "value": "\"None\"",
+    "kind": "json"
+   },
+   "result": {
+    "ok": "None"
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.token python '[1, 2]'",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "token",
+    "value": "[1, 2]",
+    "kind": "python"
+   },
+   "result": {
+    "ok": "[1, 2]"
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.token json \"[1, 2]\"",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "token",
+    "value": "\"[1, 2]\"",
+    "kind": "json"
+   },
+   "result": {
+    "ok": "[1, 2]"
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.token python '{\"a\": 1}'",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "token",
+    "value": "{\"a\": 1}",
+    "kind": "python"
+   },
+   "result": {
+    "ok": "{\"a\": 1}"
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.token json \"{\\\"a\\\": 1}\"",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "token",
+    "value": "\"{\\\"a\\\": 1}\"",
+    "kind": "json"
+   },
+   "result": {
+    "ok": "{\"a\": 1}"
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.token python 'x'",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "token",
+    "value": "x",
+    "kind": "python"
+   },
+   "result": {
+    "ok": "x"
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.token json \"x\"",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "token",
+    "value": "\"x\"",
+    "kind": "json"
+   },
+   "result": {
+    "ok": "x"
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.token python []",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "token",
+    "value": ["list"],
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "HomeAssistantAdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "token"],
+       "msg": "Input should be a valid string",
+       "input": ["list"],
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for HomeAssistantAdapterCommonSettings\ntoken\n  Input should be a valid string [type=string_type, input_value=[], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"token\"],\"msg\":\"Input should be a valid string\",\"input\":[],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.token json []",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "token",
+    "value": "[]",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "HomeAssistantAdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "token"],
+       "msg": "Input should be a valid string",
+       "input": ["list"],
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for HomeAssistantAdapterCommonSettings\ntoken\n  Input should be a valid string [type=string_type, input_value=[], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"token\"],\"msg\":\"Input should be a valid string\",\"input\":[],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.token python ['a']",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "token",
+    "value": ["list", "a"],
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "HomeAssistantAdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "token"],
+       "msg": "Input should be a valid string",
+       "input": ["list", "a"],
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for HomeAssistantAdapterCommonSettings\ntoken\n  Input should be a valid string [type=string_type, input_value=['a'], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"token\"],\"msg\":\"Input should be a valid string\",\"input\":[\"a\"],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.token json [\"a\"]",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "token",
+    "value": "[\"a\"]",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "HomeAssistantAdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "token"],
+       "msg": "Input should be a valid string",
+       "input": ["list", "a"],
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for HomeAssistantAdapterCommonSettings\ntoken\n  Input should be a valid string [type=string_type, input_value=['a'], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"token\"],\"msg\":\"Input should be a valid string\",\"input\":[\"a\"],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.token python {}",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "token",
+    "value": {},
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "HomeAssistantAdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "token"],
+       "msg": "Input should be a valid string",
+       "input": {},
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for HomeAssistantAdapterCommonSettings\ntoken\n  Input should be a valid string [type=string_type, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"token\"],\"msg\":\"Input should be a valid string\",\"input\":{},\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.token json {}",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "token",
+    "value": "{}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "HomeAssistantAdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "token"],
+       "msg": "Input should be a valid string",
+       "input": {},
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for HomeAssistantAdapterCommonSettings\ntoken\n  Input should be a valid string [type=string_type, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"token\"],\"msg\":\"Input should be a valid string\",\"input\":{},\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.token python {'a': 1}",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "token",
+    "value": {
+     "a": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "HomeAssistantAdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "token"],
+       "msg": "Input should be a valid string",
+       "input": {
+        "a": 1
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for HomeAssistantAdapterCommonSettings\ntoken\n  Input should be a valid string [type=string_type, input_value={'a': 1}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"token\"],\"msg\":\"Input should be a valid string\",\"input\":{\"a\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.token json {\"a\": 1}",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "token",
+    "value": "{\"a\": 1}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "HomeAssistantAdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "token"],
+       "msg": "Input should be a valid string",
+       "input": {
+        "a": 1
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for HomeAssistantAdapterCommonSettings\ntoken\n  Input should be a valid string [type=string_type, input_value={'a': 1}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"token\"],\"msg\":\"Input should be a valid string\",\"input\":{\"a\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.token python ['sensor.eos_a']",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "token",
+    "value": ["list", "sensor.eos_a"],
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "HomeAssistantAdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "token"],
+       "msg": "Input should be a valid string",
+       "input": ["list", "sensor.eos_a"],
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for HomeAssistantAdapterCommonSettings\ntoken\n  Input should be a valid string [type=string_type, input_value=['sensor.eos_a'], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"token\"],\"msg\":\"Input should be a valid string\",\"input\":[\"sensor.eos_a\"],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.token json [\"sensor.eos_a\"]",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "token",
+    "value": "[\"sensor.eos_a\"]",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "HomeAssistantAdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "token"],
+       "msg": "Input should be a valid string",
+       "input": ["list", "sensor.eos_a"],
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for HomeAssistantAdapterCommonSettings\ntoken\n  Input should be a valid string [type=string_type, input_value=['sensor.eos_a'], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"token\"],\"msg\":\"Input should be a valid string\",\"input\":[\"sensor.eos_a\"],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.token python ['b']",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "token",
+    "value": ["list", "b"],
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "HomeAssistantAdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "token"],
+       "msg": "Input should be a valid string",
+       "input": ["list", "b"],
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for HomeAssistantAdapterCommonSettings\ntoken\n  Input should be a valid string [type=string_type, input_value=['b'], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"token\"],\"msg\":\"Input should be a valid string\",\"input\":[\"b\"],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.token json [\"b\"]",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "token",
+    "value": "[\"b\"]",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "HomeAssistantAdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "token"],
+       "msg": "Input should be a valid string",
+       "input": ["list", "b"],
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for HomeAssistantAdapterCommonSettings\ntoken\n  Input should be a valid string [type=string_type, input_value=['b'], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"token\"],\"msg\":\"Input should be a valid string\",\"input\":[\"b\"],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.token python {'a': 'sensor.b'}",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "token",
+    "value": {
+     "a": "sensor.b"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "HomeAssistantAdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "token"],
+       "msg": "Input should be a valid string",
+       "input": {
+        "a": "sensor.b"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for HomeAssistantAdapterCommonSettings\ntoken\n  Input should be a valid string [type=string_type, input_value={'a': 'sensor.b'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"token\"],\"msg\":\"Input should be a valid string\",\"input\":{\"a\":\"sensor.b\"},\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings.token json {\"a\": \"sensor.b\"}",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "field": "token",
+    "value": "{\"a\": \"sensor.b\"}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "HomeAssistantAdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "token"],
+       "msg": "Input should be a valid string",
+       "input": {
+        "a": "sensor.b"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for HomeAssistantAdapterCommonSettings\ntoken\n  Input should be a valid string [type=string_type, input_value={'a': 'sensor.b'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"token\"],\"msg\":\"Input should be a valid string\",\"input\":{\"a\":\"sensor.b\"},\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
   {
    "label": "HomeAssistantAdapterCommonSettings.config_entity_ids python None",
    "args": {
@@ -12732,9 +15256,28 @@
     "value": "1",
     "kind": "python"
    },
-   "raises": {
-    "type": "gaierror",
-    "message": "[Errno -2] Name or service not known"
+   "result": {
+    "error": {
+     "title": "NodeREDAdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "host"],
+       "msg": "Value error, Not a valid hostname: 1",
+       "input": "1",
+       "ctx": {
+        "error": ["exception", "ValueError", "Not a valid hostname: 1"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for NodeREDAdapterCommonSettings\nhost\n  Value error, Not a valid hostname: 1 [type=value_error, input_value='1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"host\"],\"msg\":\"Value error, Not a valid hostname: 1\",\"input\":\"1\",\"ctx\":{\"error\":\"Not a valid hostname: 1\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
    }
   },
   {
@@ -12745,9 +15288,28 @@
     "value": "\"1\"",
     "kind": "json"
    },
-   "raises": {
-    "type": "gaierror",
-    "message": "[Errno -2] Name or service not known"
+   "result": {
+    "error": {
+     "title": "NodeREDAdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "host"],
+       "msg": "Value error, Not a valid hostname: 1",
+       "input": "1",
+       "ctx": {
+        "error": ["exception", "ValueError", "Not a valid hostname: 1"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for NodeREDAdapterCommonSettings\nhost\n  Value error, Not a valid hostname: 1 [type=value_error, input_value='1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"host\"],\"msg\":\"Value error, Not a valid hostname: 1\",\"input\":\"1\",\"ctx\":{\"error\":\"Not a valid hostname: 1\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
    }
   },
   {
@@ -12758,9 +15320,8 @@
     "value": "true",
     "kind": "python"
    },
-   "raises": {
-    "type": "gaierror",
-    "message": "[Errno -2] Name or service not known"
+   "result": {
+    "ok": "true"
    }
   },
   {
@@ -12771,9 +15332,8 @@
     "value": "\"true\"",
     "kind": "json"
    },
-   "raises": {
-    "type": "gaierror",
-    "message": "[Errno -2] Name or service not known"
+   "result": {
+    "ok": "true"
    }
   },
   {
@@ -12784,9 +15344,8 @@
     "value": "off",
     "kind": "python"
    },
-   "raises": {
-    "type": "gaierror",
-    "message": "[Errno -2] Name or service not known"
+   "result": {
+    "ok": "off"
    }
   },
   {
@@ -12797,9 +15356,8 @@
     "value": "\"off\"",
     "kind": "json"
    },
-   "raises": {
-    "type": "gaierror",
-    "message": "[Errno -2] Name or service not known"
+   "result": {
+    "ok": "off"
    }
   },
   {
@@ -12874,9 +15432,8 @@
     "value": "null",
     "kind": "python"
    },
-   "raises": {
-    "type": "gaierror",
-    "message": "[Errno -2] Name or service not known"
+   "result": {
+    "ok": "null"
    }
   },
   {
@@ -12887,9 +15444,8 @@
     "value": "\"null\"",
     "kind": "json"
    },
-   "raises": {
-    "type": "gaierror",
-    "message": "[Errno -2] Name or service not known"
+   "result": {
+    "ok": "null"
    }
   },
   {
@@ -12900,9 +15456,8 @@
     "value": "None",
     "kind": "python"
    },
-   "raises": {
-    "type": "gaierror",
-    "message": "[Errno -2] Name or service not known"
+   "result": {
+    "ok": "None"
    }
   },
   {
@@ -12913,9 +15468,8 @@
     "value": "\"None\"",
     "kind": "json"
    },
-   "raises": {
-    "type": "gaierror",
-    "message": "[Errno -2] Name or service not known"
+   "result": {
+    "ok": "None"
    }
   },
   {
@@ -13054,9 +15608,8 @@
     "value": "x",
     "kind": "python"
    },
-   "raises": {
-    "type": "gaierror",
-    "message": "[Errno -2] Name or service not known"
+   "result": {
+    "ok": "x"
    }
   },
   {
@@ -13067,9 +15620,8 @@
     "value": "\"x\"",
     "kind": "json"
    },
-   "raises": {
-    "type": "gaierror",
-    "message": "[Errno -2] Name or service not known"
+   "result": {
+    "ok": "x"
    }
   },
   {
@@ -16461,17 +19013,17 @@
       {
        "type": "value_error",
        "loc": ["tuple", "provider"],
-       "msg": "Value error, Provider '['a']' is not a valid adapter provider: ['HomeAssistant', 'NodeRED'].",
+       "msg": "Value error, Provider '['a']' is not a valid adapter provider: ['HomeAssistant', 'NodeRED', 'MQTT'].",
        "input": ["list", "a"],
        "ctx": {
-        "error": ["exception", "ValueError", "Provider '['a']' is not a valid adapter provider: ['HomeAssistant', 'NodeRED']."]
+        "error": ["exception", "ValueError", "Provider '['a']' is not a valid adapter provider: ['HomeAssistant', 'NodeRED', 'MQTT']."]
        },
        "url": "https://errors.pydantic.dev/2.14/v/value_error"
       }
      ],
-     "str": "1 validation error for AdapterCommonSettings\nprovider\n  Value error, Provider '['a']' is not a valid adapter provider: ['HomeAssistant', 'NodeRED']. [type=value_error, input_value=['a'], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "str": "1 validation error for AdapterCommonSettings\nprovider\n  Value error, Provider '['a']' is not a valid adapter provider: ['HomeAssistant', 'NodeRED', 'MQTT']. [type=value_error, input_value=['a'], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
      "json": {
-      "ok": "[{\"type\":\"value_error\",\"loc\":[\"provider\"],\"msg\":\"Value error, Provider '['a']' is not a valid adapter provider: ['HomeAssistant', 'NodeRED'].\",\"input\":[\"a\"],\"ctx\":{\"error\":\"Provider '['a']' is not a valid adapter provider: ['HomeAssistant', 'NodeRED'].\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"provider\"],\"msg\":\"Value error, Provider '['a']' is not a valid adapter provider: ['HomeAssistant', 'NodeRED', 'MQTT'].\",\"input\":[\"a\"],\"ctx\":{\"error\":\"Provider '['a']' is not a valid adapter provider: ['HomeAssistant', 'NodeRED', 'MQTT'].\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
      }
     }
    }
@@ -16493,17 +19045,17 @@
       {
        "type": "value_error",
        "loc": ["tuple", "provider"],
-       "msg": "Value error, Provider '['a']' is not a valid adapter provider: ['HomeAssistant', 'NodeRED'].",
+       "msg": "Value error, Provider '['a']' is not a valid adapter provider: ['HomeAssistant', 'NodeRED', 'MQTT'].",
        "input": ["list", "a"],
        "ctx": {
-        "error": ["exception", "ValueError", "Provider '['a']' is not a valid adapter provider: ['HomeAssistant', 'NodeRED']."]
+        "error": ["exception", "ValueError", "Provider '['a']' is not a valid adapter provider: ['HomeAssistant', 'NodeRED', 'MQTT']."]
        },
        "url": "https://errors.pydantic.dev/2.14/v/value_error"
       }
      ],
-     "str": "1 validation error for AdapterCommonSettings\nprovider\n  Value error, Provider '['a']' is not a valid adapter provider: ['HomeAssistant', 'NodeRED']. [type=value_error, input_value=['a'], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "str": "1 validation error for AdapterCommonSettings\nprovider\n  Value error, Provider '['a']' is not a valid adapter provider: ['HomeAssistant', 'NodeRED', 'MQTT']. [type=value_error, input_value=['a'], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
      "json": {
-      "ok": "[{\"type\":\"value_error\",\"loc\":[\"provider\"],\"msg\":\"Value error, Provider '['a']' is not a valid adapter provider: ['HomeAssistant', 'NodeRED'].\",\"input\":[\"a\"],\"ctx\":{\"error\":\"Provider '['a']' is not a valid adapter provider: ['HomeAssistant', 'NodeRED'].\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"provider\"],\"msg\":\"Value error, Provider '['a']' is not a valid adapter provider: ['HomeAssistant', 'NodeRED', 'MQTT'].\",\"input\":[\"a\"],\"ctx\":{\"error\":\"Provider '['a']' is not a valid adapter provider: ['HomeAssistant', 'NodeRED', 'MQTT'].\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
      }
     }
    }
@@ -16671,17 +19223,17 @@
       {
        "type": "value_error",
        "loc": ["tuple", "provider"],
-       "msg": "Value error, Provider '['x']' is not a valid adapter provider: ['HomeAssistant', 'NodeRED'].",
+       "msg": "Value error, Provider '['x']' is not a valid adapter provider: ['HomeAssistant', 'NodeRED', 'MQTT'].",
        "input": ["list", "x"],
        "ctx": {
-        "error": ["exception", "ValueError", "Provider '['x']' is not a valid adapter provider: ['HomeAssistant', 'NodeRED']."]
+        "error": ["exception", "ValueError", "Provider '['x']' is not a valid adapter provider: ['HomeAssistant', 'NodeRED', 'MQTT']."]
        },
        "url": "https://errors.pydantic.dev/2.14/v/value_error"
       }
      ],
-     "str": "1 validation error for AdapterCommonSettings\nprovider\n  Value error, Provider '['x']' is not a valid adapter provider: ['HomeAssistant', 'NodeRED']. [type=value_error, input_value=['x'], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "str": "1 validation error for AdapterCommonSettings\nprovider\n  Value error, Provider '['x']' is not a valid adapter provider: ['HomeAssistant', 'NodeRED', 'MQTT']. [type=value_error, input_value=['x'], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
      "json": {
-      "ok": "[{\"type\":\"value_error\",\"loc\":[\"provider\"],\"msg\":\"Value error, Provider '['x']' is not a valid adapter provider: ['HomeAssistant', 'NodeRED'].\",\"input\":[\"x\"],\"ctx\":{\"error\":\"Provider '['x']' is not a valid adapter provider: ['HomeAssistant', 'NodeRED'].\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"provider\"],\"msg\":\"Value error, Provider '['x']' is not a valid adapter provider: ['HomeAssistant', 'NodeRED', 'MQTT'].\",\"input\":[\"x\"],\"ctx\":{\"error\":\"Provider '['x']' is not a valid adapter provider: ['HomeAssistant', 'NodeRED', 'MQTT'].\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
      }
     }
    }
@@ -16703,17 +19255,17 @@
       {
        "type": "value_error",
        "loc": ["tuple", "provider"],
-       "msg": "Value error, Provider '['x']' is not a valid adapter provider: ['HomeAssistant', 'NodeRED'].",
+       "msg": "Value error, Provider '['x']' is not a valid adapter provider: ['HomeAssistant', 'NodeRED', 'MQTT'].",
        "input": ["list", "x"],
        "ctx": {
-        "error": ["exception", "ValueError", "Provider '['x']' is not a valid adapter provider: ['HomeAssistant', 'NodeRED']."]
+        "error": ["exception", "ValueError", "Provider '['x']' is not a valid adapter provider: ['HomeAssistant', 'NodeRED', 'MQTT']."]
        },
        "url": "https://errors.pydantic.dev/2.14/v/value_error"
       }
      ],
-     "str": "1 validation error for AdapterCommonSettings\nprovider\n  Value error, Provider '['x']' is not a valid adapter provider: ['HomeAssistant', 'NodeRED']. [type=value_error, input_value=['x'], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "str": "1 validation error for AdapterCommonSettings\nprovider\n  Value error, Provider '['x']' is not a valid adapter provider: ['HomeAssistant', 'NodeRED', 'MQTT']. [type=value_error, input_value=['x'], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
      "json": {
-      "ok": "[{\"type\":\"value_error\",\"loc\":[\"provider\"],\"msg\":\"Value error, Provider '['x']' is not a valid adapter provider: ['HomeAssistant', 'NodeRED'].\",\"input\":[\"x\"],\"ctx\":{\"error\":\"Provider '['x']' is not a valid adapter provider: ['HomeAssistant', 'NodeRED'].\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"provider\"],\"msg\":\"Value error, Provider '['x']' is not a valid adapter provider: ['HomeAssistant', 'NodeRED', 'MQTT'].\",\"input\":[\"x\"],\"ctx\":{\"error\":\"Provider '['x']' is not a valid adapter provider: ['HomeAssistant', 'NodeRED', 'MQTT'].\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
      }
     }
    }
@@ -18267,6 +20819,8 @@
      "model",
      "HomeAssistantAdapterCommonSettings",
      {
+      "base_url": null,
+      "token": null,
       "config_entity_ids": null,
       "load_emr_entity_ids": null,
       "grid_export_emr_entity_ids": null,
@@ -18294,6 +20848,8 @@
      "model",
      "HomeAssistantAdapterCommonSettings",
      {
+      "base_url": null,
+      "token": null,
       "config_entity_ids": null,
       "load_emr_entity_ids": null,
       "grid_export_emr_entity_ids": null,
@@ -18323,6 +20879,8 @@
      "model",
      "HomeAssistantAdapterCommonSettings",
      {
+      "base_url": null,
+      "token": null,
       "config_entity_ids": null,
       "load_emr_entity_ids": null,
       "grid_export_emr_entity_ids": null,
@@ -18350,6 +20908,8 @@
      "model",
      "HomeAssistantAdapterCommonSettings",
      {
+      "base_url": null,
+      "token": null,
       "config_entity_ids": null,
       "load_emr_entity_ids": null,
       "grid_export_emr_entity_ids": null,
@@ -18507,6 +21067,8 @@
      "model",
      "HomeAssistantAdapterCommonSettings",
      {
+      "base_url": null,
+      "token": null,
       "config_entity_ids": null,
       "load_emr_entity_ids": null,
       "grid_export_emr_entity_ids": null,
@@ -18534,6 +21096,8 @@
      "model",
      "HomeAssistantAdapterCommonSettings",
      {
+      "base_url": null,
+      "token": null,
       "config_entity_ids": null,
       "load_emr_entity_ids": null,
       "grid_export_emr_entity_ids": null,
@@ -20272,6 +22836,1778 @@
      {
       "host": "127.0.0.1",
       "port": 1024
+     },
+     ["port"],
+     null
+    ]
+   }
+  },
+  {
+   "label": "AdapterCommonSettings.mqtt python None",
+   "args": {
+    "model": "AdapterCommonSettings",
+    "field": "mqtt",
+    "value": null,
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "AdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "mqtt"],
+       "msg": "Input should be a valid dictionary or instance of MQTTAdapterCommonSettings",
+       "input": null,
+       "ctx": {
+        "class_name": "MQTTAdapterCommonSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for AdapterCommonSettings\nmqtt\n  Input should be a valid dictionary or instance of MQTTAdapterCommonSettings [type=model_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"mqtt\"],\"msg\":\"Input should be a valid dictionary or instance of MQTTAdapterCommonSettings\",\"input\":null,\"ctx\":{\"class_name\":\"MQTTAdapterCommonSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AdapterCommonSettings.mqtt json null",
+   "args": {
+    "model": "AdapterCommonSettings",
+    "field": "mqtt",
+    "value": "null",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "AdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "mqtt"],
+       "msg": "Input should be an object",
+       "input": null,
+       "ctx": {
+        "class_name": "MQTTAdapterCommonSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for AdapterCommonSettings\nmqtt\n  Input should be an object [type=model_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"mqtt\"],\"msg\":\"Input should be an object\",\"input\":null,\"ctx\":{\"class_name\":\"MQTTAdapterCommonSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AdapterCommonSettings.mqtt python True",
+   "args": {
+    "model": "AdapterCommonSettings",
+    "field": "mqtt",
+    "value": true,
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "AdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "mqtt"],
+       "msg": "Input should be a valid dictionary or instance of MQTTAdapterCommonSettings",
+       "input": true,
+       "ctx": {
+        "class_name": "MQTTAdapterCommonSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for AdapterCommonSettings\nmqtt\n  Input should be a valid dictionary or instance of MQTTAdapterCommonSettings [type=model_type, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"mqtt\"],\"msg\":\"Input should be a valid dictionary or instance of MQTTAdapterCommonSettings\",\"input\":true,\"ctx\":{\"class_name\":\"MQTTAdapterCommonSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AdapterCommonSettings.mqtt json true",
+   "args": {
+    "model": "AdapterCommonSettings",
+    "field": "mqtt",
+    "value": "true",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "AdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "mqtt"],
+       "msg": "Input should be an object",
+       "input": true,
+       "ctx": {
+        "class_name": "MQTTAdapterCommonSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for AdapterCommonSettings\nmqtt\n  Input should be an object [type=model_type, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"mqtt\"],\"msg\":\"Input should be an object\",\"input\":true,\"ctx\":{\"class_name\":\"MQTTAdapterCommonSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AdapterCommonSettings.mqtt python False",
+   "args": {
+    "model": "AdapterCommonSettings",
+    "field": "mqtt",
+    "value": false,
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "AdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "mqtt"],
+       "msg": "Input should be a valid dictionary or instance of MQTTAdapterCommonSettings",
+       "input": false,
+       "ctx": {
+        "class_name": "MQTTAdapterCommonSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for AdapterCommonSettings\nmqtt\n  Input should be a valid dictionary or instance of MQTTAdapterCommonSettings [type=model_type, input_value=False, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"mqtt\"],\"msg\":\"Input should be a valid dictionary or instance of MQTTAdapterCommonSettings\",\"input\":false,\"ctx\":{\"class_name\":\"MQTTAdapterCommonSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AdapterCommonSettings.mqtt json false",
+   "args": {
+    "model": "AdapterCommonSettings",
+    "field": "mqtt",
+    "value": "false",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "AdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "mqtt"],
+       "msg": "Input should be an object",
+       "input": false,
+       "ctx": {
+        "class_name": "MQTTAdapterCommonSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for AdapterCommonSettings\nmqtt\n  Input should be an object [type=model_type, input_value=False, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"mqtt\"],\"msg\":\"Input should be an object\",\"input\":false,\"ctx\":{\"class_name\":\"MQTTAdapterCommonSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AdapterCommonSettings.mqtt python 0",
+   "args": {
+    "model": "AdapterCommonSettings",
+    "field": "mqtt",
+    "value": 0,
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "AdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "mqtt"],
+       "msg": "Input should be a valid dictionary or instance of MQTTAdapterCommonSettings",
+       "input": 0,
+       "ctx": {
+        "class_name": "MQTTAdapterCommonSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for AdapterCommonSettings\nmqtt\n  Input should be a valid dictionary or instance of MQTTAdapterCommonSettings [type=model_type, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"mqtt\"],\"msg\":\"Input should be a valid dictionary or instance of MQTTAdapterCommonSettings\",\"input\":0,\"ctx\":{\"class_name\":\"MQTTAdapterCommonSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AdapterCommonSettings.mqtt json 0",
+   "args": {
+    "model": "AdapterCommonSettings",
+    "field": "mqtt",
+    "value": "0",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "AdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "mqtt"],
+       "msg": "Input should be an object",
+       "input": 0,
+       "ctx": {
+        "class_name": "MQTTAdapterCommonSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for AdapterCommonSettings\nmqtt\n  Input should be an object [type=model_type, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"mqtt\"],\"msg\":\"Input should be an object\",\"input\":0,\"ctx\":{\"class_name\":\"MQTTAdapterCommonSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AdapterCommonSettings.mqtt python 1",
+   "args": {
+    "model": "AdapterCommonSettings",
+    "field": "mqtt",
+    "value": 1,
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "AdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "mqtt"],
+       "msg": "Input should be a valid dictionary or instance of MQTTAdapterCommonSettings",
+       "input": 1,
+       "ctx": {
+        "class_name": "MQTTAdapterCommonSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for AdapterCommonSettings\nmqtt\n  Input should be a valid dictionary or instance of MQTTAdapterCommonSettings [type=model_type, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"mqtt\"],\"msg\":\"Input should be a valid dictionary or instance of MQTTAdapterCommonSettings\",\"input\":1,\"ctx\":{\"class_name\":\"MQTTAdapterCommonSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AdapterCommonSettings.mqtt json 1",
+   "args": {
+    "model": "AdapterCommonSettings",
+    "field": "mqtt",
+    "value": "1",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "AdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "mqtt"],
+       "msg": "Input should be an object",
+       "input": 1,
+       "ctx": {
+        "class_name": "MQTTAdapterCommonSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for AdapterCommonSettings\nmqtt\n  Input should be an object [type=model_type, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"mqtt\"],\"msg\":\"Input should be an object\",\"input\":1,\"ctx\":{\"class_name\":\"MQTTAdapterCommonSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AdapterCommonSettings.mqtt python -1",
+   "args": {
+    "model": "AdapterCommonSettings",
+    "field": "mqtt",
+    "value": -1,
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "AdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "mqtt"],
+       "msg": "Input should be a valid dictionary or instance of MQTTAdapterCommonSettings",
+       "input": -1,
+       "ctx": {
+        "class_name": "MQTTAdapterCommonSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for AdapterCommonSettings\nmqtt\n  Input should be a valid dictionary or instance of MQTTAdapterCommonSettings [type=model_type, input_value=-1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"mqtt\"],\"msg\":\"Input should be a valid dictionary or instance of MQTTAdapterCommonSettings\",\"input\":-1,\"ctx\":{\"class_name\":\"MQTTAdapterCommonSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AdapterCommonSettings.mqtt json -1",
+   "args": {
+    "model": "AdapterCommonSettings",
+    "field": "mqtt",
+    "value": "-1",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "AdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "mqtt"],
+       "msg": "Input should be an object",
+       "input": -1,
+       "ctx": {
+        "class_name": "MQTTAdapterCommonSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for AdapterCommonSettings\nmqtt\n  Input should be an object [type=model_type, input_value=-1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"mqtt\"],\"msg\":\"Input should be an object\",\"input\":-1,\"ctx\":{\"class_name\":\"MQTTAdapterCommonSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AdapterCommonSettings.mqtt python 9223372036854775808",
+   "args": {
+    "model": "AdapterCommonSettings",
+    "field": "mqtt",
+    "value": ["int", "9223372036854775808"],
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "AdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "mqtt"],
+       "msg": "Input should be a valid dictionary or instance of MQTTAdapterCommonSettings",
+       "input": ["int", "9223372036854775808"],
+       "ctx": {
+        "class_name": "MQTTAdapterCommonSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for AdapterCommonSettings\nmqtt\n  Input should be a valid dictionary or instance of MQTTAdapterCommonSettings [type=model_type, input_value=9223372036854775808, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"mqtt\"],\"msg\":\"Input should be a valid dictionary or instance of MQTTAdapterCommonSettings\",\"input\":9223372036854775808,\"ctx\":{\"class_name\":\"MQTTAdapterCommonSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AdapterCommonSettings.mqtt json 9223372036854775808",
+   "args": {
+    "model": "AdapterCommonSettings",
+    "field": "mqtt",
+    "value": "9223372036854775808",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "AdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "mqtt"],
+       "msg": "Input should be an object",
+       "input": ["int", "9223372036854775808"],
+       "ctx": {
+        "class_name": "MQTTAdapterCommonSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for AdapterCommonSettings\nmqtt\n  Input should be an object [type=model_type, input_value=9223372036854775808, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"mqtt\"],\"msg\":\"Input should be an object\",\"input\":9223372036854775808,\"ctx\":{\"class_name\":\"MQTTAdapterCommonSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AdapterCommonSettings.mqtt python 1.5",
+   "args": {
+    "model": "AdapterCommonSettings",
+    "field": "mqtt",
+    "value": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "AdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "mqtt"],
+       "msg": "Input should be a valid dictionary or instance of MQTTAdapterCommonSettings",
+       "input": {"$f64": "3ff8000000000000", "repr": "1.5"},
+       "ctx": {
+        "class_name": "MQTTAdapterCommonSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for AdapterCommonSettings\nmqtt\n  Input should be a valid dictionary or instance of MQTTAdapterCommonSettings [type=model_type, input_value=1.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"mqtt\"],\"msg\":\"Input should be a valid dictionary or instance of MQTTAdapterCommonSettings\",\"input\":1.5,\"ctx\":{\"class_name\":\"MQTTAdapterCommonSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AdapterCommonSettings.mqtt json 1.5",
+   "args": {
+    "model": "AdapterCommonSettings",
+    "field": "mqtt",
+    "value": "1.5",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "AdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "mqtt"],
+       "msg": "Input should be an object",
+       "input": {"$f64": "3ff8000000000000", "repr": "1.5"},
+       "ctx": {
+        "class_name": "MQTTAdapterCommonSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for AdapterCommonSettings\nmqtt\n  Input should be an object [type=model_type, input_value=1.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"mqtt\"],\"msg\":\"Input should be an object\",\"input\":1.5,\"ctx\":{\"class_name\":\"MQTTAdapterCommonSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AdapterCommonSettings.mqtt python -0.0",
+   "args": {
+    "model": "AdapterCommonSettings",
+    "field": "mqtt",
+    "value": {"$f64": "8000000000000000", "repr": "-0.0"},
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "AdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "mqtt"],
+       "msg": "Input should be a valid dictionary or instance of MQTTAdapterCommonSettings",
+       "input": {"$f64": "8000000000000000", "repr": "-0.0"},
+       "ctx": {
+        "class_name": "MQTTAdapterCommonSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for AdapterCommonSettings\nmqtt\n  Input should be a valid dictionary or instance of MQTTAdapterCommonSettings [type=model_type, input_value=-0.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"mqtt\"],\"msg\":\"Input should be a valid dictionary or instance of MQTTAdapterCommonSettings\",\"input\":-0.0,\"ctx\":{\"class_name\":\"MQTTAdapterCommonSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AdapterCommonSettings.mqtt json -0.0",
+   "args": {
+    "model": "AdapterCommonSettings",
+    "field": "mqtt",
+    "value": "-0.0",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "AdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "mqtt"],
+       "msg": "Input should be an object",
+       "input": {"$f64": "8000000000000000", "repr": "-0.0"},
+       "ctx": {
+        "class_name": "MQTTAdapterCommonSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for AdapterCommonSettings\nmqtt\n  Input should be an object [type=model_type, input_value=-0.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"mqtt\"],\"msg\":\"Input should be an object\",\"input\":-0.0,\"ctx\":{\"class_name\":\"MQTTAdapterCommonSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AdapterCommonSettings.mqtt python nan",
+   "args": {
+    "model": "AdapterCommonSettings",
+    "field": "mqtt",
+    "value": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "AdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "mqtt"],
+       "msg": "Input should be a valid dictionary or instance of MQTTAdapterCommonSettings",
+       "input": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "ctx": {
+        "class_name": "MQTTAdapterCommonSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for AdapterCommonSettings\nmqtt\n  Input should be a valid dictionary or instance of MQTTAdapterCommonSettings [type=model_type, input_value=nan, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"mqtt\"],\"msg\":\"Input should be a valid dictionary or instance of MQTTAdapterCommonSettings\",\"input\":NaN,\"ctx\":{\"class_name\":\"MQTTAdapterCommonSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AdapterCommonSettings.mqtt json NaN",
+   "args": {
+    "model": "AdapterCommonSettings",
+    "field": "mqtt",
+    "value": "NaN",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "AdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "mqtt"],
+       "msg": "Input should be an object",
+       "input": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "ctx": {
+        "class_name": "MQTTAdapterCommonSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for AdapterCommonSettings\nmqtt\n  Input should be an object [type=model_type, input_value=nan, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"mqtt\"],\"msg\":\"Input should be an object\",\"input\":NaN,\"ctx\":{\"class_name\":\"MQTTAdapterCommonSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AdapterCommonSettings.mqtt python inf",
+   "args": {
+    "model": "AdapterCommonSettings",
+    "field": "mqtt",
+    "value": {"$f64": "7ff0000000000000", "repr": "inf"},
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "AdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "mqtt"],
+       "msg": "Input should be a valid dictionary or instance of MQTTAdapterCommonSettings",
+       "input": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "ctx": {
+        "class_name": "MQTTAdapterCommonSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for AdapterCommonSettings\nmqtt\n  Input should be a valid dictionary or instance of MQTTAdapterCommonSettings [type=model_type, input_value=inf, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"mqtt\"],\"msg\":\"Input should be a valid dictionary or instance of MQTTAdapterCommonSettings\",\"input\":Infinity,\"ctx\":{\"class_name\":\"MQTTAdapterCommonSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AdapterCommonSettings.mqtt json Infinity",
+   "args": {
+    "model": "AdapterCommonSettings",
+    "field": "mqtt",
+    "value": "Infinity",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "AdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "mqtt"],
+       "msg": "Input should be an object",
+       "input": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "ctx": {
+        "class_name": "MQTTAdapterCommonSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for AdapterCommonSettings\nmqtt\n  Input should be an object [type=model_type, input_value=inf, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"mqtt\"],\"msg\":\"Input should be an object\",\"input\":Infinity,\"ctx\":{\"class_name\":\"MQTTAdapterCommonSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AdapterCommonSettings.mqtt python ''",
+   "args": {
+    "model": "AdapterCommonSettings",
+    "field": "mqtt",
+    "value": "",
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "AdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "mqtt"],
+       "msg": "Input should be a valid dictionary or instance of MQTTAdapterCommonSettings",
+       "input": "",
+       "ctx": {
+        "class_name": "MQTTAdapterCommonSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for AdapterCommonSettings\nmqtt\n  Input should be a valid dictionary or instance of MQTTAdapterCommonSettings [type=model_type, input_value='', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"mqtt\"],\"msg\":\"Input should be a valid dictionary or instance of MQTTAdapterCommonSettings\",\"input\":\"\",\"ctx\":{\"class_name\":\"MQTTAdapterCommonSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AdapterCommonSettings.mqtt json \"\"",
+   "args": {
+    "model": "AdapterCommonSettings",
+    "field": "mqtt",
+    "value": "\"\"",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "AdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "mqtt"],
+       "msg": "Input should be an object",
+       "input": "",
+       "ctx": {
+        "class_name": "MQTTAdapterCommonSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for AdapterCommonSettings\nmqtt\n  Input should be an object [type=model_type, input_value='', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"mqtt\"],\"msg\":\"Input should be an object\",\"input\":\"\",\"ctx\":{\"class_name\":\"MQTTAdapterCommonSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AdapterCommonSettings.mqtt python '1'",
+   "args": {
+    "model": "AdapterCommonSettings",
+    "field": "mqtt",
+    "value": "1",
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "AdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "mqtt"],
+       "msg": "Input should be a valid dictionary or instance of MQTTAdapterCommonSettings",
+       "input": "1",
+       "ctx": {
+        "class_name": "MQTTAdapterCommonSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for AdapterCommonSettings\nmqtt\n  Input should be a valid dictionary or instance of MQTTAdapterCommonSettings [type=model_type, input_value='1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"mqtt\"],\"msg\":\"Input should be a valid dictionary or instance of MQTTAdapterCommonSettings\",\"input\":\"1\",\"ctx\":{\"class_name\":\"MQTTAdapterCommonSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AdapterCommonSettings.mqtt json \"1\"",
+   "args": {
+    "model": "AdapterCommonSettings",
+    "field": "mqtt",
+    "value": "\"1\"",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "AdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "mqtt"],
+       "msg": "Input should be an object",
+       "input": "1",
+       "ctx": {
+        "class_name": "MQTTAdapterCommonSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for AdapterCommonSettings\nmqtt\n  Input should be an object [type=model_type, input_value='1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"mqtt\"],\"msg\":\"Input should be an object\",\"input\":\"1\",\"ctx\":{\"class_name\":\"MQTTAdapterCommonSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AdapterCommonSettings.mqtt python 'true'",
+   "args": {
+    "model": "AdapterCommonSettings",
+    "field": "mqtt",
+    "value": "true",
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "AdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "mqtt"],
+       "msg": "Input should be a valid dictionary or instance of MQTTAdapterCommonSettings",
+       "input": "true",
+       "ctx": {
+        "class_name": "MQTTAdapterCommonSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for AdapterCommonSettings\nmqtt\n  Input should be a valid dictionary or instance of MQTTAdapterCommonSettings [type=model_type, input_value='true', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"mqtt\"],\"msg\":\"Input should be a valid dictionary or instance of MQTTAdapterCommonSettings\",\"input\":\"true\",\"ctx\":{\"class_name\":\"MQTTAdapterCommonSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AdapterCommonSettings.mqtt json \"true\"",
+   "args": {
+    "model": "AdapterCommonSettings",
+    "field": "mqtt",
+    "value": "\"true\"",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "AdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "mqtt"],
+       "msg": "Input should be an object",
+       "input": "true",
+       "ctx": {
+        "class_name": "MQTTAdapterCommonSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for AdapterCommonSettings\nmqtt\n  Input should be an object [type=model_type, input_value='true', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"mqtt\"],\"msg\":\"Input should be an object\",\"input\":\"true\",\"ctx\":{\"class_name\":\"MQTTAdapterCommonSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AdapterCommonSettings.mqtt python 'off'",
+   "args": {
+    "model": "AdapterCommonSettings",
+    "field": "mqtt",
+    "value": "off",
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "AdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "mqtt"],
+       "msg": "Input should be a valid dictionary or instance of MQTTAdapterCommonSettings",
+       "input": "off",
+       "ctx": {
+        "class_name": "MQTTAdapterCommonSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for AdapterCommonSettings\nmqtt\n  Input should be a valid dictionary or instance of MQTTAdapterCommonSettings [type=model_type, input_value='off', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"mqtt\"],\"msg\":\"Input should be a valid dictionary or instance of MQTTAdapterCommonSettings\",\"input\":\"off\",\"ctx\":{\"class_name\":\"MQTTAdapterCommonSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AdapterCommonSettings.mqtt json \"off\"",
+   "args": {
+    "model": "AdapterCommonSettings",
+    "field": "mqtt",
+    "value": "\"off\"",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "AdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "mqtt"],
+       "msg": "Input should be an object",
+       "input": "off",
+       "ctx": {
+        "class_name": "MQTTAdapterCommonSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for AdapterCommonSettings\nmqtt\n  Input should be an object [type=model_type, input_value='off', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"mqtt\"],\"msg\":\"Input should be an object\",\"input\":\"off\",\"ctx\":{\"class_name\":\"MQTTAdapterCommonSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AdapterCommonSettings.mqtt python ' 5 '",
+   "args": {
+    "model": "AdapterCommonSettings",
+    "field": "mqtt",
+    "value": " 5 ",
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "AdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "mqtt"],
+       "msg": "Input should be a valid dictionary or instance of MQTTAdapterCommonSettings",
+       "input": " 5 ",
+       "ctx": {
+        "class_name": "MQTTAdapterCommonSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for AdapterCommonSettings\nmqtt\n  Input should be a valid dictionary or instance of MQTTAdapterCommonSettings [type=model_type, input_value=' 5 ', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"mqtt\"],\"msg\":\"Input should be a valid dictionary or instance of MQTTAdapterCommonSettings\",\"input\":\" 5 \",\"ctx\":{\"class_name\":\"MQTTAdapterCommonSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AdapterCommonSettings.mqtt json \" 5 \"",
+   "args": {
+    "model": "AdapterCommonSettings",
+    "field": "mqtt",
+    "value": "\" 5 \"",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "AdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "mqtt"],
+       "msg": "Input should be an object",
+       "input": " 5 ",
+       "ctx": {
+        "class_name": "MQTTAdapterCommonSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for AdapterCommonSettings\nmqtt\n  Input should be an object [type=model_type, input_value=' 5 ', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"mqtt\"],\"msg\":\"Input should be an object\",\"input\":\" 5 \",\"ctx\":{\"class_name\":\"MQTTAdapterCommonSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AdapterCommonSettings.mqtt python 'null'",
+   "args": {
+    "model": "AdapterCommonSettings",
+    "field": "mqtt",
+    "value": "null",
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "AdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "mqtt"],
+       "msg": "Input should be a valid dictionary or instance of MQTTAdapterCommonSettings",
+       "input": "null",
+       "ctx": {
+        "class_name": "MQTTAdapterCommonSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for AdapterCommonSettings\nmqtt\n  Input should be a valid dictionary or instance of MQTTAdapterCommonSettings [type=model_type, input_value='null', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"mqtt\"],\"msg\":\"Input should be a valid dictionary or instance of MQTTAdapterCommonSettings\",\"input\":\"null\",\"ctx\":{\"class_name\":\"MQTTAdapterCommonSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AdapterCommonSettings.mqtt json \"null\"",
+   "args": {
+    "model": "AdapterCommonSettings",
+    "field": "mqtt",
+    "value": "\"null\"",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "AdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "mqtt"],
+       "msg": "Input should be an object",
+       "input": "null",
+       "ctx": {
+        "class_name": "MQTTAdapterCommonSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for AdapterCommonSettings\nmqtt\n  Input should be an object [type=model_type, input_value='null', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"mqtt\"],\"msg\":\"Input should be an object\",\"input\":\"null\",\"ctx\":{\"class_name\":\"MQTTAdapterCommonSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AdapterCommonSettings.mqtt python 'None'",
+   "args": {
+    "model": "AdapterCommonSettings",
+    "field": "mqtt",
+    "value": "None",
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "AdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "mqtt"],
+       "msg": "Input should be a valid dictionary or instance of MQTTAdapterCommonSettings",
+       "input": "None",
+       "ctx": {
+        "class_name": "MQTTAdapterCommonSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for AdapterCommonSettings\nmqtt\n  Input should be a valid dictionary or instance of MQTTAdapterCommonSettings [type=model_type, input_value='None', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"mqtt\"],\"msg\":\"Input should be a valid dictionary or instance of MQTTAdapterCommonSettings\",\"input\":\"None\",\"ctx\":{\"class_name\":\"MQTTAdapterCommonSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AdapterCommonSettings.mqtt json \"None\"",
+   "args": {
+    "model": "AdapterCommonSettings",
+    "field": "mqtt",
+    "value": "\"None\"",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "AdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "mqtt"],
+       "msg": "Input should be an object",
+       "input": "None",
+       "ctx": {
+        "class_name": "MQTTAdapterCommonSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for AdapterCommonSettings\nmqtt\n  Input should be an object [type=model_type, input_value='None', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"mqtt\"],\"msg\":\"Input should be an object\",\"input\":\"None\",\"ctx\":{\"class_name\":\"MQTTAdapterCommonSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AdapterCommonSettings.mqtt python '[1, 2]'",
+   "args": {
+    "model": "AdapterCommonSettings",
+    "field": "mqtt",
+    "value": "[1, 2]",
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "AdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "mqtt"],
+       "msg": "Input should be a valid dictionary or instance of MQTTAdapterCommonSettings",
+       "input": "[1, 2]",
+       "ctx": {
+        "class_name": "MQTTAdapterCommonSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for AdapterCommonSettings\nmqtt\n  Input should be a valid dictionary or instance of MQTTAdapterCommonSettings [type=model_type, input_value='[1, 2]', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"mqtt\"],\"msg\":\"Input should be a valid dictionary or instance of MQTTAdapterCommonSettings\",\"input\":\"[1, 2]\",\"ctx\":{\"class_name\":\"MQTTAdapterCommonSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AdapterCommonSettings.mqtt json \"[1, 2]\"",
+   "args": {
+    "model": "AdapterCommonSettings",
+    "field": "mqtt",
+    "value": "\"[1, 2]\"",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "AdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "mqtt"],
+       "msg": "Input should be an object",
+       "input": "[1, 2]",
+       "ctx": {
+        "class_name": "MQTTAdapterCommonSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for AdapterCommonSettings\nmqtt\n  Input should be an object [type=model_type, input_value='[1, 2]', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"mqtt\"],\"msg\":\"Input should be an object\",\"input\":\"[1, 2]\",\"ctx\":{\"class_name\":\"MQTTAdapterCommonSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AdapterCommonSettings.mqtt python '{\"a\": 1}'",
+   "args": {
+    "model": "AdapterCommonSettings",
+    "field": "mqtt",
+    "value": "{\"a\": 1}",
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "AdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "mqtt"],
+       "msg": "Input should be a valid dictionary or instance of MQTTAdapterCommonSettings",
+       "input": "{\"a\": 1}",
+       "ctx": {
+        "class_name": "MQTTAdapterCommonSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for AdapterCommonSettings\nmqtt\n  Input should be a valid dictionary or instance of MQTTAdapterCommonSettings [type=model_type, input_value='{\"a\": 1}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"mqtt\"],\"msg\":\"Input should be a valid dictionary or instance of MQTTAdapterCommonSettings\",\"input\":\"{\\\"a\\\": 1}\",\"ctx\":{\"class_name\":\"MQTTAdapterCommonSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AdapterCommonSettings.mqtt json \"{\\\"a\\\": 1}\"",
+   "args": {
+    "model": "AdapterCommonSettings",
+    "field": "mqtt",
+    "value": "\"{\\\"a\\\": 1}\"",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "AdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "mqtt"],
+       "msg": "Input should be an object",
+       "input": "{\"a\": 1}",
+       "ctx": {
+        "class_name": "MQTTAdapterCommonSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for AdapterCommonSettings\nmqtt\n  Input should be an object [type=model_type, input_value='{\"a\": 1}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"mqtt\"],\"msg\":\"Input should be an object\",\"input\":\"{\\\"a\\\": 1}\",\"ctx\":{\"class_name\":\"MQTTAdapterCommonSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AdapterCommonSettings.mqtt python 'x'",
+   "args": {
+    "model": "AdapterCommonSettings",
+    "field": "mqtt",
+    "value": "x",
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "AdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "mqtt"],
+       "msg": "Input should be a valid dictionary or instance of MQTTAdapterCommonSettings",
+       "input": "x",
+       "ctx": {
+        "class_name": "MQTTAdapterCommonSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for AdapterCommonSettings\nmqtt\n  Input should be a valid dictionary or instance of MQTTAdapterCommonSettings [type=model_type, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"mqtt\"],\"msg\":\"Input should be a valid dictionary or instance of MQTTAdapterCommonSettings\",\"input\":\"x\",\"ctx\":{\"class_name\":\"MQTTAdapterCommonSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AdapterCommonSettings.mqtt json \"x\"",
+   "args": {
+    "model": "AdapterCommonSettings",
+    "field": "mqtt",
+    "value": "\"x\"",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "AdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "mqtt"],
+       "msg": "Input should be an object",
+       "input": "x",
+       "ctx": {
+        "class_name": "MQTTAdapterCommonSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for AdapterCommonSettings\nmqtt\n  Input should be an object [type=model_type, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"mqtt\"],\"msg\":\"Input should be an object\",\"input\":\"x\",\"ctx\":{\"class_name\":\"MQTTAdapterCommonSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AdapterCommonSettings.mqtt python []",
+   "args": {
+    "model": "AdapterCommonSettings",
+    "field": "mqtt",
+    "value": ["list"],
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "AdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "mqtt"],
+       "msg": "Input should be a valid dictionary or instance of MQTTAdapterCommonSettings",
+       "input": ["list"],
+       "ctx": {
+        "class_name": "MQTTAdapterCommonSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for AdapterCommonSettings\nmqtt\n  Input should be a valid dictionary or instance of MQTTAdapterCommonSettings [type=model_type, input_value=[], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"mqtt\"],\"msg\":\"Input should be a valid dictionary or instance of MQTTAdapterCommonSettings\",\"input\":[],\"ctx\":{\"class_name\":\"MQTTAdapterCommonSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AdapterCommonSettings.mqtt json []",
+   "args": {
+    "model": "AdapterCommonSettings",
+    "field": "mqtt",
+    "value": "[]",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "AdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "mqtt"],
+       "msg": "Input should be an object",
+       "input": ["list"],
+       "ctx": {
+        "class_name": "MQTTAdapterCommonSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for AdapterCommonSettings\nmqtt\n  Input should be an object [type=model_type, input_value=[], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"mqtt\"],\"msg\":\"Input should be an object\",\"input\":[],\"ctx\":{\"class_name\":\"MQTTAdapterCommonSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AdapterCommonSettings.mqtt python ['a']",
+   "args": {
+    "model": "AdapterCommonSettings",
+    "field": "mqtt",
+    "value": ["list", "a"],
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "AdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "mqtt"],
+       "msg": "Input should be a valid dictionary or instance of MQTTAdapterCommonSettings",
+       "input": ["list", "a"],
+       "ctx": {
+        "class_name": "MQTTAdapterCommonSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for AdapterCommonSettings\nmqtt\n  Input should be a valid dictionary or instance of MQTTAdapterCommonSettings [type=model_type, input_value=['a'], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"mqtt\"],\"msg\":\"Input should be a valid dictionary or instance of MQTTAdapterCommonSettings\",\"input\":[\"a\"],\"ctx\":{\"class_name\":\"MQTTAdapterCommonSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AdapterCommonSettings.mqtt json [\"a\"]",
+   "args": {
+    "model": "AdapterCommonSettings",
+    "field": "mqtt",
+    "value": "[\"a\"]",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "AdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "mqtt"],
+       "msg": "Input should be an object",
+       "input": ["list", "a"],
+       "ctx": {
+        "class_name": "MQTTAdapterCommonSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for AdapterCommonSettings\nmqtt\n  Input should be an object [type=model_type, input_value=['a'], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"mqtt\"],\"msg\":\"Input should be an object\",\"input\":[\"a\"],\"ctx\":{\"class_name\":\"MQTTAdapterCommonSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AdapterCommonSettings.mqtt python {}",
+   "args": {
+    "model": "AdapterCommonSettings",
+    "field": "mqtt",
+    "value": {},
+    "kind": "python"
+   },
+   "result": {
+    "ok": [
+     "model",
+     "MQTTAdapterCommonSettings",
+     {
+      "host": null,
+      "port": null,
+      "username": null,
+      "password": null,
+      "discovery_prefix": "homeassistant",
+      "base_topic": "eos",
+      "homeassistant_discovery": true,
+      "solution_keys": null,
+      "device_ids": null
+     },
+     [],
+     null
+    ]
+   }
+  },
+  {
+   "label": "AdapterCommonSettings.mqtt json {}",
+   "args": {
+    "model": "AdapterCommonSettings",
+    "field": "mqtt",
+    "value": "{}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": [
+     "model",
+     "MQTTAdapterCommonSettings",
+     {
+      "host": null,
+      "port": null,
+      "username": null,
+      "password": null,
+      "discovery_prefix": "homeassistant",
+      "base_topic": "eos",
+      "homeassistant_discovery": true,
+      "solution_keys": null,
+      "device_ids": null
+     },
+     [],
+     null
+    ]
+   }
+  },
+  {
+   "label": "AdapterCommonSettings.mqtt python {'a': 1}",
+   "args": {
+    "model": "AdapterCommonSettings",
+    "field": "mqtt",
+    "value": {
+     "a": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": [
+     "model",
+     "MQTTAdapterCommonSettings",
+     {
+      "host": null,
+      "port": null,
+      "username": null,
+      "password": null,
+      "discovery_prefix": "homeassistant",
+      "base_topic": "eos",
+      "homeassistant_discovery": true,
+      "solution_keys": null,
+      "device_ids": null
+     },
+     [],
+     null
+    ]
+   }
+  },
+  {
+   "label": "AdapterCommonSettings.mqtt json {\"a\": 1}",
+   "args": {
+    "model": "AdapterCommonSettings",
+    "field": "mqtt",
+    "value": "{\"a\": 1}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": [
+     "model",
+     "MQTTAdapterCommonSettings",
+     {
+      "host": null,
+      "port": null,
+      "username": null,
+      "password": null,
+      "discovery_prefix": "homeassistant",
+      "base_topic": "eos",
+      "homeassistant_discovery": true,
+      "solution_keys": null,
+      "device_ids": null
+     },
+     [],
+     null
+    ]
+   }
+  },
+  {
+   "label": "AdapterCommonSettings.mqtt python ['HomeAssistant']",
+   "args": {
+    "model": "AdapterCommonSettings",
+    "field": "mqtt",
+    "value": ["list", "HomeAssistant"],
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "AdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "mqtt"],
+       "msg": "Input should be a valid dictionary or instance of MQTTAdapterCommonSettings",
+       "input": ["list", "HomeAssistant"],
+       "ctx": {
+        "class_name": "MQTTAdapterCommonSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for AdapterCommonSettings\nmqtt\n  Input should be a valid dictionary or instance of MQTTAdapterCommonSettings [type=model_type, input_value=['HomeAssistant'], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"mqtt\"],\"msg\":\"Input should be a valid dictionary or instance of MQTTAdapterCommonSettings\",\"input\":[\"HomeAssistant\"],\"ctx\":{\"class_name\":\"MQTTAdapterCommonSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AdapterCommonSettings.mqtt json [\"HomeAssistant\"]",
+   "args": {
+    "model": "AdapterCommonSettings",
+    "field": "mqtt",
+    "value": "[\"HomeAssistant\"]",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "AdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "mqtt"],
+       "msg": "Input should be an object",
+       "input": ["list", "HomeAssistant"],
+       "ctx": {
+        "class_name": "MQTTAdapterCommonSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for AdapterCommonSettings\nmqtt\n  Input should be an object [type=model_type, input_value=['HomeAssistant'], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"mqtt\"],\"msg\":\"Input should be an object\",\"input\":[\"HomeAssistant\"],\"ctx\":{\"class_name\":\"MQTTAdapterCommonSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AdapterCommonSettings.mqtt python ['x']",
+   "args": {
+    "model": "AdapterCommonSettings",
+    "field": "mqtt",
+    "value": ["list", "x"],
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "AdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "mqtt"],
+       "msg": "Input should be a valid dictionary or instance of MQTTAdapterCommonSettings",
+       "input": ["list", "x"],
+       "ctx": {
+        "class_name": "MQTTAdapterCommonSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for AdapterCommonSettings\nmqtt\n  Input should be a valid dictionary or instance of MQTTAdapterCommonSettings [type=model_type, input_value=['x'], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"mqtt\"],\"msg\":\"Input should be a valid dictionary or instance of MQTTAdapterCommonSettings\",\"input\":[\"x\"],\"ctx\":{\"class_name\":\"MQTTAdapterCommonSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AdapterCommonSettings.mqtt json [\"x\"]",
+   "args": {
+    "model": "AdapterCommonSettings",
+    "field": "mqtt",
+    "value": "[\"x\"]",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "AdapterCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "mqtt"],
+       "msg": "Input should be an object",
+       "input": ["list", "x"],
+       "ctx": {
+        "class_name": "MQTTAdapterCommonSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for AdapterCommonSettings\nmqtt\n  Input should be an object [type=model_type, input_value=['x'], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"mqtt\"],\"msg\":\"Input should be an object\",\"input\":[\"x\"],\"ctx\":{\"class_name\":\"MQTTAdapterCommonSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AdapterCommonSettings.mqtt python {'port': 1024}",
+   "args": {
+    "model": "AdapterCommonSettings",
+    "field": "mqtt",
+    "value": {
+     "port": 1024
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": [
+     "model",
+     "MQTTAdapterCommonSettings",
+     {
+      "host": null,
+      "port": 1024,
+      "username": null,
+      "password": null,
+      "discovery_prefix": "homeassistant",
+      "base_topic": "eos",
+      "homeassistant_discovery": true,
+      "solution_keys": null,
+      "device_ids": null
+     },
+     ["port"],
+     null
+    ]
+   }
+  },
+  {
+   "label": "AdapterCommonSettings.mqtt json {\"port\": 1024}",
+   "args": {
+    "model": "AdapterCommonSettings",
+    "field": "mqtt",
+    "value": "{\"port\": 1024}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": [
+     "model",
+     "MQTTAdapterCommonSettings",
+     {
+      "host": null,
+      "port": 1024,
+      "username": null,
+      "password": null,
+      "discovery_prefix": "homeassistant",
+      "base_topic": "eos",
+      "homeassistant_discovery": true,
+      "solution_keys": null,
+      "device_ids": null
      },
      ["port"],
      null

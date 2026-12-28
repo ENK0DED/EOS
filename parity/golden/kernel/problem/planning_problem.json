@@ -4,22 +4,22 @@
  "function": "parity.targets.kernelproblem:planning_problem",
  "description": "The validation on the problem small (6 slots, a battery, an inverter) with some arguments replaced: valid ones, every message, and pairs of faults that show the order of the checks. Rust cannot build the calls whose label starts with 'python only' (a series with two dimensions, an int in the message). A series without dimension is the series of its one value, and the int 1 is the fraction 1.0: Rust replays those with the values they become.",
  "reference": {
-  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
   "python": "3.13.13",
-  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "lock": "f4308e1a7c924b50e665dd134cec9d59c572392790a48d5d74553b9fb1c0676f",
   "libraries": {
    "numpy": "2.4.6",
    "numba": "0.68.1",
    "llvmlite": "0.50.0",
    "scipy": "1.17.1",
-   "pandas": "3.1.1",
+   "pandas": "3.1.2",
    "scikit-learn": "1.9.1",
    "statsmodels": "0.15.0",
-   "pvlib": "0.16.1",
+   "pvlib": "0.16.2",
    "pendulum": "3.3.0",
    "pydantic": "2.14.4",
    "pydantic-core": "2.50.5",
-   "fastapi": "0.162.0"
+   "fastapi": "0.168.4"
   },
   "platform": {
    "system": "Linux",
@@ -420,7 +420,8 @@
        "ac_to_dc_efficiency_curve": null,
        "max_ac_charge_power_w": null,
        "ac_charge_limits_total_charge": false,
-       "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+       "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"},
+       "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
       }
      ]
     }
@@ -453,7 +454,8 @@
        "ac_to_dc_efficiency_curve": null,
        "max_ac_charge_power_w": null,
        "ac_charge_limits_total_charge": false,
-       "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+       "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"},
+       "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
       },
       {
        "max_power_w": {"$f64": "3ff0000000000000", "repr": "1.0"},
@@ -464,7 +466,8 @@
        "ac_to_dc_efficiency_curve": null,
        "max_ac_charge_power_w": null,
        "ac_charge_limits_total_charge": false,
-       "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+       "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"},
+       "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
       }
      ]
     }
@@ -567,7 +570,8 @@
        "ac_to_dc_efficiency_curve": null,
        "max_ac_charge_power_w": null,
        "ac_charge_limits_total_charge": false,
-       "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+       "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"},
+       "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
       },
       {
        "max_power_w": {"$f64": "40af400000000000", "repr": "4000.0"},
@@ -578,7 +582,8 @@
        "ac_to_dc_efficiency_curve": null,
        "max_ac_charge_power_w": null,
        "ac_charge_limits_total_charge": false,
-       "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+       "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"},
+       "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
       },
       {
        "max_power_w": {"$f64": "3ff0000000000000", "repr": "1.0"},
@@ -589,7 +594,8 @@
        "ac_to_dc_efficiency_curve": null,
        "max_ac_charge_power_w": null,
        "ac_charge_limits_total_charge": false,
-       "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+       "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"},
+       "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
       }
      ]
     }
@@ -765,6 +771,8 @@
        "startup_warmup_s": {"$f64": "404c982c6da033b3", "repr": "57.18885584184991"},
        "max_electric_power_w": {"$f64": "7ff0000000000000", "repr": "inf"},
        "reference_heat_w": {"$f64": "4089c61dd36f9ba9", "repr": "824.7645634383563"},
+       "expected_heat_w": {"$f64": "0000000000000000", "repr": "0.0"},
+       "expected_slot_heat_w": null,
        "under_weight": {"$shared": "s25"},
        "name": "rough20261223",
        "defrost_rate_per_hour": {"$shared": "s26"},
@@ -1221,7 +1229,8 @@
        "ac_to_dc_efficiency_curve": null,
        "max_ac_charge_power_w": null,
        "ac_charge_limits_total_charge": false,
-       "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+       "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"},
+       "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
       }
      ]
     }
@@ -1259,7 +1268,8 @@
        "ac_to_dc_efficiency_curve": null,
        "max_ac_charge_power_w": null,
        "ac_charge_limits_total_charge": false,
-       "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+       "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"},
+       "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
       },
       {
        "max_power_w": {"$f64": "4000000000000000", "repr": "2.0"},
@@ -1270,7 +1280,8 @@
        "ac_to_dc_efficiency_curve": null,
        "max_ac_charge_power_w": null,
        "ac_charge_limits_total_charge": false,
-       "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+       "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"},
+       "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
       }
      ]
     }
@@ -1295,7 +1306,8 @@
        "ac_to_dc_efficiency_curve": null,
        "max_ac_charge_power_w": null,
        "ac_charge_limits_total_charge": false,
-       "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+       "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"},
+       "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
       }
      ]
     }
@@ -1390,7 +1402,8 @@
        "ac_to_dc_efficiency_curve": null,
        "max_ac_charge_power_w": null,
        "ac_charge_limits_total_charge": false,
-       "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+       "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"},
+       "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
       },
       {
        "max_power_w": {"$f64": "3ff0000000000000", "repr": "1.0"},
@@ -1401,7 +1414,8 @@
        "ac_to_dc_efficiency_curve": null,
        "max_ac_charge_power_w": null,
        "ac_charge_limits_total_charge": false,
-       "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+       "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"},
+       "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
       }
      ]
     }
@@ -1620,6 +1634,8 @@
        "startup_warmup_s": {"$f64": "405ea380c2c2995a", "repr": "122.55473393443881"},
        "max_electric_power_w": {"$f64": "7ff0000000000000", "repr": "inf"},
        "reference_heat_w": {"$f64": "409e09a1588422a4", "repr": "1922.407564224829"},
+       "expected_heat_w": {"$f64": "0000000000000000", "repr": "0.0"},
+       "expected_slot_heat_w": null,
        "under_weight": {"$shared": "s44"},
        "name": "rough20261223",
        "defrost_rate_per_hour": {"$shared": "s45"},
@@ -1742,6 +1758,8 @@
        "startup_warmup_s": {"$f64": "404c982c6da033b3", "repr": "57.18885584184991"},
        "max_electric_power_w": {"$f64": "7ff0000000000000", "repr": "inf"},
        "reference_heat_w": {"$f64": "4089c61dd36f9ba9", "repr": "824.7645634383563"},
+       "expected_heat_w": {"$f64": "0000000000000000", "repr": "0.0"},
+       "expected_slot_heat_w": null,
        "under_weight": {"$shared": "s25"},
        "name": "rough20261223",
        "defrost_rate_per_hour": {"$shared": "s26"},
@@ -1783,6 +1801,8 @@
        "startup_warmup_s": {"$f64": "4045083a067a9cd0", "repr": "42.064270791882905"},
        "max_electric_power_w": {"$f64": "7ff0000000000000", "repr": "inf"},
        "reference_heat_w": {"$f64": "40976c4613bda5bb", "repr": "1499.0684346802143"},
+       "expected_heat_w": {"$f64": "0000000000000000", "repr": "0.0"},
+       "expected_slot_heat_w": null,
        "under_weight": {"$nd": {"dtype": "<f8", "shape": [9, 3], "b64": "ZPX5wEPYAUAC3EfUkfoFQG9Ntc4uWgRAD1/0rgu+BUAoQYkNSXQFQAdQUC8iSdQ/dD0MbUT01D/KnExhYkrSP04DpKGfpOg/h131KhrW6T9bsa3APkT6P7C+tGjPwv8/ilUkkKbpwj+Mznh4zDvePxobAmTgGwNA7w1I0Nhr7T/s+gQGgRvpP8TbpNUvIQRA2OKSc52+zT+r5jLCeusHQMKxsSI6Q88//tuWlv3Z8D8fUPiwoMAEQEMz9ka8SgVACMeMRHlU0z/RFWxHy+L1Px7/Ej7/DwNA"}},
        "name": "rough20261224",
        "defrost_rate_per_hour": {"$nd": {"dtype": "<f8", "shape": [9, 5], "b64": "YPTkOi7Q7j99CGJlxcXxP1RCFXb2H/c/eLsReYiI8z+r5ndOkqDzP54cgbOuvu0/FlZeDySy3z+AS/VcpKNyP8YsYIVc7/M/1kxwpD337j9rfI10zW71P7mTdKJs1e0/kZCP8PSQ8z9FYWEpTSbpP3aOZ0P0pdY/qIGL/Mdm8D9FQ9gx443dP4walhNRbfc/iWhrJXvT4z+kkTD11FTmP00ANmutOfY/IMAreG12oz86Y3Z74HfjPzBISCRPV7o/4IKWahY/pj94uQpRn/jtP2BrLGzuyvY/3EJtmQnB8D82ZnokMYbzP7E/8xB8X/Q/juBX1Li20D+M7Hl779DrP0rRTMtTzuY/7P/QoBP2tj/5wHxPIL/bP4o+0hzLAug/kB+TXi5ttD8Xwa0c/8LmPxQ3m00G27o/mGLNoWUs6j8Upsoe2+bxP0SlriVBd/U/WoijQCrR1j9EJNiKsNzcP0oWTtQu38c/"}},
@@ -2059,7 +2079,8 @@
        "ac_to_dc_efficiency_curve": null,
        "max_ac_charge_power_w": null,
        "ac_charge_limits_total_charge": false,
-       "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+       "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"},
+       "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
       }
      ],
      "vehicles": [
@@ -2184,6 +2205,8 @@
        "startup_warmup_s": {"$f64": "405ea380c2c2995a", "repr": "122.55473393443881"},
        "max_electric_power_w": {"$f64": "7ff0000000000000", "repr": "inf"},
        "reference_heat_w": {"$f64": "409e09a1588422a4", "repr": "1922.407564224829"},
+       "expected_heat_w": {"$f64": "0000000000000000", "repr": "0.0"},
+       "expected_slot_heat_w": null,
        "under_weight": {"$shared": "s44"},
        "name": "rough20261223",
        "defrost_rate_per_hour": {"$shared": "s45"},

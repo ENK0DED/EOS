@@ -7,7 +7,7 @@ of ``fixtures`` for every outgoing request, records ``before`` written first. It
 the exception (class and text) or ``None``, the records afterwards as columns and the
 outgoing requests. ``draws`` are the values ``random.uniform`` of
 ``pvforecastakkudoktor.py`` returns, one per call; ``environ`` is ``os.environ`` of
-``pvforecasthomeassistant.py``.
+``homeassistantaccess.py``.
 
 The answers: ``tests/testdata/pv_forecast_input_1.json`` and
 ``pv_forecast_input_single_plane.json`` (Akkudoktor), the shapes of the upstream tests
@@ -25,7 +25,8 @@ from typing import Any, Optional
 
 import numpy as np
 
-from akkudoktoreos.prediction import pvforecastakkudoktor, pvforecasthomeassistant
+from akkudoktoreos.config import homeassistantaccess
+from akkudoktoreos.prediction import pvforecastakkudoktor
 from akkudoktoreos.prediction.pvforecast import PVForecastCommonSettings
 from akkudoktoreos.prediction.pvforecastakkudoktor import PVForecastAkkudoktor
 from akkudoktoreos.prediction.pvforecastforecastsolar import PVForecastForecastSolar
@@ -95,7 +96,7 @@ def update_data(  # noqa: PLR0913
     keys = AKKUDOKTOR_KEYS if provider == "PVForecastAkkudoktor" else PV_KEYS
     patches: list[tuple[Any, dict[str, Any]]] = [
         (pvforecastakkudoktor, {"random": _Draws(draws)}),
-        (pvforecasthomeassistant, {"os": SimpleNamespace(environ=dict(environ))}),
+        (homeassistantaccess, {"os": SimpleNamespace(environ=dict(environ))}),
     ]
     sections = {"pvforecast": PVForecastCommonSettings(**copy.deepcopy(settings))}
     return run_update(cls, ctx, setup, fixtures, before, keys, sections, patches)

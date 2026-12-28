@@ -4,22 +4,22 @@
  "function": "parity.emplanmodels:describe",
  "description": "model_fields, model_computed_fields, the configuration, the validators and the abstract methods of each model, as pydantic holds them.",
  "reference": {
-  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
   "python": "3.13.13",
-  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "lock": "f4308e1a7c924b50e665dd134cec9d59c572392790a48d5d74553b9fb1c0676f",
   "libraries": {
    "numpy": "2.4.6",
    "numba": "0.68.1",
    "llvmlite": "0.50.0",
    "scipy": "1.17.1",
-   "pandas": "3.1.1",
+   "pandas": "3.1.2",
    "scikit-learn": "1.9.1",
    "statsmodels": "0.15.0",
-   "pvlib": "0.16.1",
+   "pvlib": "0.16.2",
    "pendulum": "3.3.0",
    "pydantic": "2.14.4",
    "pydantic-core": "2.50.5",
-   "fastapi": "0.162.0"
+   "fastapi": "0.168.4"
   },
   "platform": {
    "system": "Linux",
@@ -5123,8 +5123,34 @@
       "examples": null,
       "deprecated": null,
       "json_schema_extra": {
-       "description": "Grid import power [W] the site should not exceed while this instruction is active. Charging from the grid is reduced to stay within it, and where the operation mode holds the battery, the battery still discharges to cover the import above it (threshold peak shaving). Where the mode already discharges for the local load, it changes nothing. None means no threshold.",
+       "description": "Grid import power [W] the site should not exceed while this instruction is active: the grid import limit, or inside a reserve window of the battery the import the plan expects (not while the plan charges it from the grid or holds a full charge), whichever is lower. Charging from the grid is reduced to stay within it, and where the operation mode holds the battery, the battery still discharges to cover the import above it (threshold peak shaving). Where the mode already discharges for the local load, it changes nothing. None means no threshold.",
        "examples": ["list", null, 8000]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "typing.Optional[float]",
+      "metadata": ["Ge(ge=0)", "AllowInfNan(allow_inf_nan=False)"],
+      "discriminator": null,
+      "validate_default": null
+     },
+     {
+      "name": "pv_charge_limit_w",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Power [W] the battery charges with from PV surplus at most while this instruction is active; the rest of the surplus is fed in. The rated charge power means no limit. None means that the adapter of the battery applies no limit.",
+       "examples": ["list", null, 2500]
       },
       "exclude": false,
       "frozen": false,
@@ -5156,8 +5182,8 @@
     },
     "field_validators": [
      [
-      "_reject_bool_threshold",
-      ["peak_shaving_threshold_w"],
+      "_reject_bool_power",
+      ["peak_shaving_threshold_w", "pv_charge_limit_w"],
       "before"
      ]
     ],

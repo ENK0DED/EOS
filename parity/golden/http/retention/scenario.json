@@ -4,22 +4,22 @@
  "function": "parity.targets.retention:scenario",
  "description": "The retention manager: registration (duplicate names, missing keys, a getter that fails), intervals (null disables, falsy values fall back, text that is no number falls back with a warning), due jobs by the monotonic clock, sync and async jobs, failures and their hooks (a tick that starts a sync job starts no other job: the thread pool and the event loop would race), durations, a running job skipped, shutdown with a job still running, the tick loop with and without an activation condition, and cancellation.",
  "reference": {
-  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
   "python": "3.13.13",
-  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "lock": "f4308e1a7c924b50e665dd134cec9d59c572392790a48d5d74553b9fb1c0676f",
   "libraries": {
    "numpy": "2.4.6",
    "numba": "0.68.1",
    "llvmlite": "0.50.0",
    "scipy": "1.17.1",
-   "pandas": "3.1.1",
+   "pandas": "3.1.2",
    "scikit-learn": "1.9.1",
    "statsmodels": "0.15.0",
-   "pvlib": "0.16.1",
+   "pvlib": "0.16.2",
    "pendulum": "3.3.0",
    "pydantic": "2.14.4",
    "pydantic-core": "2.50.5",
-   "fastapi": "0.162.0"
+   "fastapi": "0.168.4"
   },
   "platform": {
    "system": "Linux",
@@ -236,11 +236,15 @@
      ["INFO", "RetentionManager: registered job 'x' (config: a)", null],
      ["INFO", "RetentionManager: registered job 'y' (config: b)", null],
      ["INFO", "RetentionManager: registered job 'z' (config: n)", null],
-     ["DEBUG", "RetentionManager: 1 job(s) due this tick", null],
+     ["DEBUG", "RetentionManager: 2 job(s) due this tick", null],
+     ["DEBUG", "RetentionManager: starting job 'x'", null],
      ["DEBUG", "RetentionManager: starting job 'y'", null],
      ["DEBUG", "RetentionManager: job 'y' completed in 0.000s", null],
-     ["DEBUG", "RetentionManager: 1 job(s) due this tick", null],
+     ["DEBUG", "RetentionManager: job 'x' completed in 0.000s", null],
+     ["DEBUG", "RetentionManager: 2 job(s) due this tick", null],
      ["DEBUG", "RetentionManager: starting job 'x'", null],
+     ["DEBUG", "RetentionManager: starting job 'y'", null],
+     ["DEBUG", "RetentionManager: job 'y' completed in 0.000s", null],
      ["DEBUG", "RetentionManager: job 'x' completed in 0.000s", null],
      ["DEBUG", "RetentionManager: 1 job(s) due this tick", null],
      ["DEBUG", "RetentionManager: starting job 'y'", null],
@@ -255,7 +259,7 @@
      ["DEBUG", "RetentionManager: job 'x' completed in 0.000s", null],
      ["WARNING", "RetentionManager: config key 'a' failed with ValueError(\"could not convert string to float: 'abc'\"), using fallback 300.0s", null]
     ],
-    "events": ["run y", "run x", "run y", "run y", "run x"],
+    "events": ["run y", "run x", "run y", "run x", "run y", "run y", "run x"],
     "results": [
      null,
      null,
@@ -274,10 +278,10 @@
        "name": "x",
        "interval_attr": "a",
        "interval_s": {"$f64": "4024000000000000", "repr": "10.0"},
-       "last_run_at": {"$f64": "4024000000000000", "repr": "10.0"},
+       "last_run_at": {"$f64": "4016000000000000", "repr": "5.5"},
        "last_duration_s": {"$f64": "0000000000000000", "repr": "0.0"},
        "last_error": null,
-       "run_count": 1,
+       "run_count": 2,
        "is_running": false
       },
       {
@@ -287,7 +291,7 @@
        "last_run_at": {"$f64": "4016000000000000", "repr": "5.5"},
        "last_duration_s": {"$f64": "0000000000000000", "repr": "0.0"},
        "last_error": null,
-       "run_count": 1,
+       "run_count": 2,
        "is_running": false
       },
       {
@@ -318,7 +322,7 @@
        "last_run_at": {"$f64": "4079000000000000", "repr": "400.0"},
        "last_duration_s": {"$f64": "0000000000000000", "repr": "0.0"},
        "last_error": null,
-       "run_count": 2,
+       "run_count": 3,
        "is_running": false
       },
       {
@@ -744,13 +748,15 @@
     "log": [
      ["INFO", "RetentionManager: registered job 'a' (config: k)", null],
      ["INFO", "RetentionManager: waiting for startup condition...", null],
-     ["ERROR", "RetentionManager: startup condition raised exception: not ready", "RuntimeError"]
+     ["ERROR", "RetentionManager: startup condition raised exception: not ready", "RuntimeError"],
+     ["ERROR", "RetentionManager: startup condition raised exception: pop from empty list", "IndexError"],
+     ["ERROR", "RetentionManager: startup condition raised exception: pop from empty list", "IndexError"]
     ],
-    "events": [],
+    "events": ["sleep 5.0", "sleep 5.0", "sleep 5.0"],
     "results": [
      null,
      ["ok"],
-     ["raised", "UnboundLocalError", "cannot access local variable 'ready' where it is not associated with a value"]
+     ["cancelled"]
     ]
    }
   },
@@ -777,9 +783,15 @@
      ["ERROR", "RetentionManager: startup condition raised exception: not ready", "RuntimeError"],
      ["INFO", "RetentionManager: startup condition satisfied", null],
      ["INFO", "RetentionManager: tick loop started (interval=5.0s)", null],
+     ["DEBUG", "RetentionManager: 1 job(s) due this tick", null],
+     ["DEBUG", "RetentionManager: starting job 'a'", null],
+     ["DEBUG", "RetentionManager: job 'a' completed in 0.000s", null],
+     ["DEBUG", "RetentionManager: 1 job(s) due this tick", null],
+     ["DEBUG", "RetentionManager: starting job 'a'", null],
+     ["DEBUG", "RetentionManager: job 'a' completed in 0.000s", null],
      ["INFO", "RetentionManager: tick loop cancelled, shutting down...", null]
     ],
-    "events": ["sleep 1.5", "sleep 1.5", "sleep 5.0", "sleep 5.0"],
+    "events": ["sleep 1.5", "sleep 1.5", "sleep 5.0", "run a", "sleep 5.0", "run a"],
     "results": [
      null,
      ["ok"],

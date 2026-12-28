@@ -4,22 +4,22 @@
  "function": "parity.targets.objective:problem",
  "description": "The problems with a tail of objectivescenarios: a problem of kernelscenarios with 24 slots of random tail forecasts, one of them with a first tail load of -0.0 (the others are kernel/problem/scenario).",
  "reference": {
-  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
   "python": "3.13.13",
-  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "lock": "f4308e1a7c924b50e665dd134cec9d59c572392790a48d5d74553b9fb1c0676f",
   "libraries": {
    "numpy": "2.4.6",
    "numba": "0.68.1",
    "llvmlite": "0.50.0",
    "scipy": "1.17.1",
-   "pandas": "3.1.1",
+   "pandas": "3.1.2",
    "scikit-learn": "1.9.1",
    "statsmodels": "0.15.0",
-   "pvlib": "0.16.1",
+   "pvlib": "0.16.2",
    "pendulum": "3.3.0",
    "pydantic": "2.14.4",
    "pydantic-core": "2.50.5",
-   "fastapi": "0.162.0"
+   "fastapi": "0.168.4"
   },
   "platform": {
    "system": "Linux",
@@ -427,7 +427,8 @@
       ],
       "max_ac_charge_power_w": {"$f64": "40ac200000000000", "repr": "3600.0"},
       "ac_charge_limits_total_charge": false,
-      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"},
+      "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
      }
     ],
     "appliances": [
@@ -451,7 +452,8 @@
     "tail_pv_wh": {"$nd": {"dtype": "<f8", "shape": [24], "b64": "AAAAAAAAAAAOpatg0XeKQFFls9fwTpFARNti/3GirECHAFmxmACwQE8PdXjXjaJADJRhyZdpokDJ8Dn7FRyzQAFiDrOtVaxAQMvOd7PHrUDiOXXXlMeiQM1FDDtCcW9AYr3MCYDTtjsAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
     "tail_load_wh": {"$nd": {"dtype": "<f8", "shape": [24], "b64": "L3UNEDY3bkDtKGJgekmBQARzHvxrhIdAPaEYbv+QdkBPIC+IwCiBQG/1hr1ew3RA3Dq7VFmzdEDy1CYNZU1wQPimsoOtNHdAoAogGtDodEAo6m5QY6uBQAn2zYx4R3tA5Zd7an4qgkCDUpVQFuiEQIiuRvYTrYBA2PN8YXFFhECB98wa2mh/QO94liutvXtAidc2GP7od0CwSbG5CnyAQKZe3EqnP3FAlOXh9xhfdUD/bQcVyEt4QGiqcpxgnnBA"}},
     "tail_import_price_per_wh": {"$nd": {"dtype": "<f8", "shape": [24], "b64": "diLQZ2pAJD/ke4RjjFkmP848szW44iU/qx4taNRkIj90f5/Ur0UlPyld4b+/ziY/ZRabnIRUKz+Tvv2k534tP2vgdWWYJzU/lNE9Iyl3Mz/Z4EKwhhwyP8xWEf1xPzY/mlP3/dwoNz9pBdUscpY2P0SeLaNj8Tc/ZTIrSQGXNj8goS0n8g43PxLo7TPjtzY/OJCbk/DxMj8HGHz8/ggtP3pVR8gt/yo/NKuAfJjiKj+w95UfGSMsPwnqKkMbmig/"}},
-    "tail_feed_in_tariff_per_wh": {"$shared": "s0"}
+    "tail_feed_in_tariff_per_wh": {"$shared": "s0"},
+    "load_margin_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
    }
   },
   {
@@ -1069,7 +1071,8 @@
       ],
       "max_ac_charge_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
       "ac_charge_limits_total_charge": true,
-      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"},
+      "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
      },
      {
       "max_power_w": {"$f64": "40b1f80000000000", "repr": "4600.0"},
@@ -1080,7 +1083,8 @@
       "ac_to_dc_efficiency_curve": null,
       "max_ac_charge_power_w": {"$f64": "40ab580000000000", "repr": "3500.0"},
       "ac_charge_limits_total_charge": false,
-      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"},
+      "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
      },
      {
       "max_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
@@ -1091,7 +1095,8 @@
       "ac_to_dc_efficiency_curve": null,
       "max_ac_charge_power_w": null,
       "ac_charge_limits_total_charge": false,
-      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"},
+      "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
      },
      {
       "max_power_w": {"$f64": "40ac200000000000", "repr": "3600.0"},
@@ -1111,7 +1116,8 @@
       "ac_to_dc_efficiency_curve": null,
       "max_ac_charge_power_w": null,
       "ac_charge_limits_total_charge": false,
-      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"},
+      "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
      }
     ],
     "appliances": [
@@ -1192,7 +1198,8 @@
     "tail_pv_wh": {"$shared": "s5"},
     "tail_load_wh": {"$nd": {"dtype": "<f8", "shape": [24], "b64": "6b48D+YCf0CHdvlXCrF8QHnrxqLzwYlAzYr6MwkDhUBhKuKhYxl1QDd2uTRBB3FAoBQbqELleUCZNKc7Ax52QJYyjE2lSnFAk29IYd90fUCJAOkDxpeBQLwK9uAslH9A+H3AqIhqh0CdpZDXtj+BQN20fmzfboFAhfaO6hTOhkB6OrPU7g2AQNwjgH1jJm9A/YMUWCTPe0D2QUJrBCNzQOACkj58g31AHJbxAcpUfUBMsqwEOp1xQCeqo4XQrnVA"}},
     "tail_import_price_per_wh": {"$shared": "s6"},
-    "tail_feed_in_tariff_per_wh": {"$shared": "s7"}
+    "tail_feed_in_tariff_per_wh": {"$shared": "s7"},
+    "load_margin_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
    }
   },
   {
@@ -1253,7 +1260,8 @@
       "ac_to_dc_efficiency_curve": null,
       "max_ac_charge_power_w": null,
       "ac_charge_limits_total_charge": false,
-      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"},
+      "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
      }
     ],
     "appliances": [],
@@ -1282,6 +1290,8 @@
       "startup_warmup_s": {"$f64": "405e000000000000", "repr": "120.0"},
       "max_electric_power_w": {"$f64": "7ff0000000000000", "repr": "inf"},
       "reference_heat_w": {"$f64": "409795144c93739a", "repr": "1509.2698233641918"},
+      "expected_heat_w": {"$f64": "409795144c93739a", "repr": "1509.2698233641918"},
+      "expected_slot_heat_w": {"$nd": {"dtype": "<f8", "shape": [24], "b64": "mnOTTBSVl0Cac5NMFJWXQJpzk0wUlZdAmnOTTBSVl0Cac5NMFJWXQJpzk0wUlZdAmnOTTBSVl0Cac5NMFJWXQJpzk0wUlZdAmnOTTBSVl0Cac5NMFJWXQJpzk0wUlZdAmnOTTBSVl0Cac5NMFJWXQJpzk0wUlZdAmnOTTBSVl0Cac5NMFJWXQJpzk0wUlZdAmnOTTBSVl0Cac5NMFJWXQJpzk0wUlZdAmnOTTBSVl0Cac5NMFJWXQJpzk0wUlZdA"}},
       "under_weight": {"$shared": "s21"},
       "name": "heat_pump",
       "defrost_rate_per_hour": null,
@@ -1323,6 +1333,8 @@
       "startup_warmup_s": {"$f64": "405e000000000000", "repr": "120.0"},
       "max_electric_power_w": {"$f64": "409c200000000000", "repr": "1800.0"},
       "reference_heat_w": {"$f64": "4090270d0504a6e2", "repr": "1033.7627144553048"},
+      "expected_heat_w": {"$f64": "4090270d0504a6e2", "repr": "1033.7627144553048"},
+      "expected_slot_heat_w": {"$nd": {"dtype": "<f8", "shape": [24], "b64": "4qYEBQ0nkEDipgQFDSeQQOKmBAUNJ5BA4qYEBQ0nkEDipgQFDSeQQOKmBAUNJ5BA4qYEBQ0nkEDipgQFDSeQQOKmBAUNJ5BA4qYEBQ0nkEDipgQFDSeQQOKmBAUNJ5BA4qYEBQ0nkEDipgQFDSeQQOKmBAUNJ5BA4qYEBQ0nkEDipgQFDSeQQOKmBAUNJ5BA4qYEBQ0nkEDipgQFDSeQQOKmBAUNJ5BA4qYEBQ0nkEDipgQFDSeQQOKmBAUNJ5BA"}},
       "under_weight": {"$shared": "s21"},
       "name": "office",
       "defrost_rate_per_hour": null,
@@ -1351,7 +1363,8 @@
     "tail_pv_wh": {"$nd": {"dtype": "<f8", "shape": [24], "b64": "AAAAAAAAAAA4y5hhioRxQHiep0E7r4NAlkyFWuPqpEBXPNQsZjisQMq2c7dgULRA2fttFw9TnUBRBQs3vNSjQDmO9YfoTrJAtevpioh2oEC5f4VGqX2VQMX3d8HuoYdAH/UD7mVyujsAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
     "tail_load_wh": {"$nd": {"dtype": "<f8", "shape": [24], "b64": "NXklnJdagED2P3gxgQGCQL8JkdpcL4FAaZ3b9dFQgEAl182frpN5QMBNjht3Im5AuZrXrJGdfECKzqSDWmZ8QJlbousJU3tA3V9qfkhufkD/hAcovMVxQHMppXLmcIpAbG478M2ugEBWuIJp61aCQB14yEMmy4ZAcKeM0blXiECcA1rH33B8QJ5u35bczIFA23Ce/FddcEAdcjfCXGN6QP5C5z2SHYFAbeOFbo+8fEAOlrx9iaJqQA7b4X3Ycn5A"}},
     "tail_import_price_per_wh": {"$nd": {"dtype": "<f8", "shape": [24], "b64": "EkxTPcjEIT+8It3f1mghPxBGRPgNbiQ/68v+p4bsIz9xG0mgJX8lP/BRB3vHgic/HmR0sFHAMT9vohFGJrwtPzlr5pexxjI/50m5BD/eNj8gWmK2VoQzPwOW0E58JTg/GMU4pabFOj9VUxMs8ns1P61s9FCNejI/hnrGo6isOD+2p0VfRPY3P6+YjGZqqzQ/pCz8rjV9Mz8R/t/S/AYuP5bwy8sHPDA/1zg9rZEPJj965X3xC98pP1y8pDCwTSY/"}},
-    "tail_feed_in_tariff_per_wh": {"$nd": {"dtype": "<f8", "shape": [24], "b64": "Hww9ToPwDz+2ZUWTsrESP7jRfgPMJAM/pay8wsK21D7oEm3ICqjyvv6IgRJwRgW/bCq1UpZC/77TvMJ5uREEv6VQ5EyeR+++XalWxf+Nzj7Egcs7cE38PpDFgcUcWRI/asl1B3UpDT8WbxDxMq0RP7ztDBL5QRY/aCg86N1NED9+nIFoONAQP3qmz7BAkA0/tgeWKjNBDT/zf31zZYgTP78KAOVfmxc/bfSyXVPQFj9w6qIThtUTP1b43D00uxE/"}}
+    "tail_feed_in_tariff_per_wh": {"$nd": {"dtype": "<f8", "shape": [24], "b64": "Hww9ToPwDz+2ZUWTsrESP7jRfgPMJAM/pay8wsK21D7oEm3ICqjyvv6IgRJwRgW/bCq1UpZC/77TvMJ5uREEv6VQ5EyeR+++XalWxf+Nzj7Egcs7cE38PpDFgcUcWRI/asl1B3UpDT8WbxDxMq0RP7ztDBL5QRY/aCg86N1NED9+nIFoONAQP3qmz7BAkA0/tgeWKjNBDT/zf31zZYgTP78KAOVfmxc/bfSyXVPQFj9w6qIThtUTP1b43D00uxE/"}},
+    "load_margin_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
    },
    "aliases": {
     "before": [],
@@ -2293,7 +2306,8 @@
       "ac_to_dc_efficiency_curve": null,
       "max_ac_charge_power_w": {"$f64": "40b3d8b71de5ccf5", "repr": "5080.715299952067"},
       "ac_charge_limits_total_charge": false,
-      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"},
+      "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
      },
      {
       "max_power_w": {"$f64": "40bb65dd4d6690e2", "repr": "7013.864462290165"},
@@ -2304,7 +2318,8 @@
       "ac_to_dc_efficiency_curve": null,
       "max_ac_charge_power_w": {"$f64": "40b102342e725d62", "repr": "4354.203833720969"},
       "ac_charge_limits_total_charge": false,
-      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"},
+      "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
      },
      {
       "max_power_w": {"$f64": "40be6cf384b31ff8", "repr": "7788.951243586831"},
@@ -2361,7 +2376,8 @@
       ],
       "max_ac_charge_power_w": {"$f64": "40accfc2bbbf6e85", "repr": "3687.880338651887"},
       "ac_charge_limits_total_charge": true,
-      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"},
+      "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
      },
      {
       "max_power_w": {"$f64": "40b88932eceeb3eb", "repr": "6281.198927802015"},
@@ -2397,7 +2413,8 @@
       ],
       "max_ac_charge_power_w": null,
       "ac_charge_limits_total_charge": false,
-      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"},
+      "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
      }
     ],
     "appliances": [
@@ -2480,6 +2497,8 @@
       "startup_warmup_s": {"$f64": "4071167504457e26", "repr": "273.403568526703"},
       "max_electric_power_w": {"$f64": "4092c00000000000", "repr": "1200.0"},
       "reference_heat_w": {"$f64": "409adcfa0ea20002", "repr": "1719.2441964447503"},
+      "expected_heat_w": {"$f64": "0000000000000000", "repr": "0.0"},
+      "expected_slot_heat_w": null,
       "under_weight": {"$nd": {"dtype": "<f8", "shape": [36, 3], "b64": "HLISFTX+7z/PUW6Kt6sFQHctxH1X4P4/Oq5wU2U9AUAG41u5ookBQMneTRLQ8v8/eYos4cDoAUAXJYJPxej7P4HadD6OKAZADmnWv1YRBEB2pAZ4y1vqP42HSokoFOU/8tVZrz2C2j9DjO/ilX4CQFDS5sIGXuw/ZhtHsEtMBkCCD0L9nfgDQKupFK0HUuY/nW7ZMG4u0z/q/nV7DskDQN0o8eSxYeo/Xiw/XfppBEAnFj+vRob6PzOl6Mj3TAJAECBZoThZ4j8P6kaJCnf3PyevqcvsYPc/giXiIqtI3z/G8qNM2I/+P5uTf/u2H/Y/gP8k1abhAEBr7aE/wfD+P1449JQlVQZA5M+AyL+u1D9r6vRE6aMHQF7yk4OaYO0/CTtu4Vi18D9yH6r8MnH4P+JwmLwdftE/T7MGBFca/j/9BZLe4yYCQMu+9/AWQe0/ee/4CT6GAkAtzTM3+LgBQLKfDk62zPo/+dlWHZClBECGIT3E1P/tP5hi6k+G+vg/oDo6q4mb+z+AP2TNu2PsP8f7nJWenvU/wQkE6FjF9T8mvxT8wrj6P925b9I/MARAlaRAIXoDB0CP/XMvaRUEQF0tqt3YagJA+uX0WAigBEDGMA/wNITNP87s4nZyq9I/QaZ+OGL/AkBJ44oz6ZkHQDJHI9YzduE/ftUZsC7Y5D/Evgo/i/EGQJ5qX8rJGew/2Dkn39f6AUAA/TSprKIDQG5Syuiyd8U/I8QGk74rBUAQldLmk43dPze02yL91/4/baBbEYnq/j+YpiPBIZD8P0JNiLjc8OI/WfizXHvX7T/tasbzgOf7P0tiTXc/0AdA8HThCqiUA0BH0PIXOIXzP7JKFcDzM/Q/FoMvUiBM1T/iQwaQtOj3P5MBTUqGPAZAMB4IP5uI4z/nwefWR6YAQH4N0z8uN/k/T/9GKTrEAUCIIC9mFAYBQJk8+GmG1gFAJ5TEbCmk8T+XB2YJiCjvP6FSYRasTgFAo1HlzYuA7T/y68MoegfwPz7eX7pWqvw/xvG1wCzCAUA/d/b2wV4AQJ6GFW7Ifvc/jQ24jKTL5z8/MUnOHtHsP1JS3cb6JgNAIIgH7/HoAkAJjVaFDwoAQHNtCThfyvY/sJZ2AuViyT96wdvb8OoBQJdUH4GqWgNA"}},
       "name": "rough20261230",
       "defrost_rate_per_hour": {"$nd": {"dtype": "<f8", "shape": [36, 5], "zlib": "eNoN1I0/0wkAB2AUc5VOL6ho9EKU10ReyjcvqYu6XumirKW85HYqdV6uhHTepRadQmktpqTclRTt+BARavPWGRs2zMvttxdTirvnj3giXwiv8KpZUHHcy6rWkyOeo0H2YjdDXFvbrUcS4AUpIGe9xTg2nDJ70xkiQ0hEVxnvoAzcWAvj4iEZ3JMX7pne340iju7F2T4hnl1yyF+tN4Glvrt+kpNHwKQZMJ4Y9mNXk6vLTjcCbqN2DlOafIhcBGqzwQQeqfhFhcRLwLidM3n8pRheG06ZqEoJUBxO1q0JTYJgneHh8FPDcO7i7+NOtuOKhsL8TI8Ud0y97Is/t8IlXb3KitaIx7fUTy5rk6EiQ8yoII0ioOGak54uAYeWRf36HBFmgnKfegwoIDkUTf35ABvWczosEuPKcYX4cKygV4H9iWnUH1gf8YLy22G1Si66CqIY4fEilEY9ULwzqsPh4JzGoJJxrLtYuezmXCU0zYXm9hQerE0uC7ewsrCnnHWLnd6FNt4n401xCtC0OOxdN8Yh7vx1IMSZgNC8LSO/WQyz+hePKvxkEE63uqYlS0D+4qh13U0Il9RYulXAJKozdz58f1aOFT3pR5iiCcwtLb3QnS6AJbdJhVQ7hq3JRf78FjkYSpH0VnQ3fIJCXBs+D8EkypBWNSLDxtiYolKVYZj9tupQ5C8KlEQ/CJxZ24GdCVTT9I0SJH5t+HKfL4HBwI9JHhkdSGsouyDOGAG9vePV8d0t4D4zPB36UITlt9P85gVL8TxgyDbT9AMyNvr7CsvHsHb83eicGSH0vl5lNSrGoDVwzXCm+BO0VbO9CprvgluSN9+ZPoZQatj1vBQ5iltCmpepjqPQtSNKmycEN16H07u5Hz5L0PnZUg4tuQN5T48MBn5fs9zoCmx58lLde70YGQujjrzmskFamlddU9gJq4tB0be9O/E4O9vCOViBdonx4GrfEcTe73tbHTWKj3bG7GD199gRk3vUx0mOlS3s4To1JV751LErOUIcmF11dy93EEaBqXYpXqWQ2DoxUgwnsTLONnB5tQgVXTVJT5iD+JRLGkKOGPVM/wWiHXxQyl/r3j9fiLHp2eNp+jIQS7ef3+HZj5h8ombzUwLvk1J1qioJ6O8t77C8IcQad853OnMHkOP+IFywdhiTH1Soo31ynPMyKL9UIgB5kQ7pxnkCW+fxyjJpApRSXqp0PpDC+qgHwSMGcTlWRV+VnAOx8tEboyUyBD9OoTjNEphKY11dHMED1U6gqzFfjNff/HP1dg3DI5Bma+ZdCzb5W0DKRhkkume1s23+Bc0ivZ7ZxQeRUnPvD61RrFp0Vk4p6MXanrBNU94SDNKDztn3fUJFhYlNyzs+tiS0Xv+YJkGDZapPbowUZNa6fU6ef8PymHWIn98YGlS/X9zELkM/tyW7WLMWB2w8w2ZTB2DSoP48Vl0MjxMDo6HbZVBk52gOb5HCMKL14cHkTjgebVrxTSyD78k+ebBjP7SN3JmpuyXgmHUmDscMoaYnwNqe0gP1M/mbxgVKbDvQXler2wvTkfBIyt1JuNxsH6LKhaBp/t5IOiJHfwtjqNdWCpPTjXjuKkdGpcPmrWsIGAWL9LlfitB2OGH1NhGB+oKyKqq9GCtFVaUpHXzUui1c/phJQKXJXWZVfQmjl3db1vj2YIFfsoFG9P//0GcCGgNe4U9a5TX/CTYiypSuXQu4sKgUaF59q0TDUSPevRWVCCMY93JrlTAhyrM8p2TQaFRaqtGHoJOmQY2cloOZT2LlJ0wgtPCMif4YH+aZ4wNWJ6ToFxZ6/7OiAyf226x/GdSN8Hi9IPNxBqqjtUOzbolwJy+P/Nd1PobPkuJoGziwWx+WTq9rw384Jd9y"}},
@@ -2521,6 +2540,8 @@
       "startup_warmup_s": {"$f64": "4052031494edee3e", "repr": "72.04813121066488"},
       "max_electric_power_w": {"$f64": "7ff0000000000000", "repr": "inf"},
       "reference_heat_w": {"$f64": "4067b323ae3231ad", "repr": "189.59810552409672"},
+      "expected_heat_w": {"$f64": "0000000000000000", "repr": "0.0"},
+      "expected_slot_heat_w": null,
       "under_weight": {"$nd": {"dtype": "<f8", "shape": [36, 3], "b64": "B7a4Q/LDBUCXb7B26DXyP1tXkCGXEfE/slqCjMTgB0AGngiT2KIEQNqVtytCsAFAYfUhNSTr6D/t0aJQ6o7yP5B3haZbS94/wZCT0mcT6j/YIjCq2P0AQAnOGsvC9wFAzXtAi26n8j+Evgj9vpPoP5UPakixgPc/opkKBc429j94+GlQ+w4AQFALnvd1IARA/tJsT3iGAUAg+CJEdovyP5MhOx+t/gBAI5eQ1VwW+z8TjIPtAUbxP9kUaqRtKeA/TZokP+97BED/CW9005j1P7qyaqjC8f8/GnmrKCE9BEDUaPlAKeLyP0cmC1ApYec/BWF2oji78D+LYGvg3MrzP5xDQbS80vQ/3Cmk+tgT9j/gPzxF6xfwP/GWIvb1JPw/G8ytDYqe8j+gzR4wDwzFPy6XKlVVbgdAnbqHqLtUA0DegBZZ6RUHQPUwBmSO6vE/Wuh6iiJb9z9RIGGIQLQDQIgJQxutWdk/8k42ps9HB0DvAE2Q+C79P9/w3xrzROE/EMDnabXvBkA+0cN9XQX8P8AOmayp1QVAjlhCl7eI+T+t8NCB/4fKPziqHsl3IfE/6JyicPfA7j+uXfrYW5UGQFTlu3QqaPs/r6K3qqt68T8comHZLUAGQIbr+WqEguI/oiM8Ha1N9D/idvkAnNHaPzdkEnm37wBAT4HRjXIe/D+ae5K/zvTZP8Mw8TzXvgBAj2EpJVpOBUCZ2fXDCsP+P0VhVx5cdug/A3mXHymY+j/q2TuAmaH8P9t5TJXt1/M/dAPhOe19/j+YQhSbn77yP/WHqtrDpwZArW/n1wOg9j+EizIeoif1P6gkMvNi2fA/7yih4ZndAUCoN6sW9ET2P9rE3vGG6QRAbXHsPfEaBEB6lrsxbnTvP/zCWhMdwPA/dG7co90MA0DhVhNxNVQHQGJ/Zkhltf0/cJ8Yz1R++j+XlvDKC9YGQO0o2OPJd+Q/KFUCu8GA8j8XjGLhWJ70Pwx6IPGDjPo/HmME28Iw8j9oD6KjqSAAQEZ0NtE38tk/uSB/pMzI9j+kdKKu7pbwP2k/0rav4f0/Zos2zMnQ3z+WvFktW5n5Pz63ejUwTdA/QaDwJ47h6D93EEUIafAAQMZ8ko3U2vg/ach6RDJGAkBKgR/9/d34P/H/VNLhoABA"}},
       "name": "rough20261231",
       "defrost_rate_per_hour": null,
@@ -2549,7 +2570,8 @@
     "tail_pv_wh": {"$nd": {"dtype": "<f8", "shape": [24], "b64": "AAAAAAAAAACM2mzOn4dVQLw12I3hIXFA1stlK27YiUA4Hfxi88iSQFsz7oE5FJJAVD5EX9n9hkCyuyOISviWQLLhSuL9wpFAfNfXwkbtpUBiGhqnbVajQA+Wo12AjKdAWpt8OlUeq0CN+LNiKvydQJHH1HkxGqhArPPt6uttokBZUVJUEXqUQNxc+xEVH41AuTpzmpFckEAYx2YMepCRQDfQf89ZFodAca0o8/JThUDsk3EqUqNrQPPuc0sNM0lA"}},
     "tail_load_wh": {"$nd": {"dtype": "<f8", "shape": [24], "b64": "Y6K747yZaECRZiDCxGBpQAAo82nNe3NA2JpuJbChc0ALLajtmdt3QFkauJ82XHFAMihudRgVbUCBm2DUEXBgQBPhCtXd121A+PCRbKlxcECSMA8CvJdgQEf+ADQ292NACiYGyvg7YUASP/YNt0ZlQC9WQrSkb1lARKYgiUVQYkDeCZYwOXNtQKYTycCU1WRAIerdcvfAbkC+JziWIoxcQKxSum8wbWVAbvDe7oUUckB3s+kO88pwQNhwZXTuHHFA"}},
     "tail_import_price_per_wh": {"$nd": {"dtype": "<f8", "shape": [24], "b64": "6h8dp66cJT9EFS426SYkP4jvbtMbNSE/HxSRjZE0JT+jMWUTHRsmP/0KkfBQtCY/+ydIMBpoJD/r5jW23fcmPxmxU+97rSk/b8C5BiwDKT+OyT1IdaAvP5LgQqLZ0iw/CHTwlLvELD8qsuhrgw8uP9ZBI2PvJi8/eqNjV7AVND8xmK8zaUAwPwQHs7QuJTY/udYxLeFDMz9c3XxxWS82P1pIaLZ1QDM/uMaoEZUOOT+xaLU1wJoyP+QVbHUM4zI/"}},
-    "tail_feed_in_tariff_per_wh": {"$nd": {"dtype": "<f8", "shape": [24], "b64": "TFUoZDOXFj+ZL33gcSAVPyJbDNzobQ8/Xzpp/xcvAz/C3oSE5uUAP5XgWNR/fPI+WKSCOcVNzz7Zp4HvIQ/eviCWBjeViuu+uSetP4jG+74VsVUPcygEv4HsRo+Vv/y+E/97H3r5CL+qgGe72ygGv2fipRXxFwa/rvfEVRsU+r7vaTjxy9HtvmbEsCAp0eG+HhSFDPAS1z7y0XW2RKfzPhVVq2u/kAM/FV2XK6BjBj9WOF47xJgGPwmEIZPpgg4/"}}
+    "tail_feed_in_tariff_per_wh": {"$nd": {"dtype": "<f8", "shape": [24], "b64": "TFUoZDOXFj+ZL33gcSAVPyJbDNzobQ8/Xzpp/xcvAz/C3oSE5uUAP5XgWNR/fPI+WKSCOcVNzz7Zp4HvIQ/eviCWBjeViuu+uSetP4jG+74VsVUPcygEv4HsRo+Vv/y+E/97H3r5CL+qgGe72ygGv2fipRXxFwa/rvfEVRsU+r7vaTjxy9HtvmbEsCAp0eG+HhSFDPAS1z7y0XW2RKfzPhVVq2u/kAM/FV2XK6BjBj9WOF47xJgGPwmEIZPpgg4/"}},
+    "load_margin_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
    },
    "aliases": {
     "before": [],
@@ -2837,7 +2859,8 @@
       "ac_to_dc_efficiency_curve": null,
       "max_ac_charge_power_w": {"$f64": "4094500000000000", "repr": "1300.0"},
       "ac_charge_limits_total_charge": false,
-      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"},
+      "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
      },
      {
       "max_power_w": {"$f64": "409f400000000000", "repr": "2000.0"},
@@ -2890,7 +2913,8 @@
       ],
       "max_ac_charge_power_w": null,
       "ac_charge_limits_total_charge": false,
-      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"},
+      "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
      },
      {
       "max_power_w": {"$f64": "408f400000000000", "repr": "1000.0"},
@@ -2901,7 +2925,8 @@
       "ac_to_dc_efficiency_curve": null,
       "max_ac_charge_power_w": null,
       "ac_charge_limits_total_charge": false,
-      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"},
+      "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
      }
     ],
     "appliances": [
@@ -2925,7 +2950,8 @@
     "tail_pv_wh": {"$nd": {"dtype": "<f8", "shape": [24], "b64": "AAAAAAAAAAB2zqIWMrZGQJIsoWyJCGBApTyh0JyGWkBuSOW99VdrQNF7DDx3l31AHcye8XrBgkAfzFPCiySBQJedTTExhXlAxEsNfm76ckD+cxXNNlp6QLepnv9ES3tAoRYGoQjjkUC4wxnZJDiYQLnsh0F7YohAvjwanTbGkUAJCz221mCaQJjBjpWtPZ1AxQ43OEUTlUBrBz5AqBSVQOnDMh4D8ppA/IaxZweYnkCUfB1+xhOCQCOGilrL8pNA"}},
     "tail_load_wh": {"$nd": {"dtype": "<f8", "shape": [24], "b64": "61na0ghlWkAn74C7AVdaQMsrqXInOGVAWmOMG3AFYkAFK8vAzDNtQCmD+TZCEFtA7g6lRt/UZkAOEm/0ZnRtQMjImlCvRWZApTHagwrSZ0DANNRiM/lmQEqfMYB222hA1tvz2x+AYEBrFLGhfsNhQC9yrau+aVtAI4tU5lNOYUCRolWQLJRWQLHue+eNu2RAnVrU6oeIUEAhnf89+LZTQFgOS7Yl4V1AD07XCLGEYUCadH8Bb8lWQGbbt3KKHU5A"}},
     "tail_import_price_per_wh": {"$nd": {"dtype": "<f8", "shape": [24], "b64": "5F52im9GJD9x/nJOYGsoP0ID7QG4Cig/TEI899ksIT8HaoXmHKIkP56qE8AIbyg/Xx47td65KD9nnNUHCWsmP+JVjN90hyY/lVXl+vVLKT/POcYXAmYoP8JLjQOkDic/TOfYgxsbJT9RxknEiFgpP5/7U33aqCs/YzXRrBZFKD+PAgNCdXUrP/r9kzF0nyk/G9aA5EwMLT9In77EBIorPxIk3/L+OCs/4+3KDvTgKz/J/4Y6eJMqP2CZpYay6So/"}},
-    "tail_feed_in_tariff_per_wh": {"$nd": {"dtype": "<f8", "shape": [24], "b64": "SaehghMRDz9pPFMNSSARPzrY4rjiHg4/tHrnQ1ZQCj+YXC9iT9AHPwTm2yagUgM/Urutb3v9/T79AImplQj9PhGzsjIgv/I+1Athqk906z5bF9KVizXXPhBVEbi758y+L92/NGHA4b6d2Qljyfrzvi0UXzdsnPG+gU5GkLPSAL8zFSGaxV39vkDnZJDhbwe/t7u1NjFYAr++Cq5eWNcKv0aPK3tVWAG/4O3G+G24A7+uhiSAlqkDv96G2gVW0P++"}}
+    "tail_feed_in_tariff_per_wh": {"$nd": {"dtype": "<f8", "shape": [24], "b64": "SaehghMRDz9pPFMNSSARPzrY4rjiHg4/tHrnQ1ZQCj+YXC9iT9AHPwTm2yagUgM/Urutb3v9/T79AImplQj9PhGzsjIgv/I+1Athqk906z5bF9KVizXXPhBVEbi758y+L92/NGHA4b6d2Qljyfrzvi0UXzdsnPG+gU5GkLPSAL8zFSGaxV39vkDnZJDhbwe/t7u1NjFYAr++Cq5eWNcKv0aPK3tVWAG/4O3G+G24A7+uhiSAlqkDv96G2gVW0P++"}},
+    "load_margin_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
    }
   },
   {
@@ -2986,7 +3012,8 @@
       "ac_to_dc_efficiency_curve": null,
       "max_ac_charge_power_w": null,
       "ac_charge_limits_total_charge": false,
-      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"},
+      "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
      },
      {
       "max_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
@@ -2997,7 +3024,8 @@
       "ac_to_dc_efficiency_curve": null,
       "max_ac_charge_power_w": null,
       "ac_charge_limits_total_charge": false,
-      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"},
+      "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
      }
     ],
     "appliances": [],
@@ -3012,7 +3040,8 @@
     "tail_pv_wh": {"$nd": {"dtype": "<f8", "shape": [24], "b64": "AAAAAAAAAAAXAQ+ixeeLQF9wxlRyvZdAgn1prlcQoUCGrl3S9tOmQO0s8flyYbVAA9q01Q/VpkB6ibK0sQSyQPYwf1gcYJtAoEta63fwrEAHHz6c+N+LQG/OjtSwhX9ACkELUBPTujsAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
     "tail_load_wh": {"$nd": {"dtype": "<f8", "shape": [24], "b64": "n1M6I42ThkCqJ4OuGS+DQLT9Igdm8XdAPIDiYGtheUB6FbpfXK5vQGbhuAxceHdAY9i2P1T3c0AqPwQMwul2QG+1tGuWj3JAPQoALFCbbUBP0vtxEJyBQJD6aQkl54ZA7s6nFt8vjkDNct1L3UWPQAxVCes9SIBATb8hEDwwd0CQja8MSGeCQHSJ9pigsXNA/q522bsqaECFEMXihJZ7QEFEFATlJHpAnNA89ybraUCyIwhRA6dqQLytoHF6AnJA"}},
     "tail_import_price_per_wh": {"$nd": {"dtype": "<f8", "shape": [24], "b64": "EI/ctEAbJz/TfLiuLjciP/l2nUPd+yQ/0yMBpUN0Kj+HW2yTCMcrPydsssAN0C4/3LEihcb6Lj+ZoHS5EE8tP5YfxdKSBDM/Nsbn5Zv/Mz/RoRRTNe81P7bdmc+bqzY/gOApvXZXOT8eKqhiGaUzP/fmy2SG/TY/Z8a3CpC+Mj+/+lqLl5Q0P1ONiPXtAjI/ZRIiin1ILj8D+amp6SoyP0M1QemXhis/y0L11rX8Jj9fG8UYQJAsP4hQzcxDHSY/"}},
-    "tail_feed_in_tariff_per_wh": {"$shared": "s0"}
+    "tail_feed_in_tariff_per_wh": {"$shared": "s0"},
+    "load_margin_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
    }
   },
   {
@@ -3630,7 +3659,8 @@
       ],
       "max_ac_charge_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
       "ac_charge_limits_total_charge": true,
-      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"},
+      "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
      },
      {
       "max_power_w": {"$f64": "40b1f80000000000", "repr": "4600.0"},
@@ -3641,7 +3671,8 @@
       "ac_to_dc_efficiency_curve": null,
       "max_ac_charge_power_w": {"$f64": "40ab580000000000", "repr": "3500.0"},
       "ac_charge_limits_total_charge": false,
-      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"},
+      "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
      },
      {
       "max_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
@@ -3652,7 +3683,8 @@
       "ac_to_dc_efficiency_curve": null,
       "max_ac_charge_power_w": null,
       "ac_charge_limits_total_charge": false,
-      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"},
+      "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
      },
      {
       "max_power_w": {"$f64": "40ac200000000000", "repr": "3600.0"},
@@ -3672,7 +3704,8 @@
       "ac_to_dc_efficiency_curve": null,
       "max_ac_charge_power_w": null,
       "ac_charge_limits_total_charge": false,
-      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"},
+      "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
      }
     ],
     "appliances": [
@@ -3753,7 +3786,8 @@
     "tail_pv_wh": {"$shared": "s5"},
     "tail_load_wh": {"$nd": {"dtype": "<f8", "shape": [24], "b64": "AAAAAAAAAICHdvlXCrF8QHnrxqLzwYlAzYr6MwkDhUBhKuKhYxl1QDd2uTRBB3FAoBQbqELleUCZNKc7Ax52QJYyjE2lSnFAk29IYd90fUCJAOkDxpeBQLwK9uAslH9A+H3AqIhqh0CdpZDXtj+BQN20fmzfboFAhfaO6hTOhkB6OrPU7g2AQNwjgH1jJm9A/YMUWCTPe0D2QUJrBCNzQOACkj58g31AHJbxAcpUfUBMsqwEOp1xQCeqo4XQrnVA"}},
     "tail_import_price_per_wh": {"$shared": "s6"},
-    "tail_feed_in_tariff_per_wh": {"$shared": "s7"}
+    "tail_feed_in_tariff_per_wh": {"$shared": "s7"},
+    "load_margin_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
    }
   }
  ]

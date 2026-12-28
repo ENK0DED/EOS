@@ -16,7 +16,7 @@ the frozen lockfile from the local Bun cache. Run from the repository root
 as an ordinary user.
 
 ```fish
-set -gx UV_PROJECT_ENVIRONMENT "$HOME/.cache/eos-venv"
+set -gx UV_PROJECT_ENVIRONMENT "$HOME/.cache/eos-venv-d7ec2cbe"
 set context (mktemp -d /var/tmp/wattwerk.XXXXXXXX)/wattwerk
 rust/packaging/prepare.sh "$context"
 rust/packaging/check.sh "$context"

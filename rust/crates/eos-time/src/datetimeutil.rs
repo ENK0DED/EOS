@@ -1,7 +1,7 @@
 //! `akkudoktoreos.utils.datetimeutil`: the conversions EOS uses for dates, times,
 //! durations and time zones.
 //!
-//! Python reference: `src/akkudoktoreos/utils/datetimeutil.py` (commit 4b3ac889):
+//! Python reference: `src/akkudoktoreos/utils/datetimeutil.py` (commit d7ec2cbe):
 //! `Time` (`__new__`, `_validate`, `_create_from_pendulum_time`, `_serialize`,
 //! `__repr__`, `__str__`, `__eq__`, `to_local`, `to_utc`, `in_timezone`, `is_naive`,
 //! `is_aware`, `replace_timezone`, `format_user_friendly`, `now`, `parse`),

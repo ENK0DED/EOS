@@ -162,6 +162,7 @@ def _repeated(unit: ThermalParams, slots: int) -> ThermalParams:
         "protection_min_c",
         "blocked",
         "fixed_power_w",
+        "expected_slot_heat_w",
         "under_weight",
         "defrost_rate_per_hour",
         "defrost_electric_w",

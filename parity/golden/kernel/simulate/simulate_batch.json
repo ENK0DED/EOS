@@ -4,22 +4,22 @@
  "function": "parity.targets.kernelsimulate:simulate_batch",
  "description": "All plans of the case plans per valid problem (with thermal devices their heat differs: one simulation per plan), the same with the heat of the first plan for all (one compiled call), no plan, plans with other counts of appliance cycles, and failures: a wrong plan, a heat outside of the table on both ways, a division by zero.",
  "reference": {
-  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
   "python": "3.13.13",
-  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "lock": "f4308e1a7c924b50e665dd134cec9d59c572392790a48d5d74553b9fb1c0676f",
   "libraries": {
    "numpy": "2.4.6",
    "numba": "0.68.1",
    "llvmlite": "0.50.0",
    "scipy": "1.17.1",
-   "pandas": "3.1.1",
+   "pandas": "3.1.2",
    "scikit-learn": "1.9.1",
    "statsmodels": "0.15.0",
-   "pvlib": "0.16.1",
+   "pvlib": "0.16.2",
    "pendulum": "3.3.0",
    "pydantic": "2.14.4",
    "pydantic-core": "2.50.5",
-   "fastapi": "0.162.0"
+   "fastapi": "0.168.4"
   },
   "platform": {
    "system": "Linux",
@@ -41,7 +41,7 @@
  },
  "shared": {
   "s0": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}},
-  "s1": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "iEiV7+6b9D8lOYJBqkj5P6dJtNrxd/g/CgqimT/n9z/u2sHx1IX2PyIk2PLHevc/iEiV7+6b9D8lOYJBqkj5P2M9MonJGPk/scagqtLF9z8="}},
+  "s1": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "iEiV7+6b9D8lOYJBqkj5P6dJtNrxd/g/CgqimT/n9z/u2sHx1IX2PyIk2PLHevc/iEiV7+6b9D8lOYJBqkj5P2M9MonJGPk/IQgQO9UP+T8="}},
   "s2": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8="}},
   "s3": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAAAAAAAAAAAAAAA=="}},
   "s4": {"$nd": {"dtype": "<f8", "shape": [2, 24], "zlib": "eNrz2drJH7ak32Hfju1yvo79DmtalyfHz5ntUPpeRdNn9gQHFtXO5dwSBQ6nlaoOvFHsdWAAgQOT4PTG4NrX99y2OmiJ2+e6xm+Fi3dtePjymswPhzNrL2/xz5sLEUcCocWSV/YqTsQwb92DGrHaRasc7pS+TtZ6sgkurmVftYvrwUKHWfvfzv1/uhIunvNa41DX+YUON379zJrttBpuj8nO5z1WDBsx7EUBMHuB4F30su3eltsc1pnNkQjw2+6AVR2Qfi8fyP99+XqHRUlnM3a86XWIUXFa4sa00sH8Uvpb0y8L4PqeM5r8iVizwSHyePNdRZk2B9vaie7ZV9c4HIrz/2H5rc3BS3zTuiubtzoAAJB0ggo="}},
@@ -56,10 +56,10 @@
     "shared_heat": false
    },
    "result": {
-    "total_cost_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "EGikSGQ+E0Cc+tAZwzsSQCtbeGXiuQ1AfGJw8iTfEkBg63fVJv0RQNiHtCAndRdA49iKmkxWEkCqQrkMUqoSQFMPDQcfWBVA5FNLgYfzFUA="}},
-    "total_revenue_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "/9inbzAlCUBWoNJmZcQJQInjVKkl/wlAgEstnxy/CUDvucNgCdIJQKg6uLSW5AtA0p7YtKt/CEAu9KkCsWkJQF5Di/VNTQxAxMR16O0MC0A="}},
-    "total_balance_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "Qu5BQzCv+j/EqZ6ZQWb1PxC9G+Hl1d0/8PJmi1r+9z+iOViUiFD0PwjVsIy3BQNA6CV6ANtZ+D9MIpEt5tX3P5C2HTHgxfw/BOMgGiHaAEA="}},
-    "total_losses_wh": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "zo1fkqHHs0BVWFOrfNawQLQpQjQfT7FAwyqi6DuAskDpnb0et3WzQLxUKrcNa7RAQ6j6wkYmsUA7nnEuW1OxQENMIU+FGa9AHKzCACAFskA="}},
+    "total_cost_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "EGikSGQ+E0Cc+tAZwzsSQCtbeGXiuQ1AfGJw8iTfEkBg63fVJv0RQNiHtCAndRdA49iKmkxWEkCqQrkMUqoSQFMPDQcfWBVAgBpIUMAUF0A="}},
+    "total_revenue_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "/9inbzAlCUBWoNJmZcQJQInjVKkl/wlAgEstnxy/CUDvucNgCdIJQKg6uLSW5AtA0p7YtKt/CEAu9KkCsWkJQAOmCSVNTQxAXlsXLtcJDEA="}},
+    "total_balance_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "Qu5BQzCv+j/EqZ6ZQWb1PxC9G+Hl1d0/8PJmi1r+9z+iOViUiFD0PwjVsIy3BQNA6CV6ANtZ+D9MIpEt5tX3P0bxINLhxfw/otl4cqkfAkA="}},
+    "total_losses_wh": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "zo1fkqHHs0BVWFOrfNawQLQpQjQfT7FAwyqi6DuAskDpnb0et3WzQLxUKrcNa7RAQ6j6wkYmsUA7nnEuW1OxQJlNm1OPGa9AcMMzuOlyskA="}},
     "total_import_excess_wh": {"$shared": "s0"},
     "total_export_curtailed_wh": {"$shared": "s0"}
    }
@@ -72,11 +72,11 @@
     "shared_heat": false
    },
    "result": {
-    "total_cost_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "X2wxH7ifNEB155D1esg3QHaz7GhmvDRArZagWfjmPUCSKvgoA1Q2QEFnih4VnjhAh/Gn2o41OEBdYrgvlMY7QOKYLZfLuTtAhx0jhhc3NEA="}},
-    "total_revenue_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "fP9wQe37DUBUnfZni+8MQCkDSrIhogxAChk8ZQQ3E0AG0rX8tbENQLEckHc8TxFA5a7sG3EiEUDseghCkMETQMo3FNuQphBAHgns6/I0DkA="}},
-    "total_balance_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "cEwDdzrgMEDKE5KIiSo0QBFzozIiKDFAapBRQDcZOUBRcGFpzJ0yQBVgpgBGSjRAzsWsk/LsM0CiQzYfMNY2QPCKaGAnkDdAY5ylKHlwMEA="}},
-    "total_losses_wh": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "8YTurDs980DY/vlH79nwQJgFiSvDOfBA0U2R11C19EDlpDy0Df/xQIJhGLauqfFA4W9S4QZS8kClDRIrJIzyQPprE1Rw/fZAOvEzVmc57kA="}},
-    "total_import_excess_wh": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "Cv2Dh/SAskAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA7Plhm+4q9AAAAAAAAAAAA="}},
+    "total_cost_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "X2wxH7ifNEB155D1esg3QHaz7GhmvDRArZagWfjmPUCSKvgoA1Q2QEFnih4VnjhAh/Gn2o41OEBdYrgvlMY7QEnpVl9UwTxA06xJw46ANkA="}},
+    "total_revenue_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "fP9wQe37DUBUnfZni+8MQCkDSrIhogxAChk8ZQQ3E0AG0rX8tbENQLEckHc8TxFA5a7sG3EiEUDseghCkMETQOy73DMo0RBA3Vijtkb7DkA="}},
+    "total_balance_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "cEwDdzrgMEDKE5KIiSo0QBFzozIiKDFAapBRQDcZOUBRcGFpzJ0yQBVgpgBGSjRAzsWsk/LsM0CiQzYfMNY2QE66X1IKjThAt0F17CWhMkA="}},
+    "total_losses_wh": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "8YTurDs980DY/vlH79nwQJgFiSvDOfBA0U2R11C19EDlpDy0Df/xQIJhGLauqfFA4W9S4QZS8kClDRIrJIzyQKTlre3sp/dAyy0K4mHf8EA="}},
+    "total_import_excess_wh": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "Cv2Dh/SAskAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMblFaXiuq9AAAAAAAAAAAA="}},
     "total_export_curtailed_wh": {"$shared": "s0"}
    }
   },
@@ -88,11 +88,11 @@
     "shared_heat": false
    },
    "result": {
-    "total_cost_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "nweV5PU6KUCPt2Nf4ZApQHsGWOkXEiNAls7mipecJkDifdvInEQpQLz2e24RNyRATHW1yvNbJ0DmOYiQi5cpQLkGan9kaCpA4hP872sxJ0A="}},
-    "total_revenue_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "azcwalWZ4z/1yiVWpeDSP+O09SH2M+U/CAWBSBCc2D9ELAGXe5zfP5YC/Eas3t0/tWiSre1Cxj/g1HoC456zP1Ayr1/qadA/0n/GVnHyvj8="}},
-    "total_balance_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "KATyjWABKEA3ibI03PkoQC2rOIfYviFAbsaiCLfXJUCAdCPsuEcoQKcWRAwcSCNAqSv/E+gCJ0A8RIPKTXApQCaNbCwV5SlA4oZODYfzJkA="}},
-    "total_losses_wh": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "D7Ni302qxkB8B6FlPXTIQBGlGXaLh8NAIuJBOG1pxkBHgveM70bIQD3duqiSacVAmAAF1t6eyECh71znRATJQOVriGRCb8dAmD40OuQUxkA="}},
-    "total_import_excess_wh": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "4ky0KLXBwkCBRMiDCey8QM4S1gwIMb1A192G5OXUrkDv1VjIVkWyQBQ7DaTqN6dA8s0YN1Y7qEDqNu9569CcQD2F7W2U/b1ApU6c0552t0A="}},
+    "total_cost_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "nweV5PU6KUCPt2Nf4ZApQHsGWOkXEiNAls7mipecJkDifdvInEQpQLz2e24RNyRATHW1yvNbJ0DmOYiQi5cpQH236ZfANitAtl5w3RyEKUA="}},
+    "total_revenue_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "azcwalWZ4z/1yiVWpeDSP+O09SH2M+U/CAWBSBCc2D9ELAGXe5zfP5YC/Eas3t0/tWiSre1Cxj/g1HoC456zP+OgoJ+LLNg/ovFxiGpv3T8="}},
+    "total_balance_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "KATyjWABKEA3ibI03PkoQC2rOIfYviFAbsaiCLfXJUCAdCPsuEcoQKcWRAwcSCNAqSv/E+gCJ0A8RIPKTXApQHay7DpcdSpAKc8siaGYKEA="}},
+    "total_losses_wh": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "D7Ni302qxkB8B6FlPXTIQBGlGXaLh8NAIuJBOG1pxkBHgveM70bIQD3duqiSacVAmAAF1t6eyECh71znRATJQENa9TE4X8dAfa+JWwo/xkA="}},
+    "total_import_excess_wh": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "4ky0KLXBwkCBRMiDCey8QM4S1gwIMb1A192G5OXUrkDv1VjIVkWyQBQ7DaTqN6dA8s0YN1Y7qEDqNu9569CcQNf/0cQ0Nr5AvwmFV/lEuUA="}},
     "total_export_curtailed_wh": {"$shared": "s0"}
    }
   },
@@ -104,10 +104,10 @@
     "shared_heat": false
    },
    "result": {
-    "total_cost_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "PsdPmbN/IED4c6ijD88nQD2x9Vg5EChA9oywTjxlIkBj9lZO+HghQFTo0NTsbx1AtUaN1IHLH0B+48Uv/Y4gQKSmFuL97SRA0wc7z/zXI0A="}},
-    "total_revenue_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "Hu/UmdaQ1D/6uPkrn3HSP/FsE2URn+I/8CCGeQwdwT+B3k5P77TQP8o+8Lh2HtQ/8cNe5tZOwT+1EdhygrPXP+2W9VMtX+0/oHm7OSXb5z8="}},
-    "total_balance_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "ij8CyVm2H0AwpkiqgjsnQG56pEJI5iZAcnTKHMggIkBvf9zTUPMgQGfkQWkFLhxAlVBaHQtBH0DhRV44wqIfQDVN1wwLGCNAOVCfe0paIkA="}},
-    "total_losses_wh": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "+Y8b9TtTxUCQIm+f6+vJQOoroGoUEcBA1Jz/awx1v0A0QbHyByvCQFGJz6xfFrRAl2u7ptvQuEC16DqfPzfAQK1K8K2DG8ZAvkNZYrgDv0A="}},
+    "total_cost_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "PsdPmbN/IED4c6ijD88nQD2x9Vg5EChA9oywTjxlIkBj9lZO+HghQFTo0NTsbx1AtUaN1IHLH0B+48Uv/Y4gQARqtqHcJCVAlDf72Pf5JUA="}},
+    "total_revenue_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "Hu/UmdaQ1D/6uPkrn3HSP/FsE2URn+I/8CCGeQwdwT+B3k5P77TQP8o+8Lh2HtQ/8cNe5tZOwT+1EdhygrPXP4KUC9biiO0/iqb3/JMU6D8="}},
+    "total_balance_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "ij8CyVm2H0AwpkiqgjsnQG56pEJI5iZAcnTKHMggIkBvf9zTUPMgQGfkQWkFLhxAlVBaHQtBH0DhRV44wqIfQLywVXROTCNAK70rma54JEA="}},
+    "total_losses_wh": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "+Y8b9TtTxUCQIm+f6+vJQOoroGoUEcBA1Jz/awx1v0A0QbHyByvCQFGJz6xfFrRAl2u7ptvQuEC16DqfPzfAQNR4YTCeCMZA9wTGtnjjxkA="}},
     "total_import_excess_wh": {"$shared": "s0"},
     "total_export_curtailed_wh": {"$shared": "s0"}
    }
@@ -139,7 +139,7 @@
     "total_cost_eur": {"$shared": "s1"},
     "total_revenue_eur": {"$shared": "s0"},
     "total_balance_eur": {"$shared": "s1"},
-    "total_losses_wh": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "ITL6Yh3C2EAhMvpiHbbaQBdnbjohL9pAF2duOiEv2kANnOIRJajZQAPRVukoG9pAITL6Yh3C2EAhMvpiHbbaQBHHCnkcotpA7ePNPIM62kA="}},
+    "total_losses_wh": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "ITL6Yh3C2EAhMvpiHbbaQBdnbjohL9pAF2duOiEv2kANnOIRJajZQAPRVukoG9pAITL6Yh3C2EAhMvpiHbbaQBHHCnkcotpAC0VxtnfV2kA="}},
     "total_import_excess_wh": {"$shared": "s0"},
     "total_export_curtailed_wh": {"$shared": "s0"}
    }
@@ -155,7 +155,7 @@
     "total_cost_eur": {"$shared": "s0"},
     "total_revenue_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "yAIc6ddZiD/IAhzp11mIP8gCHOnXWYg/yAIc6ddZiD/IAhzp11mIP8gCHOnXWYg/yAIc6ddZiD/IAhzp11mIP8gCHOnXWYg/yAIc6ddZiD8="}},
     "total_balance_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "yAIc6ddZiL/IAhzp11mIv8gCHOnXWYi/yAIc6ddZiL/IAhzp11mIv8gCHOnXWYi/yAIc6ddZiL/IAhzp11mIv8gCHOnXWYi/yAIc6ddZiL8="}},
-    "total_losses_wh": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "h///////NkCEn0Al/hc3QIf//////zZAh///////NkCH//////82QIf//////zZAh///////NkCEn0Al/hc3QIf//////zZAh///////NkA="}},
+    "total_losses_wh": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "hJ9AJf4XN0CEn0Al/hc3QISfQCX+FzdAhJ9AJf4XN0CEn0Al/hc3QISfQCX+FzdAhJ9AJf4XN0CEn0Al/hc3QISfQCX+FzdAhJ9AJf4XN0A="}},
     "total_import_excess_wh": {"$shared": "s0"},
     "total_export_curtailed_wh": {"$shared": "s0"}
    }
@@ -168,11 +168,11 @@
     "shared_heat": false
    },
    "result": {
-    "total_cost_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "OAJPkpBxLED3/uUPNCIqQMIcZlPhPy1AiBm1Hzu1LkAPTOZKC8AqQMQ34oER7yxAkMgYvZkbMUDTD3vgk2swQCF8GpLCbi1ALVc5Lc9WMUA="}},
-    "total_revenue_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "fpjBEA676T+c6nL+IEXqP5CiWPKIjO0/VnYhE3Bu6z/XYpPnStHwP/nhfy4Mtuo/oEuLD4uB5z8GfRUpdSXmPyIy5Jrh4t0/EgE9B7LR6T8="}},
-    "total_balance_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "sOhCsd/VKkBN0P7/4X0oQJmSQMQYZytAIwKDHlT+LEC03/Pt4aUoQKQ5+r6wQytAM26cZI1fMEDWx2Ru0HQvQJBaQ4WrfyxAJG//nEGIMEA="}},
-    "total_losses_wh": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "XIneWDkV30DHy1PfW5HeQGt25xBRkdtAvILtwaHZ30AVdXWZFN7bQBtVgUE/Pt5A8jTG2r3j30Do9rRjJlLgQBm64REZn95ASideP4m14EA="}},
-    "total_import_excess_wh": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAGA9AAAAAAAAAAAAAAAAAABgPQAAAAAAAAAAAAAAAAAAYD0AAAAAAAAAAMJcQTnajJ9AihYfQWV1lkA="}},
+    "total_cost_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "OAJPkpBxLED3/uUPNCIqQMIcZlPhPy1AiBm1Hzu1LkAPTOZKC8AqQMQ34oER7yxAkMgYvZkbMUDTD3vgk2swQAqiGCwt8DBAWl2sk155MkA="}},
+    "total_revenue_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "fpjBEA676T+c6nL+IEXqP5CiWPKIjO0/VnYhE3Bu6z/XYpPnStHwP/nhfy4Mtuo/oEuLD4uB5z8GfRUpdSXmP1EkQKJY8t0/fOdoskyT6j8="}},
+    "total_balance_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "sOhCsd/VKkBN0P7/4X0oQJmSQMQYZytAIwKDHlT+LEC03/Pt4aUoQKQ5+r6wQytAM26cZI1fMEDWx2Ru0HQvQHmhj8ljeDBAHhYZLsSkMUA="}},
+    "total_losses_wh": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "XIneWDkV30DHy1PfW5HeQGt25xBRkdtAvILtwaHZ30AVdXWZFN7bQBtVgUE/Pt5A8jTG2r3j30Do9rRjJlLgQFRMMtjoROVA03muN1Cl4kA="}},
+    "total_import_excess_wh": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAGA9AAAAAAAAAAAAAAAAAABgPQAAAAAAAAAAAAAAAAAAYD0AAAAAAAAAAEIGJDq0nZ9AihYfQWV1lkA="}},
     "total_export_curtailed_wh": {"$shared": "s0"}
    }
   },
@@ -184,12 +184,12 @@
     "shared_heat": false
    },
    "result": {
-    "total_cost_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "aJT6V0YTCEAszzPX5eALQKPBLS/MuAVA1M82dQb5BUCCXMWO+aAHQCIzJnpSfgZANZLWz2f6DEBG9gCWvwcKQPuOfdCqjAxAfuQvpDC+B0A="}},
-    "total_revenue_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "QVpeyw1Z6D+CvoBoC8TrP7oCmJmOrec/dcyTWfgl4z9LD46/yrHlP/vUL3Nv2e4/dxZOiC9v4z/eqPi9eIjwP7qlCsF7xdM/+4mKKZo33D8="}},
-    "total_balance_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "2P0i5QL9AUCMnxP94u8EQOmBjxHRmv8/t9zRXogvAUCv2OHehjQCQMZ7tDrtj/0/lwzD7ZseCEDXoQQ3g8MBQEQ6XFj7EwpAP5P+Xj03BEA="}},
-    "total_losses_wh": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "fvKUtjdQ40BJRum9T7jhQA3dCgwJtOJAG7dlq9nz4EA5XyP0ah3iQH2hgTlDx+NAmPKDCnTm4UAMa0lUZ2XjQJobwfEpCeFALyi28A6h4EA="}},
+    "total_cost_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "aJT6V0YTCEAszzPX5eALQKPBLS/MuAVA1M82dQb5BUCCXMWO+aAHQCIzJnpSfgZANZLWz2f6DEBG9gCWvwcKQH1O8BKUXw9AOnmG+TEtBEA="}},
+    "total_revenue_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "QVpeyw1Z6D+CvoBoC8TrP7oCmJmOrec/dcyTWfgl4z9LD46/yrHlP/vUL3Nv2e4/dxZOiC9v4z/eqPi9eIjwPyHuWqfqFNk/mBcD8sUK5D8="}},
+    "total_balance_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "2P0i5QL9AUCMnxP94u8EQOmBjxHRmv8/t9zRXogvAUCv2OHehjQCQMZ7tDrtj/0/lwzD7ZseCEDXoQQ3g8MBQLnwBL72PAxAqGYL+gBV/j8="}},
+    "total_losses_wh": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "fvKUtjdQ40BJRum9T7jhQA3dCgwJtOJAG7dlq9nz4EA5XyP0ah3iQH2hgTlDx+NAmPKDCnTm4UAMa0lUZ2XjQL48O7j1KOBAP29h+GsH3UA="}},
     "total_import_excess_wh": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "AAAAAAAAAAA84WFjrWpyQAAAAAAAAAAAADysTKSMBkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIDWvn3L4nxAAAAAAAAAAAA="}},
-    "total_export_curtailed_wh": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "eHLDWprdakCYNmm6ciZvQAARG+gsE2FAAAAAAAAAAADg+3dC3g1gQMysACBONndAuGvDolWybEDIhNxpoz1nQAAAAAAAAAAAAAAAAAAAAAA="}}
+    "total_export_curtailed_wh": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "eHLDWprdakCYNmm6ciZvQAARG+gsE2FAAAAAAAAAAADg+3dC3g1gQMysACBONndAuGvDolWybEDIhNxpoz1nQAAAAAAAAAAA8OZOGzg7WUA="}}
    }
   },
   {
@@ -217,9 +217,9 @@
    },
    "result": {
     "total_cost_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "AFJ/v3dhGUAipHP1yjgeQHTnV9lVVCFAYz5pnJJoIEDeNFI7P2IgQC92UuiscSVA/Hh1tl4BIECVnR+OgLUiQLTsYjIegB9A60A2ApJbJ0A="}},
-    "total_revenue_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "AMi8IJLt2z95slYfOHXKPwAAAAAAAAAACfhae7Ce0T9N3P+e9Ka9PwAAAAAAAAAAAAAAAAAAAADbWhjzL163P786Zyawk9U/F+2TZ6CR4T8="}},
-    "total_balance_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "gIVznZ6iF0CO7ng0IWUdQHTnV9lVVCFARc0cMTq3H0AlNRRS8SYgQC92UuiscSVA/Hh1tl4BIEDfbDkuxIYiQAh5/C/jJh5AGgK9+3dCJkA="}},
-    "total_losses_wh": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "WzjeWvRNtEANNkxiUR63QGQoTCA6MLpAAhUTrls6uUA8jkLAxNe5QAtXSbcbyr9AWIp70aBRuEDWA+Z/mx+7QEJcGi27TrdAyvAbRLzMvkA="}},
+    "total_revenue_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "AMi8IJLt2z95slYfOHXKPwAAAAAAAAAACfhae7Ce0T9N3P+e9Ka9PwAAAAAAAAAAAAAAAAAAAADbWhjzL163P7w/e3Qfiew/zxl7OmvW4T8="}},
+    "total_balance_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "gIVznZ6iF0CO7ng0IWUdQHTnV9lVVCFARc0cMTq3H0AlNRRS8SYgQC92UuiscSVA/Hh1tl4BIEDfbDkuxIYiQLyE00P67htATo+OTis+JkA="}},
+    "total_losses_wh": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "WzjeWvRNtEANNkxiUR63QGQoTCA6MLpAAhUTrls6uUA8jkLAxNe5QAtXSbcbyr9AWIp70aBRuEDWA+Z/mx+7QNygjbZ88bVAxl+Ag3LHvkA="}},
     "total_import_excess_wh": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgZy5PgAAAFCU++Q+AAAAMATI4T4AAAAAgZy5PgAAAAAAAAAAAAAAoAuY4T4="}},
     "total_export_curtailed_wh": {"$shared": "s0"}
    }
@@ -264,11 +264,11 @@
     "shared_heat": true
    },
    "result": {
-    "total_cost_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "nweV5PU6KUDZjIIEWJUnQCEYppqmVyRAPIsT4O0BKEA5Jq1uct8pQNqMTN8DQSRA9Ibg4U6PJkC40/ybcxsoQOzhyiJ+aSpAVHHoLHmUKEA="}},
-    "total_revenue_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "azcwalWZ4z8M58d25wrUP/AHewLvt+U/ME6dVa9B1T/AcFQevkjgP6UnipP1E+E/IWSTESWrxz9dC7utksanPxYIq3HUeNE/y3aSskY9vT8="}},
-    "total_balance_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "KATyjWABKEChTczIAPUmQKJnfqon/CJAyqBmZeBXJ0At38eM5tooQGDqE4bELyNAYzmaTaIwJkCtGE8JrQMoQKuJPX+33SlAZkyDn/5ZKEA="}},
-    "total_losses_wh": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "D7Ni302qxkAXfuQmFN7HQHJ51psr+sNAtjLy9KETx0D9jy8oYrfIQOw8yQsbZcVAPl8oiEA3yECUTI755DzJQA/wVUHWc8dAQ/SlYXKYxkA="}},
-    "total_import_excess_wh": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "4ky0KLXBwkBgmYkxyNS3QBxYCKSz27pAn4jGifQatECcRWFH9hyxQFlR4QIwhqVAvJV3yBwgpUAYjQLq0P6XQNZshEgX071AWK2QspR7tEA="}},
+    "total_cost_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "nweV5PU6KUDZjIIEWJUnQCEYppqmVyRAPIsT4O0BKEA5Jq1uct8pQNqMTN8DQSRA9Ibg4U6PJkC40/ybcxsoQP+0hltzqitAVmM7Cm05KkA="}},
+    "total_revenue_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "azcwalWZ4z8M58d25wrUP/AHewLvt+U/ME6dVa9B1T/AcFQevkjgP6UnipP1E+E/IWSTESWrxz9dC7utksanPwIA3goiu9o/V743auIS3D8="}},
+    "total_balance_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "KATyjWABKEChTczIAPUmQKJnfqon/CJAyqBmZeBXJ0At38eM5tooQGDqE4bELyNAYzmaTaIwJkCtGE8JrQMoQP/EL0ua1CpAY6Xp9tVYKUA="}},
+    "total_losses_wh": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "D7Ni302qxkAXfuQmFN7HQHJ51psr+sNAtjLy9KETx0D9jy8oYrfIQOw8yQsbZcVAPl8oiEA3yECUTI755DzJQJmhtThPisdAMyNCtiF+xkA="}},
+    "total_import_excess_wh": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "4ky0KLXBwkBgmYkxyNS3QBxYCKSz27pAn4jGifQatECcRWFH9hyxQFlR4QIwhqVAvJV3yBwgpUAYjQLq0P6XQFOcfPESY75AfmF7xtxCt0A="}},
     "total_export_curtailed_wh": {"$shared": "s0"}
    }
   },
@@ -280,10 +280,10 @@
     "shared_heat": true
    },
    "result": {
-    "total_cost_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "PsdPmbN/IEBXJW49QkEkQAxbtB+PtCNAz53aAK5nIkAZdmz+NAUiQJptkiUPUh1A7h0wXdxRHUBSsuQmeBchQLHBqjRhyiVAdgGqAIdzI0A="}},
-    "total_revenue_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "Hu/UmdaQ1D/FbU3uqnLWP/5je3q/dN8/Gojtt2EAyj97KH3qrqbVPwDQxHAKeNA/z0H48HQ4zz/9OZhvuD7XP7vNzcYoV+s/8qe8HTsd5j8="}},
-    "total_balance_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "ij8CyVm2H0DpufvlrI0jQOx/4CPpuCJAr+f6eaz/IUDVjBiH/1chQJoghn6OShxA4FuotRhYHECC8Gdjgl0gQNXkPajuFCRA9zbOTrMRIkA="}},
-    "total_losses_wh": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "+Y8b9TtTxUA0UwSMOU7MQEqqvNXNAsBAIKOoYQ3GxEADNekaFATDQA3aX2ppObpA8EiUgRgDwED8x8aHg2HEQBpqEx9Vws5AToYLNoqvwEA="}},
+    "total_cost_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "PsdPmbN/IEBXJW49QkEkQAxbtB+PtCNAz53aAK5nIkAZdmz+NAUiQJptkiUPUh1A7h0wXdxRHUBSsuQmeBchQAHYAz/03SVAQe3ZwtsPJUA="}},
+    "total_revenue_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "Hu/UmdaQ1D/FbU3uqnLWP/5je3q/dN8/Gojtt2EAyj97KH3qrqbVPwDQxHAKeNA/z0H48HQ4zz/9OZhvuD7XP8i1NiyOcOs/7ypLTfLB5T8="}},
+    "total_balance_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "ij8CyVm2H0DpufvlrI0jQOx/4CPpuCJAr+f6eaz/IUDVjBiH/1chQJoghn6OShxA4FuotRhYHECC8Gdjgl0gQKRsQFzrJiRAkjoFnryzI0A="}},
+    "total_losses_wh": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "+Y8b9TtTxUA0UwSMOU7MQEqqvNXNAsBAIKOoYQ3GxEADNekaFATDQA3aX2ppObpA8EiUgRgDwED8x8aHg2HEQE5VbRFAws5Amr5kkMrExkA="}},
     "total_import_excess_wh": {"$shared": "s0"},
     "total_export_curtailed_wh": {"$shared": "s0"}
    }
@@ -296,11 +296,11 @@
     "shared_heat": true
    },
    "result": {
-    "total_cost_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "OAJPkpBxLECaM1pTaq8pQILAkp6qTSxATbrA2M70LECIorwEPwArQCiEkgv4kCxAyi1StojaMEBSiqFarPcvQAPDu5iIpyxAE/AnY8IjMkA="}},
-    "total_revenue_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "fpjBEA676T+raO3R39XqP7Kt+PGbAeo/NGl7e6oh6T9eXo6jRvnxP9J6X9u/r+w/VmkcRI0q6z+OJjq/PQLoP6nwN5mAlNs/aZgFgLNu6D8="}},
-    "total_balance_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "sOhCsd/VKkAPXTtWDAIoQKc1c9+QrSpAugMJMbRiK0C81kowFsEoQHuM3A38xSpAf0oxTDQBMEDp561+iHcuQH4D8pPkyitAUMMnx0xgMUA="}},
-    "total_losses_wh": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "XIneWDkV30B/mjUOsKTeQOkRSCCYSN1Aok0MWFhn30DOAxIxz1vaQIlQU0hThtxAgSjw1PX13kCvr0tCOOHfQFNRO1Gavd1AkPoglEOl4UA="}},
-    "total_import_excess_wh": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHA9AAAAAAAAAAAAAAAAAAAAANqsU234jJ9AsqEQm+QWmEA="}},
+    "total_cost_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "OAJPkpBxLECaM1pTaq8pQILAkp6qTSxATbrA2M70LECIorwEPwArQCiEkgv4kCxAyi1StojaMEBSiqFarPcvQM3CdGH3Hi9A34CfjetpMkA="}},
+    "total_revenue_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "fpjBEA676T+raO3R39XqP7Kt+PGbAeo/NGl7e6oh6T9eXo6jRvnxP9J6X9u/r+w/VmkcRI0q6z+OJjq/PQLoP6UzpBTgatw/I0wE54hq6j8="}},
+    "total_balance_eur": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "sOhCsd/VKkAPXTtWDAIoQKc1c9+QrSpAugMJMbRiK0C81kowFsEoQHuM3A38xSpAf0oxTDQBMEDp561+iHcuQDChz2CgOy5Afl5nRpeWMUA="}},
+    "total_losses_wh": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "XIneWDkV30B/mjUOsKTeQOkRSCCYSN1Aok0MWFhn30DOAxIxz1vaQIlQU0hThtxAgSjw1PX13kCvr0tCOOHfQDk8uZzT3ORAap3bV/I+4kA="}},
+    "total_import_excess_wh": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHA9AAAAAAAAAAAAAAAAAAAAAFirRvgKRpVAZqt+oTHumEA="}},
     "total_export_curtailed_wh": {"$shared": "s0"}
    }
   },
@@ -392,10 +392,10 @@
     "shared_heat": false
    },
    "result": {
-    "total_cost_eur": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "keFJbePqxj+HHSOGFzc0QA=="}},
-    "total_revenue_eur": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "uhXy9XNIwj8eCezr8jQOQA=="}},
-    "total_balance_eur": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "XC9f3b2Joj9jnKUoeXAwQA=="}},
-    "total_losses_wh": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "yN1cjbE180A68TNWZznuQA=="}},
+    "total_cost_eur": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "keFJbePqxj/TrEnDjoA2QA=="}},
+    "total_revenue_eur": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "uhXy9XNIwj/dWKO2RvsOQA=="}},
+    "total_balance_eur": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "XC9f3b2Joj+3QXXsJaEyQA=="}},
+    "total_losses_wh": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "yN1cjbE180DLLQriYd/wQA=="}},
     "total_import_excess_wh": {"$shared": "s3"},
     "total_export_curtailed_wh": {"$shared": "s3"}
    }

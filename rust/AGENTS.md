@@ -11,7 +11,7 @@ never edited. Read these before porting anything:
 
 ## Reference
 
-- Commit `4b3ac88911852e6dea6b5954b720609c171d1bb5`, Python 3.13 with the libraries of
+- Commit `d7ec2cbeddcde44327d22a8e899880f965bcbf5c`, Python 3.13 with the libraries of
   `uv.lock`.
 - Platform: x86-64, glibc, AVX2 (the machine the golden cases are recorded on). Results
   on other platforms are not a goal yet.
@@ -32,7 +32,7 @@ Python runs in an environment outside the workspace. Never use, create or delete
 environment):
 
 ```bash
-export UV_PROJECT_ENVIRONMENT="$HOME/.cache/eos-venv"
+export UV_PROJECT_ENVIRONMENT="$HOME/.cache/eos-venv-d7ec2cbe"
 uv run --frozen --no-sync python -m parity.record --list
 uv run --frozen --no-sync python -m parity.record <target>
 uv run --frozen --no-sync python -m parity.record --check all
@@ -40,8 +40,8 @@ uv run --frozen --no-sync pytest parity -p no:cacheprovider
 cd rust && cargo test && cargo clippy --all-targets && cargo fmt --check
 ```
 
-`akkudoktoreos` is imported from the main checkout (`/srv/dev/projects/ha/EOS/src`),
-which is the same reference code. The recorder verifies that on every run: the import
+`akkudoktoreos` is imported from a separate checkout of the reference commit
+(`~/.cache/eos-reference-d7ec2cbe`). The recorder verifies that on every run: the import
 location must be a git checkout whose files below `src/`, `tests/` and `uv.lock` are
 those of the reference commit, every library must have its locked version, and every
 module a target loaded must be a file of the reference, of a locked library with the
@@ -50,7 +50,7 @@ bytes that were installed, of the standard library or of `parity/`
 the shared environment is edited. It starts itself again with a fixed environment, so
 variables of your shell do not reach a recording. Third-party sources (numpy, scipy, pvlib,
 scikit-learn, statsmodels, pendulum, pydantic) are in
-`$HOME/.cache/eos-venv/lib/python3.13/site-packages`.
+`$HOME/.cache/eos-venv-d7ec2cbe/lib/python3.13/site-packages`.
 
 ## A work package
 

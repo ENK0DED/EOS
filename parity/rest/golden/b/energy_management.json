@@ -3,22 +3,22 @@
  "case": "b/energy_management",
  "description": "Energy management and optimization requests that fail validation, and the hourly run at the last start hour and with a valid ngen on the same input.",
  "reference": {
-  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
   "python": "3.13.13",
-  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "lock": "f4308e1a7c924b50e665dd134cec9d59c572392790a48d5d74553b9fb1c0676f",
   "libraries": {
    "numpy": "2.4.6",
    "numba": "0.68.1",
    "llvmlite": "0.50.0",
    "scipy": "1.17.1",
-   "pandas": "3.1.1",
+   "pandas": "3.1.2",
    "scikit-learn": "1.9.1",
    "statsmodels": "0.15.0",
-   "pvlib": "0.16.1",
+   "pvlib": "0.16.2",
    "pendulum": "3.3.0",
    "pydantic": "2.14.4",
    "pydantic-core": "2.50.5",
-   "fastapi": "0.162.0"
+   "fastapi": "0.168.4"
   },
   "platform": {
    "system": "Linux",
@@ -48,7 +48,7 @@
  "startup": {
   "files": {
    "EOS.config.json": {
-    "text": "{ \"general\": { \"version\": \"0.4.0rc7.dev2612111285354784\" } }"
+    "text": "{ \"general\": { \"version\": \"0.4.2.dev2612280362093933\" } }"
    }
   },
   "outgoing": []
@@ -112,7 +112,7 @@
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/energy-management/run\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body.11: JSON decode error\",\"instance\":\"/v1/energy-management/run\"}"
     }
    },
    "files": {},
@@ -141,11 +141,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "148"],
+     ["content-length", "195"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/energy-management/run\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body: Input should be a valid dictionary or object to extract fields from\",\"instance\":\"/v1/energy-management/run\"}"
     }
    },
    "files": {},
@@ -174,11 +174,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "148"],
+     ["content-length", "195"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/energy-management/run\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body: Input should be a valid dictionary or object to extract fields from\",\"instance\":\"/v1/energy-management/run\"}"
     }
    },
    "files": {},
@@ -207,11 +207,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "148"],
+     ["content-length", "195"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/energy-management/run\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body: Input should be a valid dictionary or object to extract fields from\",\"instance\":\"/v1/energy-management/run\"}"
     }
    },
    "files": {},
@@ -239,11 +239,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "148"],
+     ["content-length", "195"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/energy-management/run\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body: Input should be a valid dictionary or object to extract fields from\",\"instance\":\"/v1/energy-management/run\"}"
     }
    },
    "files": {},
@@ -272,11 +272,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "148"],
+     ["content-length", "171"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/energy-management/run\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body.parity_extra: Extra inputs are not permitted\",\"instance\":\"/v1/energy-management/run\"}"
     }
    },
    "files": {},
@@ -305,11 +305,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "148"],
+     ["content-length", "166"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/energy-management/run\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body.soc: Input should be a valid dictionary\",\"instance\":\"/v1/energy-management/run\"}"
     }
    },
    "files": {},
@@ -338,11 +338,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "148"],
+     ["content-length", "221"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/energy-management/run\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body.forecasts.pv_forecast_wh.0: Input should be a valid number, unable to parse string as a number\",\"instance\":\"/v1/energy-management/run\"}"
     }
    },
    "files": {},
@@ -408,7 +408,7 @@
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/optimize\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body.11: JSON decode error\",\"instance\":\"/v1/optimize\"}"
     }
    },
    "files": {},
@@ -437,11 +437,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "135"],
+     ["content-length", "182"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/optimize\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body: Input should be a valid dictionary or object to extract fields from\",\"instance\":\"/v1/optimize\"}"
     }
    },
    "files": {},
@@ -470,11 +470,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "135"],
+     ["content-length", "182"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/optimize\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body: Input should be a valid dictionary or object to extract fields from\",\"instance\":\"/v1/optimize\"}"
     }
    },
    "files": {},
@@ -503,11 +503,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "135"],
+     ["content-length", "182"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/optimize\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body: Input should be a valid dictionary or object to extract fields from\",\"instance\":\"/v1/optimize\"}"
     }
    },
    "files": {},
@@ -535,11 +535,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "135"],
+     ["content-length", "182"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/optimize\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body: Input should be a valid dictionary or object to extract fields from\",\"instance\":\"/v1/optimize\"}"
     }
    },
    "files": {},
@@ -568,11 +568,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "135"],
+     ["content-length", "158"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/optimize\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body.parity_extra: Extra inputs are not permitted\",\"instance\":\"/v1/optimize\"}"
     }
    },
    "files": {},
@@ -601,11 +601,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "135"],
+     ["content-length", "158"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/optimize\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body.start_solution: Input should be a valid list\",\"instance\":\"/v1/optimize\"}"
     }
    },
    "files": {},
@@ -634,11 +634,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "132"],
+     ["content-length", "164"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/optimize\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"query.start_hour: Input should be less than or equal to 23\",\"instance\":\"/optimize\"}"
     }
    },
    "files": {},
@@ -667,11 +667,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "132"],
+     ["content-length", "166"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/optimize\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"query.start_hour: Input should be greater than or equal to 0\",\"instance\":\"/optimize\"}"
     }
    },
    "files": {},
@@ -700,11 +700,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "132"],
+     ["content-length", "187"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/optimize\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"query.ngen: Input should be a valid integer, unable to parse string as an integer\",\"instance\":\"/optimize\"}"
     }
    },
    "files": {},
@@ -836,7 +836,7 @@
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/optimize\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body.11: JSON decode error\",\"instance\":\"/optimize\"}"
     }
    },
    "files": {},
@@ -865,11 +865,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "132"],
+     ["content-length", "179"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/optimize\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body: Input should be a valid dictionary or object to extract fields from\",\"instance\":\"/optimize\"}"
     }
    },
    "files": {},
@@ -898,11 +898,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "132"],
+     ["content-length", "179"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/optimize\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body: Input should be a valid dictionary or object to extract fields from\",\"instance\":\"/optimize\"}"
     }
    },
    "files": {},
@@ -931,11 +931,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "132"],
+     ["content-length", "179"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/optimize\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body: Input should be a valid dictionary or object to extract fields from\",\"instance\":\"/optimize\"}"
     }
    },
    "files": {},
@@ -963,11 +963,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "132"],
+     ["content-length", "179"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/optimize\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body: Input should be a valid dictionary or object to extract fields from\",\"instance\":\"/optimize\"}"
     }
    },
    "files": {},
@@ -996,11 +996,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "132"],
+     ["content-length", "155"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/optimize\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body.parity_extra: Extra inputs are not permitted\",\"instance\":\"/optimize\"}"
     }
    },
    "files": {},
@@ -1029,11 +1029,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "132"],
+     ["content-length", "130"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/optimize\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body.ems: Field required\",\"instance\":\"/optimize\"}"
     }
    },
    "files": {},
@@ -1062,11 +1062,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "132"],
+     ["content-length", "161"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/optimize\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body.temperature_forecast: Input should be a valid list\",\"instance\":\"/optimize\"}"
     }
    },
    "files": {},
@@ -1094,11 +1094,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "132"],
+     ["content-length", "126"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/optimize\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body: Field required\",\"instance\":\"/optimize\"}"
     }
    },
    "files": {},
@@ -1127,11 +1127,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "132"],
+     ["content-length", "126"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/optimize\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body: Field required\",\"instance\":\"/optimize\"}"
     }
    },
    "files": {},
@@ -1141,7 +1141,11 @@
   }
  ],
  "shutdown": {
-  "files": {},
+  "files": {
+   "EOS.config.json": {
+    "text": "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"version\": \"0.4.2.dev2612280362093933\"\n    },\n    \"pvforecast\": {\n        \"adaptive\": {\n            \"weather_models\": [\n                \"best_match\",\n                \"icon_d2\"\n            ]\n        }\n    }\n}"
+   }
+  },
   "outgoing": []
  }
 }

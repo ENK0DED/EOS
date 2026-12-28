@@ -4,22 +4,22 @@
  "function": "parity.targets.weather:update_data",
  "description": "GET and cache calls, exceptions and every stored weather field. Times are UTC seconds, numeric columns float64 with null positions separate. BeautifulSoup table markup omitted.",
  "reference": {
-  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
   "python": "3.13.13",
-  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "lock": "f4308e1a7c924b50e665dd134cec9d59c572392790a48d5d74553b9fb1c0676f",
   "libraries": {
    "numpy": "2.4.6",
    "numba": "0.68.1",
    "llvmlite": "0.50.0",
    "scipy": "1.17.1",
-   "pandas": "3.1.1",
+   "pandas": "3.1.2",
    "scikit-learn": "1.9.1",
    "statsmodels": "0.15.0",
-   "pvlib": "0.16.1",
+   "pvlib": "0.16.2",
    "pendulum": "3.3.0",
    "pydantic": "2.14.4",
    "pydantic-core": "2.50.5",
-   "fastapi": "0.162.0"
+   "fastapi": "0.168.4"
   },
   "platform": {
    "system": "Linux",
@@ -60,27 +60,7 @@
   "s17": {"$nd": {"dtype": "<f8", "shape": [165], "zlib": "eNqV01ERwyAMBmAkVAISKgEJSKiDpdsEICESkICESkDCJCBh2+3Pw/5bjrUv37WkSUpJCK+rSXoTKixQocAMk6Otb5O4FUYywMfl40LxifIL9TtT6V4oH+e1+G71d/RHz5f92wgLbLDDAcMV+XB/kPaekJa3QoUbzHDdv/vOlEfJSjanjlIfG9WLjrY/gbT9ZG1/D7I7Dvmdf8i5Oo1UsjrnqTjx3np16h1/2hyro56cA8/szPs2mSeZ5PPilb7P/lek82xzEzFXxeYLDhhuOI8wQ4UdDhjv6QlSs8ON"}},
   "s18": {"$nd": {"dtype": "<f8", "shape": [165], "zlib": "eNpjYKAOMP95NKuf0cZhQ91tncI1gQ7xxk4HWBujHU68L01njUhy8F0Qvkg/Ks1B3in2jQxThsP+JMXc9HvpDn/bbaL38iQ5CEQXan0t9HRYuuvSljSvA/YMdAaXxF6mV152dCh+YvTpRGq0w4+VJ9LfSmU48Ezw/Vn+Mt2BpTPrpfnBRIcjW847XT2V4NBfGXZPozbaobnfSIHtSaDD+s+XJX98c3Ko+B4qeOXGSrq7n7cmLvbtRhOHG0UzOg9pBzjMf6QkuYE/ysG7vVnugHeCQ3WcIvdP9SSHp5x528+XJTpwlj98NLUxzkElio/jEFeww/PXkjHZNTYOGtMV309KaKW7+ytrCzxWXnZweD4jL/b2kxiHlRu0U1f4pjlEm77c87Imy8Fl8U9N7aoch0k9jQqL4jMduMVne57ISHb4JLqlPOt6hAPrlPDmHeccHBgGCOw2vaL2KMXCQVhQYHXoxFAHG/PzTS7WiQ6v63pWNpckOdwSlI58/CLJIf/u0V0neBIcPqq4+n2vinZoe5s4gcMt2GE3m2z4o2ibAXO/nlRV5s8cYwcX+fm2hZcCHC6FPa5oyIp2ePfaxpL/YJLDr566WC6GdIfU7z6NMi5pDtVNtek1NkkO3w5cePSBM8xhJ6dU2D5jqwFz/53t7r1MUQYOv4UaH0t/DXRQ17lcxJiW5OA4c+++uh05Djr/nZcWvC90mHV/lpkDf7EDk2ruoRqWPAfNZ90f9V2THNbUPVf/auyK0/0AHvPqig=="}},
   "s19": {"$nd": {"dtype": "<f8", "shape": [165], "zlib": "eNpjYKAt0JNYvF8phdmh8+XCH+xXjBwmnV3ne3ils4Op0AFpaYswh5KsbYGlIrEODIMEsKhbrj+s5+zw72J/SHldjIPJe5ZNJipug8Z9wx0cDdwz7bNdoMPNM2/m9rOHO0ic6xE3EQt1KFltkDqdOcwhZEO34lX1AAf7ohmSt1Y7OdTm8uWphGsMuvjxcJ4yf81rE4enzn+XKfhKOzSsmlQmvVFwyKWjMzM/rTN4quzwaCP/7KitDg7XurTuNcY4OUwVExFpPWc7aP3zrrP4+C5uV4fNMe79qe8SHVyWS2gIZBQ43LfkbH0fWuFwb8nVLWzSJQ5TznYtMOvLdOjROLghfyYXTv8AAOyVYt8="}},
-  "s20": {"$nd": {"dtype": "<f8", "shape": [165], "zlib": "eNpjYKAOMP95NKuf0cZhQ91tncI1gQ7xxk4HWBujHd7d9v3hbZbkoCB87OQF11SHpffrPvfcSHUQPPfn/4VlyQ4TmN/VNT+LdhCILtT6WujpsHTXpS1pXgfsGegMLom9TK+87OjwePpDbc/7EQ6uN3uKq18kOehlqB9f1JHqwNKZ9dL8YKLDkS3nna6eSnDorwy7p1Eb7dDcb6TA9iTQYf3ny5I/vjk5VHwPFbxyYyXd3c9bExf7dqOJw42iGZ2HtAMc5j9SktzAH+Xg3d4sd8A7waE6TpH7p3qSw1POvO3nyxIdOMsfPpraGOegEsXHcYgr2OH5a8mY7BobB43piu8nJbTS3f2VtQUeKy87OMSFmVqsaYlwWGG04Pwi8yQHq9Jpx08IpDmonXzPNnNmusPCdTlbcj+lOvC9bqo9szXR4f9jz1c72SMcWKeEN+845+DAMEBgt+kVtUcpFg7CggKrQyeGOhgecZvAFJjgYM0XuoVRKslhrkGnwLNVSQ75d4/uOsGT4PBRxdXve1W0Q9vbxAkcbsEOu9lkwx9F2wyY+/WkqjJ/5hg7uMjPty28FOBwKexxRUNWtEO1NdvbfXZJDuknfjDLG6Y62Mt9+Dk3NsXBNJBr0fNXCQ7fDlx49IEzzGEnp1TYPmOrAXP/ne3uvUxRBg6/hRofS38NdDgomyl9e3aCQ9PGZUG6FakOnWIfHbddSXWIOdFzex+wPIoObP4m8yPeweQV17OMleEO3xqN3nz854LT/QBG/vFg"}},
-  "s21": {"$nd": {"dtype": "<f8", "shape": [144], "zlib": "eNp9U1tuwzAM06G6vxXQuveyR15Nstv4aD7a0IU0QA5rfghbEkVTSsTlm/IXctixfO1Ytx3jGdjpua7IPxtuWs+8yjj6BfrEi/G/WvxTdZUTsLO6D8t7wv2N8jLu+eyXPc7vQOr9vo511DrqK+gTo/I3neTv/+FdbR70dQYu4N2u6+NcmJer8ZNnMp29+UUfH4B3iN8CD8BE/FHrmq/ukyHnTh1Nz6B+/8FBddde58i8nHVv0zBmReZxj+lTme08aR19LavOg3NgvM2TPKO+t9A3+BlH3N/j/KZ7RD1NL/qVRd/JeCy6F9Sbi/kwKX/z6Wx+2Hs4l/Zfd/kDRXN/1w=="}},
-  "s22": {"$nd": {"dtype": "<f8", "shape": [144], "zlib": "eNqFkzsOwkAMRF1SUlIjCoQQBQUIic/yhwRCwuc+ezSOxBEQZGxpDIE0T7Yc79g7K/L6VuENaZaMiOMS+S6oXwPxpuQ9BwtmPIEH8MgU5GUBbsEJOEf93OkZIU7ANfI6xwxsgR1wz3pkxzoFDDnr0/gfY8H/xdTNe0aMOWNAfgjW3Z5riBN3jutvOnX/Z6bqsrkypvXNeK+i+nfuflZ8PzIA2+BjVrKHeOrmTiv25Oj1+T37OY3qv5z9KReuC1fwxpTrd1adZ/oKPs/8oHWuvmrej3zK78383Xf+GbOvbN+J66fvYFPB9LdPvI+sXn2h73TNfTU2H23DE2gkcx0="}},
-  "s23": {"$nd": {"dtype": "<f8", "shape": [144], "zlib": "eNrd0jEKwjAUxvGMjg4OHRykBCnSQbRoi2gz6KBgUYv3ydE8kkcQzT+CH7iIg/iWH0lIXt5LjLlH5R6YFS5xgAYrGT+DcRf7mGAPRzjEOZY4QYcbLMRM8tsw9uzza72vRCJ1xPNmsq+UvPF+Y1lfvMnzaVzrYKwjlftucRd0h9d++T3zZzwGL2hOzEdbWa/l/XJ5Pyv/I5O+aL9yqSOVc6z8m86X+/mj4Rvq1PeJ/3769324ASxfJ3k="}},
-  "s24": {"$nd": {"dtype": "<f8", "shape": [144], "zlib": "eNrdkzsOwjAMhj0yMnTowICqClUVAy+JhwQNMPBGPKtymx6tR+IICPo7Un61FyDLJ8exEzu/Rb4rMT/IFDyXNBnsDXhw7eJZMt+D6n/An2L/SvErsA3GoAcGYAecgwuKU39E8Q2iEPt41xL2AHwnUrlm6Med6kGdklbXZ/Pru0fgBNzi3AlE3+XlstB+6n9k7r7cYF9cf27oXq1Pqf36t2X/sU4HUq2LujzKiHSncS26R883SZ9d+g/dHxpHZ1aPAeXzYYdgz9WT1duO5vLozme+xrmxqc4b03vDmjp9mseA5rBJtk+2Zz60yUQY"}},
-  "s25": {"$nd": {"dtype": "<f8", "shape": [144], "zlib": "eNp7WCWyjt3rjMPDUXqUHqVHaTrTAHP49LA="}},
-  "s26": {"$nd": {"dtype": "<f8", "shape": [144], "zlib": "eNpjYBgI4OgAoSNx0AIOqOo/2NPGHTJQe5wJuIdcmsqgwQm7PQ0RNHL/KD1K05YGABhCQfA="}},
-  "s27": {"$nd": {"dtype": "<f8", "shape": [144], "zlib": "eNpjYBgF9AMf7FFpBgc0PpH6cNGjYGimh5ELADgSCug="}},
-  "s28": {"$nd": {"dtype": "<f8", "shape": [144], "zlib": "eNpjYBgFo2AUjIKBAQAEgAAB"}},
-  "s29": {"$nd": {"dtype": "<f8", "shape": [144], "zlib": "eNpTP3+hoar3hz3LfsMj7j5/7H/b3vXVivtrrzP5a+fE63/tw8/mVD6T/WuvoFoov7jsr/0HHm3/OTt+28dPWmnTs/avvWr2RKcDb37bC056cPZu5x+ctJ6I5sO2kH/2/3boR/5W+wunYeKrr1Rmy2j8sz/xTDxk3vb/9i/s7hb2LPhv7y3oKtX05Z99h+UEg2lM/+H0k2Rvm+2mDA79iiFzrosxOcTlarW+ZGZ2mMZnrHc8h9EhOWWJTtY1BjitWxP7vfnTP7h/ntWUHo0//9ee+U5bbJDRfwz/kOqv/X2rPk+L/2O/dl/Q1CrO3/Zq1Q8EuJ/+sv8dvcbjS8Zve2kJ5z/iQv/s38k53lur/xfOv9yoor06hsEhfflLFxVXRofpm5KMdrMxOMwIbWXkSWVwmNDdv/L04/9wd1ZczHzFF/UXg4a5H+YemPsI+QPd/czH4ts3CCPSwd95c95HKP6Fu1tD024j353f9r/1bSYv+fnLfqOIC7dv8z+4eu0Pl3Y5VP6FmzOhNOOy5tE/9pw+r//Ipf62f5b059aNYz/h9EErxuAd3T/gtMniSq2ypd/tb27oWcb1+jucj4t+2R5s5Cv13X75ko5F/jbf7LODLnFzVX+137c738S/7au9tROv6Ybar/ZrJ7G8NDvzxV7u8e85e6W+2MtP/L1n/p6v9nI/lYrjLb/bW0eYcAfN+WEvwqRXsufcd/vTLm+zTE7+sN/Eqrt3o8xP+9nHcvj1C37a84jGHZnb88O+eQVrl87tHxj+if22eEG66C8M2lP2s3brpl9wf7omyNdPkv9pX8Z0ReDjWqD7o9KLPy74Drcf5h5ltndpVwN+2OtvLnRq4P9pf8Kh1eXP9Z/2elMXuW9j+W1/TGmbp9HZ3/aaB1XXr1n42/5pmt/7vRt+2Qdz6rAtz/pl/8N6rf9uTYS7YPbCaI5ivan1mT/t+2f4HIz8+9M+aHX0dTf3Xxh8GC3y9bXQR7ef9idvHpU6sRvhD5j/sz3ebNYU/2Uvz+/lyRjxy171xl7HXW2IfADjw9wLAPEtS1k="}},
-  "s30": {"$nd": {"dtype": "<f8", "shape": [144], "zlib": "eNpLYdN6fL9dzSFsz8TKJ/7KDkUBh3xu75ckmoboE8agIfKcUPqnPXaa0wE7LengXvST/6W4AtxdMBomDqMJuQuXO7DLk09j978kTv+g8wmFJ3HhTCyNKz4w44c4+4g3jzL3kqoOYT8DFFDmXtzmU0ozoAFc8UBpOJBHE0736OkcRqdAyxeIvCYGDQAkQC71"}},
-  "s31": {"$nd": {"dtype": "<f8", "shape": [144], "zlib": "eNp1kz1OAzEQhX2EFBxgCwoKGgIIkBAyQdAgBISfICoXISH8JCZAah+BI/goPoqPkCOA8OeVZhDbfHrjN7M7u2+N+bnCtTW/102hhYZ6uIL9wkQ9DagPVP+lrKfbwjgsdG/4XvFN0S/QF17ga+b0vRd+wQDjXPoCXEJfybzMfd0jnHDfJ8n8wF5jiI4jyQwtc9Kz3C+yn5nxnOwXoeW5lugGX6I/qf4Mg5d9Sc1zitUf1DwLnZfa4nNT+V3q/PqezQnsK70KD+A63IRduAf34bbsC4foLbgLdzg/kjmrbHN9j75D99Cn8Bwec74BO3CN/Hyy/wKi3Qd5Xai+FZnPjM+cMQ+/gx3YkGtL3tJQ/j+1XvMZyJ+ZyP+ozdFMfr82d16eNypf9dwrv1F9WdH8k8f4l98C24/Z"}},
-  "s32": {"$nd": {"dtype": "<f8", "shape": [144], "zlib": "eNqtklEKwCAMQz3IPqSUIkVkR/D+pxoD97FAMbr580AoaZOkdL/a04s+WAYNqEAhqZN/A/1nnzZ4Tthg3sl7bPMeCfww0HPYL2KFOdZ//SkXNoeIbG9QPwOPTeZJryzIZ9Vf+cgcUMgesf3WRX2Wq76XYM/SL6AoON0="}},
-  "s33": {"$nd": {"dtype": "<f8", "shape": [144], "zlib": "eNqdk1EKwCAMQz3GPvYhRUREZLvB7n+qsaEMAiF1/jwqSJO0hvCccr0IdXDWCWiD0UlzMkPfqaMNdsIT2OFdJSykL94nQuU3Cx+sZjqUHjYnW5xTgv6o8xBk+bNcbVHvTsh8sL1Se8Hyz6RPct4zP5uo0V8XbMD4cx/M+Z+jmAvyy/kGlcw44w=="}},
-  "s34": {"$nd": {"dtype": "<f8", "shape": [144], "zlib": "eNpjYAABCQcwxaCARivhoBXIpJWIpFVw0OjyalBaAwetRsAcavkPXZ8MGq1ApD/ViPS/EpX9oURivJGbTtDDRQIHLUImLUAmLUEhLUOAT0gcl39w6ZchEF8yBGgJOtEyBN0NABu0NGc="}},
-  "s35": {"$nd": {"dtype": "<f8", "shape": [144], "zlib": "eNqVU9sNxDAI82gscI+mabpORmO0O10BCauovfxYEAKGGOB75kPwO8uB2g6Ubv7NbEIdGWW/h0oY/o3qrgdO4zXfGcX84nH+fmTbEYRxP877+bsvz2d8pGX+oD7CtjjtNAerjz3zrLDie7cPnr+2Yv4vw2f+B49Hpzz9fP6lrvx+ZLvCeF/oBcYXxhemd9e9Wpwu+d9cf5F3Pe/vqh8p+IZeeq7j9ZX7KPSvvLdr5hf5i/mh0NG82Ael/4k50P6C96AF3w8mLYt4"}},
-  "s36": {"$nd": {"dtype": "<f8", "shape": [144], "zlib": "eNpjYACCC/0ODPSgb6DRD6D0CzT6A4n0DzSaYQKEZkGjOWhE86DRuNSxkEgTax+5tACRNA+J/uShES1AJs1Do/imlr+pHf6k0rjSHwMO+geOfIcrf75Ay+9INAAwpZjF"}},
-  "s37": {"$nd": {"dtype": "<f8", "shape": [144], "zlib": "eNqV02ERgzAMBeBIQAISkICESqiDpVOAhEiohEpAQiVMQiVsu7384B05Bn++Kw0vuR4V+TxN1y9S4QYNKkxwDfT9fFG3wJkU+Hr8nKh+pXylea80Wivlca7Xd+9fMB+9n8rRGW6wwQ4HlCfysN5J/05Jz63QYIYJLuU4d6IcIyvZgj5Gc2TqNwf6+Qjp58n6+e5kDxx6nj/0Xp9GGlmD/2kL6qP9GvTb/7QF1kC7eQ8iU3Df88V9OunzBlohqsw="}},
-  "s38": {"$nd": {"dtype": "<f8", "shape": [144], "zlib": "eNpjYKAOMP95NKuf0cZhQ91tncI1gQ7xxk4HWBujHU68L01njUhy8F0Qvkg/Ks1B3in2jQxThsP+JMXc9HvpDn/bbaL38iQ5CEQXan0t9HRYuuvSljSvA/YMdAaXxF6mV152dCh+YvTpRGq0w4+VJ9LfSmU48Ezw/Vn+Mt2BpTPrpfnBRIcjW847XT2V4NBfGXZPozbaobnfSIHtSaDD+s+XJX98c3Ko+B4qeOXGSrq7n7cmLvbtRhOHG0UzOg9pBzjMf6QkuYE/ysG7vVnugHeCQ3WcIvdP9SSHp5x528+XJTpwlj98NLUxzkElio/jEFeww/PXkjHZNTYOGtMV309KaKW7+ytrCzxWXnZweD4jL/b2kxiHlRu0U1f4pjlEm77c87Imy8Fl8U9N7aoch0k9jQqL4jMduMVne57ISHb4JLqlPOt6hAPrlPDmHeccHBgGCOw2vaL2KMXCQVhQYHXoxFAHG/PzTS7WiQ6v63pWNpckOdwSlI58/CLJIf/u0V0neBIcPqq4+n2vinZoe5s4gcMt2GE3m2z4o2ibAXO/nlRV5s8cYwcX+fm2hZcCHC6FPa5oyIp2ePfaxpL/YJLDr566WC6GdIfU7z6NMi5pDtVNtek1NkkO3w5cePSBM8xhJ6dU2D5jK5LdDwBk38r1"}},
-  "s39": {"$nd": {"dtype": "<f8", "shape": [144], "zlib": "eNpjYKAt0JNYvF8phdmh8+XCH+xXjBwmnV3ne3ils4Op0AFpaYswh5KsbYGlIrEODIMEsKhbrj+s5+zw72J/SHldjIPJe5ZNJipug8Z9wx0cDdwz7bNdoMPNM2/m9rOHO0ic6xE3EQt1KFltkDqdOcwhZEO34lX1AAf7ohmSt1Y7OdTm8uWphGsMuvjxcJ4yf81rE4enzn+XKfhKOzSsmlQmvVFwyKWjMzM/rTN4quzwaCP/7KitDg7XurTuNcY4OUwVExFpPWdLsX8ATf1Jxw=="}},
-  "s40": {"$nd": {"dtype": "<f8", "shape": [144], "zlib": "eNpjYKAOMP95NKuf0cZhQ91tncI1gQ7xxk4HWBujHd7d9v3hbZbkoCB87OQF11SHpffrPvfcSHUQPPfn/4VlyQ4TmN/VNT+LdhCILtT6WujpsHTXpS1pXgfsGegMLom9TK+87OjwePpDbc/7EQ6uN3uKq18kOehlqB9f1JHqwNKZ9dL8YKLDkS3nna6eSnDorwy7p1Eb7dDcb6TA9iTQYf3ny5I/vjk5VHwPFbxyYyXd3c9bExf7dqOJw42iGZ2HtAMc5j9SktzAH+Xg3d4sd8A7waE6TpH7p3qSw1POvO3nyxIdOMsfPpraGOegEsXHcYgr2OH5a8mY7BobB43piu8nJbTS3f2VtQUeKy87OMSFmVqsaYlwWGG04Pwi8yQHq9Jpx08IpDmonXzPNnNmusPCdTlbcj+lOvC9bqo9szXR4f9jz1c72SMcWKeEN+845+DAMEBgt+kVtUcpFg7CggKrQyeGOhgecZvAFJjgYM0XuoVRKslhrkGnwLNVSQ75d4/uOsGT4PBRxdXve1W0Q9vbxAkcbsEOu9lkwx9F2wyY+/WkqjJ/5hg7uMjPty28FOBwKexxRUNWtEO1NdvbfXZJDuknfjDLG6Y62Mt9+Dk3NsXBNJBr0fNXCQ7fDlx49IEzzGEnp1TYPmMrkt0PALGJznc="}}
+  "s20": {"$nd": {"dtype": "<f8", "shape": [165], "zlib": "eNpjYKAOMP95NKuf0cZhQ91tncI1gQ7xxk4HWBujHd7d9v3hbZbkoCB87OQF11SHpffrPvfcSHUQPPfn/4VlyQ4TmN/VNT+LdhCILtT6WujpsHTXpS1pXgfsGegMLom9TK+87OjwePpDbc/7EQ6uN3uKq18kOehlqB9f1JHqwNKZ9dL8YKLDkS3nna6eSnDorwy7p1Eb7dDcb6TA9iTQYf3ny5I/vjk5VHwPFbxyYyXd3c9bExf7dqOJw42iGZ2HtAMc5j9SktzAH+Xg3d4sd8A7waE6TpH7p3qSw1POvO3nyxIdOMsfPpraGOegEsXHcYgr2OH5a8mY7BobB43piu8nJbTS3f2VtQUeKy87OMSFmVqsaYlwWGG04Pwi8yQHq9Jpx08IpDmonXzPNnNmusPCdTlbcj+lOvC9bqo9szXR4f9jz1c72SMcWKeEN+845+DAMEBgt+kVtUcpFg7CggKrQyeGOhgecZvAFJjgYM0XuoVRKslhrkGnwLNVSQ75d4/uOsGT4PBRxdXve1W0Q9vbxAkcbsEOu9lkwx9F2wyY+/WkqjJ/5hg7uMjPty28FOBwKexxRUNWtEO1NdvbfXZJDuknfjDLG6Y62Mt9+Dk3NsXBNJBr0fNXCQ7fDlx49IEzzGEnp1TYPmOrAXP/ne3uvUxRBg6/hRofS38NdDgomyl9e3aCQ9PGZUG6FakOnWIfHbddSXWIOdFzex+wPIoObP4m8yPeweQV17OMleEO3xqN3nz854LT/QBG/vFg"}}
  },
  "calls": [
   {
@@ -206,7 +186,7 @@
    "result": {
     "id": "ClearOutside",
     "enabled": true,
-    "outgoing": ["GET https://clearoutside.com/forecast/50.0/10.0?desktop=true", "GET https://clearoutside.com/forecast/50.0/10.0?desktop=true", "GET https://clearoutside.com/forecast/50.0/10.0?desktop=true"],
+    "outgoing": ["GET https://clearoutside.com/forecast/50.0/10.0?desktop=true", "GET https://clearoutside.com/forecast/50.0/10.0?desktop=true"],
     "errors": [null, null, null, null],
     "updated": true,
     "records": {
@@ -1065,29 +1045,7 @@
     ],
     "updated": true,
     "records": {
-     "time": [1729893600, 1729897200, 1729900800, 1729904400, 1729908000, 1729911600, 1729915200, 1729918800, 1729922400, 1729926000, 1729929600, 1729933200, 1729936800, 1729940400, 1729944000, 1729947600, 1729951200, 1729954800, 1729958400, 1729962000, 1729965600, 1729969200, 1729972800, 1729976400, 1729980000, 1729983600, 1729987200, 1729990800, 1729994400, 1729998000, 1730001600, 1730005200, 1730008800, 1730012400, 1730016000, 1730019600, 1730023200, 1730026800, 1730030400, 1730034000, 1730037600, 1730041200, 1730044800, 1730048400, 1730052000, 1730055600, 1730059200, 1730062800, 1730066400, 1730070000, 1730073600, 1730077200, 1730080800, 1730084400, 1730088000, 1730091600, 1730095200, 1730098800, 1730102400, 1730106000, 1730109600, 1730113200, 1730116800, 1730120400, 1730124000, 1730127600, 1730131200, 1730134800, 1730138400, 1730142000, 1730145600, 1730149200, 1730152800, 1730156400, 1730160000, 1730163600, 1730167200, 1730170800, 1730174400, 1730178000, 1730181600, 1730185200, 1730188800, 1730192400, 1730196000, 1730199600, 1730203200, 1730206800, 1730210400, 1730214000, 1730217600, 1730221200, 1730224800, 1730228400, 1730232000, 1730235600, 1730239200, 1730242800, 1730246400, 1730250000, 1730253600, 1730257200, 1730260800, 1730264400, 1730268000, 1730271600, 1730275200, 1730278800, 1730282400, 1730286000, 1730289600, 1730293200, 1730296800, 1730300400, 1730304000, 1730307600, 1730311200, 1730314800, 1730318400, 1730322000, 1730325600, 1730329200, 1730332800, 1730336400, 1730340000, 1730343600, 1730347200, 1730350800, 1730354400, 1730358000, 1730361600, 1730365200, 1730368800, 1730372400, 1730376000, 1730379600, 1730383200, 1730386800, 1730390400, 1730394000, 1730397600, 1730401200, 1730404800, 1730408400],
-     "weather_total_clouds": {"$shared": "s21"},
-     "weather_low_clouds": {"$shared": "s22"},
-     "weather_medium_clouds": {"$shared": "s23"},
-     "weather_high_clouds": {"$shared": "s24"},
-     "weather_visibility": {"$shared": "s25"},
-     "weather_fog": {"$shared": "s26"},
-     "weather_precip_type": ["None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None"],
-     "weather_precip_prob": {"$shared": "s27"},
-     "weather_precip_amt": {"$shared": "s28"},
-     "weather_preciptable_water": {"$shared": "s29"},
-     "weather_wind_speed": {"$shared": "s30"},
-     "weather_wind_direction": {"$shared": "s31"},
-     "weather_frost_chance": ["", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", ""],
-     "weather_temp_air": {"$shared": "s32"},
-     "weather_feels_like": {"$shared": "s33"},
-     "weather_dew_point": {"$shared": "s34"},
-     "weather_relative_humidity": {"$shared": "s35"},
-     "weather_pressure": {"$shared": "s36"},
-     "weather_ozone": {"$shared": "s37"},
-     "weather_ghi": {"$shared": "s38"},
-     "weather_dni": {"$shared": "s39"},
-     "weather_dhi": {"$shared": "s40"}
+     "time": []
     }
    }
   },
@@ -1118,29 +1076,7 @@
     ],
     "updated": true,
     "records": {
-     "time": [1729893600, 1729897200, 1729900800, 1729904400, 1729908000, 1729911600, 1729915200, 1729918800, 1729922400, 1729926000, 1729929600, 1729933200, 1729936800, 1729940400, 1729944000, 1729947600, 1729951200, 1729954800, 1729958400, 1729962000, 1729965600, 1729969200, 1729972800, 1729976400, 1729980000, 1729983600, 1729987200, 1729990800, 1729994400, 1729998000, 1730001600, 1730005200, 1730008800, 1730012400, 1730016000, 1730019600, 1730023200, 1730026800, 1730030400, 1730034000, 1730037600, 1730041200, 1730044800, 1730048400, 1730052000, 1730055600, 1730059200, 1730062800, 1730066400, 1730070000, 1730073600, 1730077200, 1730080800, 1730084400, 1730088000, 1730091600, 1730095200, 1730098800, 1730102400, 1730106000, 1730109600, 1730113200, 1730116800, 1730120400, 1730124000, 1730127600, 1730131200, 1730134800, 1730138400, 1730142000, 1730145600, 1730149200, 1730152800, 1730156400, 1730160000, 1730163600, 1730167200, 1730170800, 1730174400, 1730178000, 1730181600, 1730185200, 1730188800, 1730192400, 1730196000, 1730199600, 1730203200, 1730206800, 1730210400, 1730214000, 1730217600, 1730221200, 1730224800, 1730228400, 1730232000, 1730235600, 1730239200, 1730242800, 1730246400, 1730250000, 1730253600, 1730257200, 1730260800, 1730264400, 1730268000, 1730271600, 1730275200, 1730278800, 1730282400, 1730286000, 1730289600, 1730293200, 1730296800, 1730300400, 1730304000, 1730307600, 1730311200, 1730314800, 1730318400, 1730322000, 1730325600, 1730329200, 1730332800, 1730336400, 1730340000, 1730343600, 1730347200, 1730350800, 1730354400, 1730358000, 1730361600, 1730365200, 1730368800, 1730372400, 1730376000, 1730379600, 1730383200, 1730386800, 1730390400, 1730394000, 1730397600, 1730401200, 1730404800, 1730408400],
-     "weather_total_clouds": {"$shared": "s21"},
-     "weather_low_clouds": {"$shared": "s22"},
-     "weather_medium_clouds": {"$shared": "s23"},
-     "weather_high_clouds": {"$shared": "s24"},
-     "weather_visibility": {"$shared": "s25"},
-     "weather_fog": {"$shared": "s26"},
-     "weather_precip_type": ["None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None"],
-     "weather_precip_prob": {"$shared": "s27"},
-     "weather_precip_amt": {"$shared": "s28"},
-     "weather_preciptable_water": {"$shared": "s29"},
-     "weather_wind_speed": {"$shared": "s30"},
-     "weather_wind_direction": {"$shared": "s31"},
-     "weather_frost_chance": ["", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", ""],
-     "weather_temp_air": {"$shared": "s32"},
-     "weather_feels_like": {"$shared": "s33"},
-     "weather_dew_point": {"$shared": "s34"},
-     "weather_relative_humidity": {"$shared": "s35"},
-     "weather_pressure": {"$shared": "s36"},
-     "weather_ozone": {"$shared": "s37"},
-     "weather_ghi": {"$shared": "s38"},
-     "weather_dni": {"$shared": "s39"},
-     "weather_dhi": {"$shared": "s40"}
+     "time": []
     }
    }
   },
@@ -1171,29 +1107,7 @@
     ],
     "updated": true,
     "records": {
-     "time": [1729893600, 1729897200, 1729900800, 1729904400, 1729908000, 1729911600, 1729915200, 1729918800, 1729922400, 1729926000, 1729929600, 1729933200, 1729936800, 1729940400, 1729944000, 1729947600, 1729951200, 1729954800, 1729958400, 1729962000, 1729965600, 1729969200, 1729972800, 1729976400, 1729980000, 1729983600, 1729987200, 1729990800, 1729994400, 1729998000, 1730001600, 1730005200, 1730008800, 1730012400, 1730016000, 1730019600, 1730023200, 1730026800, 1730030400, 1730034000, 1730037600, 1730041200, 1730044800, 1730048400, 1730052000, 1730055600, 1730059200, 1730062800, 1730066400, 1730070000, 1730073600, 1730077200, 1730080800, 1730084400, 1730088000, 1730091600, 1730095200, 1730098800, 1730102400, 1730106000, 1730109600, 1730113200, 1730116800, 1730120400, 1730124000, 1730127600, 1730131200, 1730134800, 1730138400, 1730142000, 1730145600, 1730149200, 1730152800, 1730156400, 1730160000, 1730163600, 1730167200, 1730170800, 1730174400, 1730178000, 1730181600, 1730185200, 1730188800, 1730192400, 1730196000, 1730199600, 1730203200, 1730206800, 1730210400, 1730214000, 1730217600, 1730221200, 1730224800, 1730228400, 1730232000, 1730235600, 1730239200, 1730242800, 1730246400, 1730250000, 1730253600, 1730257200, 1730260800, 1730264400, 1730268000, 1730271600, 1730275200, 1730278800, 1730282400, 1730286000, 1730289600, 1730293200, 1730296800, 1730300400, 1730304000, 1730307600, 1730311200, 1730314800, 1730318400, 1730322000, 1730325600, 1730329200, 1730332800, 1730336400, 1730340000, 1730343600, 1730347200, 1730350800, 1730354400, 1730358000, 1730361600, 1730365200, 1730368800, 1730372400, 1730376000, 1730379600, 1730383200, 1730386800, 1730390400, 1730394000, 1730397600, 1730401200, 1730404800, 1730408400],
-     "weather_total_clouds": {"$shared": "s21"},
-     "weather_low_clouds": {"$shared": "s22"},
-     "weather_medium_clouds": {"$shared": "s23"},
-     "weather_high_clouds": {"$shared": "s24"},
-     "weather_visibility": {"$shared": "s25"},
-     "weather_fog": {"$shared": "s26"},
-     "weather_precip_type": ["None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None", "None"],
-     "weather_precip_prob": {"$shared": "s27"},
-     "weather_precip_amt": {"$shared": "s28"},
-     "weather_preciptable_water": {"$shared": "s29"},
-     "weather_wind_speed": {"$shared": "s30"},
-     "weather_wind_direction": {"$shared": "s31"},
-     "weather_frost_chance": ["", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", ""],
-     "weather_temp_air": {"$shared": "s32"},
-     "weather_feels_like": {"$shared": "s33"},
-     "weather_dew_point": {"$shared": "s34"},
-     "weather_relative_humidity": {"$shared": "s35"},
-     "weather_pressure": {"$shared": "s36"},
-     "weather_ozone": {"$shared": "s37"},
-     "weather_ghi": {"$shared": "s38"},
-     "weather_dni": {"$shared": "s39"},
-     "weather_dhi": {"$shared": "s40"}
+     "time": []
     }
    }
   },

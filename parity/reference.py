@@ -32,7 +32,7 @@ from pathlib import Path
 from typing import Any, NamedTuple, Optional
 
 # The commit whose Python sources are the reference (plan decision 2).
-COMMIT = "4b3ac88911852e6dea6b5954b720609c171d1bb5"
+COMMIT = "d7ec2cbeddcde44327d22a8e899880f965bcbf5c"
 
 # Python version (major.minor) of the reference.
 PYTHON = "3.13"

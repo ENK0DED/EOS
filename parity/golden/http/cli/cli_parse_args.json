@@ -4,22 +4,22 @@
  "function": "parity.targets.restcli:cli_parse_args",
  "description": "argparse's parse_known_args with the parser of cli_argument_parser: values and their conversion (int, str2bool), abbreviations, unknown arguments, '--', errors (usage and message on stderr, status 2), help (stdout, status 0), and the layout of usage and help by terminal width and program name.",
  "reference": {
-  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
   "python": "3.13.13",
-  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "lock": "f4308e1a7c924b50e665dd134cec9d59c572392790a48d5d74553b9fb1c0676f",
   "libraries": {
    "numpy": "2.4.6",
    "numba": "0.68.1",
    "llvmlite": "0.50.0",
    "scipy": "1.17.1",
-   "pandas": "3.1.1",
+   "pandas": "3.1.2",
    "scikit-learn": "1.9.1",
    "statsmodels": "0.15.0",
-   "pvlib": "0.16.1",
+   "pvlib": "0.16.2",
    "pendulum": "3.3.0",
    "pydantic": "2.14.4",
    "pydantic-core": "2.50.5",
-   "fastapi": "0.162.0"
+   "fastapi": "0.168.4"
   },
   "platform": {
    "system": "Linux",
@@ -52,7 +52,7 @@
      "host": "None",
      "port": "None",
      "log_level": "'none'",
-     "reload": "False",
+     "reload": "None",
      "startup_eosdash": "None",
      "run_as_user": "None"
     },
@@ -71,7 +71,7 @@
      "host": "'0.0.0.0'",
      "port": "8503",
      "log_level": "'none'",
-     "reload": "False",
+     "reload": "None",
      "startup_eosdash": "None",
      "run_as_user": "None"
     },
@@ -109,7 +109,7 @@
      "host": "None",
      "port": "8504",
      "log_level": "'none'",
-     "reload": "False",
+     "reload": "None",
      "startup_eosdash": "None",
      "run_as_user": "None"
     },
@@ -128,7 +128,7 @@
      "host": "None",
      "port": "12",
      "log_level": "'none'",
-     "reload": "False",
+     "reload": "None",
      "startup_eosdash": "None",
      "run_as_user": "None"
     },
@@ -147,7 +147,7 @@
      "host": "None",
      "port": "1000",
      "log_level": "'none'",
-     "reload": "False",
+     "reload": "None",
      "startup_eosdash": "None",
      "run_as_user": "None"
     },
@@ -166,7 +166,7 @@
      "host": "None",
      "port": "5",
      "log_level": "'none'",
-     "reload": "False",
+     "reload": "None",
      "startup_eosdash": "None",
      "run_as_user": "None"
     },
@@ -185,7 +185,7 @@
      "host": "None",
      "port": "-5",
      "log_level": "'none'",
-     "reload": "False",
+     "reload": "None",
      "startup_eosdash": "None",
      "run_as_user": "None"
     },
@@ -204,7 +204,7 @@
      "host": "None",
      "port": "12",
      "log_level": "'none'",
-     "reload": "False",
+     "reload": "None",
      "startup_eosdash": "None",
      "run_as_user": "None"
     },
@@ -223,7 +223,7 @@
      "host": "None",
      "port": "7",
      "log_level": "'none'",
-     "reload": "False",
+     "reload": "None",
      "startup_eosdash": "None",
      "run_as_user": "None"
     },
@@ -255,7 +255,7 @@
      "host": "None",
      "port": "12",
      "log_level": "'none'",
-     "reload": "False",
+     "reload": "None",
      "startup_eosdash": "None",
      "run_as_user": "None"
     },
@@ -274,7 +274,7 @@
      "host": "None",
      "port": "12",
      "log_level": "'none'",
-     "reload": "False",
+     "reload": "None",
      "startup_eosdash": "None",
      "run_as_user": "None"
     },
@@ -384,7 +384,7 @@
      "host": "None",
      "port": "80",
      "log_level": "'none'",
-     "reload": "False",
+     "reload": "None",
      "startup_eosdash": "None",
      "run_as_user": "None"
     },
@@ -403,7 +403,7 @@
      "host": "None",
      "port": "99999999999999999999999",
      "log_level": "'none'",
-     "reload": "False",
+     "reload": "None",
      "startup_eosdash": "None",
      "run_as_user": "None"
     },
@@ -474,7 +474,7 @@
      "host": "'-5'",
      "port": "None",
      "log_level": "'none'",
-     "reload": "False",
+     "reload": "None",
      "startup_eosdash": "None",
      "run_as_user": "None"
     },
@@ -493,7 +493,7 @@
      "host": "'-.5'",
      "port": "None",
      "log_level": "'none'",
-     "reload": "False",
+     "reload": "None",
      "startup_eosdash": "None",
      "run_as_user": "None"
     },
@@ -512,7 +512,7 @@
      "host": "'-1.5'",
      "port": "None",
      "log_level": "'none'",
-     "reload": "False",
+     "reload": "None",
      "startup_eosdash": "None",
      "run_as_user": "None"
     },
@@ -531,7 +531,7 @@
      "host": "'-a b'",
      "port": "None",
      "log_level": "'none'",
-     "reload": "False",
+     "reload": "None",
      "startup_eosdash": "None",
      "run_as_user": "None"
     },
@@ -550,7 +550,7 @@
      "host": "''",
      "port": "None",
      "log_level": "'none'",
-     "reload": "False",
+     "reload": "None",
      "startup_eosdash": "None",
      "run_as_user": "None"
     },
@@ -569,7 +569,7 @@
      "host": "''",
      "port": "None",
      "log_level": "'none'",
-     "reload": "False",
+     "reload": "None",
      "startup_eosdash": "None",
      "run_as_user": "None"
     },
@@ -588,7 +588,7 @@
      "host": "'a=b'",
      "port": "None",
      "log_level": "'none'",
-     "reload": "False",
+     "reload": "None",
      "startup_eosdash": "None",
      "run_as_user": "None"
     },
@@ -620,7 +620,7 @@
      "host": "'x'",
      "port": "None",
      "log_level": "'none'",
-     "reload": "False",
+     "reload": "None",
      "startup_eosdash": "None",
      "run_as_user": "None"
     },
@@ -697,7 +697,7 @@
      "host": "None",
      "port": "None",
      "log_level": "'none'",
-     "reload": "False",
+     "reload": "None",
      "startup_eosdash": "None",
      "run_as_user": "'bob'"
     },
@@ -716,7 +716,7 @@
      "host": "None",
      "port": "None",
      "log_level": "'none'",
-     "reload": "False",
+     "reload": "None",
      "startup_eosdash": "False",
      "run_as_user": "None"
     },
@@ -731,15 +731,9 @@
     "columns": "80"
    },
    "result": {
-    "args": {
-     "host": "None",
-     "port": "None",
-     "log_level": "'debug'",
-     "reload": "False",
-     "startup_eosdash": "None",
-     "run_as_user": "None"
-    },
-    "unknown": []
+    "exit": 2,
+    "stdout": "",
+    "stderr": "usage: eos [-h] [--host HOST] [--port PORT] [--log_level LOG_LEVEL]\n           [--reload RELOAD] [--startup_eosdash STARTUP_EOSDASH]\n           [--run_as_user RUN_AS_USER]\neos: error: ambiguous option: --log could match --log_level, --log-level\n"
    }
   },
   {
@@ -750,15 +744,9 @@
     "columns": "80"
    },
    "result": {
-    "args": {
-     "host": "None",
-     "port": "None",
-     "log_level": "'x'",
-     "reload": "False",
-     "startup_eosdash": "None",
-     "run_as_user": "None"
-    },
-    "unknown": []
+    "exit": 2,
+    "stdout": "",
+    "stderr": "usage: eos [-h] [--host HOST] [--port PORT] [--log_level LOG_LEVEL]\n           [--reload RELOAD] [--startup_eosdash STARTUP_EOSDASH]\n           [--run_as_user RUN_AS_USER]\neos: error: ambiguous option: --lo=x could match --log_level, --log-level\n"
    }
   },
   {
@@ -773,7 +761,7 @@
      "host": "None",
      "port": "None",
      "log_level": "'INFO'",
-     "reload": "False",
+     "reload": "None",
      "startup_eosdash": "None",
      "run_as_user": "None"
     },
@@ -856,7 +844,7 @@
      "host": "None",
      "port": "None",
      "log_level": "'none'",
-     "reload": "False",
+     "reload": "None",
      "startup_eosdash": "False",
      "run_as_user": "None"
     },
@@ -875,7 +863,7 @@
      "host": "None",
      "port": "None",
      "log_level": "'none'",
-     "reload": "False",
+     "reload": "None",
      "startup_eosdash": "False",
      "run_as_user": "None"
     },
@@ -894,7 +882,7 @@
      "host": "None",
      "port": "None",
      "log_level": "'none'",
-     "reload": "False",
+     "reload": "None",
      "startup_eosdash": "True",
      "run_as_user": "None"
     },
@@ -913,7 +901,7 @@
      "host": "None",
      "port": "None",
      "log_level": "'none'",
-     "reload": "False",
+     "reload": "None",
      "startup_eosdash": "None",
      "run_as_user": "None"
     },
@@ -932,7 +920,7 @@
      "host": "None",
      "port": "1",
      "log_level": "'none'",
-     "reload": "False",
+     "reload": "None",
      "startup_eosdash": "None",
      "run_as_user": "None"
     },
@@ -951,7 +939,7 @@
      "host": "None",
      "port": "2",
      "log_level": "'none'",
-     "reload": "False",
+     "reload": "None",
      "startup_eosdash": "None",
      "run_as_user": "None"
     },
@@ -970,7 +958,7 @@
      "host": "None",
      "port": "None",
      "log_level": "'none'",
-     "reload": "False",
+     "reload": "None",
      "startup_eosdash": "None",
      "run_as_user": "None"
     },
@@ -989,7 +977,7 @@
      "host": "None",
      "port": "4",
      "log_level": "'none'",
-     "reload": "False",
+     "reload": "None",
      "startup_eosdash": "None",
      "run_as_user": "None"
     },
@@ -1008,7 +996,7 @@
      "host": "None",
      "port": "None",
      "log_level": "'none'",
-     "reload": "False",
+     "reload": "None",
      "startup_eosdash": "None",
      "run_as_user": "None"
     },
@@ -1027,7 +1015,7 @@
      "host": "None",
      "port": "None",
      "log_level": "'none'",
-     "reload": "False",
+     "reload": "None",
      "startup_eosdash": "None",
      "run_as_user": "None"
     },
@@ -1046,7 +1034,7 @@
      "host": "None",
      "port": "None",
      "log_level": "'none'",
-     "reload": "False",
+     "reload": "None",
      "startup_eosdash": "None",
      "run_as_user": "None"
     },
@@ -1065,7 +1053,7 @@
      "host": "None",
      "port": "None",
      "log_level": "'none'",
-     "reload": "False",
+     "reload": "None",
      "startup_eosdash": "None",
      "run_as_user": "None"
     },
@@ -1084,7 +1072,7 @@
      "host": "None",
      "port": "None",
      "log_level": "'none'",
-     "reload": "False",
+     "reload": "None",
      "startup_eosdash": "None",
      "run_as_user": "None"
     },
@@ -1103,7 +1091,7 @@
      "host": "None",
      "port": "None",
      "log_level": "'none'",
-     "reload": "False",
+     "reload": "None",
      "startup_eosdash": "None",
      "run_as_user": "None"
     },
@@ -1122,7 +1110,7 @@
      "host": "None",
      "port": "2",
      "log_level": "'none'",
-     "reload": "False",
+     "reload": "None",
      "startup_eosdash": "None",
      "run_as_user": "None"
     },
@@ -1164,7 +1152,7 @@
    },
    "result": {
     "exit": 0,
-    "stdout": "usage: eos [-h] [--host HOST] [--port PORT] [--log_level LOG_LEVEL]\n           [--reload RELOAD] [--startup_eosdash STARTUP_EOSDASH]\n           [--run_as_user RUN_AS_USER]\n\nStart EOS server.\n\noptions:\n  -h, --help            show this help message and exit\n  --host HOST           Host for the EOS server (default: value from config)\n  --port PORT           Port for the EOS server (default: value from config)\n  --log_level LOG_LEVEL\n                        Log level for the server console. Options: \"critical\",\n                        \"error\", \"warning\", \"info\", \"debug\", \"trace\" (default:\n                        \"none\")\n  --reload RELOAD       Enable or disable auto-reload. Useful for development.\n                        Options: True or False (default: False)\n  --startup_eosdash STARTUP_EOSDASH\n                        Enable or disable automatic EOSdash startup. Options:\n                        True or False (default: value from config)\n  --run_as_user RUN_AS_USER\n                        The unprivileged user account the EOS server shall\n                        switch to after performing root-level startup tasks.\n",
+    "stdout": "usage: eos [-h] [--host HOST] [--port PORT] [--log_level LOG_LEVEL]\n           [--reload RELOAD] [--startup_eosdash STARTUP_EOSDASH]\n           [--run_as_user RUN_AS_USER]\n\nStart EOS server.\n\noptions:\n  -h, --help            show this help message and exit\n  --host HOST           Host for the EOS server (default: value from config)\n  --port PORT           Port for the EOS server (default: value from config)\n  --log_level, --log-level LOG_LEVEL\n                        Log level for the server console. Options: \"critical\",\n                        \"error\", \"warning\", \"info\", \"debug\", \"trace\" (default:\n                        \"none\")\n  --reload RELOAD       Enable or disable auto-reload. Useful for development.\n                        Options: True or False (default: value from config)\n  --startup_eosdash STARTUP_EOSDASH\n                        Enable or disable automatic EOSdash startup. Options:\n                        True or False (default: value from config)\n  --run_as_user RUN_AS_USER\n                        The unprivileged user account the EOS server shall\n                        switch to after performing root-level startup tasks.\n",
     "stderr": ""
    }
   },
@@ -1177,7 +1165,7 @@
    },
    "result": {
     "exit": 0,
-    "stdout": "usage: eos [-h] [--host HOST] [--port PORT] [--log_level LOG_LEVEL]\n           [--reload RELOAD] [--startup_eosdash STARTUP_EOSDASH]\n           [--run_as_user RUN_AS_USER]\n\nStart EOS server.\n\noptions:\n  -h, --help            show this help message and exit\n  --host HOST           Host for the EOS server (default: value from config)\n  --port PORT           Port for the EOS server (default: value from config)\n  --log_level LOG_LEVEL\n                        Log level for the server console. Options: \"critical\",\n                        \"error\", \"warning\", \"info\", \"debug\", \"trace\" (default:\n                        \"none\")\n  --reload RELOAD       Enable or disable auto-reload. Useful for development.\n                        Options: True or False (default: False)\n  --startup_eosdash STARTUP_EOSDASH\n                        Enable or disable automatic EOSdash startup. Options:\n                        True or False (default: value from config)\n  --run_as_user RUN_AS_USER\n                        The unprivileged user account the EOS server shall\n                        switch to after performing root-level startup tasks.\n",
+    "stdout": "usage: eos [-h] [--host HOST] [--port PORT] [--log_level LOG_LEVEL]\n           [--reload RELOAD] [--startup_eosdash STARTUP_EOSDASH]\n           [--run_as_user RUN_AS_USER]\n\nStart EOS server.\n\noptions:\n  -h, --help            show this help message and exit\n  --host HOST           Host for the EOS server (default: value from config)\n  --port PORT           Port for the EOS server (default: value from config)\n  --log_level, --log-level LOG_LEVEL\n                        Log level for the server console. Options: \"critical\",\n                        \"error\", \"warning\", \"info\", \"debug\", \"trace\" (default:\n                        \"none\")\n  --reload RELOAD       Enable or disable auto-reload. Useful for development.\n                        Options: True or False (default: value from config)\n  --startup_eosdash STARTUP_EOSDASH\n                        Enable or disable automatic EOSdash startup. Options:\n                        True or False (default: value from config)\n  --run_as_user RUN_AS_USER\n                        The unprivileged user account the EOS server shall\n                        switch to after performing root-level startup tasks.\n",
     "stderr": ""
    }
   },
@@ -1190,7 +1178,7 @@
    },
    "result": {
     "exit": 0,
-    "stdout": "usage: eos [-h] [--host HOST] [--port PORT] [--log_level LOG_LEVEL]\n           [--reload RELOAD] [--startup_eosdash STARTUP_EOSDASH]\n           [--run_as_user RUN_AS_USER]\n\nStart EOS server.\n\noptions:\n  -h, --help            show this help message and exit\n  --host HOST           Host for the EOS server (default: value from config)\n  --port PORT           Port for the EOS server (default: value from config)\n  --log_level LOG_LEVEL\n                        Log level for the server console. Options: \"critical\",\n                        \"error\", \"warning\", \"info\", \"debug\", \"trace\" (default:\n                        \"none\")\n  --reload RELOAD       Enable or disable auto-reload. Useful for development.\n                        Options: True or False (default: False)\n  --startup_eosdash STARTUP_EOSDASH\n                        Enable or disable automatic EOSdash startup. Options:\n                        True or False (default: value from config)\n  --run_as_user RUN_AS_USER\n                        The unprivileged user account the EOS server shall\n                        switch to after performing root-level startup tasks.\n",
+    "stdout": "usage: eos [-h] [--host HOST] [--port PORT] [--log_level LOG_LEVEL]\n           [--reload RELOAD] [--startup_eosdash STARTUP_EOSDASH]\n           [--run_as_user RUN_AS_USER]\n\nStart EOS server.\n\noptions:\n  -h, --help            show this help message and exit\n  --host HOST           Host for the EOS server (default: value from config)\n  --port PORT           Port for the EOS server (default: value from config)\n  --log_level, --log-level LOG_LEVEL\n                        Log level for the server console. Options: \"critical\",\n                        \"error\", \"warning\", \"info\", \"debug\", \"trace\" (default:\n                        \"none\")\n  --reload RELOAD       Enable or disable auto-reload. Useful for development.\n                        Options: True or False (default: value from config)\n  --startup_eosdash STARTUP_EOSDASH\n                        Enable or disable automatic EOSdash startup. Options:\n                        True or False (default: value from config)\n  --run_as_user RUN_AS_USER\n                        The unprivileged user account the EOS server shall\n                        switch to after performing root-level startup tasks.\n",
     "stderr": ""
    }
   },
@@ -1203,7 +1191,7 @@
    },
    "result": {
     "exit": 0,
-    "stdout": "usage: eos [-h] [--host HOST] [--port PORT] [--log_level LOG_LEVEL]\n           [--reload RELOAD] [--startup_eosdash STARTUP_EOSDASH]\n           [--run_as_user RUN_AS_USER]\n\nStart EOS server.\n\noptions:\n  -h, --help            show this help message and exit\n  --host HOST           Host for the EOS server (default: value from config)\n  --port PORT           Port for the EOS server (default: value from config)\n  --log_level LOG_LEVEL\n                        Log level for the server console. Options: \"critical\",\n                        \"error\", \"warning\", \"info\", \"debug\", \"trace\" (default:\n                        \"none\")\n  --reload RELOAD       Enable or disable auto-reload. Useful for development.\n                        Options: True or False (default: False)\n  --startup_eosdash STARTUP_EOSDASH\n                        Enable or disable automatic EOSdash startup. Options:\n                        True or False (default: value from config)\n  --run_as_user RUN_AS_USER\n                        The unprivileged user account the EOS server shall\n                        switch to after performing root-level startup tasks.\n",
+    "stdout": "usage: eos [-h] [--host HOST] [--port PORT] [--log_level LOG_LEVEL]\n           [--reload RELOAD] [--startup_eosdash STARTUP_EOSDASH]\n           [--run_as_user RUN_AS_USER]\n\nStart EOS server.\n\noptions:\n  -h, --help            show this help message and exit\n  --host HOST           Host for the EOS server (default: value from config)\n  --port PORT           Port for the EOS server (default: value from config)\n  --log_level, --log-level LOG_LEVEL\n                        Log level for the server console. Options: \"critical\",\n                        \"error\", \"warning\", \"info\", \"debug\", \"trace\" (default:\n                        \"none\")\n  --reload RELOAD       Enable or disable auto-reload. Useful for development.\n                        Options: True or False (default: value from config)\n  --startup_eosdash STARTUP_EOSDASH\n                        Enable or disable automatic EOSdash startup. Options:\n                        True or False (default: value from config)\n  --run_as_user RUN_AS_USER\n                        The unprivileged user account the EOS server shall\n                        switch to after performing root-level startup tasks.\n",
     "stderr": ""
    }
   },
@@ -1229,7 +1217,7 @@
    },
    "result": {
     "exit": 0,
-    "stdout": "usage: eos [-h] [--host HOST] [--port PORT] [--log_level LOG_LEVEL]\n           [--reload RELOAD] [--startup_eosdash STARTUP_EOSDASH]\n           [--run_as_user RUN_AS_USER]\n\nStart EOS server.\n\noptions:\n  -h, --help            show this help message and exit\n  --host HOST           Host for the EOS server (default: value from config)\n  --port PORT           Port for the EOS server (default: value from config)\n  --log_level LOG_LEVEL\n                        Log level for the server console. Options: \"critical\",\n                        \"error\", \"warning\", \"info\", \"debug\", \"trace\" (default:\n                        \"none\")\n  --reload RELOAD       Enable or disable auto-reload. Useful for development.\n                        Options: True or False (default: False)\n  --startup_eosdash STARTUP_EOSDASH\n                        Enable or disable automatic EOSdash startup. Options:\n                        True or False (default: value from config)\n  --run_as_user RUN_AS_USER\n                        The unprivileged user account the EOS server shall\n                        switch to after performing root-level startup tasks.\n",
+    "stdout": "usage: eos [-h] [--host HOST] [--port PORT] [--log_level LOG_LEVEL]\n           [--reload RELOAD] [--startup_eosdash STARTUP_EOSDASH]\n           [--run_as_user RUN_AS_USER]\n\nStart EOS server.\n\noptions:\n  -h, --help            show this help message and exit\n  --host HOST           Host for the EOS server (default: value from config)\n  --port PORT           Port for the EOS server (default: value from config)\n  --log_level, --log-level LOG_LEVEL\n                        Log level for the server console. Options: \"critical\",\n                        \"error\", \"warning\", \"info\", \"debug\", \"trace\" (default:\n                        \"none\")\n  --reload RELOAD       Enable or disable auto-reload. Useful for development.\n                        Options: True or False (default: value from config)\n  --startup_eosdash STARTUP_EOSDASH\n                        Enable or disable automatic EOSdash startup. Options:\n                        True or False (default: value from config)\n  --run_as_user RUN_AS_USER\n                        The unprivileged user account the EOS server shall\n                        switch to after performing root-level startup tasks.\n",
     "stderr": ""
    }
   },
@@ -1294,7 +1282,7 @@
    },
    "result": {
     "exit": 0,
-    "stdout": "usage: eos [-h] [--host HOST] [--port PORT] [--log_level LOG_LEVEL]\n           [--reload RELOAD] [--startup_eosdash STARTUP_EOSDASH]\n           [--run_as_user RUN_AS_USER]\n\nStart EOS server.\n\noptions:\n  -h, --help            show this help message and exit\n  --host HOST           Host for the EOS server (default: value from config)\n  --port PORT           Port for the EOS server (default: value from config)\n  --log_level LOG_LEVEL\n                        Log level for the server console. Options: \"critical\",\n                        \"error\", \"warning\", \"info\", \"debug\", \"trace\" (default:\n                        \"none\")\n  --reload RELOAD       Enable or disable auto-reload. Useful for development.\n                        Options: True or False (default: False)\n  --startup_eosdash STARTUP_EOSDASH\n                        Enable or disable automatic EOSdash startup. Options:\n                        True or False (default: value from config)\n  --run_as_user RUN_AS_USER\n                        The unprivileged user account the EOS server shall\n                        switch to after performing root-level startup tasks.\n",
+    "stdout": "usage: eos [-h] [--host HOST] [--port PORT] [--log_level LOG_LEVEL]\n           [--reload RELOAD] [--startup_eosdash STARTUP_EOSDASH]\n           [--run_as_user RUN_AS_USER]\n\nStart EOS server.\n\noptions:\n  -h, --help            show this help message and exit\n  --host HOST           Host for the EOS server (default: value from config)\n  --port PORT           Port for the EOS server (default: value from config)\n  --log_level, --log-level LOG_LEVEL\n                        Log level for the server console. Options: \"critical\",\n                        \"error\", \"warning\", \"info\", \"debug\", \"trace\" (default:\n                        \"none\")\n  --reload RELOAD       Enable or disable auto-reload. Useful for development.\n                        Options: True or False (default: value from config)\n  --startup_eosdash STARTUP_EOSDASH\n                        Enable or disable automatic EOSdash startup. Options:\n                        True or False (default: value from config)\n  --run_as_user RUN_AS_USER\n                        The unprivileged user account the EOS server shall\n                        switch to after performing root-level startup tasks.\n",
     "stderr": ""
    }
   },
@@ -1307,7 +1295,7 @@
    },
    "result": {
     "exit": 0,
-    "stdout": "usage: eos [-h] [--host HOST] [--port PORT] [--log_level LOG_LEVEL] [--reload RELOAD]\n           [--startup_eosdash STARTUP_EOSDASH] [--run_as_user RUN_AS_USER]\n\nStart EOS server.\n\noptions:\n  -h, --help            show this help message and exit\n  --host HOST           Host for the EOS server (default: value from config)\n  --port PORT           Port for the EOS server (default: value from config)\n  --log_level LOG_LEVEL\n                        Log level for the server console. Options: \"critical\", \"error\", \"warning\", \"info\", \"debug\",\n                        \"trace\" (default: \"none\")\n  --reload RELOAD       Enable or disable auto-reload. Useful for development. Options: True or False (default: False)\n  --startup_eosdash STARTUP_EOSDASH\n                        Enable or disable automatic EOSdash startup. Options: True or False (default: value from\n                        config)\n  --run_as_user RUN_AS_USER\n                        The unprivileged user account the EOS server shall switch to after performing root-level\n                        startup tasks.\n",
+    "stdout": "usage: eos [-h] [--host HOST] [--port PORT] [--log_level LOG_LEVEL] [--reload RELOAD]\n           [--startup_eosdash STARTUP_EOSDASH] [--run_as_user RUN_AS_USER]\n\nStart EOS server.\n\noptions:\n  -h, --help            show this help message and exit\n  --host HOST           Host for the EOS server (default: value from config)\n  --port PORT           Port for the EOS server (default: value from config)\n  --log_level, --log-level LOG_LEVEL\n                        Log level for the server console. Options: \"critical\", \"error\", \"warning\", \"info\", \"debug\",\n                        \"trace\" (default: \"none\")\n  --reload RELOAD       Enable or disable auto-reload. Useful for development. Options: True or False (default: value\n                        from config)\n  --startup_eosdash STARTUP_EOSDASH\n                        Enable or disable automatic EOSdash startup. Options: True or False (default: value from\n                        config)\n  --run_as_user RUN_AS_USER\n                        The unprivileged user account the EOS server shall switch to after performing root-level\n                        startup tasks.\n",
     "stderr": ""
    }
   },
@@ -1320,7 +1308,7 @@
    },
    "result": {
     "exit": 0,
-    "stdout": "usage: eos [-h] [--host HOST] [--port PORT]\n           [--log_level LOG_LEVEL] [--reload RELOAD]\n           [--startup_eosdash STARTUP_EOSDASH]\n           [--run_as_user RUN_AS_USER]\n\nStart EOS server.\n\noptions:\n  -h, --help            show this help message and exit\n  --host HOST           Host for the EOS server (default:\n                        value from config)\n  --port PORT           Port for the EOS server (default:\n                        value from config)\n  --log_level LOG_LEVEL\n                        Log level for the server console.\n                        Options: \"critical\", \"error\",\n                        \"warning\", \"info\", \"debug\",\n                        \"trace\" (default: \"none\")\n  --reload RELOAD       Enable or disable auto-reload.\n                        Useful for development. Options:\n                        True or False (default: False)\n  --startup_eosdash STARTUP_EOSDASH\n                        Enable or disable automatic\n                        EOSdash startup. Options: True or\n                        False (default: value from config)\n  --run_as_user RUN_AS_USER\n                        The unprivileged user account the\n                        EOS server shall switch to after\n                        performing root-level startup\n                        tasks.\n",
+    "stdout": "usage: eos [-h] [--host HOST] [--port PORT]\n           [--log_level LOG_LEVEL] [--reload RELOAD]\n           [--startup_eosdash STARTUP_EOSDASH]\n           [--run_as_user RUN_AS_USER]\n\nStart EOS server.\n\noptions:\n  -h, --help            show this help message and exit\n  --host HOST           Host for the EOS server (default:\n                        value from config)\n  --port PORT           Port for the EOS server (default:\n                        value from config)\n  --log_level, --log-level LOG_LEVEL\n                        Log level for the server console.\n                        Options: \"critical\", \"error\",\n                        \"warning\", \"info\", \"debug\",\n                        \"trace\" (default: \"none\")\n  --reload RELOAD       Enable or disable auto-reload.\n                        Useful for development. Options:\n                        True or False (default: value from\n                        config)\n  --startup_eosdash STARTUP_EOSDASH\n                        Enable or disable automatic\n                        EOSdash startup. Options: True or\n                        False (default: value from config)\n  --run_as_user RUN_AS_USER\n                        The unprivileged user account the\n                        EOS server shall switch to after\n                        performing root-level startup\n                        tasks.\n",
     "stderr": ""
    }
   },
@@ -1333,7 +1321,7 @@
    },
    "result": {
     "exit": 0,
-    "stdout": "usage: eos [-h] [--host HOST]\n           [--port PORT]\n           [--log_level LOG_LEVEL]\n           [--reload RELOAD]\n           [--startup_eosdash STARTUP_EOSDASH]\n           [--run_as_user RUN_AS_USER]\n\nStart EOS server.\n\noptions:\n  -h, --help      show this help\n                  message and exit\n  --host HOST     Host for the EOS\n                  server (default:\n                  value from config)\n  --port PORT     Port for the EOS\n                  server (default:\n                  value from config)\n  --log_level LOG_LEVEL\n                  Log level for the\n                  server console.\n                  Options: \"critical\",\n                  \"error\", \"warning\",\n                  \"info\", \"debug\",\n                  \"trace\" (default:\n                  \"none\")\n  --reload RELOAD\n                  Enable or disable\n                  auto-reload. Useful\n                  for development.\n                  Options: True or\n                  False (default:\n                  False)\n  --startup_eosdash STARTUP_EOSDASH\n                  Enable or disable\n                  automatic EOSdash\n                  startup. Options:\n                  True or False\n                  (default: value from\n                  config)\n  --run_as_user RUN_AS_USER\n                  The unprivileged\n                  user account the EOS\n                  server shall switch\n                  to after performing\n                  root-level startup\n                  tasks.\n",
+    "stdout": "usage: eos [-h] [--host HOST]\n           [--port PORT]\n           [--log_level LOG_LEVEL]\n           [--reload RELOAD]\n           [--startup_eosdash STARTUP_EOSDASH]\n           [--run_as_user RUN_AS_USER]\n\nStart EOS server.\n\noptions:\n  -h, --help      show this help\n                  message and exit\n  --host HOST     Host for the EOS\n                  server (default:\n                  value from config)\n  --port PORT     Port for the EOS\n                  server (default:\n                  value from config)\n  --log_level, --log-level LOG_LEVEL\n                  Log level for the\n                  server console.\n                  Options: \"critical\",\n                  \"error\", \"warning\",\n                  \"info\", \"debug\",\n                  \"trace\" (default:\n                  \"none\")\n  --reload RELOAD\n                  Enable or disable\n                  auto-reload. Useful\n                  for development.\n                  Options: True or\n                  False (default:\n                  value from config)\n  --startup_eosdash STARTUP_EOSDASH\n                  Enable or disable\n                  automatic EOSdash\n                  startup. Options:\n                  True or False\n                  (default: value from\n                  config)\n  --run_as_user RUN_AS_USER\n                  The unprivileged\n                  user account the EOS\n                  server shall switch\n                  to after performing\n                  root-level startup\n                  tasks.\n",
     "stderr": ""
    }
   },
@@ -1346,7 +1334,7 @@
    },
    "result": {
     "exit": 0,
-    "stdout": "usage: eos [-h]\n           [--host HOST]\n           [--port PORT]\n           [--log_level LOG_LEVEL]\n           [--reload RELOAD]\n           [--startup_eosdash STARTUP_EOSDASH]\n           [--run_as_user RUN_AS_USER]\n\nStart EOS server.\n\noptions:\n  -h, --help\n        show this help\n        message and exit\n  --host HOST\n        Host for the EOS\n        server (default:\n        value from config)\n  --port PORT\n        Port for the EOS\n        server (default:\n        value from config)\n  --log_level LOG_LEVEL\n        Log level for the\n        server console.\n        Options: \"critical\",\n        \"error\", \"warning\",\n        \"info\", \"debug\",\n        \"trace\" (default:\n        \"none\")\n  --reload RELOAD\n        Enable or disable\n        auto-reload. Useful\n        for development.\n        Options: True or\n        False (default:\n        False)\n  --startup_eosdash STARTUP_EOSDASH\n        Enable or disable\n        automatic EOSdash\n        startup. Options:\n        True or False\n        (default: value from\n        config)\n  --run_as_user RUN_AS_USER\n        The unprivileged\n        user account the EOS\n        server shall switch\n        to after performing\n        root-level startup\n        tasks.\n",
+    "stdout": "usage: eos [-h]\n           [--host HOST]\n           [--port PORT]\n           [--log_level LOG_LEVEL]\n           [--reload RELOAD]\n           [--startup_eosdash STARTUP_EOSDASH]\n           [--run_as_user RUN_AS_USER]\n\nStart EOS server.\n\noptions:\n  -h, --help\n        show this help\n        message and exit\n  --host HOST\n        Host for the EOS\n        server (default:\n        value from config)\n  --port PORT\n        Port for the EOS\n        server (default:\n        value from config)\n  --log_level, --log-level LOG_LEVEL\n        Log level for the\n        server console.\n        Options: \"critical\",\n        \"error\", \"warning\",\n        \"info\", \"debug\",\n        \"trace\" (default:\n        \"none\")\n  --reload RELOAD\n        Enable or disable\n        auto-reload. Useful\n        for development.\n        Options: True or\n        False (default:\n        value from config)\n  --startup_eosdash STARTUP_EOSDASH\n        Enable or disable\n        automatic EOSdash\n        startup. Options:\n        True or False\n        (default: value from\n        config)\n  --run_as_user RUN_AS_USER\n        The unprivileged\n        user account the EOS\n        server shall switch\n        to after performing\n        root-level startup\n        tasks.\n",
     "stderr": ""
    }
   },
@@ -1359,7 +1347,7 @@
    },
    "result": {
     "exit": 0,
-    "stdout": "usage: eos [-h]\n           [--host HOST]\n           [--port PORT]\n           [--log_level LOG_LEVEL]\n           [--reload RELOAD]\n           [--startup_eosdash STARTUP_EOSDASH]\n           [--run_as_user RUN_AS_USER]\n\nStart EOS server.\n\noptions:\n  -h, --help\n    show this help\n    message and\n    exit\n  --host HOST\n    Host for the\n    EOS server\n    (default:\n    value from\n    config)\n  --port PORT\n    Port for the\n    EOS server\n    (default:\n    value from\n    config)\n  --log_level LOG_LEVEL\n    Log level for\n    the server\n    console.\n    Options:\n    \"critical\",\n    \"error\",\n    \"warning\",\n    \"info\",\n    \"debug\",\n    \"trace\"\n    (default:\n    \"none\")\n  --reload RELOAD\n    Enable or\n    disable auto-\n    reload. Useful\n    for\n    development.\n    Options: True\n    or False\n    (default:\n    False)\n  --startup_eosdash STARTUP_EOSDASH\n    Enable or\n    disable\n    automatic\n    EOSdash\n    startup.\n    Options: True\n    or False\n    (default:\n    value from\n    config)\n  --run_as_user RUN_AS_USER\n    The\n    unprivileged\n    user account\n    the EOS server\n    shall switch\n    to after\n    performing\n    root-level\n    startup tasks.\n",
+    "stdout": "usage: eos [-h]\n           [--host HOST]\n           [--port PORT]\n           [--log_level LOG_LEVEL]\n           [--reload RELOAD]\n           [--startup_eosdash STARTUP_EOSDASH]\n           [--run_as_user RUN_AS_USER]\n\nStart EOS server.\n\noptions:\n  -h, --help\n    show this help\n    message and\n    exit\n  --host HOST\n    Host for the\n    EOS server\n    (default:\n    value from\n    config)\n  --port PORT\n    Port for the\n    EOS server\n    (default:\n    value from\n    config)\n  --log_level, --log-level LOG_LEVEL\n    Log level for\n    the server\n    console.\n    Options:\n    \"critical\",\n    \"error\",\n    \"warning\",\n    \"info\",\n    \"debug\",\n    \"trace\"\n    (default:\n    \"none\")\n  --reload RELOAD\n    Enable or\n    disable auto-\n    reload. Useful\n    for\n    development.\n    Options: True\n    or False\n    (default:\n    value from\n    config)\n  --startup_eosdash STARTUP_EOSDASH\n    Enable or\n    disable\n    automatic\n    EOSdash\n    startup.\n    Options: True\n    or False\n    (default:\n    value from\n    config)\n  --run_as_user RUN_AS_USER\n    The\n    unprivileged\n    user account\n    the EOS server\n    shall switch\n    to after\n    performing\n    root-level\n    startup tasks.\n",
     "stderr": ""
    }
   },
@@ -1372,7 +1360,7 @@
    },
    "result": {
     "exit": 0,
-    "stdout": "usage: eos\n       [-h]\n       [--host HOST]\n       [--port PORT]\n       [--log_level LOG_LEVEL]\n       [--reload RELOAD]\n       [--startup_eosdash STARTUP_EOSDASH]\n       [--run_as_user RUN_AS_USER]\n\nStart EOS\nserver.\n\noptions:\n  -h, --help\n    show this\n    help\n    message and\n    exit\n  --host HOST\n    Host for\n    the EOS\n    server\n    (default:\n    value from\n    config)\n  --port PORT\n    Port for\n    the EOS\n    server\n    (default:\n    value from\n    config)\n  --log_level LOG_LEVEL\n    Log level\n    for the\n    server\n    console.\n    Options:\n    \"critical\",\n    \"error\",\n    \"warning\",\n    \"info\",\n    \"debug\",\n    \"trace\"\n    (default:\n    \"none\")\n  --reload RELOAD\n    Enable or\n    disable\n    auto-\n    reload.\n    Useful for\n    development\n    . Options:\n    True or\n    False\n    (default:\n    False)\n  --startup_eosdash STARTUP_EOSDASH\n    Enable or\n    disable\n    automatic\n    EOSdash\n    startup.\n    Options:\n    True or\n    False\n    (default:\n    value from\n    config)\n  --run_as_user RUN_AS_USER\n    The unprivi\n    leged user\n    account the\n    EOS server\n    shall\n    switch to\n    after\n    performing\n    root-level\n    startup\n    tasks.\n",
+    "stdout": "usage: eos\n       [-h]\n       [--host HOST]\n       [--port PORT]\n       [--log_level LOG_LEVEL]\n       [--reload RELOAD]\n       [--startup_eosdash STARTUP_EOSDASH]\n       [--run_as_user RUN_AS_USER]\n\nStart EOS\nserver.\n\noptions:\n  -h, --help\n    show this\n    help\n    message and\n    exit\n  --host HOST\n    Host for\n    the EOS\n    server\n    (default:\n    value from\n    config)\n  --port PORT\n    Port for\n    the EOS\n    server\n    (default:\n    value from\n    config)\n  --log_level, --log-level LOG_LEVEL\n    Log level\n    for the\n    server\n    console.\n    Options:\n    \"critical\",\n    \"error\",\n    \"warning\",\n    \"info\",\n    \"debug\",\n    \"trace\"\n    (default:\n    \"none\")\n  --reload RELOAD\n    Enable or\n    disable\n    auto-\n    reload.\n    Useful for\n    development\n    . Options:\n    True or\n    False\n    (default:\n    value from\n    config)\n  --startup_eosdash STARTUP_EOSDASH\n    Enable or\n    disable\n    automatic\n    EOSdash\n    startup.\n    Options:\n    True or\n    False\n    (default:\n    value from\n    config)\n  --run_as_user RUN_AS_USER\n    The unprivi\n    leged user\n    account the\n    EOS server\n    shall\n    switch to\n    after\n    performing\n    root-level\n    startup\n    tasks.\n",
     "stderr": ""
    }
   },
@@ -1385,7 +1373,7 @@
    },
    "result": {
     "exit": 0,
-    "stdout": "usage: eos [-h] [--host HOST] [--port PORT] [--log_level LOG_LEVEL]\n           [--reload RELOAD] [--startup_eosdash STARTUP_EOSDASH]\n           [--run_as_user RUN_AS_USER]\n\nStart EOS server.\n\noptions:\n  -h, --help            show this help message and exit\n  --host HOST           Host for the EOS server (default: value from config)\n  --port PORT           Port for the EOS server (default: value from config)\n  --log_level LOG_LEVEL\n                        Log level for the server console. Options: \"critical\",\n                        \"error\", \"warning\", \"info\", \"debug\", \"trace\" (default:\n                        \"none\")\n  --reload RELOAD       Enable or disable auto-reload. Useful for development.\n                        Options: True or False (default: False)\n  --startup_eosdash STARTUP_EOSDASH\n                        Enable or disable automatic EOSdash startup. Options:\n                        True or False (default: value from config)\n  --run_as_user RUN_AS_USER\n                        The unprivileged user account the EOS server shall\n                        switch to after performing root-level startup tasks.\n",
+    "stdout": "usage: eos [-h] [--host HOST] [--port PORT] [--log_level LOG_LEVEL]\n           [--reload RELOAD] [--startup_eosdash STARTUP_EOSDASH]\n           [--run_as_user RUN_AS_USER]\n\nStart EOS server.\n\noptions:\n  -h, --help            show this help message and exit\n  --host HOST           Host for the EOS server (default: value from config)\n  --port PORT           Port for the EOS server (default: value from config)\n  --log_level, --log-level LOG_LEVEL\n                        Log level for the server console. Options: \"critical\",\n                        \"error\", \"warning\", \"info\", \"debug\", \"trace\" (default:\n                        \"none\")\n  --reload RELOAD       Enable or disable auto-reload. Useful for development.\n                        Options: True or False (default: value from config)\n  --startup_eosdash STARTUP_EOSDASH\n                        Enable or disable automatic EOSdash startup. Options:\n                        True or False (default: value from config)\n  --run_as_user RUN_AS_USER\n                        The unprivileged user account the EOS server shall\n                        switch to after performing root-level startup tasks.\n",
     "stderr": ""
    }
   },
@@ -1398,7 +1386,7 @@
    },
    "result": {
     "exit": 0,
-    "stdout": "usage: eos [-h] [--host HOST] [--port PORT] [--log_level LOG_LEVEL]\n           [--reload RELOAD] [--startup_eosdash STARTUP_EOSDASH]\n           [--run_as_user RUN_AS_USER]\n\nStart EOS server.\n\noptions:\n  -h, --help            show this help message and exit\n  --host HOST           Host for the EOS server (default: value from config)\n  --port PORT           Port for the EOS server (default: value from config)\n  --log_level LOG_LEVEL\n                        Log level for the server console. Options: \"critical\",\n                        \"error\", \"warning\", \"info\", \"debug\", \"trace\" (default:\n                        \"none\")\n  --reload RELOAD       Enable or disable auto-reload. Useful for development.\n                        Options: True or False (default: False)\n  --startup_eosdash STARTUP_EOSDASH\n                        Enable or disable automatic EOSdash startup. Options:\n                        True or False (default: value from config)\n  --run_as_user RUN_AS_USER\n                        The unprivileged user account the EOS server shall\n                        switch to after performing root-level startup tasks.\n",
+    "stdout": "usage: eos [-h] [--host HOST] [--port PORT] [--log_level LOG_LEVEL]\n           [--reload RELOAD] [--startup_eosdash STARTUP_EOSDASH]\n           [--run_as_user RUN_AS_USER]\n\nStart EOS server.\n\noptions:\n  -h, --help            show this help message and exit\n  --host HOST           Host for the EOS server (default: value from config)\n  --port PORT           Port for the EOS server (default: value from config)\n  --log_level, --log-level LOG_LEVEL\n                        Log level for the server console. Options: \"critical\",\n                        \"error\", \"warning\", \"info\", \"debug\", \"trace\" (default:\n                        \"none\")\n  --reload RELOAD       Enable or disable auto-reload. Useful for development.\n                        Options: True or False (default: value from config)\n  --startup_eosdash STARTUP_EOSDASH\n                        Enable or disable automatic EOSdash startup. Options:\n                        True or False (default: value from config)\n  --run_as_user RUN_AS_USER\n                        The unprivileged user account the EOS server shall\n                        switch to after performing root-level startup tasks.\n",
     "stderr": ""
    }
   },
@@ -1411,7 +1399,7 @@
    },
    "result": {
     "exit": 0,
-    "stdout": "usage: eos [-h] [--host HOST] [--port PORT]\n           [--log_level LOG_LEVEL]\n           [--reload RELOAD]\n           [--startup_eosdash STARTUP_EOSDASH]\n           [--run_as_user RUN_AS_USER]\n\nStart EOS server.\n\noptions:\n  -h, --help            show this help message\n                        and exit\n  --host HOST           Host for the EOS server\n                        (default: value from\n                        config)\n  --port PORT           Port for the EOS server\n                        (default: value from\n                        config)\n  --log_level LOG_LEVEL\n                        Log level for the server\n                        console. Options:\n                        \"critical\", \"error\",\n                        \"warning\", \"info\",\n                        \"debug\", \"trace\"\n                        (default: \"none\")\n  --reload RELOAD       Enable or disable auto-\n                        reload. Useful for\n                        development. Options:\n                        True or False (default:\n                        False)\n  --startup_eosdash STARTUP_EOSDASH\n                        Enable or disable\n                        automatic EOSdash\n                        startup. Options: True\n                        or False (default: value\n                        from config)\n  --run_as_user RUN_AS_USER\n                        The unprivileged user\n                        account the EOS server\n                        shall switch to after\n                        performing root-level\n                        startup tasks.\n",
+    "stdout": "usage: eos [-h] [--host HOST] [--port PORT]\n           [--log_level LOG_LEVEL]\n           [--reload RELOAD]\n           [--startup_eosdash STARTUP_EOSDASH]\n           [--run_as_user RUN_AS_USER]\n\nStart EOS server.\n\noptions:\n  -h, --help            show this help message\n                        and exit\n  --host HOST           Host for the EOS server\n                        (default: value from\n                        config)\n  --port PORT           Port for the EOS server\n                        (default: value from\n                        config)\n  --log_level, --log-level LOG_LEVEL\n                        Log level for the server\n                        console. Options:\n                        \"critical\", \"error\",\n                        \"warning\", \"info\",\n                        \"debug\", \"trace\"\n                        (default: \"none\")\n  --reload RELOAD       Enable or disable auto-\n                        reload. Useful for\n                        development. Options:\n                        True or False (default:\n                        value from config)\n  --startup_eosdash STARTUP_EOSDASH\n                        Enable or disable\n                        automatic EOSdash\n                        startup. Options: True\n                        or False (default: value\n                        from config)\n  --run_as_user RUN_AS_USER\n                        The unprivileged user\n                        account the EOS server\n                        shall switch to after\n                        performing root-level\n                        startup tasks.\n",
     "stderr": ""
    }
   },
@@ -1424,7 +1412,7 @@
    },
    "result": {
     "exit": 0,
-    "stdout": "usage: eos.py [-h] [--host HOST] [--port PORT] [--log_level LOG_LEVEL]\n              [--reload RELOAD] [--startup_eosdash STARTUP_EOSDASH]\n              [--run_as_user RUN_AS_USER]\n\nStart EOS server.\n\noptions:\n  -h, --help            show this help message and exit\n  --host HOST           Host for the EOS server (default: value from config)\n  --port PORT           Port for the EOS server (default: value from config)\n  --log_level LOG_LEVEL\n                        Log level for the server console. Options: \"critical\",\n                        \"error\", \"warning\", \"info\", \"debug\", \"trace\" (default:\n                        \"none\")\n  --reload RELOAD       Enable or disable auto-reload. Useful for development.\n                        Options: True or False (default: False)\n  --startup_eosdash STARTUP_EOSDASH\n                        Enable or disable automatic EOSdash startup. Options:\n                        True or False (default: value from config)\n  --run_as_user RUN_AS_USER\n                        The unprivileged user account the EOS server shall\n                        switch to after performing root-level startup tasks.\n",
+    "stdout": "usage: eos.py [-h] [--host HOST] [--port PORT] [--log_level LOG_LEVEL]\n              [--reload RELOAD] [--startup_eosdash STARTUP_EOSDASH]\n              [--run_as_user RUN_AS_USER]\n\nStart EOS server.\n\noptions:\n  -h, --help            show this help message and exit\n  --host HOST           Host for the EOS server (default: value from config)\n  --port PORT           Port for the EOS server (default: value from config)\n  --log_level, --log-level LOG_LEVEL\n                        Log level for the server console. Options: \"critical\",\n                        \"error\", \"warning\", \"info\", \"debug\", \"trace\" (default:\n                        \"none\")\n  --reload RELOAD       Enable or disable auto-reload. Useful for development.\n                        Options: True or False (default: value from config)\n  --startup_eosdash STARTUP_EOSDASH\n                        Enable or disable automatic EOSdash startup. Options:\n                        True or False (default: value from config)\n  --run_as_user RUN_AS_USER\n                        The unprivileged user account the EOS server shall\n                        switch to after performing root-level startup tasks.\n",
     "stderr": ""
    }
   },
@@ -1437,7 +1425,7 @@
    },
    "result": {
     "exit": 0,
-    "stdout": "usage: pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp\n       [-h] [--host HOST] [--port PORT] [--log_level LOG_LEVEL]\n       [--reload RELOAD] [--startup_eosdash STARTUP_EOSDASH]\n       [--run_as_user RUN_AS_USER]\n\nStart EOS server.\n\noptions:\n  -h, --help            show this help message and exit\n  --host HOST           Host for the EOS server (default: value from config)\n  --port PORT           Port for the EOS server (default: value from config)\n  --log_level LOG_LEVEL\n                        Log level for the server console. Options: \"critical\",\n                        \"error\", \"warning\", \"info\", \"debug\", \"trace\" (default:\n                        \"none\")\n  --reload RELOAD       Enable or disable auto-reload. Useful for development.\n                        Options: True or False (default: False)\n  --startup_eosdash STARTUP_EOSDASH\n                        Enable or disable automatic EOSdash startup. Options:\n                        True or False (default: value from config)\n  --run_as_user RUN_AS_USER\n                        The unprivileged user account the EOS server shall\n                        switch to after performing root-level startup tasks.\n",
+    "stdout": "usage: pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp\n       [-h] [--host HOST] [--port PORT] [--log_level LOG_LEVEL]\n       [--reload RELOAD] [--startup_eosdash STARTUP_EOSDASH]\n       [--run_as_user RUN_AS_USER]\n\nStart EOS server.\n\noptions:\n  -h, --help            show this help message and exit\n  --host HOST           Host for the EOS server (default: value from config)\n  --port PORT           Port for the EOS server (default: value from config)\n  --log_level, --log-level LOG_LEVEL\n                        Log level for the server console. Options: \"critical\",\n                        \"error\", \"warning\", \"info\", \"debug\", \"trace\" (default:\n                        \"none\")\n  --reload RELOAD       Enable or disable auto-reload. Useful for development.\n                        Options: True or False (default: value from config)\n  --startup_eosdash STARTUP_EOSDASH\n                        Enable or disable automatic EOSdash startup. Options:\n                        True or False (default: value from config)\n  --run_as_user RUN_AS_USER\n                        The unprivileged user account the EOS server shall\n                        switch to after performing root-level startup tasks.\n",
     "stderr": ""
    }
   },
@@ -1450,7 +1438,7 @@
    },
    "result": {
     "exit": 0,
-    "stdout": "usage: qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq [-h] [--host HOST] [--port PORT]\n                                                                              [--log_level LOG_LEVEL]\n                                                                              [--reload RELOAD]\n                                                                              [--startup_eosdash STARTUP_EOSDASH]\n                                                                              [--run_as_user RUN_AS_USER]\n\nStart EOS server.\n\noptions:\n  -h, --help            show this help message and exit\n  --host HOST           Host for the EOS server (default: value from config)\n  --port PORT           Port for the EOS server (default: value from config)\n  --log_level LOG_LEVEL\n                        Log level for the server console. Options: \"critical\", \"error\", \"warning\", \"info\", \"debug\",\n                        \"trace\" (default: \"none\")\n  --reload RELOAD       Enable or disable auto-reload. Useful for development. Options: True or False (default: False)\n  --startup_eosdash STARTUP_EOSDASH\n                        Enable or disable automatic EOSdash startup. Options: True or False (default: value from\n                        config)\n  --run_as_user RUN_AS_USER\n                        The unprivileged user account the EOS server shall switch to after performing root-level\n                        startup tasks.\n",
+    "stdout": "usage: qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq [-h] [--host HOST] [--port PORT]\n                                                                              [--log_level LOG_LEVEL]\n                                                                              [--reload RELOAD]\n                                                                              [--startup_eosdash STARTUP_EOSDASH]\n                                                                              [--run_as_user RUN_AS_USER]\n\nStart EOS server.\n\noptions:\n  -h, --help            show this help message and exit\n  --host HOST           Host for the EOS server (default: value from config)\n  --port PORT           Port for the EOS server (default: value from config)\n  --log_level, --log-level LOG_LEVEL\n                        Log level for the server console. Options: \"critical\", \"error\", \"warning\", \"info\", \"debug\",\n                        \"trace\" (default: \"none\")\n  --reload RELOAD       Enable or disable auto-reload. Useful for development. Options: True or False (default: value\n                        from config)\n  --startup_eosdash STARTUP_EOSDASH\n                        Enable or disable automatic EOSdash startup. Options: True or False (default: value from\n                        config)\n  --run_as_user RUN_AS_USER\n                        The unprivileged user account the EOS server shall switch to after performing root-level\n                        startup tasks.\n",
     "stderr": ""
    }
   },
@@ -1463,7 +1451,7 @@
    },
    "result": {
     "exit": 0,
-    "stdout": "usage: ssssssssssssssssssssssssssssssssssssssssssssssssssssss\n       [-h] [--host HOST] [--port PORT] [--log_level LOG_LEVEL]\n       [--reload RELOAD] [--startup_eosdash STARTUP_EOSDASH]\n       [--run_as_user RUN_AS_USER]\n\nStart EOS server.\n\noptions:\n  -h, --help            show this help message and exit\n  --host HOST           Host for the EOS server (default: value from config)\n  --port PORT           Port for the EOS server (default: value from config)\n  --log_level LOG_LEVEL\n                        Log level for the server console. Options: \"critical\",\n                        \"error\", \"warning\", \"info\", \"debug\", \"trace\" (default:\n                        \"none\")\n  --reload RELOAD       Enable or disable auto-reload. Useful for development.\n                        Options: True or False (default: False)\n  --startup_eosdash STARTUP_EOSDASH\n                        Enable or disable automatic EOSdash startup. Options:\n                        True or False (default: value from config)\n  --run_as_user RUN_AS_USER\n                        The unprivileged user account the EOS server shall\n                        switch to after performing root-level startup tasks.\n",
+    "stdout": "usage: ssssssssssssssssssssssssssssssssssssssssssssssssssssss\n       [-h] [--host HOST] [--port PORT] [--log_level LOG_LEVEL]\n       [--reload RELOAD] [--startup_eosdash STARTUP_EOSDASH]\n       [--run_as_user RUN_AS_USER]\n\nStart EOS server.\n\noptions:\n  -h, --help            show this help message and exit\n  --host HOST           Host for the EOS server (default: value from config)\n  --port PORT           Port for the EOS server (default: value from config)\n  --log_level, --log-level LOG_LEVEL\n                        Log level for the server console. Options: \"critical\",\n                        \"error\", \"warning\", \"info\", \"debug\", \"trace\" (default:\n                        \"none\")\n  --reload RELOAD       Enable or disable auto-reload. Useful for development.\n                        Options: True or False (default: value from config)\n  --startup_eosdash STARTUP_EOSDASH\n                        Enable or disable automatic EOSdash startup. Options:\n                        True or False (default: value from config)\n  --run_as_user RUN_AS_USER\n                        The unprivileged user account the EOS server shall\n                        switch to after performing root-level startup tasks.\n",
     "stderr": ""
    }
   },
@@ -1476,7 +1464,7 @@
    },
    "result": {
     "exit": 0,
-    "stdout": "usage: ttttttttttttttttttttttttttttttttttttttttttttttttttt [-h] [--host HOST]\n                                                           [--port PORT]\n                                                           [--log_level LOG_LEVEL]\n                                                           [--reload RELOAD]\n                                                           [--startup_eosdash STARTUP_EOSDASH]\n                                                           [--run_as_user RUN_AS_USER]\n\nStart EOS server.\n\noptions:\n  -h, --help            show this help message and exit\n  --host HOST           Host for the EOS server (default: value from config)\n  --port PORT           Port for the EOS server (default: value from config)\n  --log_level LOG_LEVEL\n                        Log level for the server console. Options: \"critical\",\n                        \"error\", \"warning\", \"info\", \"debug\", \"trace\" (default:\n                        \"none\")\n  --reload RELOAD       Enable or disable auto-reload. Useful for development.\n                        Options: True or False (default: False)\n  --startup_eosdash STARTUP_EOSDASH\n                        Enable or disable automatic EOSdash startup. Options:\n                        True or False (default: value from config)\n  --run_as_user RUN_AS_USER\n                        The unprivileged user account the EOS server shall\n                        switch to after performing root-level startup tasks.\n",
+    "stdout": "usage: ttttttttttttttttttttttttttttttttttttttttttttttttttt [-h] [--host HOST]\n                                                           [--port PORT]\n                                                           [--log_level LOG_LEVEL]\n                                                           [--reload RELOAD]\n                                                           [--startup_eosdash STARTUP_EOSDASH]\n                                                           [--run_as_user RUN_AS_USER]\n\nStart EOS server.\n\noptions:\n  -h, --help            show this help message and exit\n  --host HOST           Host for the EOS server (default: value from config)\n  --port PORT           Port for the EOS server (default: value from config)\n  --log_level, --log-level LOG_LEVEL\n                        Log level for the server console. Options: \"critical\",\n                        \"error\", \"warning\", \"info\", \"debug\", \"trace\" (default:\n                        \"none\")\n  --reload RELOAD       Enable or disable auto-reload. Useful for development.\n                        Options: True or False (default: value from config)\n  --startup_eosdash STARTUP_EOSDASH\n                        Enable or disable automatic EOSdash startup. Options:\n                        True or False (default: value from config)\n  --run_as_user RUN_AS_USER\n                        The unprivileged user account the EOS server shall\n                        switch to after performing root-level startup tasks.\n",
     "stderr": ""
    }
   },
@@ -1489,7 +1477,7 @@
    },
    "result": {
     "exit": 0,
-    "stdout": "usage: \u00e9os [-h] [--host HOST] [--port PORT]\n           [--log_level LOG_LEVEL]\n           [--reload RELOAD]\n           [--startup_eosdash STARTUP_EOSDASH]\n           [--run_as_user RUN_AS_USER]\n\nStart EOS server.\n\noptions:\n  -h, --help            show this help message\n                        and exit\n  --host HOST           Host for the EOS server\n                        (default: value from\n                        config)\n  --port PORT           Port for the EOS server\n                        (default: value from\n                        config)\n  --log_level LOG_LEVEL\n                        Log level for the server\n                        console. Options:\n                        \"critical\", \"error\",\n                        \"warning\", \"info\",\n                        \"debug\", \"trace\"\n                        (default: \"none\")\n  --reload RELOAD       Enable or disable auto-\n                        reload. Useful for\n                        development. Options:\n                        True or False (default:\n                        False)\n  --startup_eosdash STARTUP_EOSDASH\n                        Enable or disable\n                        automatic EOSdash\n                        startup. Options: True\n                        or False (default: value\n                        from config)\n  --run_as_user RUN_AS_USER\n                        The unprivileged user\n                        account the EOS server\n                        shall switch to after\n                        performing root-level\n                        startup tasks.\n",
+    "stdout": "usage: \u00e9os [-h] [--host HOST] [--port PORT]\n           [--log_level LOG_LEVEL]\n           [--reload RELOAD]\n           [--startup_eosdash STARTUP_EOSDASH]\n           [--run_as_user RUN_AS_USER]\n\nStart EOS server.\n\noptions:\n  -h, --help            show this help message\n                        and exit\n  --host HOST           Host for the EOS server\n                        (default: value from\n                        config)\n  --port PORT           Port for the EOS server\n                        (default: value from\n                        config)\n  --log_level, --log-level LOG_LEVEL\n                        Log level for the server\n                        console. Options:\n                        \"critical\", \"error\",\n                        \"warning\", \"info\",\n                        \"debug\", \"trace\"\n                        (default: \"none\")\n  --reload RELOAD       Enable or disable auto-\n                        reload. Useful for\n                        development. Options:\n                        True or False (default:\n                        value from config)\n  --startup_eosdash STARTUP_EOSDASH\n                        Enable or disable\n                        automatic EOSdash\n                        startup. Options: True\n                        or False (default: value\n                        from config)\n  --run_as_user RUN_AS_USER\n                        The unprivileged user\n                        account the EOS server\n                        shall switch to after\n                        performing root-level\n                        startup tasks.\n",
     "stderr": ""
    }
   },
@@ -1502,7 +1490,7 @@
    },
    "result": {
     "exit": 0,
-    "stdout": "usage:  [-h] [--host HOST] [--port PORT] [--log_level LOG_LEVEL]\n        [--reload RELOAD] [--startup_eosdash STARTUP_EOSDASH]\n        [--run_as_user RUN_AS_USER]\n\nStart EOS server.\n\noptions:\n  -h, --help            show this help message and exit\n  --host HOST           Host for the EOS server (default: value from config)\n  --port PORT           Port for the EOS server (default: value from config)\n  --log_level LOG_LEVEL\n                        Log level for the server console. Options: \"critical\",\n                        \"error\", \"warning\", \"info\", \"debug\", \"trace\" (default:\n                        \"none\")\n  --reload RELOAD       Enable or disable auto-reload. Useful for development.\n                        Options: True or False (default: False)\n  --startup_eosdash STARTUP_EOSDASH\n                        Enable or disable automatic EOSdash startup. Options:\n                        True or False (default: value from config)\n  --run_as_user RUN_AS_USER\n                        The unprivileged user account the EOS server shall\n                        switch to after performing root-level startup tasks.\n",
+    "stdout": "usage:  [-h] [--host HOST] [--port PORT] [--log_level LOG_LEVEL]\n        [--reload RELOAD] [--startup_eosdash STARTUP_EOSDASH]\n        [--run_as_user RUN_AS_USER]\n\nStart EOS server.\n\noptions:\n  -h, --help            show this help message and exit\n  --host HOST           Host for the EOS server (default: value from config)\n  --port PORT           Port for the EOS server (default: value from config)\n  --log_level, --log-level LOG_LEVEL\n                        Log level for the server console. Options: \"critical\",\n                        \"error\", \"warning\", \"info\", \"debug\", \"trace\" (default:\n                        \"none\")\n  --reload RELOAD       Enable or disable auto-reload. Useful for development.\n                        Options: True or False (default: value from config)\n  --startup_eosdash STARTUP_EOSDASH\n                        Enable or disable automatic EOSdash startup. Options:\n                        True or False (default: value from config)\n  --run_as_user RUN_AS_USER\n                        The unprivileged user account the EOS server shall\n                        switch to after performing root-level startup tasks.\n",
     "stderr": ""
    }
   },

@@ -2,7 +2,7 @@
 
 Usage, from the repository root with the environment outside the workspace::
 
-    export UV_PROJECT_ENVIRONMENT="$HOME/.cache/eos-venv"
+    export UV_PROJECT_ENVIRONMENT="$HOME/.cache/eos-venv-d7ec2cbe"
     uv run --frozen --no-sync python -m parity.rest.record --list
     uv run --frozen --no-sync python -m parity.rest.record all          # or case names, groups
     uv run --frozen --no-sync python -m parity.rest.record --check all  # record again, compare

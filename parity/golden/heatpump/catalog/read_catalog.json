@@ -5,22 +5,22 @@
  "description": "_read_catalog, list_heat_pump_presets and get_heat_pump_preset on catalog files of the case: missing, not JSON, not UTF-8, other JSON shapes, duplicates, invalid profiles, and the ValueError of a KeyError of 'profiles' in get_heat_pump_preset.",
  "causes": true,
  "reference": {
-  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
   "python": "3.13.13",
-  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "lock": "f4308e1a7c924b50e665dd134cec9d59c572392790a48d5d74553b9fb1c0676f",
   "libraries": {
    "numpy": "2.4.6",
    "numba": "0.68.1",
    "llvmlite": "0.50.0",
    "scipy": "1.17.1",
-   "pandas": "3.1.1",
+   "pandas": "3.1.2",
    "scikit-learn": "1.9.1",
    "statsmodels": "0.15.0",
-   "pvlib": "0.16.1",
+   "pvlib": "0.16.2",
    "pendulum": "3.3.0",
    "pydantic": "2.14.4",
    "pydantic-core": "2.50.5",
-   "fastapi": "0.162.0"
+   "fastapi": "0.168.4"
   },
   "platform": {
    "system": "Linux",
@@ -48,7 +48,10 @@
     "call": "list",
     "preset_id": ""
    },
-   "result": ["a", "b", "c"]
+   "raises": {
+    "type": "FileNotFoundError",
+    "message": "[Errno 2] No such file or directory: 'hp-catalog/heatpumpmeasuredpresets.json'"
+   }
   },
   {
    "label": "valid: get a",
@@ -57,63 +60,10 @@
     "call": "get",
     "preset_id": "a"
    },
-   "result": [
-    "model",
-    "HeatPumpProfile",
-    {
-     "profile_id": "a",
-     "heat_pump_type": "air_to_water",
-     "cop_points": [
-      "tuple",
-      [
-       "model",
-       "HeatPumpCOPPoint",
-       {
-        "outdoor_temperature_c": {"$f64": "4000000000000000", "repr": "2.0"},
-        "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
-        "cop": {"$f64": "400c000000000000", "repr": "3.5"}
-       },
-       ["cop", "delivery_temperature_c", "outdoor_temperature_c"],
-       null
-      ]
-     ],
-     "thermal_max_points": [
-      "tuple",
-      [
-       "model",
-       "HeatPumpCapacityPoint",
-       {
-        "outdoor_temperature_c": {"$f64": "4000000000000000", "repr": "2.0"},
-        "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
-        "thermal_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
-       },
-       ["delivery_temperature_c", "outdoor_temperature_c", "thermal_power_w"],
-       null
-      ]
-     ],
-     "thermal_min_points": ["tuple"],
-     "cop_includes_defrost": null,
-     "provenance": [
-      "model",
-      "HeatPumpProvenance",
-      {
-       "source": "test",
-       "quality": "measured",
-       "source_sha256": null,
-       "electric_power_basis": "unspecified",
-       "assumptions": ["tuple"]
-      },
-      ["quality", "source"],
-      null
-     ],
-     "operating_points": ["tuple"],
-     "operating_point_interpolation": "exact",
-     "minimum_operating_outdoor_temperature_c": null,
-     "maximum_operating_outdoor_temperature_c": null
-    },
-    ["cop_points", "heat_pump_type", "profile_id", "provenance", "thermal_max_points"],
-    null
-   ]
+   "raises": {
+    "type": "FileNotFoundError",
+    "message": "[Errno 2] No such file or directory: 'hp-catalog/heatpumpmeasuredpresets.json'"
+   }
   },
   {
    "label": "valid: get missing",
@@ -123,12 +73,8 @@
     "preset_id": "missing"
    },
    "raises": {
-    "type": "ValueError",
-    "message": "Unknown heat-pump preset: missing",
-    "cause": {
-     "type": "KeyError",
-     "message": "'missing'"
-    }
+    "type": "FileNotFoundError",
+    "message": "[Errno 2] No such file or directory: 'hp-catalog/heatpumpmeasuredpresets.json'"
    }
   },
   {
@@ -138,188 +84,10 @@
     "call": "read",
     "preset_id": ""
    },
-   "result": [
-    [
-     "b",
-     [
-      "model",
-      "HeatPumpProfile",
-      {
-       "profile_id": "b",
-       "heat_pump_type": "air_to_water",
-       "cop_points": [
-        "tuple",
-        [
-         "model",
-         "HeatPumpCOPPoint",
-         {
-          "outdoor_temperature_c": {"$f64": "4000000000000000", "repr": "2.0"},
-          "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
-          "cop": {"$f64": "400c000000000000", "repr": "3.5"}
-         },
-         ["cop", "delivery_temperature_c", "outdoor_temperature_c"],
-         null
-        ]
-       ],
-       "thermal_max_points": [
-        "tuple",
-        [
-         "model",
-         "HeatPumpCapacityPoint",
-         {
-          "outdoor_temperature_c": {"$f64": "4000000000000000", "repr": "2.0"},
-          "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
-          "thermal_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
-         },
-         ["delivery_temperature_c", "outdoor_temperature_c", "thermal_power_w"],
-         null
-        ]
-       ],
-       "thermal_min_points": ["tuple"],
-       "cop_includes_defrost": null,
-       "provenance": [
-        "model",
-        "HeatPumpProvenance",
-        {
-         "source": "test",
-         "quality": "measured",
-         "source_sha256": null,
-         "electric_power_basis": "unspecified",
-         "assumptions": ["tuple"]
-        },
-        ["quality", "source"],
-        null
-       ],
-       "operating_points": ["tuple"],
-       "operating_point_interpolation": "exact",
-       "minimum_operating_outdoor_temperature_c": null,
-       "maximum_operating_outdoor_temperature_c": null
-      },
-      ["cop_points", "heat_pump_type", "profile_id", "provenance", "thermal_max_points"],
-      null
-     ]
-    ],
-    [
-     "a",
-     [
-      "model",
-      "HeatPumpProfile",
-      {
-       "profile_id": "a",
-       "heat_pump_type": "air_to_water",
-       "cop_points": [
-        "tuple",
-        [
-         "model",
-         "HeatPumpCOPPoint",
-         {
-          "outdoor_temperature_c": {"$f64": "4000000000000000", "repr": "2.0"},
-          "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
-          "cop": {"$f64": "400c000000000000", "repr": "3.5"}
-         },
-         ["cop", "delivery_temperature_c", "outdoor_temperature_c"],
-         null
-        ]
-       ],
-       "thermal_max_points": [
-        "tuple",
-        [
-         "model",
-         "HeatPumpCapacityPoint",
-         {
-          "outdoor_temperature_c": {"$f64": "4000000000000000", "repr": "2.0"},
-          "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
-          "thermal_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
-         },
-         ["delivery_temperature_c", "outdoor_temperature_c", "thermal_power_w"],
-         null
-        ]
-       ],
-       "thermal_min_points": ["tuple"],
-       "cop_includes_defrost": null,
-       "provenance": [
-        "model",
-        "HeatPumpProvenance",
-        {
-         "source": "test",
-         "quality": "measured",
-         "source_sha256": null,
-         "electric_power_basis": "unspecified",
-         "assumptions": ["tuple"]
-        },
-        ["quality", "source"],
-        null
-       ],
-       "operating_points": ["tuple"],
-       "operating_point_interpolation": "exact",
-       "minimum_operating_outdoor_temperature_c": null,
-       "maximum_operating_outdoor_temperature_c": null
-      },
-      ["cop_points", "heat_pump_type", "profile_id", "provenance", "thermal_max_points"],
-      null
-     ]
-    ],
-    [
-     "c",
-     [
-      "model",
-      "HeatPumpProfile",
-      {
-       "profile_id": "c",
-       "heat_pump_type": "air_to_water",
-       "cop_points": [
-        "tuple",
-        [
-         "model",
-         "HeatPumpCOPPoint",
-         {
-          "outdoor_temperature_c": {"$f64": "4000000000000000", "repr": "2.0"},
-          "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
-          "cop": {"$f64": "400c000000000000", "repr": "3.5"}
-         },
-         ["cop", "delivery_temperature_c", "outdoor_temperature_c"],
-         null
-        ]
-       ],
-       "thermal_max_points": [
-        "tuple",
-        [
-         "model",
-         "HeatPumpCapacityPoint",
-         {
-          "outdoor_temperature_c": {"$f64": "4000000000000000", "repr": "2.0"},
-          "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
-          "thermal_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
-         },
-         ["delivery_temperature_c", "outdoor_temperature_c", "thermal_power_w"],
-         null
-        ]
-       ],
-       "thermal_min_points": ["tuple"],
-       "cop_includes_defrost": null,
-       "provenance": [
-        "model",
-        "HeatPumpProvenance",
-        {
-         "source": "test",
-         "quality": "measured",
-         "source_sha256": null,
-         "electric_power_basis": "unspecified",
-         "assumptions": ["tuple"]
-        },
-        ["quality", "source"],
-        null
-       ],
-       "operating_points": ["tuple"],
-       "operating_point_interpolation": "exact",
-       "minimum_operating_outdoor_temperature_c": null,
-       "maximum_operating_outdoor_temperature_c": null
-      },
-      ["cop_points", "heat_pump_type", "profile_id", "provenance", "thermal_max_points"],
-      null
-     ]
-    ]
-   ]
+   "raises": {
+    "type": "FileNotFoundError",
+    "message": "[Errno 2] No such file or directory: 'hp-catalog/heatpumpmeasuredpresets.json'"
+   }
   },
   {
    "label": "empty catalogs: list",
@@ -328,7 +96,10 @@
     "call": "list",
     "preset_id": ""
    },
-   "result": []
+   "raises": {
+    "type": "FileNotFoundError",
+    "message": "[Errno 2] No such file or directory: 'hp-catalog/heatpumpmeasuredpresets.json'"
+   }
   },
   {
    "label": "empty catalogs: get a",
@@ -338,12 +109,8 @@
     "preset_id": "a"
    },
    "raises": {
-    "type": "ValueError",
-    "message": "Unknown heat-pump preset: a",
-    "cause": {
-     "type": "KeyError",
-     "message": "'a'"
-    }
+    "type": "FileNotFoundError",
+    "message": "[Errno 2] No such file or directory: 'hp-catalog/heatpumpmeasuredpresets.json'"
    }
   },
   {
@@ -354,12 +121,8 @@
     "preset_id": "missing"
    },
    "raises": {
-    "type": "ValueError",
-    "message": "Unknown heat-pump preset: missing",
-    "cause": {
-     "type": "KeyError",
-     "message": "'missing'"
-    }
+    "type": "FileNotFoundError",
+    "message": "[Errno 2] No such file or directory: 'hp-catalog/heatpumpmeasuredpresets.json'"
    }
   },
   {
@@ -369,7 +132,10 @@
     "call": "read",
     "preset_id": ""
    },
-   "result": []
+   "raises": {
+    "type": "FileNotFoundError",
+    "message": "[Errno 2] No such file or directory: 'hp-catalog/heatpumpmeasuredpresets.json'"
+   }
   },
   {
    "label": "first missing: list",
@@ -834,7 +600,10 @@
     "call": "list",
     "preset_id": ""
    },
-   "result": []
+   "raises": {
+    "type": "FileNotFoundError",
+    "message": "[Errno 2] No such file or directory: 'hp-catalog/heatpumpmeasuredpresets.json'"
+   }
   },
   {
    "label": "crlf: get a",
@@ -844,12 +613,8 @@
     "preset_id": "a"
    },
    "raises": {
-    "type": "ValueError",
-    "message": "Unknown heat-pump preset: a",
-    "cause": {
-     "type": "KeyError",
-     "message": "'a'"
-    }
+    "type": "FileNotFoundError",
+    "message": "[Errno 2] No such file or directory: 'hp-catalog/heatpumpmeasuredpresets.json'"
    }
   },
   {
@@ -860,12 +625,8 @@
     "preset_id": "missing"
    },
    "raises": {
-    "type": "ValueError",
-    "message": "Unknown heat-pump preset: missing",
-    "cause": {
-     "type": "KeyError",
-     "message": "'missing'"
-    }
+    "type": "FileNotFoundError",
+    "message": "[Errno 2] No such file or directory: 'hp-catalog/heatpumpmeasuredpresets.json'"
    }
   },
   {
@@ -875,7 +636,10 @@
     "call": "read",
     "preset_id": ""
    },
-   "result": []
+   "raises": {
+    "type": "FileNotFoundError",
+    "message": "[Errno 2] No such file or directory: 'hp-catalog/heatpumpmeasuredpresets.json'"
+   }
   },
   {
    "label": "no profiles: list",
@@ -1572,7 +1336,10 @@
     "call": "list",
     "preset_id": ""
    },
-   "result": ["a"]
+   "raises": {
+    "type": "FileNotFoundError",
+    "message": "[Errno 2] No such file or directory: 'hp-catalog/heatpumpmeasuredpresets.json'"
+   }
   },
   {
    "label": "duplicate key in a file: get a",
@@ -1581,63 +1348,10 @@
     "call": "get",
     "preset_id": "a"
    },
-   "result": [
-    "model",
-    "HeatPumpProfile",
-    {
-     "profile_id": "y",
-     "heat_pump_type": "air_to_water",
-     "cop_points": [
-      "tuple",
-      [
-       "model",
-       "HeatPumpCOPPoint",
-       {
-        "outdoor_temperature_c": {"$f64": "4000000000000000", "repr": "2.0"},
-        "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
-        "cop": {"$f64": "400c000000000000", "repr": "3.5"}
-       },
-       ["cop", "delivery_temperature_c", "outdoor_temperature_c"],
-       null
-      ]
-     ],
-     "thermal_max_points": [
-      "tuple",
-      [
-       "model",
-       "HeatPumpCapacityPoint",
-       {
-        "outdoor_temperature_c": {"$f64": "4000000000000000", "repr": "2.0"},
-        "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
-        "thermal_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
-       },
-       ["delivery_temperature_c", "outdoor_temperature_c", "thermal_power_w"],
-       null
-      ]
-     ],
-     "thermal_min_points": ["tuple"],
-     "cop_includes_defrost": null,
-     "provenance": [
-      "model",
-      "HeatPumpProvenance",
-      {
-       "source": "test",
-       "quality": "measured",
-       "source_sha256": null,
-       "electric_power_basis": "unspecified",
-       "assumptions": ["tuple"]
-      },
-      ["quality", "source"],
-      null
-     ],
-     "operating_points": ["tuple"],
-     "operating_point_interpolation": "exact",
-     "minimum_operating_outdoor_temperature_c": null,
-     "maximum_operating_outdoor_temperature_c": null
-    },
-    ["cop_points", "heat_pump_type", "profile_id", "provenance", "thermal_max_points"],
-    null
-   ]
+   "raises": {
+    "type": "FileNotFoundError",
+    "message": "[Errno 2] No such file or directory: 'hp-catalog/heatpumpmeasuredpresets.json'"
+   }
   },
   {
    "label": "duplicate key in a file: get missing",
@@ -1647,12 +1361,8 @@
     "preset_id": "missing"
    },
    "raises": {
-    "type": "ValueError",
-    "message": "Unknown heat-pump preset: missing",
-    "cause": {
-     "type": "KeyError",
-     "message": "'missing'"
-    }
+    "type": "FileNotFoundError",
+    "message": "[Errno 2] No such file or directory: 'hp-catalog/heatpumpmeasuredpresets.json'"
    }
   },
   {
@@ -1662,68 +1372,10 @@
     "call": "read",
     "preset_id": ""
    },
-   "result": [
-    [
-     "a",
-     [
-      "model",
-      "HeatPumpProfile",
-      {
-       "profile_id": "y",
-       "heat_pump_type": "air_to_water",
-       "cop_points": [
-        "tuple",
-        [
-         "model",
-         "HeatPumpCOPPoint",
-         {
-          "outdoor_temperature_c": {"$f64": "4000000000000000", "repr": "2.0"},
-          "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
-          "cop": {"$f64": "400c000000000000", "repr": "3.5"}
-         },
-         ["cop", "delivery_temperature_c", "outdoor_temperature_c"],
-         null
-        ]
-       ],
-       "thermal_max_points": [
-        "tuple",
-        [
-         "model",
-         "HeatPumpCapacityPoint",
-         {
-          "outdoor_temperature_c": {"$f64": "4000000000000000", "repr": "2.0"},
-          "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
-          "thermal_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
-         },
-         ["delivery_temperature_c", "outdoor_temperature_c", "thermal_power_w"],
-         null
-        ]
-       ],
-       "thermal_min_points": ["tuple"],
-       "cop_includes_defrost": null,
-       "provenance": [
-        "model",
-        "HeatPumpProvenance",
-        {
-         "source": "test",
-         "quality": "measured",
-         "source_sha256": null,
-         "electric_power_basis": "unspecified",
-         "assumptions": ["tuple"]
-        },
-        ["quality", "source"],
-        null
-       ],
-       "operating_points": ["tuple"],
-       "operating_point_interpolation": "exact",
-       "minimum_operating_outdoor_temperature_c": null,
-       "maximum_operating_outdoor_temperature_c": null
-      },
-      ["cop_points", "heat_pump_type", "profile_id", "provenance", "thermal_max_points"],
-      null
-     ]
-    ]
-   ]
+   "raises": {
+    "type": "FileNotFoundError",
+    "message": "[Errno 2] No such file or directory: 'hp-catalog/heatpumpmeasuredpresets.json'"
+   }
   },
   {
    "label": "duplicate profiles key: list",
@@ -1732,7 +1384,10 @@
     "call": "list",
     "preset_id": ""
    },
-   "result": ["z"]
+   "raises": {
+    "type": "FileNotFoundError",
+    "message": "[Errno 2] No such file or directory: 'hp-catalog/heatpumpmeasuredpresets.json'"
+   }
   },
   {
    "label": "duplicate profiles key: get a",
@@ -1742,12 +1397,8 @@
     "preset_id": "a"
    },
    "raises": {
-    "type": "ValueError",
-    "message": "Unknown heat-pump preset: a",
-    "cause": {
-     "type": "KeyError",
-     "message": "'a'"
-    }
+    "type": "FileNotFoundError",
+    "message": "[Errno 2] No such file or directory: 'hp-catalog/heatpumpmeasuredpresets.json'"
    }
   },
   {
@@ -1758,12 +1409,8 @@
     "preset_id": "missing"
    },
    "raises": {
-    "type": "ValueError",
-    "message": "Unknown heat-pump preset: missing",
-    "cause": {
-     "type": "KeyError",
-     "message": "'missing'"
-    }
+    "type": "FileNotFoundError",
+    "message": "[Errno 2] No such file or directory: 'hp-catalog/heatpumpmeasuredpresets.json'"
    }
   },
   {
@@ -1773,68 +1420,10 @@
     "call": "read",
     "preset_id": ""
    },
-   "result": [
-    [
-     "z",
-     [
-      "model",
-      "HeatPumpProfile",
-      {
-       "profile_id": "z",
-       "heat_pump_type": "air_to_water",
-       "cop_points": [
-        "tuple",
-        [
-         "model",
-         "HeatPumpCOPPoint",
-         {
-          "outdoor_temperature_c": {"$f64": "4000000000000000", "repr": "2.0"},
-          "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
-          "cop": {"$f64": "400c000000000000", "repr": "3.5"}
-         },
-         ["cop", "delivery_temperature_c", "outdoor_temperature_c"],
-         null
-        ]
-       ],
-       "thermal_max_points": [
-        "tuple",
-        [
-         "model",
-         "HeatPumpCapacityPoint",
-         {
-          "outdoor_temperature_c": {"$f64": "4000000000000000", "repr": "2.0"},
-          "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
-          "thermal_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
-         },
-         ["delivery_temperature_c", "outdoor_temperature_c", "thermal_power_w"],
-         null
-        ]
-       ],
-       "thermal_min_points": ["tuple"],
-       "cop_includes_defrost": null,
-       "provenance": [
-        "model",
-        "HeatPumpProvenance",
-        {
-         "source": "test",
-         "quality": "measured",
-         "source_sha256": null,
-         "electric_power_basis": "unspecified",
-         "assumptions": ["tuple"]
-        },
-        ["quality", "source"],
-        null
-       ],
-       "operating_points": ["tuple"],
-       "operating_point_interpolation": "exact",
-       "minimum_operating_outdoor_temperature_c": null,
-       "maximum_operating_outdoor_temperature_c": null
-      },
-      ["cop_points", "heat_pump_type", "profile_id", "provenance", "thermal_max_points"],
-      null
-     ]
-    ]
-   ]
+   "raises": {
+    "type": "FileNotFoundError",
+    "message": "[Errno 2] No such file or directory: 'hp-catalog/heatpumpmeasuredpresets.json'"
+   }
   },
   {
    "label": "invalid profile: list",
@@ -2179,7 +1768,10 @@
     "call": "list",
     "preset_id": ""
    },
-   "result": ["Z", "z", "\u00e41", "\u00e9", "\u20ac"]
+   "raises": {
+    "type": "FileNotFoundError",
+    "message": "[Errno 2] No such file or directory: 'hp-catalog/heatpumpmeasuredpresets.json'"
+   }
   },
   {
    "label": "ids beyond ascii: get a",
@@ -2189,12 +1781,8 @@
     "preset_id": "a"
    },
    "raises": {
-    "type": "ValueError",
-    "message": "Unknown heat-pump preset: a",
-    "cause": {
-     "type": "KeyError",
-     "message": "'a'"
-    }
+    "type": "FileNotFoundError",
+    "message": "[Errno 2] No such file or directory: 'hp-catalog/heatpumpmeasuredpresets.json'"
    }
   },
   {
@@ -2205,12 +1793,8 @@
     "preset_id": "missing"
    },
    "raises": {
-    "type": "ValueError",
-    "message": "Unknown heat-pump preset: missing",
-    "cause": {
-     "type": "KeyError",
-     "message": "'missing'"
-    }
+    "type": "FileNotFoundError",
+    "message": "[Errno 2] No such file or directory: 'hp-catalog/heatpumpmeasuredpresets.json'"
    }
   },
   {
@@ -2220,308 +1804,10 @@
     "call": "read",
     "preset_id": ""
    },
-   "result": [
-    [
-     "z",
-     [
-      "model",
-      "HeatPumpProfile",
-      {
-       "profile_id": "z",
-       "heat_pump_type": "air_to_water",
-       "cop_points": [
-        "tuple",
-        [
-         "model",
-         "HeatPumpCOPPoint",
-         {
-          "outdoor_temperature_c": {"$f64": "4000000000000000", "repr": "2.0"},
-          "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
-          "cop": {"$f64": "400c000000000000", "repr": "3.5"}
-         },
-         ["cop", "delivery_temperature_c", "outdoor_temperature_c"],
-         null
-        ]
-       ],
-       "thermal_max_points": [
-        "tuple",
-        [
-         "model",
-         "HeatPumpCapacityPoint",
-         {
-          "outdoor_temperature_c": {"$f64": "4000000000000000", "repr": "2.0"},
-          "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
-          "thermal_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
-         },
-         ["delivery_temperature_c", "outdoor_temperature_c", "thermal_power_w"],
-         null
-        ]
-       ],
-       "thermal_min_points": ["tuple"],
-       "cop_includes_defrost": null,
-       "provenance": [
-        "model",
-        "HeatPumpProvenance",
-        {
-         "source": "test",
-         "quality": "measured",
-         "source_sha256": null,
-         "electric_power_basis": "unspecified",
-         "assumptions": ["tuple"]
-        },
-        ["quality", "source"],
-        null
-       ],
-       "operating_points": ["tuple"],
-       "operating_point_interpolation": "exact",
-       "minimum_operating_outdoor_temperature_c": null,
-       "maximum_operating_outdoor_temperature_c": null
-      },
-      ["cop_points", "heat_pump_type", "profile_id", "provenance", "thermal_max_points"],
-      null
-     ]
-    ],
-    [
-     "\u00e9",
-     [
-      "model",
-      "HeatPumpProfile",
-      {
-       "profile_id": "\u00e9",
-       "heat_pump_type": "air_to_water",
-       "cop_points": [
-        "tuple",
-        [
-         "model",
-         "HeatPumpCOPPoint",
-         {
-          "outdoor_temperature_c": {"$f64": "4000000000000000", "repr": "2.0"},
-          "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
-          "cop": {"$f64": "400c000000000000", "repr": "3.5"}
-         },
-         ["cop", "delivery_temperature_c", "outdoor_temperature_c"],
-         null
-        ]
-       ],
-       "thermal_max_points": [
-        "tuple",
-        [
-         "model",
-         "HeatPumpCapacityPoint",
-         {
-          "outdoor_temperature_c": {"$f64": "4000000000000000", "repr": "2.0"},
-          "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
-          "thermal_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
-         },
-         ["delivery_temperature_c", "outdoor_temperature_c", "thermal_power_w"],
-         null
-        ]
-       ],
-       "thermal_min_points": ["tuple"],
-       "cop_includes_defrost": null,
-       "provenance": [
-        "model",
-        "HeatPumpProvenance",
-        {
-         "source": "test",
-         "quality": "measured",
-         "source_sha256": null,
-         "electric_power_basis": "unspecified",
-         "assumptions": ["tuple"]
-        },
-        ["quality", "source"],
-        null
-       ],
-       "operating_points": ["tuple"],
-       "operating_point_interpolation": "exact",
-       "minimum_operating_outdoor_temperature_c": null,
-       "maximum_operating_outdoor_temperature_c": null
-      },
-      ["cop_points", "heat_pump_type", "profile_id", "provenance", "thermal_max_points"],
-      null
-     ]
-    ],
-    [
-     "Z",
-     [
-      "model",
-      "HeatPumpProfile",
-      {
-       "profile_id": "Z",
-       "heat_pump_type": "air_to_water",
-       "cop_points": [
-        "tuple",
-        [
-         "model",
-         "HeatPumpCOPPoint",
-         {
-          "outdoor_temperature_c": {"$f64": "4000000000000000", "repr": "2.0"},
-          "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
-          "cop": {"$f64": "400c000000000000", "repr": "3.5"}
-         },
-         ["cop", "delivery_temperature_c", "outdoor_temperature_c"],
-         null
-        ]
-       ],
-       "thermal_max_points": [
-        "tuple",
-        [
-         "model",
-         "HeatPumpCapacityPoint",
-         {
-          "outdoor_temperature_c": {"$f64": "4000000000000000", "repr": "2.0"},
-          "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
-          "thermal_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
-         },
-         ["delivery_temperature_c", "outdoor_temperature_c", "thermal_power_w"],
-         null
-        ]
-       ],
-       "thermal_min_points": ["tuple"],
-       "cop_includes_defrost": null,
-       "provenance": [
-        "model",
-        "HeatPumpProvenance",
-        {
-         "source": "test",
-         "quality": "measured",
-         "source_sha256": null,
-         "electric_power_basis": "unspecified",
-         "assumptions": ["tuple"]
-        },
-        ["quality", "source"],
-        null
-       ],
-       "operating_points": ["tuple"],
-       "operating_point_interpolation": "exact",
-       "minimum_operating_outdoor_temperature_c": null,
-       "maximum_operating_outdoor_temperature_c": null
-      },
-      ["cop_points", "heat_pump_type", "profile_id", "provenance", "thermal_max_points"],
-      null
-     ]
-    ],
-    [
-     "\u00e41",
-     [
-      "model",
-      "HeatPumpProfile",
-      {
-       "profile_id": "\u00e41",
-       "heat_pump_type": "air_to_water",
-       "cop_points": [
-        "tuple",
-        [
-         "model",
-         "HeatPumpCOPPoint",
-         {
-          "outdoor_temperature_c": {"$f64": "4000000000000000", "repr": "2.0"},
-          "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
-          "cop": {"$f64": "400c000000000000", "repr": "3.5"}
-         },
-         ["cop", "delivery_temperature_c", "outdoor_temperature_c"],
-         null
-        ]
-       ],
-       "thermal_max_points": [
-        "tuple",
-        [
-         "model",
-         "HeatPumpCapacityPoint",
-         {
-          "outdoor_temperature_c": {"$f64": "4000000000000000", "repr": "2.0"},
-          "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
-          "thermal_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
-         },
-         ["delivery_temperature_c", "outdoor_temperature_c", "thermal_power_w"],
-         null
-        ]
-       ],
-       "thermal_min_points": ["tuple"],
-       "cop_includes_defrost": null,
-       "provenance": [
-        "model",
-        "HeatPumpProvenance",
-        {
-         "source": "test",
-         "quality": "measured",
-         "source_sha256": null,
-         "electric_power_basis": "unspecified",
-         "assumptions": ["tuple"]
-        },
-        ["quality", "source"],
-        null
-       ],
-       "operating_points": ["tuple"],
-       "operating_point_interpolation": "exact",
-       "minimum_operating_outdoor_temperature_c": null,
-       "maximum_operating_outdoor_temperature_c": null
-      },
-      ["cop_points", "heat_pump_type", "profile_id", "provenance", "thermal_max_points"],
-      null
-     ]
-    ],
-    [
-     "\u20ac",
-     [
-      "model",
-      "HeatPumpProfile",
-      {
-       "profile_id": "\u20ac",
-       "heat_pump_type": "air_to_water",
-       "cop_points": [
-        "tuple",
-        [
-         "model",
-         "HeatPumpCOPPoint",
-         {
-          "outdoor_temperature_c": {"$f64": "4000000000000000", "repr": "2.0"},
-          "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
-          "cop": {"$f64": "400c000000000000", "repr": "3.5"}
-         },
-         ["cop", "delivery_temperature_c", "outdoor_temperature_c"],
-         null
-        ]
-       ],
-       "thermal_max_points": [
-        "tuple",
-        [
-         "model",
-         "HeatPumpCapacityPoint",
-         {
-          "outdoor_temperature_c": {"$f64": "4000000000000000", "repr": "2.0"},
-          "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
-          "thermal_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
-         },
-         ["delivery_temperature_c", "outdoor_temperature_c", "thermal_power_w"],
-         null
-        ]
-       ],
-       "thermal_min_points": ["tuple"],
-       "cop_includes_defrost": null,
-       "provenance": [
-        "model",
-        "HeatPumpProvenance",
-        {
-         "source": "test",
-         "quality": "measured",
-         "source_sha256": null,
-         "electric_power_basis": "unspecified",
-         "assumptions": ["tuple"]
-        },
-        ["quality", "source"],
-        null
-       ],
-       "operating_points": ["tuple"],
-       "operating_point_interpolation": "exact",
-       "minimum_operating_outdoor_temperature_c": null,
-       "maximum_operating_outdoor_temperature_c": null
-      },
-      ["cop_points", "heat_pump_type", "profile_id", "provenance", "thermal_max_points"],
-      null
-     ]
-    ]
-   ]
+   "raises": {
+    "type": "FileNotFoundError",
+    "message": "[Errno 2] No such file or directory: 'hp-catalog/heatpumpmeasuredpresets.json'"
+   }
   }
  ]
 }

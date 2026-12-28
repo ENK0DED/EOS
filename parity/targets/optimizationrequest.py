@@ -401,7 +401,7 @@ def forecasts(
         request: Any = SimpleNamespace(
             prediction=prediction, forecasts=rq.RuntimeForecasts(**supplied)
         )
-        read = asyncio.run(rq.PlanningRequest._forecasts(request, time_grid))
+        read, warnings = asyncio.run(rq.PlanningRequest._forecasts(request, time_grid))
         return {
             "pv_wh": _floats(read.pv_wh),
             "load_wh": _floats(read.load_wh),
@@ -410,6 +410,7 @@ def forecasts(
             "control_slots": read.control_slots,
             "tail_limited_by": list(read.tail_limited_by),
             "updates": prediction.updates,
+            "warnings": [warning.model_dump(mode="json") for warning in warnings],
         }
 
 

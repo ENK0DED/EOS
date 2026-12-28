@@ -4,22 +4,22 @@
  "function": "parity.targets.corecache:run_file_script",
  "description": "CacheFileStore: keys and validity (until_date, until_datetime, with_ttl), create, set, get, delete, clear, current_store, save_store and load_store with cachefilestore.json, temporary files, modes, missing or failing configuration, errors of files and folders, clock reads and log records.",
  "reference": {
-  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
   "python": "3.13.13",
-  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "lock": "f4308e1a7c924b50e665dd134cec9d59c572392790a48d5d74553b9fb1c0676f",
   "libraries": {
    "numpy": "2.4.6",
    "numba": "0.68.1",
    "llvmlite": "0.50.0",
    "scipy": "1.17.1",
-   "pandas": "3.1.1",
+   "pandas": "3.1.2",
    "scikit-learn": "1.9.1",
    "statsmodels": "0.15.0",
-   "pvlib": "0.16.1",
+   "pvlib": "0.16.2",
    "pendulum": "3.3.0",
    "pydantic": "2.14.4",
    "pydantic-core": "2.50.5",
-   "fastapi": "0.162.0"
+   "fastapi": "0.168.4"
   },
   "platform": {
    "system": "Linux",
@@ -110,7 +110,7 @@
      },
      "reads": 1,
      "logs": [
-      ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: True, item: (0, b'abc')..."]
+      ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: True"]
      ]
     },
     {
@@ -161,8 +161,8 @@
      "result": null,
      "reads": 1,
      "logs": [
-      ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False, item: (0, b'abc')..."],
-      ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False, item: (0, b'')..."]
+      ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False"],
+      ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False"]
      ]
     },
     {
@@ -359,7 +359,7 @@
       "name": "{dir}/cache/{tmp2}",
       "mode": "rb+"
      },
-     "reads": 2,
+     "reads": 1,
      "logs": []
     },
     {
@@ -386,7 +386,7 @@
       "name": "{dir}/cache/{tmp2}",
       "mode": "rb+"
      },
-     "reads": 2,
+     "reads": 1,
      "logs": []
     },
     {
@@ -442,7 +442,7 @@
      },
      "reads": 0,
      "logs": [
-      ["DEBUG", "Search: ttl:None, until:2024-06-15 12:00:00+00:00, at:None, before:None -> hit: True, item: (0, b'')..."]
+      ["DEBUG", "Search: ttl:None, until:2024-06-15 12:00:00+00:00, at:None, before:None -> hit: True"]
      ]
     },
     {
@@ -453,7 +453,7 @@
      },
      "reads": 1,
      "logs": [
-      ["DEBUG", "Search: ttl:None, until:2024-06-16 23:59:59.999999+00:00, at:None, before:None -> hit: True, item: (0, b'')..."]
+      ["DEBUG", "Search: ttl:None, until:2024-06-16 23:59:59.999999+00:00, at:None, before:None -> hit: True"]
      ]
     },
     {
@@ -464,7 +464,7 @@
      },
      "reads": 1,
      "logs": [
-      ["DEBUG", "Search: ttl:5 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: True, item: (0, b'')..."]
+      ["DEBUG", "Search: ttl:5 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: True"]
      ]
     },
     {
@@ -475,7 +475,7 @@
      },
      "reads": 1,
      "logs": [
-      ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: True, item: (0, b'')..."]
+      ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: True"]
      ]
     },
     {
@@ -486,7 +486,7 @@
      },
      "reads": 0,
      "logs": [
-      ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 11:00:00+00:00, before:None -> hit: True, item: (0, b'')..."]
+      ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 11:00:00+00:00, before:None -> hit: True"]
      ]
     },
     {
@@ -502,7 +502,7 @@
      },
      "reads": 0,
      "logs": [
-      ["DEBUG", "Search: ttl:None, until:None, at:None, before:2024-06-16 00:00:00+00:00 -> hit: True, item: (0, b'')..."]
+      ["DEBUG", "Search: ttl:None, until:None, at:None, before:2024-06-16 00:00:00+00:00 -> hit: True"]
      ]
     },
     {
@@ -514,11 +514,11 @@
      "result": null,
      "reads": 3,
      "logs": [
-      ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'')..."],
-      ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'')..."],
-      ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'')..."],
-      ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'')..."],
-      ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'')..."]
+      ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+      ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+      ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+      ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+      ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"]
      ]
     },
     {
@@ -534,7 +534,7 @@
      },
      "reads": 1,
      "logs": [
-      ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 13:20:30.123456+00:00, before:None -> hit: True, item: (0, b'')..."]
+      ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 13:20:30.123456+00:00, before:None -> hit: True"]
      ]
     },
     {
@@ -545,7 +545,7 @@
      },
      "reads": 0,
      "logs": [
-      ["DEBUG", "Search: ttl:None, until:2024-06-15 12:00:00+00:00, at:None, before:None -> hit: True, item: (0, b'')..."]
+      ["DEBUG", "Search: ttl:None, until:2024-06-15 12:00:00+00:00, at:None, before:None -> hit: True"]
      ]
     }
    ]
@@ -648,7 +648,7 @@
       "name": "{dir}/cache/{tmp0}",
       "mode": "rb+"
      },
-     "reads": 2,
+     "reads": 1,
      "logs": []
     },
     {
@@ -672,30 +672,28 @@
       "name": "{dir}/cache/{tmp0}",
       "mode": "rb+"
      },
+     "reads": 1,
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "Key already in store: `t`."],
      "reads": 2,
      "logs": []
     },
     {
-     "result": null,
-     "reads": 5,
-     "logs": [
-      ["DEBUG", "Search: ttl:None, until:None, at:None, before:2024-06-16 00:00:00+00:00 -> hit: False, item: (0, b'\\x01')..."]
-     ]
-    },
-    {
      "raises": ["ValueError", "Key already in store: `t`."],
-     "reads": 3,
+     "reads": 2,
      "logs": []
     },
     {
      "result": {
-      "file": 1,
-      "name": null,
-      "mode": null
+      "file": 0,
+      "name": "{dir}/cache/{tmp0}",
+      "mode": "rb+"
      },
      "reads": 2,
      "logs": [
-      ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 12:20:30.123456+00:00, before:None -> hit: True, item: (0, b'\\x02')..."]
+      ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 12:20:30.123456+00:00, before:None -> hit: True"]
      ]
     },
     {
@@ -868,7 +866,7 @@
      "result": null,
      "reads": 1,
      "logs": [
-      ["DEBUG", "Search: ttl:None, until:None, at:None, before:2024-06-16 00:00:00+00:00 -> hit: True, item: (0, b'a')..."],
+      ["DEBUG", "Search: ttl:None, until:None, at:None, before:2024-06-16 00:00:00+00:00 -> hit: True"],
       ["DEBUG", "Deleted cache file: {dir}/cache/{tmp0}"]
      ]
     },
@@ -892,25 +890,10 @@
      "logs": []
     },
     {
-     "raises": ["ValueError", "Unsupported date input type: <class 'tuple'>"],
-     "reads": 0,
-     "logs": []
-    },
-    {
-     "raises": ["ValueError", "Unsupported date input type: <class 'tuple'>"],
-     "reads": 1,
-     "logs": []
-    },
-    {
-     "result": null,
-     "reads": 0,
-     "logs": []
-    },
-    {
      "result": null,
      "reads": 0,
      "logs": [
-      ["DEBUG", "Search: ttl:None, until:None, at:None, before:2024-06-15 13:00:00+00:00 -> hit: True, item: (0, b'')..."],
+      ["DEBUG", "Search: ttl:None, until:2024-06-15 12:00:00+00:00, at:None, before:None -> hit: True"],
       ["DEBUG", "Deleted cache file: {dir}/cache/{tmp1}"]
      ]
     },
@@ -921,9 +904,24 @@
     },
     {
      "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 0,
+     "logs": []
+    },
+    {
+     "result": null,
+     "reads": 1,
+     "logs": []
+    },
+    {
+     "result": null,
      "reads": 1,
      "logs": [
-      ["DEBUG", "Search: ttl:None, until:None, at:None, before:2024-06-16 00:00:00+00:00 -> hit: True, item: (0, b'A')..."],
+      ["DEBUG", "Search: ttl:None, until:None, at:None, before:2024-06-16 00:00:00+00:00 -> hit: True"],
       ["WARNING", "The cache file with key 'c898dec63800aba5c897f478dbf73deea8c5dd77e6dcbf15f8c9795871c67b4d' is an in memory file object. Will only delete store entry but not file."]
      ]
     },
@@ -940,7 +938,7 @@
      "result": null,
      "reads": 1,
      "logs": [
-      ["DEBUG", "Search: ttl:None, until:None, at:None, before:2024-06-16 00:00:00+00:00 -> hit: True, item: (0, b'')..."]
+      ["DEBUG", "Search: ttl:None, until:None, at:None, before:2024-06-16 00:00:00+00:00 -> hit: True"]
      ]
     },
     {
@@ -961,7 +959,7 @@
      "result": null,
      "reads": 1,
      "logs": [
-      ["DEBUG", "Search: ttl:None, until:None, at:None, before:2024-06-16 00:00:00+00:00 -> hit: True, item: (0, b'')..."]
+      ["DEBUG", "Search: ttl:None, until:None, at:None, before:2024-06-16 00:00:00+00:00 -> hit: True"]
      ]
     },
     {
@@ -1274,6 +1272,7 @@
     {
      "result": [
       ["cache", "dir"],
+      ["cache/cachefilestore.json", "text", "{}"],
       ["tmp", "dir"]
      ],
      "reads": 0,
@@ -1373,7 +1372,7 @@
       "name": "{dir}/cache/{tmp1}",
       "mode": "rb+"
      },
-     "reads": 2,
+     "reads": 1,
      "logs": []
     },
     {
@@ -1468,7 +1467,7 @@
      },
      "reads": 1,
      "logs": [
-      ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: True, item: (0, '')..."]
+      ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: True"]
      ]
     },
     {
@@ -6762,7 +6761,7 @@
      },
      "reads": 1,
      "logs": [
-      ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: True, item: (0, 'a\\nb\u00e9 and m')..."]
+      ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: True"]
      ]
     },
     {
@@ -6785,17 +6784,22 @@
      "logs": []
     },
     {
-     "raises": ["UnsupportedOperation", "not readable"],
+     "result": {
+      "file": 1,
+      "name": "{dir}/cache/{tmp1}",
+      "mode": "w"
+     },
      "reads": 1,
      "logs": [
-      ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False, item: (0, 'a\\nb\u00e9 and m')..."]
+      ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False"],
+      ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: True"]
      ]
     },
     {
      "result": null,
      "reads": 1,
      "logs": [
-      ["DEBUG", "Search: ttl:None, until:None, at:None, before:2024-06-16 00:00:00+00:00 -> hit: True, item: (0, 'a\\nb\u00e9 and m')..."],
+      ["DEBUG", "Search: ttl:None, until:None, at:None, before:2024-06-16 00:00:00+00:00 -> hit: True"],
       ["DEBUG", "Deleted cache file: {dir}/cache/{tmp0}.txt"]
      ]
     },
@@ -6821,9 +6825,15 @@
      "logs": []
     },
     {
-     "raises": ["UnsupportedOperation", "read"],
+     "result": {
+      "file": 2,
+      "name": "{dir}/cache/{tmp2}",
+      "mode": "wb"
+     },
      "reads": 1,
-     "logs": []
+     "logs": [
+      ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: True"]
+     ]
     },
     {
      "result": null,
@@ -6854,7 +6864,7 @@
      },
      "reads": 1,
      "logs": [
-      ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: True, item: (0, b'')..."]
+      ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: True"]
      ]
     },
     {
@@ -6879,8 +6889,8 @@
      },
      "reads": 1,
      "logs": [
-      ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False, item: (0, b'')..."],
-      ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: True, item: (0, 'text')..."]
+      ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False"],
+      ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: True"]
      ]
     },
     {
@@ -6959,10 +6969,17 @@
      "logs": []
     },
     {
-     "raises": ["UnsupportedOperation", "read"],
+     "result": {
+      "file": 8,
+      "name": null,
+      "mode": null
+     },
      "reads": 1,
      "logs": [
-      ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False, item: (0, '0123456789')..."]
+      ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False"],
+      ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False"],
+      ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False"],
+      ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: True"]
      ]
     },
     {
@@ -7002,7 +7019,7 @@
      },
      "reads": 1,
      "logs": [
-      ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: True, item: (0, '')..."]
+      ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: True"]
      ]
     },
     {

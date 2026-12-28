@@ -4,22 +4,22 @@
  "function": "parity.targets.modelsinverter:ac_charge_factor_inverter",
  "description": "An inverter of 2**63, which no signed int holds: OverflowError for fields of two dimensions. With fields of three or of one dimension numba cannot compile the function (TypingError), and that comes first.",
  "reference": {
-  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
   "python": "3.13.13",
-  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "lock": "f4308e1a7c924b50e665dd134cec9d59c572392790a48d5d74553b9fb1c0676f",
   "libraries": {
    "numpy": "2.4.6",
    "numba": "0.68.1",
    "llvmlite": "0.50.0",
    "scipy": "1.17.1",
-   "pandas": "3.1.1",
+   "pandas": "3.1.2",
    "scikit-learn": "1.9.1",
    "statsmodels": "0.15.0",
-   "pvlib": "0.16.1",
+   "pvlib": "0.16.2",
    "pendulum": "3.3.0",
    "pydantic": "2.14.4",
    "pydantic-core": "2.50.5",
-   "fastapi": "0.162.0"
+   "fastapi": "0.168.4"
   },
   "platform": {
    "system": "Linux",
@@ -46,7 +46,7 @@
   {
    "label": "fields of two dimensions, inverter 2**63",
    "args": {
-    "fields": {"$nd": {"dtype": "<f8", "shape": [10, 8], "zlib": "eNpjYACCjs0OaWDwzv7wV42Y/kNv7RnA4Ec9AzHAYb8DhPHBHoUuWI4mLgHlCzigq+O6vrjAlus9qn6C9n/YD1G2Ec0eGMDQ70DAPHvs5hCQd1iP3f8O/Wj2caD5HwoKtmPXzxB5AFW/AHb9wPjDrh/d/5TqR/cHDESSqB8BAGgYQH8="}},
+    "fields": {"$nd": {"dtype": "<f8", "shape": [10, 9], "zlib": "eNpjYACCjs0OaWDwzv7wV42Y/kNv7RnA4Ec9AynAYb8DhPHBHoUuWI4mLgHlC6CJQwFQPdf1xQW2XO9RzSHong/7Ubg/NmI3H9McB+I8iOYvUuUd1mMPH4d+NPs50MIHDRRsx24OQ+QBVIUC+M0Bxjt2c9DDh1rmoPsPHUSSaA4mAADrREB/"}},
     "max_charge_w": {"$f64": "409f400000000000", "repr": "2000.0"},
     "power": 63,
     "factor": {"$f64": "3fe0000000000000", "repr": "0.5"}

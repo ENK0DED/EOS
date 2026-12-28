@@ -4,22 +4,22 @@
  "function": "parity.targets.weather:update_data",
  "description": "GET and cache calls, exceptions and every stored weather field. Times are UTC seconds, numeric columns float64 with null positions separate. BeautifulSoup table markup omitted.",
  "reference": {
-  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
   "python": "3.13.13",
-  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "lock": "f4308e1a7c924b50e665dd134cec9d59c572392790a48d5d74553b9fb1c0676f",
   "libraries": {
    "numpy": "2.4.6",
    "numba": "0.68.1",
    "llvmlite": "0.50.0",
    "scipy": "1.17.1",
-   "pandas": "3.1.1",
+   "pandas": "3.1.2",
    "scikit-learn": "1.9.1",
    "statsmodels": "0.15.0",
-   "pvlib": "0.16.1",
+   "pvlib": "0.16.2",
    "pendulum": "3.3.0",
    "pydantic": "2.14.4",
    "pydantic-core": "2.50.5",
-   "fastapi": "0.162.0"
+   "fastapi": "0.168.4"
   },
   "platform": {
    "system": "Linux",
@@ -45,22 +45,22 @@
   "s2": {"$nd": {"dtype": "<f8", "shape": [72], "zlib": "eNpd0DuLwlAUBOBbWVhaWAdZEIKCRYrtTKGtItiIVfwJy9oHsRGWFcHKQgQrGwu1VxQEFfYRV0Uxq1HxJ1j7mEHITfNxcvOYOULcLmOl3xHVXxj4ge8j2ChCUYKm4VYkaBo2lw/Nlz1m9QBTR3iBpv8EVSi8nCM8dxwYhqK1g1kbVtYwvoAfX3A6hL0e3JehUmDOjJRbozH3fc8cRpmjyx6v7NGnNvMuOH/jOTNILb5vcx9tav3D/BYmNzDEPp2xe6/PfDEptyb1+Xw4MPA9vYb/K2fmn0j71yRnPK/THPWx3x97vR30K3Lda/w="}},
   "s3": {"$nd": {"dtype": "<f8", "shape": [72], "zlib": "eNpjYBgFo4B8AAACQAAB"}},
   "s4": {"$nd": {"dtype": "<f8", "shape": [72], "zlib": "eNpFkVtIk2EAhltJRbWJlevIMEWl00qbJXXxQpqkIKQoC1k6LcOEZAMVa+ovrbYMh3qx8NA08UIn2yBoas02nDg6rB0qygirCw9pmdv/ff8/IoO80qv36oHn4T3sixRYMgnSUocHtHsJxIL6IWaARUZweUGbxaI3CidjsllslTbOyqUseIM1kDsZxi1lq05aEsZ9/ZP8fVlhOOOPF1xbYjFnlV5o7KQ41/DFt99NwbBnH8bEcJgvDAibpByaxac9JiWFsXQlrUNBsSiyz6vqKWzVcaR8gkIQV2m8KuERz1TW1gxysHkFAt1ODjlWfduuLoqhXw46u8pta7g4xqwQxJ568KNqhEAkGR1W6gmCU3siS3KCRsVEdJmMIDDqmLEnrq/enGcq7lrvkdW0dOSMhjD153nGboaFxXdlJlBMYNeQe2oBjztlRUUNBh7Z/QWJn6p5eDSG7A8uHs/Ck1WPdqx69qlTjWYOR2srTrgZDplNNv94cgR5h/pup2zhcdczmdKewKHniNQ1EqQQJlxeflxD8XaojY3dQCHjmZIzEgqx3pQf/3X1B215T2WQoN7w2v0umq55a35X5KrrwuhubzfNqUI4aCmMSjofgkYk994MhNZ6us1JCz+9BCV/xULdNIf3ftH4sjWCYNhmb+mPID358w1FKg/VIvOqRcLheqF/6sU/ClNvc6ksioPjkuvlpgM8dG8q/N+cFM6PdcckGynImDpnu48g3ZG21LmZ4GnrtOK7lcV/UL4tRQ=="}},
-  "s5": {"$nd": {"dtype": "<f8", "shape": [72], "zlib": "eNp1kbEPwVAQxg0m1i4WEiRIEEGDULlYLGgkbGaGLrXWbPZHMDNYWM3MrKyszPr67rtB4pZf7t5dv++uD8/Ydu8WLRS8Or2Gh/jy2aDZVEVN+Fv/ZCer09ukuRW5rt0KhYIoS67Zo5xqy/bpqeadgf6OM6aKiv2Idr6qsbVp4/oDKZt1iOdb9GB/IHyAvz50vcTMCaP+qxXJ0OWsIs9zRaH2n5QcfdgX+vAVrDVpcn+bjr7K8NCRPujdgzzNPmJC1PX+CSHe9d0MZljq8Il+5CDmlsHBC9RWdi2TbsrOtc66Vbkb9sP/x/s/39DBfb6bV/Fe"}},
+  "s5": {"$nd": {"dtype": "<f8", "shape": [72], "zlib": "eNpdUEEKwkAMLFKqVoW2VPGq9uhtH5C8xj/pm/QBvXkSPC5eVhCR3cwGYi5DMpNkEuditHxK0fHlHKPl2zXGkosUDfJGedHX4GfAEvUNcI++HfgB/UfUD5zWuwH6LbAH30O/Rt6pr4zCr4Bz9E+AFXSF+hPdk7JvyUcS/QP1QFL3ZO+qMa+E74X6tXdX6kP0H8p7Bd/Y9yXLe90veAfmCNpv53nKd2Sl+HvpfPuHoLnopvo/tPP/XOuv0Dt/qEnmMw=="}},
   "s6": {"$nd": {"dtype": "<f8", "shape": [72], "zlib": "eNpdkT0KAjEQRucoewArCxsLg4iwjYL/KOtmVRZLK+scxaPkKB5FMW+EmTSP+WYS3hCR78n7IL9zKsyHwrQj31DTDy05c7KmTx0aeCaHAsOFurPvJe6lLVxZD/US55cWcEmfezKDE/rzwupKfix8P9y+1PlOPxbGzvrrXlW0cwGmGk6d3xiOyJ/Oe2B91U9zve/31Xf+833hCx9pnaf/l8b1b85vaL2kDh/xOkL7"}},
   "s7": {"$nd": {"dtype": "<f8", "shape": [72], "zlib": "eNpdkD0KwlAQhEVS+NMEFQz+x6jkp/QAeafxTuYyrxa08gKCYGWRgIiCiCT7bQq3Gd7M7L7ZzfZltc2uqib4TRtV5em2qnOaVb6DohX+asV/s6djWXf0vhF9aoRfGuE3zI+MzI/xxfhC9BX6gr4xOEQf4Hfp7+J34D/kf5GnqJHcf/sUVvyXVPof9Hv8G/Cv5g/hoxplbkgOze/jn5FrBHroukcPnwt24B2jucnHvZ9W+De5c6v7SF+rvr/gmjl6X717Qo6E/6J6T3kH9PngHP/E6H1+EGbjpA=="}},
   "s8": {"$nd": {"dtype": "<f8", "shape": [72], "zlib": "eNp1kT0KwkAQhQMqij8Qf1BRC0nUHMAD7J4md9KbWCUH0MrKC1hZCEmhCCLxfZsi4jSPeTuz881uHBdxNdtvnJNYebLfFfFM5NdS7xt1tJWqrp3qvIP/cPVW2rfyZ/Z0LGKJH+CvflTnrm5iNWdAfxe/if826rsb8R7QS6L6GzwZef5nry57vCp9/ZJHfkC+Jl/D4fKwsue83ENzRpV3aVnxNOjz0NzwD8bxuHeX+ql8v+SXeuyR0TeGL2CO442YE8ETwbNBQ+qW6AJ/yj1DtGc/Dp7KtA=="}},
   "s9": {"$nd": {"dtype": "<f8", "shape": [72], "zlib": "eNplUUEKwjAQrFpUNGhb7Ut8QPY1/sl+JmdBT568FQRPXkSRFkSkmdkVdS/DTibZmU216ar1q1g3v991dfFV5I/kD+y3igH8KaxjnYPeQz8U9GNJYjkBPxPcm/4h9I59bnrghPyIulTgo8fzF321nP+wPOCvhvRteagL8Fkz/93rfPAF5xScuyDm9JPxPKN++dM724fuB3MH7Ps8T6j/oPqmP/psuO9nUP+aR/cBXcY5Jd8pLQf4uaHm1Vz6L+oX76Xy/X7j3/LU2EY="}},
   "s10": {"$nd": {"dtype": "<f8", "shape": [72], "zlib": "eNqVkVsOgjAURLu0+y2+qAq4m1lalwbRMya9MUT5OaEdbs+UUrYnpigvzj3LAp//UY83W4VX9s/sH3hP1NDn/b1ueN3Jez4U/rI/3vrRvy37PTSyjpfc48i6eWIeedXvPZpJn0h92rR///bN/OTm/hz765J8838YUs59YYz9vKixApckQHo="}},
-  "s11": {"$nd": {"dtype": "<f8", "shape": [72], "zlib": "eNr7Efx46ewWFYfW14E75FpVHBZI6d9VaVNx0N009/3yNgTfv3d6nlCzioNQ84FTC1sR6j0eVomsa1dxqLM3jdvViVB/T4WtcSpQvTSQy9ao4hBhueVEWZ2KA1DT68AKFYdvGjH9h0pVHG7/rMvaU6Li4JckEGFZghBPeHpB6XalioMd1/XFBbUqDmDrG1QcVhzzNu8EmmcWt8uTpwlhD8xduz15mLTbEe5C54OMs+1ScSidLMES1qfikPv898qPk1QcfoGcMVnF4T7Io0A+s3a72E2gvCrQeOduFYf3y0EWI8yB2QezH0bDwgVmL0wfzBwHYDB59qg4RKVYA61ScXgBtP5SL8I9/Ye+AkMAQZt3OiY8naDiEAQKuIkI94quc39YNUXFAehoCZZpKg4gb3FNV3HwAlk7DeEfmLkwd8DiFeZ+kCoJYPwfBlnXhKBh8Q2Th/kLRv+AphsANKPtxg=="}},
+  "s11": {"$nd": {"dtype": "<f8", "shape": [72], "zlib": "eNpdUdsNwjAQQ1UbWgoFAmURFsg0rJP80plgHCo+ECK52Dqa+7F8D58vme4x1sGtUrTBPR8xIl5TdMpvKQyw1X7BTXBT0um1X9AAa2CF/o/P+PZZb/Z5/lXkv+AV9tbw1WBfo3voS/Jd4euPC26hs8e8BT9Bx2KOdfb3qsN9izuNvgv3co46kt9hfkB+UD8yf1CU/BHcql/hZ9RH8Av0R72HuvTBf6V/4fx/o8j/XtTb4r6Y/wHPeMCq"}},
   "s12": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
   "s13": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAABh10AAAAAAAJTRQAAAAAAAItBA"}},
-  "s14": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "4noUrkfhPUB7FK5H4Xo4QOxRuB6F6zlA"}},
+  "s14": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "MzMzMzMzEUBmZmZmZmYSQJqZmZmZmRFA"}},
   "s15": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAADAV0AAAAAAAABbQAAAAAAAwFhA"}},
   "s16": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "mpmZmZmZCUBmZmZmZmYCQGZmZmZmZv4/"}},
   "s17": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "ZmZmZmZm5j8zMzMzMzPTv2ZmZmZmZua/"}},
   "s18": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "mpmZmZmZ+T8zMzMzMzPzP83MzMzMzOw/"}},
   "s19": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAABAVkAAAAAAAEBXQAAAAAAAQFdA"}},
-  "s20": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "+FPjpZuEJECF61G4HoUkQKAaL90khiRA"}},
+  "s20": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "mpmZmZkHkEAAAAAAAAiQQM3MzMzMCJBA"}},
   "s21": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAAAAAAAAAAAAAAA=="}},
   "s22": {"$nd": {"dtype": "|u1", "shape": [828], "zlib": "eNqFUsuOgzAM/BXEmaIQKIV+x95WqyglZokEBOVRVFX9940DbPfRqgfiyDOM7Ymvcaec7i/xMbrGVg7gL+8xJbTckXxH6BshR0LiJPqVyx7kKOY+fNLCMIHm1mlgdEC9PKVJRNM8ibK0RoqGnlt5Bta5QQppLyuxqpOozvFD1qShkZO0nqpGhElKkmg7gg6XjwHTqRm0eYyNam553z8EZ+C2A80aJYIViPi2EWp65YQHzqDvCFkbNQbHHUxQzQjdp34UH0vUDpGG2k63vAG2/YHsuqrTys/sw2EJwaNZjoKZCUCwjAR3CnSwSEs8im+KkN4mdGij1XusiIp3nU9nrNkIFeqUWPOwdtUpbWfu30NzIZ/bvZR6SWpbZ15KwcwmJUe7vnyGY2W4J2QZn08T1+DxH+u0KHmTdgRH8Ofh3554a9WJn2Tvt+rPM52lkXeA5nUROsoqQpZLuafbjrjRdHIEJpx+MsTt9gUV8OLt"}},
   "s23": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "Kc73VKxE8z81MrangxjzPxYBfKp/p/I/"}},
@@ -170,7 +170,7 @@
    "result": {
     "id": "OpenMeteo",
     "enabled": true,
-    "outgoing": ["GET https://api.open-meteo.com/v1/forecast?latitude=50.0&longitude=10.0&hourly=temperature_2m&hourly=relative_humidity_2m&hourly=precipitation&hourly=rain&hourly=showers&hourly=snowfall&hourly=weather_code&hourly=cloud_cover&hourly=cloud_cover_low&hourly=cloud_cover_mid&hourly=cloud_cover_high&hourly=pressure_msl&hourly=surface_pressure&hourly=wind_speed_10m&hourly=wind_direction_10m&hourly=wind_gusts_10m&hourly=shortwave_radiation_instant&hourly=direct_normal_irradiance_instant&hourly=diffuse_radiation_instant&hourly=dew_point_2m&hourly=apparent_temperature&hourly=precipitation_probability&hourly=visibility&hourly=sunshine_duration&timezone=Europe%2FBerlin&forecast_days=3", "GET https://api.open-meteo.com/v1/forecast?latitude=50.0&longitude=10.0&hourly=temperature_2m&hourly=relative_humidity_2m&hourly=precipitation&hourly=rain&hourly=showers&hourly=snowfall&hourly=weather_code&hourly=cloud_cover&hourly=cloud_cover_low&hourly=cloud_cover_mid&hourly=cloud_cover_high&hourly=pressure_msl&hourly=surface_pressure&hourly=wind_speed_10m&hourly=wind_direction_10m&hourly=wind_gusts_10m&hourly=shortwave_radiation_instant&hourly=direct_normal_irradiance_instant&hourly=diffuse_radiation_instant&hourly=dew_point_2m&hourly=apparent_temperature&hourly=precipitation_probability&hourly=visibility&hourly=sunshine_duration&timezone=Europe%2FBerlin&forecast_days=3", "GET https://api.open-meteo.com/v1/forecast?latitude=50.0&longitude=10.0&hourly=temperature_2m&hourly=relative_humidity_2m&hourly=precipitation&hourly=rain&hourly=showers&hourly=snowfall&hourly=weather_code&hourly=cloud_cover&hourly=cloud_cover_low&hourly=cloud_cover_mid&hourly=cloud_cover_high&hourly=pressure_msl&hourly=surface_pressure&hourly=wind_speed_10m&hourly=wind_direction_10m&hourly=wind_gusts_10m&hourly=shortwave_radiation_instant&hourly=direct_normal_irradiance_instant&hourly=diffuse_radiation_instant&hourly=dew_point_2m&hourly=apparent_temperature&hourly=precipitation_probability&hourly=visibility&hourly=sunshine_duration&timezone=Europe%2FBerlin&forecast_days=3"],
+    "outgoing": ["GET https://api.open-meteo.com/v1/forecast?latitude=50.0&longitude=10.0&hourly=temperature_2m&hourly=relative_humidity_2m&hourly=precipitation&hourly=rain&hourly=showers&hourly=snowfall&hourly=weather_code&hourly=cloud_cover&hourly=cloud_cover_low&hourly=cloud_cover_mid&hourly=cloud_cover_high&hourly=pressure_msl&hourly=surface_pressure&hourly=wind_speed_10m&hourly=wind_direction_10m&hourly=wind_gusts_10m&hourly=shortwave_radiation_instant&hourly=direct_normal_irradiance_instant&hourly=diffuse_radiation_instant&hourly=dew_point_2m&hourly=apparent_temperature&hourly=precipitation_probability&hourly=visibility&hourly=sunshine_duration&timezone=Europe%2FBerlin&forecast_days=3", "GET https://api.open-meteo.com/v1/forecast?latitude=50.0&longitude=10.0&hourly=temperature_2m&hourly=relative_humidity_2m&hourly=precipitation&hourly=rain&hourly=showers&hourly=snowfall&hourly=weather_code&hourly=cloud_cover&hourly=cloud_cover_low&hourly=cloud_cover_mid&hourly=cloud_cover_high&hourly=pressure_msl&hourly=surface_pressure&hourly=wind_speed_10m&hourly=wind_direction_10m&hourly=wind_gusts_10m&hourly=shortwave_radiation_instant&hourly=direct_normal_irradiance_instant&hourly=diffuse_radiation_instant&hourly=dew_point_2m&hourly=apparent_temperature&hourly=precipitation_probability&hourly=visibility&hourly=sunshine_duration&timezone=Europe%2FBerlin&forecast_days=3"],
     "errors": [null, null, null, null],
     "updated": true,
     "records": {
@@ -783,7 +783,7 @@
      "weather_precip_amt": {"$shared": "s21"},
      "weather_preciptable_water": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "NTK2p4MY8z+jzBpnf/LyP+E1oaDTzPI/FgF8qn+n8j8="}},
      "weather_wind_speed_nulls": [1, 2],
-     "weather_wind_speed": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "exSuR+F6OEDsUbgehes5QA=="}},
+     "weather_wind_speed": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "ZmZmZmZmEkCamZmZmZkRQA=="}},
      "weather_wind_direction_nulls": [1, 2],
      "weather_wind_direction": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAW0AAAAAAAMBYQA=="}},
      "weather_temp_air_nulls": [1, 2],
@@ -795,7 +795,7 @@
      "weather_relative_humidity_nulls": [1, 2],
      "weather_relative_humidity": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAABAV0AAAAAAAEBXQA=="}},
      "weather_pressure_nulls": [1, 2],
-     "weather_pressure": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "hetRuB6FJECgGi/dJIYkQA=="}}
+     "weather_pressure": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAIkEDNzMzMzAiQQA=="}}
     }
    }
   },
@@ -829,13 +829,13 @@
      "weather_visibility": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAi0EAAAAAAAJTRQAAAAAAAYddA"}},
      "weather_precip_prob": {"$shared": "s12"},
      "weather_precip_amt": {"$shared": "s12"},
-     "weather_wind_speed": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "7FG4HoXrOUB7FK5H4Xo4QOJ6FK5H4T1A"}},
+     "weather_wind_speed": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "mpmZmZmZEUBmZmZmZmYSQDMzMzMzMxFA"}},
      "weather_wind_direction": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAADAWEAAAAAAAABbQAAAAAAAwFdA"}},
      "weather_temp_air": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "ZmZmZmZm/j9mZmZmZmYCQJqZmZmZmQlA"}},
      "weather_feels_like": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "ZmZmZmZm5r8zMzMzMzPTv2ZmZmZmZuY/"}},
      "weather_dew_point": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "zczMzMzM7D8zMzMzMzPzP5qZmZmZmfk/"}},
      "weather_relative_humidity": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAABAV0AAAAAAAEBXQAAAAAAAQFZA"}},
-     "weather_pressure": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "oBov3SSGJECF61G4HoUkQPhT46WbhCRA"}}
+     "weather_pressure": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "zczMzMwIkEAAAAAAAAiQQJqZmZmZB5BA"}}
     }
    }
   },
@@ -922,13 +922,13 @@
      "weather_precip_prob": {"$shared": "s21"},
      "weather_precip_amt": {"$shared": "s21"},
      "weather_preciptable_water": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "Kc73VKxE8z8WAXyqf6fyPw=="}},
-     "weather_wind_speed": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "4noUrkfhPUDsUbgehes5QA=="}},
+     "weather_wind_speed": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "MzMzMzMzEUCamZmZmZkRQA=="}},
      "weather_wind_direction": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAADAV0AAAAAAAMBYQA=="}},
      "weather_temp_air": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "mpmZmZmZCUBmZmZmZmb+Pw=="}},
      "weather_feels_like": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "ZmZmZmZm5j9mZmZmZmbmvw=="}},
      "weather_dew_point": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "mpmZmZmZ+T/NzMzMzMzsPw=="}},
      "weather_relative_humidity": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAABAVkAAAAAAAEBXQA=="}},
-     "weather_pressure": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "+FPjpZuEJECgGi/dJIYkQA=="}}
+     "weather_pressure": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "mpmZmZkHkEDNzMzMzAiQQA=="}}
     }
    }
   },
@@ -953,7 +953,7 @@
    "result": {
     "id": "OpenMeteo",
     "enabled": true,
-    "outgoing": ["GET https://api.open-meteo.com/v1/forecast?latitude=50.0&longitude=10.0&hourly=temperature_2m&hourly=relative_humidity_2m&hourly=precipitation&hourly=rain&hourly=showers&hourly=snowfall&hourly=weather_code&hourly=cloud_cover&hourly=cloud_cover_low&hourly=cloud_cover_mid&hourly=cloud_cover_high&hourly=pressure_msl&hourly=surface_pressure&hourly=wind_speed_10m&hourly=wind_direction_10m&hourly=wind_gusts_10m&hourly=shortwave_radiation_instant&hourly=direct_normal_irradiance_instant&hourly=diffuse_radiation_instant&hourly=dew_point_2m&hourly=apparent_temperature&hourly=precipitation_probability&hourly=visibility&hourly=sunshine_duration&timezone=Europe%2FBerlin&start_date=2024-09-30&end_date=2024-10-02&models=best_match"],
+    "outgoing": ["GET https://api.open-meteo.com/v1/forecast?latitude=50.0&longitude=10.0&hourly=temperature_2m&hourly=relative_humidity_2m&hourly=precipitation&hourly=rain&hourly=showers&hourly=snowfall&hourly=weather_code&hourly=cloud_cover&hourly=cloud_cover_low&hourly=cloud_cover_mid&hourly=cloud_cover_high&hourly=pressure_msl&hourly=surface_pressure&hourly=wind_speed_10m&hourly=wind_direction_10m&hourly=wind_gusts_10m&hourly=shortwave_radiation_instant&hourly=direct_normal_irradiance_instant&hourly=diffuse_radiation_instant&hourly=dew_point_2m&hourly=apparent_temperature&hourly=precipitation_probability&hourly=visibility&hourly=sunshine_duration&timezone=Europe%2FBerlin&start_date=2024-10-01&end_date=2024-10-03&models=best_match"],
     "errors": [null],
     "updated": true,
     "records": {
@@ -1129,13 +1129,13 @@
      "weather_precip_prob": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
      "weather_precip_amt": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
      "weather_preciptable_water": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "FgF8qn+n8j8="}},
-     "weather_wind_speed": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "7FG4HoXrOUA="}},
+     "weather_wind_speed": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "mpmZmZmZEUA="}},
      "weather_wind_direction": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAADAWEA="}},
      "weather_temp_air": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "ZmZmZmZm/j8="}},
      "weather_feels_like": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "ZmZmZmZm5r8="}},
      "weather_dew_point": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "zczMzMzM7D8="}},
      "weather_relative_humidity": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAABAV0A="}},
-     "weather_pressure": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "oBov3SSGJEA="}}
+     "weather_pressure": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "zczMzMwIkEA="}}
     }
    }
   },
@@ -1170,13 +1170,13 @@
      "weather_precip_prob": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
      "weather_precip_amt": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
      "weather_preciptable_water": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "Kc73VKxE8z8="}},
-     "weather_wind_speed": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "4noUrkfhPUA="}},
+     "weather_wind_speed": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "MzMzMzMzEUA="}},
      "weather_wind_direction": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAADAV0A="}},
      "weather_temp_air": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "mpmZmZmZCUA="}},
      "weather_feels_like": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "ZmZmZmZm5j8="}},
      "weather_dew_point": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "mpmZmZmZ+T8="}},
      "weather_relative_humidity": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAABAVkA="}},
-     "weather_pressure": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "+FPjpZuEJEA="}}
+     "weather_pressure": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "mpmZmZkHkEA="}}
     }
    }
   },
@@ -1321,13 +1321,13 @@
      "weather_visibility": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAABh10A="}},
      "weather_precip_prob": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
      "weather_precip_amt": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
-     "weather_wind_speed": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "4noUrkfhPUA="}},
+     "weather_wind_speed": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "MzMzMzMzEUA="}},
      "weather_wind_direction": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAADAV0A="}},
      "weather_temp_air": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "mpmZmZmZCUA="}},
      "weather_feels_like": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "ZmZmZmZm5j8="}},
      "weather_dew_point": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "mpmZmZmZ+T8="}},
      "weather_relative_humidity": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAABAVkA="}},
-     "weather_pressure": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "+FPjpZuEJEA="}}
+     "weather_pressure": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "mpmZmZkHkEA="}}
     }
    }
   },
@@ -1472,13 +1472,13 @@
      "weather_visibility": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAABh10A="}},
      "weather_precip_prob": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
      "weather_precip_amt": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
-     "weather_wind_speed": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "4noUrkfhPUA="}},
+     "weather_wind_speed": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "MzMzMzMzEUA="}},
      "weather_wind_direction": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAADAV0A="}},
      "weather_temp_air": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "mpmZmZmZCUA="}},
      "weather_feels_like": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "ZmZmZmZm5j8="}},
      "weather_dew_point": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "mpmZmZmZ+T8="}},
      "weather_relative_humidity": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAABAVkA="}},
-     "weather_pressure": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "+FPjpZuEJEA="}}
+     "weather_pressure": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "mpmZmZkHkEA="}}
     }
    }
   },
@@ -1625,13 +1625,13 @@
      "weather_visibility": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAABh10A="}},
      "weather_precip_prob": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
      "weather_precip_amt": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
-     "weather_wind_speed": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "4noUrkfhPUA="}},
+     "weather_wind_speed": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "MzMzMzMzEUA="}},
      "weather_wind_direction": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAADAV0A="}},
      "weather_temp_air": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "mpmZmZmZCUA="}},
      "weather_feels_like": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "ZmZmZmZm5j8="}},
      "weather_dew_point": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "mpmZmZmZ+T8="}},
      "weather_relative_humidity": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAABAVkA="}},
-     "weather_pressure": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "+FPjpZuEJEA="}}
+     "weather_pressure": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "mpmZmZkHkEA="}}
     }
    }
   },
@@ -2434,13 +2434,13 @@
      "weather_visibility": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAABh10A="}},
      "weather_precip_prob": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
      "weather_precip_amt": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
-     "weather_wind_speed": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "4noUrkfhPUA="}},
+     "weather_wind_speed": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "MzMzMzMzEUA="}},
      "weather_wind_direction": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAADAV0A="}},
      "weather_temp_air": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "mpmZmZmZCUA="}},
      "weather_feels_like": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "ZmZmZmZm5j8="}},
      "weather_dew_point": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "mpmZmZmZ+T8="}},
      "weather_relative_humidity": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAABAVkA="}},
-     "weather_pressure": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "+FPjpZuEJEA="}}
+     "weather_pressure": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "mpmZmZkHkEA="}}
     }
    }
   },
@@ -2587,13 +2587,13 @@
      "weather_visibility": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAABh10A="}},
      "weather_precip_prob": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
      "weather_precip_amt": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
-     "weather_wind_speed": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "4noUrkfhPUA="}},
+     "weather_wind_speed": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "MzMzMzMzEUA="}},
      "weather_wind_direction": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAADAV0A="}},
      "weather_temp_air": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "mpmZmZmZCUA="}},
      "weather_feels_like": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "ZmZmZmZm5j8="}},
      "weather_dew_point": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "mpmZmZmZ+T8="}},
      "weather_relative_humidity": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAABAVkA="}},
-     "weather_pressure": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "+FPjpZuEJEA="}}
+     "weather_pressure": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "mpmZmZkHkEA="}}
     }
    }
   },
@@ -2620,7 +2620,7 @@
     "enabled": true,
     "outgoing": ["GET https://api.open-meteo.com/v1/forecast?latitude=50.0&longitude=10.0&hourly=temperature_2m&hourly=relative_humidity_2m&hourly=precipitation&hourly=rain&hourly=showers&hourly=snowfall&hourly=weather_code&hourly=cloud_cover&hourly=cloud_cover_low&hourly=cloud_cover_mid&hourly=cloud_cover_high&hourly=pressure_msl&hourly=surface_pressure&hourly=wind_speed_10m&hourly=wind_direction_10m&hourly=wind_gusts_10m&hourly=shortwave_radiation_instant&hourly=direct_normal_irradiance_instant&hourly=diffuse_radiation_instant&hourly=dew_point_2m&hourly=apparent_temperature&hourly=precipitation_probability&hourly=visibility&hourly=sunshine_duration&timezone=Europe%2FBerlin&forecast_days=3"],
     "errors": [
-     ["TypeError", "can't multiply sequence by non-int of type 'float'"]
+     ["ValidationError", "1 validation error for WeatherDataRecord\nweather_pressure\n  Input should be a valid number, unable to parse string as a number [type=float_parsing, input_value='bad', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_parsing"]
     ],
     "updated": true,
     "records": {
@@ -2823,7 +2823,6 @@
      "weather_precip_prob": {"$shared": "s12"},
      "weather_precip_amt": {"$shared": "s12"},
      "weather_preciptable_water": {"$shared": "s23"},
-     "weather_wind_speed": {"$shared": "s14"},
      "weather_wind_direction": {"$shared": "s15"},
      "weather_temp_air": {"$shared": "s16"},
      "weather_feels_like": {"$shared": "s17"},
@@ -2864,7 +2863,6 @@
      "weather_precip_prob": {"$shared": "s12"},
      "weather_precip_amt": {"$shared": "s12"},
      "weather_preciptable_water": {"$shared": "s23"},
-     "weather_wind_speed": {"$shared": "s14"},
      "weather_wind_direction": {"$shared": "s15"},
      "weather_temp_air": {"$shared": "s16"},
      "weather_feels_like": {"$shared": "s17"},
@@ -2906,13 +2904,13 @@
      "weather_visibility": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAABh10A="}},
      "weather_precip_prob": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
      "weather_precip_amt": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
-     "weather_wind_speed": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "4noUrkfhPUA="}},
+     "weather_wind_speed": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "MzMzMzMzEUA="}},
      "weather_wind_direction": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAADAV0A="}},
      "weather_temp_air": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "mpmZmZmZCUA="}},
      "weather_feels_like": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "ZmZmZmZm5j8="}},
      "weather_dew_point": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "mpmZmZmZ+T8="}},
      "weather_relative_humidity": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAABAVkA="}},
-     "weather_pressure": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "+FPjpZuEJEA="}}
+     "weather_pressure": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "mpmZmZkHkEA="}}
     }
    }
   },
@@ -2939,7 +2937,7 @@
     "enabled": true,
     "outgoing": ["GET https://api.open-meteo.com/v1/forecast?latitude=50.0&longitude=10.0&hourly=temperature_2m&hourly=relative_humidity_2m&hourly=precipitation&hourly=rain&hourly=showers&hourly=snowfall&hourly=weather_code&hourly=cloud_cover&hourly=cloud_cover_low&hourly=cloud_cover_mid&hourly=cloud_cover_high&hourly=pressure_msl&hourly=surface_pressure&hourly=wind_speed_10m&hourly=wind_direction_10m&hourly=wind_gusts_10m&hourly=shortwave_radiation_instant&hourly=direct_normal_irradiance_instant&hourly=diffuse_radiation_instant&hourly=dew_point_2m&hourly=apparent_temperature&hourly=precipitation_probability&hourly=visibility&hourly=sunshine_duration&timezone=Europe%2FBerlin&forecast_days=3"],
     "errors": [
-     ["TypeError", "can't multiply sequence by non-int of type 'float'"]
+     ["ValidationError", "1 validation error for WeatherDataRecord\nweather_wind_speed\n  Input should be a valid number, unable to parse string as a number [type=float_parsing, input_value='bad', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_parsing"]
     ],
     "updated": true,
     "records": {
@@ -3059,13 +3057,13 @@
      "weather_visibility": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAABh10A="}},
      "weather_precip_prob": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
      "weather_precip_amt": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
-     "weather_wind_speed": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "4noUrkfhPUA="}},
+     "weather_wind_speed": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "MzMzMzMzEUA="}},
      "weather_wind_direction": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAADAV0A="}},
      "weather_temp_air": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "mpmZmZmZCUA="}},
      "weather_feels_like": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "ZmZmZmZm5j8="}},
      "weather_dew_point": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "mpmZmZmZ+T8="}},
      "weather_relative_humidity": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAABAVkA="}},
-     "weather_pressure": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "+FPjpZuEJEA="}}
+     "weather_pressure": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "mpmZmZkHkEA="}}
     }
    }
   },
@@ -3131,6 +3129,7 @@
      "weather_precip_prob": {"$shared": "s12"},
      "weather_precip_amt": {"$shared": "s12"},
      "weather_preciptable_water": {"$shared": "s23"},
+     "weather_wind_speed": {"$shared": "s14"},
      "weather_wind_direction": {"$shared": "s15"},
      "weather_temp_air": {"$shared": "s16"},
      "weather_feels_like": {"$shared": "s17"},
@@ -3171,6 +3170,7 @@
      "weather_precip_prob": {"$shared": "s12"},
      "weather_precip_amt": {"$shared": "s12"},
      "weather_preciptable_water": {"$shared": "s23"},
+     "weather_wind_speed": {"$shared": "s14"},
      "weather_wind_direction": {"$shared": "s15"},
      "weather_temp_air": {"$shared": "s16"},
      "weather_feels_like": {"$shared": "s17"},
@@ -3202,23 +3202,22 @@
     "id": "OpenMeteo",
     "enabled": true,
     "outgoing": ["GET https://api.open-meteo.com/v1/forecast?latitude=50.0&longitude=10.0&hourly=temperature_2m&hourly=relative_humidity_2m&hourly=precipitation&hourly=rain&hourly=showers&hourly=snowfall&hourly=weather_code&hourly=cloud_cover&hourly=cloud_cover_low&hourly=cloud_cover_mid&hourly=cloud_cover_high&hourly=pressure_msl&hourly=surface_pressure&hourly=wind_speed_10m&hourly=wind_direction_10m&hourly=wind_gusts_10m&hourly=shortwave_radiation_instant&hourly=direct_normal_irradiance_instant&hourly=diffuse_radiation_instant&hourly=dew_point_2m&hourly=apparent_temperature&hourly=precipitation_probability&hourly=visibility&hourly=sunshine_duration&timezone=Europe%2FBerlin&forecast_days=3"],
-    "errors": [
-     ["IndexError", "list index out of range"]
-    ],
+    "errors": [null],
     "updated": true,
     "records": {
-     "time": [1772406000],
-     "weather_total_clouds": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
-     "weather_visibility": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAABh10A="}},
-     "weather_precip_prob": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
-     "weather_precip_amt": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
-     "weather_wind_speed": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "4noUrkfhPUA="}},
-     "weather_wind_direction": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAADAV0A="}},
-     "weather_temp_air": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "mpmZmZmZCUA="}},
-     "weather_feels_like": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "ZmZmZmZm5j8="}},
-     "weather_dew_point": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "mpmZmZmZ+T8="}},
-     "weather_relative_humidity": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAABAVkA="}},
-     "weather_pressure": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "+FPjpZuEJEA="}}
+     "time": [1772406000, 1772409600, 1772413200],
+     "weather_total_clouds": {"$shared": "s12"},
+     "weather_visibility": {"$shared": "s13"},
+     "weather_precip_prob": {"$shared": "s12"},
+     "weather_precip_amt": {"$shared": "s12"},
+     "weather_preciptable_water": {"$shared": "s23"},
+     "weather_wind_speed": {"$shared": "s14"},
+     "weather_wind_direction": {"$shared": "s15"},
+     "weather_temp_air": {"$shared": "s16"},
+     "weather_feels_like": {"$shared": "s17"},
+     "weather_dew_point": {"$shared": "s18"},
+     "weather_relative_humidity": {"$shared": "s19"},
+     "weather_pressure": {"$shared": "s20"}
     }
    }
   },
@@ -3244,12 +3243,22 @@
     "id": "OpenMeteo",
     "enabled": true,
     "outgoing": ["GET https://api.open-meteo.com/v1/forecast?latitude=50.0&longitude=10.0&hourly=temperature_2m&hourly=relative_humidity_2m&hourly=precipitation&hourly=rain&hourly=showers&hourly=snowfall&hourly=weather_code&hourly=cloud_cover&hourly=cloud_cover_low&hourly=cloud_cover_mid&hourly=cloud_cover_high&hourly=pressure_msl&hourly=surface_pressure&hourly=wind_speed_10m&hourly=wind_direction_10m&hourly=wind_gusts_10m&hourly=shortwave_radiation_instant&hourly=direct_normal_irradiance_instant&hourly=diffuse_radiation_instant&hourly=dew_point_2m&hourly=apparent_temperature&hourly=precipitation_probability&hourly=visibility&hourly=sunshine_duration&timezone=Europe%2FBerlin&forecast_days=3"],
-    "errors": [
-     ["TypeError", "can't multiply sequence by non-int of type 'float'"]
-    ],
+    "errors": [null],
     "updated": true,
     "records": {
-     "time": []
+     "time": [1772406000, 1772409600, 1772413200],
+     "weather_total_clouds": {"$shared": "s12"},
+     "weather_visibility": {"$shared": "s13"},
+     "weather_precip_prob": {"$shared": "s12"},
+     "weather_precip_amt": {"$shared": "s12"},
+     "weather_preciptable_water": {"$shared": "s23"},
+     "weather_wind_speed": {"$shared": "s14"},
+     "weather_wind_direction": {"$shared": "s15"},
+     "weather_temp_air": {"$shared": "s16"},
+     "weather_feels_like": {"$shared": "s17"},
+     "weather_dew_point": {"$shared": "s18"},
+     "weather_relative_humidity": {"$shared": "s19"},
+     "weather_pressure": {"$shared": "s20"}
     }
    }
   },
@@ -3857,13 +3866,13 @@
      "weather_visibility": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAABh10A="}},
      "weather_precip_prob": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
      "weather_precip_amt": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
-     "weather_wind_speed": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "4noUrkfhPUA="}},
+     "weather_wind_speed": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "MzMzMzMzEUA="}},
      "weather_wind_direction": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAADAV0A="}},
      "weather_temp_air": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "mpmZmZmZCUA="}},
      "weather_feels_like": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "ZmZmZmZm5j8="}},
      "weather_dew_point": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "mpmZmZmZ+T8="}},
      "weather_relative_humidity": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAABAVkA="}},
-     "weather_pressure": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "+FPjpZuEJEA="}}
+     "weather_pressure": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "mpmZmZkHkEA="}}
     }
    }
   },
@@ -4010,13 +4019,13 @@
      "weather_visibility": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAABh10A="}},
      "weather_precip_prob": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
      "weather_precip_amt": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
-     "weather_wind_speed": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "4noUrkfhPUA="}},
+     "weather_wind_speed": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "MzMzMzMzEUA="}},
      "weather_wind_direction": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAADAV0A="}},
      "weather_temp_air": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "mpmZmZmZCUA="}},
      "weather_feels_like": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "ZmZmZmZm5j8="}},
      "weather_dew_point": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "mpmZmZmZ+T8="}},
      "weather_relative_humidity": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAABAVkA="}},
-     "weather_pressure": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "+FPjpZuEJEA="}}
+     "weather_pressure": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "mpmZmZkHkEA="}}
     }
    }
   },
@@ -4163,13 +4172,13 @@
      "weather_visibility": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAABh10A="}},
      "weather_precip_prob": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
      "weather_precip_amt": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
-     "weather_wind_speed": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "4noUrkfhPUA="}},
+     "weather_wind_speed": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "MzMzMzMzEUA="}},
      "weather_wind_direction": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAADAV0A="}},
      "weather_temp_air": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "mpmZmZmZCUA="}},
      "weather_feels_like": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "ZmZmZmZm5j8="}},
      "weather_dew_point": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "mpmZmZmZ+T8="}},
      "weather_relative_humidity": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAABAVkA="}},
-     "weather_pressure": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "+FPjpZuEJEA="}}
+     "weather_pressure": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "mpmZmZkHkEA="}}
     }
    }
   },
@@ -4316,13 +4325,13 @@
      "weather_visibility": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAABh10A="}},
      "weather_precip_prob": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
      "weather_precip_amt": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
-     "weather_wind_speed": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "4noUrkfhPUA="}},
+     "weather_wind_speed": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "MzMzMzMzEUA="}},
      "weather_wind_direction": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAADAV0A="}},
      "weather_temp_air": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "mpmZmZmZCUA="}},
      "weather_feels_like": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "ZmZmZmZm5j8="}},
      "weather_dew_point": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "mpmZmZmZ+T8="}},
      "weather_relative_humidity": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAABAVkA="}},
-     "weather_pressure": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "+FPjpZuEJEA="}}
+     "weather_pressure": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "mpmZmZkHkEA="}}
     }
    }
   },

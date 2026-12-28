@@ -4,22 +4,22 @@
  "function": "parity.targets.kernelcore:run_batch_given",
  "description": "Direct calls with arrays of another number of dimensions than the problem gives. numba compiles the function for its arguments before it runs: a batch without plans fails for storage tables or totals of one dimension too (TypingError). Totals of three dimensions get each total in every element of its part. PV charge permissions of four and an availability of three dimensions are compared with 0 as arrays: the comparison of their element if they have one, else the ValueError of numpy, and nothing where no battery or vehicle looks at them. A grid charge of four dimensions fails the compilation. Storage fields of 2**58 rows without columns ask for results of more bytes than 63 bits count (ValueError of numba).",
  "reference": {
-  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
   "python": "3.13.13",
-  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "lock": "f4308e1a7c924b50e665dd134cec9d59c572392790a48d5d74553b9fb1c0676f",
   "libraries": {
    "numpy": "2.4.6",
    "numba": "0.68.1",
    "llvmlite": "0.50.0",
    "scipy": "1.17.1",
-   "pandas": "3.1.1",
+   "pandas": "3.1.2",
    "scikit-learn": "1.9.1",
    "statsmodels": "0.15.0",
-   "pvlib": "0.16.1",
+   "pvlib": "0.16.2",
    "pendulum": "3.3.0",
    "pydantic": "2.14.4",
    "pydantic-core": "2.50.5",
-   "fastapi": "0.162.0"
+   "fastapi": "0.168.4"
   },
   "platform": {
    "system": "Linux",
@@ -47,8 +47,7 @@
   "s4": {"$nd": {"dtype": "<f8", "shape": [2, 3, 48], "zlib": "eNqtlcsNwDAIQ7NZ9t+CERgh6qEXJPTsBC5VVX52waz1Wew1an8+ypvgR/G1TpYn+df8XT3qU62XYp/1e4j+1M+rdTyo/FA8vRMP033T3Kl803/v5jDAX8VF+9X5u3zn5X64cYQvTd0hftV5VvVO1bduXlT9CBOXq6O3OFOc1xDzuHdiWu/dPel4VnEQLvdOUJ6pu+P2mfttj1jHDgegoYU="}},
   "s5": {"$nd": {"dtype": "<f8", "shape": [2, 2, 48], "zlib": "eNqtVDESwCAI82f8/weMjIw8odeeLlxjwJaFEwQCBse4JeRRw6fWqZcdiQK/yfs5ZB8XpK4SfAzv6g/hy3WqdtQnkjxvNi82X9R/9R4TkzO/yT/5o8mXbDfCE5f9u2TeuZzhNMJ/xpMqr72ZH+FCc9PinqI4a/KP4Y9m3iB7d8rbKp6ve832vPqfmFz44WgO"}},
   "s6": {"$nd": {"dtype": "<i8", "shape": [2, 2, 2], "b64": "FQAAAAAAAAAjAAAAAAAAABcAAAAAAAAAKQAAAAAAAAAHAAAAAAAAACkAAAAAAAAAHwAAAAAAAAAkAAAAAAAAAA=="}},
-  "s7": {"$nd": {"dtype": "<f8", "shape": [2, 6], "b64": "AAAAAAAA8L8AAAAAAADwvwAAAAAAAPC/AAAAAAAA8L8AAAAAAADwvwAAAAAAAPC/AAAAAAAA8L8AAAAAAADwvwAAAAAAAPC/AAAAAAAA8L8AAAAAAADwvwAAAAAAAPC/"}},
-  "s8": {"$nd": {"dtype": "<f8", "shape": [2, 6], "b64": "XhPMwBRaOkAFEdf2fNUSQB1PFoO1pDVAgPVBmcBn80AA3KXbULN8QAAAAAAAAAAAx6W5lUEfPUDP4Er0bA8UQJPtplhmGzhAqBM1GCjN8UAAAAAAAAAAAAAAAAAAAAAA"}}
+  "s7": {"$nd": {"dtype": "<f8", "shape": [2, 6], "b64": "AAAAAAAA8L8AAAAAAADwvwAAAAAAAPC/AAAAAAAA8L8AAAAAAADwvwAAAAAAAPC/AAAAAAAA8L8AAAAAAADwvwAAAAAAAPC/AAAAAAAA8L8AAAAAAADwvwAAAAAAAPC/"}}
  },
  "calls": [
   {
@@ -161,9 +160,9 @@
     "plans_starts": {"$shared": "s6"},
     "totals": {"$shared": "s7"}
    },
-   "result": null,
-   "after": {
-    "totals": {"$shared": "s8"}
+   "raises": {
+    "type": "TypingError",
+    "message": "numba cannot compile the function for the types of these arguments"
    }
   },
   {
@@ -184,7 +183,7 @@
    },
    "result": null,
    "after": {
-    "totals": {"$shared": "s8"}
+    "totals": {"$nd": {"dtype": "<f8", "shape": [2, 6], "b64": "XhPMwBRaOkAFEdf2fNUSQB1PFoO1pDVAgPVBmcBn80AA3KXbULN8QAAAAAAAAAAAx6W5lUEfPUDP4Er0bA8UQJPtplhmGzhAqBM1GCjN8UAAAAAAAAAAAAAAAAAAAAAA"}}
    }
   },
   {
@@ -221,8 +220,8 @@
     "totals": {"$shared": "s7"}
    },
    "raises": {
-    "type": "ValueError",
-    "message": "The truth value of an array with more than one element is ambiguous. Use a.any() or a.all()"
+    "type": "TypingError",
+    "message": "numba cannot compile the function for the types of these arguments"
    }
   },
   {
@@ -277,8 +276,8 @@
     "totals": {"$shared": "s7"}
    },
    "raises": {
-    "type": "ValueError",
-    "message": "The truth value of an empty array is ambiguous. Use `array.size > 0` to check that an array is not empty."
+    "type": "TypingError",
+    "message": "numba cannot compile the function for the types of these arguments"
    }
   },
   {
@@ -316,9 +315,9 @@
     "plans_starts": {"$nd": {"dtype": "<i8", "shape": [2, 1, 3], "b64": "AAAAAAAAAAAJAAAAAAAAAAkAAAAAAAAADQAAAAAAAAAQAAAAAAAAAAEAAAAAAAAA"}},
     "totals": {"$shared": "s7"}
    },
-   "result": null,
-   "after": {
-    "totals": {"$nd": {"dtype": "<f8", "shape": [2, 6], "b64": "+ArSoBlBJUAXRzDc6BXwPxUCTIVcPiNAl8L/tZWLyEAAAAAAAAAAAPXvuHoa8a5A6ALFqZnNEUA6X1ImOnPyPzPWYECWYQpAHH861oYNxEAAAAAAAAAAAAvio/veUK5A"}}
+   "raises": {
+    "type": "TypingError",
+    "message": "numba cannot compile the function for the types of these arguments"
    }
   },
   {

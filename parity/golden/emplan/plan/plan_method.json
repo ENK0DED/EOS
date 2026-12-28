@@ -4,22 +4,22 @@
  "function": "parity.targets.emplanplan:plan_method",
  "description": "The methods of EnergyManagementPlan on plans of a day across the change to winter time, of PEBC instructions with an end, of equal execution times and without instructions: the result and the state of the plan after the call.",
  "reference": {
-  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
   "python": "3.13.13",
-  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "lock": "f4308e1a7c924b50e665dd134cec9d59c572392790a48d5d74553b9fb1c0676f",
   "libraries": {
    "numpy": "2.4.6",
    "numba": "0.68.1",
    "llvmlite": "0.50.0",
    "scipy": "1.17.1",
-   "pandas": "3.1.1",
+   "pandas": "3.1.2",
    "scikit-learn": "1.9.1",
    "statsmodels": "0.15.0",
-   "pvlib": "0.16.1",
+   "pvlib": "0.16.2",
    "pendulum": "3.3.0",
    "pydantic": "2.14.4",
    "pydantic-core": "2.50.5",
-   "fastapi": "0.162.0"
+   "fastapi": "0.168.4"
   },
   "platform": {
    "system": "Linux",
@@ -209,7 +209,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "hold",
         "operation_mode_factor": {"$f64": "0000000000000000", "repr": "0.0"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -231,7 +232,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "charge",
         "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -273,7 +275,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "discharge",
         "operation_mode_factor": {"$f64": "3ff0000000000000", "repr": "1.0"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -785,7 +788,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "hold",
         "operation_mode_factor": {"$f64": "0000000000000000", "repr": "0.0"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -807,7 +811,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "charge",
         "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -849,7 +854,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "discharge",
         "operation_mode_factor": {"$f64": "3ff0000000000000", "repr": "1.0"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -1342,7 +1348,8 @@
        "actuator_id": "inverter",
        "operation_mode_id": "charge",
        "operation_mode_factor": {"$f64": "3fd0000000000000", "repr": "0.25"},
-       "peak_shaving_threshold_w": null
+       "peak_shaving_threshold_w": null,
+       "pv_charge_limit_w": null
       },
       ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
       null
@@ -1379,7 +1386,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "charge",
         "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -1502,7 +1510,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "hold",
         "operation_mode_factor": {"$f64": "0000000000000000", "repr": "0.0"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -1524,7 +1533,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "discharge",
         "operation_mode_factor": {"$f64": "3ff0000000000000", "repr": "1.0"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -1546,7 +1556,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "charge",
         "operation_mode_factor": {"$f64": "3fd0000000000000", "repr": "0.25"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -1881,7 +1892,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "charge",
         "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -2004,7 +2016,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "hold",
         "operation_mode_factor": {"$f64": "0000000000000000", "repr": "0.0"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -2026,7 +2039,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "discharge",
         "operation_mode_factor": {"$f64": "3ff0000000000000", "repr": "1.0"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -2453,7 +2467,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "charge",
         "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -2576,7 +2591,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "hold",
         "operation_mode_factor": {"$f64": "0000000000000000", "repr": "0.0"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -2598,7 +2614,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "discharge",
         "operation_mode_factor": {"$f64": "3ff0000000000000", "repr": "1.0"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -2861,7 +2878,8 @@
        "actuator_id": "inverter",
        "operation_mode_id": "z",
        "operation_mode_factor": {"$f64": "3feccccccccccccd", "repr": "0.9"},
-       "peak_shaving_threshold_w": null
+       "peak_shaving_threshold_w": null,
+       "pv_charge_limit_w": null
       },
       ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
       null
@@ -2898,7 +2916,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "z",
         "operation_mode_factor": {"$f64": "3feccccccccccccd", "repr": "0.9"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -2920,7 +2939,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "charge",
         "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -3043,7 +3063,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "hold",
         "operation_mode_factor": {"$f64": "0000000000000000", "repr": "0.0"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -3065,7 +3086,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "discharge",
         "operation_mode_factor": {"$f64": "3ff0000000000000", "repr": "1.0"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -3383,7 +3405,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "charge",
         "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -3506,7 +3529,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "hold",
         "operation_mode_factor": {"$f64": "0000000000000000", "repr": "0.0"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -3528,7 +3552,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "discharge",
         "operation_mode_factor": {"$f64": "3ff0000000000000", "repr": "1.0"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -3820,7 +3845,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "hold",
         "operation_mode_factor": {"$f64": "0000000000000000", "repr": "0.0"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -3842,7 +3868,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "charge",
         "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -3884,7 +3911,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "discharge",
         "operation_mode_factor": {"$f64": "3ff0000000000000", "repr": "1.0"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -4256,7 +4284,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "hold",
         "operation_mode_factor": {"$f64": "0000000000000000", "repr": "0.0"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -4278,7 +4307,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "charge",
         "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -4320,7 +4350,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "discharge",
         "operation_mode_factor": {"$f64": "3ff0000000000000", "repr": "1.0"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -4685,7 +4716,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "hold",
         "operation_mode_factor": {"$f64": "0000000000000000", "repr": "0.0"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -4707,7 +4739,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "charge",
         "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -4749,7 +4782,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "discharge",
         "operation_mode_factor": {"$f64": "3ff0000000000000", "repr": "1.0"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -5095,7 +5129,8 @@
       "actuator_id": "inverter",
       "operation_mode_id": "charge",
       "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-      "peak_shaving_threshold_w": null
+      "peak_shaving_threshold_w": null,
+      "pv_charge_limit_w": null
      },
      ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
      null
@@ -5134,7 +5169,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "hold",
         "operation_mode_factor": {"$f64": "0000000000000000", "repr": "0.0"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -5156,7 +5192,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "charge",
         "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -5198,7 +5235,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "discharge",
         "operation_mode_factor": {"$f64": "3ff0000000000000", "repr": "1.0"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -5570,7 +5608,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "hold",
         "operation_mode_factor": {"$f64": "0000000000000000", "repr": "0.0"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -5592,7 +5631,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "charge",
         "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -5634,7 +5674,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "discharge",
         "operation_mode_factor": {"$f64": "3ff0000000000000", "repr": "1.0"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -5988,7 +6029,8 @@
       "actuator_id": "inverter",
       "operation_mode_id": "charge",
       "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-      "peak_shaving_threshold_w": null
+      "peak_shaving_threshold_w": null,
+      "pv_charge_limit_w": null
      },
      ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
      null
@@ -6027,7 +6069,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "hold",
         "operation_mode_factor": {"$f64": "0000000000000000", "repr": "0.0"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -6049,7 +6092,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "charge",
         "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -6091,7 +6135,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "discharge",
         "operation_mode_factor": {"$f64": "3ff0000000000000", "repr": "1.0"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -6447,7 +6492,8 @@
        "actuator_id": "inverter",
        "operation_mode_id": "charge",
        "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-       "peak_shaving_threshold_w": null
+       "peak_shaving_threshold_w": null,
+       "pv_charge_limit_w": null
       },
       ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
       null
@@ -6487,7 +6533,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "hold",
         "operation_mode_factor": {"$f64": "0000000000000000", "repr": "0.0"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -6509,7 +6556,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "charge",
         "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -6551,7 +6599,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "discharge",
         "operation_mode_factor": {"$f64": "3ff0000000000000", "repr": "1.0"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -6942,7 +6991,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "hold",
         "operation_mode_factor": {"$f64": "0000000000000000", "repr": "0.0"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -6964,7 +7014,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "charge",
         "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -7006,7 +7057,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "discharge",
         "operation_mode_factor": {"$f64": "3ff0000000000000", "repr": "1.0"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -7362,7 +7414,8 @@
        "actuator_id": "inverter",
        "operation_mode_id": "charge",
        "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-       "peak_shaving_threshold_w": null
+       "peak_shaving_threshold_w": null,
+       "pv_charge_limit_w": null
       },
       ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
       null
@@ -7422,7 +7475,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "hold",
         "operation_mode_factor": {"$f64": "0000000000000000", "repr": "0.0"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -7444,7 +7498,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "charge",
         "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -7486,7 +7541,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "discharge",
         "operation_mode_factor": {"$f64": "3ff0000000000000", "repr": "1.0"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -7840,7 +7896,8 @@
       "actuator_id": "inverter",
       "operation_mode_id": "hold",
       "operation_mode_factor": {"$f64": "0000000000000000", "repr": "0.0"},
-      "peak_shaving_threshold_w": null
+      "peak_shaving_threshold_w": null,
+      "pv_charge_limit_w": null
      },
      ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
      null
@@ -7879,7 +7936,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "hold",
         "operation_mode_factor": {"$f64": "0000000000000000", "repr": "0.0"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -7901,7 +7959,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "charge",
         "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -7943,7 +8002,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "discharge",
         "operation_mode_factor": {"$f64": "3ff0000000000000", "repr": "1.0"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -8299,7 +8359,8 @@
        "actuator_id": "inverter",
        "operation_mode_id": "hold",
        "operation_mode_factor": {"$f64": "0000000000000000", "repr": "0.0"},
-       "peak_shaving_threshold_w": null
+       "peak_shaving_threshold_w": null,
+       "pv_charge_limit_w": null
       },
       ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
       null
@@ -8359,7 +8420,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "hold",
         "operation_mode_factor": {"$f64": "0000000000000000", "repr": "0.0"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -8381,7 +8443,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "charge",
         "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -8423,7 +8486,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "discharge",
         "operation_mode_factor": {"$f64": "3ff0000000000000", "repr": "1.0"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -8777,7 +8841,8 @@
       "actuator_id": "inverter",
       "operation_mode_id": "discharge",
       "operation_mode_factor": {"$f64": "3ff0000000000000", "repr": "1.0"},
-      "peak_shaving_threshold_w": null
+      "peak_shaving_threshold_w": null,
+      "pv_charge_limit_w": null
      },
      ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
      null
@@ -8816,7 +8881,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "hold",
         "operation_mode_factor": {"$f64": "0000000000000000", "repr": "0.0"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -8838,7 +8904,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "charge",
         "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -8880,7 +8947,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "discharge",
         "operation_mode_factor": {"$f64": "3ff0000000000000", "repr": "1.0"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -9236,7 +9304,8 @@
        "actuator_id": "inverter",
        "operation_mode_id": "discharge",
        "operation_mode_factor": {"$f64": "3ff0000000000000", "repr": "1.0"},
-       "peak_shaving_threshold_w": null
+       "peak_shaving_threshold_w": null,
+       "pv_charge_limit_w": null
       },
       ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
       null
@@ -9296,7 +9365,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "hold",
         "operation_mode_factor": {"$f64": "0000000000000000", "repr": "0.0"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -9318,7 +9388,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "charge",
         "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -9360,7 +9431,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "discharge",
         "operation_mode_factor": {"$f64": "3ff0000000000000", "repr": "1.0"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -9752,7 +9824,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "hold",
         "operation_mode_factor": {"$f64": "0000000000000000", "repr": "0.0"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -9774,7 +9847,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "charge",
         "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -9816,7 +9890,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "discharge",
         "operation_mode_factor": {"$f64": "3ff0000000000000", "repr": "1.0"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -10172,7 +10247,8 @@
        "actuator_id": "inverter",
        "operation_mode_id": "discharge",
        "operation_mode_factor": {"$f64": "3ff0000000000000", "repr": "1.0"},
-       "peak_shaving_threshold_w": null
+       "peak_shaving_threshold_w": null,
+       "pv_charge_limit_w": null
       },
       ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
       null
@@ -10253,7 +10329,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "hold",
         "operation_mode_factor": {"$f64": "0000000000000000", "repr": "0.0"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -10275,7 +10352,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "charge",
         "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -10317,7 +10395,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "discharge",
         "operation_mode_factor": {"$f64": "3ff0000000000000", "repr": "1.0"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -10709,7 +10788,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "hold",
         "operation_mode_factor": {"$f64": "0000000000000000", "repr": "0.0"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -10731,7 +10811,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "charge",
         "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -10773,7 +10854,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "discharge",
         "operation_mode_factor": {"$f64": "3ff0000000000000", "repr": "1.0"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -11145,7 +11227,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "hold",
         "operation_mode_factor": {"$f64": "0000000000000000", "repr": "0.0"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -11167,7 +11250,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "charge",
         "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -11209,7 +11293,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "discharge",
         "operation_mode_factor": {"$f64": "3ff0000000000000", "repr": "1.0"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -11581,7 +11666,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "hold",
         "operation_mode_factor": {"$f64": "0000000000000000", "repr": "0.0"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -11603,7 +11689,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "charge",
         "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -11645,7 +11732,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "discharge",
         "operation_mode_factor": {"$f64": "3ff0000000000000", "repr": "1.0"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -12017,7 +12105,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "hold",
         "operation_mode_factor": {"$f64": "0000000000000000", "repr": "0.0"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -12039,7 +12128,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "charge",
         "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -12081,7 +12171,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "discharge",
         "operation_mode_factor": {"$f64": "3ff0000000000000", "repr": "1.0"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -12453,7 +12544,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "hold",
         "operation_mode_factor": {"$f64": "0000000000000000", "repr": "0.0"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -12475,7 +12567,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "charge",
         "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -12517,7 +12610,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "discharge",
         "operation_mode_factor": {"$f64": "3ff0000000000000", "repr": "1.0"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -12889,7 +12983,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "hold",
         "operation_mode_factor": {"$f64": "0000000000000000", "repr": "0.0"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -12911,7 +13006,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "charge",
         "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -12953,7 +13049,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "discharge",
         "operation_mode_factor": {"$f64": "3ff0000000000000", "repr": "1.0"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -13307,7 +13404,8 @@
       "actuator_id": "inverter",
       "operation_mode_id": "charge",
       "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-      "peak_shaving_threshold_w": null
+      "peak_shaving_threshold_w": null,
+      "pv_charge_limit_w": null
      },
      ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
      null
@@ -13346,7 +13444,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "hold",
         "operation_mode_factor": {"$f64": "0000000000000000", "repr": "0.0"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -13368,7 +13467,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "charge",
         "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -13410,7 +13510,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "discharge",
         "operation_mode_factor": {"$f64": "3ff0000000000000", "repr": "1.0"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -13782,7 +13883,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "hold",
         "operation_mode_factor": {"$f64": "0000000000000000", "repr": "0.0"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -13804,7 +13906,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "charge",
         "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -13846,7 +13949,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "discharge",
         "operation_mode_factor": {"$f64": "3ff0000000000000", "repr": "1.0"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -14200,7 +14304,8 @@
       "actuator_id": "inverter",
       "operation_mode_id": "charge",
       "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-      "peak_shaving_threshold_w": null
+      "peak_shaving_threshold_w": null,
+      "pv_charge_limit_w": null
      },
      ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
      null
@@ -14239,7 +14344,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "hold",
         "operation_mode_factor": {"$f64": "0000000000000000", "repr": "0.0"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -14261,7 +14367,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "charge",
         "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -14303,7 +14410,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "discharge",
         "operation_mode_factor": {"$f64": "3ff0000000000000", "repr": "1.0"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -14675,7 +14783,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "hold",
         "operation_mode_factor": {"$f64": "0000000000000000", "repr": "0.0"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -14697,7 +14806,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "charge",
         "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -14739,7 +14849,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "discharge",
         "operation_mode_factor": {"$f64": "3ff0000000000000", "repr": "1.0"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -15111,7 +15222,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "hold",
         "operation_mode_factor": {"$f64": "0000000000000000", "repr": "0.0"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -15133,7 +15245,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "charge",
         "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -15175,7 +15288,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "discharge",
         "operation_mode_factor": {"$f64": "3ff0000000000000", "repr": "1.0"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -15522,7 +15636,8 @@
        "actuator_id": "inverter",
        "operation_mode_id": "hold",
        "operation_mode_factor": {"$f64": "0000000000000000", "repr": "0.0"},
-       "peak_shaving_threshold_w": null
+       "peak_shaving_threshold_w": null,
+       "pv_charge_limit_w": null
       },
       ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
       null
@@ -15544,7 +15659,8 @@
        "actuator_id": "inverter",
        "operation_mode_id": "charge",
        "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-       "peak_shaving_threshold_w": null
+       "peak_shaving_threshold_w": null,
+       "pv_charge_limit_w": null
       },
       ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
       null
@@ -15566,7 +15682,8 @@
        "actuator_id": "inverter",
        "operation_mode_id": "discharge",
        "operation_mode_factor": {"$f64": "3ff0000000000000", "repr": "1.0"},
-       "peak_shaving_threshold_w": null
+       "peak_shaving_threshold_w": null,
+       "pv_charge_limit_w": null
       },
       ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
       null
@@ -15687,7 +15804,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "hold",
         "operation_mode_factor": {"$f64": "0000000000000000", "repr": "0.0"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -15709,7 +15827,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "charge",
         "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -15751,7 +15870,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "discharge",
         "operation_mode_factor": {"$f64": "3ff0000000000000", "repr": "1.0"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -16177,7 +16297,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "hold",
         "operation_mode_factor": {"$f64": "0000000000000000", "repr": "0.0"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -16199,7 +16320,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "charge",
         "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -16241,7 +16363,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "discharge",
         "operation_mode_factor": {"$f64": "3ff0000000000000", "repr": "1.0"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -16604,7 +16727,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "hold",
         "operation_mode_factor": {"$f64": "0000000000000000", "repr": "0.0"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -16626,7 +16750,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "charge",
         "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -16668,7 +16793,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "discharge",
         "operation_mode_factor": {"$f64": "3ff0000000000000", "repr": "1.0"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -17031,7 +17157,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "hold",
         "operation_mode_factor": {"$f64": "0000000000000000", "repr": "0.0"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -17053,7 +17180,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "charge",
         "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -17095,7 +17223,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "discharge",
         "operation_mode_factor": {"$f64": "3ff0000000000000", "repr": "1.0"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -17458,7 +17587,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "hold",
         "operation_mode_factor": {"$f64": "0000000000000000", "repr": "0.0"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -17480,7 +17610,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "charge",
         "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -17522,7 +17653,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "discharge",
         "operation_mode_factor": {"$f64": "3ff0000000000000", "repr": "1.0"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -17885,7 +18017,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "hold",
         "operation_mode_factor": {"$f64": "0000000000000000", "repr": "0.0"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -17907,7 +18040,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "charge",
         "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -17949,7 +18083,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "discharge",
         "operation_mode_factor": {"$f64": "3ff0000000000000", "repr": "1.0"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -18937,7 +19072,8 @@
        "actuator_id": "inverter",
        "operation_mode_id": "charge",
        "operation_mode_factor": {"$f64": "3fd0000000000000", "repr": "0.25"},
-       "peak_shaving_threshold_w": null
+       "peak_shaving_threshold_w": null,
+       "pv_charge_limit_w": null
       },
       ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
       null
@@ -19123,7 +19259,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "charge",
         "operation_mode_factor": {"$f64": "3fd0000000000000", "repr": "0.25"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -19958,7 +20095,8 @@
        "actuator_id": "inverter",
        "operation_mode_id": "z",
        "operation_mode_factor": {"$f64": "3feccccccccccccd", "repr": "0.9"},
-       "peak_shaving_threshold_w": null
+       "peak_shaving_threshold_w": null,
+       "pv_charge_limit_w": null
       },
       ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
       null
@@ -19995,7 +20133,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "z",
         "operation_mode_factor": {"$f64": "3feccccccccccccd", "repr": "0.9"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -29427,7 +29566,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "a",
         "operation_mode_factor": {"$f64": "3fb999999999999a", "repr": "0.1"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -29449,7 +29589,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "b",
         "operation_mode_factor": {"$f64": "3fc999999999999a", "repr": "0.2"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -29491,7 +29632,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "d",
         "operation_mode_factor": {"$f64": "3fd3333333333333", "repr": "0.3"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -29513,7 +29655,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "e",
         "operation_mode_factor": {"$f64": "3fd999999999999a", "repr": "0.4"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -29535,7 +29678,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "f",
         "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -29716,7 +29860,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "a",
         "operation_mode_factor": {"$f64": "3fb999999999999a", "repr": "0.1"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -29738,7 +29883,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "b",
         "operation_mode_factor": {"$f64": "3fc999999999999a", "repr": "0.2"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -29780,7 +29926,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "d",
         "operation_mode_factor": {"$f64": "3fd3333333333333", "repr": "0.3"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -29802,7 +29949,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "e",
         "operation_mode_factor": {"$f64": "3fd999999999999a", "repr": "0.4"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -29824,7 +29972,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "f",
         "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -29998,7 +30147,8 @@
        "actuator_id": "inverter",
        "operation_mode_id": "charge",
        "operation_mode_factor": {"$f64": "3fd0000000000000", "repr": "0.25"},
-       "peak_shaving_threshold_w": null
+       "peak_shaving_threshold_w": null,
+       "pv_charge_limit_w": null
       },
       ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
       null
@@ -30035,7 +30185,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "f",
         "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -30057,7 +30208,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "d",
         "operation_mode_factor": {"$f64": "3fd3333333333333", "repr": "0.3"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -30079,7 +30231,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "e",
         "operation_mode_factor": {"$f64": "3fd999999999999a", "repr": "0.4"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -30101,7 +30254,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "a",
         "operation_mode_factor": {"$f64": "3fb999999999999a", "repr": "0.1"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -30123,7 +30277,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "b",
         "operation_mode_factor": {"$f64": "3fc999999999999a", "repr": "0.2"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -30165,7 +30320,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "charge",
         "operation_mode_factor": {"$f64": "3fd0000000000000", "repr": "0.25"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -30329,7 +30485,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "f",
         "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -30351,7 +30508,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "d",
         "operation_mode_factor": {"$f64": "3fd3333333333333", "repr": "0.3"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -30373,7 +30531,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "e",
         "operation_mode_factor": {"$f64": "3fd999999999999a", "repr": "0.4"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -30395,7 +30554,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "a",
         "operation_mode_factor": {"$f64": "3fb999999999999a", "repr": "0.1"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -30417,7 +30577,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "b",
         "operation_mode_factor": {"$f64": "3fc999999999999a", "repr": "0.2"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -30647,7 +30808,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "f",
         "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -30669,7 +30831,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "d",
         "operation_mode_factor": {"$f64": "3fd3333333333333", "repr": "0.3"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -30691,7 +30854,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "e",
         "operation_mode_factor": {"$f64": "3fd999999999999a", "repr": "0.4"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -30713,7 +30877,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "a",
         "operation_mode_factor": {"$f64": "3fb999999999999a", "repr": "0.1"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -30735,7 +30900,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "b",
         "operation_mode_factor": {"$f64": "3fc999999999999a", "repr": "0.2"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -30893,7 +31059,8 @@
        "actuator_id": "inverter",
        "operation_mode_id": "z",
        "operation_mode_factor": {"$f64": "3feccccccccccccd", "repr": "0.9"},
-       "peak_shaving_threshold_w": null
+       "peak_shaving_threshold_w": null,
+       "pv_charge_limit_w": null
       },
       ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
       null
@@ -30930,7 +31097,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "f",
         "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -30952,7 +31120,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "d",
         "operation_mode_factor": {"$f64": "3fd3333333333333", "repr": "0.3"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -30974,7 +31143,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "e",
         "operation_mode_factor": {"$f64": "3fd999999999999a", "repr": "0.4"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -30996,7 +31166,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "a",
         "operation_mode_factor": {"$f64": "3fb999999999999a", "repr": "0.1"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -31018,7 +31189,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "b",
         "operation_mode_factor": {"$f64": "3fc999999999999a", "repr": "0.2"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -31060,7 +31232,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "z",
         "operation_mode_factor": {"$f64": "3feccccccccccccd", "repr": "0.9"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -31207,7 +31380,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "f",
         "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -31229,7 +31403,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "d",
         "operation_mode_factor": {"$f64": "3fd3333333333333", "repr": "0.3"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -31251,7 +31426,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "e",
         "operation_mode_factor": {"$f64": "3fd999999999999a", "repr": "0.4"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -31273,7 +31449,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "a",
         "operation_mode_factor": {"$f64": "3fb999999999999a", "repr": "0.1"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -31295,7 +31472,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "b",
         "operation_mode_factor": {"$f64": "3fc999999999999a", "repr": "0.2"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -31424,7 +31602,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "a",
         "operation_mode_factor": {"$f64": "3fb999999999999a", "repr": "0.1"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -31446,7 +31625,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "b",
         "operation_mode_factor": {"$f64": "3fc999999999999a", "repr": "0.2"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -31488,7 +31668,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "d",
         "operation_mode_factor": {"$f64": "3fd3333333333333", "repr": "0.3"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -31510,7 +31691,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "e",
         "operation_mode_factor": {"$f64": "3fd999999999999a", "repr": "0.4"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -31532,7 +31714,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "f",
         "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -31640,7 +31823,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "a",
         "operation_mode_factor": {"$f64": "3fb999999999999a", "repr": "0.1"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -31662,7 +31846,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "b",
         "operation_mode_factor": {"$f64": "3fc999999999999a", "repr": "0.2"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -31704,7 +31889,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "d",
         "operation_mode_factor": {"$f64": "3fd3333333333333", "repr": "0.3"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -31726,7 +31912,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "e",
         "operation_mode_factor": {"$f64": "3fd999999999999a", "repr": "0.4"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -31748,7 +31935,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "f",
         "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -31845,7 +32033,8 @@
        "actuator_id": "inverter",
        "operation_mode_id": "a",
        "operation_mode_factor": {"$f64": "3fb999999999999a", "repr": "0.1"},
-       "peak_shaving_threshold_w": null
+       "peak_shaving_threshold_w": null,
+       "pv_charge_limit_w": null
       },
       ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
       null
@@ -31887,7 +32076,8 @@
        "actuator_id": "inverter",
        "operation_mode_id": "f",
        "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-       "peak_shaving_threshold_w": null
+       "peak_shaving_threshold_w": null,
+       "pv_charge_limit_w": null
       },
       ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
       null
@@ -31915,7 +32105,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "a",
         "operation_mode_factor": {"$f64": "3fb999999999999a", "repr": "0.1"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -31937,7 +32128,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "b",
         "operation_mode_factor": {"$f64": "3fc999999999999a", "repr": "0.2"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -31979,7 +32171,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "d",
         "operation_mode_factor": {"$f64": "3fd3333333333333", "repr": "0.3"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -32001,7 +32194,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "e",
         "operation_mode_factor": {"$f64": "3fd999999999999a", "repr": "0.4"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -32023,7 +32217,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "f",
         "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -32123,7 +32318,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "a",
         "operation_mode_factor": {"$f64": "3fb999999999999a", "repr": "0.1"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -32145,7 +32341,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "b",
         "operation_mode_factor": {"$f64": "3fc999999999999a", "repr": "0.2"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -32187,7 +32384,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "d",
         "operation_mode_factor": {"$f64": "3fd3333333333333", "repr": "0.3"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -32209,7 +32407,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "e",
         "operation_mode_factor": {"$f64": "3fd999999999999a", "repr": "0.4"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -32231,7 +32430,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "f",
         "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -32335,7 +32535,8 @@
        "actuator_id": "inverter",
        "operation_mode_id": "a",
        "operation_mode_factor": {"$f64": "3fb999999999999a", "repr": "0.1"},
-       "peak_shaving_threshold_w": null
+       "peak_shaving_threshold_w": null,
+       "pv_charge_limit_w": null
       },
       ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
       null
@@ -32377,7 +32578,8 @@
        "actuator_id": "inverter",
        "operation_mode_id": "f",
        "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-       "peak_shaving_threshold_w": null
+       "peak_shaving_threshold_w": null,
+       "pv_charge_limit_w": null
       },
       ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
       null
@@ -32405,7 +32607,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "a",
         "operation_mode_factor": {"$f64": "3fb999999999999a", "repr": "0.1"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -32427,7 +32630,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "b",
         "operation_mode_factor": {"$f64": "3fc999999999999a", "repr": "0.2"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -32469,7 +32673,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "d",
         "operation_mode_factor": {"$f64": "3fd3333333333333", "repr": "0.3"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -32491,7 +32696,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "e",
         "operation_mode_factor": {"$f64": "3fd999999999999a", "repr": "0.4"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -32513,7 +32719,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "f",
         "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -32621,7 +32828,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "a",
         "operation_mode_factor": {"$f64": "3fb999999999999a", "repr": "0.1"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -32643,7 +32851,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "b",
         "operation_mode_factor": {"$f64": "3fc999999999999a", "repr": "0.2"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -32685,7 +32894,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "d",
         "operation_mode_factor": {"$f64": "3fd3333333333333", "repr": "0.3"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -32707,7 +32917,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "e",
         "operation_mode_factor": {"$f64": "3fd999999999999a", "repr": "0.4"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -32729,7 +32940,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "f",
         "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -32833,7 +33045,8 @@
        "actuator_id": "inverter",
        "operation_mode_id": "a",
        "operation_mode_factor": {"$f64": "3fb999999999999a", "repr": "0.1"},
-       "peak_shaving_threshold_w": null
+       "peak_shaving_threshold_w": null,
+       "pv_charge_limit_w": null
       },
       ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
       null
@@ -32875,7 +33088,8 @@
        "actuator_id": "inverter",
        "operation_mode_id": "f",
        "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-       "peak_shaving_threshold_w": null
+       "peak_shaving_threshold_w": null,
+       "pv_charge_limit_w": null
       },
       ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
       null
@@ -32903,7 +33117,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "a",
         "operation_mode_factor": {"$f64": "3fb999999999999a", "repr": "0.1"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -32925,7 +33140,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "b",
         "operation_mode_factor": {"$f64": "3fc999999999999a", "repr": "0.2"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -32967,7 +33183,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "d",
         "operation_mode_factor": {"$f64": "3fd3333333333333", "repr": "0.3"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -32989,7 +33206,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "e",
         "operation_mode_factor": {"$f64": "3fd999999999999a", "repr": "0.4"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -33011,7 +33229,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "f",
         "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -33119,7 +33338,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "a",
         "operation_mode_factor": {"$f64": "3fb999999999999a", "repr": "0.1"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -33141,7 +33361,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "b",
         "operation_mode_factor": {"$f64": "3fc999999999999a", "repr": "0.2"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -33183,7 +33404,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "d",
         "operation_mode_factor": {"$f64": "3fd3333333333333", "repr": "0.3"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -33205,7 +33427,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "e",
         "operation_mode_factor": {"$f64": "3fd999999999999a", "repr": "0.4"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -33227,7 +33450,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "f",
         "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -33331,7 +33555,8 @@
        "actuator_id": "inverter",
        "operation_mode_id": "a",
        "operation_mode_factor": {"$f64": "3fb999999999999a", "repr": "0.1"},
-       "peak_shaving_threshold_w": null
+       "peak_shaving_threshold_w": null,
+       "pv_charge_limit_w": null
       },
       ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
       null
@@ -33373,7 +33598,8 @@
        "actuator_id": "inverter",
        "operation_mode_id": "f",
        "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-       "peak_shaving_threshold_w": null
+       "peak_shaving_threshold_w": null,
+       "pv_charge_limit_w": null
       },
       ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
       null
@@ -33401,7 +33627,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "a",
         "operation_mode_factor": {"$f64": "3fb999999999999a", "repr": "0.1"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -33423,7 +33650,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "b",
         "operation_mode_factor": {"$f64": "3fc999999999999a", "repr": "0.2"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -33465,7 +33693,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "d",
         "operation_mode_factor": {"$f64": "3fd3333333333333", "repr": "0.3"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -33487,7 +33716,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "e",
         "operation_mode_factor": {"$f64": "3fd999999999999a", "repr": "0.4"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -33509,7 +33739,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "f",
         "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -33617,7 +33848,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "a",
         "operation_mode_factor": {"$f64": "3fb999999999999a", "repr": "0.1"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -33639,7 +33871,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "b",
         "operation_mode_factor": {"$f64": "3fc999999999999a", "repr": "0.2"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -33681,7 +33914,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "d",
         "operation_mode_factor": {"$f64": "3fd3333333333333", "repr": "0.3"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -33703,7 +33937,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "e",
         "operation_mode_factor": {"$f64": "3fd999999999999a", "repr": "0.4"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -33725,7 +33960,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "f",
         "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -33829,7 +34065,8 @@
        "actuator_id": "inverter",
        "operation_mode_id": "a",
        "operation_mode_factor": {"$f64": "3fb999999999999a", "repr": "0.1"},
-       "peak_shaving_threshold_w": null
+       "peak_shaving_threshold_w": null,
+       "pv_charge_limit_w": null
       },
       ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
       null
@@ -33871,7 +34108,8 @@
        "actuator_id": "inverter",
        "operation_mode_id": "f",
        "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-       "peak_shaving_threshold_w": null
+       "peak_shaving_threshold_w": null,
+       "pv_charge_limit_w": null
       },
       ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
       null
@@ -33899,7 +34137,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "a",
         "operation_mode_factor": {"$f64": "3fb999999999999a", "repr": "0.1"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -33921,7 +34160,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "b",
         "operation_mode_factor": {"$f64": "3fc999999999999a", "repr": "0.2"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -33963,7 +34203,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "d",
         "operation_mode_factor": {"$f64": "3fd3333333333333", "repr": "0.3"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -33985,7 +34226,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "e",
         "operation_mode_factor": {"$f64": "3fd999999999999a", "repr": "0.4"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -34007,7 +34249,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "f",
         "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -34115,7 +34358,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "a",
         "operation_mode_factor": {"$f64": "3fb999999999999a", "repr": "0.1"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -34137,7 +34381,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "b",
         "operation_mode_factor": {"$f64": "3fc999999999999a", "repr": "0.2"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -34179,7 +34424,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "d",
         "operation_mode_factor": {"$f64": "3fd3333333333333", "repr": "0.3"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -34201,7 +34447,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "e",
         "operation_mode_factor": {"$f64": "3fd999999999999a", "repr": "0.4"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -34223,7 +34470,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "f",
         "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -34327,7 +34575,8 @@
        "actuator_id": "inverter",
        "operation_mode_id": "a",
        "operation_mode_factor": {"$f64": "3fb999999999999a", "repr": "0.1"},
-       "peak_shaving_threshold_w": null
+       "peak_shaving_threshold_w": null,
+       "pv_charge_limit_w": null
       },
       ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
       null
@@ -34369,7 +34618,8 @@
        "actuator_id": "inverter",
        "operation_mode_id": "f",
        "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-       "peak_shaving_threshold_w": null
+       "peak_shaving_threshold_w": null,
+       "pv_charge_limit_w": null
       },
       ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
       null
@@ -34397,7 +34647,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "a",
         "operation_mode_factor": {"$f64": "3fb999999999999a", "repr": "0.1"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -34419,7 +34670,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "b",
         "operation_mode_factor": {"$f64": "3fc999999999999a", "repr": "0.2"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -34461,7 +34713,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "d",
         "operation_mode_factor": {"$f64": "3fd3333333333333", "repr": "0.3"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -34483,7 +34736,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "e",
         "operation_mode_factor": {"$f64": "3fd999999999999a", "repr": "0.4"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -34505,7 +34759,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "f",
         "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -34613,7 +34868,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "a",
         "operation_mode_factor": {"$f64": "3fb999999999999a", "repr": "0.1"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -34635,7 +34891,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "b",
         "operation_mode_factor": {"$f64": "3fc999999999999a", "repr": "0.2"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -34677,7 +34934,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "d",
         "operation_mode_factor": {"$f64": "3fd3333333333333", "repr": "0.3"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -34699,7 +34957,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "e",
         "operation_mode_factor": {"$f64": "3fd999999999999a", "repr": "0.4"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -34721,7 +34980,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "f",
         "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -34825,7 +35085,8 @@
        "actuator_id": "inverter",
        "operation_mode_id": "a",
        "operation_mode_factor": {"$f64": "3fb999999999999a", "repr": "0.1"},
-       "peak_shaving_threshold_w": null
+       "peak_shaving_threshold_w": null,
+       "pv_charge_limit_w": null
       },
       ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
       null
@@ -34867,7 +35128,8 @@
        "actuator_id": "inverter",
        "operation_mode_id": "f",
        "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-       "peak_shaving_threshold_w": null
+       "peak_shaving_threshold_w": null,
+       "pv_charge_limit_w": null
       },
       ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
       null
@@ -34895,7 +35157,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "a",
         "operation_mode_factor": {"$f64": "3fb999999999999a", "repr": "0.1"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -34917,7 +35180,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "b",
         "operation_mode_factor": {"$f64": "3fc999999999999a", "repr": "0.2"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -34959,7 +35223,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "d",
         "operation_mode_factor": {"$f64": "3fd3333333333333", "repr": "0.3"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -34981,7 +35246,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "e",
         "operation_mode_factor": {"$f64": "3fd999999999999a", "repr": "0.4"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -35003,7 +35269,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "f",
         "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -35111,7 +35378,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "a",
         "operation_mode_factor": {"$f64": "3fb999999999999a", "repr": "0.1"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -35133,7 +35401,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "b",
         "operation_mode_factor": {"$f64": "3fc999999999999a", "repr": "0.2"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -35175,7 +35444,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "d",
         "operation_mode_factor": {"$f64": "3fd3333333333333", "repr": "0.3"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -35197,7 +35467,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "e",
         "operation_mode_factor": {"$f64": "3fd999999999999a", "repr": "0.4"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -35219,7 +35490,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "f",
         "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -35323,7 +35595,8 @@
        "actuator_id": "inverter",
        "operation_mode_id": "a",
        "operation_mode_factor": {"$f64": "3fb999999999999a", "repr": "0.1"},
-       "peak_shaving_threshold_w": null
+       "peak_shaving_threshold_w": null,
+       "pv_charge_limit_w": null
       },
       ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
       null
@@ -35365,7 +35638,8 @@
        "actuator_id": "inverter",
        "operation_mode_id": "f",
        "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-       "peak_shaving_threshold_w": null
+       "peak_shaving_threshold_w": null,
+       "pv_charge_limit_w": null
       },
       ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
       null
@@ -35393,7 +35667,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "a",
         "operation_mode_factor": {"$f64": "3fb999999999999a", "repr": "0.1"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -35415,7 +35690,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "b",
         "operation_mode_factor": {"$f64": "3fc999999999999a", "repr": "0.2"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -35457,7 +35733,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "d",
         "operation_mode_factor": {"$f64": "3fd3333333333333", "repr": "0.3"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -35479,7 +35756,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "e",
         "operation_mode_factor": {"$f64": "3fd999999999999a", "repr": "0.4"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -35501,7 +35779,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "f",
         "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -35609,7 +35888,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "a",
         "operation_mode_factor": {"$f64": "3fb999999999999a", "repr": "0.1"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -35631,7 +35911,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "b",
         "operation_mode_factor": {"$f64": "3fc999999999999a", "repr": "0.2"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -35673,7 +35954,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "d",
         "operation_mode_factor": {"$f64": "3fd3333333333333", "repr": "0.3"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -35695,7 +35977,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "e",
         "operation_mode_factor": {"$f64": "3fd999999999999a", "repr": "0.4"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -35717,7 +36000,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "f",
         "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -35821,7 +36105,8 @@
        "actuator_id": "inverter",
        "operation_mode_id": "a",
        "operation_mode_factor": {"$f64": "3fb999999999999a", "repr": "0.1"},
-       "peak_shaving_threshold_w": null
+       "peak_shaving_threshold_w": null,
+       "pv_charge_limit_w": null
       },
       ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
       null
@@ -35863,7 +36148,8 @@
        "actuator_id": "inverter",
        "operation_mode_id": "f",
        "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-       "peak_shaving_threshold_w": null
+       "peak_shaving_threshold_w": null,
+       "pv_charge_limit_w": null
       },
       ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
       null
@@ -35891,7 +36177,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "a",
         "operation_mode_factor": {"$f64": "3fb999999999999a", "repr": "0.1"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -35913,7 +36200,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "b",
         "operation_mode_factor": {"$f64": "3fc999999999999a", "repr": "0.2"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -35955,7 +36243,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "d",
         "operation_mode_factor": {"$f64": "3fd3333333333333", "repr": "0.3"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -35977,7 +36266,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "e",
         "operation_mode_factor": {"$f64": "3fd999999999999a", "repr": "0.4"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -35999,7 +36289,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "f",
         "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -36107,7 +36398,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "a",
         "operation_mode_factor": {"$f64": "3fb999999999999a", "repr": "0.1"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -36129,7 +36421,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "b",
         "operation_mode_factor": {"$f64": "3fc999999999999a", "repr": "0.2"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -36171,7 +36464,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "d",
         "operation_mode_factor": {"$f64": "3fd3333333333333", "repr": "0.3"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -36193,7 +36487,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "e",
         "operation_mode_factor": {"$f64": "3fd999999999999a", "repr": "0.4"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -36215,7 +36510,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "f",
         "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -36319,7 +36615,8 @@
        "actuator_id": "inverter",
        "operation_mode_id": "a",
        "operation_mode_factor": {"$f64": "3fb999999999999a", "repr": "0.1"},
-       "peak_shaving_threshold_w": null
+       "peak_shaving_threshold_w": null,
+       "pv_charge_limit_w": null
       },
       ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
       null
@@ -36361,7 +36658,8 @@
        "actuator_id": "inverter",
        "operation_mode_id": "f",
        "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-       "peak_shaving_threshold_w": null
+       "peak_shaving_threshold_w": null,
+       "pv_charge_limit_w": null
       },
       ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
       null
@@ -36389,7 +36687,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "a",
         "operation_mode_factor": {"$f64": "3fb999999999999a", "repr": "0.1"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -36411,7 +36710,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "b",
         "operation_mode_factor": {"$f64": "3fc999999999999a", "repr": "0.2"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -36453,7 +36753,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "d",
         "operation_mode_factor": {"$f64": "3fd3333333333333", "repr": "0.3"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -36475,7 +36776,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "e",
         "operation_mode_factor": {"$f64": "3fd999999999999a", "repr": "0.4"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -36497,7 +36799,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "f",
         "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -36605,7 +36908,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "a",
         "operation_mode_factor": {"$f64": "3fb999999999999a", "repr": "0.1"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -36627,7 +36931,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "b",
         "operation_mode_factor": {"$f64": "3fc999999999999a", "repr": "0.2"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -36669,7 +36974,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "d",
         "operation_mode_factor": {"$f64": "3fd3333333333333", "repr": "0.3"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -36691,7 +36997,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "e",
         "operation_mode_factor": {"$f64": "3fd999999999999a", "repr": "0.4"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -36713,7 +37020,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "f",
         "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -36817,7 +37125,8 @@
        "actuator_id": "inverter",
        "operation_mode_id": "d",
        "operation_mode_factor": {"$f64": "3fd3333333333333", "repr": "0.3"},
-       "peak_shaving_threshold_w": null
+       "peak_shaving_threshold_w": null,
+       "pv_charge_limit_w": null
       },
       ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
       null
@@ -36839,7 +37148,8 @@
        "actuator_id": "inverter",
        "operation_mode_id": "f",
        "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-       "peak_shaving_threshold_w": null
+       "peak_shaving_threshold_w": null,
+       "pv_charge_limit_w": null
       },
       ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
       null
@@ -36867,7 +37177,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "a",
         "operation_mode_factor": {"$f64": "3fb999999999999a", "repr": "0.1"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -36889,7 +37200,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "b",
         "operation_mode_factor": {"$f64": "3fc999999999999a", "repr": "0.2"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -36931,7 +37243,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "d",
         "operation_mode_factor": {"$f64": "3fd3333333333333", "repr": "0.3"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -36953,7 +37266,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "e",
         "operation_mode_factor": {"$f64": "3fd999999999999a", "repr": "0.4"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -36975,7 +37289,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "f",
         "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -37077,7 +37392,8 @@
       "actuator_id": "inverter",
       "operation_mode_id": "a",
       "operation_mode_factor": {"$f64": "3fb999999999999a", "repr": "0.1"},
-      "peak_shaving_threshold_w": null
+      "peak_shaving_threshold_w": null,
+      "pv_charge_limit_w": null
      },
      ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
      null
@@ -37104,7 +37420,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "a",
         "operation_mode_factor": {"$f64": "3fb999999999999a", "repr": "0.1"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -37126,7 +37443,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "b",
         "operation_mode_factor": {"$f64": "3fc999999999999a", "repr": "0.2"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -37168,7 +37486,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "d",
         "operation_mode_factor": {"$f64": "3fd3333333333333", "repr": "0.3"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -37190,7 +37509,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "e",
         "operation_mode_factor": {"$f64": "3fd999999999999a", "repr": "0.4"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -37212,7 +37532,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "f",
         "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -37320,7 +37641,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "a",
         "operation_mode_factor": {"$f64": "3fb999999999999a", "repr": "0.1"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -37342,7 +37664,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "b",
         "operation_mode_factor": {"$f64": "3fc999999999999a", "repr": "0.2"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -37384,7 +37707,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "d",
         "operation_mode_factor": {"$f64": "3fd3333333333333", "repr": "0.3"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -37406,7 +37730,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "e",
         "operation_mode_factor": {"$f64": "3fd999999999999a", "repr": "0.4"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -37428,7 +37753,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "f",
         "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -37536,7 +37862,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "a",
         "operation_mode_factor": {"$f64": "3fb999999999999a", "repr": "0.1"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -37558,7 +37885,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "b",
         "operation_mode_factor": {"$f64": "3fc999999999999a", "repr": "0.2"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -37600,7 +37928,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "d",
         "operation_mode_factor": {"$f64": "3fd3333333333333", "repr": "0.3"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -37622,7 +37951,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "e",
         "operation_mode_factor": {"$f64": "3fd999999999999a", "repr": "0.4"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -37644,7 +37974,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "f",
         "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -37739,7 +38070,8 @@
        "actuator_id": "inverter",
        "operation_mode_id": "a",
        "operation_mode_factor": {"$f64": "3fb999999999999a", "repr": "0.1"},
-       "peak_shaving_threshold_w": null
+       "peak_shaving_threshold_w": null,
+       "pv_charge_limit_w": null
       },
       ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
       null
@@ -37761,7 +38093,8 @@
        "actuator_id": "inverter",
        "operation_mode_id": "b",
        "operation_mode_factor": {"$f64": "3fc999999999999a", "repr": "0.2"},
-       "peak_shaving_threshold_w": null
+       "peak_shaving_threshold_w": null,
+       "pv_charge_limit_w": null
       },
       ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
       null
@@ -37783,7 +38116,8 @@
        "actuator_id": "inverter",
        "operation_mode_id": "d",
        "operation_mode_factor": {"$f64": "3fd3333333333333", "repr": "0.3"},
-       "peak_shaving_threshold_w": null
+       "peak_shaving_threshold_w": null,
+       "pv_charge_limit_w": null
       },
       ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
       null
@@ -37805,7 +38139,8 @@
        "actuator_id": "inverter",
        "operation_mode_id": "e",
        "operation_mode_factor": {"$f64": "3fd999999999999a", "repr": "0.4"},
-       "peak_shaving_threshold_w": null
+       "peak_shaving_threshold_w": null,
+       "pv_charge_limit_w": null
       },
       ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
       null
@@ -37833,7 +38168,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "a",
         "operation_mode_factor": {"$f64": "3fb999999999999a", "repr": "0.1"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -37855,7 +38191,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "b",
         "operation_mode_factor": {"$f64": "3fc999999999999a", "repr": "0.2"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -37897,7 +38234,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "d",
         "operation_mode_factor": {"$f64": "3fd3333333333333", "repr": "0.3"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -37919,7 +38257,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "e",
         "operation_mode_factor": {"$f64": "3fd999999999999a", "repr": "0.4"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -37941,7 +38280,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "f",
         "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -38062,7 +38402,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "a",
         "operation_mode_factor": {"$f64": "3fb999999999999a", "repr": "0.1"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -38084,7 +38425,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "b",
         "operation_mode_factor": {"$f64": "3fc999999999999a", "repr": "0.2"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -38126,7 +38468,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "d",
         "operation_mode_factor": {"$f64": "3fd3333333333333", "repr": "0.3"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -38148,7 +38491,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "e",
         "operation_mode_factor": {"$f64": "3fd999999999999a", "repr": "0.4"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -38170,7 +38514,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "f",
         "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -38269,7 +38614,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "a",
         "operation_mode_factor": {"$f64": "3fb999999999999a", "repr": "0.1"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -38291,7 +38637,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "b",
         "operation_mode_factor": {"$f64": "3fc999999999999a", "repr": "0.2"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -38333,7 +38680,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "d",
         "operation_mode_factor": {"$f64": "3fd3333333333333", "repr": "0.3"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -38355,7 +38703,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "e",
         "operation_mode_factor": {"$f64": "3fd999999999999a", "repr": "0.4"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -38377,7 +38726,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "f",
         "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -38476,7 +38826,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "a",
         "operation_mode_factor": {"$f64": "3fb999999999999a", "repr": "0.1"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -38498,7 +38849,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "b",
         "operation_mode_factor": {"$f64": "3fc999999999999a", "repr": "0.2"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -38540,7 +38892,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "d",
         "operation_mode_factor": {"$f64": "3fd3333333333333", "repr": "0.3"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -38562,7 +38915,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "e",
         "operation_mode_factor": {"$f64": "3fd999999999999a", "repr": "0.4"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -38584,7 +38938,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "f",
         "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -38679,7 +39034,8 @@
        "actuator_id": "inverter",
        "operation_mode_id": "f",
        "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-       "peak_shaving_threshold_w": null
+       "peak_shaving_threshold_w": null,
+       "pv_charge_limit_w": null
       },
       ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
       null
@@ -38707,7 +39063,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "a",
         "operation_mode_factor": {"$f64": "3fb999999999999a", "repr": "0.1"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -38729,7 +39086,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "b",
         "operation_mode_factor": {"$f64": "3fc999999999999a", "repr": "0.2"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -38771,7 +39129,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "d",
         "operation_mode_factor": {"$f64": "3fd3333333333333", "repr": "0.3"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -38793,7 +39152,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "e",
         "operation_mode_factor": {"$f64": "3fd999999999999a", "repr": "0.4"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -38815,7 +39175,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "f",
         "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -38914,7 +39275,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "a",
         "operation_mode_factor": {"$f64": "3fb999999999999a", "repr": "0.1"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -38936,7 +39298,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "b",
         "operation_mode_factor": {"$f64": "3fc999999999999a", "repr": "0.2"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -38978,7 +39341,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "d",
         "operation_mode_factor": {"$f64": "3fd3333333333333", "repr": "0.3"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -39000,7 +39364,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "e",
         "operation_mode_factor": {"$f64": "3fd999999999999a", "repr": "0.4"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -39022,7 +39387,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "f",
         "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -39173,7 +39539,8 @@
        "actuator_id": "inverter",
        "operation_mode_id": "charge",
        "operation_mode_factor": {"$f64": "3fd0000000000000", "repr": "0.25"},
-       "peak_shaving_threshold_w": null
+       "peak_shaving_threshold_w": null,
+       "pv_charge_limit_w": null
       },
       ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
       null
@@ -39210,7 +39577,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "charge",
         "operation_mode_factor": {"$f64": "3fd0000000000000", "repr": "0.25"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -39537,7 +39905,8 @@
        "actuator_id": "inverter",
        "operation_mode_id": "z",
        "operation_mode_factor": {"$f64": "3feccccccccccccd", "repr": "0.9"},
-       "peak_shaving_threshold_w": null
+       "peak_shaving_threshold_w": null,
+       "pv_charge_limit_w": null
       },
       ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
       null
@@ -39574,7 +39943,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "z",
         "operation_mode_factor": {"$f64": "3feccccccccccccd", "repr": "0.9"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -40808,7 +41178,8 @@
        "actuator_id": "inverter",
        "operation_mode_id": "hold",
        "operation_mode_factor": {"$f64": "0000000000000000", "repr": "0.0"},
-       "peak_shaving_threshold_w": null
+       "peak_shaving_threshold_w": null,
+       "pv_charge_limit_w": null
       },
       ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
       null
@@ -40868,7 +41239,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "hold",
         "operation_mode_factor": {"$f64": "0000000000000000", "repr": "0.0"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -40890,7 +41262,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "charge",
         "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -40932,7 +41305,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "discharge",
         "operation_mode_factor": {"$f64": "3ff0000000000000", "repr": "1.0"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -41216,7 +41590,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "a",
         "operation_mode_factor": {"$f64": "3fb999999999999a", "repr": "0.1"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -41238,7 +41613,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "b",
         "operation_mode_factor": {"$f64": "3fc999999999999a", "repr": "0.2"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -41280,7 +41656,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "d",
         "operation_mode_factor": {"$f64": "3fd3333333333333", "repr": "0.3"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -41302,7 +41679,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "e",
         "operation_mode_factor": {"$f64": "3fd999999999999a", "repr": "0.4"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -41324,7 +41702,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "f",
         "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -41497,7 +41876,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "hold",
         "operation_mode_factor": {"$f64": "0000000000000000", "repr": "0.0"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -41519,7 +41899,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "charge",
         "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -41561,7 +41942,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "discharge",
         "operation_mode_factor": {"$f64": "3ff0000000000000", "repr": "1.0"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -42110,7 +42492,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "a",
         "operation_mode_factor": {"$f64": "3fb999999999999a", "repr": "0.1"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -42132,7 +42515,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "b",
         "operation_mode_factor": {"$f64": "3fc999999999999a", "repr": "0.2"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -42174,7 +42558,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "d",
         "operation_mode_factor": {"$f64": "3fd3333333333333", "repr": "0.3"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -42196,7 +42581,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "e",
         "operation_mode_factor": {"$f64": "3fd999999999999a", "repr": "0.4"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null
@@ -42218,7 +42604,8 @@
         "actuator_id": "inverter",
         "operation_mode_id": "f",
         "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
-        "peak_shaving_threshold_w": null
+        "peak_shaving_threshold_w": null,
+        "pv_charge_limit_w": null
        },
        ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
        null

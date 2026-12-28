@@ -4,22 +4,22 @@
  "function": "parity.targets.providersettings:describe",
  "description": "model_fields and model_computed_fields of each model: defaults, factories, constraints, descriptions, examples and json_schema_extra, validators by name.",
  "reference": {
-  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
   "python": "3.13.13",
-  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "lock": "f4308e1a7c924b50e665dd134cec9d59c572392790a48d5d74553b9fb1c0676f",
   "libraries": {
    "numpy": "2.4.6",
    "numba": "0.68.1",
    "llvmlite": "0.50.0",
    "scipy": "1.17.1",
-   "pandas": "3.1.1",
+   "pandas": "3.1.2",
    "scikit-learn": "1.9.1",
    "statsmodels": "0.15.0",
-   "pvlib": "0.16.1",
+   "pvlib": "0.16.2",
    "pendulum": "3.3.0",
    "pydantic": "2.14.4",
    "pydantic-core": "2.50.5",
-   "fastapi": "0.162.0"
+   "fastapi": "0.168.4"
   },
   "platform": {
    "system": "Linux",
@@ -441,7 +441,7 @@
       "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
-      "description": null,
+      "description": "Maximum age of a presence reading [s]. A reading also counts this long in the history, and a longer gap interrupts an absence. An adapter reads once per energy management run (ems.interval): with the default EOS then recognizes no absence. To lower the heating during an absence, set it and thermal.presence_max_age_seconds to more than the time between two readings, with a sensor that stays on for longer than that.",
       "examples": null,
       "deprecated": null,
       "json_schema_extra": null,

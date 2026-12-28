@@ -4,22 +4,22 @@
  "function": "parity.targets.providersettings:assign",
  "description": "Assignment with validate_assignment: validators, nested models, computed fields and unknown attributes.",
  "reference": {
-  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
   "python": "3.13.13",
-  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "lock": "f4308e1a7c924b50e665dd134cec9d59c572392790a48d5d74553b9fb1c0676f",
   "libraries": {
    "numpy": "2.4.6",
    "numba": "0.68.1",
    "llvmlite": "0.50.0",
    "scipy": "1.17.1",
-   "pandas": "3.1.1",
+   "pandas": "3.1.2",
    "scikit-learn": "1.9.1",
    "statsmodels": "0.15.0",
-   "pvlib": "0.16.1",
+   "pvlib": "0.16.2",
    "pendulum": "3.3.0",
    "pydantic": "2.14.4",
    "pydantic-core": "2.50.5",
-   "fastapi": "0.162.0"
+   "fastapi": "0.168.4"
   },
   "platform": {
    "system": "Linux",
@@ -154,9 +154,39 @@
     "field": "host",
     "value": "example"
    },
-   "raises": {
-    "type": "gaierror",
-    "message": "[Errno -2] Name or service not known"
+   "result": {
+    "ok": true,
+    "state": {
+     "repr": {
+      "ok": "NodeREDAdapterCommonSettings(host='example', port=1880)"
+     },
+     "fields_set": ["host"],
+     "value": [
+      "model",
+      "NodeREDAdapterCommonSettings",
+      {
+       "host": "example",
+       "port": 1880
+      },
+      ["host"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "host": "example",
+       "port": 1880
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "host": "example",
+       "port": 1880
+      }
+     },
+     "dump_json": {
+      "ok": "{\"host\":\"example\",\"port\":1880}"
+     }
+    }
    }
   },
   {
@@ -167,9 +197,39 @@
     "field": "host",
     "value": ["enum", "EnergyChartsBiddingZones", "AT"]
    },
-   "raises": {
-    "type": "gaierror",
-    "message": "[Errno -2] Name or service not known"
+   "result": {
+    "ok": true,
+    "state": {
+     "repr": {
+      "ok": "NodeREDAdapterCommonSettings(host='AT', port=1880)"
+     },
+     "fields_set": ["host"],
+     "value": [
+      "model",
+      "NodeREDAdapterCommonSettings",
+      {
+       "host": "AT",
+       "port": 1880
+      },
+      ["host"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "host": "AT",
+       "port": 1880
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "host": "AT",
+       "port": 1880
+      }
+     },
+     "dump_json": {
+      "ok": "{\"host\":\"AT\",\"port\":1880}"
+     }
+    }
    }
   },
   {
@@ -416,7 +476,7 @@
     "ok": true,
     "state": {
      "repr": {
-      "ok": "AdapterCommonSettings(provider=['NodeRED'], homeassistant=HomeAssistantAdapterCommonSettings(config_entity_ids=None, load_emr_entity_ids=None, grid_export_emr_entity_ids=None, grid_import_emr_entity_ids=None, pv_production_emr_entity_ids=None, device_measurement_entity_ids=None, device_instruction_entity_ids=None, solution_entity_ids=None, homeassistant_entity_ids=[], eos_solution_entity_ids=[], eos_device_instruction_entity_ids=[]), nodered=NodeREDAdapterCommonSettings(host='127.0.0.1', port=1880), providers=['HomeAssistant', 'NodeRED'])"
+      "ok": "AdapterCommonSettings(provider=['NodeRED'], homeassistant=HomeAssistantAdapterCommonSettings(base_url=None, token=None, config_entity_ids=None, load_emr_entity_ids=None, grid_export_emr_entity_ids=None, grid_import_emr_entity_ids=None, pv_production_emr_entity_ids=None, device_measurement_entity_ids=None, device_instruction_entity_ids=None, solution_entity_ids=None, homeassistant_entity_ids=[], eos_solution_entity_ids=[], eos_device_instruction_entity_ids=[]), nodered=NodeREDAdapterCommonSettings(host='127.0.0.1', port=1880), mqtt=MQTTAdapterCommonSettings(host=None, port=None, username=None, password=None, discovery_prefix='homeassistant', base_topic='eos', homeassistant_discovery=True, solution_keys=None, device_ids=None), providers=['HomeAssistant', 'NodeRED', 'MQTT'])"
      },
      "fields_set": ["provider"],
      "value": [
@@ -428,6 +488,8 @@
         "model",
         "HomeAssistantAdapterCommonSettings",
         {
+         "base_url": null,
+         "token": null,
          "config_entity_ids": null,
          "load_emr_entity_ids": null,
          "grid_export_emr_entity_ids": null,
@@ -449,6 +511,23 @@
         },
         [],
         null
+       ],
+       "mqtt": [
+        "model",
+        "MQTTAdapterCommonSettings",
+        {
+         "host": null,
+         "port": null,
+         "username": null,
+         "password": null,
+         "discovery_prefix": "homeassistant",
+         "base_topic": "eos",
+         "homeassistant_discovery": true,
+         "solution_keys": null,
+         "device_ids": null
+        },
+        [],
+        null
        ]
       },
       ["provider"],
@@ -458,6 +537,8 @@
       "ok": {
        "provider": ["list", "NodeRED"],
        "homeassistant": {
+        "base_url": null,
+        "token": null,
         "config_entity_ids": null,
         "load_emr_entity_ids": null,
         "grid_export_emr_entity_ids": null,
@@ -474,13 +555,26 @@
         "host": "127.0.0.1",
         "port": 1880
        },
-       "providers": ["list", "HomeAssistant", "NodeRED"]
+       "mqtt": {
+        "host": null,
+        "port": null,
+        "username": null,
+        "password": null,
+        "discovery_prefix": "homeassistant",
+        "base_topic": "eos",
+        "homeassistant_discovery": true,
+        "solution_keys": null,
+        "device_ids": null
+       },
+       "providers": ["list", "HomeAssistant", "NodeRED", "MQTT"]
       }
      },
      "dump_json_mode": {
       "ok": {
        "provider": ["list", "NodeRED"],
        "homeassistant": {
+        "base_url": null,
+        "token": null,
         "config_entity_ids": null,
         "load_emr_entity_ids": null,
         "grid_export_emr_entity_ids": null,
@@ -497,11 +591,22 @@
         "host": "127.0.0.1",
         "port": 1880
        },
-       "providers": ["list", "HomeAssistant", "NodeRED"]
+       "mqtt": {
+        "host": null,
+        "port": null,
+        "username": null,
+        "password": null,
+        "discovery_prefix": "homeassistant",
+        "base_topic": "eos",
+        "homeassistant_discovery": true,
+        "solution_keys": null,
+        "device_ids": null
+       },
+       "providers": ["list", "HomeAssistant", "NodeRED", "MQTT"]
       }
      },
      "dump_json": {
-      "ok": "{\"provider\":[\"NodeRED\"],\"homeassistant\":{\"config_entity_ids\":null,\"load_emr_entity_ids\":null,\"grid_export_emr_entity_ids\":null,\"grid_import_emr_entity_ids\":null,\"pv_production_emr_entity_ids\":null,\"device_measurement_entity_ids\":null,\"device_instruction_entity_ids\":null,\"solution_entity_ids\":null,\"homeassistant_entity_ids\":[],\"eos_solution_entity_ids\":[],\"eos_device_instruction_entity_ids\":[]},\"nodered\":{\"host\":\"127.0.0.1\",\"port\":1880},\"providers\":[\"HomeAssistant\",\"NodeRED\"]}"
+      "ok": "{\"provider\":[\"NodeRED\"],\"homeassistant\":{\"base_url\":null,\"token\":null,\"config_entity_ids\":null,\"load_emr_entity_ids\":null,\"grid_export_emr_entity_ids\":null,\"grid_import_emr_entity_ids\":null,\"pv_production_emr_entity_ids\":null,\"device_measurement_entity_ids\":null,\"device_instruction_entity_ids\":null,\"solution_entity_ids\":null,\"homeassistant_entity_ids\":[],\"eos_solution_entity_ids\":[],\"eos_device_instruction_entity_ids\":[]},\"nodered\":{\"host\":\"127.0.0.1\",\"port\":1880},\"mqtt\":{\"host\":null,\"port\":null,\"username\":null,\"password\":null,\"discovery_prefix\":\"homeassistant\",\"base_topic\":\"eos\",\"homeassistant_discovery\":true,\"solution_keys\":null,\"device_ids\":null},\"providers\":[\"HomeAssistant\",\"NodeRED\",\"MQTT\"]}"
      }
     }
    }
@@ -523,22 +628,22 @@
       {
        "type": "value_error",
        "loc": ["tuple", "provider"],
-       "msg": "Value error, Provider '['x']' is not a valid adapter provider: ['HomeAssistant', 'NodeRED'].",
+       "msg": "Value error, Provider '['x']' is not a valid adapter provider: ['HomeAssistant', 'NodeRED', 'MQTT'].",
        "input": ["list", "x"],
        "ctx": {
-        "error": ["exception", "ValueError", "Provider '['x']' is not a valid adapter provider: ['HomeAssistant', 'NodeRED']."]
+        "error": ["exception", "ValueError", "Provider '['x']' is not a valid adapter provider: ['HomeAssistant', 'NodeRED', 'MQTT']."]
        },
        "url": "https://errors.pydantic.dev/2.14/v/value_error"
       }
      ],
-     "str": "1 validation error for AdapterCommonSettings\nprovider\n  Value error, Provider '['x']' is not a valid adapter provider: ['HomeAssistant', 'NodeRED']. [type=value_error, input_value=['x'], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "str": "1 validation error for AdapterCommonSettings\nprovider\n  Value error, Provider '['x']' is not a valid adapter provider: ['HomeAssistant', 'NodeRED', 'MQTT']. [type=value_error, input_value=['x'], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
      "json": {
-      "ok": "[{\"type\":\"value_error\",\"loc\":[\"provider\"],\"msg\":\"Value error, Provider '['x']' is not a valid adapter provider: ['HomeAssistant', 'NodeRED'].\",\"input\":[\"x\"],\"ctx\":{\"error\":\"Provider '['x']' is not a valid adapter provider: ['HomeAssistant', 'NodeRED'].\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"provider\"],\"msg\":\"Value error, Provider '['x']' is not a valid adapter provider: ['HomeAssistant', 'NodeRED', 'MQTT'].\",\"input\":[\"x\"],\"ctx\":{\"error\":\"Provider '['x']' is not a valid adapter provider: ['HomeAssistant', 'NodeRED', 'MQTT'].\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
      }
     },
     "state": {
      "repr": {
-      "ok": "AdapterCommonSettings(provider=None, homeassistant=HomeAssistantAdapterCommonSettings(config_entity_ids=None, load_emr_entity_ids=None, grid_export_emr_entity_ids=None, grid_import_emr_entity_ids=None, pv_production_emr_entity_ids=None, device_measurement_entity_ids=None, device_instruction_entity_ids=None, solution_entity_ids=None, homeassistant_entity_ids=[], eos_solution_entity_ids=[], eos_device_instruction_entity_ids=[]), nodered=NodeREDAdapterCommonSettings(host='127.0.0.1', port=1880), providers=['HomeAssistant', 'NodeRED'])"
+      "ok": "AdapterCommonSettings(provider=None, homeassistant=HomeAssistantAdapterCommonSettings(base_url=None, token=None, config_entity_ids=None, load_emr_entity_ids=None, grid_export_emr_entity_ids=None, grid_import_emr_entity_ids=None, pv_production_emr_entity_ids=None, device_measurement_entity_ids=None, device_instruction_entity_ids=None, solution_entity_ids=None, homeassistant_entity_ids=[], eos_solution_entity_ids=[], eos_device_instruction_entity_ids=[]), nodered=NodeREDAdapterCommonSettings(host='127.0.0.1', port=1880), mqtt=MQTTAdapterCommonSettings(host=None, port=None, username=None, password=None, discovery_prefix='homeassistant', base_topic='eos', homeassistant_discovery=True, solution_keys=None, device_ids=None), providers=['HomeAssistant', 'NodeRED', 'MQTT'])"
      },
      "fields_set": [],
      "value": [
@@ -550,6 +655,8 @@
         "model",
         "HomeAssistantAdapterCommonSettings",
         {
+         "base_url": null,
+         "token": null,
          "config_entity_ids": null,
          "load_emr_entity_ids": null,
          "grid_export_emr_entity_ids": null,
@@ -571,6 +678,23 @@
         },
         [],
         null
+       ],
+       "mqtt": [
+        "model",
+        "MQTTAdapterCommonSettings",
+        {
+         "host": null,
+         "port": null,
+         "username": null,
+         "password": null,
+         "discovery_prefix": "homeassistant",
+         "base_topic": "eos",
+         "homeassistant_discovery": true,
+         "solution_keys": null,
+         "device_ids": null
+        },
+        [],
+        null
        ]
       },
       [],
@@ -580,6 +704,8 @@
       "ok": {
        "provider": null,
        "homeassistant": {
+        "base_url": null,
+        "token": null,
         "config_entity_ids": null,
         "load_emr_entity_ids": null,
         "grid_export_emr_entity_ids": null,
@@ -596,13 +722,26 @@
         "host": "127.0.0.1",
         "port": 1880
        },
-       "providers": ["list", "HomeAssistant", "NodeRED"]
+       "mqtt": {
+        "host": null,
+        "port": null,
+        "username": null,
+        "password": null,
+        "discovery_prefix": "homeassistant",
+        "base_topic": "eos",
+        "homeassistant_discovery": true,
+        "solution_keys": null,
+        "device_ids": null
+       },
+       "providers": ["list", "HomeAssistant", "NodeRED", "MQTT"]
       }
      },
      "dump_json_mode": {
       "ok": {
        "provider": null,
        "homeassistant": {
+        "base_url": null,
+        "token": null,
         "config_entity_ids": null,
         "load_emr_entity_ids": null,
         "grid_export_emr_entity_ids": null,
@@ -619,11 +758,22 @@
         "host": "127.0.0.1",
         "port": 1880
        },
-       "providers": ["list", "HomeAssistant", "NodeRED"]
+       "mqtt": {
+        "host": null,
+        "port": null,
+        "username": null,
+        "password": null,
+        "discovery_prefix": "homeassistant",
+        "base_topic": "eos",
+        "homeassistant_discovery": true,
+        "solution_keys": null,
+        "device_ids": null
+       },
+       "providers": ["list", "HomeAssistant", "NodeRED", "MQTT"]
       }
      },
      "dump_json": {
-      "ok": "{\"provider\":null,\"homeassistant\":{\"config_entity_ids\":null,\"load_emr_entity_ids\":null,\"grid_export_emr_entity_ids\":null,\"grid_import_emr_entity_ids\":null,\"pv_production_emr_entity_ids\":null,\"device_measurement_entity_ids\":null,\"device_instruction_entity_ids\":null,\"solution_entity_ids\":null,\"homeassistant_entity_ids\":[],\"eos_solution_entity_ids\":[],\"eos_device_instruction_entity_ids\":[]},\"nodered\":{\"host\":\"127.0.0.1\",\"port\":1880},\"providers\":[\"HomeAssistant\",\"NodeRED\"]}"
+      "ok": "{\"provider\":null,\"homeassistant\":{\"base_url\":null,\"token\":null,\"config_entity_ids\":null,\"load_emr_entity_ids\":null,\"grid_export_emr_entity_ids\":null,\"grid_import_emr_entity_ids\":null,\"pv_production_emr_entity_ids\":null,\"device_measurement_entity_ids\":null,\"device_instruction_entity_ids\":null,\"solution_entity_ids\":null,\"homeassistant_entity_ids\":[],\"eos_solution_entity_ids\":[],\"eos_device_instruction_entity_ids\":[]},\"nodered\":{\"host\":\"127.0.0.1\",\"port\":1880},\"mqtt\":{\"host\":null,\"port\":null,\"username\":null,\"password\":null,\"discovery_prefix\":\"homeassistant\",\"base_topic\":\"eos\",\"homeassistant_discovery\":true,\"solution_keys\":null,\"device_ids\":null},\"providers\":[\"HomeAssistant\",\"NodeRED\",\"MQTT\"]}"
      }
     }
    }
@@ -653,13 +803,15 @@
     "ok": true,
     "state": {
      "repr": {
-      "ok": "HomeAssistantAdapterCommonSettings(config_entity_ids=None, load_emr_entity_ids=None, grid_export_emr_entity_ids=None, grid_import_emr_entity_ids=None, pv_production_emr_entity_ids=None, device_measurement_entity_ids=None, device_instruction_entity_ids=None, solution_entity_ids=['sensor.eos_a'], homeassistant_entity_ids=[], eos_solution_entity_ids=[], eos_device_instruction_entity_ids=[])"
+      "ok": "HomeAssistantAdapterCommonSettings(base_url=None, token=None, config_entity_ids=None, load_emr_entity_ids=None, grid_export_emr_entity_ids=None, grid_import_emr_entity_ids=None, pv_production_emr_entity_ids=None, device_measurement_entity_ids=None, device_instruction_entity_ids=None, solution_entity_ids=['sensor.eos_a'], homeassistant_entity_ids=[], eos_solution_entity_ids=[], eos_device_instruction_entity_ids=[])"
      },
      "fields_set": ["solution_entity_ids"],
      "value": [
       "model",
       "HomeAssistantAdapterCommonSettings",
       {
+       "base_url": null,
+       "token": null,
        "config_entity_ids": null,
        "load_emr_entity_ids": null,
        "grid_export_emr_entity_ids": null,
@@ -674,6 +826,8 @@
      ],
      "dump": {
       "ok": {
+       "base_url": null,
+       "token": null,
        "config_entity_ids": null,
        "load_emr_entity_ids": null,
        "grid_export_emr_entity_ids": null,
@@ -689,6 +843,8 @@
      },
      "dump_json_mode": {
       "ok": {
+       "base_url": null,
+       "token": null,
        "config_entity_ids": null,
        "load_emr_entity_ids": null,
        "grid_export_emr_entity_ids": null,
@@ -703,7 +859,7 @@
       }
      },
      "dump_json": {
-      "ok": "{\"config_entity_ids\":null,\"load_emr_entity_ids\":null,\"grid_export_emr_entity_ids\":null,\"grid_import_emr_entity_ids\":null,\"pv_production_emr_entity_ids\":null,\"device_measurement_entity_ids\":null,\"device_instruction_entity_ids\":null,\"solution_entity_ids\":[\"sensor.eos_a\"],\"homeassistant_entity_ids\":[],\"eos_solution_entity_ids\":[],\"eos_device_instruction_entity_ids\":[]}"
+      "ok": "{\"base_url\":null,\"token\":null,\"config_entity_ids\":null,\"load_emr_entity_ids\":null,\"grid_export_emr_entity_ids\":null,\"grid_import_emr_entity_ids\":null,\"pv_production_emr_entity_ids\":null,\"device_measurement_entity_ids\":null,\"device_instruction_entity_ids\":null,\"solution_entity_ids\":[\"sensor.eos_a\"],\"homeassistant_entity_ids\":[],\"eos_solution_entity_ids\":[],\"eos_device_instruction_entity_ids\":[]}"
      }
     }
    }
@@ -740,13 +896,15 @@
     },
     "state": {
      "repr": {
-      "ok": "HomeAssistantAdapterCommonSettings(config_entity_ids=None, load_emr_entity_ids=None, grid_export_emr_entity_ids=None, grid_import_emr_entity_ids=None, pv_production_emr_entity_ids=None, device_measurement_entity_ids=None, device_instruction_entity_ids=None, solution_entity_ids=None, homeassistant_entity_ids=[], eos_solution_entity_ids=[], eos_device_instruction_entity_ids=[])"
+      "ok": "HomeAssistantAdapterCommonSettings(base_url=None, token=None, config_entity_ids=None, load_emr_entity_ids=None, grid_export_emr_entity_ids=None, grid_import_emr_entity_ids=None, pv_production_emr_entity_ids=None, device_measurement_entity_ids=None, device_instruction_entity_ids=None, solution_entity_ids=None, homeassistant_entity_ids=[], eos_solution_entity_ids=[], eos_device_instruction_entity_ids=[])"
      },
      "fields_set": [],
      "value": [
       "model",
       "HomeAssistantAdapterCommonSettings",
       {
+       "base_url": null,
+       "token": null,
        "config_entity_ids": null,
        "load_emr_entity_ids": null,
        "grid_export_emr_entity_ids": null,
@@ -761,6 +919,8 @@
      ],
      "dump": {
       "ok": {
+       "base_url": null,
+       "token": null,
        "config_entity_ids": null,
        "load_emr_entity_ids": null,
        "grid_export_emr_entity_ids": null,
@@ -776,6 +936,8 @@
      },
      "dump_json_mode": {
       "ok": {
+       "base_url": null,
+       "token": null,
        "config_entity_ids": null,
        "load_emr_entity_ids": null,
        "grid_export_emr_entity_ids": null,
@@ -790,7 +952,7 @@
       }
      },
      "dump_json": {
-      "ok": "{\"config_entity_ids\":null,\"load_emr_entity_ids\":null,\"grid_export_emr_entity_ids\":null,\"grid_import_emr_entity_ids\":null,\"pv_production_emr_entity_ids\":null,\"device_measurement_entity_ids\":null,\"device_instruction_entity_ids\":null,\"solution_entity_ids\":null,\"homeassistant_entity_ids\":[],\"eos_solution_entity_ids\":[],\"eos_device_instruction_entity_ids\":[]}"
+      "ok": "{\"base_url\":null,\"token\":null,\"config_entity_ids\":null,\"load_emr_entity_ids\":null,\"grid_export_emr_entity_ids\":null,\"grid_import_emr_entity_ids\":null,\"pv_production_emr_entity_ids\":null,\"device_measurement_entity_ids\":null,\"device_instruction_entity_ids\":null,\"solution_entity_ids\":null,\"homeassistant_entity_ids\":[],\"eos_solution_entity_ids\":[],\"eos_device_instruction_entity_ids\":[]}"
      }
     }
    }

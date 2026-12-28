@@ -4,22 +4,22 @@
  "function": "parity.targets.httpresponses:answer",
  "description": "Exceptions of async and sync handlers: EOSProblem (with and without cause), fastapi.HTTPException (text, dict and no detail, headers), Starlette's HTTPException, other exceptions; the problem documents and the log lines.",
  "reference": {
-  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
   "python": "3.13.13",
-  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "lock": "f4308e1a7c924b50e665dd134cec9d59c572392790a48d5d74553b9fb1c0676f",
   "libraries": {
    "numpy": "2.4.6",
    "numba": "0.68.1",
    "llvmlite": "0.50.0",
    "scipy": "1.17.1",
-   "pandas": "3.1.1",
+   "pandas": "3.1.2",
    "scikit-learn": "1.9.1",
    "statsmodels": "0.15.0",
-   "pvlib": "0.16.1",
+   "pvlib": "0.16.2",
    "pendulum": "3.3.0",
    "pydantic": "2.14.4",
    "pydantic-core": "2.50.5",
-   "fastapi": "0.162.0"
+   "fastapi": "0.168.4"
   },
   "platform": {
    "system": "Linux",
@@ -126,9 +126,7 @@
     ],
     "body": {"$bytes": "eyJ0eXBlIjoiYWJvdXQ6YmxhbmsiLCJ0aXRsZSI6IkhUVFAgRXJyb3IiLCJzdGF0dXMiOjQwNCwiZGV0YWlsIjoiS2V5ICd4JyBpcyBub3QgYXZhaWxhYmxlLiIsImluc3RhbmNlIjoiL3JhaXNlL2h0dHAifQ=="},
     "raised": null,
-    "log": [
-     ["ERROR", "404: Key 'x' is not available.", "HTTPException"]
-    ]
+    "log": []
    }
   },
   {
@@ -145,9 +143,7 @@
     ],
     "body": {"$bytes": "eyJ0eXBlIjoiYWJvdXQ6YmxhbmsiLCJ0aXRsZSI6IkhUVFAgRXJyb3IiLCJzdGF0dXMiOjQwNCwiZGV0YWlsIjoiS2V5ICd4JyBpcyBub3QgYXZhaWxhYmxlLiIsImluc3RhbmNlIjoiL3JhaXNlLXN5bmMvaHR0cCJ9"},
     "raised": null,
-    "log": [
-     ["ERROR", "404: Key 'x' is not available.", "HTTPException"]
-    ]
+    "log": []
    }
   },
   {
@@ -164,9 +160,7 @@
     ],
     "body": {"$bytes": "eyJ0eXBlIjoiYWJvdXQ6YmxhbmsiLCJ0aXRsZSI6IkhUVFAgRXJyb3IiLCJzdGF0dXMiOjQwMCwiZGV0YWlsIjoieydhJzogMX0iLCJpbnN0YW5jZSI6Ii9yYWlzZS9odHRwIGRpY3QgZGV0YWlsIn0="},
     "raised": null,
-    "log": [
-     ["ERROR", "400: {'a': 1}", "HTTPException"]
-    ]
+    "log": []
    }
   },
   {
@@ -183,9 +177,7 @@
     ],
     "body": {"$bytes": "eyJ0eXBlIjoiYWJvdXQ6YmxhbmsiLCJ0aXRsZSI6IkhUVFAgRXJyb3IiLCJzdGF0dXMiOjQwMCwiZGV0YWlsIjoieydhJzogMX0iLCJpbnN0YW5jZSI6Ii9yYWlzZS1zeW5jL2h0dHAgZGljdCBkZXRhaWwifQ=="},
     "raised": null,
-    "log": [
-     ["ERROR", "400: {'a': 1}", "HTTPException"]
-    ]
+    "log": []
    }
   },
   {
@@ -202,9 +194,7 @@
     ],
     "body": {"$bytes": "eyJ0eXBlIjoiYWJvdXQ6YmxhbmsiLCJ0aXRsZSI6IkhUVFAgRXJyb3IiLCJzdGF0dXMiOjQwMSwiZGV0YWlsIjoibm8iLCJpbnN0YW5jZSI6Ii9yYWlzZS9odHRwIGhlYWRlcnMifQ=="},
     "raised": null,
-    "log": [
-     ["ERROR", "401: no", "HTTPException"]
-    ]
+    "log": []
    }
   },
   {
@@ -221,9 +211,7 @@
     ],
     "body": {"$bytes": "eyJ0eXBlIjoiYWJvdXQ6YmxhbmsiLCJ0aXRsZSI6IkhUVFAgRXJyb3IiLCJzdGF0dXMiOjQwMSwiZGV0YWlsIjoibm8iLCJpbnN0YW5jZSI6Ii9yYWlzZS1zeW5jL2h0dHAgaGVhZGVycyJ9"},
     "raised": null,
-    "log": [
-     ["ERROR", "401: no", "HTTPException"]
-    ]
+    "log": []
    }
   },
   {

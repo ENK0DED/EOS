@@ -4,22 +4,22 @@
  "function": "parity.targets.scipypieces:least_squares_each",
  "description": "scipy.optimize.least_squares as thermallearning.fit_room_model called it 18 times (method trf, bounds, loss soft_l1, f_scale 0.2, max_nfev 120, a 2-point Jacobian), captured while it ran, one fit per element: the history of the fixture synthetic_room of tests/test_thermallearning.py with both input bases and with missing rows, histories of 1 to 4 days of a room with a heater on a thermostat, with noise, with a sensor resolution of 0.1 K and with gaps, and three rooms whose rates lie outside of the bounds of the fit. The residual function is the recorded sequence of its evaluations. Termination status (fits): 1 (3), 2 (14), 4 (1); nfev 5 to 18; 29 to 127 residuals; 5 solutions on a bound. default_rng([20261218, 12]).",
  "reference": {
-  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
   "python": "3.13.13",
-  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "lock": "f4308e1a7c924b50e665dd134cec9d59c572392790a48d5d74553b9fb1c0676f",
   "libraries": {
    "numpy": "2.4.6",
    "numba": "0.68.1",
    "llvmlite": "0.50.0",
    "scipy": "1.17.1",
-   "pandas": "3.1.1",
+   "pandas": "3.1.2",
    "scikit-learn": "1.9.1",
    "statsmodels": "0.15.0",
-   "pvlib": "0.16.1",
+   "pvlib": "0.16.2",
    "pendulum": "3.3.0",
    "pydantic": "2.14.4",
    "pydantic-core": "2.50.5",
-   "fastapi": "0.162.0"
+   "fastapi": "0.168.4"
   },
   "platform": {
    "system": "Linux",

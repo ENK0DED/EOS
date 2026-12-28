@@ -4,22 +4,22 @@
  "function": "parity.targets.configeos:environment",
  "description": "ConfigEOS started with environment variables: nested names, lists, JSON values, case, unknown and invalid values.",
  "reference": {
-  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
   "python": "3.13.13",
-  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "lock": "f4308e1a7c924b50e665dd134cec9d59c572392790a48d5d74553b9fb1c0676f",
   "libraries": {
    "numpy": "2.4.6",
    "numba": "0.68.1",
    "llvmlite": "0.50.0",
    "scipy": "1.17.1",
-   "pandas": "3.1.1",
+   "pandas": "3.1.2",
    "scikit-learn": "1.9.1",
    "statsmodels": "0.15.0",
-   "pvlib": "0.16.1",
+   "pvlib": "0.16.2",
    "pendulum": "3.3.0",
    "pydantic": "2.14.4",
    "pydantic-core": "2.50.5",
-   "fastapi": "0.162.0"
+   "fastapi": "0.168.4"
   },
   "platform": {
    "system": "Linux",
@@ -61,11 +61,11 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
-    "{\"host\": \"127.0.0.1\", \"port\": 9000, \"verbose\": false, \"startup_eosdash\": true, \"eosdash_host\": \"127.0.0.1\", \"eosdash_port\": 8504, \"eosdash_public_url\": null, \"eosdash_supervise_interval_sec\": 10, \"run_as_user\": null, \"reload\": false}",
-    "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"version\": \"0.4.0rc7.dev2612111285354784\"\n    },\n    \"pvforecast\": {\n        \"adaptive\": {\n            \"weather_models\": [\n                \"best_match\",\n                \"icon_d2\"\n            ]\n        }\n    }\n}"
+    "{\"host\": \"127.0.0.1\", \"port\": 9000, \"verbose\": false, \"startup_eosdash\": true, \"eosdash_host\": \"127.0.0.1\", \"eosdash_port\": 8504, \"eosdash_public_url\": null, \"eosdash_supervise_interval_sec\": 10, \"run_as_user\": null, \"mdns_enabled\": true, \"mdns_host\": null, \"reload\": false}",
+    "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"version\": \"0.4.2.dev2612280362093933\"\n    },\n    \"pvforecast\": {\n        \"adaptive\": {\n            \"weather_models\": [\n                \"best_match\",\n                \"icon_d2\"\n            ]\n        }\n    }\n}"
    ]
   },
   {
@@ -114,11 +114,11 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
-    "{\"host\": \"127.0.0.1\", \"port\": 9001, \"verbose\": false, \"startup_eosdash\": true, \"eosdash_host\": \"127.0.0.1\", \"eosdash_port\": 8504, \"eosdash_public_url\": null, \"eosdash_supervise_interval_sec\": 10, \"run_as_user\": null, \"reload\": false}",
-    "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"version\": \"0.4.0rc7.dev2612111285354784\"\n    },\n    \"pvforecast\": {\n        \"adaptive\": {\n            \"weather_models\": [\n                \"best_match\",\n                \"icon_d2\"\n            ]\n        }\n    }\n}"
+    "{\"host\": \"127.0.0.1\", \"port\": 9001, \"verbose\": false, \"startup_eosdash\": true, \"eosdash_host\": \"127.0.0.1\", \"eosdash_port\": 8504, \"eosdash_public_url\": null, \"eosdash_supervise_interval_sec\": 10, \"run_as_user\": null, \"mdns_enabled\": true, \"mdns_host\": null, \"reload\": false}",
+    "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"version\": \"0.4.2.dev2612280362093933\"\n    },\n    \"pvforecast\": {\n        \"adaptive\": {\n            \"weather_models\": [\n                \"best_match\",\n                \"icon_d2\"\n            ]\n        }\n    }\n}"
    ]
   },
   {
@@ -142,11 +142,11 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
-    "{\"host\": \"127.0.0.1\", \"port\": 9002, \"verbose\": false, \"startup_eosdash\": true, \"eosdash_host\": \"127.0.0.1\", \"eosdash_port\": 8504, \"eosdash_public_url\": null, \"eosdash_supervise_interval_sec\": 10, \"run_as_user\": null, \"reload\": false}",
-    "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"version\": \"0.4.0rc7.dev2612111285354784\"\n    },\n    \"pvforecast\": {\n        \"adaptive\": {\n            \"weather_models\": [\n                \"best_match\",\n                \"icon_d2\"\n            ]\n        }\n    }\n}"
+    "{\"host\": \"127.0.0.1\", \"port\": 9002, \"verbose\": false, \"startup_eosdash\": true, \"eosdash_host\": \"127.0.0.1\", \"eosdash_port\": 8504, \"eosdash_public_url\": null, \"eosdash_supervise_interval_sec\": 10, \"run_as_user\": null, \"mdns_enabled\": true, \"mdns_host\": null, \"reload\": false}",
+    "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"version\": \"0.4.2.dev2612280362093933\"\n    },\n    \"pvforecast\": {\n        \"adaptive\": {\n            \"weather_models\": [\n                \"best_match\",\n                \"icon_d2\"\n            ]\n        }\n    }\n}"
    ]
   },
   {
@@ -170,11 +170,11 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
-    "{\"host\": \"127.0.0.1\", \"port\": 9003, \"verbose\": false, \"startup_eosdash\": true, \"eosdash_host\": \"127.0.0.1\", \"eosdash_port\": 8504, \"eosdash_public_url\": null, \"eosdash_supervise_interval_sec\": 10, \"run_as_user\": null, \"reload\": false}",
-    "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"version\": \"0.4.0rc7.dev2612111285354784\"\n    },\n    \"pvforecast\": {\n        \"adaptive\": {\n            \"weather_models\": [\n                \"best_match\",\n                \"icon_d2\"\n            ]\n        }\n    }\n}"
+    "{\"host\": \"127.0.0.1\", \"port\": 9003, \"verbose\": false, \"startup_eosdash\": true, \"eosdash_host\": \"127.0.0.1\", \"eosdash_port\": 8504, \"eosdash_public_url\": null, \"eosdash_supervise_interval_sec\": 10, \"run_as_user\": null, \"mdns_enabled\": true, \"mdns_host\": null, \"reload\": false}",
+    "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"version\": \"0.4.2.dev2612280362093933\"\n    },\n    \"pvforecast\": {\n        \"adaptive\": {\n            \"weather_models\": [\n                \"best_match\",\n                \"icon_d2\"\n            ]\n        }\n    }\n}"
    ]
   },
   {
@@ -199,11 +199,11 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
-    "{\"host\": \"192.0.2.1\", \"port\": 9003, \"verbose\": false, \"startup_eosdash\": true, \"eosdash_host\": \"127.0.0.1\", \"eosdash_port\": 8504, \"eosdash_public_url\": null, \"eosdash_supervise_interval_sec\": 10, \"run_as_user\": null, \"reload\": false}",
-    "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"version\": \"0.4.0rc7.dev2612111285354784\"\n    },\n    \"pvforecast\": {\n        \"adaptive\": {\n            \"weather_models\": [\n                \"best_match\",\n                \"icon_d2\"\n            ]\n        }\n    }\n}"
+    "{\"host\": \"192.0.2.1\", \"port\": 9003, \"verbose\": false, \"startup_eosdash\": true, \"eosdash_host\": \"127.0.0.1\", \"eosdash_port\": 8504, \"eosdash_public_url\": null, \"eosdash_supervise_interval_sec\": 10, \"run_as_user\": null, \"mdns_enabled\": true, \"mdns_host\": null, \"reload\": false}",
+    "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"version\": \"0.4.2.dev2612280362093933\"\n    },\n    \"pvforecast\": {\n        \"adaptive\": {\n            \"weather_models\": [\n                \"best_match\",\n                \"icon_d2\"\n            ]\n        }\n    }\n}"
    ]
   },
   {
@@ -251,12 +251,9 @@
     ]
    },
    "result": [
-    {
-     "cli": "{\"server\": {\"reload\": false}}",
-     "generation": 1
-    },
-    "{\"host\": \"127.0.0.1\", \"port\": 8503, \"verbose\": false, \"startup_eosdash\": true, \"eosdash_host\": \"127.0.0.1\", \"eosdash_port\": 8504, \"eosdash_public_url\": null, \"eosdash_supervise_interval_sec\": 10, \"run_as_user\": null, \"reload\": false}",
-    "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"version\": \"0.4.0rc7.dev2612111285354784\"\n    },\n    \"pvforecast\": {\n        \"adaptive\": {\n            \"weather_models\": [\n                \"best_match\",\n                \"icon_d2\"\n            ]\n        }\n    }\n}"
+    ["raised", "ValidationError", "1 validation error for ConfigEOS\nserver\n  Input should be a valid dictionary or instance of ServerCommonSettings [type=model_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type"],
+    ["raised", "AttributeError", "'NoneType' object has no attribute 'get_nested_value'"],
+    ["raised", "AttributeError", "'NoneType' object has no attribute 'to_config_json'"]
    ]
   },
   {
@@ -280,11 +277,11 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
-    "1.5",
-    "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"version\": \"0.4.0rc7.dev2612111285354784\"\n    },\n    \"pvforecast\": {\n        \"adaptive\": {\n            \"weather_models\": [\n                \"best_match\",\n                \"icon_d2\"\n            ]\n        }\n    }\n}"
+    "52.52",
+    "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"version\": \"0.4.2.dev2612280362093933\"\n    },\n    \"pvforecast\": {\n        \"adaptive\": {\n            \"weather_models\": [\n                \"best_match\",\n                \"icon_d2\"\n            ]\n        }\n    }\n}"
    ]
   },
   {
@@ -307,9 +304,12 @@
     ]
    },
    "result": [
-    ["raised", "ValidationError", "1 validation error for ConfigEOS\ngeneral.latitude\n  Input should be less than or equal to 90 [type=less_than_equal, input_value='100', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/less_than_equal"],
-    ["raised", "AttributeError", "'NoneType' object has no attribute 'get_nested_value'"],
-    ["raised", "AttributeError", "'NoneType' object has no attribute 'to_config_json'"]
+    {
+     "cli": "{}",
+     "generation": 1
+    },
+    "52.52",
+    "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"version\": \"0.4.2.dev2612280362093933\"\n    },\n    \"pvforecast\": {\n        \"adaptive\": {\n            \"weather_models\": [\n                \"best_match\",\n                \"icon_d2\"\n            ]\n        }\n    }\n}"
    ]
   },
   {
@@ -333,11 +333,11 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     "\"Europe/Berlin\"",
-    "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"version\": \"0.4.0rc7.dev2612111285354784\"\n    },\n    \"pvforecast\": {\n        \"adaptive\": {\n            \"weather_models\": [\n                \"best_match\",\n                \"icon_d2\"\n            ]\n        }\n    }\n}"
+    "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"version\": \"0.4.2.dev2612280362093933\"\n    },\n    \"pvforecast\": {\n        \"adaptive\": {\n            \"weather_models\": [\n                \"best_match\",\n                \"icon_d2\"\n            ]\n        }\n    }\n}"
    ]
   },
   {
@@ -361,11 +361,11 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     "[\"a\"]",
-    "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"version\": \"0.4.0rc7.dev2612111285354784\"\n    },\n    \"pvforecast\": {\n        \"adaptive\": {\n            \"weather_models\": [\n                \"best_match\",\n                \"icon_d2\"\n            ]\n        }\n    }\n}"
+    "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"version\": \"0.4.2.dev2612280362093933\"\n    },\n    \"pvforecast\": {\n        \"adaptive\": {\n            \"weather_models\": [\n                \"best_match\",\n                \"icon_d2\"\n            ]\n        }\n    }\n}"
    ]
   },
   {
@@ -414,11 +414,11 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     "[{\"name\": null, \"measurement_key\": null, \"nowcast_reference\": false, \"curtailment_sensitive\": false, \"parameters_estimated\": false, \"correction_group\": null, \"curtailment_key\": null, \"learning_guard_key\": null, \"learning_guard_max\": null, \"learning_guard_max_gap_seconds\": 600, \"surface_tilt\": 30.0, \"surface_azimuth\": 180.0, \"userhorizon\": null, \"peakpower\": 3.0, \"pvtechchoice\": \"crystSi\", \"mountingplace\": \"building\", \"loss\": 14.0, \"trackingtype\": null, \"optimal_surface_tilt\": false, \"optimalangles\": false, \"albedo\": 0.2, \"module_model\": null, \"inverter_model\": null, \"inverter_paco\": null, \"modules_per_string\": null, \"strings_per_inverter\": null}]",
-    "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"version\": \"0.4.0rc7.dev2612111285354784\"\n    }\n}"
+    "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"version\": \"0.4.2.dev2612280362093933\"\n    }\n}"
    ]
   },
   {
@@ -467,11 +467,11 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
-    "{\"b\": {\"device_id\": \"b\", \"capacity_estimation\": null, \"capacity_estimate\": null, \"battery_profile\": \"generic-lfp\", \"profile_adjustment\": {\"nominal_capacity_wh\": null, \"max_charge_power_w\": null, \"max_discharge_power_w\": null, \"full_charge_interval_days\": null, \"full_charge_detect_percentage\": null, \"charge_efficiency\": null, \"discharge_efficiency\": null}, \"levelized_cost_of_storage_amt_kwh\": 0.0, \"min_charge_power_w\": 50.0, \"charge_rates\": [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0], \"charge_power_step_w\": null, \"adapter_supports_discharge_limit\": false, \"adapter_supports_peak_shaving\": false, \"discharge_rates\": [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0], \"pv_charge_switchable\": false, \"min_soc_percentage\": 0, \"max_soc_percentage\": 100, \"grid_export_rates\": [0.25, 0.5, 0.75, 1.0], \"min_soc_deadline_datetime\": null, \"min_soc_max_duration_h\": null, \"charge_start_datetime\": null, \"soc_value_steps\": null, \"full_charge_soc_percentage\": 100, \"full_charge_allow_grid\": false, \"full_charge_completion\": \"soc\", \"full_charge_completed_measurement_key\": null, \"full_charge_hold_hours\": null, \"full_charge_max_hold_hours\": 12.0, \"reserve_soc_percentage\": null, \"reserve_soc_time_windows\": null, \"effective_nominal_capacity_wh\": null, \"effective_max_charge_power_w\": null, \"effective_max_discharge_power_w\": null, \"effective_charging_efficiency\": null, \"effective_discharging_efficiency\": null, \"effective_min_soc_percentage\": null, \"effective_max_soc_percentage\": null, \"effective_full_charge_interval_days\": null, \"effective_full_charge_detect_percentage\": 99, \"measurement_key_soc_factor\": \"b-soc-factor\", \"measurement_key_temperature_degc\": \"b-temperature-degc\", \"measurement_key_charge_power_w\": \"b-charge-power-w\", \"measurement_key_discharge_power_w\": \"b-discharge-power-w\", \"measurement_key_power_l1_w\": \"b-power-l1-w\", \"measurement_key_power_l2_w\": \"b-power-l2-w\", \"measurement_key_power_l3_w\": \"b-power-l3-w\", \"measurement_key_power_3_phase_sym_w\": \"b-power-3-phase-sym-w\", \"measurement_key_full_charge_completed\": \"b-full-charge-completed\", \"measurement_keys\": [\"b-soc-factor\", \"b-temperature-degc\", \"b-charge-power-w\", \"b-discharge-power-w\", \"b-power-l1-w\", \"b-power-l2-w\", \"b-power-l3-w\", \"b-power-3-phase-sym-w\"]}}",
-    "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"version\": \"0.4.0rc7.dev2612111285354784\"\n    },\n    \"pvforecast\": {\n        \"adaptive\": {\n            \"weather_models\": [\n                \"best_match\",\n                \"icon_d2\"\n            ]\n        }\n    }\n}"
+    "null",
+    "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"version\": \"0.4.2.dev2612280362093933\"\n    },\n    \"pvforecast\": {\n        \"adaptive\": {\n            \"weather_models\": [\n                \"best_match\",\n                \"icon_d2\"\n            ]\n        }\n    }\n}"
    ]
   },
   {
@@ -495,11 +495,11 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
-    "{\"b\": {\"device_id\": \"b\", \"capacity_estimation\": null, \"capacity_estimate\": null, \"battery_profile\": \"generic-lfp\", \"profile_adjustment\": {\"nominal_capacity_wh\": null, \"max_charge_power_w\": null, \"max_discharge_power_w\": null, \"full_charge_interval_days\": null, \"full_charge_detect_percentage\": null, \"charge_efficiency\": null, \"discharge_efficiency\": null}, \"levelized_cost_of_storage_amt_kwh\": 0.0, \"min_charge_power_w\": 50.0, \"charge_rates\": [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0], \"charge_power_step_w\": null, \"adapter_supports_discharge_limit\": false, \"adapter_supports_peak_shaving\": false, \"discharge_rates\": [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0], \"pv_charge_switchable\": false, \"min_soc_percentage\": 20, \"max_soc_percentage\": 100, \"grid_export_rates\": [0.25, 0.5, 0.75, 1.0], \"min_soc_deadline_datetime\": null, \"min_soc_max_duration_h\": null, \"charge_start_datetime\": null, \"soc_value_steps\": null, \"full_charge_soc_percentage\": 100, \"full_charge_allow_grid\": false, \"full_charge_completion\": \"soc\", \"full_charge_completed_measurement_key\": null, \"full_charge_hold_hours\": null, \"full_charge_max_hold_hours\": 12.0, \"reserve_soc_percentage\": null, \"reserve_soc_time_windows\": null, \"effective_nominal_capacity_wh\": null, \"effective_max_charge_power_w\": null, \"effective_max_discharge_power_w\": null, \"effective_charging_efficiency\": null, \"effective_discharging_efficiency\": null, \"effective_min_soc_percentage\": null, \"effective_max_soc_percentage\": null, \"effective_full_charge_interval_days\": null, \"effective_full_charge_detect_percentage\": 99, \"measurement_key_soc_factor\": \"b-soc-factor\", \"measurement_key_temperature_degc\": \"b-temperature-degc\", \"measurement_key_charge_power_w\": \"b-charge-power-w\", \"measurement_key_discharge_power_w\": \"b-discharge-power-w\", \"measurement_key_power_l1_w\": \"b-power-l1-w\", \"measurement_key_power_l2_w\": \"b-power-l2-w\", \"measurement_key_power_l3_w\": \"b-power-l3-w\", \"measurement_key_power_3_phase_sym_w\": \"b-power-3-phase-sym-w\", \"measurement_key_full_charge_completed\": \"b-full-charge-completed\", \"measurement_keys\": [\"b-soc-factor\", \"b-temperature-degc\", \"b-charge-power-w\", \"b-discharge-power-w\", \"b-power-l1-w\", \"b-power-l2-w\", \"b-power-l3-w\", \"b-power-3-phase-sym-w\"]}}",
-    "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"version\": \"0.4.0rc7.dev2612111285354784\"\n    },\n    \"pvforecast\": {\n        \"adaptive\": {\n            \"weather_models\": [\n                \"best_match\",\n                \"icon_d2\"\n            ]\n        }\n    }\n}"
+    "null",
+    "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"version\": \"0.4.2.dev2612280362093933\"\n    },\n    \"pvforecast\": {\n        \"adaptive\": {\n            \"weather_models\": [\n                \"best_match\",\n                \"icon_d2\"\n            ]\n        }\n    }\n}"
    ]
   },
   {
@@ -523,11 +523,11 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     "\"OPTIMIZATION\"",
-    "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"version\": \"0.4.0rc7.dev2612111285354784\"\n    },\n    \"pvforecast\": {\n        \"adaptive\": {\n            \"weather_models\": [\n                \"best_match\",\n                \"icon_d2\"\n            ]\n        }\n    }\n}"
+    "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"version\": \"0.4.2.dev2612280362093933\"\n    },\n    \"pvforecast\": {\n        \"adaptive\": {\n            \"weather_models\": [\n                \"best_match\",\n                \"icon_d2\"\n            ]\n        }\n    }\n}"
    ]
   },
   {
@@ -576,11 +576,11 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
-    "\"ElecPriceAkkudoktor\"",
-    "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"version\": \"0.4.0rc7.dev2612111285354784\"\n    },\n    \"pvforecast\": {\n        \"adaptive\": {\n            \"weather_models\": [\n                \"best_match\",\n                \"icon_d2\"\n            ]\n        }\n    }\n}"
+    "null",
+    "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"version\": \"0.4.2.dev2612280362093933\"\n    },\n    \"pvforecast\": {\n        \"adaptive\": {\n            \"weather_models\": [\n                \"best_match\",\n                \"icon_d2\"\n            ]\n        }\n    }\n}"
    ]
   },
   {
@@ -603,9 +603,12 @@
     ]
    },
    "result": [
-    ["raised", "ValidationError", "1 validation error for ConfigEOS\nelecprice.provider\n  Value error, Provider 'Nope' is not a valid electricity price provider: ['ElecPriceAkkudoktor', 'ElecPriceEnergyCharts', 'ElecPriceFixed', 'ElecPriceImport', 'ElecPriceResidualLoad', 'ElecPriceSMARD', 'ElecPriceTibber']. [type=value_error, input_value='Nope', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error"],
-    ["raised", "AttributeError", "'NoneType' object has no attribute 'get_nested_value'"],
-    ["raised", "AttributeError", "'NoneType' object has no attribute 'to_config_json'"]
+    {
+     "cli": "{}",
+     "generation": 1
+    },
+    "null",
+    "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"version\": \"0.4.2.dev2612280362093933\"\n    },\n    \"pvforecast\": {\n        \"adaptive\": {\n            \"weather_models\": [\n                \"best_match\",\n                \"icon_d2\"\n            ]\n        }\n    }\n}"
    ]
   },
   {
@@ -628,9 +631,12 @@
     ]
    },
    "result": [
-    ["raised", "ValidationError", "1 validation error for ConfigEOS\nelecprice.provider\n  Value error, Provider 'null' is not a valid electricity price provider: ['ElecPriceAkkudoktor', 'ElecPriceEnergyCharts', 'ElecPriceFixed', 'ElecPriceImport', 'ElecPriceResidualLoad', 'ElecPriceSMARD', 'ElecPriceTibber']. [type=value_error, input_value='null', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error"],
-    ["raised", "AttributeError", "'NoneType' object has no attribute 'get_nested_value'"],
-    ["raised", "AttributeError", "'NoneType' object has no attribute 'to_config_json'"]
+    {
+     "cli": "{}",
+     "generation": 1
+    },
+    "null",
+    "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"version\": \"0.4.2.dev2612280362093933\"\n    },\n    \"pvforecast\": {\n        \"adaptive\": {\n            \"weather_models\": [\n                \"best_match\",\n                \"icon_d2\"\n            ]\n        }\n    }\n}"
    ]
   },
   {
@@ -679,11 +685,11 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     "12",
-    "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"version\": \"0.4.0rc7.dev2612111285354784\"\n    },\n    \"pvforecast\": {\n        \"adaptive\": {\n            \"weather_models\": [\n                \"best_match\",\n                \"icon_d2\"\n            ]\n        }\n    }\n}"
+    "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"version\": \"0.4.2.dev2612280362093933\"\n    },\n    \"pvforecast\": {\n        \"adaptive\": {\n            \"weather_models\": [\n                \"best_match\",\n                \"icon_d2\"\n            ]\n        }\n    }\n}"
    ]
   },
   {
@@ -707,11 +713,11 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
-    "{\"config_save_mode\": \"AUTOMATIC\", \"config_save_interval_sec\": 60, \"version\": \"0.4.0rc7.dev2612111285354784\", \"data_folder_path\": \"<root>\", \"data_output_subpath\": \"output\", \"latitude\": 52.52, \"longitude\": 13.405, \"timezone_override\": null, \"timezone\": \"Europe/Berlin\", \"data_output_path\": \"<root>/output\", \"config_folder_path\": \"<root>\", \"config_file_path\": \"<root>/EOS.config.json\"}",
-    "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"version\": \"0.4.0rc7.dev2612111285354784\"\n    },\n    \"pvforecast\": {\n        \"adaptive\": {\n            \"weather_models\": [\n                \"best_match\",\n                \"icon_d2\"\n            ]\n        }\n    }\n}"
+    "{\"config_save_mode\": \"AUTOMATIC\", \"config_save_interval_sec\": 60, \"version\": \"0.4.2.dev2612280362093933\", \"data_folder_path\": \"<root>\", \"data_output_subpath\": \"output\", \"latitude\": 52.52, \"longitude\": 13.405, \"timezone_override\": null, \"timezone\": \"Europe/Berlin\", \"data_output_path\": \"<root>/output\", \"config_folder_path\": \"<root>\", \"config_file_path\": \"<root>/EOS.config.json\"}",
+    "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"version\": \"0.4.2.dev2612280362093933\"\n    },\n    \"pvforecast\": {\n        \"adaptive\": {\n            \"weather_models\": [\n                \"best_match\",\n                \"icon_d2\"\n            ]\n        }\n    }\n}"
    ]
   },
   {
@@ -735,11 +741,11 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
-    "{\"config_save_mode\": \"AUTOMATIC\", \"config_save_interval_sec\": 60, \"version\": \"0.4.0rc7.dev2612111285354784\", \"data_folder_path\": \"<root>\", \"data_output_subpath\": \"output\", \"latitude\": 52.52, \"longitude\": 13.405, \"timezone_override\": null, \"timezone\": \"Europe/Berlin\", \"data_output_path\": \"<root>/output\", \"config_folder_path\": \"<root>\", \"config_file_path\": \"<root>/EOS.config.json\"}",
-    "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"version\": \"0.4.0rc7.dev2612111285354784\"\n    },\n    \"pvforecast\": {\n        \"adaptive\": {\n            \"weather_models\": [\n                \"best_match\",\n                \"icon_d2\"\n            ]\n        }\n    }\n}"
+    "{\"config_save_mode\": \"AUTOMATIC\", \"config_save_interval_sec\": 60, \"version\": \"0.4.2.dev2612280362093933\", \"data_folder_path\": \"<root>\", \"data_output_subpath\": \"output\", \"latitude\": 52.52, \"longitude\": 13.405, \"timezone_override\": null, \"timezone\": \"Europe/Berlin\", \"data_output_path\": \"<root>/output\", \"config_folder_path\": \"<root>\", \"config_file_path\": \"<root>/EOS.config.json\"}",
+    "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"version\": \"0.4.2.dev2612280362093933\"\n    },\n    \"pvforecast\": {\n        \"adaptive\": {\n            \"weather_models\": [\n                \"best_match\",\n                \"icon_d2\"\n            ]\n        }\n    }\n}"
    ]
   },
   {
@@ -763,11 +769,11 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     "8503",
-    "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"version\": \"0.4.0rc7.dev2612111285354784\"\n    },\n    \"pvforecast\": {\n        \"adaptive\": {\n            \"weather_models\": [\n                \"best_match\",\n                \"icon_d2\"\n            ]\n        }\n    }\n}"
+    "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"version\": \"0.4.2.dev2612280362093933\"\n    },\n    \"pvforecast\": {\n        \"adaptive\": {\n            \"weather_models\": [\n                \"best_match\",\n                \"icon_d2\"\n            ]\n        }\n    }\n}"
    ]
   },
   {
@@ -791,11 +797,11 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
-    "{\"interval_sec\": 3600, \"horizon_hours\": 24, \"measurement_max_age_seconds\": 300, \"tail_horizon_hours\": 48, \"terminal_value_mode\": \"AUTO\", \"terminal_value_euro_per_kwh\": 0.0, \"terminal_value_window_hours\": 24, \"penalties\": {\"ev_soc_miss\": 10, \"ac_charge_break_even\": 1.0, \"battery_full_charge_miss\": 10, \"battery_reserve_miss\": 10}, \"search\": {\"time_budget_seconds\": null, \"effort\": \"NORMAL\"}, \"self_consumption_interpolator\": \"scipy\", \"horizon\": 24, \"keys\": []}",
-    "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"version\": \"0.4.0rc7.dev2612111285354784\"\n    },\n    \"pvforecast\": {\n        \"adaptive\": {\n            \"weather_models\": [\n                \"best_match\",\n                \"icon_d2\"\n            ]\n        }\n    }\n}"
+    "{\"interval_sec\": 3600, \"horizon_hours\": 24, \"measurement_max_age_seconds\": 900, \"tail_horizon_hours\": 48, \"terminal_value_mode\": \"AUTO\", \"terminal_value_euro_per_kwh\": 0.0, \"terminal_value_window_hours\": 24, \"penalties\": {\"ev_soc_miss\": 10, \"ac_charge_break_even\": 1.0, \"battery_full_charge_miss\": 10, \"battery_reserve_miss\": 10}, \"search\": {\"time_budget_seconds\": null, \"effort\": \"NORMAL\"}, \"self_consumption_interpolator\": \"scipy\", \"horizon\": 24, \"keys\": []}",
+    "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"version\": \"0.4.2.dev2612280362093933\"\n    },\n    \"pvforecast\": {\n        \"adaptive\": {\n            \"weather_models\": [\n                \"best_match\",\n                \"icon_d2\"\n            ]\n        }\n    }\n}"
    ]
   },
   {
@@ -819,11 +825,11 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
-    "{\"interval_sec\": 3600, \"horizon_hours\": 24, \"measurement_max_age_seconds\": 300, \"tail_horizon_hours\": 48, \"terminal_value_mode\": \"AUTO\", \"terminal_value_euro_per_kwh\": 0.0, \"terminal_value_window_hours\": 24, \"penalties\": {\"ev_soc_miss\": 10, \"ac_charge_break_even\": 1.0, \"battery_full_charge_miss\": 10, \"battery_reserve_miss\": 10}, \"search\": {\"time_budget_seconds\": null, \"effort\": \"NORMAL\"}, \"self_consumption_interpolator\": \"scipy\", \"horizon\": 24, \"keys\": []}",
-    "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"version\": \"0.4.0rc7.dev2612111285354784\"\n    },\n    \"pvforecast\": {\n        \"adaptive\": {\n            \"weather_models\": [\n                \"best_match\",\n                \"icon_d2\"\n            ]\n        }\n    }\n}"
+    "{\"interval_sec\": 3600, \"horizon_hours\": 24, \"measurement_max_age_seconds\": 900, \"tail_horizon_hours\": 48, \"terminal_value_mode\": \"AUTO\", \"terminal_value_euro_per_kwh\": 0.0, \"terminal_value_window_hours\": 24, \"penalties\": {\"ev_soc_miss\": 10, \"ac_charge_break_even\": 1.0, \"battery_full_charge_miss\": 10, \"battery_reserve_miss\": 10}, \"search\": {\"time_budget_seconds\": null, \"effort\": \"NORMAL\"}, \"self_consumption_interpolator\": \"scipy\", \"horizon\": 24, \"keys\": []}",
+    "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"version\": \"0.4.2.dev2612280362093933\"\n    },\n    \"pvforecast\": {\n        \"adaptive\": {\n            \"weather_models\": [\n                \"best_match\",\n                \"icon_d2\"\n            ]\n        }\n    }\n}"
    ]
   },
   {
@@ -847,11 +853,11 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
-    "{\"config_save_mode\": \"MANUAL\", \"config_save_interval_sec\": 60, \"version\": \"0.4.0rc7.dev2612111285354784\", \"data_folder_path\": \"<root>\", \"data_output_subpath\": \"output\", \"latitude\": 52.52, \"longitude\": 13.405, \"timezone_override\": null, \"timezone\": \"Europe/Berlin\", \"data_output_path\": \"<root>/output\", \"config_folder_path\": \"<root>\", \"config_file_path\": \"<root>/EOS.config.json\"}",
-    "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"version\": \"0.4.0rc7.dev2612111285354784\"\n    },\n    \"pvforecast\": {\n        \"adaptive\": {\n            \"weather_models\": [\n                \"best_match\",\n                \"icon_d2\"\n            ]\n        }\n    }\n}"
+    "{\"config_save_mode\": \"MANUAL\", \"config_save_interval_sec\": 60, \"version\": \"0.4.2.dev2612280362093933\", \"data_folder_path\": \"<root>\", \"data_output_subpath\": \"output\", \"latitude\": 52.52, \"longitude\": 13.405, \"timezone_override\": null, \"timezone\": \"Europe/Berlin\", \"data_output_path\": \"<root>/output\", \"config_folder_path\": \"<root>\", \"config_file_path\": \"<root>/EOS.config.json\"}",
+    "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"version\": \"0.4.2.dev2612280362093933\"\n    },\n    \"pvforecast\": {\n        \"adaptive\": {\n            \"weather_models\": [\n                \"best_match\",\n                \"icon_d2\"\n            ]\n        }\n    }\n}"
    ]
   },
   {
@@ -875,11 +881,11 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
-    "{\"config_save_mode\": \"AUTOMATIC\", \"config_save_interval_sec\": 60, \"version\": \"0.4.0rc7.dev2612111285354784\", \"data_folder_path\": \"<root>/data\", \"data_output_subpath\": \"output\", \"latitude\": 52.52, \"longitude\": 13.405, \"timezone_override\": null, \"timezone\": \"Europe/Berlin\", \"data_output_path\": \"<root>/data/output\", \"config_folder_path\": \"<root>\", \"config_file_path\": \"<root>/EOS.config.json\"}",
-    "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"version\": \"0.4.0rc7.dev2612111285354784\"\n    },\n    \"pvforecast\": {\n        \"adaptive\": {\n            \"weather_models\": [\n                \"best_match\",\n                \"icon_d2\"\n            ]\n        }\n    }\n}"
+    "{\"config_save_mode\": \"AUTOMATIC\", \"config_save_interval_sec\": 60, \"version\": \"0.4.2.dev2612280362093933\", \"data_folder_path\": \"<root>/data\", \"data_output_subpath\": \"output\", \"latitude\": 52.52, \"longitude\": 13.405, \"timezone_override\": null, \"timezone\": \"Europe/Berlin\", \"data_output_path\": \"<root>/data/output\", \"config_folder_path\": \"<root>\", \"config_file_path\": \"<root>/EOS.config.json\"}",
+    "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"version\": \"0.4.2.dev2612280362093933\"\n    },\n    \"pvforecast\": {\n        \"adaptive\": {\n            \"weather_models\": [\n                \"best_match\",\n                \"icon_d2\"\n            ]\n        }\n    }\n}"
    ]
   },
   {
@@ -903,11 +909,11 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
-    "{\"config_save_mode\": \"AUTOMATIC\", \"config_save_interval_sec\": 60, \"version\": \"0.4.0rc7.dev2612111285354784\", \"data_folder_path\": \"<root>/data2\", \"data_output_subpath\": \"output\", \"latitude\": 52.52, \"longitude\": 13.405, \"timezone_override\": null, \"timezone\": \"Europe/Berlin\", \"data_output_path\": \"<root>/data2/output\", \"config_folder_path\": \"<root>\", \"config_file_path\": \"<root>/EOS.config.json\"}",
-    "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"version\": \"0.4.0rc7.dev2612111285354784\"\n    },\n    \"pvforecast\": {\n        \"adaptive\": {\n            \"weather_models\": [\n                \"best_match\",\n                \"icon_d2\"\n            ]\n        }\n    }\n}"
+    "{\"config_save_mode\": \"AUTOMATIC\", \"config_save_interval_sec\": 60, \"version\": \"0.4.2.dev2612280362093933\", \"data_folder_path\": \"<root>/data2\", \"data_output_subpath\": \"output\", \"latitude\": 52.52, \"longitude\": 13.405, \"timezone_override\": null, \"timezone\": \"Europe/Berlin\", \"data_output_path\": \"<root>/data2/output\", \"config_folder_path\": \"<root>\", \"config_file_path\": \"<root>/EOS.config.json\"}",
+    "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"version\": \"0.4.2.dev2612280362093933\"\n    },\n    \"pvforecast\": {\n        \"adaptive\": {\n            \"weather_models\": [\n                \"best_match\",\n                \"icon_d2\"\n            ]\n        }\n    }\n}"
    ]
   },
   {
@@ -931,11 +937,11 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     "{\"api_level\": null, \"console_level\": \"INFO\", \"file_level\": null, \"file_path\": \"<root>/output/eos.log\"}",
-    "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"version\": \"0.4.0rc7.dev2612111285354784\"\n    },\n    \"pvforecast\": {\n        \"adaptive\": {\n            \"weather_models\": [\n                \"best_match\",\n                \"icon_d2\"\n            ]\n        }\n    }\n}"
+    "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"version\": \"0.4.2.dev2612280362093933\"\n    },\n    \"pvforecast\": {\n        \"adaptive\": {\n            \"weather_models\": [\n                \"best_match\",\n                \"icon_d2\"\n            ]\n        }\n    }\n}"
    ]
   },
   {
@@ -959,11 +965,11 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     "false",
-    "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"version\": \"0.4.0rc7.dev2612111285354784\"\n    },\n    \"pvforecast\": {\n        \"adaptive\": {\n            \"weather_models\": [\n                \"best_match\",\n                \"icon_d2\"\n            ]\n        }\n    }\n}"
+    "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"version\": \"0.4.2.dev2612280362093933\"\n    },\n    \"pvforecast\": {\n        \"adaptive\": {\n            \"weather_models\": [\n                \"best_match\",\n                \"icon_d2\"\n            ]\n        }\n    }\n}"
    ]
   },
   {
@@ -987,11 +993,11 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     "false",
-    "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"version\": \"0.4.0rc7.dev2612111285354784\"\n    },\n    \"pvforecast\": {\n        \"adaptive\": {\n            \"weather_models\": [\n                \"best_match\",\n                \"icon_d2\"\n            ]\n        }\n    }\n}"
+    "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"version\": \"0.4.2.dev2612280362093933\"\n    },\n    \"pvforecast\": {\n        \"adaptive\": {\n            \"weather_models\": [\n                \"best_match\",\n                \"icon_d2\"\n            ]\n        }\n    }\n}"
    ]
   },
   {

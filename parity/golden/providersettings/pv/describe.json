@@ -4,22 +4,22 @@
  "function": "parity.targets.providersettings:describe",
  "description": "model_fields and model_computed_fields of each model: defaults, factories, constraints, descriptions, examples and json_schema_extra, validators by name.",
  "reference": {
-  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
   "python": "3.13.13",
-  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "lock": "f4308e1a7c924b50e665dd134cec9d59c572392790a48d5d74553b9fb1c0676f",
   "libraries": {
    "numpy": "2.4.6",
    "numba": "0.68.1",
    "llvmlite": "0.50.0",
    "scipy": "1.17.1",
-   "pandas": "3.1.1",
+   "pandas": "3.1.2",
    "scikit-learn": "1.9.1",
    "statsmodels": "0.15.0",
-   "pvlib": "0.16.1",
+   "pvlib": "0.16.2",
    "pendulum": "3.3.0",
    "pydantic": "2.14.4",
    "pydantic-core": "2.50.5",
-   "fastapi": "0.162.0"
+   "fastapi": "0.168.4"
   },
   "platform": {
    "system": "Linux",
@@ -50,7 +50,7 @@
      {
       "name": "backend",
       "required": false,
-      "default": "remote",
+      "default": "local",
       "factory": null,
       "factory_name": null,
       "alias": null,
@@ -62,8 +62,8 @@
       "examples": null,
       "deprecated": null,
       "json_schema_extra": {
-       "description": "Akkudoktor forecast backend: remote API or local Open-Meteo/pvlib model.",
-       "examples": ["list", "remote", "local"]
+       "description": "Akkudoktor forecast backend. `local` (default) computes the forecast inside EOS from Open-Meteo weather with pvlib. `remote` uses the api.akkudoktor.net forecast service, which is overloaded and rejects some orientations; it is kept only for an explicit opt-in.",
+       "examples": ["list", "local", "remote"]
       },
       "exclude": false,
       "frozen": false,
@@ -2382,6 +2382,58 @@
    "result": {
     "fields": [
      {
+      "name": "base_url",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Base URL of the Home Assistant instance. Only required when EOS is not running as a Home Assistant add-on (no SUPERVISOR_TOKEN available), e.g. with Home Assistant Container.",
+       "examples": ["list", "http://homeassistant.local:8123"]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "Optional[str]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     },
+     {
+      "name": "token",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Long-lived access token for the Home Assistant instance. Only required when EOS is not running as a Home Assistant add-on.",
+       "examples": ["list", null]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "Optional[str]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     },
+     {
       "name": "entity_id",
       "required": false,
       "default": "sensor.pv_forecast",
@@ -2507,58 +2559,6 @@
       "frozen": false,
       "repr": true,
       "annotation": "Literal['W', 'kW']",
-      "metadata": [],
-      "discriminator": null,
-      "validate_default": null
-     },
-     {
-      "name": "base_url",
-      "required": false,
-      "default": null,
-      "factory": null,
-      "factory_name": null,
-      "alias": null,
-      "validation_alias": [],
-      "validation_alias_repr": "None",
-      "serialization_alias": null,
-      "title": null,
-      "description": null,
-      "examples": null,
-      "deprecated": null,
-      "json_schema_extra": {
-       "description": "Base URL of the Home Assistant instance. Only required when EOS is not running as a Home Assistant add-on (no SUPERVISOR_TOKEN available).",
-       "examples": ["list", "http://homeassistant.local:8123"]
-      },
-      "exclude": false,
-      "frozen": false,
-      "repr": true,
-      "annotation": "Optional[str]",
-      "metadata": [],
-      "discriminator": null,
-      "validate_default": null
-     },
-     {
-      "name": "token",
-      "required": false,
-      "default": null,
-      "factory": null,
-      "factory_name": null,
-      "alias": null,
-      "validation_alias": [],
-      "validation_alias_repr": "None",
-      "serialization_alias": null,
-      "title": null,
-      "description": null,
-      "examples": null,
-      "deprecated": null,
-      "json_schema_extra": {
-       "description": "Long-lived access token for the Home Assistant instance. Only required when EOS is not running as a Home Assistant add-on.",
-       "examples": ["list", null]
-      },
-      "exclude": false,
-      "frozen": false,
-      "repr": true,
-      "annotation": "Optional[str]",
       "metadata": [],
       "discriminator": null,
       "validate_default": null
@@ -3661,7 +3661,7 @@
        "model",
        "PVForecastAkkudoktorLocalCommonSettings",
        {
-        "backend": "remote",
+        "backend": "local",
         "resolution_minutes": 15,
         "forecast_days": null,
         "past_days": null,
@@ -3875,13 +3875,13 @@
        "model",
        "PVForecastHomeAssistantCommonSettings",
        {
+        "base_url": null,
+        "token": null,
         "entity_id": "sensor.pv_forecast",
         "attribute": "forecast",
         "datetime_key": "datetime",
         "value_key": "watts",
-        "value_unit": "W",
-        "base_url": null,
-        "token": null
+        "value_unit": "W"
        },
        [],
        null

@@ -4,22 +4,22 @@
  "function": "parity.targets.configeos:nested_value",
  "description": "ConfigEOS.get_nested_value and set_nested_value as GET and PUT /v1/config/{path} use them: each path read, each value set and read back, with the runtime settings.",
  "reference": {
-  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
   "python": "3.13.13",
-  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "lock": "f4308e1a7c924b50e665dd134cec9d59c572392790a48d5d74553b9fb1c0676f",
   "libraries": {
    "numpy": "2.4.6",
    "numba": "0.68.1",
    "llvmlite": "0.50.0",
    "scipy": "1.17.1",
-   "pandas": "3.1.1",
+   "pandas": "3.1.2",
    "scikit-learn": "1.9.1",
    "statsmodels": "0.15.0",
-   "pvlib": "0.16.1",
+   "pvlib": "0.16.2",
    "pendulum": "3.3.0",
    "pydantic": "2.14.4",
    "pydantic-core": "2.50.5",
-   "fastapi": "0.162.0"
+   "fastapi": "0.168.4"
   },
   "platform": {
    "system": "Linux",
@@ -59,10 +59,10 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
-    "{\"config_save_mode\": \"AUTOMATIC\", \"config_save_interval_sec\": 60, \"version\": \"0.4.0rc7.dev2612111285354784\", \"data_folder_path\": \"<root>\", \"data_output_subpath\": \"output\", \"latitude\": 52.52, \"longitude\": 13.405, \"timezone_override\": null, \"timezone\": \"Europe/Berlin\", \"data_output_path\": \"<root>/output\", \"config_folder_path\": \"<root>\", \"config_file_path\": \"<root>/EOS.config.json\"}"
+    "{\"config_save_mode\": \"AUTOMATIC\", \"config_save_interval_sec\": 60, \"version\": \"0.4.2.dev2612280362093933\", \"data_folder_path\": \"<root>\", \"data_output_subpath\": \"output\", \"latitude\": 52.52, \"longitude\": 13.405, \"timezone_override\": null, \"timezone\": \"Europe/Berlin\", \"data_output_path\": \"<root>/output\", \"config_folder_path\": \"<root>\", \"config_file_path\": \"<root>/EOS.config.json\"}"
    ]
   },
   {
@@ -84,7 +84,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     "52.52"
@@ -109,7 +109,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     "\"Europe/Berlin\""
@@ -134,10 +134,10 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
-    "\"0.4.0rc7.dev2612111285354784\""
+    "\"0.4.2.dev2612280362093933\""
    ]
   },
   {
@@ -159,7 +159,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     "\"<root>/EOS.config.json\""
@@ -184,7 +184,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     "\"<root>\""
@@ -209,7 +209,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     "\"<root>/output\""
@@ -234,7 +234,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     "\"<root>\""
@@ -259,10 +259,10 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
-    ["raised", "AttributeError", "'GeneralSettings' object has no attribute 'nothing'"]
+    ["raised", "KeyError", "\"Key 'nothing' not found in model.\""]
    ]
   },
   {
@@ -284,10 +284,10 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
-    "{\"config_save_mode\": \"AUTOMATIC\", \"config_save_interval_sec\": 60, \"version\": \"0.4.0rc7.dev2612111285354784\", \"data_folder_path\": \"<root>\", \"data_output_subpath\": \"output\", \"latitude\": 52.52, \"longitude\": 13.405, \"timezone_override\": null, \"timezone\": \"Europe/Berlin\", \"data_output_path\": \"<root>/output\", \"config_folder_path\": \"<root>\", \"config_file_path\": \"<root>/EOS.config.json\"}"
+    "{\"config_save_mode\": \"AUTOMATIC\", \"config_save_interval_sec\": 60, \"version\": \"0.4.2.dev2612280362093933\", \"data_folder_path\": \"<root>\", \"data_output_subpath\": \"output\", \"latitude\": 52.52, \"longitude\": 13.405, \"timezone_override\": null, \"timezone\": \"Europe/Berlin\", \"data_output_path\": \"<root>/output\", \"config_folder_path\": \"<root>\", \"config_file_path\": \"<root>/EOS.config.json\"}"
    ]
   },
   {
@@ -309,7 +309,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     "52.52"
@@ -334,10 +334,10 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
-    ["raised", "AttributeError", "'ConfigEOS' object has no attribute ''"]
+    ["raised", "KeyError", "\"Key '' not found in model.\""]
    ]
   },
   {
@@ -359,10 +359,10 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
-    ["raised", "AttributeError", "'ConfigEOS' object has no attribute ''"]
+    ["raised", "KeyError", "\"Key '' not found in model.\""]
    ]
   },
   {
@@ -384,10 +384,10 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
-    ["raised", "AttributeError", "'ConfigEOS' object has no attribute 'nothing'"]
+    ["raised", "KeyError", "\"Key 'nothing' not found in model.\""]
    ]
   },
   {
@@ -409,7 +409,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     "{\"subpath\": \"cache\", \"cleanup_interval\": 300.0}"
@@ -434,7 +434,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     "\"cache\""
@@ -459,7 +459,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     "[\"SQLite\", \"NoDB\"]"
@@ -484,7 +484,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     "9"
@@ -509,7 +509,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     "{\"startup_delay\": 5.0, \"interval\": 300.0, \"mode\": \"DISABLED\", \"notify_url\": null, \"modes\": [\"DISABLED\", \"PREDICTION\", \"OPTIMIZATION\"]}"
@@ -534,7 +534,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     "\"DISABLED\""
@@ -559,7 +559,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     "[\"DISABLED\", \"PREDICTION\", \"OPTIMIZATION\"]"
@@ -584,7 +584,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     "{\"api_level\": null, \"console_level\": null, \"file_level\": null, \"file_path\": \"<root>/output/eos.log\"}"
@@ -609,7 +609,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     "null"
@@ -634,7 +634,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     "{\"batteries\": null, \"max_batteries\": null, \"electric_vehicles\": null, \"max_electric_vehicles\": null, \"inverters\": null, \"max_inverters\": null, \"home_appliances\": {}, \"max_home_appliances\": null, \"heat_sources\": {}, \"grid_connection\": {\"import_limit_w\": null, \"export_limit_w\": null, \"import_limit_penalty_eur_per_kwh\": 10.0}, \"measurement_keys\": []}"
@@ -659,7 +659,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     "null"
@@ -684,7 +684,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     "null"
@@ -709,7 +709,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     "{\"import_limit_w\": null, \"export_limit_w\": null, \"import_limit_penalty_eur_per_kwh\": 10.0}"
@@ -734,7 +734,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     "null"
@@ -759,7 +759,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     ["raised", "KeyError", "\"Key 'b1' not found in model.\""]
@@ -784,7 +784,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     ["raised", "KeyError", "\"Key 'b1' not found in model.\""]
@@ -809,7 +809,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     ["raised", "KeyError", "\"Key 'inv1' not found in model.\""]
@@ -834,7 +834,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     ["raised", "KeyError", "\"Key '0' not found in model.\""]
@@ -859,10 +859,10 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
-    "{\"mode\": \"off\", \"zones\": {}, \"tracking\": {\"enabled\": false, \"operation\": \"pilot\", \"zone_id\": null, \"minimum_temperature_c\": 18.0, \"occupied_tolerance_c\": 0.3, \"max_increase_c\": 0.5, \"maximum_preheat_temperature_c\": 30.0, \"max_decrease_c\": 0.5, \"cold_guard_below_manual_c\": 0.25, \"measured_room_ceiling_above_manual_c\": 0.5, \"lease_seconds\": 150, \"operator_max_age_seconds\": 90, \"room_max_age_seconds\": 180, \"presence_max_age_seconds\": 90, \"source_max_age_seconds\": 1800, \"absence_delay_seconds\": 1800}, \"planning_time_limit_seconds\": 60.0, \"electric_power_block_seconds\": 1800, \"solver_process_memory_limit_mb\": 1024, \"solver_process_grace_seconds\": 5.0, \"pattern_polish_seconds\": 0.0, \"plan_ttl_seconds\": 1800, \"absence_delay_seconds\": 1800, \"measurement_max_age_seconds\": 180, \"presence_max_age_seconds\": 90}"
+    "{\"mode\": \"off\", \"zones\": {}, \"tracking\": {\"enabled\": false, \"operation\": \"pilot\", \"zone_id\": null, \"minimum_temperature_c\": 18.0, \"occupied_tolerance_c\": 0.3, \"max_increase_c\": 0.5, \"maximum_preheat_temperature_c\": 30.0, \"max_decrease_c\": 0.5, \"cold_guard_below_manual_c\": 0.25, \"measured_room_ceiling_above_manual_c\": 0.5, \"lease_seconds\": 150, \"operator_max_age_seconds\": 90, \"room_max_age_seconds\": 180, \"presence_max_age_seconds\": 90, \"source_max_age_seconds\": 1800, \"absence_delay_seconds\": 1800}, \"planning_time_limit_seconds\": 60.0, \"electric_power_block_seconds\": 1800, \"solver_process_memory_limit_mb\": 1024, \"solver_process_grace_seconds\": 5.0, \"pattern_polish_seconds\": 0.0, \"plan_ttl_seconds\": 1800, \"absence_delay_seconds\": 1800, \"measurement_max_age_seconds\": 600, \"presence_max_age_seconds\": 90}"
    ]
   },
   {
@@ -884,7 +884,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     "{\"historic_hours\": 17520, \"channels\": {}, \"household\": null, \"energy_context_seconds\": 86400, \"load_emr_keys\": null, \"grid_export_emr_keys\": null, \"grid_import_emr_keys\": null, \"pv_production_emr_keys\": null, \"emr_max_gap_seconds\": 10800, \"keys\": []}"
@@ -909,7 +909,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     "null"
@@ -934,10 +934,10 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
-    "{\"interval_sec\": 3600, \"horizon_hours\": 24, \"measurement_max_age_seconds\": 300, \"tail_horizon_hours\": 48, \"terminal_value_mode\": \"AUTO\", \"terminal_value_euro_per_kwh\": 0.0, \"terminal_value_window_hours\": 24, \"penalties\": {\"ev_soc_miss\": 10, \"ac_charge_break_even\": 1.0, \"battery_full_charge_miss\": 10, \"battery_reserve_miss\": 10}, \"search\": {\"time_budget_seconds\": null, \"effort\": \"NORMAL\"}, \"self_consumption_interpolator\": \"scipy\", \"horizon\": 24, \"keys\": []}"
+    "{\"interval_sec\": 3600, \"horizon_hours\": 24, \"measurement_max_age_seconds\": 900, \"tail_horizon_hours\": 48, \"terminal_value_mode\": \"AUTO\", \"terminal_value_euro_per_kwh\": 0.0, \"terminal_value_window_hours\": 24, \"penalties\": {\"ev_soc_miss\": 10, \"ac_charge_break_even\": 1.0, \"battery_full_charge_miss\": 10, \"battery_reserve_miss\": 10}, \"search\": {\"time_budget_seconds\": null, \"effort\": \"NORMAL\"}, \"self_consumption_interpolator\": \"scipy\", \"horizon\": 24, \"keys\": []}"
    ]
   },
   {
@@ -959,7 +959,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     "24"
@@ -984,7 +984,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     "\"OHMRAKEL42\""
@@ -1009,7 +1009,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     "[\"OHMRAKEL42\"]"
@@ -1034,10 +1034,10 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
-    "{\"interval_sec\": 3600, \"horizon_hours\": 24, \"tail_horizon_hours\": 48, \"measurement_max_age_seconds\": 300, \"terminal_value_mode\": \"AUTO\", \"terminal_value_euro_per_kwh\": 0.0, \"terminal_value_window_hours\": 24, \"penalties\": {\"ev_soc_miss\": 10, \"ac_charge_break_even\": 1.0, \"battery_full_charge_miss\": 10, \"battery_reserve_miss\": 10}}"
+    "{\"interval_sec\": 3600, \"horizon_hours\": 24, \"tail_horizon_hours\": 48, \"measurement_max_age_seconds\": 900, \"terminal_value_mode\": \"AUTO\", \"terminal_value_euro_per_kwh\": 0.0, \"terminal_value_window_hours\": 24, \"penalties\": {\"ev_soc_miss\": 10, \"ac_charge_break_even\": 1.0, \"battery_full_charge_miss\": 10, \"battery_reserve_miss\": 10}}"
    ]
   },
   {
@@ -1059,7 +1059,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     "{\"penalties\": {\"ev_soc_miss\": 10, \"ac_charge_break_even\": 1.0, \"battery_full_charge_miss\": 10, \"battery_reserve_miss\": 10}}"
@@ -1084,10 +1084,10 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
-    ["raised", "AttributeError", "'OptimizationCommonSettings' object has no attribute 'genetic'"]
+    ["raised", "KeyError", "\"Key 'genetic' not found in model.\""]
    ]
   },
   {
@@ -1109,7 +1109,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     "{\"time_budget_seconds\": null, \"effort\": \"NORMAL\"}"
@@ -1134,7 +1134,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     "{\"ev_soc_miss\": 10, \"ac_charge_break_even\": 1.0, \"battery_full_charge_miss\": 10, \"battery_reserve_miss\": 10}"
@@ -1159,7 +1159,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     "{\"hours\": 48, \"historic_hours\": 48}"
@@ -1184,7 +1184,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     "48"
@@ -1209,7 +1209,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     "48"
@@ -1234,7 +1234,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     "{\"provider\": null, \"zones\": {}, \"history_days\": 56, \"minimum_support_days\": 7, \"allow_provisional_setback\": false, \"sample_max_age_seconds\": 90, \"occupancy_hold_seconds\": 600, \"absence_delay_seconds\": 1800, \"local_correction_seconds\": 3600, \"recency_half_life_days\": 21.0, \"minimum_bucket_coverage\": 0.8, \"absence_probability_threshold\": 0.2, \"absences\": [], \"absence_return_hold_minutes\": 120}"
@@ -1259,7 +1259,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     "{\"provider\": null, \"elecfeefixed\": {\"consumption_amt_kwh\": {\"windows\": []}, \"consumption_percent_amt\": {\"windows\": []}, \"feedin_amt_kwh\": {\"windows\": []}, \"feedin_percent_amt\": {\"windows\": []}}, \"elecfeeimport\": {\"import_file_path\": null, \"import_json\": null}, \"providers\": [\"ElecFeeFixed\", \"ElecFeeImport\"]}"
@@ -1284,7 +1284,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     "{\"provider\": null, \"akkudoktor\": {}, \"elecpricefixed\": {\"elecprice_marketprice_amt_kwh\": {\"windows\": []}}, \"elecpriceimport\": {\"import_file_path\": null, \"import_json\": null}, \"energycharts\": {\"bidding_zone\": \"DE-LU\"}, \"smard\": {\"filter_id\": 4169, \"region\": \"DE\"}, \"tibber\": {\"access_token\": null, \"home_id\": null}, \"providers\": [\"ElecPriceAkkudoktor\", \"ElecPriceEnergyCharts\", \"ElecPriceFixed\", \"ElecPriceImport\", \"ElecPriceResidualLoad\", \"ElecPriceSMARD\", \"ElecPriceTibber\"]}"
@@ -1309,7 +1309,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     "null"
@@ -1334,7 +1334,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     "[\"ElecPriceAkkudoktor\", \"ElecPriceEnergyCharts\", \"ElecPriceFixed\", \"ElecPriceImport\", \"ElecPriceResidualLoad\", \"ElecPriceSMARD\", \"ElecPriceTibber\"]"
@@ -1359,10 +1359,10 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
-    ["raised", "AttributeError", "'ElecPriceCommonSettings' object has no attribute 'charges_kwh'"]
+    ["raised", "KeyError", "\"Key 'charges_kwh' not found in model.\""]
    ]
   },
   {
@@ -1384,10 +1384,10 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
-    ["raised", "AttributeError", "'ElecPriceCommonSettings' object has no attribute 'vat_rate'"]
+    ["raised", "KeyError", "\"Key 'vat_rate' not found in model.\""]
    ]
   },
   {
@@ -1409,7 +1409,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     "[\"FeedInTariffAkkudoktor\", \"FeedInTariffDvhubOnline\", \"FeedInTariffEnergyCharts\", \"FeedInTariffFixed\", \"FeedInTariffImport\", \"FeedInTariffSMARD\", \"FeedInTariffTibber\"]"
@@ -1434,7 +1434,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     "[\"LoadAkkudoktor\", \"LoadAkkudoktorAdjusted\", \"LoadImport\", \"LoadVrm\"]"
@@ -1459,10 +1459,10 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
-    "{\"provider\": null, \"akkudoktor\": {\"backend\": \"remote\", \"resolution_minutes\": 15, \"forecast_days\": null, \"past_days\": null, \"weather_models\": [\"best_match\"], \"transposition_model\": \"perez\", \"albedo\": 0.25, \"inverter_efficiency\": 0.96, \"temperature_coefficient\": -0.36, \"apply_iam\": true, \"shift_to_interval_start\": true, \"calibration_enabled\": false, \"calibration_days\": 30, \"calibration_reference_days\": 30, \"calibration_outage_filter_enabled\": true, \"calibration_outage_threshold\": 0.55, \"calibration_min_healthy_days\": 3, \"calibration_azimuth_bin_degrees\": 45, \"calibration_prior_kwh\": 5.0, \"calibration_min_factor\": 0.5, \"calibration_max_factor\": 1.5, \"snow_enabled\": false, \"snow_lookback_days\": 7, \"snow_threshold_snowfall_cm_per_hour\": 0.5, \"snow_threshold_depth_cm\": 1.0, \"snow_feedback_enabled\": true, \"snow_feedback_gain\": 0.8, \"snow_feedback_min_fraction\": 0.05, \"snow_feedback_memory_hours\": 12.0, \"snow_detection_ratio\": 0.5}, \"adaptive\": {\"backend\": \"local\", \"resolution_minutes\": 15, \"forecast_days\": null, \"past_days\": null, \"weather_models\": [\"best_match\", \"icon_d2\"], \"transposition_model\": \"perez\", \"albedo\": 0.25, \"inverter_efficiency\": 0.96, \"temperature_coefficient\": -0.36, \"apply_iam\": true, \"shift_to_interval_start\": true, \"calibration_enabled\": false, \"calibration_days\": 30, \"calibration_reference_days\": 30, \"calibration_outage_filter_enabled\": true, \"calibration_outage_threshold\": 0.55, \"calibration_min_healthy_days\": 3, \"calibration_azimuth_bin_degrees\": 45, \"calibration_prior_kwh\": 5.0, \"calibration_min_factor\": 0.5, \"calibration_max_factor\": 1.5, \"snow_enabled\": false, \"snow_lookback_days\": 7, \"snow_threshold_snowfall_cm_per_hour\": 0.5, \"snow_threshold_depth_cm\": 1.0, \"snow_feedback_enabled\": true, \"snow_feedback_gain\": 0.8, \"snow_feedback_min_fraction\": 0.05, \"snow_feedback_memory_hours\": 12.0, \"snow_detection_ratio\": 0.5, \"regional_weather_model\": \"icon_d2\", \"regional_horizon_hours\": 6.0, \"learning_days\": 21, \"min_training_days\": 5, \"max_ac_power_w\": 0.0, \"nominal_total_peakpower_kw\": null, \"diagnostics_days\": 7, \"archive_retention_days\": 60, \"nowcast_enabled\": true, \"trend_enabled\": true, \"solar_response_enabled\": true, \"weather_response_enabled\": true, \"correction_mode\": \"auto\", \"validation_days\": 7, \"min_validation_days\": 3, \"min_validation_samples\": 32, \"min_validation_improvement\": 0.02, \"training_delay_minutes\": 15, \"total_measurement_key\": null, \"total_curtailment_sensitive\": false, \"total_curtailment_key\": null, \"total_learning_guard_key\": null, \"total_learning_guard_max\": null, \"total_learning_guard_max_gap_seconds\": 600}, \"pvforecastimport\": {\"import_file_path\": null, \"import_json\": null}, \"vrm\": {\"token\": \"your-token\", \"site_id\": 12345}, \"homeassistant\": {\"entity_id\": \"sensor.pv_forecast\", \"attribute\": \"forecast\", \"datetime_key\": \"datetime\", \"value_key\": \"watts\", \"value_unit\": \"W\", \"base_url\": null, \"token\": null}, \"pvlib\": {}, \"pvnode\": {\"api_key\": \"\", \"site_id\": null, \"forecast_days\": 2}, \"forecastsolar\": {\"api_key\": null}, \"solcast\": {\"api_key\": \"\", \"site_id\": \"\"}, \"planes\": null, \"max_planes\": 0, \"providers\": [\"PVForecastAkkudoktor\", \"PVForecastAdaptiveAkkudoktor\", \"PVForecastForecastSolar\", \"PVForecastHomeAssistant\", \"PVForecastImport\", \"PVForecastPVLib\", \"PVForecastPVNode\", \"PVForecastSolcast\", \"PVForecastVrm\"], \"planes_peakpower\": [], \"planes_azimuth\": [], \"planes_tilt\": [], \"planes_userhorizon\": [], \"planes_inverter_paco\": []}"
+    "{\"provider\": null, \"akkudoktor\": {\"backend\": \"local\", \"resolution_minutes\": 15, \"forecast_days\": null, \"past_days\": null, \"weather_models\": [\"best_match\"], \"transposition_model\": \"perez\", \"albedo\": 0.25, \"inverter_efficiency\": 0.96, \"temperature_coefficient\": -0.36, \"apply_iam\": true, \"shift_to_interval_start\": true, \"calibration_enabled\": false, \"calibration_days\": 30, \"calibration_reference_days\": 30, \"calibration_outage_filter_enabled\": true, \"calibration_outage_threshold\": 0.55, \"calibration_min_healthy_days\": 3, \"calibration_azimuth_bin_degrees\": 45, \"calibration_prior_kwh\": 5.0, \"calibration_min_factor\": 0.5, \"calibration_max_factor\": 1.5, \"snow_enabled\": false, \"snow_lookback_days\": 7, \"snow_threshold_snowfall_cm_per_hour\": 0.5, \"snow_threshold_depth_cm\": 1.0, \"snow_feedback_enabled\": true, \"snow_feedback_gain\": 0.8, \"snow_feedback_min_fraction\": 0.05, \"snow_feedback_memory_hours\": 12.0, \"snow_detection_ratio\": 0.5}, \"adaptive\": {\"backend\": \"local\", \"resolution_minutes\": 15, \"forecast_days\": null, \"past_days\": null, \"weather_models\": [\"best_match\", \"icon_d2\"], \"transposition_model\": \"perez\", \"albedo\": 0.25, \"inverter_efficiency\": 0.96, \"temperature_coefficient\": -0.36, \"apply_iam\": true, \"shift_to_interval_start\": true, \"calibration_enabled\": false, \"calibration_days\": 30, \"calibration_reference_days\": 30, \"calibration_outage_filter_enabled\": true, \"calibration_outage_threshold\": 0.55, \"calibration_min_healthy_days\": 3, \"calibration_azimuth_bin_degrees\": 45, \"calibration_prior_kwh\": 5.0, \"calibration_min_factor\": 0.5, \"calibration_max_factor\": 1.5, \"snow_enabled\": false, \"snow_lookback_days\": 7, \"snow_threshold_snowfall_cm_per_hour\": 0.5, \"snow_threshold_depth_cm\": 1.0, \"snow_feedback_enabled\": true, \"snow_feedback_gain\": 0.8, \"snow_feedback_min_fraction\": 0.05, \"snow_feedback_memory_hours\": 12.0, \"snow_detection_ratio\": 0.5, \"regional_weather_model\": \"icon_d2\", \"regional_horizon_hours\": 6.0, \"learning_days\": 21, \"min_training_days\": 5, \"max_ac_power_w\": 0.0, \"nominal_total_peakpower_kw\": null, \"diagnostics_days\": 7, \"archive_retention_days\": 60, \"nowcast_enabled\": true, \"trend_enabled\": true, \"solar_response_enabled\": true, \"weather_response_enabled\": true, \"correction_mode\": \"auto\", \"validation_days\": 7, \"min_validation_days\": 3, \"min_validation_samples\": 32, \"min_validation_improvement\": 0.02, \"training_delay_minutes\": 15, \"total_measurement_key\": null, \"total_curtailment_sensitive\": false, \"total_curtailment_key\": null, \"total_learning_guard_key\": null, \"total_learning_guard_max\": null, \"total_learning_guard_max_gap_seconds\": 600}, \"pvforecastimport\": {\"import_file_path\": null, \"import_json\": null}, \"vrm\": {\"token\": \"your-token\", \"site_id\": 12345}, \"homeassistant\": {\"base_url\": null, \"token\": null, \"entity_id\": \"sensor.pv_forecast\", \"attribute\": \"forecast\", \"datetime_key\": \"datetime\", \"value_key\": \"watts\", \"value_unit\": \"W\"}, \"pvlib\": {}, \"pvnode\": {\"api_key\": \"\", \"site_id\": null, \"forecast_days\": 2}, \"forecastsolar\": {\"api_key\": null}, \"solcast\": {\"api_key\": \"\", \"site_id\": \"\"}, \"planes\": null, \"max_planes\": 0, \"providers\": [\"PVForecastAkkudoktor\", \"PVForecastAdaptiveAkkudoktor\", \"PVForecastForecastSolar\", \"PVForecastHomeAssistant\", \"PVForecastImport\", \"PVForecastPVLib\", \"PVForecastPVNode\", \"PVForecastSolcast\", \"PVForecastVrm\"], \"planes_peakpower\": [], \"planes_azimuth\": [], \"planes_tilt\": [], \"planes_userhorizon\": [], \"planes_inverter_paco\": []}"
    ]
   },
   {
@@ -1484,7 +1484,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     "null"
@@ -1509,7 +1509,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     ["raised", "KeyError", "\"Key '0' not found in model.\""]
@@ -1534,7 +1534,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     ["raised", "KeyError", "\"Key 'x' not found in model.\""]
@@ -1559,7 +1559,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     ["raised", "KeyError", "\"Key '-1' not found in model.\""]
@@ -1584,7 +1584,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     "0"
@@ -1609,7 +1609,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     "[\"PVForecastAkkudoktor\", \"PVForecastAdaptiveAkkudoktor\", \"PVForecastForecastSolar\", \"PVForecastHomeAssistant\", \"PVForecastImport\", \"PVForecastPVLib\", \"PVForecastPVNode\", \"PVForecastSolcast\", \"PVForecastVrm\"]"
@@ -1634,7 +1634,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     "null"
@@ -1659,7 +1659,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     "[\"BrightSky\", \"ClearOutside\", \"WeatherImport\", \"OpenMeteo\"]"
@@ -1684,10 +1684,10 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
-    "{\"host\": \"127.0.0.1\", \"port\": 8503, \"verbose\": false, \"startup_eosdash\": true, \"eosdash_host\": \"127.0.0.1\", \"eosdash_port\": 8504, \"eosdash_public_url\": null, \"eosdash_supervise_interval_sec\": 10, \"run_as_user\": null, \"reload\": false}"
+    "{\"host\": \"127.0.0.1\", \"port\": 8503, \"verbose\": false, \"startup_eosdash\": true, \"eosdash_host\": \"127.0.0.1\", \"eosdash_port\": 8504, \"eosdash_public_url\": null, \"eosdash_supervise_interval_sec\": 10, \"run_as_user\": null, \"mdns_enabled\": true, \"mdns_host\": null, \"reload\": false}"
    ]
   },
   {
@@ -1709,7 +1709,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     "8503"
@@ -1734,7 +1734,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     ["raised", "KeyError", "\"Key 'x' not found in model.\""]
@@ -1759,7 +1759,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     "\"127.0.0.1\""
@@ -1784,7 +1784,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     "{}"
@@ -1809,10 +1809,10 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
-    "{\"provider\": null, \"homeassistant\": {\"config_entity_ids\": null, \"load_emr_entity_ids\": null, \"grid_export_emr_entity_ids\": null, \"grid_import_emr_entity_ids\": null, \"pv_production_emr_entity_ids\": null, \"device_measurement_entity_ids\": null, \"device_instruction_entity_ids\": null, \"solution_entity_ids\": null, \"homeassistant_entity_ids\": [], \"eos_solution_entity_ids\": [], \"eos_device_instruction_entity_ids\": []}, \"nodered\": {\"host\": \"127.0.0.1\", \"port\": 1880}, \"providers\": [\"HomeAssistant\", \"NodeRED\"]}"
+    "{\"provider\": null, \"homeassistant\": {\"base_url\": null, \"token\": null, \"config_entity_ids\": null, \"load_emr_entity_ids\": null, \"grid_export_emr_entity_ids\": null, \"grid_import_emr_entity_ids\": null, \"pv_production_emr_entity_ids\": null, \"device_measurement_entity_ids\": null, \"device_instruction_entity_ids\": null, \"solution_entity_ids\": null, \"homeassistant_entity_ids\": [], \"eos_solution_entity_ids\": [], \"eos_device_instruction_entity_ids\": []}, \"nodered\": {\"host\": \"127.0.0.1\", \"port\": 1880}, \"mqtt\": {\"host\": null, \"port\": null, \"username\": null, \"password\": null, \"discovery_prefix\": \"homeassistant\", \"base_topic\": \"eos\", \"homeassistant_discovery\": true, \"solution_keys\": null, \"device_ids\": null}, \"providers\": [\"HomeAssistant\", \"NodeRED\", \"MQTT\"]}"
    ]
   },
   {
@@ -1834,10 +1834,10 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
-    "[\"HomeAssistant\", \"NodeRED\"]"
+    "[\"HomeAssistant\", \"NodeRED\", \"MQTT\"]"
    ]
   },
   {
@@ -1859,10 +1859,10 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
-    "{\"config_entity_ids\": null, \"load_emr_entity_ids\": null, \"grid_export_emr_entity_ids\": null, \"grid_import_emr_entity_ids\": null, \"pv_production_emr_entity_ids\": null, \"device_measurement_entity_ids\": null, \"device_instruction_entity_ids\": null, \"solution_entity_ids\": null, \"homeassistant_entity_ids\": [], \"eos_solution_entity_ids\": [], \"eos_device_instruction_entity_ids\": []}"
+    "{\"base_url\": null, \"token\": null, \"config_entity_ids\": null, \"load_emr_entity_ids\": null, \"grid_export_emr_entity_ids\": null, \"grid_import_emr_entity_ids\": null, \"pv_production_emr_entity_ids\": null, \"device_measurement_entity_ids\": null, \"device_instruction_entity_ids\": null, \"solution_entity_ids\": null, \"homeassistant_entity_ids\": [], \"eos_solution_entity_ids\": [], \"eos_device_instruction_entity_ids\": []}"
    ]
   },
   {
@@ -1884,7 +1884,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     "null"
@@ -1909,7 +1909,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     "{\"plan\": {\"visible\": {}, \"alias\": {}, \"color\": {}, \"style\": {}, \"width\": {}, \"line_dash\": {}, \"device_alias\": {}, \"plan_table_open\": false, \"energy_kwh\": true, \"factor_percent\": true, \"price_minor_unit\": true}}"
@@ -1934,10 +1934,10 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
-    ["raised", "AttributeError", "'ConfigEOS' object has no attribute 'GENERAL'"]
+    ["raised", "KeyError", "\"Key 'GENERAL' not found in model.\""]
    ]
   },
   {
@@ -1965,7 +1965,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     null,
@@ -2000,7 +2000,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     null,
@@ -2035,7 +2035,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     ["raised", "ValueError", "Error updating model: 1 validation error for GeneralSettings\nlatitude\n  Input should be a valid number, unable to parse string as a number [type=float_parsing, input_value='north', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_parsing"],
@@ -2070,7 +2070,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     ["raised", "ValueError", "Error updating model: 1 validation error for GeneralSettings\nlatitude\n  Input should be less than or equal to 90 [type=less_than_equal, input_value=91, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/less_than_equal"],
@@ -2105,7 +2105,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     null,
@@ -2140,7 +2140,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     ["raised", "ValueError", "Error updating model: 1 validation error for GeneralSettings\nlongitude\n  Input should be less than or equal to 180 [type=less_than_equal, input_value=200, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/less_than_equal"],
@@ -2175,7 +2175,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     ["raised", "TypeError", "Field 'timezone' of model 'GeneralSettings' is a read-only computed field and cannot be updated."],
@@ -2210,7 +2210,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     ["raised", "TypeError", "Field 'config_file_path' of model 'GeneralSettings' is a read-only computed field and cannot be updated."],
@@ -2245,7 +2245,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     ["raised", "TypeError", "Field 'data_output_path' of model 'GeneralSettings' is a read-only computed field and cannot be updated."],
@@ -2280,7 +2280,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     null,
@@ -2315,7 +2315,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     ["raised", "ValueError", "Error updating model: 1 validation error for GeneralSettings\nconfig_save_mode\n  Input should be 'AUTOMATIC' or 'MANUAL' [type=enum, input_value='SOMETIMES', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum"],
@@ -2350,7 +2350,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     null,
@@ -2385,7 +2385,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     null,
@@ -2420,11 +2420,11 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     ["raised", "TypeError", "Field 'nothing' does not exist in model 'GeneralSettings'."],
-    ["raised", "AttributeError", "'GeneralSettings' object has no attribute 'nothing'"],
+    ["raised", "KeyError", "\"Key 'nothing' not found in model.\""],
     {
      "load_error": false,
      "planning_block": null,
@@ -2462,7 +2462,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     null,
@@ -2503,11 +2503,11 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     ["raised", "ValueError", "Error updating model: 1 validation error for ConfigEOS\ngeneral.latitude\n  Input should be a valid number, unable to parse string as a number [type=float_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_parsing"],
-    "{\"config_save_mode\": \"AUTOMATIC\", \"config_save_interval_sec\": 60, \"version\": \"0.4.0rc7.dev2612111285354784\", \"data_folder_path\": \"<root>\", \"data_output_subpath\": \"output\", \"latitude\": 52.52, \"longitude\": 13.405, \"timezone_override\": null, \"timezone\": \"Europe/Berlin\", \"data_output_path\": \"<root>/output\", \"config_folder_path\": \"<root>\", \"config_file_path\": \"<root>/EOS.config.json\"}",
+    "{\"config_save_mode\": \"AUTOMATIC\", \"config_save_interval_sec\": 60, \"version\": \"0.4.2.dev2612280362093933\", \"data_folder_path\": \"<root>\", \"data_output_subpath\": \"output\", \"latitude\": 52.52, \"longitude\": 13.405, \"timezone_override\": null, \"timezone\": \"Europe/Berlin\", \"data_output_path\": \"<root>/output\", \"config_folder_path\": \"<root>\", \"config_file_path\": \"<root>/EOS.config.json\"}",
     {
      "load_error": false,
      "planning_block": null,
@@ -2538,11 +2538,11 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     ["raised", "ValueError", "Error updating model: 1 validation error for ConfigEOS\ngeneral\n  Input should be a valid dictionary or instance of GeneralSettings [type=model_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type"],
-    "{\"config_save_mode\": \"AUTOMATIC\", \"config_save_interval_sec\": 60, \"version\": \"0.4.0rc7.dev2612111285354784\", \"data_folder_path\": \"<root>\", \"data_output_subpath\": \"output\", \"latitude\": 52.52, \"longitude\": 13.405, \"timezone_override\": null, \"timezone\": \"Europe/Berlin\", \"data_output_path\": \"<root>/output\", \"config_folder_path\": \"<root>\", \"config_file_path\": \"<root>/EOS.config.json\"}",
+    "{\"config_save_mode\": \"AUTOMATIC\", \"config_save_interval_sec\": 60, \"version\": \"0.4.2.dev2612280362093933\", \"data_folder_path\": \"<root>\", \"data_output_subpath\": \"output\", \"latitude\": 52.52, \"longitude\": 13.405, \"timezone_override\": null, \"timezone\": \"Europe/Berlin\", \"data_output_path\": \"<root>/output\", \"config_folder_path\": \"<root>\", \"config_file_path\": \"<root>/EOS.config.json\"}",
     {
      "load_error": false,
      "planning_block": null,
@@ -2573,11 +2573,11 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     ["raised", "TypeError", "Field 'nothing' does not exist in model 'ConfigEOS'."],
-    ["raised", "AttributeError", "'ConfigEOS' object has no attribute 'nothing'"],
+    ["raised", "KeyError", "\"Key 'nothing' not found in model.\""],
     {
      "load_error": false,
      "planning_block": null,
@@ -2608,11 +2608,11 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     ["raised", "TypeError", "Field 'nothing' does not exist in model 'ConfigEOS'."],
-    ["raised", "AttributeError", "'ConfigEOS' object has no attribute 'nothing'"],
+    ["raised", "KeyError", "\"Key 'nothing' not found in model.\""],
     {
      "load_error": false,
      "planning_block": null,
@@ -2643,11 +2643,11 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     ["raised", "TypeError", "Field '' does not exist in model 'ConfigEOS'."],
-    ["raised", "AttributeError", "'ConfigEOS' object has no attribute ''"],
+    ["raised", "KeyError", "\"Key '' not found in model.\""],
     {
      "load_error": false,
      "planning_block": null,
@@ -2678,7 +2678,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     null,
@@ -2713,7 +2713,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     ["raised", "ValueError", "Error updating model: 1 validation error for CacheCommonSettings\ncleanup_interval\n  Input should be a valid number, unable to parse string as a number [type=float_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_parsing"],
@@ -2748,7 +2748,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     null,
@@ -2783,7 +2783,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     ["raised", "ValueError", "Error updating model: 1 validation error for DatabaseCommonSettings\nprovider\n  Value error, Provider 'Nope' is not a valid database provider: ['SQLite', 'NoDB']. [type=value_error, input_value='Nope', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error"],
@@ -2818,7 +2818,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     ["raised", "ValueError", "Error updating model: 1 validation error for DatabaseCommonSettings\ncompression_level\n  Input should be less than or equal to 9 [type=less_than_equal, input_value=10, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/less_than_equal"],
@@ -2853,7 +2853,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     null,
@@ -2888,7 +2888,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     null,
@@ -2923,7 +2923,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     ["raised", "ValueError", "Error updating model: 1 validation error for EnergyManagementCommonSettings\nmode\n  Input should be 'DISABLED', 'PREDICTION' or 'OPTIMIZATION' [type=enum, input_value='nope', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum"],
@@ -2958,7 +2958,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     null,
@@ -2993,7 +2993,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     ["raised", "ValueError", "Error updating model: 1 validation error for EnergyManagementCommonSettings\ninterval\n  Input should be greater than or equal to 60 [type=greater_than_equal, input_value=-1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than_equal"],
@@ -3028,7 +3028,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     null,
@@ -3063,7 +3063,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     null,
@@ -3098,7 +3098,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     ["raised", "ValueError", "Error updating model: 1 validation error for LoggingCommonSettings\nconsole_level\n  Value error, Logging level LOUD not supported [type=value_error, input_value='LOUD', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error"],
@@ -3133,7 +3133,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     null,
@@ -3168,7 +3168,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     null,
@@ -3203,7 +3203,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     null,
@@ -3238,7 +3238,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     ["raised", "ValueError", "Error updating model: 1 validation error for PredictionCommonSettings\nhours\n  Input should be greater than or equal to 0 [type=greater_than_equal, input_value=-5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than_equal"],
@@ -3273,7 +3273,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     null,
@@ -3308,7 +3308,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     null,
@@ -3343,7 +3343,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     ["raised", "ValueError", "Error updating model: 1 validation error for OptimizationCommonSettings\nhorizon_hours\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_parsing"],
@@ -3378,7 +3378,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     null,
@@ -3413,11 +3413,11 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     ["raised", "TypeError", "Field 'interval' does not exist in model 'OptimizationCommonSettings'."],
-    ["raised", "AttributeError", "'OptimizationCommonSettings' object has no attribute 'interval'"],
+    ["raised", "KeyError", "\"Key 'interval' not found in model.\""],
     {
      "load_error": false,
      "planning_block": null,
@@ -3448,7 +3448,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     null,
@@ -3483,7 +3483,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     null,
@@ -3525,11 +3525,11 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     null,
-    "{\"interval_sec\": 3600, \"horizon_hours\": 24, \"tail_horizon_hours\": 48, \"measurement_max_age_seconds\": 300, \"terminal_value_mode\": \"AUTO\", \"terminal_value_euro_per_kwh\": 0.0, \"terminal_value_window_hours\": 24, \"penalties\": {\"ev_soc_miss\": 10, \"ac_charge_break_even\": 1.0, \"battery_full_charge_miss\": 10, \"battery_reserve_miss\": 10}}",
+    "{\"interval_sec\": 3600, \"horizon_hours\": 24, \"tail_horizon_hours\": 48, \"measurement_max_age_seconds\": 900, \"terminal_value_mode\": \"AUTO\", \"terminal_value_euro_per_kwh\": 0.0, \"terminal_value_window_hours\": 24, \"penalties\": {\"ev_soc_miss\": 10, \"ac_charge_break_even\": 1.0, \"battery_full_charge_miss\": 10, \"battery_reserve_miss\": 10}}",
     {
      "load_error": false,
      "planning_block": null,
@@ -3560,11 +3560,11 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     ["raised", "ValueError", "Expected an object for the former planning settings."],
-    "{\"interval_sec\": 3600, \"horizon_hours\": 24, \"tail_horizon_hours\": 48, \"measurement_max_age_seconds\": 300, \"terminal_value_mode\": \"AUTO\", \"terminal_value_euro_per_kwh\": 0.0, \"terminal_value_window_hours\": 24, \"penalties\": {\"ev_soc_miss\": 10, \"ac_charge_break_even\": 1.0, \"battery_full_charge_miss\": 10, \"battery_reserve_miss\": 10}}",
+    "{\"interval_sec\": 3600, \"horizon_hours\": 24, \"tail_horizon_hours\": 48, \"measurement_max_age_seconds\": 900, \"terminal_value_mode\": \"AUTO\", \"terminal_value_euro_per_kwh\": 0.0, \"terminal_value_window_hours\": 24, \"penalties\": {\"ev_soc_miss\": 10, \"ac_charge_break_even\": 1.0, \"battery_full_charge_miss\": 10, \"battery_reserve_miss\": 10}}",
     {
      "load_error": false,
      "planning_block": null,
@@ -3603,7 +3603,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     null,
@@ -3638,11 +3638,11 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     null,
-    ["raised", "AttributeError", "'OptimizationCommonSettings' object has no attribute 'genetic'"],
+    ["raised", "KeyError", "\"Key 'genetic' not found in model.\""],
     {
      "load_error": false,
      "planning_block": null,
@@ -3679,11 +3679,11 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     null,
-    "{\"interval_sec\": 3600, \"horizon_hours\": 36, \"measurement_max_age_seconds\": 300, \"tail_horizon_hours\": 48, \"terminal_value_mode\": \"AUTO\", \"terminal_value_euro_per_kwh\": 0.0, \"terminal_value_window_hours\": 24, \"penalties\": {\"ev_soc_miss\": 10, \"ac_charge_break_even\": 1.0, \"battery_full_charge_miss\": 10, \"battery_reserve_miss\": 10}, \"search\": {\"time_budget_seconds\": null, \"effort\": \"NORMAL\"}, \"self_consumption_interpolator\": \"scipy\", \"horizon\": 36, \"keys\": []}",
+    "{\"interval_sec\": 3600, \"horizon_hours\": 36, \"measurement_max_age_seconds\": 900, \"tail_horizon_hours\": 48, \"terminal_value_mode\": \"AUTO\", \"terminal_value_euro_per_kwh\": 0.0, \"terminal_value_window_hours\": 24, \"penalties\": {\"ev_soc_miss\": 10, \"ac_charge_break_even\": 1.0, \"battery_full_charge_miss\": 10, \"battery_reserve_miss\": 10}, \"search\": {\"time_budget_seconds\": null, \"effort\": \"NORMAL\"}, \"self_consumption_interpolator\": \"scipy\", \"horizon\": 36, \"keys\": []}",
     {
      "load_error": false,
      "planning_block": null,
@@ -3723,11 +3723,11 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     null,
-    "{\"interval_sec\": 3600, \"horizon_hours\": 24, \"measurement_max_age_seconds\": 300, \"tail_horizon_hours\": 48, \"terminal_value_mode\": \"AUTO\", \"terminal_value_euro_per_kwh\": 0.0, \"terminal_value_window_hours\": 24, \"penalties\": {\"ev_soc_miss\": 10, \"ac_charge_break_even\": 1.0, \"battery_full_charge_miss\": 10, \"battery_reserve_miss\": 10}, \"search\": {\"time_budget_seconds\": null, \"effort\": \"NORMAL\"}, \"self_consumption_interpolator\": \"scipy\", \"horizon\": 24, \"keys\": []}",
+    "{\"interval_sec\": 3600, \"horizon_hours\": 24, \"measurement_max_age_seconds\": 900, \"tail_horizon_hours\": 48, \"terminal_value_mode\": \"AUTO\", \"terminal_value_euro_per_kwh\": 0.0, \"terminal_value_window_hours\": 24, \"penalties\": {\"ev_soc_miss\": 10, \"ac_charge_break_even\": 1.0, \"battery_full_charge_miss\": 10, \"battery_reserve_miss\": 10}, \"search\": {\"time_budget_seconds\": null, \"effort\": \"NORMAL\"}, \"self_consumption_interpolator\": \"scipy\", \"horizon\": 24, \"keys\": []}",
     {
      "load_error": false,
      "planning_block": null,
@@ -3758,7 +3758,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     null,
@@ -3793,7 +3793,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     ["raised", "ValueError", "Error updating model: 1 validation error for ElecPriceCommonSettings\nprovider\n  Value error, Provider 'Nope' is not a valid electricity price provider: ['ElecPriceAkkudoktor', 'ElecPriceEnergyCharts', 'ElecPriceFixed', 'ElecPriceImport', 'ElecPriceResidualLoad', 'ElecPriceSMARD', 'ElecPriceTibber']. [type=value_error, input_value='Nope', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error"],
@@ -3828,7 +3828,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     null,
@@ -3867,11 +3867,11 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     ["raised", "TypeError", "Field 'charges_kwh' does not exist in model 'ElecPriceCommonSettings'."],
-    ["raised", "AttributeError", "'ElecPriceCommonSettings' object has no attribute 'charges_kwh'"],
+    ["raised", "KeyError", "\"Key 'charges_kwh' not found in model.\""],
     {
      "load_error": false,
      "planning_block": null,
@@ -3902,11 +3902,11 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     ["raised", "TypeError", "Field 'charges_kwh' does not exist in model 'ElecPriceCommonSettings'."],
-    ["raised", "AttributeError", "'ElecPriceCommonSettings' object has no attribute 'charges_kwh'"],
+    ["raised", "KeyError", "\"Key 'charges_kwh' not found in model.\""],
     {
      "load_error": false,
      "planning_block": null,
@@ -3941,11 +3941,11 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     ["raised", "TypeError", "Field 'vat_rate' does not exist in model 'ElecPriceCommonSettings'."],
-    ["raised", "AttributeError", "'ElecPriceCommonSettings' object has no attribute 'vat_rate'"],
+    ["raised", "KeyError", "\"Key 'vat_rate' not found in model.\""],
     {
      "load_error": false,
      "planning_block": null,
@@ -3976,7 +3976,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     null,
@@ -4011,7 +4011,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     null,
@@ -4046,7 +4046,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     null,
@@ -4081,7 +4081,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     null,
@@ -4116,7 +4116,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     null,
@@ -4161,7 +4161,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     null,
@@ -4204,7 +4204,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     ["raised", "ValueError", "Error updating model: 1 validation error for PVForecastCommonSettings\nplanes.0.peakpower\n  Input should be a valid number, unable to parse string as a number [type=float_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_parsing"],
@@ -4243,7 +4243,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     null,
@@ -4278,7 +4278,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     null,
@@ -4313,7 +4313,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     null,
@@ -4348,7 +4348,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     ["raised", "ValueError", "Error updating model: 1 validation error for DevicesCommonSettings\nmax_batteries\n  Input should be greater than or equal to 0 [type=greater_than_equal, input_value=-1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than_equal"],
@@ -4391,16 +4391,16 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     null,
-    "{\"b1\": {\"device_id\": \"b1\", \"capacity_estimation\": null, \"capacity_estimate\": null, \"battery_profile\": \"generic-lfp\", \"profile_adjustment\": {\"nominal_capacity_wh\": null, \"max_charge_power_w\": null, \"max_discharge_power_w\": null, \"full_charge_interval_days\": null, \"full_charge_detect_percentage\": null, \"charge_efficiency\": null, \"discharge_efficiency\": null}, \"levelized_cost_of_storage_amt_kwh\": 0.0, \"min_charge_power_w\": 50.0, \"charge_rates\": [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0], \"charge_power_step_w\": null, \"adapter_supports_discharge_limit\": false, \"adapter_supports_peak_shaving\": false, \"discharge_rates\": [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0], \"pv_charge_switchable\": false, \"min_soc_percentage\": 0, \"max_soc_percentage\": 100, \"grid_export_rates\": [0.25, 0.5, 0.75, 1.0], \"min_soc_deadline_datetime\": null, \"min_soc_max_duration_h\": null, \"charge_start_datetime\": null, \"soc_value_steps\": null, \"full_charge_soc_percentage\": 100, \"full_charge_allow_grid\": false, \"full_charge_completion\": \"soc\", \"full_charge_completed_measurement_key\": null, \"full_charge_hold_hours\": null, \"full_charge_max_hold_hours\": 12.0, \"reserve_soc_percentage\": null, \"reserve_soc_time_windows\": null, \"effective_nominal_capacity_wh\": null, \"effective_max_charge_power_w\": null, \"effective_max_discharge_power_w\": null, \"effective_charging_efficiency\": null, \"effective_discharging_efficiency\": null, \"effective_min_soc_percentage\": null, \"effective_max_soc_percentage\": null, \"effective_full_charge_interval_days\": null, \"effective_full_charge_detect_percentage\": 99, \"measurement_key_soc_factor\": \"b1-soc-factor\", \"measurement_key_temperature_degc\": \"b1-temperature-degc\", \"measurement_key_charge_power_w\": \"b1-charge-power-w\", \"measurement_key_discharge_power_w\": \"b1-discharge-power-w\", \"measurement_key_power_l1_w\": \"b1-power-l1-w\", \"measurement_key_power_l2_w\": \"b1-power-l2-w\", \"measurement_key_power_l3_w\": \"b1-power-l3-w\", \"measurement_key_power_3_phase_sym_w\": \"b1-power-3-phase-sym-w\", \"measurement_key_full_charge_completed\": \"b1-full-charge-completed\", \"measurement_keys\": [\"b1-soc-factor\", \"b1-temperature-degc\", \"b1-charge-power-w\", \"b1-discharge-power-w\", \"b1-power-l1-w\", \"b1-power-l2-w\", \"b1-power-l3-w\", \"b1-power-3-phase-sym-w\"]}}",
+    "{\"b1\": {\"device_id\": \"b1\", \"capacity_estimation\": null, \"capacity_estimate\": null, \"battery_profile\": \"generic-lfp\", \"profile_adjustment\": {\"nominal_capacity_wh\": null, \"max_charge_power_w\": null, \"max_discharge_power_w\": null, \"full_charge_interval_days\": null, \"full_charge_detect_percentage\": null, \"charge_efficiency\": null, \"discharge_efficiency\": null}, \"levelized_cost_of_storage_amt_kwh\": 0.0, \"min_charge_power_w\": 50.0, \"charge_rates\": [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0], \"charge_power_step_w\": null, \"adapter_supports_discharge_limit\": false, \"adapter_supports_peak_shaving\": false, \"adapter_supports_pv_charge_limit\": false, \"discharge_rates\": [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0], \"pv_charge_switchable\": false, \"min_soc_percentage\": 0, \"max_soc_percentage\": 100, \"grid_export_rates\": [0.25, 0.5, 0.75, 1.0], \"min_soc_deadline_datetime\": null, \"min_soc_max_duration_h\": null, \"charge_start_datetime\": null, \"soc_value_steps\": null, \"full_charge_soc_percentage\": 100, \"full_charge_allow_grid\": false, \"full_charge_completion\": \"soc\", \"full_charge_completed_measurement_key\": null, \"full_charge_hold_hours\": null, \"full_charge_max_hold_hours\": 12.0, \"reserve_soc_percentage\": null, \"reserve_soc_time_windows\": null, \"reserve_mode\": \"window\", \"effective_nominal_capacity_wh\": null, \"effective_max_charge_power_w\": null, \"effective_max_discharge_power_w\": null, \"effective_charging_efficiency\": null, \"effective_discharging_efficiency\": null, \"effective_min_soc_percentage\": null, \"effective_max_soc_percentage\": null, \"effective_full_charge_interval_days\": null, \"effective_full_charge_detect_percentage\": 99, \"measurement_key_soc_factor\": \"b1-soc-factor\", \"measurement_key_temperature_degc\": \"b1-temperature-degc\", \"measurement_key_charge_power_w\": \"b1-charge-power-w\", \"measurement_key_discharge_power_w\": \"b1-discharge-power-w\", \"measurement_key_power_l1_w\": \"b1-power-l1-w\", \"measurement_key_power_l2_w\": \"b1-power-l2-w\", \"measurement_key_power_l3_w\": \"b1-power-l3-w\", \"measurement_key_power_3_phase_sym_w\": \"b1-power-3-phase-sym-w\", \"measurement_key_full_charge_completed\": \"b1-full-charge-completed\", \"measurement_keys\": [\"b1-soc-factor\", \"b1-temperature-degc\", \"b1-charge-power-w\", \"b1-discharge-power-w\", \"b1-power-l1-w\", \"b1-power-l2-w\", \"b1-power-l3-w\", \"b1-power-3-phase-sym-w\"]}}",
     {
      "load_error": false,
      "planning_block": null,
      "generation": 2,
-     "runtime": "{\"devices\": {\"batteries\": {\"b1\": {\"__model__\": \"BatteriesCommonSettings\", \"device_id\": \"b1\", \"capacity_estimation\": null, \"capacity_estimate\": null, \"battery_profile\": \"generic-lfp\", \"profile_adjustment\": {\"nominal_capacity_wh\": null, \"max_charge_power_w\": null, \"max_discharge_power_w\": null, \"full_charge_interval_days\": null, \"full_charge_detect_percentage\": null, \"charge_efficiency\": null, \"discharge_efficiency\": null}, \"levelized_cost_of_storage_amt_kwh\": 0.0, \"min_charge_power_w\": 50.0, \"charge_rates\": [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0], \"charge_power_step_w\": null, \"adapter_supports_discharge_limit\": false, \"adapter_supports_peak_shaving\": false, \"discharge_rates\": [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0], \"pv_charge_switchable\": false, \"min_soc_percentage\": 0, \"max_soc_percentage\": 100, \"grid_export_rates\": [0.25, 0.5, 0.75, 1.0], \"min_soc_deadline_datetime\": null, \"min_soc_max_duration_h\": null, \"charge_start_datetime\": null, \"soc_value_steps\": null, \"full_charge_soc_percentage\": 100, \"full_charge_allow_grid\": false, \"full_charge_completion\": \"soc\", \"full_charge_completed_measurement_key\": null, \"full_charge_hold_hours\": null, \"full_charge_max_hold_hours\": 12.0, \"reserve_soc_percentage\": null, \"reserve_soc_time_windows\": null}}}}",
+     "runtime": "{\"devices\": {\"batteries\": {\"b1\": {\"__model__\": \"BatteriesCommonSettings\", \"device_id\": \"b1\", \"capacity_estimation\": null, \"capacity_estimate\": null, \"battery_profile\": \"generic-lfp\", \"profile_adjustment\": {\"nominal_capacity_wh\": null, \"max_charge_power_w\": null, \"max_discharge_power_w\": null, \"full_charge_interval_days\": null, \"full_charge_detect_percentage\": null, \"charge_efficiency\": null, \"discharge_efficiency\": null}, \"levelized_cost_of_storage_amt_kwh\": 0.0, \"min_charge_power_w\": 50.0, \"charge_rates\": [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0], \"charge_power_step_w\": null, \"adapter_supports_discharge_limit\": false, \"adapter_supports_peak_shaving\": false, \"adapter_supports_pv_charge_limit\": false, \"discharge_rates\": [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0], \"pv_charge_switchable\": false, \"min_soc_percentage\": 0, \"max_soc_percentage\": 100, \"grid_export_rates\": [0.25, 0.5, 0.75, 1.0], \"min_soc_deadline_datetime\": null, \"min_soc_max_duration_h\": null, \"charge_start_datetime\": null, \"soc_value_steps\": null, \"full_charge_soc_percentage\": 100, \"full_charge_allow_grid\": false, \"full_charge_completion\": \"soc\", \"full_charge_completed_measurement_key\": null, \"full_charge_hold_hours\": null, \"full_charge_max_hold_hours\": 12.0, \"reserve_soc_percentage\": null, \"reserve_soc_time_windows\": null, \"reserve_mode\": \"window\"}}}}",
      "config_file_path": "<root>/EOS.config.json"
     }
    ]
@@ -4434,7 +4434,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     ["raised", "ValueError", "Error updating model: 1 validation error for DevicesCommonSettings\nbatteries\n  Value error, device_id 'b2' must match map key 'b1' [type=value_error, input_value={'b1': {'device_id': 'b2'}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error"],
@@ -4477,7 +4477,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     ["raised", "ValueError", "Error updating model: 1 validation error for DevicesCommonSettings\nbatteries.b1.min_soc_percentage\n  Input should be less than or equal to 100 [type=less_than_equal, input_value=200, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/less_than_equal"],
@@ -4520,7 +4520,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     ["raised", "ValueError", "Error updating model: 1 validation error for DevicesCommonSettings\nbatteries\n  Input should be a valid dictionary [type=dict_type, input_value=[{'device_id': 'b1'}], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/dict_type"],
@@ -4555,7 +4555,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     null,
@@ -4590,7 +4590,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     null,
@@ -4625,7 +4625,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     null,
@@ -4660,7 +4660,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     null,
@@ -4695,7 +4695,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     null,
@@ -4739,7 +4739,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     null,
@@ -4774,7 +4774,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     null,
@@ -4809,7 +4809,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     ["raised", "ValueError", "Error updating model: 1 validation error for GridConnectionSettings\nimport_limit_w\n  Input should be greater than 0 [type=greater_than, input_value=-1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than"],
@@ -4853,7 +4853,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     null,
@@ -4888,7 +4888,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     null,
@@ -4923,7 +4923,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     null,
@@ -4958,7 +4958,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     ["raised", "ValueError", "Error updating model: 1 validation error for ServerCommonSettings\nport\n  Value error, invalid literal for int() with base 10: 'x' [type=value_error, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error"],
@@ -4993,7 +4993,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     ["raised", "ValueError", "Error updating model: 1 validation error for ServerCommonSettings\nport\n  Value error, Server port number must be between 1024 and 49151. [type=value_error, input_value=-1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error"],
@@ -5028,7 +5028,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     null,
@@ -5069,11 +5069,11 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     null,
-    "{\"host\": \"127.0.0.1\", \"port\": 8600, \"verbose\": false, \"startup_eosdash\": true, \"eosdash_host\": \"127.0.0.1\", \"eosdash_port\": 8504, \"eosdash_public_url\": null, \"eosdash_supervise_interval_sec\": 10, \"run_as_user\": null, \"reload\": false}",
+    "{\"host\": \"127.0.0.1\", \"port\": 8600, \"verbose\": false, \"startup_eosdash\": true, \"eosdash_host\": \"127.0.0.1\", \"eosdash_port\": 8504, \"eosdash_public_url\": null, \"eosdash_supervise_interval_sec\": 10, \"run_as_user\": null, \"mdns_enabled\": true, \"mdns_host\": null, \"reload\": false}",
     {
      "load_error": false,
      "planning_block": null,
@@ -5108,7 +5108,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     null,
@@ -5143,7 +5143,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     ["raised", "ValueError", "Error updating model: 1 validation error for MeasurementCommonSettings\nload_emr_keys\n  Input should be a valid list [type=list_type, input_value='a', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type"],
@@ -5182,7 +5182,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     null,
@@ -5221,10 +5221,10 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
-    ["raised", "ValueError", "Error updating model: 1 validation error for AdapterCommonSettings\nprovider\n  Value error, Provider '['Nope']' is not a valid adapter provider: ['HomeAssistant', 'NodeRED']. [type=value_error, input_value=['Nope'], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error"],
+    ["raised", "ValueError", "Error updating model: 1 validation error for AdapterCommonSettings\nprovider\n  Value error, Provider '['Nope']' is not a valid adapter provider: ['HomeAssistant', 'NodeRED', 'MQTT']. [type=value_error, input_value=['Nope'], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error"],
     "null",
     {
      "load_error": false,
@@ -5260,7 +5260,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     null,
@@ -5299,7 +5299,7 @@
    },
    "result": [
     {
-     "cli": "{\"server\": {\"reload\": false}}",
+     "cli": "{}",
      "generation": 1
     },
     null,

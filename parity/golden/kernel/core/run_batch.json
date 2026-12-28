@@ -4,22 +4,22 @@
  "function": "parity.targets.kernelcore:run_batch",
  "description": "Direct calls on the problems of kernelscenarios, without the electricity of thermal devices: six plans each, no plan, a batch whose second plan fails by a division by zero (the totals of the first one are written), and totals of another width: the six values of a plan are written from the start of its row on, whatever the width (of seven columns the last one is kept, with three columns a plan overwrites the second half of the plan before; the rows to spare keep the values inside the array).",
  "reference": {
-  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
   "python": "3.13.13",
-  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "lock": "f4308e1a7c924b50e665dd134cec9d59c572392790a48d5d74553b9fb1c0676f",
   "libraries": {
    "numpy": "2.4.6",
    "numba": "0.68.1",
    "llvmlite": "0.50.0",
    "scipy": "1.17.1",
-   "pandas": "3.1.1",
+   "pandas": "3.1.2",
    "scikit-learn": "1.9.1",
    "statsmodels": "0.15.0",
-   "pvlib": "0.16.1",
+   "pvlib": "0.16.2",
    "pendulum": "3.3.0",
    "pydantic": "2.14.4",
    "pydantic-core": "2.50.5",
-   "fastapi": "0.162.0"
+   "fastapi": "0.168.4"
   },
   "platform": {
    "system": "Linux",
@@ -66,14 +66,14 @@
    },
    "result": null,
    "after": {
-    "totals": {"$nd": {"dtype": "<f8", "shape": [6, 6], "zlib": "eNpbfDSlZ/thc4cnVlHpm3yEHF6Z9X3qMjB2aO+u+2H08IMDAxqIEz5zQCTKyoFV8Pq3mqtCDrL+Ys1bl5g6NHx1nHkg/bMDw52ltwM218D1HV+6c6qjvK3D+QdeX3L4RRwmv10WkSZt4bBC2FRC4+xHDPOX8qhEbZxq4dD5i0P+5mFhB+ZziUK7lxg7qMgGTlu6EFN92+uQoA17zB2uPXndrRzA6/A67/qD1UImDoe9RdN4LT45fGlVTN46dSpcn7RGwUHuJZYOZYnaFVPrBBz2+acmp7WYOrRIezZMDPvssOP07AyWwwvh6gFdkWDq"}}
+    "totals": {"$nd": {"dtype": "<f8", "shape": [6, 6], "zlib": "eNpbfDSlZ/thc4cnVlHpm3yEHF6Z9X3qMjB2aO+u+2H08IMDAxqIEz5zQCTKyoFV8Pq3mqtCDrL+Ys1bl5g6NHx1nHkg/bMDw52ltwM218D1HV+6c6qjvK3D+QdeX3L4RRwmv10WkSZt4bBC2FRC4+xHDPOX8qhEbZxq4dD5i0P+5mFhB+ZziUK7lxg7qMgGTlu6EFO996OKhjpJS4eyTtUXr7fzOsgYljA3Jpk6bPi+MepL4WeHL62KyVunToXrO2pytvfWHCsHGb4Awc5CAQc7w0rPigYzh3gpjxnz/n9xkJB+X3b61kK4egAk3WD3"}}
    }
   },
   {
    "label": "rough: six plans",
    "args": {
     "scenario": "rough",
-    "soc_start": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "W5T1oSDQokAU2+x0VISuQI3SY85V8L5AB/Nu9QH+q0ADsPjJSTGxQA=="}},
+    "soc_start": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "W5T1oSDQokAU2+x0VISuQI3SY85V8L5AA91Z7CabrkADsPjJSTGxQA=="}},
     "plans_grid_charge": {"$nd": {"dtype": "<f8", "shape": [6, 3, 36], "zlib": "eNq1WGlQU1cURirIKC5sdkaUUCmL1qIsrTgiJyI1yq5VQcAFbbVWx6LIoiLgqFQcQUYQFDUCRi2CCjQQlMADBSkuFVSWhsii7CEsSYqtivZH5703czN33gu25w9z7j3r4/vOuRMtrX/lpos+n2cmBi1E1sUpWhd3iNTOtRj8cDLWeJrWx5QHF5fJ7+CJLguXygHW/TIJU7wRmyp9SaUcUP2ozlC7r/kgsK2H9Js/O7f0lZUMcPFJQeNf2hAtmnylH9B7Up/bE/Tj/vwaStf/XJrSENMCsx8udRDf7gL03iyz1XVp+m9q9mgdpD/b78lkj+ZlGw+NS+q4eOT5WHFI6jh/8p4t/5jsNOXBWOPiBMXXAp774bAzMjUdtSPxjMMxWyHjkLhGeYKTyfsK5FeE6nlx9aNxyX5QexwvSB3lF1s+aMonFN9MeEd5weRP9oGbD5rW+1/tISY/8i+Ot2z92fJPU52JXx+7h1Dcs+WLpoLuGab+SPuPrQ/FI45/KF7Z8gUXH3fPNi4TL9nmZ8Il034a63tO0/fkWN+DY+U/WifTO4yc66Qdbs6zfceROMfZo7jH7SemfKgfrm62/ET5Q+KSCYcoz9i+JzXda2geMj6uvv9rL22uDlvh5CIk9JoeNItXXifIc6djyxqdMl9pmi820jTt+Ugl1WcseWFreumrmdmdavFS9JR+1uNroWhKlZ++9hB1n2sVFTAp+iV4hiicK2xp3OhPLBls2D6gFl+su++IfV8l6PHvHbyzMRM6jrzWG+QoKD9uy856SRDN8xDfn64RlsUQfDU6R5VcB77igJiJ9j3QZjZ6dtQog/oO1SHW30xIlKrVXbIpcwEvqQHcDghiwLMNbAten7LYcZe2a9GdY2LTBn/dExy92KtQq1fvmjnH7ut8Yn7BnMYcw2bgbqt3Hx9xgtg6burdc4HPYHVi9oJNJXLI95yXq22sghK/+MYZnKdoHVS84Ahe/i/Nw9T9NDdJ+WPLdjV7O9dbQYJZw7AiUHtluNlNwlkkjkrYLaL6FWRt/t2+dxiKj4mcA1r7Ie8xx8HrdBUxyT9Z7KRTBxuj7Ka+HWiD6bzw7rywbiq+xw2+lHdTQueT3JH4GFfBAGe31FfVB+aKxFBzTh28OW9kcLG8C8q9b03Y3h4LM00MLn2/thT+kL53uOVI1x8ZmuWXJnhI6WL3Qi/DDhmke8tUyYd6IWBpmseS2k7Y+XaGVSi/Hj5NPnXhopEK1lt8GTft5BC0r7G836+gv1d5fZnvi/guaNi1xsLGH4/rLxKsW+eFS7D3kcYx4dzUAur/WRwVXcOLqsTaC1y7oirniIhz9nzXuxy6v+jrXYe32PSBbvvRbP46GveHThaGyaqfaczzrXsWehSPNoP3yJK8HlUFFBn5uOzUoeZprHx4dNH0nla4ECzfHnitGPwHZWHxf9PzNv3JA480NyU279NI6+X+oXIQWUhWnTZTQsZiZcYi7lmsvcOquE0DpfT3dy63KD8x/Ar48yx/XkeUU+fWHle5b87Q/QtNKvbGvHwE9jO/NXa0GgDuwsI+8LxN9RFYl8B9ENRK2eeYCH8wONAMywzNatbLh9Xq8bHZc+OYYzMYZCw76PZOCR+E34WEFb6g7N6EeoVf+aQbgpJ6OpoWdmL7Ge/dse3FhdtEU+PJER+dX2HzLK+MhsuxREqd6N3e2fi5XG1ZYCcOaIJH0l5pSWovfOCljm4oG8Lae7+Pm3A8gp5b8dlliRV7FdC9JTj5g5Du74jkz7xxti3wfLmAV9RWSON8yGEwQRoP+tNfT7w6pZoQJwUUZBnmESGLikxrHDshrbMqRDj4HGpXE66fPSkjhtZuE9yX9arNp/Wmupw1a5Xsf7dIP1BqNKuW3o8lVbsM03vAM9XlclYyATzt7uXx/XUwkuKwWi9XBRFLzvc9NVbC8cYdb5Mic6j5M/f9tP3B7vj9/g/+hU0c"}},
     "plans_discharge_limit": {"$nd": {"dtype": "<f8", "shape": [6, 3, 36], "zlib": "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"}},
     "plans_pv_charge": {"$nd": {"dtype": "<f8", "shape": [6, 3, 36], "zlib": "eNq9V8ERwzAIy2YenVUYwSP0+uiHqyzAIvn4agcihAD3eb7PXs/f9fdUz7N2Kv/MT3ZFuNCj/n6Vx2o8VfwsT9P7LN9dO7WOqnZdXlW4mB5u47zlMVt/WR67ea7yo+6bt/VX5WtKJ9U41H0lq6tq3Or5OM2T6r3belLp7e33pue8eg52+VT3ra5+uv1nKg+3OFT+VXNJda96696vvgdPz/HsfPHoz4Jfy53H3w7s4360j3g87G9yDnVm5xXhiv4QHic6c8QX4ZHhhPFbsv6M6MZyfDvBzXSM8Ps66wvll8XB6g/m07T3eqRrhhfZM/2y+nWWl3XWrxM+mT3Lwyb1h+o0/b/ECI9W+w7rIyhvXtSDN+csiwvlCdYpi4P4S/eB9QGMlxxr"}},
@@ -84,7 +84,7 @@
    },
    "result": null,
    "after": {
-    "totals": {"$nd": {"dtype": "<f8", "shape": [6, 6], "zlib": "eNqzn3zp9YpwbYfFXGkypdnv7aca8cz6mKDpcKbr6JmUx3ccGNCAwG9HxgsbtRw4Oxg3ash8tuc/pfjay0/D4Wr8TcPZMo8c3lVcnT7ZqguuT02jMKhTRNXh35bipVMK39lfeyPJUaCr7KAcwX9BxAJmfoItTH1I5EL9Fi0Nh/iN3ROmNn6x13jcXxs4S9WhVXP7Xp4Z9zHc89kue0FFuaFD1rMWLru7v+wlH7bWe07Wd2CK2/tBlf+hg5rzG1PhpQvh+nQyN0V+CjVweB39/OTCmk/2t5+pVwXE6DnoTNM/ob/micPLQy8/8F3cAFcPAGNpY2A="}}
+    "totals": {"$nd": {"dtype": "<f8", "shape": [6, 6], "zlib": "eNqzn3zp9YpwbYfFXGkypdnv7aca8cz6mKDpcKbr6JmUx3ccGNCAwG9HxgsbtRw4Oxg3ash8tuc/pfjay0/D4Wr8TcPZMo8c3lVcnT7ZqguuT02jMKhTRNXh35bipVMK39lfeyPJUaCr7KAcwX9BxAJmfoItTH1I5EL9Fi0Nh/iN3ROmNn6x13jcXxs4S9WhVXP7Xp4Z9zHc4zJDkl812cghZVnrvl1JP+zv2Rom/7xj4CB1+QhjAM8Th73BDmveys9E6HsX9j7ruKGDGGPk7yctn+zfxy6cLzPfwIFFyO6IsdFTB7+Lk4skjDfC1QMA/gxf2Q=="}}
    }
   },
   {

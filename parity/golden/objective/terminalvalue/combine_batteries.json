@@ -4,22 +4,22 @@
  "function": "akkudoktoreos.optimization.terminalvalue:combine_batteries",
  "description": "combine_batteries: no battery, one, several with random parameters, equal and different curves and levels, limit tables of different lengths (zip stops at the shortest), capacities of 0, inverters without power, without AC charge limit, an inverter of no battery, two inverters of one battery, a battery without inverter (KeyError, also after tuples of NaN charge levels).",
  "reference": {
-  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
   "python": "3.13.13",
-  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "lock": "f4308e1a7c924b50e665dd134cec9d59c572392790a48d5d74553b9fb1c0676f",
   "libraries": {
    "numpy": "2.4.6",
    "numba": "0.68.1",
    "llvmlite": "0.50.0",
    "scipy": "1.17.1",
-   "pandas": "3.1.1",
+   "pandas": "3.1.2",
    "scikit-learn": "1.9.1",
    "statsmodels": "0.15.0",
-   "pvlib": "0.16.1",
+   "pvlib": "0.16.2",
    "pendulum": "3.3.0",
    "pydantic": "2.14.4",
    "pydantic-core": "2.50.5",
-   "fastapi": "0.162.0"
+   "fastapi": "0.168.4"
   },
   "platform": {
    "system": "Linux",
@@ -54,7 +54,8 @@
       "ac_to_dc_efficiency_curve": null,
       "max_ac_charge_power_w": {"$f64": "40994862bf82f0dd", "repr": "1618.0964336833488"},
       "ac_charge_limits_total_charge": false,
-      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"},
+      "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
      }
     ]
    },
@@ -112,7 +113,8 @@
       "ac_to_dc_efficiency_curve": null,
       "max_ac_charge_power_w": {"$f64": "409d4df87eac6d85", "repr": "1875.49267072123"},
       "ac_charge_limits_total_charge": false,
-      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"},
+      "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
      }
     ]
    },
@@ -160,7 +162,8 @@
      "ac_to_dc_efficiency_curve": null,
      "max_ac_charge_power_w": {"$f64": "409d4df87eac6d85", "repr": "1875.49267072123"},
      "ac_charge_limits_total_charge": false,
-     "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+     "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"},
+     "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
     }
    ]
   },
@@ -293,7 +296,8 @@
       "ac_to_dc_efficiency_curve": null,
       "max_ac_charge_power_w": {"$f64": "40aacc9804bfa722", "repr": "3430.2969112292785"},
       "ac_charge_limits_total_charge": false,
-      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"},
+      "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
      },
      {
       "max_power_w": {"$f64": "40b30044ac060053", "repr": "4864.268249869422"},
@@ -304,7 +308,8 @@
       "ac_to_dc_efficiency_curve": null,
       "max_ac_charge_power_w": {"$f64": "409720de31545d84", "repr": "1480.2169850523069"},
       "ac_charge_limits_total_charge": false,
-      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"},
+      "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
      }
     ]
    },
@@ -352,7 +357,8 @@
      "ac_to_dc_efficiency_curve": null,
      "max_ac_charge_power_w": {"$f64": "40b32e838eb4eaf2", "repr": "4910.513896281585"},
      "ac_charge_limits_total_charge": false,
-     "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+     "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb7", "repr": "0.05999999999999999"},
+     "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
     }
    ]
   },
@@ -439,7 +445,8 @@
       "ac_to_dc_efficiency_curve": null,
       "max_ac_charge_power_w": {"$f64": "40adb46dd71db275", "repr": "3802.2145318298667"},
       "ac_charge_limits_total_charge": false,
-      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"},
+      "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
      },
      {
       "max_power_w": {"$f64": "40bc051db8a350ef", "repr": "7173.116098601588"},
@@ -450,7 +457,8 @@
       "ac_to_dc_efficiency_curve": null,
       "max_ac_charge_power_w": {"$f64": "409025d8d68f5509", "repr": "1033.4617559810306"},
       "ac_charge_limits_total_charge": false,
-      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"},
+      "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
      },
      {
       "max_power_w": {"$f64": "40b082c0ef3b7ee0", "repr": "4226.7536503968"},
@@ -461,7 +469,8 @@
       "ac_to_dc_efficiency_curve": null,
       "max_ac_charge_power_w": {"$f64": "409e466991dc7d18", "repr": "1937.6030954791404"},
       "ac_charge_limits_total_charge": false,
-      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"},
+      "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
      }
     ]
    },
@@ -509,7 +518,8 @@
      "ac_to_dc_efficiency_curve": null,
      "max_ac_charge_power_w": {"$f64": "40b66bd15005f880", "repr": "5739.817627309007"},
      "ac_charge_limits_total_charge": false,
-     "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+     "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"},
+     "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
     }
    ]
   },
@@ -596,7 +606,8 @@
       "ac_to_dc_efficiency_curve": null,
       "max_ac_charge_power_w": {"$f64": "409fcf4c710c1a6c", "repr": "2035.824649991143"},
       "ac_charge_limits_total_charge": false,
-      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"},
+      "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
      }
     ]
    },
@@ -688,7 +699,8 @@
       "ac_to_dc_efficiency_curve": null,
       "max_ac_charge_power_w": {"$f64": "40b2bbcd959984da", "repr": "4795.803063960013"},
       "ac_charge_limits_total_charge": false,
-      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"},
+      "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
      },
      {
       "max_power_w": {"$f64": "40ade17c17c9c885", "repr": "3824.7423689896846"},
@@ -699,7 +711,8 @@
       "ac_to_dc_efficiency_curve": null,
       "max_ac_charge_power_w": {"$f64": "40a7448e000a29fd", "repr": "2978.2773440529113"},
       "ac_charge_limits_total_charge": false,
-      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"},
+      "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
      },
      {
       "max_power_w": {"$f64": "40bbb598f88581e3", "repr": "7093.597542137347"},
@@ -710,7 +723,8 @@
       "ac_to_dc_efficiency_curve": null,
       "max_ac_charge_power_w": {"$f64": "409d5dd07d4f7310", "repr": "1879.4536030210475"},
       "ac_charge_limits_total_charge": false,
-      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"},
+      "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
      }
     ]
    },
@@ -758,7 +772,8 @@
      "ac_to_dc_efficiency_curve": null,
      "max_ac_charge_power_w": {"$f64": "40b2f9bb1f58f1c2", "repr": "4857.730947073958"},
      "ac_charge_limits_total_charge": false,
-     "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+     "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"},
+     "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
     }
    ]
   },
@@ -1271,7 +1286,8 @@
       ],
       "max_ac_charge_power_w": {"$f64": "4091601e993f1ee0", "repr": "1112.029881464252"},
       "ac_charge_limits_total_charge": false,
-      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"},
+      "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
      },
      {
       "max_power_w": {"$f64": "40b3b8df6f10f968", "repr": "5048.87278848733"},
@@ -1308,7 +1324,8 @@
       ],
       "max_ac_charge_power_w": {"$f64": "40a394c26b0cb7a7", "repr": "2506.3797229742227"},
       "ac_charge_limits_total_charge": true,
-      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"},
+      "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
      },
      {
       "max_power_w": {"$f64": "40c0651f37ae1044", "repr": "8394.243886716788"},
@@ -1345,7 +1362,8 @@
       ],
       "max_ac_charge_power_w": {"$f64": "409ad8d4abcdc510", "repr": "1718.207686629441"},
       "ac_charge_limits_total_charge": false,
-      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"},
+      "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
      }
     ]
    },
@@ -1541,7 +1559,8 @@
      ],
      "max_ac_charge_power_w": {"$f64": "40b4d89e06c994d0", "repr": "5336.617291067916"},
      "ac_charge_limits_total_charge": true,
-     "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+     "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"},
+     "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
     }
    ]
   },
@@ -2038,7 +2057,8 @@
       ],
       "max_ac_charge_power_w": {"$f64": "4091601e993f1ee0", "repr": "1112.029881464252"},
       "ac_charge_limits_total_charge": false,
-      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"},
+      "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
      },
      {
       "max_power_w": {"$f64": "40b3b8df6f10f968", "repr": "5048.87278848733"},
@@ -2062,7 +2082,8 @@
       ],
       "max_ac_charge_power_w": {"$f64": "40a394c26b0cb7a7", "repr": "2506.3797229742227"},
       "ac_charge_limits_total_charge": true,
-      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"},
+      "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
      },
      {
       "max_power_w": {"$f64": "40c0651f37ae1044", "repr": "8394.243886716788"},
@@ -2099,7 +2120,8 @@
       ],
       "max_ac_charge_power_w": null,
       "ac_charge_limits_total_charge": false,
-      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"},
+      "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
      }
     ]
    },
@@ -2266,7 +2288,8 @@
      ],
      "max_ac_charge_power_w": null,
      "ac_charge_limits_total_charge": true,
-     "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+     "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"},
+     "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
     }
    ]
   },
@@ -2426,7 +2449,8 @@
       ],
       "max_ac_charge_power_w": {"$f64": "4091601e993f1ee0", "repr": "1112.029881464252"},
       "ac_charge_limits_total_charge": false,
-      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"},
+      "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
      },
      {
       "max_power_w": {"$f64": "40b3b8df6f10f968", "repr": "5048.87278848733"},
@@ -2463,7 +2487,8 @@
       ],
       "max_ac_charge_power_w": {"$f64": "40a394c26b0cb7a7", "repr": "2506.3797229742227"},
       "ac_charge_limits_total_charge": true,
-      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"},
+      "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
      }
     ]
    },
@@ -2560,7 +2585,8 @@
      ],
      "max_ac_charge_power_w": {"$f64": "40ac44d1b7ac4717", "repr": "3618.4096044384746"},
      "ac_charge_limits_total_charge": true,
-     "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+     "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb6", "repr": "0.059999999999999984"},
+     "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
     }
    ]
   },
@@ -2647,7 +2673,8 @@
       "ac_to_dc_efficiency_curve": null,
       "max_ac_charge_power_w": {"$f64": "40b2754c039d1ac4", "repr": "4725.296930140528"},
       "ac_charge_limits_total_charge": false,
-      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"},
+      "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
      },
      {
       "max_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
@@ -2658,7 +2685,8 @@
       "ac_to_dc_efficiency_curve": null,
       "max_ac_charge_power_w": {"$f64": "40b0d41857d32168", "repr": "4308.0950900990065"},
       "ac_charge_limits_total_charge": false,
-      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"},
+      "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
      }
     ]
    },
@@ -2706,7 +2734,8 @@
      "ac_to_dc_efficiency_curve": null,
      "max_ac_charge_power_w": {"$f64": "40c1a4b22db81e16", "repr": "9033.392020239535"},
      "ac_charge_limits_total_charge": false,
-     "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+     "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"},
+     "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
     }
    ]
   },
@@ -2827,7 +2856,8 @@
       "ac_to_dc_efficiency_curve": null,
       "max_ac_charge_power_w": {"$f64": "40901f5f2aef3af0", "repr": "1031.8429372195933"},
       "ac_charge_limits_total_charge": false,
-      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"},
+      "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
      },
      {
       "max_power_w": {"$f64": "40bf16eadb247d51", "repr": "7958.917406349749"},
@@ -2838,7 +2868,8 @@
       "ac_to_dc_efficiency_curve": null,
       "max_ac_charge_power_w": {"$f64": "40b2c661ac6c44e2", "repr": "4806.381537215058"},
       "ac_charge_limits_total_charge": false,
-      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"},
+      "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
      },
      {
       "max_power_w": {"$f64": "40adc86b8d40341e", "repr": "3812.210062033045"},
@@ -2849,7 +2880,8 @@
       "ac_to_dc_efficiency_curve": null,
       "max_ac_charge_power_w": {"$f64": "40b324301f07f023", "repr": "4900.187973495605"},
       "ac_charge_limits_total_charge": false,
-      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"},
+      "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
      }
     ]
    },
@@ -2897,7 +2929,8 @@
      "ac_to_dc_efficiency_curve": null,
      "max_ac_charge_power_w": {"$f64": "40c4f934cb1801e0", "repr": "10738.412447930255"},
      "ac_charge_limits_total_charge": false,
-     "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+     "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"},
+     "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
     }
    ]
   },
@@ -2984,7 +3017,8 @@
       "ac_to_dc_efficiency_curve": null,
       "max_ac_charge_power_w": {"$f64": "40a65a2012695cef", "repr": "2861.0626404691643"},
       "ac_charge_limits_total_charge": false,
-      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"},
+      "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
      },
      {
       "max_power_w": {"$f64": "40b0329ed0ff87fe", "repr": "4146.620376558973"},
@@ -2995,7 +3029,8 @@
       "ac_to_dc_efficiency_curve": null,
       "max_ac_charge_power_w": {"$f64": "40a861bcd6be596b", "repr": "3120.8688258632806"},
       "ac_charge_limits_total_charge": false,
-      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"},
+      "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
      }
     ]
    },
@@ -3043,7 +3078,8 @@
      "ac_to_dc_efficiency_curve": null,
      "max_ac_charge_power_w": {"$f64": "40b75dee7493db2d", "repr": "5981.931466332445"},
      "ac_charge_limits_total_charge": false,
-     "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+     "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"},
+     "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
     }
    ]
   },
@@ -3130,7 +3166,8 @@
       "ac_to_dc_efficiency_curve": null,
       "max_ac_charge_power_w": {"$f64": "40ae0e6f46f5a3c3", "repr": "3847.2173382532505"},
       "ac_charge_limits_total_charge": false,
-      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"},
+      "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
      },
      {
       "max_power_w": {"$f64": "40bb843377fa0a8a", "repr": "7044.201049449513"},
@@ -3141,7 +3178,8 @@
       "ac_to_dc_efficiency_curve": null,
       "max_ac_charge_power_w": {"$f64": "40b35d41e9b0c5b1", "repr": "4957.257472084298"},
       "ac_charge_limits_total_charge": false,
-      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"},
+      "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
      }
     ]
    },
@@ -3189,7 +3227,8 @@
      "ac_to_dc_efficiency_curve": null,
      "max_ac_charge_power_w": {"$f64": "40c1323cc695cbc9", "repr": "8804.474810337548"},
      "ac_charge_limits_total_charge": false,
-     "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+     "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"},
+     "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
     }
    ]
   },
@@ -3276,7 +3315,8 @@
       "ac_to_dc_efficiency_curve": null,
       "max_ac_charge_power_w": {"$f64": "40b33e777912b643", "repr": "4926.466691178796"},
       "ac_charge_limits_total_charge": false,
-      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"},
+      "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
      },
      {
       "max_power_w": {"$f64": "40b0749945ad676a", "repr": "4212.598719442127"},
@@ -3287,7 +3327,8 @@
       "ac_to_dc_efficiency_curve": null,
       "max_ac_charge_power_w": {"$f64": "40abc786dec7d09b", "repr": "3555.763418430533"},
       "ac_charge_limits_total_charge": false,
-      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"},
+      "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
      }
     ]
    },
@@ -3335,7 +3376,8 @@
      "ac_to_dc_efficiency_curve": null,
      "max_ac_charge_power_w": {"$f64": "40c0911d743b4f48", "repr": "8482.230109609329"},
      "ac_charge_limits_total_charge": false,
-     "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+     "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"},
+     "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
     }
    ]
   },
@@ -3490,7 +3532,8 @@
       "ac_to_dc_efficiency_curve": null,
       "max_ac_charge_power_w": {"$f64": "40b23762da67d8a2", "repr": "4663.386145105733"},
       "ac_charge_limits_total_charge": false,
-      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"},
+      "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
      },
      {
       "max_power_w": {"$f64": "40b77321a4d7b9e2", "repr": "6003.131421549684"},
@@ -3501,7 +3544,8 @@
       "ac_to_dc_efficiency_curve": null,
       "max_ac_charge_power_w": {"$f64": "40a4b58a5e924d34", "repr": "2650.7702527732126"},
       "ac_charge_limits_total_charge": false,
-      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"},
+      "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
      },
      {
       "max_power_w": {"$f64": "40c183cb31ae1ad5", "repr": "8967.58745361624"},
@@ -3512,7 +3556,8 @@
       "ac_to_dc_efficiency_curve": null,
       "max_ac_charge_power_w": {"$f64": "40a3fa71d71eea02", "repr": "2557.222344366136"},
       "ac_charge_limits_total_charge": false,
-      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"},
+      "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
      },
      {
       "max_power_w": {"$f64": "40c167623bb3a2ce", "repr": "8910.767446951384"},
@@ -3523,7 +3568,8 @@
       "ac_to_dc_efficiency_curve": null,
       "max_ac_charge_power_w": {"$f64": "40a1ad9b67837794", "repr": "2262.8035241206617"},
       "ac_charge_limits_total_charge": false,
-      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"},
+      "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
      }
     ]
    },
@@ -3571,7 +3617,8 @@
      "ac_to_dc_efficiency_curve": null,
      "max_ac_charge_power_w": {"$f64": "40c7b31754811804", "repr": "12134.182266365744"},
      "ac_charge_limits_total_charge": false,
-     "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+     "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"},
+     "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
     }
    ]
   },
@@ -3692,7 +3739,8 @@
       "ac_to_dc_efficiency_curve": null,
       "max_ac_charge_power_w": {"$f64": "40afaf0d46ad28eb", "repr": "4055.5259298431824"},
       "ac_charge_limits_total_charge": false,
-      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"},
+      "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
      },
      {
       "max_power_w": {"$f64": "40b325ad54319e0a", "repr": "4901.677065945705"},
@@ -3703,7 +3751,8 @@
       "ac_to_dc_efficiency_curve": null,
       "max_ac_charge_power_w": {"$f64": "40a5b14cf1166657", "repr": "2776.650276851647"},
       "ac_charge_limits_total_charge": false,
-      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"},
+      "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
      },
      {
       "max_power_w": {"$f64": "40c20fcccfb42296", "repr": "9247.60008861245"},
@@ -3714,7 +3763,8 @@
       "ac_to_dc_efficiency_curve": null,
       "max_ac_charge_power_w": {"$f64": "40add768a42c104e", "repr": "3819.7043775339034"},
       "ac_charge_limits_total_charge": false,
-      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"},
+      "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
      }
     ]
    },
@@ -3762,7 +3812,8 @@
      "ac_to_dc_efficiency_curve": null,
      "max_ac_charge_power_w": {"$f64": "40c4cdf0b6fbe7e4", "repr": "10651.880584228733"},
      "ac_charge_limits_total_charge": false,
-     "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+     "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"},
+     "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
     }
    ]
   },
@@ -3949,7 +4000,8 @@
       "ac_to_dc_efficiency_curve": null,
       "max_ac_charge_power_w": {"$f64": "40a14e222062e958", "repr": "2215.0666533384174"},
       "ac_charge_limits_total_charge": false,
-      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"}
+      "dc_to_ac_efficiency_reference_load_fraction": {"$f64": "3faeb851eb851eb8", "repr": "0.06"},
+      "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"}
      }
     ]
    },

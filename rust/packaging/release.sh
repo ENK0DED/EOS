@@ -9,7 +9,7 @@ fi
 mkdir -- "$1"
 out=$(realpath -- "$1")
 cd "$(dirname "$0")/../.."
-export UV_PROJECT_ENVIRONMENT="${UV_PROJECT_ENVIRONMENT:-$HOME/.cache/eos-venv}"
+export UV_PROJECT_ENVIRONMENT="${UV_PROJECT_ENVIRONMENT:-$HOME/.cache/eos-venv-d7ec2cbe}"
 revision=$(git rev-parse HEAD)
 echo "Preparing Wattwerk revision $revision"
 work=$(mktemp -d /var/tmp/wattwerk-release.XXXXXXXX)

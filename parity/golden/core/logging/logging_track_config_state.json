@@ -4,22 +4,22 @@
  "function": "parity.targets.corelogging:logging_track_config_state",
  "description": "logging_track_config with recording loggers: paths, levels from the settings and the environment, invalid levels (and the console level in the file message), handler ids (0 is no handler), failing removals, with and without file.",
  "reference": {
-  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
   "python": "3.13.13",
-  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "lock": "f4308e1a7c924b50e665dd134cec9d59c572392790a48d5d74553b9fb1c0676f",
   "libraries": {
    "numpy": "2.4.6",
    "numba": "0.68.1",
    "llvmlite": "0.50.0",
    "scipy": "1.17.1",
-   "pandas": "3.1.1",
+   "pandas": "3.1.2",
    "scikit-learn": "1.9.1",
    "statsmodels": "0.15.0",
-   "pvlib": "0.16.1",
+   "pvlib": "0.16.2",
    "pendulum": "3.3.0",
    "pydantic": "2.14.4",
    "pydantic-core": "2.50.5",
-   "fastapi": "0.162.0"
+   "fastapi": "0.168.4"
   },
   "platform": {
    "system": "Linux",
@@ -60,6 +60,7 @@
       "stderr",
       {
        "backtrace": "True",
+       "diagnose": "False",
        "enqueue": "True",
        "level": "DEBUG"
       },
@@ -70,6 +71,7 @@
       "/var/log/eos.json",
       {
        "backtrace": "True",
+       "diagnose": "False",
        "enqueue": "True",
        "level": "INFO",
        "retention": "3 days",
@@ -169,6 +171,7 @@
       "stderr",
       {
        "backtrace": "True",
+       "diagnose": "False",
        "enqueue": "True",
        "level": "INFO"
       },
@@ -241,6 +244,7 @@
       "stderr",
       {
        "backtrace": "True",
+       "diagnose": "False",
        "enqueue": "True",
        "level": "WARNING"
       },
@@ -251,6 +255,7 @@
       "/l.json",
       {
        "backtrace": "True",
+       "diagnose": "False",
        "enqueue": "True",
        "level": "WARNING",
        "retention": "3 days",
@@ -300,8 +305,8 @@
      ]
     ],
     "error": null,
-    "console_level": "WARNING",
-    "file_level": "WARNING",
+    "console_level": null,
+    "file_level": null,
     "console_handler_id": 5,
     "file_handler_id": 6
    }
@@ -322,15 +327,11 @@
    "result": {
     "calls": [
      [
-      "error",
-      "Invalid console log level 'None - forced to INFO'.",
-      []
-     ],
-     [
       "add",
       "stderr",
       {
        "backtrace": "True",
+       "diagnose": "False",
        "enqueue": "True",
        "level": "INFO"
       },
@@ -377,7 +378,7 @@
      ]
     ],
     "error": null,
-    "console_level": "INFO",
+    "console_level": null,
     "file_level": null,
     "console_handler_id": 5,
     "file_handler_id": null
@@ -405,6 +406,7 @@
       "stderr",
       {
        "backtrace": "True",
+       "diagnose": "False",
        "enqueue": "True",
        "level": "ERROR"
       },
@@ -415,6 +417,7 @@
       "/l.json",
       {
        "backtrace": "True",
+       "diagnose": "False",
        "enqueue": "True",
        "level": "ERROR",
        "retention": "3 days",
@@ -464,8 +467,8 @@
      ]
     ],
     "error": null,
-    "console_level": "ERROR",
-    "file_level": "ERROR",
+    "console_level": "",
+    "file_level": "",
     "console_handler_id": 5,
     "file_handler_id": 6
    }
@@ -486,30 +489,22 @@
    "result": {
     "calls": [
      [
-      "error",
-      "Invalid console log level 'info - forced to INFO'.",
-      []
-     ],
-     [
       "add",
       "stderr",
       {
        "backtrace": "True",
+       "diagnose": "False",
        "enqueue": "True",
        "level": "INFO"
       },
       5
      ],
      [
-      "error",
-      "Invalid file log level 'INFO' - forced to INFO.",
-      []
-     ],
-     [
       "add",
       "/l.json",
       {
        "backtrace": "True",
+       "diagnose": "False",
        "enqueue": "True",
        "level": "INFO",
        "retention": "3 days",
@@ -559,8 +554,8 @@
      ]
     ],
     "error": null,
-    "console_level": "INFO",
-    "file_level": "INFO",
+    "console_level": null,
+    "file_level": null,
     "console_handler_id": 5,
     "file_handler_id": 6
    }
@@ -584,7 +579,7 @@
      ["remove", 2],
      [
       "error",
-      "Invalid console log level 'VERBOSE - forced to INFO'.",
+      "Invalid console log level 'VERBOSE' - forced to INFO.",
       []
      ],
      [
@@ -592,6 +587,7 @@
       "stderr",
       {
        "backtrace": "True",
+       "diagnose": "False",
        "enqueue": "True",
        "level": "INFO"
       },
@@ -602,6 +598,7 @@
       "/l.json",
       {
        "backtrace": "True",
+       "diagnose": "False",
        "enqueue": "True",
        "level": "INFO",
        "retention": "3 days",
@@ -651,7 +648,7 @@
      ]
     ],
     "error": null,
-    "console_level": "INFO",
+    "console_level": "VERBOSE",
     "file_level": "INFO",
     "console_handler_id": 3,
     "file_handler_id": 4
@@ -679,6 +676,7 @@
       "stderr",
       {
        "backtrace": "True",
+       "diagnose": "False",
        "enqueue": "True",
        "level": "DEBUG"
       },
@@ -686,7 +684,7 @@
      ],
      [
       "error",
-      "Invalid file log level 'DEBUG' - forced to INFO.",
+      "Invalid file log level 'SUCCESS' - forced to INFO.",
       []
      ],
      [
@@ -694,6 +692,7 @@
       "/l.json",
       {
        "backtrace": "True",
+       "diagnose": "False",
        "enqueue": "True",
        "level": "INFO",
        "retention": "3 days",
@@ -744,7 +743,7 @@
     ],
     "error": null,
     "console_level": "DEBUG",
-    "file_level": "INFO",
+    "file_level": "SUCCESS",
     "console_handler_id": 3,
     "file_handler_id": 4
    }
@@ -768,7 +767,7 @@
      ["remove", 2],
      [
       "error",
-      "Invalid console log level 'x - forced to INFO'.",
+      "Invalid console log level 'x' - forced to INFO.",
       []
      ],
      [
@@ -776,6 +775,7 @@
       "stderr",
       {
        "backtrace": "True",
+       "diagnose": "False",
        "enqueue": "True",
        "level": "INFO"
       },
@@ -783,7 +783,7 @@
      ],
      [
       "error",
-      "Invalid file log level 'INFO' - forced to INFO.",
+      "Invalid file log level 'y' - forced to INFO.",
       []
      ],
      [
@@ -791,6 +791,7 @@
       "/l.json",
       {
        "backtrace": "True",
+       "diagnose": "False",
        "enqueue": "True",
        "level": "INFO",
        "retention": "3 days",
@@ -840,8 +841,8 @@
      ]
     ],
     "error": null,
-    "console_level": "INFO",
-    "file_level": "INFO",
+    "console_level": "x",
+    "file_level": "y",
     "console_handler_id": 3,
     "file_handler_id": 4
    }
@@ -868,6 +869,7 @@
       "stderr",
       {
        "backtrace": "True",
+       "diagnose": "False",
        "enqueue": "True",
        "level": "INFO"
       },
@@ -942,6 +944,7 @@
       "stderr",
       {
        "backtrace": "True",
+       "diagnose": "False",
        "enqueue": "True",
        "level": "INFO"
       },
@@ -1014,6 +1017,7 @@
       "stderr",
       {
        "backtrace": "True",
+       "diagnose": "False",
        "enqueue": "True",
        "level": "INFO"
       },
@@ -1024,6 +1028,7 @@
       "/l.json",
       {
        "backtrace": "True",
+       "diagnose": "False",
        "enqueue": "True",
        "level": "INFO",
        "retention": "3 days",
@@ -1111,6 +1116,7 @@
       "stderr",
       {
        "backtrace": "True",
+       "diagnose": "False",
        "enqueue": "True",
        "level": "INFO"
       },
@@ -1121,6 +1127,7 @@
       "/l.json",
       {
        "backtrace": "True",
+       "diagnose": "False",
        "enqueue": "True",
        "level": "INFO",
        "retention": "3 days",
@@ -1202,6 +1209,7 @@
       "stderr",
       {
        "backtrace": "True",
+       "diagnose": "False",
        "enqueue": "True",
        "level": "TRACE"
       },
@@ -1212,6 +1220,7 @@
       ".",
       {
        "backtrace": "True",
+       "diagnose": "False",
        "enqueue": "True",
        "level": "CRITICAL",
        "retention": "3 days",
@@ -1289,6 +1298,7 @@
       "stderr",
       {
        "backtrace": "True",
+       "diagnose": "False",
        "enqueue": "True",
        "level": "INFO"
       },
@@ -1299,6 +1309,7 @@
       "logs/x",
       {
        "backtrace": "True",
+       "diagnose": "False",
        "enqueue": "True",
        "level": "INFO",
        "retention": "3 days",

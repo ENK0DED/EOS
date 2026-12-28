@@ -1,7 +1,7 @@
 """Golden cases of the pandas date and time scalars as EOS uses them.
 
 ``Timestamp``, ``Timedelta``, the offsets of fixed length, ``Day`` and
-``DateOffset(days=n)``, ``to_offset``, and their arithmetic (pandas 3.1.1).
+``DateOffset(days=n)``, ``to_offset``, and their arithmetic (pandas 3.1.2).
 
 The codec does not carry date-times, so every case calls a wrapper of this module that
 takes descriptors (plain dicts, see ``decode``) and returns one (see ``encode``). The
@@ -45,7 +45,7 @@ from pandas.tseries.frequencies import to_offset as pd_to_offset
 from parity.case import Case
 from parity.targets import datetimeutil as dtu_target
 
-VERSIONS = {"pandas": "3.1.1", "numpy": "2.4.6", "tzdata": "2026.3"}
+VERSIONS = {"pandas": "3.1.2", "numpy": "2.4.6", "tzdata": "2026.3"}
 
 SEED = 20261212
 

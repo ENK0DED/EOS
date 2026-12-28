@@ -4,22 +4,22 @@
  "function": "parity.targets.providersettings:describe",
  "description": "model_fields and model_computed_fields of each model: defaults, factories, constraints, descriptions, examples and json_schema_extra, validators by name.",
  "reference": {
-  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
   "python": "3.13.13",
-  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "lock": "f4308e1a7c924b50e665dd134cec9d59c572392790a48d5d74553b9fb1c0676f",
   "libraries": {
    "numpy": "2.4.6",
    "numba": "0.68.1",
    "llvmlite": "0.50.0",
    "scipy": "1.17.1",
-   "pandas": "3.1.1",
+   "pandas": "3.1.2",
    "scikit-learn": "1.9.1",
    "statsmodels": "0.15.0",
-   "pvlib": "0.16.1",
+   "pvlib": "0.16.2",
    "pendulum": "3.3.0",
    "pydantic": "2.14.4",
    "pydantic-core": "2.50.5",
-   "fastapi": "0.162.0"
+   "fastapi": "0.168.4"
   },
   "platform": {
    "system": "Linux",
@@ -81,7 +81,7 @@
       "examples": null,
       "deprecated": null,
       "json_schema_extra": {
-       "description": "Bidding Zone: 'AT', 'BE', 'CH', 'CZ', 'DE-LU', 'DE-AT-LU', 'DK1', 'DK2', 'FR', 'HU', 'IT-NORTH', 'NL', 'NO2', 'PL', 'SE4' or 'SI'",
+       "description": "Bidding Zone: 'AT', 'BE', 'CH', 'CZ', 'DE-LU', 'DE-AT-LU', 'DK1', 'DK2', 'FR', 'HR', 'HU', 'IT-NORTH', 'NL', 'NO2', 'PL', 'SE4' or 'SI'",
        "examples": ["list", "AT"]
       },
       "exclude": false,
@@ -143,12 +143,12 @@
           "list",
           {
            "start_time": "00:00",
-           "duration": "8 hours",
+           "end_time": "08:00",
            "value": {"$f64": "3fd26e978d4fdf3b", "repr": "0.288"}
           },
           {
            "start_time": "08:00",
-           "duration": "16 hours",
+           "end_time": "00:00",
            "value": {"$f64": "3fd5c28f5c28f5c3", "repr": "0.34"}
           }
          ]
@@ -708,12 +708,12 @@
           "list",
           {
            "start_time": "00:00",
-           "duration": "8 hours",
+           "end_time": "08:00",
            "value": {"$f64": "3f6797cc39ffd60f", "repr": "0.00288"}
           },
           {
            "start_time": "08:00",
-           "duration": "16 hours",
+           "end_time": "00:00",
            "value": {"$f64": "3f6bda5119ce075f", "repr": "0.0034"}
           }
          ]
@@ -759,7 +759,7 @@
           "list",
           {
            "start_time": "00:00",
-           "duration": "24 hours",
+           "end_time": "00:00",
            "value": {"$f64": "4033000000000000", "repr": "19.0"}
           }
          ]
@@ -797,7 +797,7 @@
       "examples": null,
       "deprecated": null,
       "json_schema_extra": {
-       "description": "Sequence of time windows defining the total deduction from feed-in energy per Wh [amount/Wh]. This is the accumulation of all fixed per-Wh charges deducted from feed-in energy - such as metering fees or grid-operator handling charges - into a single amount. Applied after the percentage-based deduction, i.e. it reduces the price by a flat amount per Wh rather than by a share of the raw price. If not provided, no fixed per-kWh feed-in fee is applied.",
+       "description": "Sequence of time windows defining the total deduction from feed-in energy per kWh [amount/kWh]. This is the accumulation of all fixed per-kWh charges deducted from feed-in energy - such as metering fees or grid-operator handling charges - into a single amount. Applied after the percentage-based deduction, i.e. it reduces the price by a flat amount per kWh rather than by a share of the raw price. If not provided, no fixed per-kWh feed-in fee is applied.",
        "examples": [
         "list",
         {
@@ -805,12 +805,12 @@
           "list",
           {
            "start_time": "00:00",
-           "duration": "8 hours",
+           "end_time": "08:00",
            "value": {"$f64": "3f6797cc39ffd60f", "repr": "0.00288"}
           },
           {
            "start_time": "08:00",
-           "duration": "16 hours",
+           "end_time": "00:00",
            "value": {"$f64": "3f6bda5119ce075f", "repr": "0.0034"}
           }
          ]
@@ -856,7 +856,7 @@
           "list",
           {
            "start_time": "00:00",
-           "duration": "24 hours",
+           "end_time": "00:00",
            "value": {"$f64": "4033000000000000", "repr": "19.0"}
           }
          ]
@@ -1242,7 +1242,7 @@
       "examples": null,
       "deprecated": null,
       "json_schema_extra": {
-       "description": "Bidding Zone: 'AT', 'BE', 'CH', 'CZ', 'DE-LU', 'DE-AT-LU', 'DK1', 'DK2', 'FR', 'HU', 'IT-NORTH', 'NL', 'NO2', 'PL', 'SE4' or 'SI'",
+       "description": "Bidding Zone: 'AT', 'BE', 'CH', 'CZ', 'DE-LU', 'DE-AT-LU', 'DK1', 'DK2', 'FR', 'HR', 'HU', 'IT-NORTH', 'NL', 'NO2', 'PL', 'SE4' or 'SI'",
        "examples": ["list", "DE-LU"]
       },
       "exclude": false,
@@ -1304,12 +1304,12 @@
           "list",
           {
            "start_time": "00:00",
-           "duration": "8 hours",
+           "end_time": "08:00",
            "value": {"$f64": "3f9cac083126e979", "repr": "0.028"}
           },
           {
            "start_time": "08:00",
-           "duration": "16 hours",
+           "end_time": "00:00",
            "value": {"$f64": "3fa16872b020c49c", "repr": "0.034"}
           }
          ]
@@ -1386,7 +1386,7 @@
       "deprecated": null,
       "json_schema_extra": {
        "description": "JSON string, dictionary of feed in tariff forecast value lists.",
-       "examples": ["list", "{\"fead_in_tariff_wh\": [0.000078, 0.000078, 0.000023]}"]
+       "examples": ["list", "{\"feed_in_tariff_wh\": [0.000078, 0.000078, 0.000023]}"]
       },
       "exclude": false,
       "frozen": false,

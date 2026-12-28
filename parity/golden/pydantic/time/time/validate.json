@@ -4,22 +4,22 @@
  "function": "parity.targets.pydantictime:validate",
  "description": "Time of datetimeutil: Time._validate (to_time) after any_schema and the plain serializer Time._serialize, also in mode python.",
  "reference": {
-  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
   "python": "3.13.13",
-  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "lock": "f4308e1a7c924b50e665dd134cec9d59c572392790a48d5d74553b9fb1c0676f",
   "libraries": {
    "numpy": "2.4.6",
    "numba": "0.68.1",
    "llvmlite": "0.50.0",
    "scipy": "1.17.1",
-   "pandas": "3.1.1",
+   "pandas": "3.1.2",
    "scikit-learn": "1.9.1",
    "statsmodels": "0.15.0",
-   "pvlib": "0.16.1",
+   "pvlib": "0.16.2",
    "pendulum": "3.3.0",
    "pydantic": "2.14.4",
    "pydantic-core": "2.50.5",
-   "fastapi": "0.162.0"
+   "fastapi": "0.168.4"
   },
   "platform": {
    "system": "Linux",
@@ -700,7 +700,7 @@
    },
    "result": {
     "ok": {
-     "repr": "TimeField(x=Time(12, 0, 0, 0, tzinfo=UTC), y=None)",
+     "repr": "TimeField(x=Time(12, 0, 0, 0, tzinfo=FixedTimezone(7200, name=\"+02:00\")), y=None)",
      "fields_set": ["x"],
      "value": [
       "model",
@@ -711,7 +711,7 @@
         "eos",
         [12, 0, 0, 0],
         0,
-        ["Timezone", "UTC"]
+        ["FixedTimezone", 7200, "+02:00"]
        ],
        "y": null
       },
@@ -719,14 +719,14 @@
       null
      ],
      "dump": {
-      "x": "12:00:00.000000 UTC",
+      "x": "12:00:00.000000 FixedTimezone(7200, name=\"+02:00\")",
       "y": null
      },
      "dump_python_json": {
-      "x": "12:00:00.000000 UTC",
+      "x": "12:00:00.000000 FixedTimezone(7200, name=\"+02:00\")",
       "y": null
      },
-     "dump_json": "{\"x\":\"12:00:00.000000 UTC\",\"y\":null}"
+     "dump_json": "{\"x\":\"12:00:00.000000 FixedTimezone(7200, name=\\\"+02:00\\\")\",\"y\":null}"
     }
    }
   },
@@ -745,7 +745,7 @@
    },
    "result": {
     "ok": {
-     "repr": "TimeField(x=Time(10, 0, 0, 0, tzinfo=UTC), y=None)",
+     "repr": "TimeField(x=Time(12, 0, 0, 0, tzinfo=FixedTimezone(7200, name=\"+02:00\")), y=None)",
      "fields_set": ["x"],
      "value": [
       "model",
@@ -754,9 +754,9 @@
        "x": [
         "time",
         "eos",
-        [10, 0, 0, 0],
+        [12, 0, 0, 0],
         0,
-        ["Timezone", "UTC"]
+        ["FixedTimezone", 7200, "+02:00"]
        ],
        "y": null
       },
@@ -764,14 +764,14 @@
       null
      ],
      "dump": {
-      "x": "10:00:00.000000 UTC",
+      "x": "12:00:00.000000 FixedTimezone(7200, name=\"+02:00\")",
       "y": null
      },
      "dump_python_json": {
-      "x": "10:00:00.000000 UTC",
+      "x": "12:00:00.000000 FixedTimezone(7200, name=\"+02:00\")",
       "y": null
      },
-     "dump_json": "{\"x\":\"10:00:00.000000 UTC\",\"y\":null}"
+     "dump_json": "{\"x\":\"12:00:00.000000 FixedTimezone(7200, name=\\\"+02:00\\\")\",\"y\":null}"
     }
    }
   },
@@ -790,7 +790,7 @@
    },
    "result": {
     "ok": {
-     "repr": "TimeField(x=Time(12, 0, 0, 0, tzinfo=UTC), y=None)",
+     "repr": "TimeField(x=Time(12, 0, 0, 0, tzinfo=FixedTimezone(-19800, name=\"-05:30\")), y=None)",
      "fields_set": ["x"],
      "value": [
       "model",
@@ -801,7 +801,7 @@
         "eos",
         [12, 0, 0, 0],
         0,
-        ["Timezone", "UTC"]
+        ["FixedTimezone", -19800, "-05:30"]
        ],
        "y": null
       },
@@ -809,14 +809,14 @@
       null
      ],
      "dump": {
-      "x": "12:00:00.000000 UTC",
+      "x": "12:00:00.000000 FixedTimezone(-19800, name=\"-05:30\")",
       "y": null
      },
      "dump_python_json": {
-      "x": "12:00:00.000000 UTC",
+      "x": "12:00:00.000000 FixedTimezone(-19800, name=\"-05:30\")",
       "y": null
      },
-     "dump_json": "{\"x\":\"12:00:00.000000 UTC\",\"y\":null}"
+     "dump_json": "{\"x\":\"12:00:00.000000 FixedTimezone(-19800, name=\\\"-05:30\\\")\",\"y\":null}"
     }
    }
   },
@@ -1423,30 +1423,34 @@
     "kind": "python"
    },
    "result": {
-    "error": {
-     "title": "TimeField",
-     "count": 1,
-     "errors": [
-      "list",
+    "ok": {
+     "repr": "TimeField(x=Time(12, 0, 0, 5, tzinfo=FixedTimezone(-10800, name=\"-03:00\")), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "TimeField",
       {
-       "type": "value_error",
-       "loc": ["tuple", "x"],
-       "msg": "Value error, Invalid time value: 2024-01-01 12:00:00.000005-03:00",
-       "input": [
-        "datetime",
-        "stdlib",
-        [2024, 1, 1, 12, 0, 0, 5],
+       "x": [
+        "time",
+        "eos",
+        [12, 0, 0, 5],
         0,
-        ["timezone", -10800000000, null]
+        ["FixedTimezone", -10800, "-03:00"]
        ],
-       "ctx": {
-        "error": ["exception", "ValueError", "Invalid time value: 2024-01-01 12:00:00.000005-03:00"]
-       },
-       "url": "https://errors.pydantic.dev/2.14/v/value_error"
-      }
+       "y": null
+      },
+      ["x"],
+      null
      ],
-     "str": "1 validation error for TimeField\nx\n  Value error, Invalid time value: 2024-01-01 12:00:00.000005-03:00 [type=value_error, input_value=datetime.datetime(2024, 1...ays=-1, seconds=75600))), input_type=datetime]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Invalid time value: 2024-01-01 12:00:00.000005-03:00\",\"input\":\"2024-01-01T12:00:00.000005-03:00\",\"ctx\":{\"error\":\"Invalid time value: 2024-01-01 12:00:00.000005-03:00\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "dump": {
+      "x": "12:00:00.000005 FixedTimezone(-10800, name=\"-03:00\")",
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "12:00:00.000005 FixedTimezone(-10800, name=\"-03:00\")",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"12:00:00.000005 FixedTimezone(-10800, name=\\\"-03:00\\\")\",\"y\":null}"
     }
    }
   },
@@ -1470,30 +1474,34 @@
     "kind": "python"
    },
    "result": {
-    "error": {
-     "title": "TimeField",
-     "count": 1,
-     "errors": [
-      "list",
+    "ok": {
+     "repr": "TimeField(x=Time(12, 0, 0, 0, tzinfo=FixedTimezone(7200, name=\"+02:00\")), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "TimeField",
       {
-       "type": "value_error",
-       "loc": ["tuple", "x"],
-       "msg": "Value error, Invalid time value: 2024-07-01 12:00:00+02:00",
-       "input": [
-        "datetime",
-        "stdlib",
-        [2024, 7, 1, 12, 0, 0, 0],
+       "x": [
+        "time",
+        "eos",
+        [12, 0, 0, 0],
         0,
-        ["timezone", 7200000000, "XYZ"]
+        ["FixedTimezone", 7200, "+02:00"]
        ],
-       "ctx": {
-        "error": ["exception", "ValueError", "Invalid time value: 2024-07-01 12:00:00+02:00"]
-       },
-       "url": "https://errors.pydantic.dev/2.14/v/value_error"
-      }
+       "y": null
+      },
+      ["x"],
+      null
      ],
-     "str": "1 validation error for TimeField\nx\n  Value error, Invalid time value: 2024-07-01 12:00:00+02:00 [type=value_error, input_value=datetime.datetime(2024, 7...a(seconds=7200), 'XYZ')), input_type=datetime]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Invalid time value: 2024-07-01 12:00:00+02:00\",\"input\":\"2024-07-01T12:00:00+02:00\",\"ctx\":{\"error\":\"Invalid time value: 2024-07-01 12:00:00+02:00\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "dump": {
+      "x": "12:00:00.000000 FixedTimezone(7200, name=\"+02:00\")",
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "12:00:00.000000 FixedTimezone(7200, name=\"+02:00\")",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"12:00:00.000000 FixedTimezone(7200, name=\\\"+02:00\\\")\",\"y\":null}"
     }
    }
   },
@@ -1517,30 +1525,34 @@
     "kind": "python"
    },
    "result": {
-    "error": {
-     "title": "TimeField",
-     "count": 1,
-     "errors": [
-      "list",
+    "ok": {
+     "repr": "TimeField(x=Time(12, 0, 0, 0, tzinfo=FixedTimezone(7200, name=\"+02:00\")), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "TimeField",
       {
-       "type": "value_error",
-       "loc": ["tuple", "x"],
-       "msg": "Value error, Invalid time value: 2024-07-01 12:00:00+02:00",
-       "input": [
-        "datetime",
-        "stdlib",
-        [2024, 7, 1, 12, 0, 0, 0],
+       "x": [
+        "time",
+        "eos",
+        [12, 0, 0, 0],
         0,
-        ["ZoneInfo", "Europe/Berlin"]
+        ["FixedTimezone", 7200, "+02:00"]
        ],
-       "ctx": {
-        "error": ["exception", "ValueError", "Invalid time value: 2024-07-01 12:00:00+02:00"]
-       },
-       "url": "https://errors.pydantic.dev/2.14/v/value_error"
-      }
+       "y": null
+      },
+      ["x"],
+      null
      ],
-     "str": "1 validation error for TimeField\nx\n  Value error, Invalid time value: 2024-07-01 12:00:00+02:00 [type=value_error, input_value=datetime.datetime(2024, 7...fo(key='Europe/Berlin')), input_type=datetime]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Invalid time value: 2024-07-01 12:00:00+02:00\",\"input\":\"2024-07-01T12:00:00+02:00\",\"ctx\":{\"error\":\"Invalid time value: 2024-07-01 12:00:00+02:00\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "dump": {
+      "x": "12:00:00.000000 FixedTimezone(7200, name=\"+02:00\")",
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "12:00:00.000000 FixedTimezone(7200, name=\"+02:00\")",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"12:00:00.000000 FixedTimezone(7200, name=\\\"+02:00\\\")\",\"y\":null}"
     }
    }
   },
@@ -1615,30 +1627,34 @@
     "kind": "python"
    },
    "result": {
-    "error": {
-     "title": "TimeField",
-     "count": 1,
-     "errors": [
-      "list",
+    "ok": {
+     "repr": "TimeField(x=Time(0, 0, 0, 0, tzinfo=FixedTimezone(-1800, name=\"-00:30\")), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "TimeField",
       {
-       "type": "value_error",
-       "loc": ["tuple", "x"],
-       "msg": "Value error, Invalid time value: 2024-01-01 00:00:00-00:30",
-       "input": [
-        "datetime",
-        "stdlib",
-        [2024, 1, 1, 0, 0, 0, 0],
+       "x": [
+        "time",
+        "eos",
+        [0, 0, 0, 0],
         0,
-        ["TzInfo", -1800]
+        ["FixedTimezone", -1800, "-00:30"]
        ],
-       "ctx": {
-        "error": ["exception", "ValueError", "Invalid time value: 2024-01-01 00:00:00-00:30"]
-       },
-       "url": "https://errors.pydantic.dev/2.14/v/value_error"
-      }
+       "y": null
+      },
+      ["x"],
+      null
      ],
-     "str": "1 validation error for TimeField\nx\n  Value error, Invalid time value: 2024-01-01 00:00:00-00:30 [type=value_error, input_value=datetime.datetime(2024, 1...0, tzinfo=TzInfo(-1800)), input_type=datetime]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Invalid time value: 2024-01-01 00:00:00-00:30\",\"input\":\"2024-01-01T00:00:00-00:30\",\"ctx\":{\"error\":\"Invalid time value: 2024-01-01 00:00:00-00:30\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "dump": {
+      "x": "00:00:00.000000 FixedTimezone(-1800, name=\"-00:30\")",
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "00:00:00.000000 FixedTimezone(-1800, name=\"-00:30\")",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"00:00:00.000000 FixedTimezone(-1800, name=\\\"-00:30\\\")\",\"y\":null}"
     }
    }
   },
@@ -2806,30 +2822,34 @@
     "kind": "python"
    },
    "result": {
-    "error": {
-     "title": "TimeField",
-     "count": 1,
-     "errors": [
-      "list",
+    "ok": {
+     "repr": "TimeField(x=Time(0, 0, 0, 0, tzinfo=FixedTimezone(59, name=\"+00:00\")), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "TimeField",
       {
-       "type": "value_error",
-       "loc": ["tuple", "x"],
-       "msg": "Value error, Invalid time value: 2024-01-01 00:00:00+00:00:59.500000",
-       "input": [
-        "datetime",
-        "stdlib",
-        [2024, 1, 1, 0, 0, 0, 0],
+       "x": [
+        "time",
+        "eos",
+        [0, 0, 0, 0],
         0,
-        ["timezone", 59500000, null]
+        ["FixedTimezone", 59, "+00:00"]
        ],
-       "ctx": {
-        "error": ["exception", "ValueError", "Invalid time value: 2024-01-01 00:00:00+00:00:59.500000"]
-       },
-       "url": "https://errors.pydantic.dev/2.14/v/value_error"
-      }
+       "y": null
+      },
+      ["x"],
+      null
      ],
-     "str": "1 validation error for TimeField\nx\n  Value error, Invalid time value: 2024-01-01 00:00:00+00:00:59.500000 [type=value_error, input_value=datetime.datetime(2024, 1..., microseconds=500000))), input_type=datetime]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Invalid time value: 2024-01-01 00:00:00+00:00:59.500000\",\"input\":\"2024-01-01T00:00:00+00:01\",\"ctx\":{\"error\":\"Invalid time value: 2024-01-01 00:00:00+00:00:59.500000\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "dump": {
+      "x": "00:00:00.000000 FixedTimezone(59, name=\"+00:00\")",
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "00:00:00.000000 FixedTimezone(59, name=\"+00:00\")",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"00:00:00.000000 FixedTimezone(59, name=\\\"+00:00\\\")\",\"y\":null}"
     }
    }
   },
@@ -3976,7 +3996,7 @@
    },
    "result": {
     "ok": {
-     "repr": "TimeField(x=Time(12, 0, 0, 0, tzinfo=Europe/Berlin), y=None)",
+     "repr": "TimeField(x=Time(12, 0, 0, 0, tzinfo=FixedTimezone(7200, name=\"+02:00\")), y=None)",
      "fields_set": ["x"],
      "value": [
       "model",
@@ -3987,7 +4007,7 @@
         "eos",
         [12, 0, 0, 0],
         0,
-        ["Timezone", "Europe/Berlin"]
+        ["FixedTimezone", 7200, "+02:00"]
        ],
        "y": null
       },
@@ -3995,14 +4015,14 @@
       null
      ],
      "dump": {
-      "x": "12:00:00.000000 Europe/Berlin",
+      "x": "12:00:00.000000 FixedTimezone(7200, name=\"+02:00\")",
       "y": null
      },
      "dump_python_json": {
-      "x": "12:00:00.000000 Europe/Berlin",
+      "x": "12:00:00.000000 FixedTimezone(7200, name=\"+02:00\")",
       "y": null
      },
-     "dump_json": "{\"x\":\"12:00:00.000000 Europe/Berlin\",\"y\":null}"
+     "dump_json": "{\"x\":\"12:00:00.000000 FixedTimezone(7200, name=\\\"+02:00\\\")\",\"y\":null}"
     }
    }
   },
@@ -4022,7 +4042,7 @@
    },
    "result": {
     "ok": {
-     "repr": "TimeField(x=Time(12, 0, 0, 0, tzinfo=Europe/Berlin), y=None)",
+     "repr": "TimeField(x=Time(12, 0, 0, 0, tzinfo=FixedTimezone(7200, name=\"+02:00\")), y=None)",
      "fields_set": ["x"],
      "value": [
       "model",
@@ -4033,7 +4053,7 @@
         "eos",
         [12, 0, 0, 0],
         0,
-        ["Timezone", "Europe/Berlin"]
+        ["FixedTimezone", 7200, "+02:00"]
        ],
        "y": null
       },
@@ -4041,14 +4061,14 @@
       null
      ],
      "dump": {
-      "x": "12:00:00.000000 Europe/Berlin",
+      "x": "12:00:00.000000 FixedTimezone(7200, name=\"+02:00\")",
       "y": null
      },
      "dump_python_json": {
-      "x": "12:00:00.000000 Europe/Berlin",
+      "x": "12:00:00.000000 FixedTimezone(7200, name=\"+02:00\")",
       "y": null
      },
-     "dump_json": "{\"x\":\"12:00:00.000000 Europe/Berlin\",\"y\":null}"
+     "dump_json": "{\"x\":\"12:00:00.000000 FixedTimezone(7200, name=\\\"+02:00\\\")\",\"y\":null}"
     }
    }
   },
@@ -4068,7 +4088,7 @@
    },
    "result": {
     "ok": {
-     "repr": "TimeField(x=Time(12, 0, 0, 0, tzinfo=Europe/Berlin), y=None)",
+     "repr": "TimeField(x=Time(12, 0, 0, 0, tzinfo=FixedTimezone(-19800, name=\"-05:30\")), y=None)",
      "fields_set": ["x"],
      "value": [
       "model",
@@ -4079,7 +4099,7 @@
         "eos",
         [12, 0, 0, 0],
         0,
-        ["Timezone", "Europe/Berlin"]
+        ["FixedTimezone", -19800, "-05:30"]
        ],
        "y": null
       },
@@ -4087,14 +4107,14 @@
       null
      ],
      "dump": {
-      "x": "12:00:00.000000 Europe/Berlin",
+      "x": "12:00:00.000000 FixedTimezone(-19800, name=\"-05:30\")",
       "y": null
      },
      "dump_python_json": {
-      "x": "12:00:00.000000 Europe/Berlin",
+      "x": "12:00:00.000000 FixedTimezone(-19800, name=\"-05:30\")",
       "y": null
      },
-     "dump_json": "{\"x\":\"12:00:00.000000 Europe/Berlin\",\"y\":null}"
+     "dump_json": "{\"x\":\"12:00:00.000000 FixedTimezone(-19800, name=\\\"-05:30\\\")\",\"y\":null}"
     }
    }
   },
@@ -4715,30 +4735,34 @@
     "kind": "python"
    },
    "result": {
-    "error": {
-     "title": "TimeField",
-     "count": 1,
-     "errors": [
-      "list",
+    "ok": {
+     "repr": "TimeField(x=Time(12, 0, 0, 5, tzinfo=FixedTimezone(-10800, name=\"-03:00\")), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "TimeField",
       {
-       "type": "value_error",
-       "loc": ["tuple", "x"],
-       "msg": "Value error, Invalid time value: 2024-01-01 12:00:00.000005-03:00",
-       "input": [
-        "datetime",
-        "stdlib",
-        [2024, 1, 1, 12, 0, 0, 5],
+       "x": [
+        "time",
+        "eos",
+        [12, 0, 0, 5],
         0,
-        ["timezone", -10800000000, null]
+        ["FixedTimezone", -10800, "-03:00"]
        ],
-       "ctx": {
-        "error": ["exception", "ValueError", "Invalid time value: 2024-01-01 12:00:00.000005-03:00"]
-       },
-       "url": "https://errors.pydantic.dev/2.14/v/value_error"
-      }
+       "y": null
+      },
+      ["x"],
+      null
      ],
-     "str": "1 validation error for TimeField\nx\n  Value error, Invalid time value: 2024-01-01 12:00:00.000005-03:00 [type=value_error, input_value=datetime.datetime(2024, 1...ays=-1, seconds=75600))), input_type=datetime]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Invalid time value: 2024-01-01 12:00:00.000005-03:00\",\"input\":\"2024-01-01T12:00:00.000005-03:00\",\"ctx\":{\"error\":\"Invalid time value: 2024-01-01 12:00:00.000005-03:00\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "dump": {
+      "x": "12:00:00.000005 FixedTimezone(-10800, name=\"-03:00\")",
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "12:00:00.000005 FixedTimezone(-10800, name=\"-03:00\")",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"12:00:00.000005 FixedTimezone(-10800, name=\\\"-03:00\\\")\",\"y\":null}"
     }
    }
   },
@@ -4763,30 +4787,34 @@
     "kind": "python"
    },
    "result": {
-    "error": {
-     "title": "TimeField",
-     "count": 1,
-     "errors": [
-      "list",
+    "ok": {
+     "repr": "TimeField(x=Time(12, 0, 0, 0, tzinfo=FixedTimezone(7200, name=\"+02:00\")), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "TimeField",
       {
-       "type": "value_error",
-       "loc": ["tuple", "x"],
-       "msg": "Value error, Invalid time value: 2024-07-01 12:00:00+02:00",
-       "input": [
-        "datetime",
-        "stdlib",
-        [2024, 7, 1, 12, 0, 0, 0],
+       "x": [
+        "time",
+        "eos",
+        [12, 0, 0, 0],
         0,
-        ["timezone", 7200000000, "XYZ"]
+        ["FixedTimezone", 7200, "+02:00"]
        ],
-       "ctx": {
-        "error": ["exception", "ValueError", "Invalid time value: 2024-07-01 12:00:00+02:00"]
-       },
-       "url": "https://errors.pydantic.dev/2.14/v/value_error"
-      }
+       "y": null
+      },
+      ["x"],
+      null
      ],
-     "str": "1 validation error for TimeField\nx\n  Value error, Invalid time value: 2024-07-01 12:00:00+02:00 [type=value_error, input_value=datetime.datetime(2024, 7...a(seconds=7200), 'XYZ')), input_type=datetime]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Invalid time value: 2024-07-01 12:00:00+02:00\",\"input\":\"2024-07-01T12:00:00+02:00\",\"ctx\":{\"error\":\"Invalid time value: 2024-07-01 12:00:00+02:00\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "dump": {
+      "x": "12:00:00.000000 FixedTimezone(7200, name=\"+02:00\")",
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "12:00:00.000000 FixedTimezone(7200, name=\"+02:00\")",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"12:00:00.000000 FixedTimezone(7200, name=\\\"+02:00\\\")\",\"y\":null}"
     }
    }
   },
@@ -4811,30 +4839,34 @@
     "kind": "python"
    },
    "result": {
-    "error": {
-     "title": "TimeField",
-     "count": 1,
-     "errors": [
-      "list",
+    "ok": {
+     "repr": "TimeField(x=Time(12, 0, 0, 0, tzinfo=FixedTimezone(7200, name=\"+02:00\")), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "TimeField",
       {
-       "type": "value_error",
-       "loc": ["tuple", "x"],
-       "msg": "Value error, Invalid time value: 2024-07-01 12:00:00+02:00",
-       "input": [
-        "datetime",
-        "stdlib",
-        [2024, 7, 1, 12, 0, 0, 0],
+       "x": [
+        "time",
+        "eos",
+        [12, 0, 0, 0],
         0,
-        ["ZoneInfo", "Europe/Berlin"]
+        ["FixedTimezone", 7200, "+02:00"]
        ],
-       "ctx": {
-        "error": ["exception", "ValueError", "Invalid time value: 2024-07-01 12:00:00+02:00"]
-       },
-       "url": "https://errors.pydantic.dev/2.14/v/value_error"
-      }
+       "y": null
+      },
+      ["x"],
+      null
      ],
-     "str": "1 validation error for TimeField\nx\n  Value error, Invalid time value: 2024-07-01 12:00:00+02:00 [type=value_error, input_value=datetime.datetime(2024, 7...fo(key='Europe/Berlin')), input_type=datetime]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Invalid time value: 2024-07-01 12:00:00+02:00\",\"input\":\"2024-07-01T12:00:00+02:00\",\"ctx\":{\"error\":\"Invalid time value: 2024-07-01 12:00:00+02:00\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "dump": {
+      "x": "12:00:00.000000 FixedTimezone(7200, name=\"+02:00\")",
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "12:00:00.000000 FixedTimezone(7200, name=\"+02:00\")",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"12:00:00.000000 FixedTimezone(7200, name=\\\"+02:00\\\")\",\"y\":null}"
     }
    }
   },
@@ -4911,30 +4943,34 @@
     "kind": "python"
    },
    "result": {
-    "error": {
-     "title": "TimeField",
-     "count": 1,
-     "errors": [
-      "list",
+    "ok": {
+     "repr": "TimeField(x=Time(0, 0, 0, 0, tzinfo=FixedTimezone(-1800, name=\"-00:30\")), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "TimeField",
       {
-       "type": "value_error",
-       "loc": ["tuple", "x"],
-       "msg": "Value error, Invalid time value: 2024-01-01 00:00:00-00:30",
-       "input": [
-        "datetime",
-        "stdlib",
-        [2024, 1, 1, 0, 0, 0, 0],
+       "x": [
+        "time",
+        "eos",
+        [0, 0, 0, 0],
         0,
-        ["TzInfo", -1800]
+        ["FixedTimezone", -1800, "-00:30"]
        ],
-       "ctx": {
-        "error": ["exception", "ValueError", "Invalid time value: 2024-01-01 00:00:00-00:30"]
-       },
-       "url": "https://errors.pydantic.dev/2.14/v/value_error"
-      }
+       "y": null
+      },
+      ["x"],
+      null
      ],
-     "str": "1 validation error for TimeField\nx\n  Value error, Invalid time value: 2024-01-01 00:00:00-00:30 [type=value_error, input_value=datetime.datetime(2024, 1...0, tzinfo=TzInfo(-1800)), input_type=datetime]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Invalid time value: 2024-01-01 00:00:00-00:30\",\"input\":\"2024-01-01T00:00:00-00:30\",\"ctx\":{\"error\":\"Invalid time value: 2024-01-01 00:00:00-00:30\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "dump": {
+      "x": "00:00:00.000000 FixedTimezone(-1800, name=\"-00:30\")",
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "00:00:00.000000 FixedTimezone(-1800, name=\"-00:30\")",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"00:00:00.000000 FixedTimezone(-1800, name=\\\"-00:30\\\")\",\"y\":null}"
     }
    }
   },
@@ -6126,30 +6162,34 @@
     "kind": "python"
    },
    "result": {
-    "error": {
-     "title": "TimeField",
-     "count": 1,
-     "errors": [
-      "list",
+    "ok": {
+     "repr": "TimeField(x=Time(0, 0, 0, 0, tzinfo=FixedTimezone(59, name=\"+00:00\")), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "TimeField",
       {
-       "type": "value_error",
-       "loc": ["tuple", "x"],
-       "msg": "Value error, Invalid time value: 2024-01-01 00:00:00+00:00:59.500000",
-       "input": [
-        "datetime",
-        "stdlib",
-        [2024, 1, 1, 0, 0, 0, 0],
+       "x": [
+        "time",
+        "eos",
+        [0, 0, 0, 0],
         0,
-        ["timezone", 59500000, null]
+        ["FixedTimezone", 59, "+00:00"]
        ],
-       "ctx": {
-        "error": ["exception", "ValueError", "Invalid time value: 2024-01-01 00:00:00+00:00:59.500000"]
-       },
-       "url": "https://errors.pydantic.dev/2.14/v/value_error"
-      }
+       "y": null
+      },
+      ["x"],
+      null
      ],
-     "str": "1 validation error for TimeField\nx\n  Value error, Invalid time value: 2024-01-01 00:00:00+00:00:59.500000 [type=value_error, input_value=datetime.datetime(2024, 1..., microseconds=500000))), input_type=datetime]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Invalid time value: 2024-01-01 00:00:00+00:00:59.500000\",\"input\":\"2024-01-01T00:00:00+00:01\",\"ctx\":{\"error\":\"Invalid time value: 2024-01-01 00:00:00+00:00:59.500000\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "dump": {
+      "x": "00:00:00.000000 FixedTimezone(59, name=\"+00:00\")",
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "00:00:00.000000 FixedTimezone(59, name=\"+00:00\")",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"00:00:00.000000 FixedTimezone(59, name=\\\"+00:00\\\")\",\"y\":null}"
     }
    }
   },
@@ -9230,7 +9270,7 @@
    },
    "result": {
     "ok": {
-     "repr": "TimeField(x=Time(12, 0, 0, 0, tzinfo=UTC), y=None)",
+     "repr": "TimeField(x=Time(12, 0, 0, 0, tzinfo=FixedTimezone(7200, name=\"+02:00\")), y=None)",
      "fields_set": ["x"],
      "value": [
       "model",
@@ -9241,7 +9281,7 @@
         "eos",
         [12, 0, 0, 0],
         0,
-        ["Timezone", "UTC"]
+        ["FixedTimezone", 7200, "+02:00"]
        ],
        "y": null
       },
@@ -9249,14 +9289,14 @@
       null
      ],
      "dump": {
-      "x": "12:00:00.000000 UTC",
+      "x": "12:00:00.000000 FixedTimezone(7200, name=\"+02:00\")",
       "y": null
      },
      "dump_python_json": {
-      "x": "12:00:00.000000 UTC",
+      "x": "12:00:00.000000 FixedTimezone(7200, name=\"+02:00\")",
       "y": null
      },
-     "dump_json": "{\"x\":\"12:00:00.000000 UTC\",\"y\":null}"
+     "dump_json": "{\"x\":\"12:00:00.000000 FixedTimezone(7200, name=\\\"+02:00\\\")\",\"y\":null}"
     }
    }
   },
@@ -9613,30 +9653,34 @@
     "kind": "strict"
    },
    "result": {
-    "error": {
-     "title": "TimeField",
-     "count": 1,
-     "errors": [
-      "list",
+    "ok": {
+     "repr": "TimeField(x=Time(12, 0, 0, 5, tzinfo=FixedTimezone(-10800, name=\"-03:00\")), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "TimeField",
       {
-       "type": "value_error",
-       "loc": ["tuple", "x"],
-       "msg": "Value error, Invalid time value: 2024-01-01 12:00:00.000005-03:00",
-       "input": [
-        "datetime",
-        "stdlib",
-        [2024, 1, 1, 12, 0, 0, 5],
+       "x": [
+        "time",
+        "eos",
+        [12, 0, 0, 5],
         0,
-        ["timezone", -10800000000, null]
+        ["FixedTimezone", -10800, "-03:00"]
        ],
-       "ctx": {
-        "error": ["exception", "ValueError", "Invalid time value: 2024-01-01 12:00:00.000005-03:00"]
-       },
-       "url": "https://errors.pydantic.dev/2.14/v/value_error"
-      }
+       "y": null
+      },
+      ["x"],
+      null
      ],
-     "str": "1 validation error for TimeField\nx\n  Value error, Invalid time value: 2024-01-01 12:00:00.000005-03:00 [type=value_error, input_value=datetime.datetime(2024, 1...ays=-1, seconds=75600))), input_type=datetime]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Invalid time value: 2024-01-01 12:00:00.000005-03:00\",\"input\":\"2024-01-01T12:00:00.000005-03:00\",\"ctx\":{\"error\":\"Invalid time value: 2024-01-01 12:00:00.000005-03:00\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "dump": {
+      "x": "12:00:00.000005 FixedTimezone(-10800, name=\"-03:00\")",
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "12:00:00.000005 FixedTimezone(-10800, name=\"-03:00\")",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"12:00:00.000005 FixedTimezone(-10800, name=\\\"-03:00\\\")\",\"y\":null}"
     }
    }
   },
@@ -9660,30 +9704,34 @@
     "kind": "strict"
    },
    "result": {
-    "error": {
-     "title": "TimeField",
-     "count": 1,
-     "errors": [
-      "list",
+    "ok": {
+     "repr": "TimeField(x=Time(12, 0, 0, 0, tzinfo=FixedTimezone(7200, name=\"+02:00\")), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "TimeField",
       {
-       "type": "value_error",
-       "loc": ["tuple", "x"],
-       "msg": "Value error, Invalid time value: 2024-07-01 12:00:00+02:00",
-       "input": [
-        "datetime",
-        "stdlib",
-        [2024, 7, 1, 12, 0, 0, 0],
+       "x": [
+        "time",
+        "eos",
+        [12, 0, 0, 0],
         0,
-        ["timezone", 7200000000, "XYZ"]
+        ["FixedTimezone", 7200, "+02:00"]
        ],
-       "ctx": {
-        "error": ["exception", "ValueError", "Invalid time value: 2024-07-01 12:00:00+02:00"]
-       },
-       "url": "https://errors.pydantic.dev/2.14/v/value_error"
-      }
+       "y": null
+      },
+      ["x"],
+      null
      ],
-     "str": "1 validation error for TimeField\nx\n  Value error, Invalid time value: 2024-07-01 12:00:00+02:00 [type=value_error, input_value=datetime.datetime(2024, 7...a(seconds=7200), 'XYZ')), input_type=datetime]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Invalid time value: 2024-07-01 12:00:00+02:00\",\"input\":\"2024-07-01T12:00:00+02:00\",\"ctx\":{\"error\":\"Invalid time value: 2024-07-01 12:00:00+02:00\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "dump": {
+      "x": "12:00:00.000000 FixedTimezone(7200, name=\"+02:00\")",
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "12:00:00.000000 FixedTimezone(7200, name=\"+02:00\")",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"12:00:00.000000 FixedTimezone(7200, name=\\\"+02:00\\\")\",\"y\":null}"
     }
    }
   },
@@ -9707,30 +9755,34 @@
     "kind": "strict"
    },
    "result": {
-    "error": {
-     "title": "TimeField",
-     "count": 1,
-     "errors": [
-      "list",
+    "ok": {
+     "repr": "TimeField(x=Time(12, 0, 0, 0, tzinfo=FixedTimezone(7200, name=\"+02:00\")), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "TimeField",
       {
-       "type": "value_error",
-       "loc": ["tuple", "x"],
-       "msg": "Value error, Invalid time value: 2024-07-01 12:00:00+02:00",
-       "input": [
-        "datetime",
-        "stdlib",
-        [2024, 7, 1, 12, 0, 0, 0],
+       "x": [
+        "time",
+        "eos",
+        [12, 0, 0, 0],
         0,
-        ["ZoneInfo", "Europe/Berlin"]
+        ["FixedTimezone", 7200, "+02:00"]
        ],
-       "ctx": {
-        "error": ["exception", "ValueError", "Invalid time value: 2024-07-01 12:00:00+02:00"]
-       },
-       "url": "https://errors.pydantic.dev/2.14/v/value_error"
-      }
+       "y": null
+      },
+      ["x"],
+      null
      ],
-     "str": "1 validation error for TimeField\nx\n  Value error, Invalid time value: 2024-07-01 12:00:00+02:00 [type=value_error, input_value=datetime.datetime(2024, 7...fo(key='Europe/Berlin')), input_type=datetime]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Invalid time value: 2024-07-01 12:00:00+02:00\",\"input\":\"2024-07-01T12:00:00+02:00\",\"ctx\":{\"error\":\"Invalid time value: 2024-07-01 12:00:00+02:00\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "dump": {
+      "x": "12:00:00.000000 FixedTimezone(7200, name=\"+02:00\")",
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "12:00:00.000000 FixedTimezone(7200, name=\"+02:00\")",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"12:00:00.000000 FixedTimezone(7200, name=\\\"+02:00\\\")\",\"y\":null}"
     }
    }
   },
@@ -9805,30 +9857,34 @@
     "kind": "strict"
    },
    "result": {
-    "error": {
-     "title": "TimeField",
-     "count": 1,
-     "errors": [
-      "list",
+    "ok": {
+     "repr": "TimeField(x=Time(0, 0, 0, 0, tzinfo=FixedTimezone(-1800, name=\"-00:30\")), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "TimeField",
       {
-       "type": "value_error",
-       "loc": ["tuple", "x"],
-       "msg": "Value error, Invalid time value: 2024-01-01 00:00:00-00:30",
-       "input": [
-        "datetime",
-        "stdlib",
-        [2024, 1, 1, 0, 0, 0, 0],
+       "x": [
+        "time",
+        "eos",
+        [0, 0, 0, 0],
         0,
-        ["TzInfo", -1800]
+        ["FixedTimezone", -1800, "-00:30"]
        ],
-       "ctx": {
-        "error": ["exception", "ValueError", "Invalid time value: 2024-01-01 00:00:00-00:30"]
-       },
-       "url": "https://errors.pydantic.dev/2.14/v/value_error"
-      }
+       "y": null
+      },
+      ["x"],
+      null
      ],
-     "str": "1 validation error for TimeField\nx\n  Value error, Invalid time value: 2024-01-01 00:00:00-00:30 [type=value_error, input_value=datetime.datetime(2024, 1...0, tzinfo=TzInfo(-1800)), input_type=datetime]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Invalid time value: 2024-01-01 00:00:00-00:30\",\"input\":\"2024-01-01T00:00:00-00:30\",\"ctx\":{\"error\":\"Invalid time value: 2024-01-01 00:00:00-00:30\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "dump": {
+      "x": "00:00:00.000000 FixedTimezone(-1800, name=\"-00:30\")",
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "00:00:00.000000 FixedTimezone(-1800, name=\"-00:30\")",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"00:00:00.000000 FixedTimezone(-1800, name=\\\"-00:30\\\")\",\"y\":null}"
     }
    }
   },
@@ -10996,30 +11052,34 @@
     "kind": "strict"
    },
    "result": {
-    "error": {
-     "title": "TimeField",
-     "count": 1,
-     "errors": [
-      "list",
+    "ok": {
+     "repr": "TimeField(x=Time(0, 0, 0, 0, tzinfo=FixedTimezone(59, name=\"+00:00\")), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "TimeField",
       {
-       "type": "value_error",
-       "loc": ["tuple", "x"],
-       "msg": "Value error, Invalid time value: 2024-01-01 00:00:00+00:00:59.500000",
-       "input": [
-        "datetime",
-        "stdlib",
-        [2024, 1, 1, 0, 0, 0, 0],
+       "x": [
+        "time",
+        "eos",
+        [0, 0, 0, 0],
         0,
-        ["timezone", 59500000, null]
+        ["FixedTimezone", 59, "+00:00"]
        ],
-       "ctx": {
-        "error": ["exception", "ValueError", "Invalid time value: 2024-01-01 00:00:00+00:00:59.500000"]
-       },
-       "url": "https://errors.pydantic.dev/2.14/v/value_error"
-      }
+       "y": null
+      },
+      ["x"],
+      null
      ],
-     "str": "1 validation error for TimeField\nx\n  Value error, Invalid time value: 2024-01-01 00:00:00+00:00:59.500000 [type=value_error, input_value=datetime.datetime(2024, 1..., microseconds=500000))), input_type=datetime]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Invalid time value: 2024-01-01 00:00:00+00:00:59.500000\",\"input\":\"2024-01-01T00:00:00+00:01\",\"ctx\":{\"error\":\"Invalid time value: 2024-01-01 00:00:00+00:00:59.500000\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "dump": {
+      "x": "00:00:00.000000 FixedTimezone(59, name=\"+00:00\")",
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "00:00:00.000000 FixedTimezone(59, name=\"+00:00\")",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"00:00:00.000000 FixedTimezone(59, name=\\\"+00:00\\\")\",\"y\":null}"
     }
    }
   },
@@ -12949,7 +13009,7 @@
    },
    "result": {
     "ok": {
-     "repr": "TimeField(x=Time(12, 0, 0, 0, tzinfo=UTC), y=None)",
+     "repr": "TimeField(x=Time(12, 0, 0, 0, tzinfo=FixedTimezone(7200, name=\"+02:00\")), y=None)",
      "fields_set": ["x"],
      "value": [
       "model",
@@ -12960,7 +13020,7 @@
         "eos",
         [12, 0, 0, 0],
         0,
-        ["Timezone", "UTC"]
+        ["FixedTimezone", 7200, "+02:00"]
        ],
        "y": null
       },
@@ -12968,14 +13028,14 @@
       null
      ],
      "dump": {
-      "x": "12:00:00.000000 UTC",
+      "x": "12:00:00.000000 FixedTimezone(7200, name=\"+02:00\")",
       "y": null
      },
      "dump_python_json": {
-      "x": "12:00:00.000000 UTC",
+      "x": "12:00:00.000000 FixedTimezone(7200, name=\"+02:00\")",
       "y": null
      },
-     "dump_json": "{\"x\":\"12:00:00.000000 UTC\",\"y\":null}"
+     "dump_json": "{\"x\":\"12:00:00.000000 FixedTimezone(7200, name=\\\"+02:00\\\")\",\"y\":null}"
     }
    }
   },
@@ -12992,7 +13052,7 @@
    },
    "result": {
     "ok": {
-     "repr": "TimeField(x=Time(10, 0, 0, 0, tzinfo=UTC), y=None)",
+     "repr": "TimeField(x=Time(12, 0, 0, 0, tzinfo=FixedTimezone(7200, name=\"+02:00\")), y=None)",
      "fields_set": ["x"],
      "value": [
       "model",
@@ -13001,9 +13061,9 @@
        "x": [
         "time",
         "eos",
-        [10, 0, 0, 0],
+        [12, 0, 0, 0],
         0,
-        ["Timezone", "UTC"]
+        ["FixedTimezone", 7200, "+02:00"]
        ],
        "y": null
       },
@@ -13011,14 +13071,14 @@
       null
      ],
      "dump": {
-      "x": "10:00:00.000000 UTC",
+      "x": "12:00:00.000000 FixedTimezone(7200, name=\"+02:00\")",
       "y": null
      },
      "dump_python_json": {
-      "x": "10:00:00.000000 UTC",
+      "x": "12:00:00.000000 FixedTimezone(7200, name=\"+02:00\")",
       "y": null
      },
-     "dump_json": "{\"x\":\"10:00:00.000000 UTC\",\"y\":null}"
+     "dump_json": "{\"x\":\"12:00:00.000000 FixedTimezone(7200, name=\\\"+02:00\\\")\",\"y\":null}"
     }
    }
   },
@@ -13035,7 +13095,7 @@
    },
    "result": {
     "ok": {
-     "repr": "TimeField(x=Time(12, 0, 0, 0, tzinfo=UTC), y=None)",
+     "repr": "TimeField(x=Time(12, 0, 0, 0, tzinfo=FixedTimezone(-19800, name=\"-05:30\")), y=None)",
      "fields_set": ["x"],
      "value": [
       "model",
@@ -13046,7 +13106,7 @@
         "eos",
         [12, 0, 0, 0],
         0,
-        ["Timezone", "UTC"]
+        ["FixedTimezone", -19800, "-05:30"]
        ],
        "y": null
       },
@@ -13054,14 +13114,14 @@
       null
      ],
      "dump": {
-      "x": "12:00:00.000000 UTC",
+      "x": "12:00:00.000000 FixedTimezone(-19800, name=\"-05:30\")",
       "y": null
      },
      "dump_python_json": {
-      "x": "12:00:00.000000 UTC",
+      "x": "12:00:00.000000 FixedTimezone(-19800, name=\"-05:30\")",
       "y": null
      },
-     "dump_json": "{\"x\":\"12:00:00.000000 UTC\",\"y\":null}"
+     "dump_json": "{\"x\":\"12:00:00.000000 FixedTimezone(-19800, name=\\\"-05:30\\\")\",\"y\":null}"
     }
    }
   },
@@ -15149,7 +15209,7 @@
    },
    "result": {
     "ok": {
-     "repr": "TimeField(x=Time(12, 0, 0, 0, tzinfo=UTC), y=None)",
+     "repr": "TimeField(x=Time(12, 0, 0, 0, tzinfo=FixedTimezone(7200, name=\"+02:00\")), y=None)",
      "fields_set": ["x"],
      "value": [
       "model",
@@ -15160,7 +15220,7 @@
         "eos",
         [12, 0, 0, 0],
         0,
-        ["Timezone", "UTC"]
+        ["FixedTimezone", 7200, "+02:00"]
        ],
        "y": null
       },
@@ -15168,14 +15228,14 @@
       null
      ],
      "dump": {
-      "x": "12:00:00.000000 UTC",
+      "x": "12:00:00.000000 FixedTimezone(7200, name=\"+02:00\")",
       "y": null
      },
      "dump_python_json": {
-      "x": "12:00:00.000000 UTC",
+      "x": "12:00:00.000000 FixedTimezone(7200, name=\"+02:00\")",
       "y": null
      },
-     "dump_json": "{\"x\":\"12:00:00.000000 UTC\",\"y\":null}"
+     "dump_json": "{\"x\":\"12:00:00.000000 FixedTimezone(7200, name=\\\"+02:00\\\")\",\"y\":null}"
     }
    }
   },

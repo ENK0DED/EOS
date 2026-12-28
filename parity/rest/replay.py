@@ -2,7 +2,7 @@ r"""Replay the REST golden cases against a running server and report every diffe
 
 Usage, from the repository root with the environment outside the workspace::
 
-    export UV_PROJECT_ENVIRONMENT="$HOME/.cache/eos-venv"
+    export UV_PROJECT_ENVIRONMENT="$HOME/.cache/eos-venv-d7ec2cbe"
     # Start one server per case and replay every case (the Python reference here):
     uv run --frozen --no-sync python -m parity.rest.replay 'http://127.0.0.1:{port}' all \
         --launch 'python -m parity.rest.serve --port {port}'

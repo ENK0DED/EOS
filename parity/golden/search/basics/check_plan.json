@@ -4,22 +4,22 @@
  "function": "parity.targets.searchbasics:check_plan",
  "description": "checks.check_plan of the plans of every setup with the default space and settings, the own settings and spaces of their own.",
  "reference": {
-  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
   "python": "3.13.13",
-  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "lock": "f4308e1a7c924b50e665dd134cec9d59c572392790a48d5d74553b9fb1c0676f",
   "libraries": {
    "numpy": "2.4.6",
    "numba": "0.68.1",
    "llvmlite": "0.50.0",
    "scipy": "1.17.1",
-   "pandas": "3.1.1",
+   "pandas": "3.1.2",
    "scikit-learn": "1.9.1",
    "statsmodels": "0.15.0",
-   "pvlib": "0.16.1",
+   "pvlib": "0.16.2",
    "pendulum": "3.3.0",
    "pydantic": "2.14.4",
    "pydantic-core": "2.50.5",
-   "fastapi": "0.162.0"
+   "fastapi": "0.168.4"
   },
   "platform": {
    "system": "Linux",
@@ -1697,12 +1697,6 @@
     {
      "device": "battery",
      "index": 0,
-     "slot": 33,
-     "reason": "PV charging off together with discharging"
-    },
-    {
-     "device": "battery",
-     "index": 0,
      "slot": 45,
      "reason": "PV charging off together with discharging"
     },
@@ -1850,12 +1844,6 @@
      "device": "battery",
      "index": 0,
      "slot": 12,
-     "reason": "PV charging off together with discharging"
-    },
-    {
-     "device": "battery",
-     "index": 0,
-     "slot": 33,
      "reason": "PV charging off together with discharging"
     },
     {
@@ -8021,6 +8009,18 @@
     {
      "device": "battery",
      "index": 1,
+     "slot": 24,
+     "reason": "grid charging without PV charging"
+    },
+    {
+     "device": "battery",
+     "index": 1,
+     "slot": 43,
+     "reason": "grid charging without PV charging"
+    },
+    {
+     "device": "battery",
+     "index": 1,
      "slot": 13,
      "reason": "PV charging off together with discharging"
     },
@@ -8572,6 +8572,18 @@
      "device": "battery",
      "index": 1,
      "slot": 20,
+     "reason": "grid charging without PV charging"
+    },
+    {
+     "device": "battery",
+     "index": 1,
+     "slot": 24,
+     "reason": "grid charging without PV charging"
+    },
+    {
+     "device": "battery",
+     "index": 1,
+     "slot": 43,
      "reason": "grid charging without PV charging"
     },
     {
@@ -15069,6 +15081,12 @@
     {
      "device": "battery",
      "index": 1,
+     "slot": 2,
+     "reason": "grid charging without PV charging"
+    },
+    {
+     "device": "battery",
+     "index": 1,
      "slot": 22,
      "reason": "grid charging without PV charging"
     },
@@ -15759,6 +15777,12 @@
      "index": 1,
      "slot": 45,
      "reason": "grid charging together with export"
+    },
+    {
+     "device": "battery",
+     "index": 1,
+     "slot": 2,
+     "reason": "grid charging without PV charging"
     },
     {
      "device": "battery",
@@ -20863,6 +20887,12 @@
     {
      "device": "battery",
      "index": 0,
+     "slot": 23,
+     "reason": "export with PV charging on"
+    },
+    {
+     "device": "battery",
+     "index": 0,
      "slot": 27,
      "reason": "export with PV charging on"
     },
@@ -20977,6 +21007,12 @@
     {
      "device": "battery",
      "index": 1,
+     "slot": 36,
+     "reason": "export with PV charging on"
+    },
+    {
+     "device": "battery",
+     "index": 1,
      "slot": 35,
      "reason": "export with a discharge ceiling below 1"
     },
@@ -21068,12 +21104,6 @@
      "device": "battery",
      "index": 2,
      "slot": 14,
-     "reason": "PV charging off together with discharging"
-    },
-    {
-     "device": "battery",
-     "index": 2,
-     "slot": 23,
      "reason": "PV charging off together with discharging"
     },
     {
@@ -21383,6 +21413,12 @@
     {
      "device": "battery",
      "index": 0,
+     "slot": 23,
+     "reason": "export with PV charging on"
+    },
+    {
+     "device": "battery",
+     "index": 0,
      "slot": 27,
      "reason": "export with PV charging on"
     },
@@ -21581,6 +21617,12 @@
     {
      "device": "battery",
      "index": 1,
+     "slot": 36,
+     "reason": "export with PV charging on"
+    },
+    {
+     "device": "battery",
+     "index": 1,
      "slot": 35,
      "reason": "export with a discharge ceiling below 1"
     },
@@ -21744,12 +21786,6 @@
      "device": "battery",
      "index": 2,
      "slot": 14,
-     "reason": "PV charging off together with discharging"
-    },
-    {
-     "device": "battery",
-     "index": 2,
-     "slot": 23,
      "reason": "PV charging off together with discharging"
     },
     {
@@ -34946,12 +34982,6 @@
     {
      "device": "battery",
      "index": 1,
-     "slot": 61,
-     "reason": "PV charging off together with discharging"
-    },
-    {
-     "device": "battery",
-     "index": 1,
      "slot": 38,
      "reason": "export with PV charging on"
     },
@@ -35508,12 +35538,6 @@
      "index": 1,
      "slot": 41,
      "reason": "grid charging without PV charging"
-    },
-    {
-     "device": "battery",
-     "index": 1,
-     "slot": 61,
-     "reason": "PV charging off together with discharging"
     },
     {
      "device": "battery",
@@ -36756,6 +36780,12 @@
     {
      "device": "battery",
      "index": 0,
+     "slot": 12,
+     "reason": "grid charging without PV charging"
+    },
+    {
+     "device": "battery",
+     "index": 0,
      "slot": 22,
      "reason": "grid charging without PV charging"
     },
@@ -36920,6 +36950,12 @@
      "device": "battery",
      "index": 0,
      "slot": 2,
+     "reason": "grid charging without PV charging"
+    },
+    {
+     "device": "battery",
+     "index": 0,
+     "slot": 12,
      "reason": "grid charging without PV charging"
     },
     {
@@ -40394,12 +40430,6 @@
     {
      "device": "battery",
      "index": 0,
-     "slot": 15,
-     "reason": "PV charging off together with discharging"
-    },
-    {
-     "device": "battery",
-     "index": 0,
      "slot": 29,
      "reason": "export with PV charging on"
     },
@@ -40628,7 +40658,19 @@
     {
      "device": "battery",
      "index": 2,
+     "slot": 0,
+     "reason": "export with PV charging on"
+    },
+    {
+     "device": "battery",
+     "index": 2,
      "slot": 20,
+     "reason": "export with PV charging on"
+    },
+    {
+     "device": "battery",
+     "index": 2,
+     "slot": 24,
      "reason": "export with PV charging on"
     },
     {
@@ -40916,12 +40958,6 @@
      "index": 0,
      "slot": 14,
      "reason": "grid charging without PV charging"
-    },
-    {
-     "device": "battery",
-     "index": 0,
-     "slot": 15,
-     "reason": "PV charging off together with discharging"
     },
     {
      "device": "battery",
@@ -41304,7 +41340,19 @@
     {
      "device": "battery",
      "index": 2,
+     "slot": 0,
+     "reason": "export with PV charging on"
+    },
+    {
+     "device": "battery",
+     "index": 2,
      "slot": 20,
+     "reason": "export with PV charging on"
+    },
+    {
+     "device": "battery",
+     "index": 2,
+     "slot": 24,
      "reason": "export with PV charging on"
     },
     {
@@ -44556,14 +44604,14 @@
     {
      "device": "battery",
      "index": 1,
-     "slot": 26,
+     "slot": 17,
      "reason": "grid charging without PV charging"
     },
     {
      "device": "battery",
      "index": 1,
-     "slot": 9,
-     "reason": "PV charging off together with discharging"
+     "slot": 26,
+     "reason": "grid charging without PV charging"
     },
     {
      "device": "battery",
@@ -45020,14 +45068,14 @@
     {
      "device": "battery",
      "index": 1,
-     "slot": 26,
+     "slot": 17,
      "reason": "grid charging without PV charging"
     },
     {
      "device": "battery",
      "index": 1,
-     "slot": 9,
-     "reason": "PV charging off together with discharging"
+     "slot": 26,
+     "reason": "grid charging without PV charging"
     },
     {
      "device": "battery",
@@ -45748,12 +45796,6 @@
     {
      "device": "battery",
      "index": 0,
-     "slot": 11,
-     "reason": "PV charging off together with discharging"
-    },
-    {
-     "device": "battery",
-     "index": 0,
      "slot": 0,
      "reason": "export with PV charging on"
     },
@@ -45859,12 +45901,6 @@
      "index": 0,
      "slot": 4,
      "reason": "grid charging together with export"
-    },
-    {
-     "device": "battery",
-     "index": 0,
-     "slot": 11,
-     "reason": "PV charging off together with discharging"
     },
     {
      "device": "battery",
@@ -49920,6 +49956,12 @@
     {
      "device": "battery",
      "index": 0,
+     "slot": 0,
+     "reason": "export with PV charging on"
+    },
+    {
+     "device": "battery",
+     "index": 0,
      "slot": 5,
      "reason": "export with PV charging on"
     },
@@ -50061,6 +50103,12 @@
      "index": 0,
      "slot": 3,
      "reason": "grid charging without PV charging"
+    },
+    {
+     "device": "battery",
+     "index": 0,
+     "slot": 0,
+     "reason": "export with PV charging on"
     },
     {
      "device": "battery",
@@ -50453,6 +50501,12 @@
     {
      "device": "battery",
      "index": 0,
+     "slot": 1,
+     "reason": "export with PV charging on"
+    },
+    {
+     "device": "battery",
+     "index": 0,
      "slot": 4,
      "reason": "export with PV charging on"
     },
@@ -50564,6 +50618,12 @@
      "index": 0,
      "slot": 0,
      "reason": "grid charging without PV charging"
+    },
+    {
+     "device": "battery",
+     "index": 0,
+     "slot": 1,
+     "reason": "export with PV charging on"
     },
     {
      "device": "battery",
@@ -51016,7 +51076,19 @@
     {
      "device": "battery",
      "index": 0,
+     "slot": 0,
+     "reason": "export with PV charging on"
+    },
+    {
+     "device": "battery",
+     "index": 0,
      "slot": 1,
+     "reason": "export with PV charging on"
+    },
+    {
+     "device": "battery",
+     "index": 0,
+     "slot": 2,
      "reason": "export with PV charging on"
     },
     {
@@ -51149,7 +51221,19 @@
     {
      "device": "battery",
      "index": 0,
+     "slot": 0,
+     "reason": "export with PV charging on"
+    },
+    {
+     "device": "battery",
+     "index": 0,
      "slot": 1,
+     "reason": "export with PV charging on"
+    },
+    {
+     "device": "battery",
+     "index": 0,
+     "slot": 2,
      "reason": "export with PV charging on"
     },
     {
@@ -51961,6 +52045,12 @@
      "device": "battery",
      "index": 0,
      "slot": 0,
+     "reason": "grid charging without PV charging"
+    },
+    {
+     "device": "battery",
+     "index": 0,
+     "slot": 0,
      "reason": "export with PV charging on"
     }
    ]
@@ -51999,6 +52089,12 @@
      "index": 0,
      "slot": 0,
      "reason": "grid charging together with export"
+    },
+    {
+     "device": "battery",
+     "index": 0,
+     "slot": 0,
+     "reason": "grid charging without PV charging"
     },
     {
      "device": "battery",
@@ -53682,12 +53778,6 @@
     {
      "device": "battery",
      "index": 1,
-     "slot": 6,
-     "reason": "PV charging off together with discharging"
-    },
-    {
-     "device": "battery",
-     "index": 1,
      "slot": 7,
      "reason": "export with PV charging on"
     },
@@ -53984,12 +54074,6 @@
      "device": "battery",
      "index": 1,
      "slot": 5,
-     "reason": "PV charging off together with discharging"
-    },
-    {
-     "device": "battery",
-     "index": 1,
-     "slot": 6,
      "reason": "PV charging off together with discharging"
     },
     {

@@ -4,22 +4,22 @@
  "function": "parity.targets.commonsettings:validate_ip_or_hostname_observed",
  "description": "validate_ip_or_hostname: IP addresses, host names within and beyond the pattern, known and unknown to the stand-in of gethostbyname.",
  "reference": {
-  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
   "python": "3.13.13",
-  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "lock": "f4308e1a7c924b50e665dd134cec9d59c572392790a48d5d74553b9fb1c0676f",
   "libraries": {
    "numpy": "2.4.6",
    "numba": "0.68.1",
    "llvmlite": "0.50.0",
    "scipy": "1.17.1",
-   "pandas": "3.1.1",
+   "pandas": "3.1.2",
    "scikit-learn": "1.9.1",
    "statsmodels": "0.15.0",
-   "pvlib": "0.16.1",
+   "pvlib": "0.16.2",
    "pendulum": "3.3.0",
    "pydantic": "2.14.4",
    "pydantic-core": "2.50.5",
-   "fastapi": "0.162.0"
+   "fastapi": "0.168.4"
   },
   "platform": {
    "system": "Linux",
@@ -87,10 +87,7 @@
     "context": null
    },
    "result": {
-    "ok": "localhost",
-    "lookups": [
-     ["localhost", "127.0.0.1"]
-    ]
+    "ok": "localhost"
    }
   },
   {
@@ -100,13 +97,7 @@
     "context": null
    },
    "result": {
-    "raised": ["gaierror", "[Errno -2] Name or service not known"],
-    "lookups": [
-     [
-      "LOCALHOST",
-      ["raised", "gaierror", "[Errno -2] Name or service not known"]
-     ]
-    ]
+    "ok": "LOCALHOST"
    }
   },
   {
@@ -116,10 +107,7 @@
     "context": null
    },
    "result": {
-    "ok": "eos.local",
-    "lookups": [
-     ["eos.local", "192.168.1.5"]
-    ]
+    "ok": "eos.local"
    }
   },
   {
@@ -129,10 +117,7 @@
     "context": null
    },
    "result": {
-    "ok": "EOS.LOCAL.",
-    "lookups": [
-     ["EOS.LOCAL.", "192.168.1.5"]
-    ]
+    "ok": "EOS.LOCAL."
    }
   },
   {
@@ -142,13 +127,7 @@
     "context": null
    },
    "result": {
-    "raised": ["gaierror", "[Errno -2] Name or service not known"],
-    "lookups": [
-     [
-      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-      ["raised", "gaierror", "[Errno -2] Name or service not known"]
-     ]
-    ]
+    "ok": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
    }
   },
   {
@@ -168,13 +147,7 @@
     "context": null
    },
    "result": {
-    "raised": ["gaierror", "[Errno -2] Name or service not known"],
-    "lookups": [
-     [
-      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-      ["raised", "gaierror", "[Errno -2] Name or service not known"]
-     ]
-    ]
+    "ok": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
    }
   },
   {
@@ -234,13 +207,7 @@
     "context": null
    },
    "result": {
-    "raised": ["gaierror", "[Errno -2] Name or service not known"],
-    "lookups": [
-     [
-      "a--b",
-      ["raised", "gaierror", "[Errno -2] Name or service not known"]
-     ]
-    ]
+    "ok": "a--b"
    }
   },
   {
@@ -300,13 +267,7 @@
     "context": null
    },
    "result": {
-    "raised": ["gaierror", "[Errno -2] Name or service not known"],
-    "lookups": [
-     [
-      "a.",
-      ["raised", "gaierror", "[Errno -2] Name or service not known"]
-     ]
-    ]
+    "ok": "a."
    }
   },
   {
@@ -376,13 +337,7 @@
     "context": null
    },
    "result": {
-    "raised": ["gaierror", "[Errno -2] Name or service not known"],
-    "lookups": [
-     [
-      "\u0661\u0662\u0663",
-      ["raised", "gaierror", "[Errno -2] Name or service not known"]
-     ]
-    ]
+    "raised": ["ValueError", "Not a valid hostname: \u0661\u0662\u0663"]
    }
   },
   {
@@ -392,13 +347,7 @@
     "context": null
    },
    "result": {
-    "raised": ["gaierror", "[Errno -2] Name or service not known"],
-    "lookups": [
-     [
-      "\u0130",
-      ["raised", "gaierror", "[Errno -2] Name or service not known"]
-     ]
-    ]
+    "ok": "\u0130"
    }
   },
   {
@@ -408,13 +357,7 @@
     "context": null
    },
    "result": {
-    "raised": ["gaierror", "[Errno -2] Name or service not known"],
-    "lookups": [
-     [
-      "\u0131",
-      ["raised", "gaierror", "[Errno -2] Name or service not known"]
-     ]
-    ]
+    "ok": "\u0131"
    }
   },
   {
@@ -424,13 +367,7 @@
     "context": null
    },
    "result": {
-    "raised": ["gaierror", "[Errno -2] Name or service not known"],
-    "lookups": [
-     [
-      "\u017f",
-      ["raised", "gaierror", "[Errno -2] Name or service not known"]
-     ]
-    ]
+    "ok": "\u017f"
    }
   },
   {
@@ -440,13 +377,7 @@
     "context": null
    },
    "result": {
-    "raised": ["gaierror", "[Errno -2] Name or service not known"],
-    "lookups": [
-     [
-      "K",
-      ["raised", "gaierror", "[Errno -2] Name or service not known"]
-     ]
-    ]
+    "ok": "K"
    }
   },
   {
@@ -466,13 +397,7 @@
     "context": null
    },
    "result": {
-    "raised": ["gaierror", "[Errno -2] Name or service not known"],
-    "lookups": [
-     [
-      "1.2.3",
-      ["raised", "gaierror", "[Errno -2] Name or service not known"]
-     ]
-    ]
+    "raised": ["ValueError", "Not a valid hostname: 1.2.3"]
    }
   },
   {
@@ -482,13 +407,7 @@
     "context": null
    },
    "result": {
-    "raised": ["gaierror", "[Errno -2] Name or service not known"],
-    "lookups": [
-     [
-      "300.1.1.1",
-      ["raised", "gaierror", "[Errno -2] Name or service not known"]
-     ]
-    ]
+    "raised": ["ValueError", "Not a valid hostname: 300.1.1.1"]
    }
   },
   {
@@ -508,13 +427,7 @@
     "context": null
    },
    "result": {
-    "raised": ["gaierror", "[Errno -2] Name or service not known"],
-    "lookups": [
-     [
-      "xn--bcher-kva",
-      ["raised", "gaierror", "[Errno -2] Name or service not known"]
-     ]
-    ]
+    "ok": "xn--bcher-kva"
    }
   }
  ]

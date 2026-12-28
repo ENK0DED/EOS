@@ -4,22 +4,22 @@
  "function": "parity.targets.commonsettings:assign",
  "description": "Assignment to the fields of ServerCommonSettings: the validators run on assignment.",
  "reference": {
-  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
   "python": "3.13.13",
-  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "lock": "f4308e1a7c924b50e665dd134cec9d59c572392790a48d5d74553b9fb1c0676f",
   "libraries": {
    "numpy": "2.4.6",
    "numba": "0.68.1",
    "llvmlite": "0.50.0",
    "scipy": "1.17.1",
-   "pandas": "3.1.1",
+   "pandas": "3.1.2",
    "scikit-learn": "1.9.1",
    "statsmodels": "0.15.0",
-   "pvlib": "0.16.1",
+   "pvlib": "0.16.2",
    "pendulum": "3.3.0",
    "pydantic": "2.14.4",
    "pydantic-core": "2.50.5",
-   "fastapi": "0.162.0"
+   "fastapi": "0.168.4"
   },
   "platform": {
    "system": "Linux",
@@ -53,7 +53,7 @@
     "ok": true,
     "state": {
      "repr": {
-      "ok": "ServerCommonSettings(host='localhost', port=8503, verbose=False, startup_eosdash=True, eosdash_host='127.0.0.1', eosdash_port=8504, eosdash_public_url=None, eosdash_supervise_interval_sec=10, run_as_user=None, reload=False)"
+      "ok": "ServerCommonSettings(host='localhost', port=8503, verbose=False, startup_eosdash=True, eosdash_host='127.0.0.1', eosdash_port=8504, eosdash_public_url=None, eosdash_supervise_interval_sec=10, run_as_user=None, mdns_enabled=True, mdns_host=None, reload=False)"
      },
      "fields_set": ["host"],
      "value": [
@@ -69,6 +69,8 @@
        "eosdash_public_url": null,
        "eosdash_supervise_interval_sec": 10,
        "run_as_user": null,
+       "mdns_enabled": true,
+       "mdns_host": null,
        "reload": false
       },
       ["host"],
@@ -85,6 +87,8 @@
        "eosdash_public_url": null,
        "eosdash_supervise_interval_sec": 10,
        "run_as_user": null,
+       "mdns_enabled": true,
+       "mdns_host": null,
        "reload": false
       }
      },
@@ -99,16 +103,15 @@
        "eosdash_public_url": null,
        "eosdash_supervise_interval_sec": 10,
        "run_as_user": null,
+       "mdns_enabled": true,
+       "mdns_host": null,
        "reload": false
       }
      },
      "dump_json": {
-      "ok": "{\"host\":\"localhost\",\"port\":8503,\"verbose\":false,\"startup_eosdash\":true,\"eosdash_host\":\"127.0.0.1\",\"eosdash_port\":8504,\"eosdash_public_url\":null,\"eosdash_supervise_interval_sec\":10,\"run_as_user\":null,\"reload\":false}"
+      "ok": "{\"host\":\"localhost\",\"port\":8503,\"verbose\":false,\"startup_eosdash\":true,\"eosdash_host\":\"127.0.0.1\",\"eosdash_port\":8504,\"eosdash_public_url\":null,\"eosdash_supervise_interval_sec\":10,\"run_as_user\":null,\"mdns_enabled\":true,\"mdns_host\":null,\"reload\":false}"
      }
-    },
-    "lookups": [
-     ["localhost", "127.0.0.1"]
-    ]
+    }
    }
   },
   {
@@ -121,17 +124,17 @@
     "context": null
    },
    "result": {
-    "raised": ["gaierror", "[Errno -2] Name or service not known"],
+    "ok": true,
     "state": {
      "repr": {
-      "ok": "ServerCommonSettings(host='127.0.0.1', port=8503, verbose=False, startup_eosdash=True, eosdash_host='127.0.0.1', eosdash_port=8504, eosdash_public_url=None, eosdash_supervise_interval_sec=10, run_as_user=None, reload=False)"
+      "ok": "ServerCommonSettings(host='unknown.host', port=8503, verbose=False, startup_eosdash=True, eosdash_host='127.0.0.1', eosdash_port=8504, eosdash_public_url=None, eosdash_supervise_interval_sec=10, run_as_user=None, mdns_enabled=True, mdns_host=None, reload=False)"
      },
-     "fields_set": [],
+     "fields_set": ["host"],
      "value": [
       "model",
       "ServerCommonSettings",
       {
-       "host": "127.0.0.1",
+       "host": "unknown.host",
        "port": 8503,
        "verbose": false,
        "startup_eosdash": true,
@@ -140,14 +143,16 @@
        "eosdash_public_url": null,
        "eosdash_supervise_interval_sec": 10,
        "run_as_user": null,
+       "mdns_enabled": true,
+       "mdns_host": null,
        "reload": false
       },
-      [],
+      ["host"],
       null
      ],
      "dump": {
       "ok": {
-       "host": "127.0.0.1",
+       "host": "unknown.host",
        "port": 8503,
        "verbose": false,
        "startup_eosdash": true,
@@ -156,12 +161,14 @@
        "eosdash_public_url": null,
        "eosdash_supervise_interval_sec": 10,
        "run_as_user": null,
+       "mdns_enabled": true,
+       "mdns_host": null,
        "reload": false
       }
      },
      "dump_json_mode": {
       "ok": {
-       "host": "127.0.0.1",
+       "host": "unknown.host",
        "port": 8503,
        "verbose": false,
        "startup_eosdash": true,
@@ -170,19 +177,15 @@
        "eosdash_public_url": null,
        "eosdash_supervise_interval_sec": 10,
        "run_as_user": null,
+       "mdns_enabled": true,
+       "mdns_host": null,
        "reload": false
       }
      },
      "dump_json": {
-      "ok": "{\"host\":\"127.0.0.1\",\"port\":8503,\"verbose\":false,\"startup_eosdash\":true,\"eosdash_host\":\"127.0.0.1\",\"eosdash_port\":8504,\"eosdash_public_url\":null,\"eosdash_supervise_interval_sec\":10,\"run_as_user\":null,\"reload\":false}"
+      "ok": "{\"host\":\"unknown.host\",\"port\":8503,\"verbose\":false,\"startup_eosdash\":true,\"eosdash_host\":\"127.0.0.1\",\"eosdash_port\":8504,\"eosdash_public_url\":null,\"eosdash_supervise_interval_sec\":10,\"run_as_user\":null,\"mdns_enabled\":true,\"mdns_host\":null,\"reload\":false}"
      }
-    },
-    "lookups": [
-     [
-      "unknown.host",
-      ["raised", "gaierror", "[Errno -2] Name or service not known"]
-     ]
-    ]
+    }
    }
   },
   {
@@ -218,7 +221,7 @@
     },
     "state": {
      "repr": {
-      "ok": "ServerCommonSettings(host='127.0.0.1', port=8503, verbose=False, startup_eosdash=True, eosdash_host='127.0.0.1', eosdash_port=8504, eosdash_public_url=None, eosdash_supervise_interval_sec=10, run_as_user=None, reload=False)"
+      "ok": "ServerCommonSettings(host='127.0.0.1', port=8503, verbose=False, startup_eosdash=True, eosdash_host='127.0.0.1', eosdash_port=8504, eosdash_public_url=None, eosdash_supervise_interval_sec=10, run_as_user=None, mdns_enabled=True, mdns_host=None, reload=False)"
      },
      "fields_set": [],
      "value": [
@@ -234,6 +237,8 @@
        "eosdash_public_url": null,
        "eosdash_supervise_interval_sec": 10,
        "run_as_user": null,
+       "mdns_enabled": true,
+       "mdns_host": null,
        "reload": false
       },
       [],
@@ -250,6 +255,8 @@
        "eosdash_public_url": null,
        "eosdash_supervise_interval_sec": 10,
        "run_as_user": null,
+       "mdns_enabled": true,
+       "mdns_host": null,
        "reload": false
       }
      },
@@ -264,11 +271,13 @@
        "eosdash_public_url": null,
        "eosdash_supervise_interval_sec": 10,
        "run_as_user": null,
+       "mdns_enabled": true,
+       "mdns_host": null,
        "reload": false
       }
      },
      "dump_json": {
-      "ok": "{\"host\":\"127.0.0.1\",\"port\":8503,\"verbose\":false,\"startup_eosdash\":true,\"eosdash_host\":\"127.0.0.1\",\"eosdash_port\":8504,\"eosdash_public_url\":null,\"eosdash_supervise_interval_sec\":10,\"run_as_user\":null,\"reload\":false}"
+      "ok": "{\"host\":\"127.0.0.1\",\"port\":8503,\"verbose\":false,\"startup_eosdash\":true,\"eosdash_host\":\"127.0.0.1\",\"eosdash_port\":8504,\"eosdash_public_url\":null,\"eosdash_supervise_interval_sec\":10,\"run_as_user\":null,\"mdns_enabled\":true,\"mdns_host\":null,\"reload\":false}"
      }
     }
    }
@@ -286,7 +295,7 @@
     "ok": true,
     "state": {
      "repr": {
-      "ok": "ServerCommonSettings(host='127.0.0.1', port=8600, verbose=False, startup_eosdash=True, eosdash_host='127.0.0.1', eosdash_port=8504, eosdash_public_url=None, eosdash_supervise_interval_sec=10, run_as_user=None, reload=False)"
+      "ok": "ServerCommonSettings(host='127.0.0.1', port=8600, verbose=False, startup_eosdash=True, eosdash_host='127.0.0.1', eosdash_port=8504, eosdash_public_url=None, eosdash_supervise_interval_sec=10, run_as_user=None, mdns_enabled=True, mdns_host=None, reload=False)"
      },
      "fields_set": ["port"],
      "value": [
@@ -302,6 +311,8 @@
        "eosdash_public_url": null,
        "eosdash_supervise_interval_sec": 10,
        "run_as_user": null,
+       "mdns_enabled": true,
+       "mdns_host": null,
        "reload": false
       },
       ["port"],
@@ -318,6 +329,8 @@
        "eosdash_public_url": null,
        "eosdash_supervise_interval_sec": 10,
        "run_as_user": null,
+       "mdns_enabled": true,
+       "mdns_host": null,
        "reload": false
       }
      },
@@ -332,11 +345,13 @@
        "eosdash_public_url": null,
        "eosdash_supervise_interval_sec": 10,
        "run_as_user": null,
+       "mdns_enabled": true,
+       "mdns_host": null,
        "reload": false
       }
      },
      "dump_json": {
-      "ok": "{\"host\":\"127.0.0.1\",\"port\":8600,\"verbose\":false,\"startup_eosdash\":true,\"eosdash_host\":\"127.0.0.1\",\"eosdash_port\":8504,\"eosdash_public_url\":null,\"eosdash_supervise_interval_sec\":10,\"run_as_user\":null,\"reload\":false}"
+      "ok": "{\"host\":\"127.0.0.1\",\"port\":8600,\"verbose\":false,\"startup_eosdash\":true,\"eosdash_host\":\"127.0.0.1\",\"eosdash_port\":8504,\"eosdash_public_url\":null,\"eosdash_supervise_interval_sec\":10,\"run_as_user\":null,\"mdns_enabled\":true,\"mdns_host\":null,\"reload\":false}"
      }
     }
    }
@@ -354,7 +369,7 @@
     "ok": true,
     "state": {
      "repr": {
-      "ok": "ServerCommonSettings(host='127.0.0.1', port=8503, verbose=False, startup_eosdash=True, eosdash_host='127.0.0.1', eosdash_port=8504, eosdash_public_url=None, eosdash_supervise_interval_sec=10, run_as_user=None, reload=False)"
+      "ok": "ServerCommonSettings(host='127.0.0.1', port=8503, verbose=False, startup_eosdash=True, eosdash_host='127.0.0.1', eosdash_port=8504, eosdash_public_url=None, eosdash_supervise_interval_sec=10, run_as_user=None, mdns_enabled=True, mdns_host=None, reload=False)"
      },
      "fields_set": ["port"],
      "value": [
@@ -370,6 +385,8 @@
        "eosdash_public_url": null,
        "eosdash_supervise_interval_sec": 10,
        "run_as_user": null,
+       "mdns_enabled": true,
+       "mdns_host": null,
        "reload": false
       },
       ["port"],
@@ -386,6 +403,8 @@
        "eosdash_public_url": null,
        "eosdash_supervise_interval_sec": 10,
        "run_as_user": null,
+       "mdns_enabled": true,
+       "mdns_host": null,
        "reload": false
       }
      },
@@ -400,11 +419,13 @@
        "eosdash_public_url": null,
        "eosdash_supervise_interval_sec": 10,
        "run_as_user": null,
+       "mdns_enabled": true,
+       "mdns_host": null,
        "reload": false
       }
      },
      "dump_json": {
-      "ok": "{\"host\":\"127.0.0.1\",\"port\":8503,\"verbose\":false,\"startup_eosdash\":true,\"eosdash_host\":\"127.0.0.1\",\"eosdash_port\":8504,\"eosdash_public_url\":null,\"eosdash_supervise_interval_sec\":10,\"run_as_user\":null,\"reload\":false}"
+      "ok": "{\"host\":\"127.0.0.1\",\"port\":8503,\"verbose\":false,\"startup_eosdash\":true,\"eosdash_host\":\"127.0.0.1\",\"eosdash_port\":8504,\"eosdash_public_url\":null,\"eosdash_supervise_interval_sec\":10,\"run_as_user\":null,\"mdns_enabled\":true,\"mdns_host\":null,\"reload\":false}"
      }
     }
    }
@@ -442,7 +463,7 @@
     },
     "state": {
      "repr": {
-      "ok": "ServerCommonSettings(host='127.0.0.1', port=8503, verbose=False, startup_eosdash=True, eosdash_host='127.0.0.1', eosdash_port=8504, eosdash_public_url=None, eosdash_supervise_interval_sec=10, run_as_user=None, reload=False)"
+      "ok": "ServerCommonSettings(host='127.0.0.1', port=8503, verbose=False, startup_eosdash=True, eosdash_host='127.0.0.1', eosdash_port=8504, eosdash_public_url=None, eosdash_supervise_interval_sec=10, run_as_user=None, mdns_enabled=True, mdns_host=None, reload=False)"
      },
      "fields_set": [],
      "value": [
@@ -458,6 +479,8 @@
        "eosdash_public_url": null,
        "eosdash_supervise_interval_sec": 10,
        "run_as_user": null,
+       "mdns_enabled": true,
+       "mdns_host": null,
        "reload": false
       },
       [],
@@ -474,6 +497,8 @@
        "eosdash_public_url": null,
        "eosdash_supervise_interval_sec": 10,
        "run_as_user": null,
+       "mdns_enabled": true,
+       "mdns_host": null,
        "reload": false
       }
      },
@@ -488,11 +513,13 @@
        "eosdash_public_url": null,
        "eosdash_supervise_interval_sec": 10,
        "run_as_user": null,
+       "mdns_enabled": true,
+       "mdns_host": null,
        "reload": false
       }
      },
      "dump_json": {
-      "ok": "{\"host\":\"127.0.0.1\",\"port\":8503,\"verbose\":false,\"startup_eosdash\":true,\"eosdash_host\":\"127.0.0.1\",\"eosdash_port\":8504,\"eosdash_public_url\":null,\"eosdash_supervise_interval_sec\":10,\"run_as_user\":null,\"reload\":false}"
+      "ok": "{\"host\":\"127.0.0.1\",\"port\":8503,\"verbose\":false,\"startup_eosdash\":true,\"eosdash_host\":\"127.0.0.1\",\"eosdash_port\":8504,\"eosdash_public_url\":null,\"eosdash_supervise_interval_sec\":10,\"run_as_user\":null,\"mdns_enabled\":true,\"mdns_host\":null,\"reload\":false}"
      }
     }
    }
@@ -510,7 +537,7 @@
     "ok": true,
     "state": {
      "repr": {
-      "ok": "ServerCommonSettings(host='127.0.0.1', port=8503, verbose=False, startup_eosdash=True, eosdash_host='127.0.0.1', eosdash_port=49151, eosdash_public_url=None, eosdash_supervise_interval_sec=10, run_as_user=None, reload=False)"
+      "ok": "ServerCommonSettings(host='127.0.0.1', port=8503, verbose=False, startup_eosdash=True, eosdash_host='127.0.0.1', eosdash_port=49151, eosdash_public_url=None, eosdash_supervise_interval_sec=10, run_as_user=None, mdns_enabled=True, mdns_host=None, reload=False)"
      },
      "fields_set": ["eosdash_port"],
      "value": [
@@ -526,6 +553,8 @@
        "eosdash_public_url": null,
        "eosdash_supervise_interval_sec": 10,
        "run_as_user": null,
+       "mdns_enabled": true,
+       "mdns_host": null,
        "reload": false
       },
       ["eosdash_port"],
@@ -542,6 +571,8 @@
        "eosdash_public_url": null,
        "eosdash_supervise_interval_sec": 10,
        "run_as_user": null,
+       "mdns_enabled": true,
+       "mdns_host": null,
        "reload": false
       }
      },
@@ -556,11 +587,13 @@
        "eosdash_public_url": null,
        "eosdash_supervise_interval_sec": 10,
        "run_as_user": null,
+       "mdns_enabled": true,
+       "mdns_host": null,
        "reload": false
       }
      },
      "dump_json": {
-      "ok": "{\"host\":\"127.0.0.1\",\"port\":8503,\"verbose\":false,\"startup_eosdash\":true,\"eosdash_host\":\"127.0.0.1\",\"eosdash_port\":49151,\"eosdash_public_url\":null,\"eosdash_supervise_interval_sec\":10,\"run_as_user\":null,\"reload\":false}"
+      "ok": "{\"host\":\"127.0.0.1\",\"port\":8503,\"verbose\":false,\"startup_eosdash\":true,\"eosdash_host\":\"127.0.0.1\",\"eosdash_port\":49151,\"eosdash_public_url\":null,\"eosdash_supervise_interval_sec\":10,\"run_as_user\":null,\"mdns_enabled\":true,\"mdns_host\":null,\"reload\":false}"
      }
     }
    }
@@ -578,7 +611,7 @@
     "ok": true,
     "state": {
      "repr": {
-      "ok": "ServerCommonSettings(host='127.0.0.1', port=8503, verbose=False, startup_eosdash=True, eosdash_host='127.0.0.1', eosdash_port=8504, eosdash_public_url='https://x', eosdash_supervise_interval_sec=10, run_as_user=None, reload=False)"
+      "ok": "ServerCommonSettings(host='127.0.0.1', port=8503, verbose=False, startup_eosdash=True, eosdash_host='127.0.0.1', eosdash_port=8504, eosdash_public_url='https://x', eosdash_supervise_interval_sec=10, run_as_user=None, mdns_enabled=True, mdns_host=None, reload=False)"
      },
      "fields_set": ["eosdash_public_url"],
      "value": [
@@ -594,6 +627,8 @@
        "eosdash_public_url": "https://x",
        "eosdash_supervise_interval_sec": 10,
        "run_as_user": null,
+       "mdns_enabled": true,
+       "mdns_host": null,
        "reload": false
       },
       ["eosdash_public_url"],
@@ -610,6 +645,8 @@
        "eosdash_public_url": "https://x",
        "eosdash_supervise_interval_sec": 10,
        "run_as_user": null,
+       "mdns_enabled": true,
+       "mdns_host": null,
        "reload": false
       }
      },
@@ -624,11 +661,13 @@
        "eosdash_public_url": "https://x",
        "eosdash_supervise_interval_sec": 10,
        "run_as_user": null,
+       "mdns_enabled": true,
+       "mdns_host": null,
        "reload": false
       }
      },
      "dump_json": {
-      "ok": "{\"host\":\"127.0.0.1\",\"port\":8503,\"verbose\":false,\"startup_eosdash\":true,\"eosdash_host\":\"127.0.0.1\",\"eosdash_port\":8504,\"eosdash_public_url\":\"https://x\",\"eosdash_supervise_interval_sec\":10,\"run_as_user\":null,\"reload\":false}"
+      "ok": "{\"host\":\"127.0.0.1\",\"port\":8503,\"verbose\":false,\"startup_eosdash\":true,\"eosdash_host\":\"127.0.0.1\",\"eosdash_port\":8504,\"eosdash_public_url\":\"https://x\",\"eosdash_supervise_interval_sec\":10,\"run_as_user\":null,\"mdns_enabled\":true,\"mdns_host\":null,\"reload\":false}"
      }
     }
    }
@@ -666,7 +705,7 @@
     },
     "state": {
      "repr": {
-      "ok": "ServerCommonSettings(host='127.0.0.1', port=8503, verbose=False, startup_eosdash=True, eosdash_host='127.0.0.1', eosdash_port=8504, eosdash_public_url=None, eosdash_supervise_interval_sec=10, run_as_user=None, reload=False)"
+      "ok": "ServerCommonSettings(host='127.0.0.1', port=8503, verbose=False, startup_eosdash=True, eosdash_host='127.0.0.1', eosdash_port=8504, eosdash_public_url=None, eosdash_supervise_interval_sec=10, run_as_user=None, mdns_enabled=True, mdns_host=None, reload=False)"
      },
      "fields_set": [],
      "value": [
@@ -682,6 +721,8 @@
        "eosdash_public_url": null,
        "eosdash_supervise_interval_sec": 10,
        "run_as_user": null,
+       "mdns_enabled": true,
+       "mdns_host": null,
        "reload": false
       },
       [],
@@ -698,6 +739,8 @@
        "eosdash_public_url": null,
        "eosdash_supervise_interval_sec": 10,
        "run_as_user": null,
+       "mdns_enabled": true,
+       "mdns_host": null,
        "reload": false
       }
      },
@@ -712,11 +755,13 @@
        "eosdash_public_url": null,
        "eosdash_supervise_interval_sec": 10,
        "run_as_user": null,
+       "mdns_enabled": true,
+       "mdns_host": null,
        "reload": false
       }
      },
      "dump_json": {
-      "ok": "{\"host\":\"127.0.0.1\",\"port\":8503,\"verbose\":false,\"startup_eosdash\":true,\"eosdash_host\":\"127.0.0.1\",\"eosdash_port\":8504,\"eosdash_public_url\":null,\"eosdash_supervise_interval_sec\":10,\"run_as_user\":null,\"reload\":false}"
+      "ok": "{\"host\":\"127.0.0.1\",\"port\":8503,\"verbose\":false,\"startup_eosdash\":true,\"eosdash_host\":\"127.0.0.1\",\"eosdash_port\":8504,\"eosdash_public_url\":null,\"eosdash_supervise_interval_sec\":10,\"run_as_user\":null,\"mdns_enabled\":true,\"mdns_host\":null,\"reload\":false}"
      }
     }
    }
@@ -734,7 +779,7 @@
     "ok": true,
     "state": {
      "repr": {
-      "ok": "ServerCommonSettings(host='127.0.0.1', port=8503, verbose=False, startup_eosdash=True, eosdash_host='127.0.0.1', eosdash_port=8504, eosdash_public_url=None, eosdash_supervise_interval_sec=10, run_as_user=None, reload=False)"
+      "ok": "ServerCommonSettings(host='127.0.0.1', port=8503, verbose=False, startup_eosdash=True, eosdash_host='127.0.0.1', eosdash_port=8504, eosdash_public_url=None, eosdash_supervise_interval_sec=10, run_as_user=None, mdns_enabled=True, mdns_host=None, reload=False)"
      },
      "fields_set": ["eosdash_public_url"],
      "value": [
@@ -750,6 +795,8 @@
        "eosdash_public_url": null,
        "eosdash_supervise_interval_sec": 10,
        "run_as_user": null,
+       "mdns_enabled": true,
+       "mdns_host": null,
        "reload": false
       },
       ["eosdash_public_url"],
@@ -766,6 +813,8 @@
        "eosdash_public_url": null,
        "eosdash_supervise_interval_sec": 10,
        "run_as_user": null,
+       "mdns_enabled": true,
+       "mdns_host": null,
        "reload": false
       }
      },
@@ -780,11 +829,13 @@
        "eosdash_public_url": null,
        "eosdash_supervise_interval_sec": 10,
        "run_as_user": null,
+       "mdns_enabled": true,
+       "mdns_host": null,
        "reload": false
       }
      },
      "dump_json": {
-      "ok": "{\"host\":\"127.0.0.1\",\"port\":8503,\"verbose\":false,\"startup_eosdash\":true,\"eosdash_host\":\"127.0.0.1\",\"eosdash_port\":8504,\"eosdash_public_url\":null,\"eosdash_supervise_interval_sec\":10,\"run_as_user\":null,\"reload\":false}"
+      "ok": "{\"host\":\"127.0.0.1\",\"port\":8503,\"verbose\":false,\"startup_eosdash\":true,\"eosdash_host\":\"127.0.0.1\",\"eosdash_port\":8504,\"eosdash_public_url\":null,\"eosdash_supervise_interval_sec\":10,\"run_as_user\":null,\"mdns_enabled\":true,\"mdns_host\":null,\"reload\":false}"
      }
     }
    }
@@ -802,7 +853,7 @@
     "ok": true,
     "state": {
      "repr": {
-      "ok": "ServerCommonSettings(host='127.0.0.1', port=8503, verbose=False, startup_eosdash=True, eosdash_host='127.0.0.1', eosdash_port=8504, eosdash_public_url=None, eosdash_supervise_interval_sec=10, run_as_user='root', reload=False)"
+      "ok": "ServerCommonSettings(host='127.0.0.1', port=8503, verbose=False, startup_eosdash=True, eosdash_host='127.0.0.1', eosdash_port=8504, eosdash_public_url=None, eosdash_supervise_interval_sec=10, run_as_user='root', mdns_enabled=True, mdns_host=None, reload=False)"
      },
      "fields_set": ["run_as_user"],
      "value": [
@@ -818,6 +869,8 @@
        "eosdash_public_url": null,
        "eosdash_supervise_interval_sec": 10,
        "run_as_user": "root",
+       "mdns_enabled": true,
+       "mdns_host": null,
        "reload": false
       },
       ["run_as_user"],
@@ -834,6 +887,8 @@
        "eosdash_public_url": null,
        "eosdash_supervise_interval_sec": 10,
        "run_as_user": "root",
+       "mdns_enabled": true,
+       "mdns_host": null,
        "reload": false
       }
      },
@@ -848,11 +903,13 @@
        "eosdash_public_url": null,
        "eosdash_supervise_interval_sec": 10,
        "run_as_user": "root",
+       "mdns_enabled": true,
+       "mdns_host": null,
        "reload": false
       }
      },
      "dump_json": {
-      "ok": "{\"host\":\"127.0.0.1\",\"port\":8503,\"verbose\":false,\"startup_eosdash\":true,\"eosdash_host\":\"127.0.0.1\",\"eosdash_port\":8504,\"eosdash_public_url\":null,\"eosdash_supervise_interval_sec\":10,\"run_as_user\":\"root\",\"reload\":false}"
+      "ok": "{\"host\":\"127.0.0.1\",\"port\":8503,\"verbose\":false,\"startup_eosdash\":true,\"eosdash_host\":\"127.0.0.1\",\"eosdash_port\":8504,\"eosdash_public_url\":null,\"eosdash_supervise_interval_sec\":10,\"run_as_user\":\"root\",\"mdns_enabled\":true,\"mdns_host\":null,\"reload\":false}"
      }
     },
     "users": [
@@ -893,7 +950,7 @@
     },
     "state": {
      "repr": {
-      "ok": "ServerCommonSettings(host='127.0.0.1', port=8503, verbose=False, startup_eosdash=True, eosdash_host='127.0.0.1', eosdash_port=8504, eosdash_public_url=None, eosdash_supervise_interval_sec=10, run_as_user=None, reload=False)"
+      "ok": "ServerCommonSettings(host='127.0.0.1', port=8503, verbose=False, startup_eosdash=True, eosdash_host='127.0.0.1', eosdash_port=8504, eosdash_public_url=None, eosdash_supervise_interval_sec=10, run_as_user=None, mdns_enabled=True, mdns_host=None, reload=False)"
      },
      "fields_set": [],
      "value": [
@@ -909,6 +966,8 @@
        "eosdash_public_url": null,
        "eosdash_supervise_interval_sec": 10,
        "run_as_user": null,
+       "mdns_enabled": true,
+       "mdns_host": null,
        "reload": false
       },
       [],
@@ -925,6 +984,8 @@
        "eosdash_public_url": null,
        "eosdash_supervise_interval_sec": 10,
        "run_as_user": null,
+       "mdns_enabled": true,
+       "mdns_host": null,
        "reload": false
       }
      },
@@ -939,11 +1000,13 @@
        "eosdash_public_url": null,
        "eosdash_supervise_interval_sec": 10,
        "run_as_user": null,
+       "mdns_enabled": true,
+       "mdns_host": null,
        "reload": false
       }
      },
      "dump_json": {
-      "ok": "{\"host\":\"127.0.0.1\",\"port\":8503,\"verbose\":false,\"startup_eosdash\":true,\"eosdash_host\":\"127.0.0.1\",\"eosdash_port\":8504,\"eosdash_public_url\":null,\"eosdash_supervise_interval_sec\":10,\"run_as_user\":null,\"reload\":false}"
+      "ok": "{\"host\":\"127.0.0.1\",\"port\":8503,\"verbose\":false,\"startup_eosdash\":true,\"eosdash_host\":\"127.0.0.1\",\"eosdash_port\":8504,\"eosdash_public_url\":null,\"eosdash_supervise_interval_sec\":10,\"run_as_user\":null,\"mdns_enabled\":true,\"mdns_host\":null,\"reload\":false}"
      }
     },
     "users": [
@@ -967,7 +1030,7 @@
     "ok": true,
     "state": {
      "repr": {
-      "ok": "ServerCommonSettings(host='127.0.0.1', port=8503, verbose=None, startup_eosdash=True, eosdash_host='127.0.0.1', eosdash_port=8504, eosdash_public_url=None, eosdash_supervise_interval_sec=10, run_as_user=None, reload=False)"
+      "ok": "ServerCommonSettings(host='127.0.0.1', port=8503, verbose=None, startup_eosdash=True, eosdash_host='127.0.0.1', eosdash_port=8504, eosdash_public_url=None, eosdash_supervise_interval_sec=10, run_as_user=None, mdns_enabled=True, mdns_host=None, reload=False)"
      },
      "fields_set": ["verbose"],
      "value": [
@@ -983,6 +1046,8 @@
        "eosdash_public_url": null,
        "eosdash_supervise_interval_sec": 10,
        "run_as_user": null,
+       "mdns_enabled": true,
+       "mdns_host": null,
        "reload": false
       },
       ["verbose"],
@@ -999,6 +1064,8 @@
        "eosdash_public_url": null,
        "eosdash_supervise_interval_sec": 10,
        "run_as_user": null,
+       "mdns_enabled": true,
+       "mdns_host": null,
        "reload": false
       }
      },
@@ -1013,11 +1080,13 @@
        "eosdash_public_url": null,
        "eosdash_supervise_interval_sec": 10,
        "run_as_user": null,
+       "mdns_enabled": true,
+       "mdns_host": null,
        "reload": false
       }
      },
      "dump_json": {
-      "ok": "{\"host\":\"127.0.0.1\",\"port\":8503,\"verbose\":null,\"startup_eosdash\":true,\"eosdash_host\":\"127.0.0.1\",\"eosdash_port\":8504,\"eosdash_public_url\":null,\"eosdash_supervise_interval_sec\":10,\"run_as_user\":null,\"reload\":false}"
+      "ok": "{\"host\":\"127.0.0.1\",\"port\":8503,\"verbose\":null,\"startup_eosdash\":true,\"eosdash_host\":\"127.0.0.1\",\"eosdash_port\":8504,\"eosdash_public_url\":null,\"eosdash_supervise_interval_sec\":10,\"run_as_user\":null,\"mdns_enabled\":true,\"mdns_host\":null,\"reload\":false}"
      }
     }
    }
@@ -1059,7 +1128,7 @@
     },
     "state": {
      "repr": {
-      "ok": "ServerCommonSettings(host='127.0.0.1', port=8503, verbose=False, startup_eosdash=True, eosdash_host='127.0.0.1', eosdash_port=8504, eosdash_public_url=None, eosdash_supervise_interval_sec=10, run_as_user=None, reload=False)"
+      "ok": "ServerCommonSettings(host='127.0.0.1', port=8503, verbose=False, startup_eosdash=True, eosdash_host='127.0.0.1', eosdash_port=8504, eosdash_public_url=None, eosdash_supervise_interval_sec=10, run_as_user=None, mdns_enabled=True, mdns_host=None, reload=False)"
      },
      "fields_set": [],
      "value": [
@@ -1075,6 +1144,8 @@
        "eosdash_public_url": null,
        "eosdash_supervise_interval_sec": 10,
        "run_as_user": null,
+       "mdns_enabled": true,
+       "mdns_host": null,
        "reload": false
       },
       [],
@@ -1091,6 +1162,8 @@
        "eosdash_public_url": null,
        "eosdash_supervise_interval_sec": 10,
        "run_as_user": null,
+       "mdns_enabled": true,
+       "mdns_host": null,
        "reload": false
       }
      },
@@ -1105,11 +1178,13 @@
        "eosdash_public_url": null,
        "eosdash_supervise_interval_sec": 10,
        "run_as_user": null,
+       "mdns_enabled": true,
+       "mdns_host": null,
        "reload": false
       }
      },
      "dump_json": {
-      "ok": "{\"host\":\"127.0.0.1\",\"port\":8503,\"verbose\":false,\"startup_eosdash\":true,\"eosdash_host\":\"127.0.0.1\",\"eosdash_port\":8504,\"eosdash_public_url\":null,\"eosdash_supervise_interval_sec\":10,\"run_as_user\":null,\"reload\":false}"
+      "ok": "{\"host\":\"127.0.0.1\",\"port\":8503,\"verbose\":false,\"startup_eosdash\":true,\"eosdash_host\":\"127.0.0.1\",\"eosdash_port\":8504,\"eosdash_public_url\":null,\"eosdash_supervise_interval_sec\":10,\"run_as_user\":null,\"mdns_enabled\":true,\"mdns_host\":null,\"reload\":false}"
      }
     }
    }
@@ -1147,7 +1222,7 @@
     },
     "state": {
      "repr": {
-      "ok": "ServerCommonSettings(host='127.0.0.1', port=8503, verbose=False, startup_eosdash=True, eosdash_host='127.0.0.1', eosdash_port=8504, eosdash_public_url=None, eosdash_supervise_interval_sec=10, run_as_user=None, reload=False)"
+      "ok": "ServerCommonSettings(host='127.0.0.1', port=8503, verbose=False, startup_eosdash=True, eosdash_host='127.0.0.1', eosdash_port=8504, eosdash_public_url=None, eosdash_supervise_interval_sec=10, run_as_user=None, mdns_enabled=True, mdns_host=None, reload=False)"
      },
      "fields_set": [],
      "value": [
@@ -1163,6 +1238,8 @@
        "eosdash_public_url": null,
        "eosdash_supervise_interval_sec": 10,
        "run_as_user": null,
+       "mdns_enabled": true,
+       "mdns_host": null,
        "reload": false
       },
       [],
@@ -1179,6 +1256,8 @@
        "eosdash_public_url": null,
        "eosdash_supervise_interval_sec": 10,
        "run_as_user": null,
+       "mdns_enabled": true,
+       "mdns_host": null,
        "reload": false
       }
      },
@@ -1193,11 +1272,13 @@
        "eosdash_public_url": null,
        "eosdash_supervise_interval_sec": 10,
        "run_as_user": null,
+       "mdns_enabled": true,
+       "mdns_host": null,
        "reload": false
       }
      },
      "dump_json": {
-      "ok": "{\"host\":\"127.0.0.1\",\"port\":8503,\"verbose\":false,\"startup_eosdash\":true,\"eosdash_host\":\"127.0.0.1\",\"eosdash_port\":8504,\"eosdash_public_url\":null,\"eosdash_supervise_interval_sec\":10,\"run_as_user\":null,\"reload\":false}"
+      "ok": "{\"host\":\"127.0.0.1\",\"port\":8503,\"verbose\":false,\"startup_eosdash\":true,\"eosdash_host\":\"127.0.0.1\",\"eosdash_port\":8504,\"eosdash_public_url\":null,\"eosdash_supervise_interval_sec\":10,\"run_as_user\":null,\"mdns_enabled\":true,\"mdns_host\":null,\"reload\":false}"
      }
     }
    }
@@ -1235,7 +1316,7 @@
     },
     "state": {
      "repr": {
-      "ok": "ServerCommonSettings(host='127.0.0.1', port=8503, verbose=False, startup_eosdash=True, eosdash_host='127.0.0.1', eosdash_port=8504, eosdash_public_url=None, eosdash_supervise_interval_sec=10, run_as_user=None, reload=False)"
+      "ok": "ServerCommonSettings(host='127.0.0.1', port=8503, verbose=False, startup_eosdash=True, eosdash_host='127.0.0.1', eosdash_port=8504, eosdash_public_url=None, eosdash_supervise_interval_sec=10, run_as_user=None, mdns_enabled=True, mdns_host=None, reload=False)"
      },
      "fields_set": [],
      "value": [
@@ -1251,6 +1332,8 @@
        "eosdash_public_url": null,
        "eosdash_supervise_interval_sec": 10,
        "run_as_user": null,
+       "mdns_enabled": true,
+       "mdns_host": null,
        "reload": false
       },
       [],
@@ -1267,6 +1350,8 @@
        "eosdash_public_url": null,
        "eosdash_supervise_interval_sec": 10,
        "run_as_user": null,
+       "mdns_enabled": true,
+       "mdns_host": null,
        "reload": false
       }
      },
@@ -1281,11 +1366,13 @@
        "eosdash_public_url": null,
        "eosdash_supervise_interval_sec": 10,
        "run_as_user": null,
+       "mdns_enabled": true,
+       "mdns_host": null,
        "reload": false
       }
      },
      "dump_json": {
-      "ok": "{\"host\":\"127.0.0.1\",\"port\":8503,\"verbose\":false,\"startup_eosdash\":true,\"eosdash_host\":\"127.0.0.1\",\"eosdash_port\":8504,\"eosdash_public_url\":null,\"eosdash_supervise_interval_sec\":10,\"run_as_user\":null,\"reload\":false}"
+      "ok": "{\"host\":\"127.0.0.1\",\"port\":8503,\"verbose\":false,\"startup_eosdash\":true,\"eosdash_host\":\"127.0.0.1\",\"eosdash_port\":8504,\"eosdash_public_url\":null,\"eosdash_supervise_interval_sec\":10,\"run_as_user\":null,\"mdns_enabled\":true,\"mdns_host\":null,\"reload\":false}"
      }
     }
    }
@@ -1300,10 +1387,30 @@
     "context": null
    },
    "result": {
-    "raised": ["gaierror", "[Errno -2] Name or service not known"],
+    "error": {
+     "title": "ServerCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "host"],
+       "msg": "Value error, Not a valid hostname: HostText.IPV4",
+       "input": ["enum", "HostText", "IPV4"],
+       "ctx": {
+        "error": ["exception", "ValueError", "Not a valid hostname: HostText.IPV4"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for ServerCommonSettings\nhost\n  Value error, Not a valid hostname: HostText.IPV4 [type=value_error, input_value=<HostText.IPV4: '127.0.0.1'>, input_type=HostText]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"host\"],\"msg\":\"Value error, Not a valid hostname: HostText.IPV4\",\"input\":\"127.0.0.1\",\"ctx\":{\"error\":\"Not a valid hostname: HostText.IPV4\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    },
     "state": {
      "repr": {
-      "ok": "ServerCommonSettings(host='127.0.0.1', port=8503, verbose=False, startup_eosdash=True, eosdash_host='127.0.0.1', eosdash_port=8504, eosdash_public_url=None, eosdash_supervise_interval_sec=10, run_as_user=None, reload=False)"
+      "ok": "ServerCommonSettings(host='127.0.0.1', port=8503, verbose=False, startup_eosdash=True, eosdash_host='127.0.0.1', eosdash_port=8504, eosdash_public_url=None, eosdash_supervise_interval_sec=10, run_as_user=None, mdns_enabled=True, mdns_host=None, reload=False)"
      },
      "fields_set": [],
      "value": [
@@ -1319,6 +1426,8 @@
        "eosdash_public_url": null,
        "eosdash_supervise_interval_sec": 10,
        "run_as_user": null,
+       "mdns_enabled": true,
+       "mdns_host": null,
        "reload": false
       },
       [],
@@ -1335,6 +1444,8 @@
        "eosdash_public_url": null,
        "eosdash_supervise_interval_sec": 10,
        "run_as_user": null,
+       "mdns_enabled": true,
+       "mdns_host": null,
        "reload": false
       }
      },
@@ -1349,19 +1460,15 @@
        "eosdash_public_url": null,
        "eosdash_supervise_interval_sec": 10,
        "run_as_user": null,
+       "mdns_enabled": true,
+       "mdns_host": null,
        "reload": false
       }
      },
      "dump_json": {
-      "ok": "{\"host\":\"127.0.0.1\",\"port\":8503,\"verbose\":false,\"startup_eosdash\":true,\"eosdash_host\":\"127.0.0.1\",\"eosdash_port\":8504,\"eosdash_public_url\":null,\"eosdash_supervise_interval_sec\":10,\"run_as_user\":null,\"reload\":false}"
+      "ok": "{\"host\":\"127.0.0.1\",\"port\":8503,\"verbose\":false,\"startup_eosdash\":true,\"eosdash_host\":\"127.0.0.1\",\"eosdash_port\":8504,\"eosdash_public_url\":null,\"eosdash_supervise_interval_sec\":10,\"run_as_user\":null,\"mdns_enabled\":true,\"mdns_host\":null,\"reload\":false}"
      }
-    },
-    "lookups": [
-     [
-      "127.0.0.1",
-      ["raised", "gaierror", "[Errno -2] Name or service not known"]
-     ]
-    ]
+    }
    }
   },
   {
@@ -1374,10 +1481,30 @@
     "context": null
    },
    "result": {
-    "raised": ["gaierror", "[Errno -2] Name or service not known"],
+    "error": {
+     "title": "ServerCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "eosdash_host"],
+       "msg": "Value error, Not a valid hostname: HostText.IPV4",
+       "input": ["enum", "HostText", "IPV4"],
+       "ctx": {
+        "error": ["exception", "ValueError", "Not a valid hostname: HostText.IPV4"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for ServerCommonSettings\neosdash_host\n  Value error, Not a valid hostname: HostText.IPV4 [type=value_error, input_value=<HostText.IPV4: '127.0.0.1'>, input_type=HostText]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"eosdash_host\"],\"msg\":\"Value error, Not a valid hostname: HostText.IPV4\",\"input\":\"127.0.0.1\",\"ctx\":{\"error\":\"Not a valid hostname: HostText.IPV4\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    },
     "state": {
      "repr": {
-      "ok": "ServerCommonSettings(host='127.0.0.1', port=8503, verbose=False, startup_eosdash=True, eosdash_host='127.0.0.1', eosdash_port=8504, eosdash_public_url=None, eosdash_supervise_interval_sec=10, run_as_user=None, reload=False)"
+      "ok": "ServerCommonSettings(host='127.0.0.1', port=8503, verbose=False, startup_eosdash=True, eosdash_host='127.0.0.1', eosdash_port=8504, eosdash_public_url=None, eosdash_supervise_interval_sec=10, run_as_user=None, mdns_enabled=True, mdns_host=None, reload=False)"
      },
      "fields_set": [],
      "value": [
@@ -1393,6 +1520,8 @@
        "eosdash_public_url": null,
        "eosdash_supervise_interval_sec": 10,
        "run_as_user": null,
+       "mdns_enabled": true,
+       "mdns_host": null,
        "reload": false
       },
       [],
@@ -1409,6 +1538,8 @@
        "eosdash_public_url": null,
        "eosdash_supervise_interval_sec": 10,
        "run_as_user": null,
+       "mdns_enabled": true,
+       "mdns_host": null,
        "reload": false
       }
      },
@@ -1423,19 +1554,15 @@
        "eosdash_public_url": null,
        "eosdash_supervise_interval_sec": 10,
        "run_as_user": null,
+       "mdns_enabled": true,
+       "mdns_host": null,
        "reload": false
       }
      },
      "dump_json": {
-      "ok": "{\"host\":\"127.0.0.1\",\"port\":8503,\"verbose\":false,\"startup_eosdash\":true,\"eosdash_host\":\"127.0.0.1\",\"eosdash_port\":8504,\"eosdash_public_url\":null,\"eosdash_supervise_interval_sec\":10,\"run_as_user\":null,\"reload\":false}"
+      "ok": "{\"host\":\"127.0.0.1\",\"port\":8503,\"verbose\":false,\"startup_eosdash\":true,\"eosdash_host\":\"127.0.0.1\",\"eosdash_port\":8504,\"eosdash_public_url\":null,\"eosdash_supervise_interval_sec\":10,\"run_as_user\":null,\"mdns_enabled\":true,\"mdns_host\":null,\"reload\":false}"
      }
-    },
-    "lookups": [
-     [
-      "127.0.0.1",
-      ["raised", "gaierror", "[Errno -2] Name or service not known"]
-     ]
-    ]
+    }
    }
   }
  ]

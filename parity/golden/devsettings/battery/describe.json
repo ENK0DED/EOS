@@ -4,22 +4,22 @@
  "function": "parity.targets.devsettingsbattery:describe",
  "description": "model_fields and model_computed_fields of the battery settings.",
  "reference": {
-  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
   "python": "3.13.13",
-  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "lock": "f4308e1a7c924b50e665dd134cec9d59c572392790a48d5d74553b9fb1c0676f",
   "libraries": {
    "numpy": "2.4.6",
    "numba": "0.68.1",
    "llvmlite": "0.50.0",
    "scipy": "1.17.1",
-   "pandas": "3.1.1",
+   "pandas": "3.1.2",
    "scikit-learn": "1.9.1",
    "statsmodels": "0.15.0",
-   "pvlib": "0.16.1",
+   "pvlib": "0.16.2",
    "pendulum": "3.3.0",
    "pydantic": "2.14.4",
    "pydantic-core": "2.50.5",
-   "fastapi": "0.162.0"
+   "fastapi": "0.168.4"
   },
   "platform": {
    "system": "Linux",
@@ -162,7 +162,7 @@
       "examples": null,
       "deprecated": null,
       "json_schema_extra": {
-       "description": "Constant charging efficiency. Replaces the efficiency curve of the profile. None uses the profile.",
+       "description": "Charging efficiency at the configured maximum power when the profile scales efficiency curves, otherwise constant. None uses the profile.",
        "examples": [
         "list",
         null,
@@ -186,7 +186,7 @@
       "examples": null,
       "deprecated": null,
       "json_schema_extra": {
-       "description": "Constant discharging efficiency. Replaces the efficiency curve of the profile. None uses the profile.",
+       "description": "Discharging efficiency at the configured maximum power when the profile scales efficiency curves, otherwise constant. None uses the profile.",
        "examples": [
         "list",
         null,
@@ -466,7 +466,7 @@
       "examples": null,
       "deprecated": null,
       "json_schema_extra": {
-       "description": "Minimum charging power [W].",
+       "description": "Minimum charging power [W]. Charge rates below it at the highest charging power are not planned.",
        "examples": ["list", 50]
       },
       "exclude": false,
@@ -569,7 +569,28 @@
       "deprecated": null,
       "json_schema_extra": {
        "x-scope": ["list", "OHMRAKEL42"],
-       "description": "Enable only if the adapter or flow controlling this battery applies peak_shaving_threshold_w of its instructions. With a grid import limit, the plan then expects that the battery, where the operation mode holds it, still covers the import above the limit, and that its grid charging is reduced to stay within the limit. Without a limit it changes nothing. Stationary batteries only.",
+       "description": "Enable only if the adapter or flow controlling this battery applies peak_shaving_threshold_w of its instructions. With a grid import limit, the plan then expects that the battery, where the operation mode holds it, still covers the import above the limit, and that its grid charging is reduced to stay within the limit. With a reserve ('reserve_soc_percentage', 'reserve_mode' 'window'), the instructions inside the reserve windows carry the grid import the plan expects as the threshold (not while the plan charges it from the grid or holds a full charge) and hold the battery where the reserve limits the planned discharge: the reserve then covers only what the house draws beyond the plan. Without a limit and without such a reserve it changes nothing. Stationary batteries only.",
+       "examples": ["list", false, true]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "adapter_supports_pv_charge_limit",
+      "required": false,
+      "default": false,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "x-scope": ["list", "OHMRAKEL42"],
+       "description": "Enable only if the adapter or flow controlling this battery applies pv_charge_limit_w of its instructions as the highest power the battery takes from PV surplus. With a grid export limit, the plan may then feed PV in up to the limit first and charge only the rest, per time step. Without an export limit it does not change the plan. Stationary batteries only.",
        "examples": ["list", false, true]
       },
       "exclude": false,
@@ -745,7 +766,7 @@
       "deprecated": null,
       "json_schema_extra": {
        "x-scope": ["list", "OHMRAKEL42"],
-       "description": "Absolute moment by which 'min_soc_percentage' has to be reached (departure time). A date time without timezone is read as local time. None means end of the optimization horizon.",
+       "description": "Absolute moment by which 'min_soc_percentage' has to be reached (departure time). A date time without timezone is read as local time of the configured location ('general.timezone'). None means end of the optimization horizon.",
        "examples": ["list", null, "2026-07-16T07:00:00+02:00"]
       },
       "exclude": false,
@@ -766,7 +787,7 @@
       "deprecated": null,
       "json_schema_extra": {
        "x-scope": ["list", "OHMRAKEL42"],
-       "description": "Maximum time from the start of the optimization until 'min_soc_percentage' has to be reached [h]. Combined with 'min_soc_deadline_datetime' the earlier of the two applies.",
+       "description": "Maximum time from the start of the optimization until 'min_soc_percentage' has to be reached [h]. Combined with 'min_soc_deadline_datetime' the earlier of the two applies. The time starts again with every run: with periodic runs the charging can be put off again and again. Use 'min_soc_deadline_datetime' there.",
        "examples": [
         "list",
         null,
@@ -791,7 +812,7 @@
       "deprecated": null,
       "json_schema_extra": {
        "x-scope": ["list", "OHMRAKEL42"],
-       "description": "Earliest absolute moment from which the electric vehicle may charge (electric vehicles only; ignored for stationary batteries), e.g. the expected plug-in time of a vehicle that is not connected yet. A slot that begins before this moment is not used for charging; a moment already reached is no limit. 'min_soc_deadline_datetime' only sets when the target has to be reached. If the deadline is not after this moment, the target applies at the end of the optimization horizon, with a warning. A date time without timezone is read as local time. None means the vehicle can charge from the start of the optimization.",
+       "description": "Earliest absolute moment from which the electric vehicle may charge (electric vehicles only; ignored for stationary batteries), e.g. the expected plug-in time of a vehicle that is not connected yet. A slot that begins before this moment is not used for charging; a moment already reached is no limit. 'min_soc_deadline_datetime' only sets when the target has to be reached. If the deadline is not after this moment, the target applies at the end of the optimization horizon, with a warning. A date time without timezone is read as local time of the configured location ('general.timezone'). None means the vehicle can charge from the start of the optimization.",
        "examples": ["list", null, "2026-07-15T20:00:00+02:00"]
       },
       "exclude": false,
@@ -986,7 +1007,7 @@
       "deprecated": null,
       "json_schema_extra": {
        "x-scope": ["list", "OHMRAKEL42"],
-       "description": "Reserve for unplanned consumption of a stationary battery [%] (ignored for electric vehicles). Within 'reserve_soc_time_windows' the plan keeps at least this state of charge for the planned consumption and reaches it by each window start, charging from the grid in the cheapest slots if needed. The battery may still discharge into the reserve down to 'min_soc_percentage' for consumption the forecast does not contain. Between 'min_soc_percentage' and 'max_soc_percentage'; kept within the technical SOC bounds of the battery profile. A window of 'reserve_soc_time_windows' with a 'value' uses that value instead. None disables the reserve in windows without a value.",
+       "description": "Reserve for unplanned consumption of a stationary battery [%] (ignored for electric vehicles). Within 'reserve_soc_time_windows' the plan keeps at least this state of charge for the planned consumption and reaches it by each window start, charging from the grid in the cheapest slots if needed. The battery may still discharge into the reserve down to 'min_soc_percentage' for consumption the forecast does not contain: with 'adapter_supports_peak_shaving' it covers the grid import above the planned one from the reserve, otherwise a battery at its reserve is allowed to discharge and spends the reserve on the planned consumption as well. With 'reserve_mode' 'load_margin' the energy up to this state of charge is planned as additional consumption of the windows ahead instead. Between 'min_soc_percentage' and 'max_soc_percentage'; kept within the technical SOC bounds of the battery profile. A window of 'reserve_soc_time_windows' with a 'value' uses that value instead. None disables the reserve in windows without a value.",
        "examples": ["list", null, 40]
       },
       "exclude": false,
@@ -1038,6 +1059,27 @@
          ]
         }
        ]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "reserve_mode",
+      "required": false,
+      "default": "window",
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "x-scope": ["list", "OHMRAKEL42"],
+       "description": "How the reserve of a stationary battery is planned (ignored for electric vehicles). 'window': planned discharge stops at the reserve inside the windows, and the reserve is reached by each window start. 'load_margin': the reserve is no state of charge to keep. The energy between 'min_soc_percentage' and the reserve is added to the load forecast of the windows ahead, spread evenly over each window, so the plan charges for it before a window where that is cheaper than importing later. The cheap hours have to lie before the window start. A window that has begun carries no margin: the plan follows the forecast there and keeps no energy back for that window, so the battery covers the consumption as it comes, also with 'adapter_supports_peak_shaving' (no floor, no import threshold of the reserve). Ahead of a window the plan (load, grid import, costs, state of charge) includes the margin.",
+       "examples": ["list", "window", "load_margin"]
       },
       "exclude": false,
       "frozen": false,

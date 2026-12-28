@@ -3,22 +3,22 @@
  "case": "b/prediction",
  "description": "Prediction requests that fail validation.",
  "reference": {
-  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
   "python": "3.13.13",
-  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "lock": "f4308e1a7c924b50e665dd134cec9d59c572392790a48d5d74553b9fb1c0676f",
   "libraries": {
    "numpy": "2.4.6",
    "numba": "0.68.1",
    "llvmlite": "0.50.0",
    "scipy": "1.17.1",
-   "pandas": "3.1.1",
+   "pandas": "3.1.2",
    "scikit-learn": "1.9.1",
    "statsmodels": "0.15.0",
-   "pvlib": "0.16.1",
+   "pvlib": "0.16.2",
    "pendulum": "3.3.0",
    "pydantic": "2.14.4",
    "pydantic-core": "2.50.5",
-   "fastapi": "0.162.0"
+   "fastapi": "0.168.4"
   },
   "platform": {
    "system": "Linux",
@@ -48,7 +48,7 @@
  "startup": {
   "files": {
    "EOS.config.json": {
-    "text": "{ \"general\": { \"version\": \"0.4.0rc7.dev2612111285354784\" } }"
+    "text": "{ \"general\": { \"version\": \"0.4.2.dev2612280362093933\" } }"
    }
   },
   "outgoing": []
@@ -73,11 +73,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "147"],
+     ["content-length", "194"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/prediction/providers\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"query.enabled: Input should be a valid boolean, unable to interpret input\",\"instance\":\"/v1/prediction/providers\"}"
     }
    },
    "files": {},
@@ -104,11 +104,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "144"],
+     ["content-length", "143"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/prediction/series\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"query.key: Field required\",\"instance\":\"/v1/prediction/series\"}"
     }
    },
    "files": {},
@@ -170,7 +170,7 @@
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/prediction/dataframe\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"query.keys: Field required\",\"instance\":\"/v1/prediction/dataframe\"}"
     }
    },
    "files": {},
@@ -197,11 +197,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "142"],
+     ["content-length", "141"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/prediction/list\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"query.key: Field required\",\"instance\":\"/v1/prediction/list\"}"
     }
    },
    "files": {},
@@ -260,11 +260,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "161"],
+     ["content-length", "213"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/prediction/import/PVForecastImport\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"query.force_enable: Input should be a valid boolean, unable to interpret input\",\"instance\":\"/v1/prediction/import/PVForecastImport\"}"
     }
    },
    "files": {},
@@ -297,7 +297,7 @@
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/prediction/import/PVForecastImport\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body.11: JSON decode error\",\"instance\":\"/v1/prediction/import/PVForecastImport\"}"
     }
    },
    "files": {},
@@ -326,11 +326,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "161"],
+     ["content-length", "435"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/prediction/import/PVForecastImport\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body.function-after[convert_datetime_columns(), function-after[render_index_in_tz(), PydanticDateTimeDataFrame]]: Input should be a valid dictionary or object to extract fields from\\nbody.PydanticDateTimeData: Input should be a valid dictionary\\nbody.dict[any,any]: Input should be a valid dictionary\",\"instance\":\"/v1/prediction/import/PVForecastImport\"}"
     }
    },
    "files": {},
@@ -359,11 +359,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "161"],
+     ["content-length", "435"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/prediction/import/PVForecastImport\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body.function-after[convert_datetime_columns(), function-after[render_index_in_tz(), PydanticDateTimeDataFrame]]: Input should be a valid dictionary or object to extract fields from\\nbody.PydanticDateTimeData: Input should be a valid dictionary\\nbody.dict[any,any]: Input should be a valid dictionary\",\"instance\":\"/v1/prediction/import/PVForecastImport\"}"
     }
    },
    "files": {},
@@ -392,11 +392,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "161"],
+     ["content-length", "435"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/prediction/import/PVForecastImport\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body.function-after[convert_datetime_columns(), function-after[render_index_in_tz(), PydanticDateTimeDataFrame]]: Input should be a valid dictionary or object to extract fields from\\nbody.PydanticDateTimeData: Input should be a valid dictionary\\nbody.dict[any,any]: Input should be a valid dictionary\",\"instance\":\"/v1/prediction/import/PVForecastImport\"}"
     }
    },
    "files": {},
@@ -424,11 +424,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "161"],
+     ["content-length", "435"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/prediction/import/PVForecastImport\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body.function-after[convert_datetime_columns(), function-after[render_index_in_tz(), PydanticDateTimeDataFrame]]: Input should be a valid dictionary or object to extract fields from\\nbody.PydanticDateTimeData: Input should be a valid dictionary\\nbody.dict[any,any]: Input should be a valid dictionary\",\"instance\":\"/v1/prediction/import/PVForecastImport\"}"
     }
    },
    "files": {},
@@ -488,11 +488,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "144"],
+     ["content-length", "196"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/prediction/update\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"query.force_update: Input should be a valid boolean, unable to interpret input\",\"instance\":\"/v1/prediction/update\"}"
     }
    },
    "files": {},
@@ -551,11 +551,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "143"],
+     ["content-length", "142"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/prediction/range\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"query.key: Field required\",\"instance\":\"/v1/prediction/range\"}"
     }
    },
    "files": {},
@@ -582,11 +582,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "161"],
+     ["content-length", "189"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/prediction/pv-adaptive/comparisons\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"query.days: Input should be greater than or equal to 1\",\"instance\":\"/v1/prediction/pv-adaptive/comparisons\"}"
     }
    },
    "files": {},
@@ -613,11 +613,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "161"],
+     ["content-length", "187"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/prediction/pv-adaptive/comparisons\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"query.days: Input should be less than or equal to 30\",\"instance\":\"/v1/prediction/pv-adaptive/comparisons\"}"
     }
    },
    "files": {},
@@ -644,11 +644,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "161"],
+     ["content-length", "193"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/prediction/pv-adaptive/comparisons\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"query.since_ms: Input should be greater than or equal to 0\",\"instance\":\"/v1/prediction/pv-adaptive/comparisons\"}"
     }
    },
    "files": {},
@@ -681,7 +681,7 @@
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/prediction/pv-adaptive/samples\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body.11: JSON decode error\",\"instance\":\"/v1/prediction/pv-adaptive/samples\"}"
     }
    },
    "files": {},
@@ -710,11 +710,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "157"],
+     ["content-length", "165"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/prediction/pv-adaptive/samples\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body: Input should be a valid list\",\"instance\":\"/v1/prediction/pv-adaptive/samples\"}"
     }
    },
    "files": {},
@@ -743,11 +743,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "157"],
+     ["content-length", "165"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/prediction/pv-adaptive/samples\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body: Input should be a valid list\",\"instance\":\"/v1/prediction/pv-adaptive/samples\"}"
     }
    },
    "files": {},
@@ -776,11 +776,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "157"],
+     ["content-length", "165"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/prediction/pv-adaptive/samples\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body: Input should be a valid list\",\"instance\":\"/v1/prediction/pv-adaptive/samples\"}"
     }
    },
    "files": {},
@@ -808,11 +808,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "157"],
+     ["content-length", "165"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/prediction/pv-adaptive/samples\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body: Input should be a valid list\",\"instance\":\"/v1/prediction/pv-adaptive/samples\"}"
     }
    },
    "files": {},
@@ -841,11 +841,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "157"],
+     ["content-length", "182"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/prediction/pv-adaptive/samples\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body.0.parity_extra: Extra inputs are not permitted\",\"instance\":\"/v1/prediction/pv-adaptive/samples\"}"
     }
    },
    "files": {},
@@ -878,7 +878,7 @@
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/prediction/pv-adaptive/samples\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body.0.key: Field required\",\"instance\":\"/v1/prediction/pv-adaptive/samples\"}"
     }
    },
    "files": {},
@@ -907,11 +907,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "157"],
+     ["content-length", "175"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/prediction/pv-adaptive/samples\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body.0.value: Input should be a valid number\",\"instance\":\"/v1/prediction/pv-adaptive/samples\"}"
     }
    },
    "files": {},
@@ -939,11 +939,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "157"],
+     ["content-length", "151"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/prediction/pv-adaptive/samples\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body: Field required\",\"instance\":\"/v1/prediction/pv-adaptive/samples\"}"
     }
    },
    "files": {},
@@ -972,11 +972,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "157"],
+     ["content-length", "151"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/prediction/pv-adaptive/samples\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body: Field required\",\"instance\":\"/v1/prediction/pv-adaptive/samples\"}"
     }
    },
    "files": {},
@@ -986,7 +986,11 @@
   }
  ],
  "shutdown": {
-  "files": {},
+  "files": {
+   "EOS.config.json": {
+    "text": "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"version\": \"0.4.2.dev2612280362093933\"\n    },\n    \"pvforecast\": {\n        \"adaptive\": {\n            \"weather_models\": [\n                \"best_match\",\n                \"icon_d2\"\n            ]\n        }\n    }\n}"
+   }
+  },
   "outgoing": []
  }
 }

@@ -4,22 +4,22 @@
  "function": "parity.targets.searchmoves:plan_single",
  "description": "MoveContext.plan_single of every storage.",
  "reference": {
-  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
   "python": "3.13.13",
-  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "lock": "f4308e1a7c924b50e665dd134cec9d59c572392790a48d5d74553b9fb1c0676f",
   "libraries": {
    "numpy": "2.4.6",
    "numba": "0.68.1",
    "llvmlite": "0.50.0",
    "scipy": "1.17.1",
-   "pandas": "3.1.1",
+   "pandas": "3.1.2",
    "scikit-learn": "1.9.1",
    "statsmodels": "0.15.0",
-   "pvlib": "0.16.1",
+   "pvlib": "0.16.2",
    "pendulum": "3.3.0",
    "pydantic": "2.14.4",
    "pydantic-core": "2.50.5",
-   "fastapi": "0.162.0"
+   "fastapi": "0.168.4"
   },
   "platform": {
    "system": "Linux",
@@ -506,7 +506,7 @@
     "storage": 0
    },
    "result": {
-    "battery_grid_charge": {"$nd": {"dtype": "<f8", "shape": [3, 48], "zlib": "eNpjYMAGPtij0qOAtuAFzvDmur64wJbrOlzc42GVyDr3h/byra8Dd8g9tTcGg8f2EOFXcJqQjTvkQAbcs4eY/xyq/oE9TJyQ/rNnQOAN3H5Uc3CrJ2QuqjmY4QHx3y24e3GZAwsHmL3o4YLdnlGa3jQAk5mO3w=="}},
+    "battery_grid_charge": {"$nd": {"dtype": "<f8", "shape": [3, 48], "zlib": "eNpjYACBD/YMeOlRQFvwAmd4c11fXGDLdR0u7vGwSmSd+0N7+dbXgTvkntobg8Fje4jwKzhNyMYdciAD7tlDzH8OVf/AHiZOSP/ZMyDwBm4/qjm41RMyF9UczPCA+O8W3L24zIGFA8xe9HDBbs8oTW8aACMUkT0="}},
     "battery_discharge_limit": {"$nd": {"dtype": "<f8", "shape": [3, 48], "zlib": "eNpjYCAGfLAnpMJrgbFQZfZDexhNrHpy9RMyj1xAyB3EuhNdHWnug4U3erh/INF/6ObgMpfa+olVT646cs0hNxxHAa0AANE8RgA="}},
     "battery_pv_charge": {"$nd": {"dtype": "<f8", "shape": [3, 48], "zlib": "eNpjYACBD/YMo/QwpGGAWHFc6nABeruXkL20ctcoTSsaAEmWnps="}},
     "battery_export": {"$nd": {"dtype": "<f8", "shape": [3, 48], "zlib": "eNpjYBgFwxc8sCdNHB18sEdVj05TG3ywxy/+wZ48/aNgsAIAF00Lhw=="}},
@@ -560,9 +560,9 @@
     "storage": 2
    },
    "result": {
-    "battery_grid_charge": {"$nd": {"dtype": "<f8", "shape": [3, 48], "zlib": "eNpjYACBD/YMeGkGhjQweAbnG4PBZTgfF5g1EwRe2sNodHMg4jvh/LNnQOCNPXZzTkLFH+B0FzogZB5MP4R/E6e7YO6HhQu6PLp7IOHzGMO92MELjPCGAa7riwtsua7DxT0eVomsc39oL9/6OnCH3FO4PRDhV3CaULzskAMZcM8eYv5zuDth4oT0w8IVZj+qOcTHA3b/PscZHhD/3SIYrrBwgNmLHi6E3DuyAaHygHo0AMASuHA="}},
+    "battery_grid_charge": {"$shared": "s26"},
     "battery_discharge_limit": {"$shared": "s27"},
-    "battery_pv_charge": {"$nd": {"dtype": "<f8", "shape": [3, 48], "zlib": "eNpjYACBD/YMVKFhABefWuZSWz29/EFtd5JrPrH2EgL0di8he8l11yigT3rEpAFSDG4U"}},
+    "battery_pv_charge": {"$shared": "s28"},
     "battery_export": {"$shared": "s29"},
     "vehicle_charge": {"$shared": "s10"},
     "appliance_starts": {"$shared": "s11"},
@@ -641,9 +641,9 @@
     "storage": 0
    },
    "result": {
-    "battery_grid_charge": {"$nd": {"dtype": "<f8", "shape": [2, 96], "zlib": "eNpjYEAFs2aCwEt7hlEwCjDSxUkC6eIBXP7sGRB4M0zS0QN7YzC4jNM/MP9CwukmAX9/sE8Dg2cY6iD2PMapH5c+QgDmfvL0f7DHny522uMKD3T7cbkL3f8wd2LX98CeUPpEjw9c5RqhdApzB6F4xRUOhPyLqh/mTlzmPCAYDqTmZwDuBoFv"}},
+    "battery_grid_charge": {"$nd": {"dtype": "<f8", "shape": [2, 96], "zlib": "eNpjYEAFxmDw2J5hFIwCJDBrJgicJJAuHsDlz54BgTfDJB09sIfki8s4/QPzLyScbhLw9wf7NDB4hqGOUP7DpY8QgLmfPP0f7PGni532uMID3X5c7kL3P8yd2PU9sCeUPtHjA0K/JOhOXOFNKF5xhQMh/6Lqh7kTlzkPCIYDqfkZAJgCfwQ="}},
     "battery_discharge_limit": {"$nd": {"dtype": "<f8", "shape": [2, 96], "zlib": "eNpjYMAPzp4BgTf2DESCWTNBYKc9fvmT9sZg8Ngelzx+/S9xyH8g4M4HRPuDkH9g4oTkGYYFeEBzf6SBwTN7dPtg6YFQuqAMwNINevr5QGQ6I5TucJlPqrm4+ITcT8gfhGhyzSPW3cSmM3Ljh9T4IDfcqBXv5KY/UmkGBgA7aHmC"}},
-    "battery_pv_charge": {"$nd": {"dtype": "<f8", "shape": [2, 96], "zlib": "eNpjYMAGPtgPbxqXP3EBXPKE9BMyd6gAcsOJVP9TGk/U9t9wzwe0ykej9FAJPwB1xJ/K"}},
+    "battery_pv_charge": {"$nd": {"dtype": "<f8", "shape": [2, 96], "zlib": "eNpjYMAGPtgPb5qQP3GFB6FwIlbfUAOE/InLv6T6n9h4opf/hns+oHU+GqUHe/gBAFBNoPk="}},
     "battery_export": {"$shared": "s33"},
     "vehicle_charge": {"$shared": "s34"},
     "appliance_starts": {"$shared": "s35"},
@@ -668,9 +668,9 @@
     "storage": 1
    },
    "result": {
-    "battery_grid_charge": {"$nd": {"dtype": "<f8", "shape": [2, 96], "zlib": "eNpjYKAMpIHBO3sIfc0eIvrAnpA+YzA4bA+hL9ujisP4F4g0h3j1qO5EB4Tc/QIuP2smCJyE88+eAYEnGPoh6nba45KHiN+Bht8ze0L+hJmDqu8dmrteQsP1NU7zIPrfoOl7aI8uju4/mDws/rDHP8y8m/a4whEWLvj9+xhHeN60Jy51XrAnFI+o6eIZRjzA+Ljcgyve0P2H3b8P7BlGwbAAqOnksj16+TBYAQB6cK62"}},
-    "battery_discharge_limit": {"$nd": {"dtype": "<f8", "shape": [2, 96], "zlib": "eNpjYEAGH+xJox/YM+AFhPTjUk8tcwipJ1Yclzyx7ibkPmLdTykg1j8w8IBM+4k1n1j1pMYTpfFDGMyaCQIvqRQviHxkDAaX7WE0dntP2qPydxKZH9HVk+rfnfb4+Sft8btv6IOzZ0DgDYn584M9anr5AI9fdPE0MHiGEY60AgCkFosF"}},
-    "battery_pv_charge": {"$nd": {"dtype": "<f8", "shape": [2, 96], "zlib": "eNpjYACBD/YMo/QoPWJpGKCWOLo8IT4hcVLNweUeQuqp7R9S3TVUwEClT+oDAOsJpIY="}},
+    "battery_grid_charge": {"$nd": {"dtype": "<f8", "shape": [2, 96], "zlib": "eNpjYKAMpIHBO3sIfc0eIvrAnpA+YzA4bA+hL9ujisP4F4g0h3j1qO5EB4Tc/QIuP2smCJyE88+eAYEnGPoh6nba45KHiN+Bht8ze0L+hJmDqu8dmrteQsP1NU7zIPrfoOl7aI8uju4/mDws/rDHP8y8m/a4whEWLvj9+xhHeN60Jy51XrAnFI+o6eIZRjzA+LjcQyjeyHP3KMCVP4kNb3oD1HRyGWd6GWwAAIVXq4U="}},
+    "battery_discharge_limit": {"$nd": {"dtype": "<f8", "shape": [2, 96], "zlib": "eNpjYEAGH+xJox/YM+AFhPTjUk8tcwipJ1Yclzyx7ibkPmLdTykg1j8w8IBM+4k1n1j1pMYTpfFDrj/JBYh8ZAwGl+1hNLrKWTNB4KQ9Kn8nkfkRXT3xAF0fdv5Je/zuw2XuTai+l1QKT9qBs2dA4A2J+fMDmv8+wOMXXTwNDJ7hjH9c4uQCAGAZkMw="}},
+    "battery_pv_charge": {"$nd": {"dtype": "<f8", "shape": [2, 96], "zlib": "eNpjYACBD/YMo/QoPWJpGKCWOC6ASx0hc3HJE6sel33UChdyzSU1HEkNb1qBgUqfhNIR6QAA6TKpQg=="}},
     "battery_export": {"$shared": "s33"},
     "vehicle_charge": {"$shared": "s34"},
     "appliance_starts": {"$shared": "s35"},
@@ -723,8 +723,8 @@
    },
    "result": {
     "battery_grid_charge": {"$nd": {"dtype": "<f8", "shape": [2, 96], "zlib": "eNpjYEAFs2aCwE17BrziH+DyaWDwDE39B3tjMLiMIc4wCoYkgMT/SQLx9wAuf/YMCLyhWnxD0tNhHOmKUvDBnjQaE8D8iyv/oNuHPd/A/PkYp35c+ogLv8v25OnH7W+If3fa4woPdPtxuQvd/zB3Ytf3wJ5Q+kSPDwj9kqA7cYU3oXjFFQ6E/ItevuI35wHBcCA1PwMA3a+Xlw=="}},
-    "battery_discharge_limit": {"$nd": {"dtype": "<f8", "shape": [2, 96], "zlib": "eNqbNRMEXtobg8Flewas4AMOcfIBxL7HJJs7C+pe8tz5gEz7dtrjEickzzDEAcQfN+0pjWfU8Do5xMMLPZ0RSncweWLVkcrHZT4he3Hpp5Z5xLqb2PxJbLhTGh/khhu14p1UcWLjEdM9ANTacCE="}},
-    "battery_pv_charge": {"$nd": {"dtype": "<f8", "shape": [2, 96], "zlib": "eNpjYACBD/YMWGkYwCVPK5pYe8l1HzogVp5a+oYaIORPXP4lNx4odQel/hulaZv/RunBEn4A6eyiKA=="}},
+    "battery_discharge_limit": {"$nd": {"dtype": "<f8", "shape": [2, 96], "zlib": "eNqbNRMEXtobg8Flewas4AMOcfIBxL7HJJs7C+pe8tz5gGr+gLhjpz2MxiXPMMQBxB837SmNZ9TwOjnEwws9nRFKdzB5YtWRysdlPiF7cemnlnnEupvY/ElsuFMaH+SGG7XinVRxYuMR0z0AqXZrkg=="}},
+    "battery_pv_charge": {"$nd": {"dtype": "<f8", "shape": [2, 96], "zlib": "eNpjYACBD/YMWGkYwCVPKxqXveji5LoPlznogFh5XOoI6R8qgJA/yY0Xaoc3tfw3SlOWT0fpoRJ+ANYqn8o="}},
     "battery_export": {"$shared": "s33"},
     "vehicle_charge": {"$shared": "s34"},
     "appliance_starts": {"$shared": "s35"},
@@ -749,9 +749,9 @@
     "storage": 1
    },
    "result": {
-    "battery_grid_charge": {"$nd": {"dtype": "<f8", "shape": [2, 96], "zlib": "eNpjYKAMpIHBO3sIfc0eIvrAnpA+YzA4bA+hL9ujisP4F4g0h3j1qO5EB4Tc/QIuP2smCJyE88+eAYEnGPoh6nba45KHiN+Bht8ze0L+hJmDqu8dmrteQsP1NU7zIPrfoOl7aI8uju4/mDws/rDHP8y8m/a4whEWLvj9+xhHeN60Jy51XrAnFI8Q8MGeNBo9PT2zZ6ApeEBj80cBA1XKwWfw8gxX+h3o9ICeXgGYC6Ig"}},
-    "battery_discharge_limit": {"$nd": {"dtype": "<f8", "shape": [2, 96], "zlib": "eNpjYEAGH+xJox/YM+AFhPTjUk8tcwipJ1Yclzyx7ibkPmLdTykg1j8w8IBM+4k1n1j1pMYTpfFDuj9nzQSBk/YQeieJ5iLykTEYXKbYHFyAPHMx9WHnw/x/0p5S+wYrOHsGBN6QmD8/2KeBwTN77OH6csDCCwC4moBP"}},
-    "battery_pv_charge": {"$nd": {"dtype": "<f8", "shape": [2, 96], "zlib": "eNpjYACBD/YMo/QoPUoTScMAseoIAWLNJdYcQupJ9Schd1Jq7lAD1Eo/xIYrIfXkup+BAQDlh6D5"}},
+    "battery_grid_charge": {"$nd": {"dtype": "<f8", "shape": [2, 96], "zlib": "eNpjYKAMpIHBO3sIfc0eIvrAnpA+YzA4bA+hL9ujisP4F4g0h3j1qO5EB4Tc/QIuP2smCJyE88+eAYEnGPoh6nba45KHiN+Bht8ze0L+hJmDqu8dmrteQsP1NU7zIPrfoOl7aI8uju4/mDws/rDHP8y8m/a4whEWLvj9+xhHeN60Jy51XrAnFI8Q8MGeNBo9PT2zZ6ARINV8QuE6tMEDjPJisABYPMHchyv9UiscqJWeAKLqrHw="}},
+    "battery_discharge_limit": {"$nd": {"dtype": "<f8", "shape": [2, 96], "zlib": "eNpjYEAGH+xJox/YM+AFhPTjUk8tcwipJ1Yclzyx7ibkPmLdTykg1j8w8IBM+4k1n1j1pMYTpfFDuj9nzQSBk/YQeieJ5iLykTEYXCbaHFR1D0hUTzxA14edD/P/SXtS7YOoe0mldE47cPYMCLwhMX9+sE8Dg2f2hPxNbvyQCwDUtYmd"}},
+    "battery_pv_charge": {"$nd": {"dtype": "<f8", "shape": [2, 96], "zlib": "eNpjYACBD/YMo/QoPUoTScMAseoIAWLNJaSfUvWE9ONyJ6Xm4jKPkLsHClAr/RAbrqSGE/HpDQBUO6W1"}},
     "battery_export": {"$shared": "s33"},
     "vehicle_charge": {"$shared": "s34"},
     "appliance_starts": {"$shared": "s35"},
@@ -884,9 +884,9 @@
     "storage": 2
    },
    "result": {
-    "battery_grid_charge": {"$nd": {"dtype": "<f8", "shape": [3, 36], "zlib": "eNpjYEAF6+x45rnL7bFnIADQ1YW1fbpv/WS7PYxmIBGg6yPXHFzug/HR3Umsf1tYPzwMUHhv/03jKM+tI2/tq7ueKdsdeQfnw9TBxGH8+bF123mXvrE3cPdqLJ36mmj/EFKPbi+6u2DivCWb3i7d8tYeRusrrdn7WO01hnvR9aEDmD6Yf2DiSqcdjffsfGYPo7VexGRVbjwJ58stvO/kOOsEBo2uH6aPR+XOlGv198iO98EGAPA0nuw="}},
+    "battery_grid_charge": {"$nd": {"dtype": "<f8", "shape": [3, 36], "zlib": "eNpjYEAF6+x45rnL7bFnIADQ1YW1fbpv/WS7PYxmIBGg6yPXHFzug/HR3Umsf1tYPzwMUHhv/03jKM+tI2/tq7ueKdsdeQfnw9TBxGH8+bF123mXvrE3cPdqLJ36mmj/EFKPbi+6u2DivCWb3i7d8tYeRusrrdn7WO01hnvR9aEDmD6Yf2DiSqcdjffsfGYPo3lU7ky5Vn8PJ59hhAEA/EmPpA=="}},
     "battery_discharge_limit": {"$nd": {"dtype": "<f8", "shape": [3, 36], "zlib": "eNpjYACBD/YMKDQMoIsTUocOCOkn1jxSzSHWfYTcSyqgdrgQUk+sPcS6l9TwIDecaAdmzQSBnXB3Q/gniXanMRhctidWnBAAAPbdPj4="}},
-    "battery_pv_charge": {"$nd": {"dtype": "<f8", "shape": [3, 36], "zlib": "eNpjYACBD/YMKADGR6cJyVOLRrcHHeASJ6SOXPtprY/a4UWpPkrDj9r+IhaQGy7Epi/S3QUAAlpYxg=="}},
+    "battery_pv_charge": {"$nd": {"dtype": "<f8", "shape": [3, 36], "zlib": "eNpjYACBD/YMKADGR6cJyVOLRrcHHeASJ6SOXPtprY/a4UWpPkrDj1r+IReQ6m5i0xfp7gMAZtZWaA=="}},
     "battery_export": {"$nd": {"dtype": "<f8", "shape": [3, 36], "zlib": "eNpjYEAGD+wZ8IIPBOSpBdDdAbP3Aw7xB/bEqSPXfmIBvcKHWvYS688HA+Qvaqcj+gMAeWYSgQ=="}},
     "vehicle_charge": {"$shared": "s46"},
     "appliance_starts": {"$shared": "s47"},
@@ -1037,15 +1037,7 @@
     },
     "storage": 0
    },
-   "result": {
-    "battery_grid_charge": {"$nd": {"dtype": "<f8", "shape": [2, 24], "zlib": "eNpjYBjO4IE9jJ41EwRe2uNX/wEuD1F/055UG43B4DGGvrNnQOANhjgAZFUVJA=="}},
-    "battery_discharge_limit": {"$nd": {"dtype": "<f8", "shape": [2, 24], "zlib": "eNpjYBgO4IM9hH5gj8onpP4DDvXE8kk1B1M/AHyjEbI="}},
-    "battery_pv_charge": {"$nd": {"dtype": "<f8", "shape": [2, 24], "zlib": "eNpjYBgO4IM9dWl0c4m1B5c+3OIA85cUIA=="}},
-    "battery_export": {"$nd": {"dtype": "<f8", "shape": [2, 24], "zlib": "eNpjYBgFmOCDPX4+LvDAHj8fXfyBPQBTsQbb"}},
-    "vehicle_charge": {"$shared": "s59"},
-    "appliance_starts": {"$shared": "s60"},
-    "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 24], "b64": ""}}
-   }
+   "result": null
   },
   {
    "label": "hollow: targets, fewer, storage 1",
@@ -1064,15 +1056,7 @@
     },
     "storage": 1
    },
-   "result": {
-    "battery_grid_charge": {"$nd": {"dtype": "<f8", "shape": [2, 24], "zlib": "eNpjYCANzJoJAi/tUfk37SH0STTxk/bGYHDZHtWUD/a4zIPJnz0DAm/sGYY5AACm7iIC"}},
-    "battery_discharge_limit": {"$nd": {"dtype": "<f8", "shape": [2, 24], "zlib": "eNpjYACBD/YMJNGEAC516OKE+OjiMPoBie4ZvAAApPAQgw=="}},
-    "battery_pv_charge": {"$nd": {"dtype": "<f8", "shape": [2, 24], "zlib": "eNpjYACBD/YMeAFMHp0mJE9IPaX6Cbl78AMAygIUIA=="}},
-    "battery_export": {"$nd": {"dtype": "<f8", "shape": [2, 24], "zlib": "eNpjYEAGD+wh9Ac0mlrggT1+PiFAbfcMPAAAO7oG6w=="}},
-    "vehicle_charge": {"$shared": "s59"},
-    "appliance_starts": {"$shared": "s60"},
-    "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 24], "b64": ""}}
-   }
+   "result": null
   },
   {
    "label": "hollow: targets, fewer, storage 2",
@@ -1091,15 +1075,7 @@
     },
     "storage": 2
    },
-   "result": {
-    "battery_grid_charge": {"$shared": "s55"},
-    "battery_discharge_limit": {"$shared": "s56"},
-    "battery_pv_charge": {"$shared": "s57"},
-    "battery_export": {"$shared": "s58"},
-    "vehicle_charge": {"$shared": "s41"},
-    "appliance_starts": {"$shared": "s60"},
-    "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 24], "b64": ""}}
-   }
+   "result": null
   },
   {
    "label": "moment: targets, default, storage 0",
@@ -1120,8 +1096,8 @@
    },
    "result": {
     "battery_grid_charge": {"$shared": "s62"},
-    "battery_discharge_limit": {"$shared": "s61"},
-    "battery_pv_charge": {"$shared": "s61"},
+    "battery_discharge_limit": {"$shared": "s62"},
+    "battery_pv_charge": {"$shared": "s62"},
     "battery_export": {"$shared": "s62"},
     "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [0, 1], "b64": ""}},
     "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [0, 1], "b64": ""}},

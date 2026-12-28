@@ -8,7 +8,7 @@ if [[ $# != 1 || $EUID == 0 ]]; then
 fi
 context=$(realpath -- "$1")
 cd "$(dirname "$0")/../.."
-export UV_PROJECT_ENVIRONMENT="${UV_PROJECT_ENVIRONMENT:-$HOME/.cache/eos-venv}"
+export UV_PROJECT_ENVIRONMENT="${UV_PROJECT_ENVIRONMENT:-$HOME/.cache/eos-venv-d7ec2cbe}"
 export UV_OFFLINE=1
 bash -n rust/packaging/prepare.sh
 sh -n "$context/run.sh"

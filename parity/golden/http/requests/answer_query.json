@@ -4,22 +4,22 @@
  "function": "parity.targets.httprequests:answer",
  "description": "Query parameters: required, optional, a flag, bounded and positive integers, an optional bounded hour, a list, a float; missing, blank, repeated (the last value of a scalar, all values of a list), '+' and percent escapes, invalid UTF-8 escapes (replaced), values pydantic parses from text (bool words, whitespace around an int, float notations), out of bounds, a default that is not validated.",
  "reference": {
-  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
   "python": "3.13.13",
-  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "lock": "f4308e1a7c924b50e665dd134cec9d59c572392790a48d5d74553b9fb1c0676f",
   "libraries": {
    "numpy": "2.4.6",
    "numba": "0.68.1",
    "llvmlite": "0.50.0",
    "scipy": "1.17.1",
-   "pandas": "3.1.1",
+   "pandas": "3.1.2",
    "scikit-learn": "1.9.1",
    "statsmodels": "0.15.0",
-   "pvlib": "0.16.1",
+   "pvlib": "0.16.2",
    "pendulum": "3.3.0",
    "pydantic": "2.14.4",
    "pydantic-core": "2.50.5",
-   "fastapi": "0.162.0"
+   "fastapi": "0.168.4"
   },
   "platform": {
    "system": "Linux",
@@ -40,12 +40,11 @@
   "KMP_INIT_AT_FORK": "FALSE"
  },
  "shared": {
-  "s0": {"$bytes": "eyJ0eXBlIjoiL3Byb2JsZW1zL3ZhbGlkYXRpb24iLCJ0aXRsZSI6IlZhbGlkYXRpb24gRXJyb3IiLCJzdGF0dXMiOjQyMiwiZGV0YWlsIjoiUmVxdWVzdCB2YWxpZGF0aW9uIGZhaWxlZC4iLCJpbnN0YW5jZSI6Ii9xdWVyeS9yZXF1aXJlZCJ9"},
-  "s1": {"$bytes": "eyJ0eXBlIjoiL3Byb2JsZW1zL3ZhbGlkYXRpb24iLCJ0aXRsZSI6IlZhbGlkYXRpb24gRXJyb3IiLCJzdGF0dXMiOjQyMiwiZGV0YWlsIjoiUmVxdWVzdCB2YWxpZGF0aW9uIGZhaWxlZC4iLCJpbnN0YW5jZSI6Ii9xdWVyeS9mbGFnIn0="},
-  "s2": {"$bytes": "eyJ0eXBlIjoiL3Byb2JsZW1zL3ZhbGlkYXRpb24iLCJ0aXRsZSI6IlZhbGlkYXRpb24gRXJyb3IiLCJzdGF0dXMiOjQyMiwiZGV0YWlsIjoiUmVxdWVzdCB2YWxpZGF0aW9uIGZhaWxlZC4iLCJpbnN0YW5jZSI6Ii9xdWVyeS9ib3VuZGVkIn0="},
-  "s3": {"$bytes": "eyJ0eXBlIjoiL3Byb2JsZW1zL3ZhbGlkYXRpb24iLCJ0aXRsZSI6IlZhbGlkYXRpb24gRXJyb3IiLCJzdGF0dXMiOjQyMiwiZGV0YWlsIjoiUmVxdWVzdCB2YWxpZGF0aW9uIGZhaWxlZC4iLCJpbnN0YW5jZSI6Ii9xdWVyeS9ob3VyIn0="},
-  "s4": {"$bytes": "eyJ0eXBlIjoiL3Byb2JsZW1zL3ZhbGlkYXRpb24iLCJ0aXRsZSI6IlZhbGlkYXRpb24gRXJyb3IiLCJzdGF0dXMiOjQyMiwiZGV0YWlsIjoiUmVxdWVzdCB2YWxpZGF0aW9uIGZhaWxlZC4iLCJpbnN0YW5jZSI6Ii9xdWVyeS9rZXlzIn0="},
-  "s5": {"$bytes": "eyJ0eXBlIjoiL3Byb2JsZW1zL3ZhbGlkYXRpb24iLCJ0aXRsZSI6IlZhbGlkYXRpb24gRXJyb3IiLCJzdGF0dXMiOjQyMiwiZGV0YWlsIjoiUmVxdWVzdCB2YWxpZGF0aW9uIGZhaWxlZC4iLCJpbnN0YW5jZSI6Ii9xdWVyeS9udW1iZXIifQ=="}
+  "s0": {"$bytes": "eyJ0eXBlIjoiL3Byb2JsZW1zL3ZhbGlkYXRpb24iLCJ0aXRsZSI6IlZhbGlkYXRpb24gRXJyb3IiLCJzdGF0dXMiOjQyMiwiZGV0YWlsIjoicXVlcnkua2V5OiBGaWVsZCByZXF1aXJlZCIsImluc3RhbmNlIjoiL3F1ZXJ5L3JlcXVpcmVkIn0="},
+  "s1": {"$bytes": "eyJ0eXBlIjoiL3Byb2JsZW1zL3ZhbGlkYXRpb24iLCJ0aXRsZSI6IlZhbGlkYXRpb24gRXJyb3IiLCJzdGF0dXMiOjQyMiwiZGV0YWlsIjoicXVlcnkudGFpbDogSW5wdXQgc2hvdWxkIGJlIGEgdmFsaWQgYm9vbGVhbiwgdW5hYmxlIHRvIGludGVycHJldCBpbnB1dCIsImluc3RhbmNlIjoiL3F1ZXJ5L2ZsYWcifQ=="},
+  "s2": {"$bytes": "eyJ0eXBlIjoiL3Byb2JsZW1zL3ZhbGlkYXRpb24iLCJ0aXRsZSI6IlZhbGlkYXRpb24gRXJyb3IiLCJzdGF0dXMiOjQyMiwiZGV0YWlsIjoicXVlcnkubGltaXQ6IElucHV0IHNob3VsZCBiZSBhIHZhbGlkIGludGVnZXIsIHVuYWJsZSB0byBwYXJzZSBzdHJpbmcgYXMgYW4gaW50ZWdlciIsImluc3RhbmNlIjoiL3F1ZXJ5L2JvdW5kZWQifQ=="},
+  "s3": {"$bytes": "eyJ0eXBlIjoiL3Byb2JsZW1zL3ZhbGlkYXRpb24iLCJ0aXRsZSI6IlZhbGlkYXRpb24gRXJyb3IiLCJzdGF0dXMiOjQyMiwiZGV0YWlsIjoicXVlcnkua2V5czogRmllbGQgcmVxdWlyZWQiLCJpbnN0YW5jZSI6Ii9xdWVyeS9rZXlzIn0="},
+  "s4": {"$bytes": "eyJ0eXBlIjoiL3Byb2JsZW1zL3ZhbGlkYXRpb24iLCJ0aXRsZSI6IlZhbGlkYXRpb24gRXJyb3IiLCJzdGF0dXMiOjQyMiwiZGV0YWlsIjoicXVlcnkudmFsdWU6IElucHV0IHNob3VsZCBiZSBhIHZhbGlkIG51bWJlciwgdW5hYmxlIHRvIHBhcnNlIHN0cmluZyBhcyBhIG51bWJlciIsImluc3RhbmNlIjoiL3F1ZXJ5L251bWJlciJ9"}
  },
  "calls": [
   {
@@ -87,7 +86,7 @@
    "result": {
     "status": 422,
     "headers": [
-     ["content-length", "138"],
+     ["content-length", "137"],
      ["content-type", "application/problem+json"]
     ],
     "body": {"$shared": "s0"},
@@ -271,7 +270,7 @@
    "result": {
     "status": 422,
     "headers": [
-     ["content-length", "138"],
+     ["content-length", "137"],
      ["content-type", "application/problem+json"]
     ],
     "body": {"$shared": "s0"},
@@ -524,7 +523,7 @@
    "result": {
     "status": 422,
     "headers": [
-     ["content-length", "134"],
+     ["content-length", "178"],
      ["content-type", "application/problem+json"]
     ],
     "body": {"$shared": "s1"},
@@ -547,7 +546,7 @@
    "result": {
     "status": 422,
     "headers": [
-     ["content-length", "134"],
+     ["content-length", "178"],
      ["content-type", "application/problem+json"]
     ],
     "body": {"$shared": "s1"},
@@ -662,10 +661,10 @@
    "result": {
     "status": 422,
     "headers": [
-     ["content-length", "137"],
+     ["content-length", "166"],
      ["content-type", "application/problem+json"]
     ],
-    "body": {"$shared": "s2"},
+    "body": {"$bytes": "eyJ0eXBlIjoiL3Byb2JsZW1zL3ZhbGlkYXRpb24iLCJ0aXRsZSI6IlZhbGlkYXRpb24gRXJyb3IiLCJzdGF0dXMiOjQyMiwiZGV0YWlsIjoicXVlcnkubGltaXQ6IElucHV0IHNob3VsZCBiZSBncmVhdGVyIHRoYW4gb3IgZXF1YWwgdG8gMSIsImluc3RhbmNlIjoiL3F1ZXJ5L2JvdW5kZWQifQ=="},
     "errors": ["{'type': 'greater_than_equal', 'loc': ('query', 'limit'), 'msg': 'Input should be greater than or equal to 1', 'input': '0', 'ctx': {'ge': 1}}"]
    }
   },
@@ -685,10 +684,10 @@
    "result": {
     "status": 422,
     "headers": [
-     ["content-length", "137"],
+     ["content-length", "167"],
      ["content-type", "application/problem+json"]
     ],
-    "body": {"$shared": "s2"},
+    "body": {"$bytes": "eyJ0eXBlIjoiL3Byb2JsZW1zL3ZhbGlkYXRpb24iLCJ0aXRsZSI6IlZhbGlkYXRpb24gRXJyb3IiLCJzdGF0dXMiOjQyMiwiZGV0YWlsIjoicXVlcnkubGltaXQ6IElucHV0IHNob3VsZCBiZSBsZXNzIHRoYW4gb3IgZXF1YWwgdG8gMjAwMDAiLCJpbnN0YW5jZSI6Ii9xdWVyeS9ib3VuZGVkIn0="},
     "errors": ["{'type': 'less_than_equal', 'loc': ('query', 'limit'), 'msg': 'Input should be less than or equal to 20000', 'input': '20001', 'ctx': {'le': 20000}}"]
    }
   },
@@ -731,7 +730,7 @@
    "result": {
     "status": 422,
     "headers": [
-     ["content-length", "137"],
+     ["content-length", "193"],
      ["content-type", "application/problem+json"]
     ],
     "body": {"$shared": "s2"},
@@ -777,7 +776,7 @@
    "result": {
     "status": 422,
     "headers": [
-     ["content-length", "137"],
+     ["content-length", "193"],
      ["content-type", "application/problem+json"]
     ],
     "body": {"$shared": "s2"},
@@ -800,7 +799,7 @@
    "result": {
     "status": 422,
     "headers": [
-     ["content-length", "137"],
+     ["content-length", "193"],
      ["content-type", "application/problem+json"]
     ],
     "body": {"$shared": "s2"},
@@ -892,10 +891,10 @@
    "result": {
     "status": 422,
     "headers": [
-     ["content-length", "134"],
+     ["content-length", "160"],
      ["content-type", "application/problem+json"]
     ],
-    "body": {"$shared": "s3"},
+    "body": {"$bytes": "eyJ0eXBlIjoiL3Byb2JsZW1zL3ZhbGlkYXRpb24iLCJ0aXRsZSI6IlZhbGlkYXRpb24gRXJyb3IiLCJzdGF0dXMiOjQyMiwiZGV0YWlsIjoicXVlcnkuaG91cjogSW5wdXQgc2hvdWxkIGJlIGxlc3MgdGhhbiBvciBlcXVhbCB0byAyMyIsImluc3RhbmNlIjoiL3F1ZXJ5L2hvdXIifQ=="},
     "errors": ["{'type': 'less_than_equal', 'loc': ('query', 'hour'), 'msg': 'Input should be less than or equal to 23', 'input': '24', 'ctx': {'le': 23}}"]
    }
   },
@@ -915,10 +914,10 @@
    "result": {
     "status": 422,
     "headers": [
-     ["content-length", "134"],
+     ["content-length", "162"],
      ["content-type", "application/problem+json"]
     ],
-    "body": {"$shared": "s3"},
+    "body": {"$bytes": "eyJ0eXBlIjoiL3Byb2JsZW1zL3ZhbGlkYXRpb24iLCJ0aXRsZSI6IlZhbGlkYXRpb24gRXJyb3IiLCJzdGF0dXMiOjQyMiwiZGV0YWlsIjoicXVlcnkuaG91cjogSW5wdXQgc2hvdWxkIGJlIGdyZWF0ZXIgdGhhbiBvciBlcXVhbCB0byAwIiwiaW5zdGFuY2UiOiIvcXVlcnkvaG91ciJ9"},
     "errors": ["{'type': 'greater_than_equal', 'loc': ('query', 'hour'), 'msg': 'Input should be greater than or equal to 0', 'input': '-1', 'ctx': {'ge': 0}}"]
    }
   },
@@ -938,10 +937,10 @@
    "result": {
     "status": 422,
     "headers": [
-     ["content-length", "134"],
+     ["content-length", "189"],
      ["content-type", "application/problem+json"]
     ],
-    "body": {"$shared": "s3"},
+    "body": {"$bytes": "eyJ0eXBlIjoiL3Byb2JsZW1zL3ZhbGlkYXRpb24iLCJ0aXRsZSI6IlZhbGlkYXRpb24gRXJyb3IiLCJzdGF0dXMiOjQyMiwiZGV0YWlsIjoicXVlcnkuaG91cjogSW5wdXQgc2hvdWxkIGJlIGEgdmFsaWQgaW50ZWdlciwgdW5hYmxlIHRvIHBhcnNlIHN0cmluZyBhcyBhbiBpbnRlZ2VyIiwiaW5zdGFuY2UiOiIvcXVlcnkvaG91ciJ9"},
     "errors": ["{'type': 'int_parsing', 'loc': ('query', 'hour'), 'msg': 'Input should be a valid integer, unable to parse string as an integer', 'input': ''}"]
    }
   },
@@ -1010,7 +1009,7 @@
      ["content-length", "134"],
      ["content-type", "application/problem+json"]
     ],
-    "body": {"$shared": "s4"},
+    "body": {"$shared": "s3"},
     "errors": ["{'type': 'missing', 'loc': ('query', 'keys'), 'msg': 'Field required', 'input': None}"]
    }
   },
@@ -1033,7 +1032,7 @@
      ["content-length", "134"],
      ["content-type", "application/problem+json"]
     ],
-    "body": {"$shared": "s4"},
+    "body": {"$shared": "s3"},
     "errors": ["{'type': 'missing', 'loc': ('query', 'keys'), 'msg': 'Field required', 'input': None}"]
    }
   },
@@ -1145,10 +1144,10 @@
    "result": {
     "status": 422,
     "headers": [
-     ["content-length", "136"],
+     ["content-length", "189"],
      ["content-type", "application/problem+json"]
     ],
-    "body": {"$shared": "s5"},
+    "body": {"$shared": "s4"},
     "errors": ["{'type': 'float_parsing', 'loc': ('query', 'value'), 'msg': 'Input should be a valid number, unable to parse string as a number', 'input': 'x'}"]
    }
   },
@@ -1168,10 +1167,10 @@
    "result": {
     "status": 422,
     "headers": [
-     ["content-length", "136"],
+     ["content-length", "137"],
      ["content-type", "application/problem+json"]
     ],
-    "body": {"$shared": "s5"},
+    "body": {"$bytes": "eyJ0eXBlIjoiL3Byb2JsZW1zL3ZhbGlkYXRpb24iLCJ0aXRsZSI6IlZhbGlkYXRpb24gRXJyb3IiLCJzdGF0dXMiOjQyMiwiZGV0YWlsIjoicXVlcnkudmFsdWU6IEZpZWxkIHJlcXVpcmVkIiwiaW5zdGFuY2UiOiIvcXVlcnkvbnVtYmVyIn0="},
     "errors": ["{'type': 'missing', 'loc': ('query', 'value'), 'msg': 'Field required', 'input': None}"]
    }
   },
@@ -1214,10 +1213,10 @@
    "result": {
     "status": 422,
     "headers": [
-     ["content-length", "136"],
+     ["content-length", "189"],
      ["content-type", "application/problem+json"]
     ],
-    "body": {"$shared": "s5"},
+    "body": {"$shared": "s4"},
     "errors": ["{'type': 'float_parsing', 'loc': ('query', 'value'), 'msg': 'Input should be a valid number, unable to parse string as a number', 'input': '1e 20'}"]
    }
   },
@@ -1260,10 +1259,10 @@
    "result": {
     "status": 422,
     "headers": [
-     ["content-length", "138"],
+     ["content-length", "166"],
      ["content-type", "application/problem+json"]
     ],
-    "body": {"$bytes": "eyJ0eXBlIjoiL3Byb2JsZW1zL3ZhbGlkYXRpb24iLCJ0aXRsZSI6IlZhbGlkYXRpb24gRXJyb3IiLCJzdGF0dXMiOjQyMiwiZGV0YWlsIjoiUmVxdWVzdCB2YWxpZGF0aW9uIGZhaWxlZC4iLCJpbnN0YW5jZSI6Ii9xdWVyeS9wb3NpdGl2ZSJ9"},
+    "body": {"$bytes": "eyJ0eXBlIjoiL3Byb2JsZW1zL3ZhbGlkYXRpb24iLCJ0aXRsZSI6IlZhbGlkYXRpb24gRXJyb3IiLCJzdGF0dXMiOjQyMiwiZGV0YWlsIjoicXVlcnkuaW50ZXJ2YWxfc2Vjb25kczogSW5wdXQgc2hvdWxkIGJlIGdyZWF0ZXIgdGhhbiAwIiwiaW5zdGFuY2UiOiIvcXVlcnkvcG9zaXRpdmUifQ=="},
     "errors": ["{'type': 'greater_than', 'loc': ('query', 'interval_seconds'), 'msg': 'Input should be greater than 0', 'input': '0', 'ctx': {'gt': 0}}"]
    }
   },
@@ -1329,10 +1328,10 @@
    "result": {
     "status": 422,
     "headers": [
-     ["content-length", "141"],
+     ["content-length", "197"],
      ["content-type", "application/problem+json"]
     ],
-    "body": {"$bytes": "eyJ0eXBlIjoiL3Byb2JsZW1zL3ZhbGlkYXRpb24iLCJ0aXRsZSI6IlZhbGlkYXRpb24gRXJyb3IiLCJzdGF0dXMiOjQyMiwiZGV0YWlsIjoiUmVxdWVzdCB2YWxpZGF0aW9uIGZhaWxlZC4iLCJpbnN0YW5jZSI6Ii9xdWVyeS91bnZhbGlkYXRlZCJ9"},
+    "body": {"$bytes": "eyJ0eXBlIjoiL3Byb2JsZW1zL3ZhbGlkYXRpb24iLCJ0aXRsZSI6IlZhbGlkYXRpb24gRXJyb3IiLCJzdGF0dXMiOjQyMiwiZGV0YWlsIjoicXVlcnkuY291bnQ6IElucHV0IHNob3VsZCBiZSBhIHZhbGlkIGludGVnZXIsIHVuYWJsZSB0byBwYXJzZSBzdHJpbmcgYXMgYW4gaW50ZWdlciIsImluc3RhbmNlIjoiL3F1ZXJ5L3VudmFsaWRhdGVkIn0="},
     "errors": ["{'type': 'int_parsing', 'loc': ('query', 'count'), 'msg': 'Input should be a valid integer, unable to parse string as an integer', 'input': 'none'}"]
    }
   }

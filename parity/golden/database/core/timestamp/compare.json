@@ -4,22 +4,22 @@
  "function": "parity.targets.databasecore:compare",
  "description": "Comparisons of DatabaseTimestamp and the sentinels in every order: a sentinel on the left compares by _is_start, a timestamp on the left as str with the text of the sentinel.",
  "reference": {
-  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
   "python": "3.13.13",
-  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "lock": "f4308e1a7c924b50e665dd134cec9d59c572392790a48d5d74553b9fb1c0676f",
   "libraries": {
    "numpy": "2.4.6",
    "numba": "0.68.1",
    "llvmlite": "0.50.0",
    "scipy": "1.17.1",
-   "pandas": "3.1.1",
+   "pandas": "3.1.2",
    "scikit-learn": "1.9.1",
    "statsmodels": "0.15.0",
-   "pvlib": "0.16.1",
+   "pvlib": "0.16.2",
    "pendulum": "3.3.0",
    "pydantic": "2.14.4",
    "pydantic-core": "2.50.5",
-   "fastapi": "0.162.0"
+   "fastapi": "0.168.4"
   },
   "platform": {
    "system": "Linux",
@@ -168,7 +168,7 @@
     },
     "right": "UNBOUND_START"
    },
-   "result": [true, true, false, false, false, true, false]
+   "result": [false, false, true, true, false, true, false]
   },
   {
    "label": "{'ts': '20241027T123456Z'} vs UNBOUND_END",
@@ -308,7 +308,7 @@
     },
     "right": "UNBOUND_START"
    },
-   "result": [true, true, false, false, false, true, false]
+   "result": [false, false, true, true, false, true, false]
   },
   {
    "label": "{'ts': '20241027T123457Z'} vs UNBOUND_END",
@@ -448,7 +448,7 @@
     },
     "right": "UNBOUND_START"
    },
-   "result": [true, true, false, false, false, true, false]
+   "result": [false, false, true, true, false, true, false]
   },
   {
    "label": "{'ts': '20241027T12345Z'} vs UNBOUND_END",
@@ -728,7 +728,7 @@
     },
     "right": "UNBOUND_START"
    },
-   "result": [false, true, false, true, true, false, true]
+   "result": [false, false, true, true, false, true, false]
   },
   {
    "label": "{'ts': 'UNBOUND_START'} vs UNBOUND_END",
@@ -868,7 +868,7 @@
     },
     "right": "UNBOUND_START"
    },
-   "result": [true, true, false, false, false, true, false]
+   "result": [false, false, true, true, false, true, false]
   },
   {
    "label": "{'ts': 'UNBOUND_END'} vs UNBOUND_END",
@@ -1148,7 +1148,7 @@
     },
     "right": "UNBOUND_START"
    },
-   "result": [true, true, false, false, false, true, false]
+   "result": [false, false, true, true, false, true, false]
   },
   {
    "label": "{'ts': 'UNBOUND_D'} vs UNBOUND_END",
@@ -1488,7 +1488,7 @@
      "ts": "UNBOUND_START"
     }
    },
-   "result": [true, true, false, false, true, false, true]
+   "result": [true, true, false, false, false, true, false]
   },
   {
    "label": "UNBOUND_START vs {'ts': 'UNBOUND_END'}",

@@ -4,22 +4,22 @@
  "function": "parity.targets.modelsinverter:ac_charge_factor_each",
  "description": "48 random inputs per call, of numpy default_rng(20261214), on 8 curves that are not real: large steps and values that use all bits of a double.",
  "reference": {
-  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
   "python": "3.13.13",
-  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "lock": "f4308e1a7c924b50e665dd134cec9d59c572392790a48d5d74553b9fb1c0676f",
   "libraries": {
    "numpy": "2.4.6",
    "numba": "0.68.1",
    "llvmlite": "0.50.0",
    "scipy": "1.17.1",
-   "pandas": "3.1.1",
+   "pandas": "3.1.2",
    "scikit-learn": "1.9.1",
    "statsmodels": "0.15.0",
-   "pvlib": "0.16.1",
+   "pvlib": "0.16.2",
    "pendulum": "3.3.0",
    "pydantic": "2.14.4",
    "pydantic-core": "2.50.5",
-   "fastapi": "0.162.0"
+   "fastapi": "0.168.4"
   },
   "platform": {
    "system": "Linux",
@@ -40,7 +40,7 @@
   "KMP_INIT_AT_FORK": "FALSE"
  },
  "shared": {
-  "s0": {"$nd": {"dtype": "<f8", "shape": [8, 8], "zlib": "eNqbo822d9LezQ4MYPDBnkfMLYZv3Ut7v2jzxHdXV0HFYUACyheAi0vLff+V7LsBrj/s3hL+u9tf2ZeVFgkpBa5E0y/igEozMGy7ryC7Q28/XL/rFH3fByvf20/xi3994tRCNP0weyXg4vsUJVKuH9wG1/+wK1uqKPOdvUrXauW/b2cQdL9ysIDmB/Y9cP1OB+MjV3a+sre7m2yZ/nUWQfev+b/729Sta+H6Q4znHeSc/dq+7sOSZfOLCbs/0P7ezMumq+H6d5i5NNb9f2/fdEQ/IWvxGoLuf3EjK/yePCL8r61/2Vdf+cbehNfrYG76GoLuBwA2aG4r"}}
+  "s0": {"$nd": {"dtype": "<f8", "shape": [8, 9], "zlib": "eNqbo822d9LezQ4MYPDBnkfMLYZv3Ut7v2jzxHdXV0HFYUACyhdAE2dgkJb7/ivZdwPcnLB7S/jvbn9lX1ZaJKQUuBJNvYgDKo0A2+4ryO7Q2w83x3WKvu+Dle/tp/jFvz5xaiGaepg7JDDM2acokXL94Da4OQ+7sqWKMt/Zq3StVv77dgbR/lIOFtD8wL4Hbo7TwfjIlZ2v7O3uJlumf51FtL/W/N/9berWtXBzQoznHeSc/dq+7sOSZfOLifdXoP29mZdNV8PN2WHm0lj3/7190xH9hKzFa4j214sbWeH35BHxdW39y776yjf2JrxeB3PT1xDtLwBYEW4r"}}
  },
  "calls": [
   {

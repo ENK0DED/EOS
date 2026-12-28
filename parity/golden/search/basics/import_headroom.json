@@ -4,22 +4,22 @@
  "function": "parity.targets.searchbasics:import_headroom",
  "description": "actions.import_headroom on the simulation of the plans of the problems with a grid import limit, for a device that shaves peaks and one that does not; without a limit it raises.",
  "reference": {
-  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
   "python": "3.13.13",
-  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "lock": "f4308e1a7c924b50e665dd134cec9d59c572392790a48d5d74553b9fb1c0676f",
   "libraries": {
    "numpy": "2.4.6",
    "numba": "0.68.1",
    "llvmlite": "0.50.0",
    "scipy": "1.17.1",
-   "pandas": "3.1.1",
+   "pandas": "3.1.2",
    "scikit-learn": "1.9.1",
    "statsmodels": "0.15.0",
-   "pvlib": "0.16.1",
+   "pvlib": "0.16.2",
    "pendulum": "3.3.0",
    "pydantic": "2.14.4",
    "pydantic-core": "2.50.5",
-   "fastapi": "0.162.0"
+   "fastapi": "0.168.4"
   },
   "platform": {
    "system": "Linux",
@@ -1038,7 +1038,7 @@
     },
     "shaves_peaks": true
    },
-   "result": {"$nd": {"dtype": "<f8", "shape": [48], "zlib": "eNp7w7wyJk9jlkOH15RvJq1zD1zw3Xw15++CA6dEjzzh6jrg8F/ftE2pab8DAwhMOYiTvr/WdkZ0Jqb4bbkqvg1BCL6f0uRn71UOOPRVp5bFy293aJoR4+jzaLdD84na3VNk9uA0f0/bJ6lTk/c4KFlO8P+QtBYufjTzUfL67xsd1L5ItO1+tc2hgLGxylRxtcOHnCvlZt/2EnQ3LvqImUHKPa1lGOKrTNaxzPi512FKp5Hyq7cI96zbk3vXs2mDAyzckvK9J3Af3g3XV8n71HTK/61w/p0jf///n3zQAQBF/I1w"}}
+   "result": {"$nd": {"dtype": "<f8", "shape": [48], "zlib": "eNp7w7wyJk9jlkOH15RvJq1zD1zw3Xw15++CA6dEjzzh6jrg4P1mG8uMn3sdGEBgykGc9P21tjOiMzHFb8tV8W0IQvD9lCY/e69ywKGvOrUsXn67Q9OMGEefR7sdmk/U7p4iswen+XvaPkmdmrzHQclygv+HpLVw8aOZj5LXf9/ooPZFom33q20OBYyNVaaKqx0+5FwpN/tG2N246CNmBin3tJZhiK8yWQcOjymdRsqv3iLcs25P7l3Ppg0OsHBLyveewH14N1xfJe9T0yn/t8L5d478/f9/8kEHAI/TjmM="}}
   },
   {
    "label": "many~vstep, random 1, False",
@@ -2348,7 +2348,7 @@
     },
     "shaves_peaks": true
    },
-   "result": {"$nd": {"dtype": "<f8", "shape": [24], "b64": "AAAAAAAAAACkxS4NlX6bQMm1+4bnp6xAAAAAAAAA+H8AAAAAAAD4fwAAAAAAiLNAAAAAAAAA+P8AAAAAAIizQAAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8AAAAAAIizQAAAAAAAAPh/AAAAAAAA+H8AAAAAAIizQAAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fwAAAAAAiLNAAAAAAACIs0AAAAAAAAD4fwAAAAAAiLNA"}}
+   "result": {"$nd": {"dtype": "<f8", "shape": [24], "b64": "AAAAAAAAAACkxS4NlX6bQJJr9w3PD5pAAAAAAAAA+H8AAAAAAAD4fwAAAAAAiLNAAAAAAAAA+P8AAAAAAIizQAAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8AAAAAAIizQAAAAAAAAPh/AAAAAAAA+H8AAAAAAIizQAAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fwAAAAAAiLNAAAAAAACIs0AAAAAAAAD4fwAAAAAAiLNA"}}
   },
   {
    "label": "hollow, random 1, False",

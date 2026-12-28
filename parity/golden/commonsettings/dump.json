@@ -4,22 +4,22 @@
  "function": "parity.targets.commonsettings:dump",
  "description": "The overridden model_dump and model_dump_json of PydanticBaseModel on each model, with the defaults and with values, by keyword.",
  "reference": {
-  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
   "python": "3.13.13",
-  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "lock": "f4308e1a7c924b50e665dd134cec9d59c572392790a48d5d74553b9fb1c0676f",
   "libraries": {
    "numpy": "2.4.6",
    "numba": "0.68.1",
    "llvmlite": "0.50.0",
    "scipy": "1.17.1",
-   "pandas": "3.1.1",
+   "pandas": "3.1.2",
    "scikit-learn": "1.9.1",
    "statsmodels": "0.15.0",
-   "pvlib": "0.16.1",
+   "pvlib": "0.16.2",
    "pendulum": "3.3.0",
    "pydantic": "2.14.4",
    "pydantic-core": "2.50.5",
-   "fastapi": "0.162.0"
+   "fastapi": "0.168.4"
   },
   "platform": {
    "system": "Linux",
@@ -4299,11 +4299,13 @@
       "eosdash_public_url": null,
       "eosdash_supervise_interval_sec": 10,
       "run_as_user": null,
+      "mdns_enabled": true,
+      "mdns_host": null,
       "reload": false
      }
     },
     "json": {
-     "ok": "{\"host\": \"127.0.0.1\", \"port\": 8503, \"verbose\": false, \"startup_eosdash\": true, \"eosdash_host\": \"127.0.0.1\", \"eosdash_port\": 8504, \"eosdash_public_url\": null, \"eosdash_supervise_interval_sec\": 10, \"run_as_user\": null, \"reload\": false}"
+     "ok": "{\"host\": \"127.0.0.1\", \"port\": 8503, \"verbose\": false, \"startup_eosdash\": true, \"eosdash_host\": \"127.0.0.1\", \"eosdash_port\": 8504, \"eosdash_public_url\": null, \"eosdash_supervise_interval_sec\": 10, \"run_as_user\": null, \"mdns_enabled\": true, \"mdns_host\": null, \"reload\": false}"
     }
    }
   },
@@ -4329,11 +4331,13 @@
       "eosdash_public_url": null,
       "eosdash_supervise_interval_sec": 10,
       "run_as_user": null,
+      "mdns_enabled": true,
+      "mdns_host": null,
       "reload": false
      }
     },
     "json": {
-     "ok": "{\"host\": \"127.0.0.1\", \"port\": 8503, \"verbose\": false, \"startup_eosdash\": true, \"eosdash_host\": \"127.0.0.1\", \"eosdash_port\": 8504, \"eosdash_public_url\": null, \"eosdash_supervise_interval_sec\": 10, \"run_as_user\": null, \"reload\": false}"
+     "ok": "{\"host\": \"127.0.0.1\", \"port\": 8503, \"verbose\": false, \"startup_eosdash\": true, \"eosdash_host\": \"127.0.0.1\", \"eosdash_port\": 8504, \"eosdash_public_url\": null, \"eosdash_supervise_interval_sec\": 10, \"run_as_user\": null, \"mdns_enabled\": true, \"mdns_host\": null, \"reload\": false}"
     }
    }
   },
@@ -4395,11 +4399,12 @@
       "eosdash_host": "127.0.0.1",
       "eosdash_port": 8504,
       "eosdash_supervise_interval_sec": 10,
+      "mdns_enabled": true,
       "reload": false
      }
     },
     "json": {
-     "ok": "{\"host\": \"127.0.0.1\", \"port\": 8503, \"verbose\": false, \"startup_eosdash\": true, \"eosdash_host\": \"127.0.0.1\", \"eosdash_port\": 8504, \"eosdash_supervise_interval_sec\": 10, \"reload\": false}"
+     "ok": "{\"host\": \"127.0.0.1\", \"port\": 8503, \"verbose\": false, \"startup_eosdash\": true, \"eosdash_host\": \"127.0.0.1\", \"eosdash_port\": 8504, \"eosdash_supervise_interval_sec\": 10, \"mdns_enabled\": true, \"reload\": false}"
     }
    }
   },
@@ -4425,11 +4430,13 @@
       "eosdash_public_url": null,
       "eosdash_supervise_interval_sec": 10,
       "run_as_user": null,
+      "mdns_enabled": true,
+      "mdns_host": null,
       "reload": false
      }
     },
     "json": {
-     "ok": "{\"host\": \"127.0.0.1\", \"port\": 8503, \"verbose\": false, \"startup_eosdash\": true, \"eosdash_host\": \"127.0.0.1\", \"eosdash_port\": 8504, \"eosdash_public_url\": null, \"eosdash_supervise_interval_sec\": 10, \"run_as_user\": null, \"reload\": false}"
+     "ok": "{\"host\": \"127.0.0.1\", \"port\": 8503, \"verbose\": false, \"startup_eosdash\": true, \"eosdash_host\": \"127.0.0.1\", \"eosdash_port\": 8504, \"eosdash_public_url\": null, \"eosdash_supervise_interval_sec\": 10, \"run_as_user\": null, \"mdns_enabled\": true, \"mdns_host\": null, \"reload\": false}"
     }
    }
   },
@@ -4475,11 +4482,13 @@
       "eosdash_public_url": null,
       "eosdash_supervise_interval_sec": 10,
       "run_as_user": null,
+      "mdns_enabled": true,
+      "mdns_host": null,
       "reload": false
      }
     },
     "json": {
-     "ok": "{\"host\": \"127.0.0.1\", \"port\": 8503, \"verbose\": false, \"startup_eosdash\": true, \"eosdash_host\": \"127.0.0.1\", \"eosdash_port\": 8504, \"eosdash_public_url\": null, \"eosdash_supervise_interval_sec\": 10, \"run_as_user\": null, \"reload\": false}"
+     "ok": "{\"host\": \"127.0.0.1\", \"port\": 8503, \"verbose\": false, \"startup_eosdash\": true, \"eosdash_host\": \"127.0.0.1\", \"eosdash_port\": 8504, \"eosdash_public_url\": null, \"eosdash_supervise_interval_sec\": 10, \"run_as_user\": null, \"mdns_enabled\": true, \"mdns_host\": null, \"reload\": false}"
     }
    }
   },
@@ -4506,11 +4515,13 @@
       "eosdash_public_url": null,
       "eosdash_supervise_interval_sec": 10,
       "run_as_user": null,
+      "mdns_enabled": true,
+      "mdns_host": null,
       "reload": false
      }
     },
     "json": {
-     "ok": "{\"host\": \"127.0.0.1\", \"port\": 8503, \"verbose\": false, \"startup_eosdash\": true, \"eosdash_host\": \"127.0.0.1\", \"eosdash_port\": 8504, \"eosdash_public_url\": null, \"eosdash_supervise_interval_sec\": 10, \"run_as_user\": null, \"reload\": false}"
+     "ok": "{\"host\": \"127.0.0.1\", \"port\": 8503, \"verbose\": false, \"startup_eosdash\": true, \"eosdash_host\": \"127.0.0.1\", \"eosdash_port\": 8504, \"eosdash_public_url\": null, \"eosdash_supervise_interval_sec\": 10, \"run_as_user\": null, \"mdns_enabled\": true, \"mdns_host\": null, \"reload\": false}"
     }
    }
   },
@@ -4555,11 +4566,13 @@
       "eosdash_public_url": null,
       "eosdash_supervise_interval_sec": 10,
       "run_as_user": null,
+      "mdns_enabled": true,
+      "mdns_host": null,
       "reload": false
      }
     },
     "json": {
-     "ok": "{\"host\": \"127.0.0.1\", \"port\": 8503, \"verbose\": false, \"startup_eosdash\": true, \"eosdash_host\": \"127.0.0.1\", \"eosdash_port\": 8504, \"eosdash_public_url\": null, \"eosdash_supervise_interval_sec\": 10, \"run_as_user\": null, \"reload\": false}"
+     "ok": "{\"host\": \"127.0.0.1\", \"port\": 8503, \"verbose\": false, \"startup_eosdash\": true, \"eosdash_host\": \"127.0.0.1\", \"eosdash_port\": 8504, \"eosdash_public_url\": null, \"eosdash_supervise_interval_sec\": 10, \"run_as_user\": null, \"mdns_enabled\": true, \"mdns_host\": null, \"reload\": false}"
     }
    }
   },
@@ -4585,11 +4598,13 @@
       "eosdash_public_url": null,
       "eosdash_supervise_interval_sec": 10,
       "run_as_user": null,
+      "mdns_enabled": true,
+      "mdns_host": null,
       "reload": false
      }
     },
     "json": {
-     "ok": "{\n  \"host\": \"127.0.0.1\",\n  \"port\": 8503,\n  \"verbose\": false,\n  \"startup_eosdash\": true,\n  \"eosdash_host\": \"127.0.0.1\",\n  \"eosdash_port\": 8504,\n  \"eosdash_public_url\": null,\n  \"eosdash_supervise_interval_sec\": 10,\n  \"run_as_user\": null,\n  \"reload\": false\n}"
+     "ok": "{\n  \"host\": \"127.0.0.1\",\n  \"port\": 8503,\n  \"verbose\": false,\n  \"startup_eosdash\": true,\n  \"eosdash_host\": \"127.0.0.1\",\n  \"eosdash_port\": 8504,\n  \"eosdash_public_url\": null,\n  \"eosdash_supervise_interval_sec\": 10,\n  \"run_as_user\": null,\n  \"mdns_enabled\": true,\n  \"mdns_host\": null,\n  \"reload\": false\n}"
     }
    }
   },
@@ -4620,15 +4635,14 @@
       "eosdash_public_url": "http://[::1]:8080/eos",
       "eosdash_supervise_interval_sec": 10,
       "run_as_user": "eos",
+      "mdns_enabled": true,
+      "mdns_host": null,
       "reload": true
      }
     },
     "json": {
-     "ok": "{\"host\": \"localhost\", \"port\": 9000, \"verbose\": null, \"startup_eosdash\": true, \"eosdash_host\": \"127.0.0.1\", \"eosdash_port\": 8504, \"eosdash_public_url\": \"http://[::1]:8080/eos\", \"eosdash_supervise_interval_sec\": 10, \"run_as_user\": \"eos\", \"reload\": true}"
+     "ok": "{\"host\": \"localhost\", \"port\": 9000, \"verbose\": null, \"startup_eosdash\": true, \"eosdash_host\": \"127.0.0.1\", \"eosdash_port\": 8504, \"eosdash_public_url\": \"http://[::1]:8080/eos\", \"eosdash_supervise_interval_sec\": 10, \"run_as_user\": \"eos\", \"mdns_enabled\": true, \"mdns_host\": null, \"reload\": true}"
     },
-    "lookups": [
-     ["localhost", "127.0.0.1"]
-    ],
     "users": [
      ["eos", true]
     ]
@@ -4663,15 +4677,14 @@
       "eosdash_public_url": "http://[::1]:8080/eos",
       "eosdash_supervise_interval_sec": 10,
       "run_as_user": "eos",
+      "mdns_enabled": true,
+      "mdns_host": null,
       "reload": true
      }
     },
     "json": {
-     "ok": "{\"host\": \"localhost\", \"port\": 9000, \"verbose\": null, \"startup_eosdash\": true, \"eosdash_host\": \"127.0.0.1\", \"eosdash_port\": 8504, \"eosdash_public_url\": \"http://[::1]:8080/eos\", \"eosdash_supervise_interval_sec\": 10, \"run_as_user\": \"eos\", \"reload\": true}"
+     "ok": "{\"host\": \"localhost\", \"port\": 9000, \"verbose\": null, \"startup_eosdash\": true, \"eosdash_host\": \"127.0.0.1\", \"eosdash_port\": 8504, \"eosdash_public_url\": \"http://[::1]:8080/eos\", \"eosdash_supervise_interval_sec\": 10, \"run_as_user\": \"eos\", \"mdns_enabled\": true, \"mdns_host\": null, \"reload\": true}"
     },
-    "lookups": [
-     ["localhost", "127.0.0.1"]
-    ],
     "users": [
      ["eos", true]
     ]
@@ -4708,9 +4721,6 @@
     "json": {
      "ok": "{\"host\": \"localhost\", \"port\": 9000, \"verbose\": null, \"eosdash_public_url\": \"http://[::1]:8080/eos\", \"run_as_user\": \"eos\", \"reload\": true}"
     },
-    "lookups": [
-     ["localhost", "127.0.0.1"]
-    ],
     "users": [
      ["eos", true]
     ]
@@ -4747,9 +4757,6 @@
     "json": {
      "ok": "{\"host\": \"localhost\", \"port\": 9000, \"verbose\": null, \"eosdash_public_url\": \"http://[::1]:8080/eos\", \"run_as_user\": \"eos\", \"reload\": true}"
     },
-    "lookups": [
-     ["localhost", "127.0.0.1"]
-    ],
     "users": [
      ["eos", true]
     ]
@@ -4783,15 +4790,13 @@
       "eosdash_public_url": "http://[::1]:8080/eos",
       "eosdash_supervise_interval_sec": 10,
       "run_as_user": "eos",
+      "mdns_enabled": true,
       "reload": true
      }
     },
     "json": {
-     "ok": "{\"host\": \"localhost\", \"port\": 9000, \"startup_eosdash\": true, \"eosdash_host\": \"127.0.0.1\", \"eosdash_port\": 8504, \"eosdash_public_url\": \"http://[::1]:8080/eos\", \"eosdash_supervise_interval_sec\": 10, \"run_as_user\": \"eos\", \"reload\": true}"
+     "ok": "{\"host\": \"localhost\", \"port\": 9000, \"startup_eosdash\": true, \"eosdash_host\": \"127.0.0.1\", \"eosdash_port\": 8504, \"eosdash_public_url\": \"http://[::1]:8080/eos\", \"eosdash_supervise_interval_sec\": 10, \"run_as_user\": \"eos\", \"mdns_enabled\": true, \"reload\": true}"
     },
-    "lookups": [
-     ["localhost", "127.0.0.1"]
-    ],
     "users": [
      ["eos", true]
     ]
@@ -4826,15 +4831,14 @@
       "eosdash_public_url": "http://[::1]:8080/eos",
       "eosdash_supervise_interval_sec": 10,
       "run_as_user": "eos",
+      "mdns_enabled": true,
+      "mdns_host": null,
       "reload": true
      }
     },
     "json": {
-     "ok": "{\"host\": \"localhost\", \"port\": 9000, \"verbose\": null, \"startup_eosdash\": true, \"eosdash_host\": \"127.0.0.1\", \"eosdash_port\": 8504, \"eosdash_public_url\": \"http://[::1]:8080/eos\", \"eosdash_supervise_interval_sec\": 10, \"run_as_user\": \"eos\", \"reload\": true}"
+     "ok": "{\"host\": \"localhost\", \"port\": 9000, \"verbose\": null, \"startup_eosdash\": true, \"eosdash_host\": \"127.0.0.1\", \"eosdash_port\": 8504, \"eosdash_public_url\": \"http://[::1]:8080/eos\", \"eosdash_supervise_interval_sec\": 10, \"run_as_user\": \"eos\", \"mdns_enabled\": true, \"mdns_host\": null, \"reload\": true}"
     },
-    "lookups": [
-     ["localhost", "127.0.0.1"]
-    ],
     "users": [
      ["eos", true]
     ]
@@ -4872,9 +4876,6 @@
     "json": {
      "ok": "{\"host\": \"localhost\", \"port\": 9000, \"verbose\": null, \"eosdash_public_url\": \"http://[::1]:8080/eos\", \"run_as_user\": \"eos\", \"reload\": true}"
     },
-    "lookups": [
-     ["localhost", "127.0.0.1"]
-    ],
     "users": [
      ["eos", true]
     ]
@@ -4909,15 +4910,14 @@
       "eosdash_public_url": "http://[::1]:8080/eos",
       "eosdash_supervise_interval_sec": 10,
       "run_as_user": "eos",
+      "mdns_enabled": true,
+      "mdns_host": null,
       "reload": true
      }
     },
     "json": {
-     "ok": "{\"host\": \"localhost\", \"port\": 9000, \"verbose\": null, \"startup_eosdash\": true, \"eosdash_host\": \"127.0.0.1\", \"eosdash_port\": 8504, \"eosdash_public_url\": \"http://[::1]:8080/eos\", \"eosdash_supervise_interval_sec\": 10, \"run_as_user\": \"eos\", \"reload\": true}"
+     "ok": "{\"host\": \"localhost\", \"port\": 9000, \"verbose\": null, \"startup_eosdash\": true, \"eosdash_host\": \"127.0.0.1\", \"eosdash_port\": 8504, \"eosdash_public_url\": \"http://[::1]:8080/eos\", \"eosdash_supervise_interval_sec\": 10, \"run_as_user\": \"eos\", \"mdns_enabled\": true, \"mdns_host\": null, \"reload\": true}"
     },
-    "lookups": [
-     ["localhost", "127.0.0.1"]
-    ],
     "users": [
      ["eos", true]
     ]
@@ -4953,15 +4953,14 @@
       "eosdash_public_url": "http://[::1]:8080/eos",
       "eosdash_supervise_interval_sec": 10,
       "run_as_user": "eos",
+      "mdns_enabled": true,
+      "mdns_host": null,
       "reload": true
      }
     },
     "json": {
-     "ok": "{\"host\": \"localhost\", \"port\": 9000, \"verbose\": null, \"startup_eosdash\": true, \"eosdash_host\": \"127.0.0.1\", \"eosdash_port\": 8504, \"eosdash_public_url\": \"http://[::1]:8080/eos\", \"eosdash_supervise_interval_sec\": 10, \"run_as_user\": \"eos\", \"reload\": true}"
+     "ok": "{\"host\": \"localhost\", \"port\": 9000, \"verbose\": null, \"startup_eosdash\": true, \"eosdash_host\": \"127.0.0.1\", \"eosdash_port\": 8504, \"eosdash_public_url\": \"http://[::1]:8080/eos\", \"eosdash_supervise_interval_sec\": 10, \"run_as_user\": \"eos\", \"mdns_enabled\": true, \"mdns_host\": null, \"reload\": true}"
     },
-    "lookups": [
-     ["localhost", "127.0.0.1"]
-    ],
     "users": [
      ["eos", true]
     ]
@@ -4991,9 +4990,6 @@
     "json": {
      "ok": "{}"
     },
-    "lookups": [
-     ["localhost", "127.0.0.1"]
-    ],
     "users": [
      ["eos", true]
     ]
@@ -5028,15 +5024,14 @@
       "eosdash_public_url": "http://[::1]:8080/eos",
       "eosdash_supervise_interval_sec": 10,
       "run_as_user": "eos",
+      "mdns_enabled": true,
+      "mdns_host": null,
       "reload": true
      }
     },
     "json": {
-     "ok": "{\"host\": \"localhost\", \"port\": 9000, \"verbose\": null, \"startup_eosdash\": true, \"eosdash_host\": \"127.0.0.1\", \"eosdash_port\": 8504, \"eosdash_public_url\": \"http://[::1]:8080/eos\", \"eosdash_supervise_interval_sec\": 10, \"run_as_user\": \"eos\", \"reload\": true}"
+     "ok": "{\"host\": \"localhost\", \"port\": 9000, \"verbose\": null, \"startup_eosdash\": true, \"eosdash_host\": \"127.0.0.1\", \"eosdash_port\": 8504, \"eosdash_public_url\": \"http://[::1]:8080/eos\", \"eosdash_supervise_interval_sec\": 10, \"run_as_user\": \"eos\", \"mdns_enabled\": true, \"mdns_host\": null, \"reload\": true}"
     },
-    "lookups": [
-     ["localhost", "127.0.0.1"]
-    ],
     "users": [
      ["eos", true]
     ]
@@ -5071,15 +5066,14 @@
       "eosdash_public_url": "http://[::1]:8080/eos",
       "eosdash_supervise_interval_sec": 10,
       "run_as_user": "eos",
+      "mdns_enabled": true,
+      "mdns_host": null,
       "reload": true
      }
     },
     "json": {
-     "ok": "{\n  \"host\": \"localhost\",\n  \"port\": 9000,\n  \"verbose\": null,\n  \"startup_eosdash\": true,\n  \"eosdash_host\": \"127.0.0.1\",\n  \"eosdash_port\": 8504,\n  \"eosdash_public_url\": \"http://[::1]:8080/eos\",\n  \"eosdash_supervise_interval_sec\": 10,\n  \"run_as_user\": \"eos\",\n  \"reload\": true\n}"
+     "ok": "{\n  \"host\": \"localhost\",\n  \"port\": 9000,\n  \"verbose\": null,\n  \"startup_eosdash\": true,\n  \"eosdash_host\": \"127.0.0.1\",\n  \"eosdash_port\": 8504,\n  \"eosdash_public_url\": \"http://[::1]:8080/eos\",\n  \"eosdash_supervise_interval_sec\": 10,\n  \"run_as_user\": \"eos\",\n  \"mdns_enabled\": true,\n  \"mdns_host\": null,\n  \"reload\": true\n}"
     },
-    "lookups": [
-     ["localhost", "127.0.0.1"]
-    ],
     "users": [
      ["eos", true]
     ]
@@ -5098,7 +5092,7 @@
      "ok": {
       "interval_sec": 3600,
       "horizon_hours": 24,
-      "measurement_max_age_seconds": 300,
+      "measurement_max_age_seconds": 900,
       "tail_horizon_hours": 48,
       "terminal_value_mode": ["enum", "TerminalValueMode", "AUTO"],
       "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
@@ -5119,7 +5113,7 @@
      }
     },
     "json": {
-     "ok": "{\"interval_sec\": 3600, \"horizon_hours\": 24, \"measurement_max_age_seconds\": 300, \"tail_horizon_hours\": 48, \"terminal_value_mode\": \"AUTO\", \"terminal_value_euro_per_kwh\": 0.0, \"terminal_value_window_hours\": 24, \"penalties\": {\"ev_soc_miss\": 10, \"ac_charge_break_even\": 1.0, \"battery_full_charge_miss\": 10, \"battery_reserve_miss\": 10}, \"search\": {\"time_budget_seconds\": null, \"effort\": \"NORMAL\"}, \"self_consumption_interpolator\": \"scipy\", \"horizon\": 24, \"keys\": []}"
+     "ok": "{\"interval_sec\": 3600, \"horizon_hours\": 24, \"measurement_max_age_seconds\": 900, \"tail_horizon_hours\": 48, \"terminal_value_mode\": \"AUTO\", \"terminal_value_euro_per_kwh\": 0.0, \"terminal_value_window_hours\": 24, \"penalties\": {\"ev_soc_miss\": 10, \"ac_charge_break_even\": 1.0, \"battery_full_charge_miss\": 10, \"battery_reserve_miss\": 10}, \"search\": {\"time_budget_seconds\": null, \"effort\": \"NORMAL\"}, \"self_consumption_interpolator\": \"scipy\", \"horizon\": 24, \"keys\": []}"
     }
    }
   },
@@ -5138,7 +5132,7 @@
      "ok": {
       "interval_sec": 3600,
       "horizon_hours": 24,
-      "measurement_max_age_seconds": 300,
+      "measurement_max_age_seconds": 900,
       "tail_horizon_hours": 48,
       "terminal_value_mode": "AUTO",
       "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
@@ -5159,7 +5153,7 @@
      }
     },
     "json": {
-     "ok": "{\"interval_sec\": 3600, \"horizon_hours\": 24, \"measurement_max_age_seconds\": 300, \"tail_horizon_hours\": 48, \"terminal_value_mode\": \"AUTO\", \"terminal_value_euro_per_kwh\": 0.0, \"terminal_value_window_hours\": 24, \"penalties\": {\"ev_soc_miss\": 10, \"ac_charge_break_even\": 1.0, \"battery_full_charge_miss\": 10, \"battery_reserve_miss\": 10}, \"search\": {\"time_budget_seconds\": null, \"effort\": \"NORMAL\"}, \"self_consumption_interpolator\": \"scipy\", \"horizon\": 24, \"keys\": []}"
+     "ok": "{\"interval_sec\": 3600, \"horizon_hours\": 24, \"measurement_max_age_seconds\": 900, \"tail_horizon_hours\": 48, \"terminal_value_mode\": \"AUTO\", \"terminal_value_euro_per_kwh\": 0.0, \"terminal_value_window_hours\": 24, \"penalties\": {\"ev_soc_miss\": 10, \"ac_charge_break_even\": 1.0, \"battery_full_charge_miss\": 10, \"battery_reserve_miss\": 10}, \"search\": {\"time_budget_seconds\": null, \"effort\": \"NORMAL\"}, \"self_consumption_interpolator\": \"scipy\", \"horizon\": 24, \"keys\": []}"
     }
    }
   },
@@ -5223,7 +5217,7 @@
      "ok": {
       "interval_sec": 3600,
       "horizon_hours": 24,
-      "measurement_max_age_seconds": 300,
+      "measurement_max_age_seconds": 900,
       "tail_horizon_hours": 48,
       "terminal_value_mode": ["enum", "TerminalValueMode", "AUTO"],
       "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
@@ -5243,7 +5237,7 @@
      }
     },
     "json": {
-     "ok": "{\"interval_sec\": 3600, \"horizon_hours\": 24, \"measurement_max_age_seconds\": 300, \"tail_horizon_hours\": 48, \"terminal_value_mode\": \"AUTO\", \"terminal_value_euro_per_kwh\": 0.0, \"terminal_value_window_hours\": 24, \"penalties\": {\"ev_soc_miss\": 10, \"ac_charge_break_even\": 1.0, \"battery_full_charge_miss\": 10, \"battery_reserve_miss\": 10}, \"search\": {\"effort\": \"NORMAL\"}, \"self_consumption_interpolator\": \"scipy\", \"horizon\": 24, \"keys\": []}"
+     "ok": "{\"interval_sec\": 3600, \"horizon_hours\": 24, \"measurement_max_age_seconds\": 900, \"tail_horizon_hours\": 48, \"terminal_value_mode\": \"AUTO\", \"terminal_value_euro_per_kwh\": 0.0, \"terminal_value_window_hours\": 24, \"penalties\": {\"ev_soc_miss\": 10, \"ac_charge_break_even\": 1.0, \"battery_full_charge_miss\": 10, \"battery_reserve_miss\": 10}, \"search\": {\"effort\": \"NORMAL\"}, \"self_consumption_interpolator\": \"scipy\", \"horizon\": 24, \"keys\": []}"
     }
    }
   },
@@ -5262,7 +5256,7 @@
      "ok": {
       "interval_sec": 3600,
       "horizon_hours": 24,
-      "measurement_max_age_seconds": 300,
+      "measurement_max_age_seconds": 900,
       "tail_horizon_hours": 48,
       "terminal_value_mode": ["enum", "TerminalValueMode", "AUTO"],
       "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
@@ -5283,7 +5277,7 @@
      }
     },
     "json": {
-     "ok": "{\"interval_sec\": 3600, \"horizon_hours\": 24, \"measurement_max_age_seconds\": 300, \"tail_horizon_hours\": 48, \"terminal_value_mode\": \"AUTO\", \"terminal_value_euro_per_kwh\": 0.0, \"terminal_value_window_hours\": 24, \"penalties\": {\"ev_soc_miss\": 10, \"ac_charge_break_even\": 1.0, \"battery_full_charge_miss\": 10, \"battery_reserve_miss\": 10}, \"search\": {\"time_budget_seconds\": null, \"effort\": \"NORMAL\"}, \"self_consumption_interpolator\": \"scipy\", \"horizon\": 24, \"keys\": []}"
+     "ok": "{\"interval_sec\": 3600, \"horizon_hours\": 24, \"measurement_max_age_seconds\": 900, \"tail_horizon_hours\": 48, \"terminal_value_mode\": \"AUTO\", \"terminal_value_euro_per_kwh\": 0.0, \"terminal_value_window_hours\": 24, \"penalties\": {\"ev_soc_miss\": 10, \"ac_charge_break_even\": 1.0, \"battery_full_charge_miss\": 10, \"battery_reserve_miss\": 10}, \"search\": {\"time_budget_seconds\": null, \"effort\": \"NORMAL\"}, \"self_consumption_interpolator\": \"scipy\", \"horizon\": 24, \"keys\": []}"
     }
    }
   },
@@ -5325,7 +5319,7 @@
      "ok": {
       "interval_sec": 3600,
       "horizon_hours": 24,
-      "measurement_max_age_seconds": 300,
+      "measurement_max_age_seconds": 900,
       "tail_horizon_hours": 48,
       "terminal_value_mode": ["enum", "TerminalValueMode", "AUTO"],
       "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
@@ -5344,7 +5338,7 @@
      }
     },
     "json": {
-     "ok": "{\"interval_sec\": 3600, \"horizon_hours\": 24, \"measurement_max_age_seconds\": 300, \"tail_horizon_hours\": 48, \"terminal_value_mode\": \"AUTO\", \"terminal_value_euro_per_kwh\": 0.0, \"terminal_value_window_hours\": 24, \"penalties\": {\"ev_soc_miss\": 10, \"ac_charge_break_even\": 1.0, \"battery_full_charge_miss\": 10, \"battery_reserve_miss\": 10}, \"search\": {\"time_budget_seconds\": null, \"effort\": \"NORMAL\"}, \"self_consumption_interpolator\": \"scipy\"}"
+     "ok": "{\"interval_sec\": 3600, \"horizon_hours\": 24, \"measurement_max_age_seconds\": 900, \"tail_horizon_hours\": 48, \"terminal_value_mode\": \"AUTO\", \"terminal_value_euro_per_kwh\": 0.0, \"terminal_value_window_hours\": 24, \"penalties\": {\"ev_soc_miss\": 10, \"ac_charge_break_even\": 1.0, \"battery_full_charge_miss\": 10, \"battery_reserve_miss\": 10}, \"search\": {\"time_budget_seconds\": null, \"effort\": \"NORMAL\"}, \"self_consumption_interpolator\": \"scipy\"}"
     }
    }
   },
@@ -5364,7 +5358,7 @@
      "ok": {
       "interval_sec": 3600,
       "horizon_hours": 24,
-      "measurement_max_age_seconds": 300,
+      "measurement_max_age_seconds": 900,
       "tail_horizon_hours": 48,
       "terminal_value_mode": ["enum", "TerminalValueMode", "AUTO"],
       "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
@@ -5385,7 +5379,7 @@
      }
     },
     "json": {
-     "ok": "{\"interval_sec\": 3600, \"horizon_hours\": 24, \"measurement_max_age_seconds\": 300, \"tail_horizon_hours\": 48, \"terminal_value_mode\": \"AUTO\", \"terminal_value_euro_per_kwh\": 0.0, \"terminal_value_window_hours\": 24, \"penalties\": {\"ev_soc_miss\": 10, \"ac_charge_break_even\": 1.0, \"battery_full_charge_miss\": 10, \"battery_reserve_miss\": 10}, \"search\": {\"time_budget_seconds\": null, \"effort\": \"NORMAL\"}, \"self_consumption_interpolator\": \"scipy\", \"horizon\": 24, \"keys\": []}"
+     "ok": "{\"interval_sec\": 3600, \"horizon_hours\": 24, \"measurement_max_age_seconds\": 900, \"tail_horizon_hours\": 48, \"terminal_value_mode\": \"AUTO\", \"terminal_value_euro_per_kwh\": 0.0, \"terminal_value_window_hours\": 24, \"penalties\": {\"ev_soc_miss\": 10, \"ac_charge_break_even\": 1.0, \"battery_full_charge_miss\": 10, \"battery_reserve_miss\": 10}, \"search\": {\"time_budget_seconds\": null, \"effort\": \"NORMAL\"}, \"self_consumption_interpolator\": \"scipy\", \"horizon\": 24, \"keys\": []}"
     }
    }
   },
@@ -5423,7 +5417,7 @@
      "ok": {
       "interval_sec": 3600,
       "horizon_hours": 24,
-      "measurement_max_age_seconds": 300,
+      "measurement_max_age_seconds": 900,
       "tail_horizon_hours": 48,
       "terminal_value_mode": ["enum", "TerminalValueMode", "AUTO"],
       "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
@@ -5444,7 +5438,7 @@
      }
     },
     "json": {
-     "ok": "{\"interval_sec\": 3600, \"horizon_hours\": 24, \"measurement_max_age_seconds\": 300, \"tail_horizon_hours\": 48, \"terminal_value_mode\": \"AUTO\", \"terminal_value_euro_per_kwh\": 0.0, \"terminal_value_window_hours\": 24, \"penalties\": {\"ev_soc_miss\": 10, \"ac_charge_break_even\": 1.0, \"battery_full_charge_miss\": 10, \"battery_reserve_miss\": 10}, \"search\": {\"time_budget_seconds\": null, \"effort\": \"NORMAL\"}, \"self_consumption_interpolator\": \"scipy\", \"horizon\": 24, \"keys\": []}"
+     "ok": "{\"interval_sec\": 3600, \"horizon_hours\": 24, \"measurement_max_age_seconds\": 900, \"tail_horizon_hours\": 48, \"terminal_value_mode\": \"AUTO\", \"terminal_value_euro_per_kwh\": 0.0, \"terminal_value_window_hours\": 24, \"penalties\": {\"ev_soc_miss\": 10, \"ac_charge_break_even\": 1.0, \"battery_full_charge_miss\": 10, \"battery_reserve_miss\": 10}, \"search\": {\"time_budget_seconds\": null, \"effort\": \"NORMAL\"}, \"self_consumption_interpolator\": \"scipy\", \"horizon\": 24, \"keys\": []}"
     }
    }
   },
@@ -5463,7 +5457,7 @@
      "ok": {
       "interval_sec": 3600,
       "horizon_hours": 24,
-      "measurement_max_age_seconds": 300,
+      "measurement_max_age_seconds": 900,
       "tail_horizon_hours": 48,
       "terminal_value_mode": ["enum", "TerminalValueMode", "AUTO"],
       "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
@@ -5484,7 +5478,7 @@
      }
     },
     "json": {
-     "ok": "{\n  \"interval_sec\": 3600,\n  \"horizon_hours\": 24,\n  \"measurement_max_age_seconds\": 300,\n  \"tail_horizon_hours\": 48,\n  \"terminal_value_mode\": \"AUTO\",\n  \"terminal_value_euro_per_kwh\": 0.0,\n  \"terminal_value_window_hours\": 24,\n  \"penalties\": {\n    \"ev_soc_miss\": 10,\n    \"ac_charge_break_even\": 1.0,\n    \"battery_full_charge_miss\": 10,\n    \"battery_reserve_miss\": 10\n  },\n  \"search\": {\n    \"time_budget_seconds\": null,\n    \"effort\": \"NORMAL\"\n  },\n  \"self_consumption_interpolator\": \"scipy\",\n  \"horizon\": 24,\n  \"keys\": []\n}"
+     "ok": "{\n  \"interval_sec\": 3600,\n  \"horizon_hours\": 24,\n  \"measurement_max_age_seconds\": 900,\n  \"tail_horizon_hours\": 48,\n  \"terminal_value_mode\": \"AUTO\",\n  \"terminal_value_euro_per_kwh\": 0.0,\n  \"terminal_value_window_hours\": 24,\n  \"penalties\": {\n    \"ev_soc_miss\": 10,\n    \"ac_charge_break_even\": 1.0,\n    \"battery_full_charge_miss\": 10,\n    \"battery_reserve_miss\": 10\n  },\n  \"search\": {\n    \"time_budget_seconds\": null,\n    \"effort\": \"NORMAL\"\n  },\n  \"self_consumption_interpolator\": \"scipy\",\n  \"horizon\": 24,\n  \"keys\": []\n}"
     }
    }
   },
@@ -5514,7 +5508,7 @@
      "ok": {
       "interval_sec": 900,
       "horizon_hours": 12,
-      "measurement_max_age_seconds": 300,
+      "measurement_max_age_seconds": 900,
       "tail_horizon_hours": 48,
       "terminal_value_mode": "FIXED",
       "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
@@ -5534,7 +5528,7 @@
      }
     },
     "json": {
-     "ok": "{\"interval_sec\": 900, \"horizon_hours\": 12, \"measurement_max_age_seconds\": 300, \"tail_horizon_hours\": 48, \"terminal_value_mode\": \"FIXED\", \"terminal_value_euro_per_kwh\": 0.0, \"terminal_value_window_hours\": 24, \"penalties\": {\"a\": 1, \"b\": 2.0, \"c\": \"x\"}, \"search\": {\"time_budget_seconds\": null, \"effort\": \"HIGH\"}, \"self_consumption_interpolator\": \"numpy\", \"horizon\": 48, \"keys\": []}"
+     "ok": "{\"interval_sec\": 900, \"horizon_hours\": 12, \"measurement_max_age_seconds\": 900, \"tail_horizon_hours\": 48, \"terminal_value_mode\": \"FIXED\", \"terminal_value_euro_per_kwh\": 0.0, \"terminal_value_window_hours\": 24, \"penalties\": {\"a\": 1, \"b\": 2.0, \"c\": \"x\"}, \"search\": {\"time_budget_seconds\": null, \"effort\": \"HIGH\"}, \"self_consumption_interpolator\": \"numpy\", \"horizon\": 48, \"keys\": []}"
     }
    }
   },
@@ -5566,7 +5560,7 @@
      "ok": {
       "interval_sec": 900,
       "horizon_hours": 12,
-      "measurement_max_age_seconds": 300,
+      "measurement_max_age_seconds": 900,
       "tail_horizon_hours": 48,
       "terminal_value_mode": "FIXED",
       "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
@@ -5586,7 +5580,7 @@
      }
     },
     "json": {
-     "ok": "{\"interval_sec\": 900, \"horizon_hours\": 12, \"measurement_max_age_seconds\": 300, \"tail_horizon_hours\": 48, \"terminal_value_mode\": \"FIXED\", \"terminal_value_euro_per_kwh\": 0.0, \"terminal_value_window_hours\": 24, \"penalties\": {\"a\": 1, \"b\": 2.0, \"c\": \"x\"}, \"search\": {\"time_budget_seconds\": null, \"effort\": \"HIGH\"}, \"self_consumption_interpolator\": \"numpy\", \"horizon\": 48, \"keys\": []}"
+     "ok": "{\"interval_sec\": 900, \"horizon_hours\": 12, \"measurement_max_age_seconds\": 900, \"tail_horizon_hours\": 48, \"terminal_value_mode\": \"FIXED\", \"terminal_value_euro_per_kwh\": 0.0, \"terminal_value_window_hours\": 24, \"penalties\": {\"a\": 1, \"b\": 2.0, \"c\": \"x\"}, \"search\": {\"time_budget_seconds\": null, \"effort\": \"HIGH\"}, \"self_consumption_interpolator\": \"numpy\", \"horizon\": 48, \"keys\": []}"
     }
    }
   },
@@ -5712,7 +5706,7 @@
      "ok": {
       "interval_sec": 900,
       "horizon_hours": 12,
-      "measurement_max_age_seconds": 300,
+      "measurement_max_age_seconds": 900,
       "tail_horizon_hours": 48,
       "terminal_value_mode": "FIXED",
       "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
@@ -5731,7 +5725,7 @@
      }
     },
     "json": {
-     "ok": "{\"interval_sec\": 900, \"horizon_hours\": 12, \"measurement_max_age_seconds\": 300, \"tail_horizon_hours\": 48, \"terminal_value_mode\": \"FIXED\", \"terminal_value_euro_per_kwh\": 0.0, \"terminal_value_window_hours\": 24, \"penalties\": {\"a\": 1, \"b\": 2.0, \"c\": \"x\"}, \"search\": {\"effort\": \"HIGH\"}, \"self_consumption_interpolator\": \"numpy\", \"horizon\": 48, \"keys\": []}"
+     "ok": "{\"interval_sec\": 900, \"horizon_hours\": 12, \"measurement_max_age_seconds\": 900, \"tail_horizon_hours\": 48, \"terminal_value_mode\": \"FIXED\", \"terminal_value_euro_per_kwh\": 0.0, \"terminal_value_window_hours\": 24, \"penalties\": {\"a\": 1, \"b\": 2.0, \"c\": \"x\"}, \"search\": {\"effort\": \"HIGH\"}, \"self_consumption_interpolator\": \"numpy\", \"horizon\": 48, \"keys\": []}"
     }
    }
   },
@@ -5763,7 +5757,7 @@
      "ok": {
       "interval_sec": 900,
       "horizon_hours": 12,
-      "measurement_max_age_seconds": 300,
+      "measurement_max_age_seconds": 900,
       "tail_horizon_hours": 48,
       "terminal_value_mode": "FIXED",
       "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
@@ -5783,7 +5777,7 @@
      }
     },
     "json": {
-     "ok": "{\"interval_sec\": 900, \"horizon_hours\": 12, \"measurement_max_age_seconds\": 300, \"tail_horizon_hours\": 48, \"terminal_value_mode\": \"FIXED\", \"terminal_value_euro_per_kwh\": 0.0, \"terminal_value_window_hours\": 24, \"penalties\": {\"a\": 1, \"b\": 2.0, \"c\": \"x\"}, \"search\": {\"time_budget_seconds\": null, \"effort\": \"HIGH\"}, \"self_consumption_interpolator\": \"numpy\", \"horizon\": 48, \"keys\": []}"
+     "ok": "{\"interval_sec\": 900, \"horizon_hours\": 12, \"measurement_max_age_seconds\": 900, \"tail_horizon_hours\": 48, \"terminal_value_mode\": \"FIXED\", \"terminal_value_euro_per_kwh\": 0.0, \"terminal_value_window_hours\": 24, \"penalties\": {\"a\": 1, \"b\": 2.0, \"c\": \"x\"}, \"search\": {\"time_budget_seconds\": null, \"effort\": \"HIGH\"}, \"self_consumption_interpolator\": \"numpy\", \"horizon\": 48, \"keys\": []}"
     }
    }
   },
@@ -5863,7 +5857,7 @@
      "ok": {
       "interval_sec": 900,
       "horizon_hours": 12,
-      "measurement_max_age_seconds": 300,
+      "measurement_max_age_seconds": 900,
       "tail_horizon_hours": 48,
       "terminal_value_mode": "FIXED",
       "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
@@ -5881,7 +5875,7 @@
      }
     },
     "json": {
-     "ok": "{\"interval_sec\": 900, \"horizon_hours\": 12, \"measurement_max_age_seconds\": 300, \"tail_horizon_hours\": 48, \"terminal_value_mode\": \"FIXED\", \"terminal_value_euro_per_kwh\": 0.0, \"terminal_value_window_hours\": 24, \"penalties\": {\"a\": 1, \"b\": 2.0, \"c\": \"x\"}, \"search\": {\"time_budget_seconds\": null, \"effort\": \"HIGH\"}, \"self_consumption_interpolator\": \"numpy\"}"
+     "ok": "{\"interval_sec\": 900, \"horizon_hours\": 12, \"measurement_max_age_seconds\": 900, \"tail_horizon_hours\": 48, \"terminal_value_mode\": \"FIXED\", \"terminal_value_euro_per_kwh\": 0.0, \"terminal_value_window_hours\": 24, \"penalties\": {\"a\": 1, \"b\": 2.0, \"c\": \"x\"}, \"search\": {\"time_budget_seconds\": null, \"effort\": \"HIGH\"}, \"self_consumption_interpolator\": \"numpy\"}"
     }
    }
   },
@@ -5914,7 +5908,7 @@
      "ok": {
       "interval_sec": 900,
       "horizon_hours": 12,
-      "measurement_max_age_seconds": 300,
+      "measurement_max_age_seconds": 900,
       "tail_horizon_hours": 48,
       "terminal_value_mode": "FIXED",
       "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
@@ -5934,7 +5928,7 @@
      }
     },
     "json": {
-     "ok": "{\"interval_sec\": 900, \"horizon_hours\": 12, \"measurement_max_age_seconds\": 300, \"tail_horizon_hours\": 48, \"terminal_value_mode\": \"FIXED\", \"terminal_value_euro_per_kwh\": 0.0, \"terminal_value_window_hours\": 24, \"penalties\": {\"a\": 1, \"b\": 2.0, \"c\": \"x\"}, \"search\": {\"time_budget_seconds\": null, \"effort\": \"HIGH\"}, \"self_consumption_interpolator\": \"numpy\", \"horizon\": 48, \"keys\": []}"
+     "ok": "{\"interval_sec\": 900, \"horizon_hours\": 12, \"measurement_max_age_seconds\": 900, \"tail_horizon_hours\": 48, \"terminal_value_mode\": \"FIXED\", \"terminal_value_euro_per_kwh\": 0.0, \"terminal_value_window_hours\": 24, \"penalties\": {\"a\": 1, \"b\": 2.0, \"c\": \"x\"}, \"search\": {\"time_budget_seconds\": null, \"effort\": \"HIGH\"}, \"self_consumption_interpolator\": \"numpy\", \"horizon\": 48, \"keys\": []}"
     }
    }
   },
@@ -5998,7 +5992,7 @@
      "ok": {
       "interval_sec": 900,
       "horizon_hours": 12,
-      "measurement_max_age_seconds": 300,
+      "measurement_max_age_seconds": 900,
       "tail_horizon_hours": 48,
       "terminal_value_mode": "FIXED",
       "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
@@ -6018,7 +6012,7 @@
      }
     },
     "json": {
-     "ok": "{\"interval_sec\": 900, \"horizon_hours\": 12, \"measurement_max_age_seconds\": 300, \"tail_horizon_hours\": 48, \"terminal_value_mode\": \"FIXED\", \"terminal_value_euro_per_kwh\": 0.0, \"terminal_value_window_hours\": 24, \"penalties\": {\"a\": 1, \"b\": 2.0, \"c\": \"x\"}, \"search\": {\"time_budget_seconds\": null, \"effort\": \"HIGH\"}, \"self_consumption_interpolator\": \"numpy\", \"horizon\": 48, \"keys\": []}"
+     "ok": "{\"interval_sec\": 900, \"horizon_hours\": 12, \"measurement_max_age_seconds\": 900, \"tail_horizon_hours\": 48, \"terminal_value_mode\": \"FIXED\", \"terminal_value_euro_per_kwh\": 0.0, \"terminal_value_window_hours\": 24, \"penalties\": {\"a\": 1, \"b\": 2.0, \"c\": \"x\"}, \"search\": {\"time_budget_seconds\": null, \"effort\": \"HIGH\"}, \"self_consumption_interpolator\": \"numpy\", \"horizon\": 48, \"keys\": []}"
     }
    }
   },
@@ -6050,7 +6044,7 @@
      "ok": {
       "interval_sec": 900,
       "horizon_hours": 12,
-      "measurement_max_age_seconds": 300,
+      "measurement_max_age_seconds": 900,
       "tail_horizon_hours": 48,
       "terminal_value_mode": "FIXED",
       "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
@@ -6070,7 +6064,7 @@
      }
     },
     "json": {
-     "ok": "{\n  \"interval_sec\": 900,\n  \"horizon_hours\": 12,\n  \"measurement_max_age_seconds\": 300,\n  \"tail_horizon_hours\": 48,\n  \"terminal_value_mode\": \"FIXED\",\n  \"terminal_value_euro_per_kwh\": 0.0,\n  \"terminal_value_window_hours\": 24,\n  \"penalties\": {\n    \"a\": 1,\n    \"b\": 2.0,\n    \"c\": \"x\"\n  },\n  \"search\": {\n    \"time_budget_seconds\": null,\n    \"effort\": \"HIGH\"\n  },\n  \"self_consumption_interpolator\": \"numpy\",\n  \"horizon\": 48,\n  \"keys\": []\n}"
+     "ok": "{\n  \"interval_sec\": 900,\n  \"horizon_hours\": 12,\n  \"measurement_max_age_seconds\": 900,\n  \"tail_horizon_hours\": 48,\n  \"terminal_value_mode\": \"FIXED\",\n  \"terminal_value_euro_per_kwh\": 0.0,\n  \"terminal_value_window_hours\": 24,\n  \"penalties\": {\n    \"a\": 1,\n    \"b\": 2.0,\n    \"c\": \"x\"\n  },\n  \"search\": {\n    \"time_budget_seconds\": null,\n    \"effort\": \"HIGH\"\n  },\n  \"self_consumption_interpolator\": \"numpy\",\n  \"horizon\": 48,\n  \"keys\": []\n}"
     }
    }
   },
@@ -6665,7 +6659,7 @@
      "ok": {
       "interval_sec": 3600,
       "horizon_hours": 24,
-      "measurement_max_age_seconds": 300,
+      "measurement_max_age_seconds": 900,
       "tail_horizon_hours": 48,
       "terminal_value_mode": ["enum", "TerminalValueMode", "AUTO"],
       "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
@@ -6686,7 +6680,7 @@
      }
     },
     "json": {
-     "ok": "{\"interval_sec\": 3600, \"horizon_hours\": 24, \"measurement_max_age_seconds\": 300, \"tail_horizon_hours\": 48, \"terminal_value_mode\": \"AUTO\", \"terminal_value_euro_per_kwh\": 0.0, \"terminal_value_window_hours\": 24, \"penalties\": {\"ev_soc_miss\": 10, \"ac_charge_break_even\": 1.0, \"battery_full_charge_miss\": 10, \"battery_reserve_miss\": 10}, \"search\": {\"time_budget_seconds\": null, \"effort\": \"NORMAL\"}, \"self_consumption_interpolator\": \"scipy\", \"horizon\": 24, \"keys\": [\"x\", \"y\"]}"
+     "ok": "{\"interval_sec\": 3600, \"horizon_hours\": 24, \"measurement_max_age_seconds\": 900, \"tail_horizon_hours\": 48, \"terminal_value_mode\": \"AUTO\", \"terminal_value_euro_per_kwh\": 0.0, \"terminal_value_window_hours\": 24, \"penalties\": {\"ev_soc_miss\": 10, \"ac_charge_break_even\": 1.0, \"battery_full_charge_miss\": 10, \"battery_reserve_miss\": 10}, \"search\": {\"time_budget_seconds\": null, \"effort\": \"NORMAL\"}, \"self_consumption_interpolator\": \"scipy\", \"horizon\": 24, \"keys\": [\"x\", \"y\"]}"
     }
    }
   },
@@ -6729,7 +6723,7 @@
      "ok": {
       "interval_sec": 3600,
       "horizon_hours": 24,
-      "measurement_max_age_seconds": 300,
+      "measurement_max_age_seconds": 900,
       "tail_horizon_hours": 48,
       "terminal_value_mode": ["enum", "TerminalValueMode", "AUTO"],
       "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
@@ -6750,7 +6744,7 @@
      }
     },
     "json": {
-     "ok": "{\"interval_sec\": 3600, \"horizon_hours\": 24, \"measurement_max_age_seconds\": 300, \"tail_horizon_hours\": 48, \"terminal_value_mode\": \"AUTO\", \"terminal_value_euro_per_kwh\": 0.0, \"terminal_value_window_hours\": 24, \"penalties\": {\"ev_soc_miss\": 10, \"ac_charge_break_even\": 1.0, \"battery_full_charge_miss\": 10, \"battery_reserve_miss\": 10}, \"search\": {\"time_budget_seconds\": null, \"effort\": \"NORMAL\"}, \"self_consumption_interpolator\": \"scipy\", \"horizon\": 24, \"keys\": []}"
+     "ok": "{\"interval_sec\": 3600, \"horizon_hours\": 24, \"measurement_max_age_seconds\": 900, \"tail_horizon_hours\": 48, \"terminal_value_mode\": \"AUTO\", \"terminal_value_euro_per_kwh\": 0.0, \"terminal_value_window_hours\": 24, \"penalties\": {\"ev_soc_miss\": 10, \"ac_charge_break_even\": 1.0, \"battery_full_charge_miss\": 10, \"battery_reserve_miss\": 10}, \"search\": {\"time_budget_seconds\": null, \"effort\": \"NORMAL\"}, \"self_consumption_interpolator\": \"scipy\", \"horizon\": 24, \"keys\": []}"
     }
    }
   },
@@ -6790,7 +6784,7 @@
      "ok": {
       "interval_sec": 3600,
       "horizon_hours": 24,
-      "measurement_max_age_seconds": 300,
+      "measurement_max_age_seconds": 900,
       "tail_horizon_hours": 48,
       "terminal_value_mode": ["enum", "TerminalValueMode", "AUTO"],
       "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
@@ -6811,7 +6805,7 @@
      }
     },
     "json": {
-     "ok": "{\"interval_sec\": 3600, \"horizon_hours\": 24, \"measurement_max_age_seconds\": 300, \"tail_horizon_hours\": 48, \"terminal_value_mode\": \"AUTO\", \"terminal_value_euro_per_kwh\": 0.0, \"terminal_value_window_hours\": 24, \"penalties\": {\"ev_soc_miss\": 10, \"ac_charge_break_even\": 1.0, \"battery_full_charge_miss\": 10, \"battery_reserve_miss\": 10}, \"search\": {\"time_budget_seconds\": null, \"effort\": \"NORMAL\"}, \"self_consumption_interpolator\": \"scipy\", \"horizon\": 24, \"keys\": [\"x\", \"y\"]}"
+     "ok": "{\"interval_sec\": 3600, \"horizon_hours\": 24, \"measurement_max_age_seconds\": 900, \"tail_horizon_hours\": 48, \"terminal_value_mode\": \"AUTO\", \"terminal_value_euro_per_kwh\": 0.0, \"terminal_value_window_hours\": 24, \"penalties\": {\"ev_soc_miss\": 10, \"ac_charge_break_even\": 1.0, \"battery_full_charge_miss\": 10, \"battery_reserve_miss\": 10}, \"search\": {\"time_budget_seconds\": null, \"effort\": \"NORMAL\"}, \"self_consumption_interpolator\": \"scipy\", \"horizon\": 24, \"keys\": [\"x\", \"y\"]}"
     }
    }
   }

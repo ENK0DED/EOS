@@ -3,22 +3,22 @@
  "case": "b/measurement",
  "description": "Measurement requests that fail validation: missing and wrong query parameters, and every body variant of the body operations.",
  "reference": {
-  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
   "python": "3.13.13",
-  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "lock": "f4308e1a7c924b50e665dd134cec9d59c572392790a48d5d74553b9fb1c0676f",
   "libraries": {
    "numpy": "2.4.6",
    "numba": "0.68.1",
    "llvmlite": "0.50.0",
    "scipy": "1.17.1",
-   "pandas": "3.1.1",
+   "pandas": "3.1.2",
    "scikit-learn": "1.9.1",
    "statsmodels": "0.15.0",
-   "pvlib": "0.16.1",
+   "pvlib": "0.16.2",
    "pendulum": "3.3.0",
    "pydantic": "2.14.4",
    "pydantic-core": "2.50.5",
-   "fastapi": "0.162.0"
+   "fastapi": "0.168.4"
   },
   "platform": {
    "system": "Linux",
@@ -48,7 +48,7 @@
  "startup": {
   "files": {
    "EOS.config.json": {
-    "text": "{ \"general\": { \"version\": \"0.4.0rc7.dev2612111285354784\" } }"
+    "text": "{ \"general\": { \"version\": \"0.4.2.dev2612280362093933\" } }"
    }
   },
   "outgoing": []
@@ -73,11 +73,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "145"],
+     ["content-length", "144"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/series\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"query.key: Field required\",\"instance\":\"/v1/measurement/series\"}"
     }
    },
    "files": {},
@@ -104,11 +104,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "145"],
+     ["content-length", "190"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/series\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"query.fill_method: Input should be 'linear', 'time', 'ffill' or 'bfill'\",\"instance\":\"/v1/measurement/series\"}"
     }
    },
    "files": {},
@@ -135,11 +135,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "145"],
+     ["content-length", "192"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/series\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"query.resample_method: Input should be 'first', 'mean' or 'interval_mean'\",\"instance\":\"/v1/measurement/series\"}"
     }
    },
    "files": {},
@@ -166,11 +166,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "145"],
+     ["content-length", "191"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/series\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"query.dropna: Input should be a valid boolean, unable to interpret input\",\"instance\":\"/v1/measurement/series\"}"
     }
    },
    "files": {},
@@ -197,11 +197,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "145"],
+     ["content-length", "172"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/series\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"query.boundary: Input should be 'strict' or 'context'\",\"instance\":\"/v1/measurement/series\"}"
     }
    },
    "files": {},
@@ -228,11 +228,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "145"],
+     ["content-length", "173"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/series\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"query.processing: Input should be 'raw' or 'resampled'\",\"instance\":\"/v1/measurement/series\"}"
     }
    },
    "files": {},
@@ -291,11 +291,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "144"],
+     ["content-length", "204"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/value\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"query.datetime: Field required\\nquery.key: Field required\\nquery.value: Field required\",\"instance\":\"/v1/measurement/value\"}"
     }
    },
    "files": {},
@@ -323,11 +323,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "144"],
+     ["content-length", "145"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/value\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"query.value: Field required\",\"instance\":\"/v1/measurement/value\"}"
     }
    },
    "files": {},
@@ -418,11 +418,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "144"],
+     ["content-length", "143"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/range\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"query.key: Field required\",\"instance\":\"/v1/measurement/range\"}"
     }
    },
    "files": {},
@@ -449,11 +449,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "146"],
+     ["content-length", "201"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/samples\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"query.key: Field required\\nquery.start: Field required\\nquery.end: Field required\",\"instance\":\"/v1/measurement/samples\"}"
     }
    },
    "files": {},
@@ -480,11 +480,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "146"],
+     ["content-length", "208"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/samples\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"query.start: Input should have timezone info\\nquery.end: Input should have timezone info\",\"instance\":\"/v1/measurement/samples\"}"
     }
    },
    "files": {},
@@ -511,11 +511,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "146"],
+     ["content-length", "193"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/samples\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"query.start: Input should be a valid datetime or date, input is too short\",\"instance\":\"/v1/measurement/samples\"}"
     }
    },
    "files": {},
@@ -542,11 +542,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "145"],
+     ["content-length", "173"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/energy\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"query.interval_seconds: Input should be greater than 0\",\"instance\":\"/v1/measurement/energy\"}"
     }
    },
    "files": {},
@@ -573,11 +573,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "145"],
+     ["content-length", "212"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/energy\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"query.interval_seconds: Input should be a valid integer, unable to parse string as an integer\",\"instance\":\"/v1/measurement/energy\"}"
     }
    },
    "files": {},
@@ -604,11 +604,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "148"],
+     ["content-length", "147"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/household\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"query.end: Field required\",\"instance\":\"/v1/measurement/household\"}"
     }
    },
    "files": {},
@@ -641,7 +641,7 @@
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/samples\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body.11: JSON decode error\",\"instance\":\"/v1/measurement/samples\"}"
     }
    },
    "files": {},
@@ -670,11 +670,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "146"],
+     ["content-length", "154"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/samples\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body: Input should be a valid list\",\"instance\":\"/v1/measurement/samples\"}"
     }
    },
    "files": {},
@@ -703,11 +703,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "146"],
+     ["content-length", "154"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/samples\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body: Input should be a valid list\",\"instance\":\"/v1/measurement/samples\"}"
     }
    },
    "files": {},
@@ -736,11 +736,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "146"],
+     ["content-length", "154"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/samples\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body: Input should be a valid list\",\"instance\":\"/v1/measurement/samples\"}"
     }
    },
    "files": {},
@@ -768,11 +768,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "146"],
+     ["content-length", "154"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/samples\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body: Input should be a valid list\",\"instance\":\"/v1/measurement/samples\"}"
     }
    },
    "files": {},
@@ -801,11 +801,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "146"],
+     ["content-length", "171"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/samples\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body.0.parity_extra: Extra inputs are not permitted\",\"instance\":\"/v1/measurement/samples\"}"
     }
    },
    "files": {},
@@ -834,11 +834,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "146"],
+     ["content-length", "148"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/samples\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body.0.value: Field required\",\"instance\":\"/v1/measurement/samples\"}"
     }
    },
    "files": {},
@@ -867,11 +867,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "146"],
+     ["content-length", "164"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/samples\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body.0.value: Input should be a valid number\",\"instance\":\"/v1/measurement/samples\"}"
     }
    },
    "files": {},
@@ -899,11 +899,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "146"],
+     ["content-length", "140"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/samples\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body: Field required\",\"instance\":\"/v1/measurement/samples\"}"
     }
    },
    "files": {},
@@ -932,11 +932,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "146"],
+     ["content-length", "140"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/samples\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body: Field required\",\"instance\":\"/v1/measurement/samples\"}"
     }
    },
    "files": {},
@@ -969,7 +969,7 @@
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/series\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body.11: JSON decode error\",\"instance\":\"/v1/measurement/series\"}"
     }
    },
    "files": {},
@@ -998,11 +998,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "145"],
+     ["content-length", "192"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/series\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body: Input should be a valid dictionary or object to extract fields from\",\"instance\":\"/v1/measurement/series\"}"
     }
    },
    "files": {},
@@ -1031,11 +1031,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "145"],
+     ["content-length", "192"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/series\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body: Input should be a valid dictionary or object to extract fields from\",\"instance\":\"/v1/measurement/series\"}"
     }
    },
    "files": {},
@@ -1064,11 +1064,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "145"],
+     ["content-length", "192"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/series\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body: Input should be a valid dictionary or object to extract fields from\",\"instance\":\"/v1/measurement/series\"}"
     }
    },
    "files": {},
@@ -1096,11 +1096,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "145"],
+     ["content-length", "192"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/series\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body: Input should be a valid dictionary or object to extract fields from\",\"instance\":\"/v1/measurement/series\"}"
     }
    },
    "files": {},
@@ -1127,13 +1127,13 @@
     }
    },
    "response": {
-    "status": 200,
+    "status": 404,
     "headers": [
-     ["content-length", "97"],
-     ["content-type", "application/json"]
+     ["content-length", "194"],
+     ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"data\":{\"1970-01-01T00:00:01Z\":\"1970-01-01T00:00:01Z\"},\"dtype\":\"datetime64[us, UTC]\",\"tz\":\"UTC\"}"
+     "text": "{\"type\":\"about:blank\",\"title\":\"Measurement series merge failed\",\"status\":404,\"detail\":\"\\\"Key 'date_time' is the index of the records, not a writable value\\\"\",\"instance\":\"/v1/measurement/series\"}"
     }
    },
    "files": {},
@@ -1162,11 +1162,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "145"],
+     ["content-length", "144"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/series\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body.data: Field required\",\"instance\":\"/v1/measurement/series\"}"
     }
    },
    "files": {},
@@ -1195,11 +1195,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "145"],
+     ["content-length", "164"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/series\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body.data: Input should be a valid dictionary\",\"instance\":\"/v1/measurement/series\"}"
     }
    },
    "files": {},
@@ -1227,11 +1227,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "145"],
+     ["content-length", "139"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/series\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body: Field required\",\"instance\":\"/v1/measurement/series\"}"
     }
    },
    "files": {},
@@ -1260,11 +1260,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "145"],
+     ["content-length", "139"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/series\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body: Field required\",\"instance\":\"/v1/measurement/series\"}"
     }
    },
    "files": {},
@@ -1297,7 +1297,7 @@
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/dataframe\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body.11: JSON decode error\",\"instance\":\"/v1/measurement/dataframe\"}"
     }
    },
    "files": {},
@@ -1326,11 +1326,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "148"],
+     ["content-length", "195"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/dataframe\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body: Input should be a valid dictionary or object to extract fields from\",\"instance\":\"/v1/measurement/dataframe\"}"
     }
    },
    "files": {},
@@ -1359,11 +1359,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "148"],
+     ["content-length", "195"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/dataframe\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body: Input should be a valid dictionary or object to extract fields from\",\"instance\":\"/v1/measurement/dataframe\"}"
     }
    },
    "files": {},
@@ -1392,11 +1392,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "148"],
+     ["content-length", "195"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/dataframe\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body: Input should be a valid dictionary or object to extract fields from\",\"instance\":\"/v1/measurement/dataframe\"}"
     }
    },
    "files": {},
@@ -1424,11 +1424,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "148"],
+     ["content-length", "195"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/dataframe\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body: Input should be a valid dictionary or object to extract fields from\",\"instance\":\"/v1/measurement/dataframe\"}"
     }
    },
    "files": {},
@@ -1457,11 +1457,11 @@
    "response": {
     "status": 400,
     "headers": [
-     ["content-length", "282"],
+     ["content-length", "201"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"about:blank\",\"title\":\"Measurement dataframe merge failed\",\"status\":400,\"detail\":\"Error processing column 'date_time': akkudoktoreos.measurement.measurement.MeasurementDataRecord() got multiple values for keyword argument 'date_time'\",\"instance\":\"/v1/measurement/dataframe\"}"
+     "text": "{\"type\":\"about:blank\",\"title\":\"Measurement dataframe merge failed\",\"status\":400,\"detail\":\"No key of the import data can be imported: x. Allowed keys: date_time.\",\"instance\":\"/v1/measurement/dataframe\"}"
     }
    },
    "files": {},
@@ -1490,11 +1490,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "148"],
+     ["content-length", "147"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/dataframe\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body.data: Field required\",\"instance\":\"/v1/measurement/dataframe\"}"
     }
    },
    "files": {},
@@ -1523,11 +1523,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "148"],
+     ["content-length", "169"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/dataframe\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body.dtypes: Input should be a valid dictionary\",\"instance\":\"/v1/measurement/dataframe\"}"
     }
    },
    "files": {},
@@ -1555,11 +1555,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "148"],
+     ["content-length", "142"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/dataframe\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body: Field required\",\"instance\":\"/v1/measurement/dataframe\"}"
     }
    },
    "files": {},
@@ -1588,11 +1588,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "148"],
+     ["content-length", "142"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/dataframe\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body: Field required\",\"instance\":\"/v1/measurement/dataframe\"}"
     }
    },
    "files": {},
@@ -1625,7 +1625,7 @@
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/data\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body.11: JSON decode error\",\"instance\":\"/v1/measurement/data\"}"
     }
    },
    "files": {},
@@ -1654,11 +1654,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "143"],
+     ["content-length", "157"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/data\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body: Input should be a valid dictionary\",\"instance\":\"/v1/measurement/data\"}"
     }
    },
    "files": {},
@@ -1687,11 +1687,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "143"],
+     ["content-length", "157"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/data\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body: Input should be a valid dictionary\",\"instance\":\"/v1/measurement/data\"}"
     }
    },
    "files": {},
@@ -1720,11 +1720,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "143"],
+     ["content-length", "157"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/data\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body: Input should be a valid dictionary\",\"instance\":\"/v1/measurement/data\"}"
     }
    },
    "files": {},
@@ -1752,11 +1752,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "143"],
+     ["content-length", "157"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/data\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body: Input should be a valid dictionary\",\"instance\":\"/v1/measurement/data\"}"
     }
    },
    "files": {},
@@ -1785,11 +1785,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "143"],
+     ["content-length", "256"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/data\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body.parity_extra.str: Input should be a valid string\\nbody.parity_extra.list[nullable[union[float,int,str]]]: Input should be a valid list\",\"instance\":\"/v1/measurement/data\"}"
     }
    },
    "files": {},
@@ -1818,11 +1818,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "143"],
+     ["content-length", "260"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/data\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body.start_datetime.str: Input should be a valid string\\nbody.start_datetime.list[nullable[union[float,int,str]]]: Input should be a valid list\",\"instance\":\"/v1/measurement/data\"}"
     }
    },
    "files": {},
@@ -1850,11 +1850,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "143"],
+     ["content-length", "137"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/data\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body: Field required\",\"instance\":\"/v1/measurement/data\"}"
     }
    },
    "files": {},
@@ -1883,11 +1883,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "143"],
+     ["content-length", "137"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/data\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body: Field required\",\"instance\":\"/v1/measurement/data\"}"
     }
    },
    "files": {},
@@ -1920,7 +1920,7 @@
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/battery-capacity/bat1\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body.11: JSON decode error\",\"instance\":\"/v1/measurement/battery-capacity/bat1\"}"
     }
    },
    "files": {},
@@ -1949,11 +1949,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "160"],
+     ["content-length", "207"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/battery-capacity/bat1\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body: Input should be a valid dictionary or object to extract fields from\",\"instance\":\"/v1/measurement/battery-capacity/bat1\"}"
     }
    },
    "files": {},
@@ -1982,11 +1982,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "160"],
+     ["content-length", "207"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/battery-capacity/bat1\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body: Input should be a valid dictionary or object to extract fields from\",\"instance\":\"/v1/measurement/battery-capacity/bat1\"}"
     }
    },
    "files": {},
@@ -2015,11 +2015,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "160"],
+     ["content-length", "207"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/battery-capacity/bat1\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body: Input should be a valid dictionary or object to extract fields from\",\"instance\":\"/v1/measurement/battery-capacity/bat1\"}"
     }
    },
    "files": {},
@@ -2047,11 +2047,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "160"],
+     ["content-length", "207"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/battery-capacity/bat1\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body: Input should be a valid dictionary or object to extract fields from\",\"instance\":\"/v1/measurement/battery-capacity/bat1\"}"
     }
    },
    "files": {},
@@ -2080,11 +2080,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "160"],
+     ["content-length", "278"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/battery-capacity/bat1\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body.soc_reference: Input should be 'bms', 'external_calibration' or 'voltage_current_anchor'\\nbody.parity_extra: Extra inputs are not permitted\",\"instance\":\"/v1/measurement/battery-capacity/bat1\"}"
     }
    },
    "files": {},
@@ -2113,11 +2113,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "160"],
+     ["content-length", "255"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/battery-capacity/bat1\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body.start: Field required\\nbody.soc_reference: Input should be 'bms', 'external_calibration' or 'voltage_current_anchor'\",\"instance\":\"/v1/measurement/battery-capacity/bat1\"}"
     }
    },
    "files": {},
@@ -2146,11 +2146,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "160"],
+     ["content-length", "322"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/battery-capacity/bat1\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body.start_soc_percentage: Input should be a valid number, unable to parse string as a number\\nbody.soc_reference: Input should be 'bms', 'external_calibration' or 'voltage_current_anchor'\",\"instance\":\"/v1/measurement/battery-capacity/bat1\"}"
     }
    },
    "files": {},
@@ -2178,11 +2178,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "160"],
+     ["content-length", "154"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/battery-capacity/bat1\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body: Field required\",\"instance\":\"/v1/measurement/battery-capacity/bat1\"}"
     }
    },
    "files": {},
@@ -2211,11 +2211,11 @@
    "response": {
     "status": 422,
     "headers": [
-     ["content-length", "160"],
+     ["content-length", "154"],
      ["content-type", "application/problem+json"]
     ],
     "body": {
-     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/battery-capacity/bat1\"}"
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"body: Field required\",\"instance\":\"/v1/measurement/battery-capacity/bat1\"}"
     }
    },
    "files": {},
@@ -2225,7 +2225,11 @@
   }
  ],
  "shutdown": {
-  "files": {},
+  "files": {
+   "EOS.config.json": {
+    "text": "{\n    \"cache\": {\n        \"subpath\": \"cache\"\n    },\n    \"general\": {\n        \"data_output_subpath\": \"output\",\n        \"version\": \"0.4.2.dev2612280362093933\"\n    },\n    \"pvforecast\": {\n        \"adaptive\": {\n            \"weather_models\": [\n                \"best_match\",\n                \"icon_d2\"\n            ]\n        }\n    }\n}"
+   }
+  },
   "outgoing": []
  }
 }

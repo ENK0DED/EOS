@@ -1,4 +1,4 @@
-"""Golden cases of ``DatetimeIndex`` and ``TimedeltaIndex`` as EOS uses them (pandas 3.1.1).
+"""Golden cases of ``DatetimeIndex`` and ``TimedeltaIndex`` as EOS uses them (pandas 3.1.2).
 
 An index is built from its int64 values, its unit and its zone, as
 ``Timestamp._from_value_and_reso`` builds a scalar:

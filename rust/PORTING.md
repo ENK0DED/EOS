@@ -4,7 +4,7 @@ The Rust code must return the bits of the Python reference. Most float arithmeti
 translates one to one: `+ - * /`, comparisons and `sqrt` are the same IEEE 754
 operations in both languages. This file lists what does **not** translate one to one,
 with the Rust form to use. Each rule was checked against the reference (commit
-`4b3ac889`, Python 3.13, numpy 2.4.6, numba 0.68.1, x86-64, glibc 2.43); the golden
+`d7ec2cbe`, Python 3.13, numpy 2.4.6, numba 0.68.1, x86-64, glibc 2.43); the golden
 case that proves it is named in the last column and lives in `parity/golden/numeric/`.
 
 `cargo clippy` rejects the Rust methods marked **(denied)** in every crate

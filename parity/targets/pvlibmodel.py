@@ -71,7 +71,7 @@ find_minimum: Any = elementwise.find_minimum
 SEED = 20261212
 
 # The pvlib version of ``uv.lock`` at the reference commit. The cases are only valid for it.
-VERSION = "0.16.1"
+VERSION = "0.16.2"
 
 # Number of random inputs of a sweep.
 SWEEP = 384

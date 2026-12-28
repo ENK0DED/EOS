@@ -4,22 +4,22 @@
  "function": "parity.targets.scipypieces:dgemv_t",
  "description": "dgemv('T') of scipy's OpenBLAS 0.3.30 with beta 1 (the kernel adds to y), one product per element: 1 to 21 rows with 1 to 9 columns, taller matrices up to 70 rows, and two of more than 2048 rows (two blocks of the kernel), with alpha 1, as dlarf calls it, and 0.7; then alpha 0 and -0 over a matrix with NaN or an infinity (OpenBLAS returns y as it is). Standard normal numbers of default_rng([20261218, 10]), and of default_rng([20261218, 26]) for the last sweep.",
  "reference": {
-  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
   "python": "3.13.13",
-  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "lock": "f4308e1a7c924b50e665dd134cec9d59c572392790a48d5d74553b9fb1c0676f",
   "libraries": {
    "numpy": "2.4.6",
    "numba": "0.68.1",
    "llvmlite": "0.50.0",
    "scipy": "1.17.1",
-   "pandas": "3.1.1",
+   "pandas": "3.1.2",
    "scikit-learn": "1.9.1",
    "statsmodels": "0.15.0",
-   "pvlib": "0.16.1",
+   "pvlib": "0.16.2",
    "pendulum": "3.3.0",
    "pydantic": "2.14.4",
    "pydantic-core": "2.50.5",
-   "fastapi": "0.162.0"
+   "fastapi": "0.168.4"
   },
   "platform": {
    "system": "Linux",

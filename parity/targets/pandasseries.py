@@ -1,6 +1,6 @@
 """Golden cases of ``pandas.Series`` as the reference uses it (``rust/crates/eos-pandas``).
 
-pandas 3.1.1 with numpy 2.4.6, without bottleneck, numexpr and pyarrow, as the reference
+pandas 3.1.2 with numpy 2.4.6, without bottleneck, numexpr and pyarrow, as the reference
 environment holds it. A case holds no pandas object, so every recorded function takes and
 returns the plain forms of ``parity/pandascodec.py`` and does one pandas call in between.
 

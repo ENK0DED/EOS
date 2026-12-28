@@ -4,22 +4,22 @@
  "function": "parity.targets.providersettings:validate_field",
  "description": "Each field validated alone with values of every JSON type and the strings an environment variable gives, Python and JSON input: the field or the errors.",
  "reference": {
-  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
   "python": "3.13.13",
-  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "lock": "f4308e1a7c924b50e665dd134cec9d59c572392790a48d5d74553b9fb1c0676f",
   "libraries": {
    "numpy": "2.4.6",
    "numba": "0.68.1",
    "llvmlite": "0.50.0",
    "scipy": "1.17.1",
-   "pandas": "3.1.1",
+   "pandas": "3.1.2",
    "scikit-learn": "1.9.1",
    "statsmodels": "0.15.0",
-   "pvlib": "0.16.1",
+   "pvlib": "0.16.2",
    "pendulum": "3.3.0",
    "pydantic": "2.14.4",
    "pydantic-core": "2.50.5",
-   "fastapi": "0.162.0"
+   "fastapi": "0.168.4"
   },
   "platform": {
    "system": "Linux",
@@ -111393,6 +111393,2266 @@
    }
   },
   {
+   "label": "PVForecastHomeAssistantCommonSettings.base_url python None",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "base_url",
+    "value": null,
+    "kind": "python"
+   },
+   "result": {
+    "ok": null
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.base_url json null",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "base_url",
+    "value": "null",
+    "kind": "json"
+   },
+   "result": {
+    "ok": null
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.base_url python True",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "base_url",
+    "value": true,
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PVForecastHomeAssistantCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "base_url"],
+       "msg": "Input should be a valid string",
+       "input": true,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\nbase_url\n  Input should be a valid string [type=string_type, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"base_url\"],\"msg\":\"Input should be a valid string\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.base_url json true",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "base_url",
+    "value": "true",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PVForecastHomeAssistantCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "base_url"],
+       "msg": "Input should be a valid string",
+       "input": true,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\nbase_url\n  Input should be a valid string [type=string_type, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"base_url\"],\"msg\":\"Input should be a valid string\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.base_url python False",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "base_url",
+    "value": false,
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PVForecastHomeAssistantCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "base_url"],
+       "msg": "Input should be a valid string",
+       "input": false,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\nbase_url\n  Input should be a valid string [type=string_type, input_value=False, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"base_url\"],\"msg\":\"Input should be a valid string\",\"input\":false,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.base_url json false",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "base_url",
+    "value": "false",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PVForecastHomeAssistantCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "base_url"],
+       "msg": "Input should be a valid string",
+       "input": false,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\nbase_url\n  Input should be a valid string [type=string_type, input_value=False, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"base_url\"],\"msg\":\"Input should be a valid string\",\"input\":false,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.base_url python 0",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "base_url",
+    "value": 0,
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PVForecastHomeAssistantCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "base_url"],
+       "msg": "Input should be a valid string",
+       "input": 0,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\nbase_url\n  Input should be a valid string [type=string_type, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"base_url\"],\"msg\":\"Input should be a valid string\",\"input\":0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.base_url json 0",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "base_url",
+    "value": "0",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PVForecastHomeAssistantCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "base_url"],
+       "msg": "Input should be a valid string",
+       "input": 0,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\nbase_url\n  Input should be a valid string [type=string_type, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"base_url\"],\"msg\":\"Input should be a valid string\",\"input\":0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.base_url python 1",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "base_url",
+    "value": 1,
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PVForecastHomeAssistantCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "base_url"],
+       "msg": "Input should be a valid string",
+       "input": 1,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\nbase_url\n  Input should be a valid string [type=string_type, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"base_url\"],\"msg\":\"Input should be a valid string\",\"input\":1,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.base_url json 1",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "base_url",
+    "value": "1",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PVForecastHomeAssistantCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "base_url"],
+       "msg": "Input should be a valid string",
+       "input": 1,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\nbase_url\n  Input should be a valid string [type=string_type, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"base_url\"],\"msg\":\"Input should be a valid string\",\"input\":1,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.base_url python -1",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "base_url",
+    "value": -1,
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PVForecastHomeAssistantCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "base_url"],
+       "msg": "Input should be a valid string",
+       "input": -1,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\nbase_url\n  Input should be a valid string [type=string_type, input_value=-1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"base_url\"],\"msg\":\"Input should be a valid string\",\"input\":-1,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.base_url json -1",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "base_url",
+    "value": "-1",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PVForecastHomeAssistantCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "base_url"],
+       "msg": "Input should be a valid string",
+       "input": -1,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\nbase_url\n  Input should be a valid string [type=string_type, input_value=-1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"base_url\"],\"msg\":\"Input should be a valid string\",\"input\":-1,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.base_url python 9223372036854775808",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "base_url",
+    "value": ["int", "9223372036854775808"],
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PVForecastHomeAssistantCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "base_url"],
+       "msg": "Input should be a valid string",
+       "input": ["int", "9223372036854775808"],
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\nbase_url\n  Input should be a valid string [type=string_type, input_value=9223372036854775808, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"base_url\"],\"msg\":\"Input should be a valid string\",\"input\":9223372036854775808,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.base_url json 9223372036854775808",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "base_url",
+    "value": "9223372036854775808",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PVForecastHomeAssistantCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "base_url"],
+       "msg": "Input should be a valid string",
+       "input": ["int", "9223372036854775808"],
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\nbase_url\n  Input should be a valid string [type=string_type, input_value=9223372036854775808, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"base_url\"],\"msg\":\"Input should be a valid string\",\"input\":9223372036854775808,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.base_url python 1.5",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "base_url",
+    "value": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PVForecastHomeAssistantCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "base_url"],
+       "msg": "Input should be a valid string",
+       "input": {"$f64": "3ff8000000000000", "repr": "1.5"},
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\nbase_url\n  Input should be a valid string [type=string_type, input_value=1.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"base_url\"],\"msg\":\"Input should be a valid string\",\"input\":1.5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.base_url json 1.5",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "base_url",
+    "value": "1.5",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PVForecastHomeAssistantCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "base_url"],
+       "msg": "Input should be a valid string",
+       "input": {"$f64": "3ff8000000000000", "repr": "1.5"},
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\nbase_url\n  Input should be a valid string [type=string_type, input_value=1.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"base_url\"],\"msg\":\"Input should be a valid string\",\"input\":1.5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.base_url python -0.0",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "base_url",
+    "value": {"$f64": "8000000000000000", "repr": "-0.0"},
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PVForecastHomeAssistantCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "base_url"],
+       "msg": "Input should be a valid string",
+       "input": {"$f64": "8000000000000000", "repr": "-0.0"},
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\nbase_url\n  Input should be a valid string [type=string_type, input_value=-0.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"base_url\"],\"msg\":\"Input should be a valid string\",\"input\":-0.0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.base_url json -0.0",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "base_url",
+    "value": "-0.0",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PVForecastHomeAssistantCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "base_url"],
+       "msg": "Input should be a valid string",
+       "input": {"$f64": "8000000000000000", "repr": "-0.0"},
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\nbase_url\n  Input should be a valid string [type=string_type, input_value=-0.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"base_url\"],\"msg\":\"Input should be a valid string\",\"input\":-0.0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.base_url python nan",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "base_url",
+    "value": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PVForecastHomeAssistantCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "base_url"],
+       "msg": "Input should be a valid string",
+       "input": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\nbase_url\n  Input should be a valid string [type=string_type, input_value=nan, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"base_url\"],\"msg\":\"Input should be a valid string\",\"input\":NaN,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.base_url json NaN",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "base_url",
+    "value": "NaN",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PVForecastHomeAssistantCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "base_url"],
+       "msg": "Input should be a valid string",
+       "input": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\nbase_url\n  Input should be a valid string [type=string_type, input_value=nan, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"base_url\"],\"msg\":\"Input should be a valid string\",\"input\":NaN,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.base_url python inf",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "base_url",
+    "value": {"$f64": "7ff0000000000000", "repr": "inf"},
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PVForecastHomeAssistantCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "base_url"],
+       "msg": "Input should be a valid string",
+       "input": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\nbase_url\n  Input should be a valid string [type=string_type, input_value=inf, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"base_url\"],\"msg\":\"Input should be a valid string\",\"input\":Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.base_url json Infinity",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "base_url",
+    "value": "Infinity",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PVForecastHomeAssistantCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "base_url"],
+       "msg": "Input should be a valid string",
+       "input": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\nbase_url\n  Input should be a valid string [type=string_type, input_value=inf, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"base_url\"],\"msg\":\"Input should be a valid string\",\"input\":Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.base_url python ''",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "base_url",
+    "value": "",
+    "kind": "python"
+   },
+   "result": {
+    "ok": ""
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.base_url json \"\"",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "base_url",
+    "value": "\"\"",
+    "kind": "json"
+   },
+   "result": {
+    "ok": ""
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.base_url python '1'",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "base_url",
+    "value": "1",
+    "kind": "python"
+   },
+   "result": {
+    "ok": "1"
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.base_url json \"1\"",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "base_url",
+    "value": "\"1\"",
+    "kind": "json"
+   },
+   "result": {
+    "ok": "1"
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.base_url python 'true'",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "base_url",
+    "value": "true",
+    "kind": "python"
+   },
+   "result": {
+    "ok": "true"
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.base_url json \"true\"",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "base_url",
+    "value": "\"true\"",
+    "kind": "json"
+   },
+   "result": {
+    "ok": "true"
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.base_url python 'off'",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "base_url",
+    "value": "off",
+    "kind": "python"
+   },
+   "result": {
+    "ok": "off"
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.base_url json \"off\"",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "base_url",
+    "value": "\"off\"",
+    "kind": "json"
+   },
+   "result": {
+    "ok": "off"
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.base_url python ' 5 '",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "base_url",
+    "value": " 5 ",
+    "kind": "python"
+   },
+   "result": {
+    "ok": " 5 "
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.base_url json \" 5 \"",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "base_url",
+    "value": "\" 5 \"",
+    "kind": "json"
+   },
+   "result": {
+    "ok": " 5 "
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.base_url python 'null'",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "base_url",
+    "value": "null",
+    "kind": "python"
+   },
+   "result": {
+    "ok": "null"
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.base_url json \"null\"",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "base_url",
+    "value": "\"null\"",
+    "kind": "json"
+   },
+   "result": {
+    "ok": "null"
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.base_url python 'None'",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "base_url",
+    "value": "None",
+    "kind": "python"
+   },
+   "result": {
+    "ok": "None"
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.base_url json \"None\"",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "base_url",
+    "value": "\"None\"",
+    "kind": "json"
+   },
+   "result": {
+    "ok": "None"
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.base_url python '[1, 2]'",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "base_url",
+    "value": "[1, 2]",
+    "kind": "python"
+   },
+   "result": {
+    "ok": "[1, 2]"
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.base_url json \"[1, 2]\"",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "base_url",
+    "value": "\"[1, 2]\"",
+    "kind": "json"
+   },
+   "result": {
+    "ok": "[1, 2]"
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.base_url python '{\"a\": 1}'",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "base_url",
+    "value": "{\"a\": 1}",
+    "kind": "python"
+   },
+   "result": {
+    "ok": "{\"a\": 1}"
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.base_url json \"{\\\"a\\\": 1}\"",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "base_url",
+    "value": "\"{\\\"a\\\": 1}\"",
+    "kind": "json"
+   },
+   "result": {
+    "ok": "{\"a\": 1}"
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.base_url python 'x'",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "base_url",
+    "value": "x",
+    "kind": "python"
+   },
+   "result": {
+    "ok": "x"
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.base_url json \"x\"",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "base_url",
+    "value": "\"x\"",
+    "kind": "json"
+   },
+   "result": {
+    "ok": "x"
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.base_url python []",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "base_url",
+    "value": ["list"],
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PVForecastHomeAssistantCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "base_url"],
+       "msg": "Input should be a valid string",
+       "input": ["list"],
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\nbase_url\n  Input should be a valid string [type=string_type, input_value=[], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"base_url\"],\"msg\":\"Input should be a valid string\",\"input\":[],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.base_url json []",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "base_url",
+    "value": "[]",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PVForecastHomeAssistantCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "base_url"],
+       "msg": "Input should be a valid string",
+       "input": ["list"],
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\nbase_url\n  Input should be a valid string [type=string_type, input_value=[], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"base_url\"],\"msg\":\"Input should be a valid string\",\"input\":[],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.base_url python ['a']",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "base_url",
+    "value": ["list", "a"],
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PVForecastHomeAssistantCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "base_url"],
+       "msg": "Input should be a valid string",
+       "input": ["list", "a"],
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\nbase_url\n  Input should be a valid string [type=string_type, input_value=['a'], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"base_url\"],\"msg\":\"Input should be a valid string\",\"input\":[\"a\"],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.base_url json [\"a\"]",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "base_url",
+    "value": "[\"a\"]",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PVForecastHomeAssistantCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "base_url"],
+       "msg": "Input should be a valid string",
+       "input": ["list", "a"],
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\nbase_url\n  Input should be a valid string [type=string_type, input_value=['a'], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"base_url\"],\"msg\":\"Input should be a valid string\",\"input\":[\"a\"],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.base_url python {}",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "base_url",
+    "value": {},
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PVForecastHomeAssistantCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "base_url"],
+       "msg": "Input should be a valid string",
+       "input": {},
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\nbase_url\n  Input should be a valid string [type=string_type, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"base_url\"],\"msg\":\"Input should be a valid string\",\"input\":{},\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.base_url json {}",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "base_url",
+    "value": "{}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PVForecastHomeAssistantCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "base_url"],
+       "msg": "Input should be a valid string",
+       "input": {},
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\nbase_url\n  Input should be a valid string [type=string_type, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"base_url\"],\"msg\":\"Input should be a valid string\",\"input\":{},\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.base_url python {'a': 1}",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "base_url",
+    "value": {
+     "a": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PVForecastHomeAssistantCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "base_url"],
+       "msg": "Input should be a valid string",
+       "input": {
+        "a": 1
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\nbase_url\n  Input should be a valid string [type=string_type, input_value={'a': 1}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"base_url\"],\"msg\":\"Input should be a valid string\",\"input\":{\"a\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.base_url json {\"a\": 1}",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "base_url",
+    "value": "{\"a\": 1}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PVForecastHomeAssistantCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "base_url"],
+       "msg": "Input should be a valid string",
+       "input": {
+        "a": 1
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\nbase_url\n  Input should be a valid string [type=string_type, input_value={'a': 1}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"base_url\"],\"msg\":\"Input should be a valid string\",\"input\":{\"a\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.base_url python 'W'",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "base_url",
+    "value": "W",
+    "kind": "python"
+   },
+   "result": {
+    "ok": "W"
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.base_url json \"W\"",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "base_url",
+    "value": "\"W\"",
+    "kind": "json"
+   },
+   "result": {
+    "ok": "W"
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.base_url python 'kW'",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "base_url",
+    "value": "kW",
+    "kind": "python"
+   },
+   "result": {
+    "ok": "kW"
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.base_url json \"kW\"",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "base_url",
+    "value": "\"kW\"",
+    "kind": "json"
+   },
+   "result": {
+    "ok": "kW"
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.token python None",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "token",
+    "value": null,
+    "kind": "python"
+   },
+   "result": {
+    "ok": null
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.token json null",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "token",
+    "value": "null",
+    "kind": "json"
+   },
+   "result": {
+    "ok": null
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.token python True",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "token",
+    "value": true,
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PVForecastHomeAssistantCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "token"],
+       "msg": "Input should be a valid string",
+       "input": true,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\ntoken\n  Input should be a valid string [type=string_type, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"token\"],\"msg\":\"Input should be a valid string\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.token json true",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "token",
+    "value": "true",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PVForecastHomeAssistantCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "token"],
+       "msg": "Input should be a valid string",
+       "input": true,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\ntoken\n  Input should be a valid string [type=string_type, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"token\"],\"msg\":\"Input should be a valid string\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.token python False",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "token",
+    "value": false,
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PVForecastHomeAssistantCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "token"],
+       "msg": "Input should be a valid string",
+       "input": false,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\ntoken\n  Input should be a valid string [type=string_type, input_value=False, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"token\"],\"msg\":\"Input should be a valid string\",\"input\":false,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.token json false",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "token",
+    "value": "false",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PVForecastHomeAssistantCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "token"],
+       "msg": "Input should be a valid string",
+       "input": false,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\ntoken\n  Input should be a valid string [type=string_type, input_value=False, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"token\"],\"msg\":\"Input should be a valid string\",\"input\":false,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.token python 0",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "token",
+    "value": 0,
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PVForecastHomeAssistantCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "token"],
+       "msg": "Input should be a valid string",
+       "input": 0,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\ntoken\n  Input should be a valid string [type=string_type, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"token\"],\"msg\":\"Input should be a valid string\",\"input\":0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.token json 0",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "token",
+    "value": "0",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PVForecastHomeAssistantCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "token"],
+       "msg": "Input should be a valid string",
+       "input": 0,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\ntoken\n  Input should be a valid string [type=string_type, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"token\"],\"msg\":\"Input should be a valid string\",\"input\":0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.token python 1",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "token",
+    "value": 1,
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PVForecastHomeAssistantCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "token"],
+       "msg": "Input should be a valid string",
+       "input": 1,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\ntoken\n  Input should be a valid string [type=string_type, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"token\"],\"msg\":\"Input should be a valid string\",\"input\":1,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.token json 1",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "token",
+    "value": "1",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PVForecastHomeAssistantCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "token"],
+       "msg": "Input should be a valid string",
+       "input": 1,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\ntoken\n  Input should be a valid string [type=string_type, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"token\"],\"msg\":\"Input should be a valid string\",\"input\":1,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.token python -1",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "token",
+    "value": -1,
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PVForecastHomeAssistantCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "token"],
+       "msg": "Input should be a valid string",
+       "input": -1,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\ntoken\n  Input should be a valid string [type=string_type, input_value=-1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"token\"],\"msg\":\"Input should be a valid string\",\"input\":-1,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.token json -1",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "token",
+    "value": "-1",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PVForecastHomeAssistantCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "token"],
+       "msg": "Input should be a valid string",
+       "input": -1,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\ntoken\n  Input should be a valid string [type=string_type, input_value=-1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"token\"],\"msg\":\"Input should be a valid string\",\"input\":-1,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.token python 9223372036854775808",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "token",
+    "value": ["int", "9223372036854775808"],
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PVForecastHomeAssistantCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "token"],
+       "msg": "Input should be a valid string",
+       "input": ["int", "9223372036854775808"],
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\ntoken\n  Input should be a valid string [type=string_type, input_value=9223372036854775808, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"token\"],\"msg\":\"Input should be a valid string\",\"input\":9223372036854775808,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.token json 9223372036854775808",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "token",
+    "value": "9223372036854775808",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PVForecastHomeAssistantCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "token"],
+       "msg": "Input should be a valid string",
+       "input": ["int", "9223372036854775808"],
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\ntoken\n  Input should be a valid string [type=string_type, input_value=9223372036854775808, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"token\"],\"msg\":\"Input should be a valid string\",\"input\":9223372036854775808,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.token python 1.5",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "token",
+    "value": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PVForecastHomeAssistantCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "token"],
+       "msg": "Input should be a valid string",
+       "input": {"$f64": "3ff8000000000000", "repr": "1.5"},
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\ntoken\n  Input should be a valid string [type=string_type, input_value=1.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"token\"],\"msg\":\"Input should be a valid string\",\"input\":1.5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.token json 1.5",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "token",
+    "value": "1.5",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PVForecastHomeAssistantCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "token"],
+       "msg": "Input should be a valid string",
+       "input": {"$f64": "3ff8000000000000", "repr": "1.5"},
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\ntoken\n  Input should be a valid string [type=string_type, input_value=1.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"token\"],\"msg\":\"Input should be a valid string\",\"input\":1.5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.token python -0.0",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "token",
+    "value": {"$f64": "8000000000000000", "repr": "-0.0"},
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PVForecastHomeAssistantCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "token"],
+       "msg": "Input should be a valid string",
+       "input": {"$f64": "8000000000000000", "repr": "-0.0"},
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\ntoken\n  Input should be a valid string [type=string_type, input_value=-0.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"token\"],\"msg\":\"Input should be a valid string\",\"input\":-0.0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.token json -0.0",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "token",
+    "value": "-0.0",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PVForecastHomeAssistantCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "token"],
+       "msg": "Input should be a valid string",
+       "input": {"$f64": "8000000000000000", "repr": "-0.0"},
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\ntoken\n  Input should be a valid string [type=string_type, input_value=-0.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"token\"],\"msg\":\"Input should be a valid string\",\"input\":-0.0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.token python nan",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "token",
+    "value": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PVForecastHomeAssistantCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "token"],
+       "msg": "Input should be a valid string",
+       "input": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\ntoken\n  Input should be a valid string [type=string_type, input_value=nan, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"token\"],\"msg\":\"Input should be a valid string\",\"input\":NaN,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.token json NaN",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "token",
+    "value": "NaN",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PVForecastHomeAssistantCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "token"],
+       "msg": "Input should be a valid string",
+       "input": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\ntoken\n  Input should be a valid string [type=string_type, input_value=nan, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"token\"],\"msg\":\"Input should be a valid string\",\"input\":NaN,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.token python inf",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "token",
+    "value": {"$f64": "7ff0000000000000", "repr": "inf"},
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PVForecastHomeAssistantCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "token"],
+       "msg": "Input should be a valid string",
+       "input": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\ntoken\n  Input should be a valid string [type=string_type, input_value=inf, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"token\"],\"msg\":\"Input should be a valid string\",\"input\":Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.token json Infinity",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "token",
+    "value": "Infinity",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PVForecastHomeAssistantCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "token"],
+       "msg": "Input should be a valid string",
+       "input": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\ntoken\n  Input should be a valid string [type=string_type, input_value=inf, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"token\"],\"msg\":\"Input should be a valid string\",\"input\":Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.token python ''",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "token",
+    "value": "",
+    "kind": "python"
+   },
+   "result": {
+    "ok": ""
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.token json \"\"",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "token",
+    "value": "\"\"",
+    "kind": "json"
+   },
+   "result": {
+    "ok": ""
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.token python '1'",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "token",
+    "value": "1",
+    "kind": "python"
+   },
+   "result": {
+    "ok": "1"
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.token json \"1\"",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "token",
+    "value": "\"1\"",
+    "kind": "json"
+   },
+   "result": {
+    "ok": "1"
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.token python 'true'",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "token",
+    "value": "true",
+    "kind": "python"
+   },
+   "result": {
+    "ok": "true"
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.token json \"true\"",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "token",
+    "value": "\"true\"",
+    "kind": "json"
+   },
+   "result": {
+    "ok": "true"
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.token python 'off'",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "token",
+    "value": "off",
+    "kind": "python"
+   },
+   "result": {
+    "ok": "off"
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.token json \"off\"",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "token",
+    "value": "\"off\"",
+    "kind": "json"
+   },
+   "result": {
+    "ok": "off"
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.token python ' 5 '",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "token",
+    "value": " 5 ",
+    "kind": "python"
+   },
+   "result": {
+    "ok": " 5 "
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.token json \" 5 \"",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "token",
+    "value": "\" 5 \"",
+    "kind": "json"
+   },
+   "result": {
+    "ok": " 5 "
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.token python 'null'",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "token",
+    "value": "null",
+    "kind": "python"
+   },
+   "result": {
+    "ok": "null"
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.token json \"null\"",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "token",
+    "value": "\"null\"",
+    "kind": "json"
+   },
+   "result": {
+    "ok": "null"
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.token python 'None'",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "token",
+    "value": "None",
+    "kind": "python"
+   },
+   "result": {
+    "ok": "None"
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.token json \"None\"",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "token",
+    "value": "\"None\"",
+    "kind": "json"
+   },
+   "result": {
+    "ok": "None"
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.token python '[1, 2]'",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "token",
+    "value": "[1, 2]",
+    "kind": "python"
+   },
+   "result": {
+    "ok": "[1, 2]"
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.token json \"[1, 2]\"",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "token",
+    "value": "\"[1, 2]\"",
+    "kind": "json"
+   },
+   "result": {
+    "ok": "[1, 2]"
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.token python '{\"a\": 1}'",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "token",
+    "value": "{\"a\": 1}",
+    "kind": "python"
+   },
+   "result": {
+    "ok": "{\"a\": 1}"
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.token json \"{\\\"a\\\": 1}\"",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "token",
+    "value": "\"{\\\"a\\\": 1}\"",
+    "kind": "json"
+   },
+   "result": {
+    "ok": "{\"a\": 1}"
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.token python 'x'",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "token",
+    "value": "x",
+    "kind": "python"
+   },
+   "result": {
+    "ok": "x"
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.token json \"x\"",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "token",
+    "value": "\"x\"",
+    "kind": "json"
+   },
+   "result": {
+    "ok": "x"
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.token python []",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "token",
+    "value": ["list"],
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PVForecastHomeAssistantCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "token"],
+       "msg": "Input should be a valid string",
+       "input": ["list"],
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\ntoken\n  Input should be a valid string [type=string_type, input_value=[], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"token\"],\"msg\":\"Input should be a valid string\",\"input\":[],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.token json []",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "token",
+    "value": "[]",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PVForecastHomeAssistantCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "token"],
+       "msg": "Input should be a valid string",
+       "input": ["list"],
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\ntoken\n  Input should be a valid string [type=string_type, input_value=[], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"token\"],\"msg\":\"Input should be a valid string\",\"input\":[],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.token python ['a']",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "token",
+    "value": ["list", "a"],
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PVForecastHomeAssistantCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "token"],
+       "msg": "Input should be a valid string",
+       "input": ["list", "a"],
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\ntoken\n  Input should be a valid string [type=string_type, input_value=['a'], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"token\"],\"msg\":\"Input should be a valid string\",\"input\":[\"a\"],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.token json [\"a\"]",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "token",
+    "value": "[\"a\"]",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PVForecastHomeAssistantCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "token"],
+       "msg": "Input should be a valid string",
+       "input": ["list", "a"],
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\ntoken\n  Input should be a valid string [type=string_type, input_value=['a'], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"token\"],\"msg\":\"Input should be a valid string\",\"input\":[\"a\"],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.token python {}",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "token",
+    "value": {},
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PVForecastHomeAssistantCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "token"],
+       "msg": "Input should be a valid string",
+       "input": {},
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\ntoken\n  Input should be a valid string [type=string_type, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"token\"],\"msg\":\"Input should be a valid string\",\"input\":{},\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.token json {}",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "token",
+    "value": "{}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PVForecastHomeAssistantCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "token"],
+       "msg": "Input should be a valid string",
+       "input": {},
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\ntoken\n  Input should be a valid string [type=string_type, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"token\"],\"msg\":\"Input should be a valid string\",\"input\":{},\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.token python {'a': 1}",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "token",
+    "value": {
+     "a": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PVForecastHomeAssistantCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "token"],
+       "msg": "Input should be a valid string",
+       "input": {
+        "a": 1
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\ntoken\n  Input should be a valid string [type=string_type, input_value={'a': 1}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"token\"],\"msg\":\"Input should be a valid string\",\"input\":{\"a\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.token json {\"a\": 1}",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "token",
+    "value": "{\"a\": 1}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PVForecastHomeAssistantCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "token"],
+       "msg": "Input should be a valid string",
+       "input": {
+        "a": 1
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\ntoken\n  Input should be a valid string [type=string_type, input_value={'a': 1}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"token\"],\"msg\":\"Input should be a valid string\",\"input\":{\"a\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.token python 'W'",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "token",
+    "value": "W",
+    "kind": "python"
+   },
+   "result": {
+    "ok": "W"
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.token json \"W\"",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "token",
+    "value": "\"W\"",
+    "kind": "json"
+   },
+   "result": {
+    "ok": "W"
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.token python 'kW'",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "token",
+    "value": "kW",
+    "kind": "python"
+   },
+   "result": {
+    "ok": "kW"
+   }
+  },
+  {
+   "label": "PVForecastHomeAssistantCommonSettings.token json \"kW\"",
+   "args": {
+    "model": "PVForecastHomeAssistantCommonSettings",
+    "field": "token",
+    "value": "\"kW\"",
+    "kind": "json"
+   },
+   "result": {
+    "ok": "kW"
+   }
+  },
+  {
    "label": "PVForecastHomeAssistantCommonSettings.entity_id python None",
    "args": {
     "model": "PVForecastHomeAssistantCommonSettings",
@@ -117695,2266 +119955,6 @@
    "args": {
     "model": "PVForecastHomeAssistantCommonSettings",
     "field": "value_unit",
-    "value": "\"kW\"",
-    "kind": "json"
-   },
-   "result": {
-    "ok": "kW"
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.base_url python None",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "base_url",
-    "value": null,
-    "kind": "python"
-   },
-   "result": {
-    "ok": null
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.base_url json null",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "base_url",
-    "value": "null",
-    "kind": "json"
-   },
-   "result": {
-    "ok": null
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.base_url python True",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "base_url",
-    "value": true,
-    "kind": "python"
-   },
-   "result": {
-    "error": {
-     "title": "PVForecastHomeAssistantCommonSettings",
-     "count": 1,
-     "errors": [
-      "list",
-      {
-       "type": "string_type",
-       "loc": ["tuple", "base_url"],
-       "msg": "Input should be a valid string",
-       "input": true,
-       "url": "https://errors.pydantic.dev/2.14/v/string_type"
-      }
-     ],
-     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\nbase_url\n  Input should be a valid string [type=string_type, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": {
-      "ok": "[{\"type\":\"string_type\",\"loc\":[\"base_url\"],\"msg\":\"Input should be a valid string\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
-     }
-    }
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.base_url json true",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "base_url",
-    "value": "true",
-    "kind": "json"
-   },
-   "result": {
-    "error": {
-     "title": "PVForecastHomeAssistantCommonSettings",
-     "count": 1,
-     "errors": [
-      "list",
-      {
-       "type": "string_type",
-       "loc": ["tuple", "base_url"],
-       "msg": "Input should be a valid string",
-       "input": true,
-       "url": "https://errors.pydantic.dev/2.14/v/string_type"
-      }
-     ],
-     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\nbase_url\n  Input should be a valid string [type=string_type, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": {
-      "ok": "[{\"type\":\"string_type\",\"loc\":[\"base_url\"],\"msg\":\"Input should be a valid string\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
-     }
-    }
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.base_url python False",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "base_url",
-    "value": false,
-    "kind": "python"
-   },
-   "result": {
-    "error": {
-     "title": "PVForecastHomeAssistantCommonSettings",
-     "count": 1,
-     "errors": [
-      "list",
-      {
-       "type": "string_type",
-       "loc": ["tuple", "base_url"],
-       "msg": "Input should be a valid string",
-       "input": false,
-       "url": "https://errors.pydantic.dev/2.14/v/string_type"
-      }
-     ],
-     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\nbase_url\n  Input should be a valid string [type=string_type, input_value=False, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": {
-      "ok": "[{\"type\":\"string_type\",\"loc\":[\"base_url\"],\"msg\":\"Input should be a valid string\",\"input\":false,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
-     }
-    }
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.base_url json false",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "base_url",
-    "value": "false",
-    "kind": "json"
-   },
-   "result": {
-    "error": {
-     "title": "PVForecastHomeAssistantCommonSettings",
-     "count": 1,
-     "errors": [
-      "list",
-      {
-       "type": "string_type",
-       "loc": ["tuple", "base_url"],
-       "msg": "Input should be a valid string",
-       "input": false,
-       "url": "https://errors.pydantic.dev/2.14/v/string_type"
-      }
-     ],
-     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\nbase_url\n  Input should be a valid string [type=string_type, input_value=False, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": {
-      "ok": "[{\"type\":\"string_type\",\"loc\":[\"base_url\"],\"msg\":\"Input should be a valid string\",\"input\":false,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
-     }
-    }
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.base_url python 0",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "base_url",
-    "value": 0,
-    "kind": "python"
-   },
-   "result": {
-    "error": {
-     "title": "PVForecastHomeAssistantCommonSettings",
-     "count": 1,
-     "errors": [
-      "list",
-      {
-       "type": "string_type",
-       "loc": ["tuple", "base_url"],
-       "msg": "Input should be a valid string",
-       "input": 0,
-       "url": "https://errors.pydantic.dev/2.14/v/string_type"
-      }
-     ],
-     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\nbase_url\n  Input should be a valid string [type=string_type, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": {
-      "ok": "[{\"type\":\"string_type\",\"loc\":[\"base_url\"],\"msg\":\"Input should be a valid string\",\"input\":0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
-     }
-    }
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.base_url json 0",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "base_url",
-    "value": "0",
-    "kind": "json"
-   },
-   "result": {
-    "error": {
-     "title": "PVForecastHomeAssistantCommonSettings",
-     "count": 1,
-     "errors": [
-      "list",
-      {
-       "type": "string_type",
-       "loc": ["tuple", "base_url"],
-       "msg": "Input should be a valid string",
-       "input": 0,
-       "url": "https://errors.pydantic.dev/2.14/v/string_type"
-      }
-     ],
-     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\nbase_url\n  Input should be a valid string [type=string_type, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": {
-      "ok": "[{\"type\":\"string_type\",\"loc\":[\"base_url\"],\"msg\":\"Input should be a valid string\",\"input\":0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
-     }
-    }
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.base_url python 1",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "base_url",
-    "value": 1,
-    "kind": "python"
-   },
-   "result": {
-    "error": {
-     "title": "PVForecastHomeAssistantCommonSettings",
-     "count": 1,
-     "errors": [
-      "list",
-      {
-       "type": "string_type",
-       "loc": ["tuple", "base_url"],
-       "msg": "Input should be a valid string",
-       "input": 1,
-       "url": "https://errors.pydantic.dev/2.14/v/string_type"
-      }
-     ],
-     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\nbase_url\n  Input should be a valid string [type=string_type, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": {
-      "ok": "[{\"type\":\"string_type\",\"loc\":[\"base_url\"],\"msg\":\"Input should be a valid string\",\"input\":1,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
-     }
-    }
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.base_url json 1",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "base_url",
-    "value": "1",
-    "kind": "json"
-   },
-   "result": {
-    "error": {
-     "title": "PVForecastHomeAssistantCommonSettings",
-     "count": 1,
-     "errors": [
-      "list",
-      {
-       "type": "string_type",
-       "loc": ["tuple", "base_url"],
-       "msg": "Input should be a valid string",
-       "input": 1,
-       "url": "https://errors.pydantic.dev/2.14/v/string_type"
-      }
-     ],
-     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\nbase_url\n  Input should be a valid string [type=string_type, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": {
-      "ok": "[{\"type\":\"string_type\",\"loc\":[\"base_url\"],\"msg\":\"Input should be a valid string\",\"input\":1,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
-     }
-    }
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.base_url python -1",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "base_url",
-    "value": -1,
-    "kind": "python"
-   },
-   "result": {
-    "error": {
-     "title": "PVForecastHomeAssistantCommonSettings",
-     "count": 1,
-     "errors": [
-      "list",
-      {
-       "type": "string_type",
-       "loc": ["tuple", "base_url"],
-       "msg": "Input should be a valid string",
-       "input": -1,
-       "url": "https://errors.pydantic.dev/2.14/v/string_type"
-      }
-     ],
-     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\nbase_url\n  Input should be a valid string [type=string_type, input_value=-1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": {
-      "ok": "[{\"type\":\"string_type\",\"loc\":[\"base_url\"],\"msg\":\"Input should be a valid string\",\"input\":-1,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
-     }
-    }
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.base_url json -1",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "base_url",
-    "value": "-1",
-    "kind": "json"
-   },
-   "result": {
-    "error": {
-     "title": "PVForecastHomeAssistantCommonSettings",
-     "count": 1,
-     "errors": [
-      "list",
-      {
-       "type": "string_type",
-       "loc": ["tuple", "base_url"],
-       "msg": "Input should be a valid string",
-       "input": -1,
-       "url": "https://errors.pydantic.dev/2.14/v/string_type"
-      }
-     ],
-     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\nbase_url\n  Input should be a valid string [type=string_type, input_value=-1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": {
-      "ok": "[{\"type\":\"string_type\",\"loc\":[\"base_url\"],\"msg\":\"Input should be a valid string\",\"input\":-1,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
-     }
-    }
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.base_url python 9223372036854775808",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "base_url",
-    "value": ["int", "9223372036854775808"],
-    "kind": "python"
-   },
-   "result": {
-    "error": {
-     "title": "PVForecastHomeAssistantCommonSettings",
-     "count": 1,
-     "errors": [
-      "list",
-      {
-       "type": "string_type",
-       "loc": ["tuple", "base_url"],
-       "msg": "Input should be a valid string",
-       "input": ["int", "9223372036854775808"],
-       "url": "https://errors.pydantic.dev/2.14/v/string_type"
-      }
-     ],
-     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\nbase_url\n  Input should be a valid string [type=string_type, input_value=9223372036854775808, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": {
-      "ok": "[{\"type\":\"string_type\",\"loc\":[\"base_url\"],\"msg\":\"Input should be a valid string\",\"input\":9223372036854775808,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
-     }
-    }
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.base_url json 9223372036854775808",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "base_url",
-    "value": "9223372036854775808",
-    "kind": "json"
-   },
-   "result": {
-    "error": {
-     "title": "PVForecastHomeAssistantCommonSettings",
-     "count": 1,
-     "errors": [
-      "list",
-      {
-       "type": "string_type",
-       "loc": ["tuple", "base_url"],
-       "msg": "Input should be a valid string",
-       "input": ["int", "9223372036854775808"],
-       "url": "https://errors.pydantic.dev/2.14/v/string_type"
-      }
-     ],
-     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\nbase_url\n  Input should be a valid string [type=string_type, input_value=9223372036854775808, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": {
-      "ok": "[{\"type\":\"string_type\",\"loc\":[\"base_url\"],\"msg\":\"Input should be a valid string\",\"input\":9223372036854775808,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
-     }
-    }
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.base_url python 1.5",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "base_url",
-    "value": {"$f64": "3ff8000000000000", "repr": "1.5"},
-    "kind": "python"
-   },
-   "result": {
-    "error": {
-     "title": "PVForecastHomeAssistantCommonSettings",
-     "count": 1,
-     "errors": [
-      "list",
-      {
-       "type": "string_type",
-       "loc": ["tuple", "base_url"],
-       "msg": "Input should be a valid string",
-       "input": {"$f64": "3ff8000000000000", "repr": "1.5"},
-       "url": "https://errors.pydantic.dev/2.14/v/string_type"
-      }
-     ],
-     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\nbase_url\n  Input should be a valid string [type=string_type, input_value=1.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": {
-      "ok": "[{\"type\":\"string_type\",\"loc\":[\"base_url\"],\"msg\":\"Input should be a valid string\",\"input\":1.5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
-     }
-    }
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.base_url json 1.5",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "base_url",
-    "value": "1.5",
-    "kind": "json"
-   },
-   "result": {
-    "error": {
-     "title": "PVForecastHomeAssistantCommonSettings",
-     "count": 1,
-     "errors": [
-      "list",
-      {
-       "type": "string_type",
-       "loc": ["tuple", "base_url"],
-       "msg": "Input should be a valid string",
-       "input": {"$f64": "3ff8000000000000", "repr": "1.5"},
-       "url": "https://errors.pydantic.dev/2.14/v/string_type"
-      }
-     ],
-     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\nbase_url\n  Input should be a valid string [type=string_type, input_value=1.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": {
-      "ok": "[{\"type\":\"string_type\",\"loc\":[\"base_url\"],\"msg\":\"Input should be a valid string\",\"input\":1.5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
-     }
-    }
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.base_url python -0.0",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "base_url",
-    "value": {"$f64": "8000000000000000", "repr": "-0.0"},
-    "kind": "python"
-   },
-   "result": {
-    "error": {
-     "title": "PVForecastHomeAssistantCommonSettings",
-     "count": 1,
-     "errors": [
-      "list",
-      {
-       "type": "string_type",
-       "loc": ["tuple", "base_url"],
-       "msg": "Input should be a valid string",
-       "input": {"$f64": "8000000000000000", "repr": "-0.0"},
-       "url": "https://errors.pydantic.dev/2.14/v/string_type"
-      }
-     ],
-     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\nbase_url\n  Input should be a valid string [type=string_type, input_value=-0.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": {
-      "ok": "[{\"type\":\"string_type\",\"loc\":[\"base_url\"],\"msg\":\"Input should be a valid string\",\"input\":-0.0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
-     }
-    }
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.base_url json -0.0",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "base_url",
-    "value": "-0.0",
-    "kind": "json"
-   },
-   "result": {
-    "error": {
-     "title": "PVForecastHomeAssistantCommonSettings",
-     "count": 1,
-     "errors": [
-      "list",
-      {
-       "type": "string_type",
-       "loc": ["tuple", "base_url"],
-       "msg": "Input should be a valid string",
-       "input": {"$f64": "8000000000000000", "repr": "-0.0"},
-       "url": "https://errors.pydantic.dev/2.14/v/string_type"
-      }
-     ],
-     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\nbase_url\n  Input should be a valid string [type=string_type, input_value=-0.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": {
-      "ok": "[{\"type\":\"string_type\",\"loc\":[\"base_url\"],\"msg\":\"Input should be a valid string\",\"input\":-0.0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
-     }
-    }
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.base_url python nan",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "base_url",
-    "value": {"$f64": "7ff8000000000000", "repr": "nan"},
-    "kind": "python"
-   },
-   "result": {
-    "error": {
-     "title": "PVForecastHomeAssistantCommonSettings",
-     "count": 1,
-     "errors": [
-      "list",
-      {
-       "type": "string_type",
-       "loc": ["tuple", "base_url"],
-       "msg": "Input should be a valid string",
-       "input": {"$f64": "7ff8000000000000", "repr": "nan"},
-       "url": "https://errors.pydantic.dev/2.14/v/string_type"
-      }
-     ],
-     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\nbase_url\n  Input should be a valid string [type=string_type, input_value=nan, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": {
-      "ok": "[{\"type\":\"string_type\",\"loc\":[\"base_url\"],\"msg\":\"Input should be a valid string\",\"input\":NaN,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
-     }
-    }
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.base_url json NaN",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "base_url",
-    "value": "NaN",
-    "kind": "json"
-   },
-   "result": {
-    "error": {
-     "title": "PVForecastHomeAssistantCommonSettings",
-     "count": 1,
-     "errors": [
-      "list",
-      {
-       "type": "string_type",
-       "loc": ["tuple", "base_url"],
-       "msg": "Input should be a valid string",
-       "input": {"$f64": "7ff8000000000000", "repr": "nan"},
-       "url": "https://errors.pydantic.dev/2.14/v/string_type"
-      }
-     ],
-     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\nbase_url\n  Input should be a valid string [type=string_type, input_value=nan, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": {
-      "ok": "[{\"type\":\"string_type\",\"loc\":[\"base_url\"],\"msg\":\"Input should be a valid string\",\"input\":NaN,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
-     }
-    }
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.base_url python inf",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "base_url",
-    "value": {"$f64": "7ff0000000000000", "repr": "inf"},
-    "kind": "python"
-   },
-   "result": {
-    "error": {
-     "title": "PVForecastHomeAssistantCommonSettings",
-     "count": 1,
-     "errors": [
-      "list",
-      {
-       "type": "string_type",
-       "loc": ["tuple", "base_url"],
-       "msg": "Input should be a valid string",
-       "input": {"$f64": "7ff0000000000000", "repr": "inf"},
-       "url": "https://errors.pydantic.dev/2.14/v/string_type"
-      }
-     ],
-     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\nbase_url\n  Input should be a valid string [type=string_type, input_value=inf, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": {
-      "ok": "[{\"type\":\"string_type\",\"loc\":[\"base_url\"],\"msg\":\"Input should be a valid string\",\"input\":Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
-     }
-    }
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.base_url json Infinity",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "base_url",
-    "value": "Infinity",
-    "kind": "json"
-   },
-   "result": {
-    "error": {
-     "title": "PVForecastHomeAssistantCommonSettings",
-     "count": 1,
-     "errors": [
-      "list",
-      {
-       "type": "string_type",
-       "loc": ["tuple", "base_url"],
-       "msg": "Input should be a valid string",
-       "input": {"$f64": "7ff0000000000000", "repr": "inf"},
-       "url": "https://errors.pydantic.dev/2.14/v/string_type"
-      }
-     ],
-     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\nbase_url\n  Input should be a valid string [type=string_type, input_value=inf, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": {
-      "ok": "[{\"type\":\"string_type\",\"loc\":[\"base_url\"],\"msg\":\"Input should be a valid string\",\"input\":Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
-     }
-    }
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.base_url python ''",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "base_url",
-    "value": "",
-    "kind": "python"
-   },
-   "result": {
-    "ok": ""
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.base_url json \"\"",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "base_url",
-    "value": "\"\"",
-    "kind": "json"
-   },
-   "result": {
-    "ok": ""
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.base_url python '1'",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "base_url",
-    "value": "1",
-    "kind": "python"
-   },
-   "result": {
-    "ok": "1"
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.base_url json \"1\"",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "base_url",
-    "value": "\"1\"",
-    "kind": "json"
-   },
-   "result": {
-    "ok": "1"
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.base_url python 'true'",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "base_url",
-    "value": "true",
-    "kind": "python"
-   },
-   "result": {
-    "ok": "true"
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.base_url json \"true\"",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "base_url",
-    "value": "\"true\"",
-    "kind": "json"
-   },
-   "result": {
-    "ok": "true"
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.base_url python 'off'",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "base_url",
-    "value": "off",
-    "kind": "python"
-   },
-   "result": {
-    "ok": "off"
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.base_url json \"off\"",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "base_url",
-    "value": "\"off\"",
-    "kind": "json"
-   },
-   "result": {
-    "ok": "off"
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.base_url python ' 5 '",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "base_url",
-    "value": " 5 ",
-    "kind": "python"
-   },
-   "result": {
-    "ok": " 5 "
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.base_url json \" 5 \"",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "base_url",
-    "value": "\" 5 \"",
-    "kind": "json"
-   },
-   "result": {
-    "ok": " 5 "
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.base_url python 'null'",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "base_url",
-    "value": "null",
-    "kind": "python"
-   },
-   "result": {
-    "ok": "null"
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.base_url json \"null\"",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "base_url",
-    "value": "\"null\"",
-    "kind": "json"
-   },
-   "result": {
-    "ok": "null"
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.base_url python 'None'",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "base_url",
-    "value": "None",
-    "kind": "python"
-   },
-   "result": {
-    "ok": "None"
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.base_url json \"None\"",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "base_url",
-    "value": "\"None\"",
-    "kind": "json"
-   },
-   "result": {
-    "ok": "None"
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.base_url python '[1, 2]'",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "base_url",
-    "value": "[1, 2]",
-    "kind": "python"
-   },
-   "result": {
-    "ok": "[1, 2]"
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.base_url json \"[1, 2]\"",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "base_url",
-    "value": "\"[1, 2]\"",
-    "kind": "json"
-   },
-   "result": {
-    "ok": "[1, 2]"
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.base_url python '{\"a\": 1}'",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "base_url",
-    "value": "{\"a\": 1}",
-    "kind": "python"
-   },
-   "result": {
-    "ok": "{\"a\": 1}"
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.base_url json \"{\\\"a\\\": 1}\"",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "base_url",
-    "value": "\"{\\\"a\\\": 1}\"",
-    "kind": "json"
-   },
-   "result": {
-    "ok": "{\"a\": 1}"
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.base_url python 'x'",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "base_url",
-    "value": "x",
-    "kind": "python"
-   },
-   "result": {
-    "ok": "x"
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.base_url json \"x\"",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "base_url",
-    "value": "\"x\"",
-    "kind": "json"
-   },
-   "result": {
-    "ok": "x"
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.base_url python []",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "base_url",
-    "value": ["list"],
-    "kind": "python"
-   },
-   "result": {
-    "error": {
-     "title": "PVForecastHomeAssistantCommonSettings",
-     "count": 1,
-     "errors": [
-      "list",
-      {
-       "type": "string_type",
-       "loc": ["tuple", "base_url"],
-       "msg": "Input should be a valid string",
-       "input": ["list"],
-       "url": "https://errors.pydantic.dev/2.14/v/string_type"
-      }
-     ],
-     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\nbase_url\n  Input should be a valid string [type=string_type, input_value=[], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": {
-      "ok": "[{\"type\":\"string_type\",\"loc\":[\"base_url\"],\"msg\":\"Input should be a valid string\",\"input\":[],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
-     }
-    }
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.base_url json []",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "base_url",
-    "value": "[]",
-    "kind": "json"
-   },
-   "result": {
-    "error": {
-     "title": "PVForecastHomeAssistantCommonSettings",
-     "count": 1,
-     "errors": [
-      "list",
-      {
-       "type": "string_type",
-       "loc": ["tuple", "base_url"],
-       "msg": "Input should be a valid string",
-       "input": ["list"],
-       "url": "https://errors.pydantic.dev/2.14/v/string_type"
-      }
-     ],
-     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\nbase_url\n  Input should be a valid string [type=string_type, input_value=[], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": {
-      "ok": "[{\"type\":\"string_type\",\"loc\":[\"base_url\"],\"msg\":\"Input should be a valid string\",\"input\":[],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
-     }
-    }
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.base_url python ['a']",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "base_url",
-    "value": ["list", "a"],
-    "kind": "python"
-   },
-   "result": {
-    "error": {
-     "title": "PVForecastHomeAssistantCommonSettings",
-     "count": 1,
-     "errors": [
-      "list",
-      {
-       "type": "string_type",
-       "loc": ["tuple", "base_url"],
-       "msg": "Input should be a valid string",
-       "input": ["list", "a"],
-       "url": "https://errors.pydantic.dev/2.14/v/string_type"
-      }
-     ],
-     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\nbase_url\n  Input should be a valid string [type=string_type, input_value=['a'], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": {
-      "ok": "[{\"type\":\"string_type\",\"loc\":[\"base_url\"],\"msg\":\"Input should be a valid string\",\"input\":[\"a\"],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
-     }
-    }
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.base_url json [\"a\"]",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "base_url",
-    "value": "[\"a\"]",
-    "kind": "json"
-   },
-   "result": {
-    "error": {
-     "title": "PVForecastHomeAssistantCommonSettings",
-     "count": 1,
-     "errors": [
-      "list",
-      {
-       "type": "string_type",
-       "loc": ["tuple", "base_url"],
-       "msg": "Input should be a valid string",
-       "input": ["list", "a"],
-       "url": "https://errors.pydantic.dev/2.14/v/string_type"
-      }
-     ],
-     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\nbase_url\n  Input should be a valid string [type=string_type, input_value=['a'], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": {
-      "ok": "[{\"type\":\"string_type\",\"loc\":[\"base_url\"],\"msg\":\"Input should be a valid string\",\"input\":[\"a\"],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
-     }
-    }
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.base_url python {}",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "base_url",
-    "value": {},
-    "kind": "python"
-   },
-   "result": {
-    "error": {
-     "title": "PVForecastHomeAssistantCommonSettings",
-     "count": 1,
-     "errors": [
-      "list",
-      {
-       "type": "string_type",
-       "loc": ["tuple", "base_url"],
-       "msg": "Input should be a valid string",
-       "input": {},
-       "url": "https://errors.pydantic.dev/2.14/v/string_type"
-      }
-     ],
-     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\nbase_url\n  Input should be a valid string [type=string_type, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": {
-      "ok": "[{\"type\":\"string_type\",\"loc\":[\"base_url\"],\"msg\":\"Input should be a valid string\",\"input\":{},\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
-     }
-    }
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.base_url json {}",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "base_url",
-    "value": "{}",
-    "kind": "json"
-   },
-   "result": {
-    "error": {
-     "title": "PVForecastHomeAssistantCommonSettings",
-     "count": 1,
-     "errors": [
-      "list",
-      {
-       "type": "string_type",
-       "loc": ["tuple", "base_url"],
-       "msg": "Input should be a valid string",
-       "input": {},
-       "url": "https://errors.pydantic.dev/2.14/v/string_type"
-      }
-     ],
-     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\nbase_url\n  Input should be a valid string [type=string_type, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": {
-      "ok": "[{\"type\":\"string_type\",\"loc\":[\"base_url\"],\"msg\":\"Input should be a valid string\",\"input\":{},\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
-     }
-    }
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.base_url python {'a': 1}",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "base_url",
-    "value": {
-     "a": 1
-    },
-    "kind": "python"
-   },
-   "result": {
-    "error": {
-     "title": "PVForecastHomeAssistantCommonSettings",
-     "count": 1,
-     "errors": [
-      "list",
-      {
-       "type": "string_type",
-       "loc": ["tuple", "base_url"],
-       "msg": "Input should be a valid string",
-       "input": {
-        "a": 1
-       },
-       "url": "https://errors.pydantic.dev/2.14/v/string_type"
-      }
-     ],
-     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\nbase_url\n  Input should be a valid string [type=string_type, input_value={'a': 1}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": {
-      "ok": "[{\"type\":\"string_type\",\"loc\":[\"base_url\"],\"msg\":\"Input should be a valid string\",\"input\":{\"a\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
-     }
-    }
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.base_url json {\"a\": 1}",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "base_url",
-    "value": "{\"a\": 1}",
-    "kind": "json"
-   },
-   "result": {
-    "error": {
-     "title": "PVForecastHomeAssistantCommonSettings",
-     "count": 1,
-     "errors": [
-      "list",
-      {
-       "type": "string_type",
-       "loc": ["tuple", "base_url"],
-       "msg": "Input should be a valid string",
-       "input": {
-        "a": 1
-       },
-       "url": "https://errors.pydantic.dev/2.14/v/string_type"
-      }
-     ],
-     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\nbase_url\n  Input should be a valid string [type=string_type, input_value={'a': 1}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": {
-      "ok": "[{\"type\":\"string_type\",\"loc\":[\"base_url\"],\"msg\":\"Input should be a valid string\",\"input\":{\"a\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
-     }
-    }
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.base_url python 'W'",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "base_url",
-    "value": "W",
-    "kind": "python"
-   },
-   "result": {
-    "ok": "W"
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.base_url json \"W\"",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "base_url",
-    "value": "\"W\"",
-    "kind": "json"
-   },
-   "result": {
-    "ok": "W"
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.base_url python 'kW'",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "base_url",
-    "value": "kW",
-    "kind": "python"
-   },
-   "result": {
-    "ok": "kW"
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.base_url json \"kW\"",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "base_url",
-    "value": "\"kW\"",
-    "kind": "json"
-   },
-   "result": {
-    "ok": "kW"
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.token python None",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "token",
-    "value": null,
-    "kind": "python"
-   },
-   "result": {
-    "ok": null
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.token json null",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "token",
-    "value": "null",
-    "kind": "json"
-   },
-   "result": {
-    "ok": null
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.token python True",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "token",
-    "value": true,
-    "kind": "python"
-   },
-   "result": {
-    "error": {
-     "title": "PVForecastHomeAssistantCommonSettings",
-     "count": 1,
-     "errors": [
-      "list",
-      {
-       "type": "string_type",
-       "loc": ["tuple", "token"],
-       "msg": "Input should be a valid string",
-       "input": true,
-       "url": "https://errors.pydantic.dev/2.14/v/string_type"
-      }
-     ],
-     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\ntoken\n  Input should be a valid string [type=string_type, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": {
-      "ok": "[{\"type\":\"string_type\",\"loc\":[\"token\"],\"msg\":\"Input should be a valid string\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
-     }
-    }
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.token json true",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "token",
-    "value": "true",
-    "kind": "json"
-   },
-   "result": {
-    "error": {
-     "title": "PVForecastHomeAssistantCommonSettings",
-     "count": 1,
-     "errors": [
-      "list",
-      {
-       "type": "string_type",
-       "loc": ["tuple", "token"],
-       "msg": "Input should be a valid string",
-       "input": true,
-       "url": "https://errors.pydantic.dev/2.14/v/string_type"
-      }
-     ],
-     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\ntoken\n  Input should be a valid string [type=string_type, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": {
-      "ok": "[{\"type\":\"string_type\",\"loc\":[\"token\"],\"msg\":\"Input should be a valid string\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
-     }
-    }
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.token python False",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "token",
-    "value": false,
-    "kind": "python"
-   },
-   "result": {
-    "error": {
-     "title": "PVForecastHomeAssistantCommonSettings",
-     "count": 1,
-     "errors": [
-      "list",
-      {
-       "type": "string_type",
-       "loc": ["tuple", "token"],
-       "msg": "Input should be a valid string",
-       "input": false,
-       "url": "https://errors.pydantic.dev/2.14/v/string_type"
-      }
-     ],
-     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\ntoken\n  Input should be a valid string [type=string_type, input_value=False, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": {
-      "ok": "[{\"type\":\"string_type\",\"loc\":[\"token\"],\"msg\":\"Input should be a valid string\",\"input\":false,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
-     }
-    }
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.token json false",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "token",
-    "value": "false",
-    "kind": "json"
-   },
-   "result": {
-    "error": {
-     "title": "PVForecastHomeAssistantCommonSettings",
-     "count": 1,
-     "errors": [
-      "list",
-      {
-       "type": "string_type",
-       "loc": ["tuple", "token"],
-       "msg": "Input should be a valid string",
-       "input": false,
-       "url": "https://errors.pydantic.dev/2.14/v/string_type"
-      }
-     ],
-     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\ntoken\n  Input should be a valid string [type=string_type, input_value=False, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": {
-      "ok": "[{\"type\":\"string_type\",\"loc\":[\"token\"],\"msg\":\"Input should be a valid string\",\"input\":false,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
-     }
-    }
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.token python 0",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "token",
-    "value": 0,
-    "kind": "python"
-   },
-   "result": {
-    "error": {
-     "title": "PVForecastHomeAssistantCommonSettings",
-     "count": 1,
-     "errors": [
-      "list",
-      {
-       "type": "string_type",
-       "loc": ["tuple", "token"],
-       "msg": "Input should be a valid string",
-       "input": 0,
-       "url": "https://errors.pydantic.dev/2.14/v/string_type"
-      }
-     ],
-     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\ntoken\n  Input should be a valid string [type=string_type, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": {
-      "ok": "[{\"type\":\"string_type\",\"loc\":[\"token\"],\"msg\":\"Input should be a valid string\",\"input\":0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
-     }
-    }
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.token json 0",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "token",
-    "value": "0",
-    "kind": "json"
-   },
-   "result": {
-    "error": {
-     "title": "PVForecastHomeAssistantCommonSettings",
-     "count": 1,
-     "errors": [
-      "list",
-      {
-       "type": "string_type",
-       "loc": ["tuple", "token"],
-       "msg": "Input should be a valid string",
-       "input": 0,
-       "url": "https://errors.pydantic.dev/2.14/v/string_type"
-      }
-     ],
-     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\ntoken\n  Input should be a valid string [type=string_type, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": {
-      "ok": "[{\"type\":\"string_type\",\"loc\":[\"token\"],\"msg\":\"Input should be a valid string\",\"input\":0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
-     }
-    }
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.token python 1",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "token",
-    "value": 1,
-    "kind": "python"
-   },
-   "result": {
-    "error": {
-     "title": "PVForecastHomeAssistantCommonSettings",
-     "count": 1,
-     "errors": [
-      "list",
-      {
-       "type": "string_type",
-       "loc": ["tuple", "token"],
-       "msg": "Input should be a valid string",
-       "input": 1,
-       "url": "https://errors.pydantic.dev/2.14/v/string_type"
-      }
-     ],
-     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\ntoken\n  Input should be a valid string [type=string_type, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": {
-      "ok": "[{\"type\":\"string_type\",\"loc\":[\"token\"],\"msg\":\"Input should be a valid string\",\"input\":1,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
-     }
-    }
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.token json 1",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "token",
-    "value": "1",
-    "kind": "json"
-   },
-   "result": {
-    "error": {
-     "title": "PVForecastHomeAssistantCommonSettings",
-     "count": 1,
-     "errors": [
-      "list",
-      {
-       "type": "string_type",
-       "loc": ["tuple", "token"],
-       "msg": "Input should be a valid string",
-       "input": 1,
-       "url": "https://errors.pydantic.dev/2.14/v/string_type"
-      }
-     ],
-     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\ntoken\n  Input should be a valid string [type=string_type, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": {
-      "ok": "[{\"type\":\"string_type\",\"loc\":[\"token\"],\"msg\":\"Input should be a valid string\",\"input\":1,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
-     }
-    }
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.token python -1",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "token",
-    "value": -1,
-    "kind": "python"
-   },
-   "result": {
-    "error": {
-     "title": "PVForecastHomeAssistantCommonSettings",
-     "count": 1,
-     "errors": [
-      "list",
-      {
-       "type": "string_type",
-       "loc": ["tuple", "token"],
-       "msg": "Input should be a valid string",
-       "input": -1,
-       "url": "https://errors.pydantic.dev/2.14/v/string_type"
-      }
-     ],
-     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\ntoken\n  Input should be a valid string [type=string_type, input_value=-1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": {
-      "ok": "[{\"type\":\"string_type\",\"loc\":[\"token\"],\"msg\":\"Input should be a valid string\",\"input\":-1,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
-     }
-    }
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.token json -1",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "token",
-    "value": "-1",
-    "kind": "json"
-   },
-   "result": {
-    "error": {
-     "title": "PVForecastHomeAssistantCommonSettings",
-     "count": 1,
-     "errors": [
-      "list",
-      {
-       "type": "string_type",
-       "loc": ["tuple", "token"],
-       "msg": "Input should be a valid string",
-       "input": -1,
-       "url": "https://errors.pydantic.dev/2.14/v/string_type"
-      }
-     ],
-     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\ntoken\n  Input should be a valid string [type=string_type, input_value=-1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": {
-      "ok": "[{\"type\":\"string_type\",\"loc\":[\"token\"],\"msg\":\"Input should be a valid string\",\"input\":-1,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
-     }
-    }
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.token python 9223372036854775808",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "token",
-    "value": ["int", "9223372036854775808"],
-    "kind": "python"
-   },
-   "result": {
-    "error": {
-     "title": "PVForecastHomeAssistantCommonSettings",
-     "count": 1,
-     "errors": [
-      "list",
-      {
-       "type": "string_type",
-       "loc": ["tuple", "token"],
-       "msg": "Input should be a valid string",
-       "input": ["int", "9223372036854775808"],
-       "url": "https://errors.pydantic.dev/2.14/v/string_type"
-      }
-     ],
-     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\ntoken\n  Input should be a valid string [type=string_type, input_value=9223372036854775808, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": {
-      "ok": "[{\"type\":\"string_type\",\"loc\":[\"token\"],\"msg\":\"Input should be a valid string\",\"input\":9223372036854775808,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
-     }
-    }
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.token json 9223372036854775808",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "token",
-    "value": "9223372036854775808",
-    "kind": "json"
-   },
-   "result": {
-    "error": {
-     "title": "PVForecastHomeAssistantCommonSettings",
-     "count": 1,
-     "errors": [
-      "list",
-      {
-       "type": "string_type",
-       "loc": ["tuple", "token"],
-       "msg": "Input should be a valid string",
-       "input": ["int", "9223372036854775808"],
-       "url": "https://errors.pydantic.dev/2.14/v/string_type"
-      }
-     ],
-     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\ntoken\n  Input should be a valid string [type=string_type, input_value=9223372036854775808, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": {
-      "ok": "[{\"type\":\"string_type\",\"loc\":[\"token\"],\"msg\":\"Input should be a valid string\",\"input\":9223372036854775808,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
-     }
-    }
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.token python 1.5",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "token",
-    "value": {"$f64": "3ff8000000000000", "repr": "1.5"},
-    "kind": "python"
-   },
-   "result": {
-    "error": {
-     "title": "PVForecastHomeAssistantCommonSettings",
-     "count": 1,
-     "errors": [
-      "list",
-      {
-       "type": "string_type",
-       "loc": ["tuple", "token"],
-       "msg": "Input should be a valid string",
-       "input": {"$f64": "3ff8000000000000", "repr": "1.5"},
-       "url": "https://errors.pydantic.dev/2.14/v/string_type"
-      }
-     ],
-     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\ntoken\n  Input should be a valid string [type=string_type, input_value=1.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": {
-      "ok": "[{\"type\":\"string_type\",\"loc\":[\"token\"],\"msg\":\"Input should be a valid string\",\"input\":1.5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
-     }
-    }
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.token json 1.5",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "token",
-    "value": "1.5",
-    "kind": "json"
-   },
-   "result": {
-    "error": {
-     "title": "PVForecastHomeAssistantCommonSettings",
-     "count": 1,
-     "errors": [
-      "list",
-      {
-       "type": "string_type",
-       "loc": ["tuple", "token"],
-       "msg": "Input should be a valid string",
-       "input": {"$f64": "3ff8000000000000", "repr": "1.5"},
-       "url": "https://errors.pydantic.dev/2.14/v/string_type"
-      }
-     ],
-     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\ntoken\n  Input should be a valid string [type=string_type, input_value=1.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": {
-      "ok": "[{\"type\":\"string_type\",\"loc\":[\"token\"],\"msg\":\"Input should be a valid string\",\"input\":1.5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
-     }
-    }
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.token python -0.0",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "token",
-    "value": {"$f64": "8000000000000000", "repr": "-0.0"},
-    "kind": "python"
-   },
-   "result": {
-    "error": {
-     "title": "PVForecastHomeAssistantCommonSettings",
-     "count": 1,
-     "errors": [
-      "list",
-      {
-       "type": "string_type",
-       "loc": ["tuple", "token"],
-       "msg": "Input should be a valid string",
-       "input": {"$f64": "8000000000000000", "repr": "-0.0"},
-       "url": "https://errors.pydantic.dev/2.14/v/string_type"
-      }
-     ],
-     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\ntoken\n  Input should be a valid string [type=string_type, input_value=-0.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": {
-      "ok": "[{\"type\":\"string_type\",\"loc\":[\"token\"],\"msg\":\"Input should be a valid string\",\"input\":-0.0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
-     }
-    }
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.token json -0.0",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "token",
-    "value": "-0.0",
-    "kind": "json"
-   },
-   "result": {
-    "error": {
-     "title": "PVForecastHomeAssistantCommonSettings",
-     "count": 1,
-     "errors": [
-      "list",
-      {
-       "type": "string_type",
-       "loc": ["tuple", "token"],
-       "msg": "Input should be a valid string",
-       "input": {"$f64": "8000000000000000", "repr": "-0.0"},
-       "url": "https://errors.pydantic.dev/2.14/v/string_type"
-      }
-     ],
-     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\ntoken\n  Input should be a valid string [type=string_type, input_value=-0.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": {
-      "ok": "[{\"type\":\"string_type\",\"loc\":[\"token\"],\"msg\":\"Input should be a valid string\",\"input\":-0.0,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
-     }
-    }
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.token python nan",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "token",
-    "value": {"$f64": "7ff8000000000000", "repr": "nan"},
-    "kind": "python"
-   },
-   "result": {
-    "error": {
-     "title": "PVForecastHomeAssistantCommonSettings",
-     "count": 1,
-     "errors": [
-      "list",
-      {
-       "type": "string_type",
-       "loc": ["tuple", "token"],
-       "msg": "Input should be a valid string",
-       "input": {"$f64": "7ff8000000000000", "repr": "nan"},
-       "url": "https://errors.pydantic.dev/2.14/v/string_type"
-      }
-     ],
-     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\ntoken\n  Input should be a valid string [type=string_type, input_value=nan, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": {
-      "ok": "[{\"type\":\"string_type\",\"loc\":[\"token\"],\"msg\":\"Input should be a valid string\",\"input\":NaN,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
-     }
-    }
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.token json NaN",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "token",
-    "value": "NaN",
-    "kind": "json"
-   },
-   "result": {
-    "error": {
-     "title": "PVForecastHomeAssistantCommonSettings",
-     "count": 1,
-     "errors": [
-      "list",
-      {
-       "type": "string_type",
-       "loc": ["tuple", "token"],
-       "msg": "Input should be a valid string",
-       "input": {"$f64": "7ff8000000000000", "repr": "nan"},
-       "url": "https://errors.pydantic.dev/2.14/v/string_type"
-      }
-     ],
-     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\ntoken\n  Input should be a valid string [type=string_type, input_value=nan, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": {
-      "ok": "[{\"type\":\"string_type\",\"loc\":[\"token\"],\"msg\":\"Input should be a valid string\",\"input\":NaN,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
-     }
-    }
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.token python inf",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "token",
-    "value": {"$f64": "7ff0000000000000", "repr": "inf"},
-    "kind": "python"
-   },
-   "result": {
-    "error": {
-     "title": "PVForecastHomeAssistantCommonSettings",
-     "count": 1,
-     "errors": [
-      "list",
-      {
-       "type": "string_type",
-       "loc": ["tuple", "token"],
-       "msg": "Input should be a valid string",
-       "input": {"$f64": "7ff0000000000000", "repr": "inf"},
-       "url": "https://errors.pydantic.dev/2.14/v/string_type"
-      }
-     ],
-     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\ntoken\n  Input should be a valid string [type=string_type, input_value=inf, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": {
-      "ok": "[{\"type\":\"string_type\",\"loc\":[\"token\"],\"msg\":\"Input should be a valid string\",\"input\":Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
-     }
-    }
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.token json Infinity",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "token",
-    "value": "Infinity",
-    "kind": "json"
-   },
-   "result": {
-    "error": {
-     "title": "PVForecastHomeAssistantCommonSettings",
-     "count": 1,
-     "errors": [
-      "list",
-      {
-       "type": "string_type",
-       "loc": ["tuple", "token"],
-       "msg": "Input should be a valid string",
-       "input": {"$f64": "7ff0000000000000", "repr": "inf"},
-       "url": "https://errors.pydantic.dev/2.14/v/string_type"
-      }
-     ],
-     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\ntoken\n  Input should be a valid string [type=string_type, input_value=inf, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": {
-      "ok": "[{\"type\":\"string_type\",\"loc\":[\"token\"],\"msg\":\"Input should be a valid string\",\"input\":Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
-     }
-    }
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.token python ''",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "token",
-    "value": "",
-    "kind": "python"
-   },
-   "result": {
-    "ok": ""
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.token json \"\"",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "token",
-    "value": "\"\"",
-    "kind": "json"
-   },
-   "result": {
-    "ok": ""
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.token python '1'",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "token",
-    "value": "1",
-    "kind": "python"
-   },
-   "result": {
-    "ok": "1"
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.token json \"1\"",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "token",
-    "value": "\"1\"",
-    "kind": "json"
-   },
-   "result": {
-    "ok": "1"
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.token python 'true'",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "token",
-    "value": "true",
-    "kind": "python"
-   },
-   "result": {
-    "ok": "true"
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.token json \"true\"",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "token",
-    "value": "\"true\"",
-    "kind": "json"
-   },
-   "result": {
-    "ok": "true"
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.token python 'off'",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "token",
-    "value": "off",
-    "kind": "python"
-   },
-   "result": {
-    "ok": "off"
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.token json \"off\"",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "token",
-    "value": "\"off\"",
-    "kind": "json"
-   },
-   "result": {
-    "ok": "off"
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.token python ' 5 '",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "token",
-    "value": " 5 ",
-    "kind": "python"
-   },
-   "result": {
-    "ok": " 5 "
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.token json \" 5 \"",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "token",
-    "value": "\" 5 \"",
-    "kind": "json"
-   },
-   "result": {
-    "ok": " 5 "
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.token python 'null'",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "token",
-    "value": "null",
-    "kind": "python"
-   },
-   "result": {
-    "ok": "null"
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.token json \"null\"",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "token",
-    "value": "\"null\"",
-    "kind": "json"
-   },
-   "result": {
-    "ok": "null"
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.token python 'None'",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "token",
-    "value": "None",
-    "kind": "python"
-   },
-   "result": {
-    "ok": "None"
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.token json \"None\"",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "token",
-    "value": "\"None\"",
-    "kind": "json"
-   },
-   "result": {
-    "ok": "None"
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.token python '[1, 2]'",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "token",
-    "value": "[1, 2]",
-    "kind": "python"
-   },
-   "result": {
-    "ok": "[1, 2]"
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.token json \"[1, 2]\"",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "token",
-    "value": "\"[1, 2]\"",
-    "kind": "json"
-   },
-   "result": {
-    "ok": "[1, 2]"
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.token python '{\"a\": 1}'",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "token",
-    "value": "{\"a\": 1}",
-    "kind": "python"
-   },
-   "result": {
-    "ok": "{\"a\": 1}"
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.token json \"{\\\"a\\\": 1}\"",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "token",
-    "value": "\"{\\\"a\\\": 1}\"",
-    "kind": "json"
-   },
-   "result": {
-    "ok": "{\"a\": 1}"
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.token python 'x'",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "token",
-    "value": "x",
-    "kind": "python"
-   },
-   "result": {
-    "ok": "x"
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.token json \"x\"",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "token",
-    "value": "\"x\"",
-    "kind": "json"
-   },
-   "result": {
-    "ok": "x"
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.token python []",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "token",
-    "value": ["list"],
-    "kind": "python"
-   },
-   "result": {
-    "error": {
-     "title": "PVForecastHomeAssistantCommonSettings",
-     "count": 1,
-     "errors": [
-      "list",
-      {
-       "type": "string_type",
-       "loc": ["tuple", "token"],
-       "msg": "Input should be a valid string",
-       "input": ["list"],
-       "url": "https://errors.pydantic.dev/2.14/v/string_type"
-      }
-     ],
-     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\ntoken\n  Input should be a valid string [type=string_type, input_value=[], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": {
-      "ok": "[{\"type\":\"string_type\",\"loc\":[\"token\"],\"msg\":\"Input should be a valid string\",\"input\":[],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
-     }
-    }
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.token json []",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "token",
-    "value": "[]",
-    "kind": "json"
-   },
-   "result": {
-    "error": {
-     "title": "PVForecastHomeAssistantCommonSettings",
-     "count": 1,
-     "errors": [
-      "list",
-      {
-       "type": "string_type",
-       "loc": ["tuple", "token"],
-       "msg": "Input should be a valid string",
-       "input": ["list"],
-       "url": "https://errors.pydantic.dev/2.14/v/string_type"
-      }
-     ],
-     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\ntoken\n  Input should be a valid string [type=string_type, input_value=[], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": {
-      "ok": "[{\"type\":\"string_type\",\"loc\":[\"token\"],\"msg\":\"Input should be a valid string\",\"input\":[],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
-     }
-    }
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.token python ['a']",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "token",
-    "value": ["list", "a"],
-    "kind": "python"
-   },
-   "result": {
-    "error": {
-     "title": "PVForecastHomeAssistantCommonSettings",
-     "count": 1,
-     "errors": [
-      "list",
-      {
-       "type": "string_type",
-       "loc": ["tuple", "token"],
-       "msg": "Input should be a valid string",
-       "input": ["list", "a"],
-       "url": "https://errors.pydantic.dev/2.14/v/string_type"
-      }
-     ],
-     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\ntoken\n  Input should be a valid string [type=string_type, input_value=['a'], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": {
-      "ok": "[{\"type\":\"string_type\",\"loc\":[\"token\"],\"msg\":\"Input should be a valid string\",\"input\":[\"a\"],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
-     }
-    }
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.token json [\"a\"]",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "token",
-    "value": "[\"a\"]",
-    "kind": "json"
-   },
-   "result": {
-    "error": {
-     "title": "PVForecastHomeAssistantCommonSettings",
-     "count": 1,
-     "errors": [
-      "list",
-      {
-       "type": "string_type",
-       "loc": ["tuple", "token"],
-       "msg": "Input should be a valid string",
-       "input": ["list", "a"],
-       "url": "https://errors.pydantic.dev/2.14/v/string_type"
-      }
-     ],
-     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\ntoken\n  Input should be a valid string [type=string_type, input_value=['a'], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": {
-      "ok": "[{\"type\":\"string_type\",\"loc\":[\"token\"],\"msg\":\"Input should be a valid string\",\"input\":[\"a\"],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
-     }
-    }
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.token python {}",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "token",
-    "value": {},
-    "kind": "python"
-   },
-   "result": {
-    "error": {
-     "title": "PVForecastHomeAssistantCommonSettings",
-     "count": 1,
-     "errors": [
-      "list",
-      {
-       "type": "string_type",
-       "loc": ["tuple", "token"],
-       "msg": "Input should be a valid string",
-       "input": {},
-       "url": "https://errors.pydantic.dev/2.14/v/string_type"
-      }
-     ],
-     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\ntoken\n  Input should be a valid string [type=string_type, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": {
-      "ok": "[{\"type\":\"string_type\",\"loc\":[\"token\"],\"msg\":\"Input should be a valid string\",\"input\":{},\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
-     }
-    }
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.token json {}",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "token",
-    "value": "{}",
-    "kind": "json"
-   },
-   "result": {
-    "error": {
-     "title": "PVForecastHomeAssistantCommonSettings",
-     "count": 1,
-     "errors": [
-      "list",
-      {
-       "type": "string_type",
-       "loc": ["tuple", "token"],
-       "msg": "Input should be a valid string",
-       "input": {},
-       "url": "https://errors.pydantic.dev/2.14/v/string_type"
-      }
-     ],
-     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\ntoken\n  Input should be a valid string [type=string_type, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": {
-      "ok": "[{\"type\":\"string_type\",\"loc\":[\"token\"],\"msg\":\"Input should be a valid string\",\"input\":{},\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
-     }
-    }
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.token python {'a': 1}",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "token",
-    "value": {
-     "a": 1
-    },
-    "kind": "python"
-   },
-   "result": {
-    "error": {
-     "title": "PVForecastHomeAssistantCommonSettings",
-     "count": 1,
-     "errors": [
-      "list",
-      {
-       "type": "string_type",
-       "loc": ["tuple", "token"],
-       "msg": "Input should be a valid string",
-       "input": {
-        "a": 1
-       },
-       "url": "https://errors.pydantic.dev/2.14/v/string_type"
-      }
-     ],
-     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\ntoken\n  Input should be a valid string [type=string_type, input_value={'a': 1}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": {
-      "ok": "[{\"type\":\"string_type\",\"loc\":[\"token\"],\"msg\":\"Input should be a valid string\",\"input\":{\"a\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
-     }
-    }
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.token json {\"a\": 1}",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "token",
-    "value": "{\"a\": 1}",
-    "kind": "json"
-   },
-   "result": {
-    "error": {
-     "title": "PVForecastHomeAssistantCommonSettings",
-     "count": 1,
-     "errors": [
-      "list",
-      {
-       "type": "string_type",
-       "loc": ["tuple", "token"],
-       "msg": "Input should be a valid string",
-       "input": {
-        "a": 1
-       },
-       "url": "https://errors.pydantic.dev/2.14/v/string_type"
-      }
-     ],
-     "str": "1 validation error for PVForecastHomeAssistantCommonSettings\ntoken\n  Input should be a valid string [type=string_type, input_value={'a': 1}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
-     "json": {
-      "ok": "[{\"type\":\"string_type\",\"loc\":[\"token\"],\"msg\":\"Input should be a valid string\",\"input\":{\"a\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
-     }
-    }
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.token python 'W'",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "token",
-    "value": "W",
-    "kind": "python"
-   },
-   "result": {
-    "ok": "W"
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.token json \"W\"",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "token",
-    "value": "\"W\"",
-    "kind": "json"
-   },
-   "result": {
-    "ok": "W"
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.token python 'kW'",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "token",
-    "value": "kW",
-    "kind": "python"
-   },
-   "result": {
-    "ok": "kW"
-   }
-  },
-  {
-   "label": "PVForecastHomeAssistantCommonSettings.token json \"kW\"",
-   "args": {
-    "model": "PVForecastHomeAssistantCommonSettings",
-    "field": "token",
     "value": "\"kW\"",
     "kind": "json"
    },
@@ -173637,7 +173637,7 @@
      "model",
      "PVForecastAkkudoktorLocalCommonSettings",
      {
-      "backend": "remote",
+      "backend": "local",
       "resolution_minutes": 15,
       "forecast_days": null,
       "past_days": null,
@@ -173686,7 +173686,7 @@
      "model",
      "PVForecastAkkudoktorLocalCommonSettings",
      {
-      "backend": "remote",
+      "backend": "local",
       "resolution_minutes": 15,
       "forecast_days": null,
       "past_days": null,
@@ -173737,7 +173737,7 @@
      "model",
      "PVForecastAkkudoktorLocalCommonSettings",
      {
-      "backend": "remote",
+      "backend": "local",
       "resolution_minutes": 15,
       "forecast_days": null,
       "past_days": null,
@@ -173786,7 +173786,7 @@
      "model",
      "PVForecastAkkudoktorLocalCommonSettings",
      {
-      "backend": "remote",
+      "backend": "local",
       "resolution_minutes": 15,
       "forecast_days": null,
       "past_days": null,
@@ -181645,13 +181645,13 @@
      "model",
      "PVForecastHomeAssistantCommonSettings",
      {
+      "base_url": null,
+      "token": null,
       "entity_id": "sensor.pv_forecast",
       "attribute": "forecast",
       "datetime_key": "datetime",
       "value_key": "watts",
-      "value_unit": "W",
-      "base_url": null,
-      "token": null
+      "value_unit": "W"
      },
      [],
      null
@@ -181671,13 +181671,13 @@
      "model",
      "PVForecastHomeAssistantCommonSettings",
      {
+      "base_url": null,
+      "token": null,
       "entity_id": "sensor.pv_forecast",
       "attribute": "forecast",
       "datetime_key": "datetime",
       "value_key": "watts",
-      "value_unit": "W",
-      "base_url": null,
-      "token": null
+      "value_unit": "W"
      },
      [],
      null
@@ -181699,13 +181699,13 @@
      "model",
      "PVForecastHomeAssistantCommonSettings",
      {
+      "base_url": null,
+      "token": null,
       "entity_id": "sensor.pv_forecast",
       "attribute": "forecast",
       "datetime_key": "datetime",
       "value_key": "watts",
-      "value_unit": "W",
-      "base_url": null,
-      "token": null
+      "value_unit": "W"
      },
      [],
      null
@@ -181725,13 +181725,13 @@
      "model",
      "PVForecastHomeAssistantCommonSettings",
      {
+      "base_url": null,
+      "token": null,
       "entity_id": "sensor.pv_forecast",
       "attribute": "forecast",
       "datetime_key": "datetime",
       "value_key": "watts",
-      "value_unit": "W",
-      "base_url": null,
-      "token": null
+      "value_unit": "W"
      },
      [],
      null
@@ -182033,13 +182033,13 @@
      "model",
      "PVForecastHomeAssistantCommonSettings",
      {
+      "base_url": null,
+      "token": null,
       "entity_id": "sensor.pv_forecast",
       "attribute": "forecast",
       "datetime_key": "datetime",
       "value_key": "watts",
-      "value_unit": "W",
-      "base_url": null,
-      "token": null
+      "value_unit": "W"
      },
      [],
      null
@@ -182059,13 +182059,13 @@
      "model",
      "PVForecastHomeAssistantCommonSettings",
      {
+      "base_url": null,
+      "token": null,
       "entity_id": "sensor.pv_forecast",
       "attribute": "forecast",
       "datetime_key": "datetime",
       "value_key": "watts",
-      "value_unit": "W",
-      "base_url": null,
-      "token": null
+      "value_unit": "W"
      },
      [],
      null

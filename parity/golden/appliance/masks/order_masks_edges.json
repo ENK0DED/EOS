@@ -5,22 +5,22 @@
  "description": "Edges of OrderMasks: the openings kept by the moment of midnight across zones, steps of 0 and negative steps (one from before midnight over three hourly cycles), counts of 0 and less, a start before the midnight of its day, now before midnight, runs of 0 and below a minute, naive, pydantic, folded and stdlib date-times, and every error of the constructor.",
  "causes": true,
  "reference": {
-  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
   "python": "3.13.13",
-  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "lock": "f4308e1a7c924b50e665dd134cec9d59c572392790a48d5d74553b9fb1c0676f",
   "libraries": {
    "numpy": "2.4.6",
    "numba": "0.68.1",
    "llvmlite": "0.50.0",
    "scipy": "1.17.1",
-   "pandas": "3.1.1",
+   "pandas": "3.1.2",
    "scikit-learn": "1.9.1",
    "statsmodels": "0.15.0",
-   "pvlib": "0.16.1",
+   "pvlib": "0.16.2",
    "pendulum": "3.3.0",
    "pydantic": "2.14.4",
    "pydantic-core": "2.50.5",
-   "fastapi": "0.162.0"
+   "fastapi": "0.168.4"
   },
   "platform": {
    "system": "Linux",
@@ -1723,10 +1723,14 @@
      ]
     ]
    },
-   "result": [
-    [0],
-    [0]
-   ]
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format '-0.0 seconds'",
+    "cause": {
+     "type": "ValueError",
+     "message": "could not convert string to float: '-'"
+    }
+   }
   },
   {
    "label": "run of 30.0 s",
@@ -2374,7 +2378,14 @@
     "run_seconds": {"$f64": "c05e000000000000", "repr": "-120.0"},
     "calls": []
    },
-   "result": []
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format '-120.0 seconds'",
+    "cause": {
+     "type": "ValueError",
+     "message": "could not convert string to float: '-'"
+    }
+   }
   },
   {
    "label": "constructor, nan s",
@@ -2567,7 +2578,14 @@
     "run_seconds": {"$f64": "46293e5939a08cea", "repr": "1e+30"},
     "calls": []
    },
-   "result": []
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid time string format '1e+30 seconds'",
+    "cause": {
+     "type": "KeyError",
+     "message": "'e'"
+    }
+   }
   },
   {
    "label": "constructor, 86400000000000.0 s",
@@ -2614,8 +2632,12 @@
     "calls": []
    },
    "raises": {
-    "type": "OverflowError",
-    "message": "Python int too large to convert to C int"
+    "type": "ValueError",
+    "message": "Invalid time string format '86400000000000.0 seconds'",
+    "cause": {
+     "type": "OverflowError",
+     "message": "days=1000000000; must have magnitude <= 999999999"
+    }
    }
   },
   {
@@ -2663,8 +2685,12 @@
     "calls": []
    },
    "raises": {
-    "type": "OverflowError",
-    "message": "Python int too large to convert to C int"
+    "type": "ValueError",
+    "message": "Invalid time string format '86400008640000.0 seconds'",
+    "cause": {
+     "type": "OverflowError",
+     "message": "days=1000000100; must have magnitude <= 999999999"
+    }
    }
   },
   {

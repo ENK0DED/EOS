@@ -4,22 +4,22 @@
  "function": "akkudoktoreos.optimization.objective:objective_parts",
  "description": "objective_parts directly on random arguments: batteries and vehicles with and without targets, value segments, reserve, partial runs with and without history, a terminal curve with and without clamp, a reserve exactly at its tolerance, a break-even factor of 0, sums of very different sizes. The parts start as 0.25.",
  "reference": {
-  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
   "python": "3.13.13",
-  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "lock": "f4308e1a7c924b50e665dd134cec9d59c572392790a48d5d74553b9fb1c0676f",
   "libraries": {
    "numpy": "2.4.6",
    "numba": "0.68.1",
    "llvmlite": "0.50.0",
    "scipy": "1.17.1",
-   "pandas": "3.1.1",
+   "pandas": "3.1.2",
    "scikit-learn": "1.9.1",
    "statsmodels": "0.15.0",
-   "pvlib": "0.16.1",
+   "pvlib": "0.16.2",
    "pendulum": "3.3.0",
    "pydantic": "2.14.4",
    "pydantic-core": "2.50.5",
-   "fastapi": "0.162.0"
+   "fastapi": "0.168.4"
   },
   "platform": {
    "system": "Linux",
@@ -76,7 +76,7 @@
    },
    "result": null,
    "after": {
-    "parts": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "QIcqCA939D+NWwcxRrbAv1FBNufCxW9AwHR0ps59O0BE6Xd7n10hQEnxHPJ5ghNA+XhIJdOupEDKRxzZ2/f4P7P/lL2pYKJA"}}
+    "parts": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "QIcqCA939D8AAAAAAAAAAFFBNufCxW9AwHR0ps59O0BE6Xd7n10hQEnxHPJ5ghNA27QvTJCupEDKRxzZ2/f4P7P/lL2pYKJA"}}
    }
   },
   {
@@ -112,7 +112,7 @@
    },
    "result": null,
    "after": {
-    "parts": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "kEQxZU9Nw7/1pxF6ljbFvwAAAAAAAAAABetRN0nYU0AOytVAhcXbP90YgELWixtAlgMTMbSbkECvWqWdykDRP4YV8WLYg45A"}}
+    "parts": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "kEQxZU9Nw7/nLEY7U0bBvwAAAAAAAAAABetRN0nYU0AOytVAhcXbP90YgELWixtAOg35rpSbkECvWqWdykDRP4YV8WLYg45A"}}
    }
   },
   {
@@ -148,7 +148,7 @@
    },
    "result": null,
    "after": {
-    "parts": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "RL/Ti8az779tZ5sU1mvIvwAAAAAAAAAA8Bbph0tZkUAAAAAAAAAAAC9D58EK6gBAgG/QFvW9oUCAVhxMxipqv4jgHnVZHZJA"}}
+    "parts": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "RL/Ti8az778AAAAAAAAAAAAAAAAAAAAA8Bbph0tZkUAAAAAAAAAAAC9D58EK6gBAEx14Z5O9oUCAVhxMxipqv4jgHnVZHZJA"}}
    }
   },
   {
@@ -184,7 +184,7 @@
    },
    "result": null,
    "after": {
-    "parts": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "fgBerZpXGEDIVZI/aaHQPwAAAAAAAAAANoF6LsLhfkAqg4TrLvoRQHjDGGbx5hFAwE3EuqHOlkC1fLDM+jYDQB4HQhA8yY1A"}}
+    "parts": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "fgBerZpXGEAugrEcGK/SPwAAAAAAAAAANoF6LsLhfkAqg4TrLvoRQHjDGGbx5hFAzXvW34DOlkC1fLDM+jYDQB4HQhA8yY1A"}}
    }
   },
   {
@@ -508,7 +508,7 @@
    },
    "result": null,
    "after": {
-    "parts": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "MhdHToVGAEDszN2WWX2KPwAAAAAAAAAAvI5c8a5IhUAAAAAAAAAAAFUwOdjhNBNA+Ou6Xo25kkAAAAAAAAAAADVN6ACs539A"}}
+    "parts": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "MhdHToVGAECnjExsgvCbPwAAAAAAAAAAvI5c8a5IhUAAAAAAAAAAAFUwOdjhNBNAG0vlrH65kkAAAAAAAAAAADVN6ACs539A"}}
    }
   },
   {
@@ -544,7 +544,7 @@
    },
    "result": null,
    "after": {
-    "parts": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "VC6Dwo5AEUDHjgMcA8jkPwAAAAAAAAAAYd96ac3zcUAAAAAAAAAAAI0yShvb4hRAIj9rlKBZgEAAAAAAAAAAAEzW5DKUYmxA"}}
+    "parts": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "VC6Dwo5AEUAEnW5Kzf/kPwAAAAAAAAAAYd96ac3zcUAAAAAAAAAAAI0yShvb4hRAXqTfoZJZgEAAAAAAAAAAAEzW5DKUYmxA"}}
    }
   },
   {
@@ -580,7 +580,7 @@
    },
    "result": null,
    "after": {
-    "parts": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "I/mwszBMBMAQfpo2IBbxPwAAAAAAAAAA3FQoBzJ+W0AAAAAAAAAAABRuY4OS98s/OmC34p2aW0AAAAAAAAAAAPlsqRhDpQ5A"}}
+    "parts": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "I/mwszBMBMDG3VrX1VvzPwAAAAAAAAAA3FQoBzJ+W0AAAAAAAAAAABRuY4OS98s/u140DIeRW0AAAAAAAAAAAPlsqRhDpQ5A"}}
    }
   },
   {
@@ -868,7 +868,7 @@
    },
    "result": null,
    "after": {
-    "parts": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "RpHLevuG/b8AAAAAAAAAANQ/FQboRKJDcpWYiljci0Bx8fO1hFDoP2QUTL96nRRA4X2/ziRKokMS0SAH0bPfPysW+Kgi8wRD"}}
+    "parts": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "RpHLevuG/b9wYiGjD+t6QtQ/FQboRKJDcpWYiljci0Bx8fO1hFDoP2QUTL96nRRAfYldcSFKokMS0SAH0bPfPysW+Kgi8wRD"}}
    }
   },
   {
@@ -904,7 +904,7 @@
    },
    "result": null,
    "after": {
-    "parts": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "5NhRifmXHUCGNYAYxivTPymzY3LMyIJAvNpHdpdGdkAf1oo/WHjdP5o5rzNx7us/m5hbKNxeqUAAAAAAAAAAAESUkNT40qFA"}}
+    "parts": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "5NhRifmXHUB/NKHxVsrXPymzY3LMyIJAvNpHdpdGdkAf1oo/WHjdP5o5rzNx7us/k8/UM7deqUAAAAAAAAAAAESUkNT40qFA"}}
    }
   }
  ]

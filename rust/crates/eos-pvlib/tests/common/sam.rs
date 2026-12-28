@@ -25,7 +25,7 @@ pub fn pvlib_data() -> PathBuf {
         return PathBuf::from(folder);
     }
     let home = std::env::var_os("HOME").expect("HOME is set");
-    Path::new(&home).join(".cache/eos-venv/lib/python3.13/site-packages/pvlib/data")
+    Path::new(&home).join(".cache/eos-venv-d7ec2cbe/lib/python3.13/site-packages/pvlib/data")
 }
 
 /// Returns the text of a SAM library file named as in the golden cases:

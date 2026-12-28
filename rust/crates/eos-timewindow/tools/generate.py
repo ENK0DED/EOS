@@ -2,7 +2,7 @@
 
 Run from the repository root with the reference environment:
 
-    export UV_PROJECT_ENVIRONMENT="$HOME/.cache/eos-venv"
+    export UV_PROJECT_ENVIRONMENT="$HOME/.cache/eos-venv-d7ec2cbe"
     uv run --frozen --no-sync python rust/crates/eos-timewindow/tools/generate.py
     uv run --frozen --no-sync python rust/crates/eos-timewindow/tools/generate.py --check
 

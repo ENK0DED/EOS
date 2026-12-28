@@ -76,7 +76,7 @@ VERSIONS = {
     "pendulum": "3.3.0",
     "tzdata": "2026.3",
     "python-dateutil": "2.9.0.post0",
-    "tzfpy": "2.1.2",
+    "tzfpy": "2.2.0",
     "pydantic-extra-types": "2.11.2",
 }
 
@@ -2050,7 +2050,7 @@ def _to_timezone_case(tests: types.ModuleType) -> Case:
     case = _case(
         "datetimeutil/to_timezone",
         to_timezone,
-        "akkudoktoreos.utils.datetimeutil:to_timezone: UTC offsets, locations (tzfpy 2.1.2), "
+        "akkudoktoreos.utils.datetimeutil:to_timezone: UTC offsets, locations (tzfpy 2.2.0), "
         "date-times of each tzinfo class (pandas Timestamps of tests/test_datetimeutil.py as "
         "the datetime they hold) and the local zone.",
     )
@@ -3653,7 +3653,7 @@ def _location_case(rng: np.random.Generator) -> Case:
     case = _case(
         "datetimeutil/location_sweep",
         location_sweep,
-        "to_timezone(location=...) of tzfpy 2.1.2 for random points on the earth and points "
+        "to_timezone(location=...) of tzfpy 2.2.0 for random points on the earth and points "
         f"near borders (numpy default_rng({SEED})).",
     )
     lat = rng.uniform(-90.0, 90.0, 1500)

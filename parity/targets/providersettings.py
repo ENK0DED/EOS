@@ -446,16 +446,16 @@ def _offline() -> Iterator[None]:
     adapter no ``SUPERVISOR_TOKEN``, so that ``homeassistant_entity_ids`` raises (and
     answers ``[]``) before it sends a request to the supervisor.
     """
-    from akkudoktoreos.adapter import homeassistant
     from akkudoktoreos.server import server
 
-    saved_socket, saved_token = server.socket, homeassistant.TOKEN
+    saved_socket, saved_token = server.socket, os.environ.pop("SUPERVISOR_TOKEN", None)
     server.socket = _Resolver  # type: ignore[assignment]
-    homeassistant.TOKEN = None
     try:
         yield
     finally:
-        server.socket, homeassistant.TOKEN = saved_socket, saved_token
+        server.socket = saved_socket
+        if saved_token is not None:
+            os.environ["SUPERVISOR_TOKEN"] = saved_token
 
 
 # The keys `record_attribute` answers otherwise once the configuration and the energy
@@ -509,7 +509,7 @@ def _initialized_outcome(scenario: str) -> dict[str, Any]:
                     patch.object(type(ems), "optimization_solution", return_value=solution)
                 )
                 stack.enter_context(patch.object(type(ems), "plan", return_value=plan))
-                stack.enter_context(patch.object(homeassistant, "TOKEN", "stand-in"))
+                stack.enter_context(patch.dict(os.environ, {"SUPERVISOR_TOKEN": "stand-in"}))
                 stack.enter_context(
                     patch.object(homeassistant.requests, "get", return_value=response)
                 )

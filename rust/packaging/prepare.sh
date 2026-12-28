@@ -9,7 +9,7 @@ fi
 mkdir -- "$1"
 out=$(realpath -- "$1")
 cd "$(dirname "$0")/../.."
-export UV_PROJECT_ENVIRONMENT="${UV_PROJECT_ENVIRONMENT:-$HOME/.cache/eos-venv}"
+export UV_PROJECT_ENVIRONMENT="${UV_PROJECT_ENVIRONMENT:-$HOME/.cache/eos-venv-d7ec2cbe}"
 export UV_OFFLINE=1 DO_NOT_TRACK=1
 
 # Supervisor only sends the app folder. Exclude other apps, secrets, build trees

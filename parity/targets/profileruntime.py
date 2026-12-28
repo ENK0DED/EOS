@@ -18,7 +18,7 @@ import dataclasses
 import enum
 import json
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any, Mapping, Optional
 
 import numpy as np
 
@@ -48,6 +48,8 @@ def form(value: Any) -> Any:
         return value.value
     if isinstance(value, tuple):
         return [form(item) for item in value]
+    if isinstance(value, Mapping):
+        return [[form(key), form(item)] for key, item in value.items()]
     return value
 
 

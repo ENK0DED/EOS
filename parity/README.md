@@ -18,7 +18,7 @@ Run everything from the repository root, with the Python environment outside the
 workspace (see `ai/skills/python-environment/SKILL.md`):
 
 ```bash
-export UV_PROJECT_ENVIRONMENT="$HOME/.cache/eos-venv"
+export UV_PROJECT_ENVIRONMENT="$HOME/.cache/eos-venv-d7ec2cbe"
 
 uv run --frozen --no-sync python -m parity.record --list          # the targets
 uv run --frozen --no-sync python -m parity.record models_inverter # record one target
@@ -185,7 +185,7 @@ One file holds the calls of **one function**: `golden/<package>/<case>.json`, na
  "function": "akkudoktoreos.devices.models.inverter:ac_charge_factor",
  "description": "Charge levels and battery charge powers that hit every branch: ...",
  "reference": {
-  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
   "python": "3.13.13",
   "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
   "libraries": {"numpy": "2.4.6", "numba": "0.68.1", "llvmlite": "0.50.0", "...": "..."},
@@ -585,7 +585,7 @@ independent calls, and the files below `golden/` must each be named by a Rust te
 which a server under test is not.
 
 ```bash
-export UV_PROJECT_ENVIRONMENT="$HOME/.cache/eos-venv"
+export UV_PROJECT_ENVIRONMENT="$HOME/.cache/eos-venv-d7ec2cbe"
 
 uv run --frozen --no-sync python -m parity.rest.record --list          # the cases
 uv run --frozen --no-sync python -m parity.rest.record all             # record (or names, groups a-f)

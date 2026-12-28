@@ -4,22 +4,22 @@
  "function": "parity.targets.searchmoves:plan_thermal",
  "description": "MoveContext.plan_thermal of every device.",
  "reference": {
-  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
   "python": "3.13.13",
-  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "lock": "f4308e1a7c924b50e665dd134cec9d59c572392790a48d5d74553b9fb1c0676f",
   "libraries": {
    "numpy": "2.4.6",
    "numba": "0.68.1",
    "llvmlite": "0.50.0",
    "scipy": "1.17.1",
-   "pandas": "3.1.1",
+   "pandas": "3.1.2",
    "scikit-learn": "1.9.1",
    "statsmodels": "0.15.0",
-   "pvlib": "0.16.1",
+   "pvlib": "0.16.2",
    "pendulum": "3.3.0",
    "pydantic": "2.14.4",
    "pydantic-core": "2.50.5",
-   "fastapi": "0.162.0"
+   "fastapi": "0.168.4"
   },
   "platform": {
    "system": "Linux",
@@ -276,7 +276,7 @@
      "battery_export": {"$shared": "s18"},
      "vehicle_charge": {"$shared": "s19"},
      "appliance_starts": {"$shared": "s20"},
-     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [2, 36], "zlib": "eNpjYEAFE/V6b1SuXuiAJszAdjPo05m6xQ4Bt2TK293WOfA+/mCz79sih098ZaeCli9yaFlqseLumhUOS/POWUxY0uIQt+PHf16V6XBz1Lo//ykqWeLw89Dcfct4J2OYjw6kH/pOmui9lqA6GFDZcjurcGEvXP2DO1vt7npNdmAqeCateG26A+OsGRfnmc91ePDtrTpD9mK4upj8H0/WmkyD898s1oqRj53usLl4t5D+twUOp9TuasV+b4LL76vlTz3nh1BfLyeV22u+Eqc7a/yzssNF2hyercn/HH5vNVyd/4Orc6YqJsP5M2yMD7eF9Dgwirg9EVRJwDBv6ac1Go6H6uHiEw5IhMQLNeK092JDl7VQShOG/PGkMm3L6YkOz+V8nTuUquDywgqmLvXtjQ4Bv/1TJqW6wMUD4y6KiF9KwzCnwvLPjawLcx0AxlqHxA=="}}
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [2, 36], "zlib": "eNpjYEAFE/V6b1SuXuiAJszAdjPo05m6xQ4Bt2TK293WOfA+/mCz79sih098ZaeCli9yaFlqseLumhUOS/POWUxY0uIQt+PHf16V6XBz1Lo//ykqWeLw89Dcfct4J2OYDwNtvz1f/5/f6JAkeUDT5vIKnOrQgcqW21mFC3sdrJ7mrp+Tu8LhwZ2tdne9JjswFTyTVrw23YFx1oyL88znOjz49ladIXsx3NyY/B9P1ppMc0jZksRRerLBwfFCr8faF5McNhfvFtL/tsDhlNpdrdjvTXD1+2r5U8/5TYPz6+WkcnvNV+J0Z41/Vna4SJvDszX5n8PvrYar839wdc5UxWQ4f4aN8eG2kB4HRhG3J4IqCRjmLf20RsPxUD1cfMIBiZB4oUac9l5s6LIWSmnCkD+eVKZtOT3R4bmcr3OHUhVcXljB1KW+vdEh4Ld/yqRUF7h4YNxFEfFLaRjmVFj+uZF1Ya4DAAOklSA="}}
     },
     "clipped_slots": 1
    }
@@ -307,7 +307,7 @@
      "battery_export": {"$shared": "s18"},
      "vehicle_charge": {"$shared": "s19"},
      "appliance_starts": {"$shared": "s20"},
-     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [2, 36], "zlib": "eNpjYCAOpL+9cvKgWK0DunjO1X3tc05OcrA1qWvxipnnsDTvnMWEJS0OuMypu/z/dTrvRAdC9u1qXnJMaBNhdTBwd5XU240qPQ6pK1bsq5u2zOHOoh3X+ypqHFi5uaedf13iIL3QKXu11WQM89Y8Oe2382ufA8/ZdpOQzkCH1+75216wdziIHYmwW2Xu5zBlzZ9v6T69Dh4xb67Vf57sUNQtsk0zfbaDJXtiiOTDhQ71clK5veYrcbrTcl/wUuN3yxyercn/HH5vtYNBTVWGWMsqh6ebiiNtLk92mB+Tcq5XbIbDvfiHnBemLnbgT9/htb+hyWGrq6sIr0g33NxEg6sXHkctwbDnX/mZeB+lMgcnxdztU/jXwOW97/g5JnBtwFB/PKlM23J6okNXw4eLV7Q6HX6ER9pu+zLRYU33pP5Vv2c6FN696Fj2fwqGvjmVvptu3ZkFF++KiHfdun+BAwDM7piR"}}
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [2, 36], "zlib": "eNpjYCAOpL+9cvKgWK0DunjO1X3tc05OcrA1qWvxipnnsDTvnMWEJS0OuMypu/z/dTrvRAdC9u1qXnJMaBNhdTBwd5XU240qPQ6pK1bsq5u2zOHOoh3X+ypqHFi5uaedf13iIL3QKXu11WQM89Y8Oe2382ufA8/ZdpOQzkCH1+75216wdziIHYmwW2Xu5zBlzZ9v6T69Dh4xb67Vf57sUNQtsk0zfbaDJXtiiOTDhQ71clK5veYrcbrTcl/wUuN3yxyercn/HH5vtYNBTVWGWMsqh6ebiiNtLk92mB+Tcq5XbIbDvfiHnBemLnbgT9/htb+hyWGrq6sIr0g33NxEg6sXHkctgfMXGp44dy9wicO/8jPxPkplDk6Kudun8K9xKPExcp3kWeLgfcfPMYFrA4a7jieVaVtOT3Toavhw8YpWp8OP8EjbbV8mOqzpntS/6vdMh8K7Fx3L/k+B63P5yPtW//10hzmVvptu3Znl0DX/xUOnzUsduiLiXbfuX+AAAAA7qMI="}}
     },
     "clipped_slots": 0
    }

@@ -4,22 +4,22 @@
  "function": "parity.targets.profilemodels:dump",
  "description": "BaseModel.model_dump (python and json mode) and model_dump_json with and without indent: enum defaults, ints in float fields, NaN and infinity.",
  "reference": {
-  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
   "python": "3.13.13",
-  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "lock": "f4308e1a7c924b50e665dd134cec9d59c572392790a48d5d74553b9fb1c0676f",
   "libraries": {
    "numpy": "2.4.6",
    "numba": "0.68.1",
    "llvmlite": "0.50.0",
    "scipy": "1.17.1",
-   "pandas": "3.1.1",
+   "pandas": "3.1.2",
    "scikit-learn": "1.9.1",
    "statsmodels": "0.15.0",
-   "pvlib": "0.16.1",
+   "pvlib": "0.16.2",
    "pendulum": "3.3.0",
    "pydantic": "2.14.4",
    "pydantic-core": "2.50.5",
-   "fastapi": "0.162.0"
+   "fastapi": "0.168.4"
   },
   "platform": {
    "system": "Linux",
@@ -53,6 +53,8 @@
      "battery_model": "small",
      "chemistry": null,
      "nominal_voltage_v": null,
+     "scale_efficiency_curves": false,
+     "efficiency_reference_capacity_wh": null,
      "nominal_capacity_wh": null,
      "max_charge_power_w": null,
      "max_discharge_power_w": null,
@@ -176,6 +178,8 @@
      "battery_model": "small",
      "chemistry": null,
      "nominal_voltage_v": null,
+     "scale_efficiency_curves": false,
+     "efficiency_reference_capacity_wh": null,
      "nominal_capacity_wh": null,
      "max_charge_power_w": null,
      "max_discharge_power_w": null,
@@ -294,7 +298,7 @@
       "discharge_allowed_above_degC": {"$f64": "403e000000000000", "repr": "30.0"}
      }
     },
-    "json": "{\"schema_version\":\"1.1\",\"battery_model\":\"small\",\"chemistry\":null,\"nominal_voltage_v\":null,\"nominal_capacity_wh\":null,\"max_charge_power_w\":null,\"max_discharge_power_w\":null,\"technical_min_soc_percent\":5.0,\"technical_max_soc_percent\":95.0,\"full_charge_interval_days\":null,\"full_charge_detect_percentage\":99,\"charge_efficiency\":{\"description\":null,\"c_rate\":[0.1,0.5,1.0],\"efficiency\":[0.9,0.95,0.92],\"interpolation\":\"linear\",\"out_of_range_behavior\":\"clamp_to_nearest\"},\"discharge_efficiency\":{\"description\":null,\"c_rate\":[0.1,0.5,1.0],\"efficiency\":[0.9,0.95,0.92],\"interpolation\":\"linear\",\"out_of_range_behavior\":\"clamp_to_nearest\"},\"units\":{\"temperature\":\"degC\",\"soc\":\"percent\",\"limit\":\"C-rate\"},\"interpolation\":\"bilinear\",\"out_of_range_behavior\":\"clamp_to_nearest\",\"axes\":{\"temperature_degC\":[0.0,10.0,25.0],\"soc_percent\":[0.0,50.0,100.0]},\"charge_limit_crate\":{\"description\":null,\"values\":[[0.1,0.2,0.3],[0.4,0.5,0.6],[0.7,0.8,0.9]]},\"discharge_limit_crate\":{\"description\":null,\"values\":[[0.1,0.2,0.3],[0.4,0.5,0.6],[0.7,0.8,0.9]]},\"hard_cutoffs\":{\"description\":null,\"charge_allowed_below_degC\":-2.0,\"charge_allowed_above_degC\":27.5,\"discharge_allowed_below_degC\":-4.5,\"discharge_allowed_above_degC\":30.0}}"
+    "json": "{\"schema_version\":\"1.1\",\"battery_model\":\"small\",\"chemistry\":null,\"nominal_voltage_v\":null,\"scale_efficiency_curves\":false,\"efficiency_reference_capacity_wh\":null,\"nominal_capacity_wh\":null,\"max_charge_power_w\":null,\"max_discharge_power_w\":null,\"technical_min_soc_percent\":5.0,\"technical_max_soc_percent\":95.0,\"full_charge_interval_days\":null,\"full_charge_detect_percentage\":99,\"charge_efficiency\":{\"description\":null,\"c_rate\":[0.1,0.5,1.0],\"efficiency\":[0.9,0.95,0.92],\"interpolation\":\"linear\",\"out_of_range_behavior\":\"clamp_to_nearest\"},\"discharge_efficiency\":{\"description\":null,\"c_rate\":[0.1,0.5,1.0],\"efficiency\":[0.9,0.95,0.92],\"interpolation\":\"linear\",\"out_of_range_behavior\":\"clamp_to_nearest\"},\"units\":{\"temperature\":\"degC\",\"soc\":\"percent\",\"limit\":\"C-rate\"},\"interpolation\":\"bilinear\",\"out_of_range_behavior\":\"clamp_to_nearest\",\"axes\":{\"temperature_degC\":[0.0,10.0,25.0],\"soc_percent\":[0.0,50.0,100.0]},\"charge_limit_crate\":{\"description\":null,\"values\":[[0.1,0.2,0.3],[0.4,0.5,0.6],[0.7,0.8,0.9]]},\"discharge_limit_crate\":{\"description\":null,\"values\":[[0.1,0.2,0.3],[0.4,0.5,0.6],[0.7,0.8,0.9]]},\"hard_cutoffs\":{\"description\":null,\"charge_allowed_below_degC\":-2.0,\"charge_allowed_above_degC\":27.5,\"discharge_allowed_below_degC\":-4.5,\"discharge_allowed_above_degC\":30.0}}"
    }
   },
   {
@@ -310,6 +314,8 @@
      "battery_model": "small",
      "chemistry": null,
      "nominal_voltage_v": null,
+     "scale_efficiency_curves": false,
+     "efficiency_reference_capacity_wh": null,
      "nominal_capacity_wh": null,
      "max_charge_power_w": null,
      "max_discharge_power_w": null,
@@ -433,6 +439,8 @@
      "battery_model": "small",
      "chemistry": null,
      "nominal_voltage_v": null,
+     "scale_efficiency_curves": false,
+     "efficiency_reference_capacity_wh": null,
      "nominal_capacity_wh": null,
      "max_charge_power_w": null,
      "max_discharge_power_w": null,
@@ -551,7 +559,7 @@
       "discharge_allowed_above_degC": {"$f64": "403e000000000000", "repr": "30.0"}
      }
     },
-    "json": "{\n  \"schema_version\": \"1.1\",\n  \"battery_model\": \"small\",\n  \"chemistry\": null,\n  \"nominal_voltage_v\": null,\n  \"nominal_capacity_wh\": null,\n  \"max_charge_power_w\": null,\n  \"max_discharge_power_w\": null,\n  \"technical_min_soc_percent\": 5.0,\n  \"technical_max_soc_percent\": 95.0,\n  \"full_charge_interval_days\": null,\n  \"full_charge_detect_percentage\": 99,\n  \"charge_efficiency\": {\n    \"description\": null,\n    \"c_rate\": [\n      0.1,\n      0.5,\n      1.0\n    ],\n    \"efficiency\": [\n      0.9,\n      0.95,\n      0.92\n    ],\n    \"interpolation\": \"linear\",\n    \"out_of_range_behavior\": \"clamp_to_nearest\"\n  },\n  \"discharge_efficiency\": {\n    \"description\": null,\n    \"c_rate\": [\n      0.1,\n      0.5,\n      1.0\n    ],\n    \"efficiency\": [\n      0.9,\n      0.95,\n      0.92\n    ],\n    \"interpolation\": \"linear\",\n    \"out_of_range_behavior\": \"clamp_to_nearest\"\n  },\n  \"units\": {\n    \"temperature\": \"degC\",\n    \"soc\": \"percent\",\n    \"limit\": \"C-rate\"\n  },\n  \"interpolation\": \"bilinear\",\n  \"out_of_range_behavior\": \"clamp_to_nearest\",\n  \"axes\": {\n    \"temperature_degC\": [\n      0.0,\n      10.0,\n      25.0\n    ],\n    \"soc_percent\": [\n      0.0,\n      50.0,\n      100.0\n    ]\n  },\n  \"charge_limit_crate\": {\n    \"description\": null,\n    \"values\": [\n      [\n        0.1,\n        0.2,\n        0.3\n      ],\n      [\n        0.4,\n        0.5,\n        0.6\n      ],\n      [\n        0.7,\n        0.8,\n        0.9\n      ]\n    ]\n  },\n  \"discharge_limit_crate\": {\n    \"description\": null,\n    \"values\": [\n      [\n        0.1,\n        0.2,\n        0.3\n      ],\n      [\n        0.4,\n        0.5,\n        0.6\n      ],\n      [\n        0.7,\n        0.8,\n        0.9\n      ]\n    ]\n  },\n  \"hard_cutoffs\": {\n    \"description\": null,\n    \"charge_allowed_below_degC\": -2.0,\n    \"charge_allowed_above_degC\": 27.5,\n    \"discharge_allowed_below_degC\": -4.5,\n    \"discharge_allowed_above_degC\": 30.0\n  }\n}"
+    "json": "{\n  \"schema_version\": \"1.1\",\n  \"battery_model\": \"small\",\n  \"chemistry\": null,\n  \"nominal_voltage_v\": null,\n  \"scale_efficiency_curves\": false,\n  \"efficiency_reference_capacity_wh\": null,\n  \"nominal_capacity_wh\": null,\n  \"max_charge_power_w\": null,\n  \"max_discharge_power_w\": null,\n  \"technical_min_soc_percent\": 5.0,\n  \"technical_max_soc_percent\": 95.0,\n  \"full_charge_interval_days\": null,\n  \"full_charge_detect_percentage\": 99,\n  \"charge_efficiency\": {\n    \"description\": null,\n    \"c_rate\": [\n      0.1,\n      0.5,\n      1.0\n    ],\n    \"efficiency\": [\n      0.9,\n      0.95,\n      0.92\n    ],\n    \"interpolation\": \"linear\",\n    \"out_of_range_behavior\": \"clamp_to_nearest\"\n  },\n  \"discharge_efficiency\": {\n    \"description\": null,\n    \"c_rate\": [\n      0.1,\n      0.5,\n      1.0\n    ],\n    \"efficiency\": [\n      0.9,\n      0.95,\n      0.92\n    ],\n    \"interpolation\": \"linear\",\n    \"out_of_range_behavior\": \"clamp_to_nearest\"\n  },\n  \"units\": {\n    \"temperature\": \"degC\",\n    \"soc\": \"percent\",\n    \"limit\": \"C-rate\"\n  },\n  \"interpolation\": \"bilinear\",\n  \"out_of_range_behavior\": \"clamp_to_nearest\",\n  \"axes\": {\n    \"temperature_degC\": [\n      0.0,\n      10.0,\n      25.0\n    ],\n    \"soc_percent\": [\n      0.0,\n      50.0,\n      100.0\n    ]\n  },\n  \"charge_limit_crate\": {\n    \"description\": null,\n    \"values\": [\n      [\n        0.1,\n        0.2,\n        0.3\n      ],\n      [\n        0.4,\n        0.5,\n        0.6\n      ],\n      [\n        0.7,\n        0.8,\n        0.9\n      ]\n    ]\n  },\n  \"discharge_limit_crate\": {\n    \"description\": null,\n    \"values\": [\n      [\n        0.1,\n        0.2,\n        0.3\n      ],\n      [\n        0.4,\n        0.5,\n        0.6\n      ],\n      [\n        0.7,\n        0.8,\n        0.9\n      ]\n    ]\n  },\n  \"hard_cutoffs\": {\n    \"description\": null,\n    \"charge_allowed_below_degC\": -2.0,\n    \"charge_allowed_above_degC\": 27.5,\n    \"discharge_allowed_below_degC\": -4.5,\n    \"discharge_allowed_above_degC\": 30.0\n  }\n}"
    }
   },
   {
@@ -567,6 +575,8 @@
      "battery_model": "small",
      "chemistry": "LFP",
      "nominal_voltage_v": {"$f64": "404999999999999a", "repr": "51.2"},
+     "scale_efficiency_curves": false,
+     "efficiency_reference_capacity_wh": null,
      "nominal_capacity_wh": {"$f64": "40c4000000000000", "repr": "10240.0"},
      "max_charge_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"},
      "max_discharge_power_w": {"$f64": "40b7708000000000", "repr": "6000.5"},
@@ -690,6 +700,8 @@
      "battery_model": "small",
      "chemistry": "LFP",
      "nominal_voltage_v": {"$f64": "404999999999999a", "repr": "51.2"},
+     "scale_efficiency_curves": false,
+     "efficiency_reference_capacity_wh": null,
      "nominal_capacity_wh": {"$f64": "40c4000000000000", "repr": "10240.0"},
      "max_charge_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"},
      "max_discharge_power_w": {"$f64": "40b7708000000000", "repr": "6000.5"},
@@ -808,7 +820,7 @@
       "discharge_allowed_above_degC": {"$f64": "403e000000000000", "repr": "30.0"}
      }
     },
-    "json": "{\"schema_version\":\"1.0\",\"battery_model\":\"small\",\"chemistry\":\"LFP\",\"nominal_voltage_v\":51.2,\"nominal_capacity_wh\":10240.0,\"max_charge_power_w\":5000.0,\"max_discharge_power_w\":6000.5,\"technical_min_soc_percent\":5.0,\"technical_max_soc_percent\":95.0,\"full_charge_interval_days\":21.0,\"full_charge_detect_percentage\":98,\"charge_efficiency\":{\"description\":null,\"c_rate\":[0.1,0.5,1.0],\"efficiency\":[0.9,0.95,0.92],\"interpolation\":\"linear\",\"out_of_range_behavior\":\"clamp_to_nearest\"},\"discharge_efficiency\":{\"description\":null,\"c_rate\":[0.1,0.5,1.0],\"efficiency\":[0.9,0.95,0.92],\"interpolation\":\"linear\",\"out_of_range_behavior\":\"clamp_to_nearest\"},\"units\":{\"temperature\":\"degC\",\"soc\":\"percent\",\"limit\":\"A\"},\"interpolation\":\"nearest\",\"out_of_range_behavior\":\"reject\",\"axes\":{\"temperature_degC\":[0.0,10.0,25.0],\"soc_percent\":[0.0,50.0,100.0]},\"charge_limit_crate\":{\"description\":null,\"values\":[[0.1,0.2,0.3],[0.4,0.5,0.6],[0.7,0.8,0.9]]},\"discharge_limit_crate\":{\"description\":null,\"values\":[[0.1,0.2,0.3],[0.4,0.5,0.6],[0.7,0.8,0.9]]},\"hard_cutoffs\":{\"description\":null,\"charge_allowed_below_degC\":-2.0,\"charge_allowed_above_degC\":27.5,\"discharge_allowed_below_degC\":-4.5,\"discharge_allowed_above_degC\":30.0}}"
+    "json": "{\"schema_version\":\"1.0\",\"battery_model\":\"small\",\"chemistry\":\"LFP\",\"nominal_voltage_v\":51.2,\"scale_efficiency_curves\":false,\"efficiency_reference_capacity_wh\":null,\"nominal_capacity_wh\":10240.0,\"max_charge_power_w\":5000.0,\"max_discharge_power_w\":6000.5,\"technical_min_soc_percent\":5.0,\"technical_max_soc_percent\":95.0,\"full_charge_interval_days\":21.0,\"full_charge_detect_percentage\":98,\"charge_efficiency\":{\"description\":null,\"c_rate\":[0.1,0.5,1.0],\"efficiency\":[0.9,0.95,0.92],\"interpolation\":\"linear\",\"out_of_range_behavior\":\"clamp_to_nearest\"},\"discharge_efficiency\":{\"description\":null,\"c_rate\":[0.1,0.5,1.0],\"efficiency\":[0.9,0.95,0.92],\"interpolation\":\"linear\",\"out_of_range_behavior\":\"clamp_to_nearest\"},\"units\":{\"temperature\":\"degC\",\"soc\":\"percent\",\"limit\":\"A\"},\"interpolation\":\"nearest\",\"out_of_range_behavior\":\"reject\",\"axes\":{\"temperature_degC\":[0.0,10.0,25.0],\"soc_percent\":[0.0,50.0,100.0]},\"charge_limit_crate\":{\"description\":null,\"values\":[[0.1,0.2,0.3],[0.4,0.5,0.6],[0.7,0.8,0.9]]},\"discharge_limit_crate\":{\"description\":null,\"values\":[[0.1,0.2,0.3],[0.4,0.5,0.6],[0.7,0.8,0.9]]},\"hard_cutoffs\":{\"description\":null,\"charge_allowed_below_degC\":-2.0,\"charge_allowed_above_degC\":27.5,\"discharge_allowed_below_degC\":-4.5,\"discharge_allowed_above_degC\":30.0}}"
    }
   },
   {
@@ -824,6 +836,8 @@
      "battery_model": "small",
      "chemistry": "LFP",
      "nominal_voltage_v": {"$f64": "404999999999999a", "repr": "51.2"},
+     "scale_efficiency_curves": false,
+     "efficiency_reference_capacity_wh": null,
      "nominal_capacity_wh": {"$f64": "40c4000000000000", "repr": "10240.0"},
      "max_charge_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"},
      "max_discharge_power_w": {"$f64": "40b7708000000000", "repr": "6000.5"},
@@ -947,6 +961,8 @@
      "battery_model": "small",
      "chemistry": "LFP",
      "nominal_voltage_v": {"$f64": "404999999999999a", "repr": "51.2"},
+     "scale_efficiency_curves": false,
+     "efficiency_reference_capacity_wh": null,
      "nominal_capacity_wh": {"$f64": "40c4000000000000", "repr": "10240.0"},
      "max_charge_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"},
      "max_discharge_power_w": {"$f64": "40b7708000000000", "repr": "6000.5"},
@@ -1065,7 +1081,7 @@
       "discharge_allowed_above_degC": {"$f64": "403e000000000000", "repr": "30.0"}
      }
     },
-    "json": "{\n  \"schema_version\": \"1.0\",\n  \"battery_model\": \"small\",\n  \"chemistry\": \"LFP\",\n  \"nominal_voltage_v\": 51.2,\n  \"nominal_capacity_wh\": 10240.0,\n  \"max_charge_power_w\": 5000.0,\n  \"max_discharge_power_w\": 6000.5,\n  \"technical_min_soc_percent\": 5.0,\n  \"technical_max_soc_percent\": 95.0,\n  \"full_charge_interval_days\": 21.0,\n  \"full_charge_detect_percentage\": 98,\n  \"charge_efficiency\": {\n    \"description\": null,\n    \"c_rate\": [\n      0.1,\n      0.5,\n      1.0\n    ],\n    \"efficiency\": [\n      0.9,\n      0.95,\n      0.92\n    ],\n    \"interpolation\": \"linear\",\n    \"out_of_range_behavior\": \"clamp_to_nearest\"\n  },\n  \"discharge_efficiency\": {\n    \"description\": null,\n    \"c_rate\": [\n      0.1,\n      0.5,\n      1.0\n    ],\n    \"efficiency\": [\n      0.9,\n      0.95,\n      0.92\n    ],\n    \"interpolation\": \"linear\",\n    \"out_of_range_behavior\": \"clamp_to_nearest\"\n  },\n  \"units\": {\n    \"temperature\": \"degC\",\n    \"soc\": \"percent\",\n    \"limit\": \"A\"\n  },\n  \"interpolation\": \"nearest\",\n  \"out_of_range_behavior\": \"reject\",\n  \"axes\": {\n    \"temperature_degC\": [\n      0.0,\n      10.0,\n      25.0\n    ],\n    \"soc_percent\": [\n      0.0,\n      50.0,\n      100.0\n    ]\n  },\n  \"charge_limit_crate\": {\n    \"description\": null,\n    \"values\": [\n      [\n        0.1,\n        0.2,\n        0.3\n      ],\n      [\n        0.4,\n        0.5,\n        0.6\n      ],\n      [\n        0.7,\n        0.8,\n        0.9\n      ]\n    ]\n  },\n  \"discharge_limit_crate\": {\n    \"description\": null,\n    \"values\": [\n      [\n        0.1,\n        0.2,\n        0.3\n      ],\n      [\n        0.4,\n        0.5,\n        0.6\n      ],\n      [\n        0.7,\n        0.8,\n        0.9\n      ]\n    ]\n  },\n  \"hard_cutoffs\": {\n    \"description\": null,\n    \"charge_allowed_below_degC\": -2.0,\n    \"charge_allowed_above_degC\": 27.5,\n    \"discharge_allowed_below_degC\": -4.5,\n    \"discharge_allowed_above_degC\": 30.0\n  }\n}"
+    "json": "{\n  \"schema_version\": \"1.0\",\n  \"battery_model\": \"small\",\n  \"chemistry\": \"LFP\",\n  \"nominal_voltage_v\": 51.2,\n  \"scale_efficiency_curves\": false,\n  \"efficiency_reference_capacity_wh\": null,\n  \"nominal_capacity_wh\": 10240.0,\n  \"max_charge_power_w\": 5000.0,\n  \"max_discharge_power_w\": 6000.5,\n  \"technical_min_soc_percent\": 5.0,\n  \"technical_max_soc_percent\": 95.0,\n  \"full_charge_interval_days\": 21.0,\n  \"full_charge_detect_percentage\": 98,\n  \"charge_efficiency\": {\n    \"description\": null,\n    \"c_rate\": [\n      0.1,\n      0.5,\n      1.0\n    ],\n    \"efficiency\": [\n      0.9,\n      0.95,\n      0.92\n    ],\n    \"interpolation\": \"linear\",\n    \"out_of_range_behavior\": \"clamp_to_nearest\"\n  },\n  \"discharge_efficiency\": {\n    \"description\": null,\n    \"c_rate\": [\n      0.1,\n      0.5,\n      1.0\n    ],\n    \"efficiency\": [\n      0.9,\n      0.95,\n      0.92\n    ],\n    \"interpolation\": \"linear\",\n    \"out_of_range_behavior\": \"clamp_to_nearest\"\n  },\n  \"units\": {\n    \"temperature\": \"degC\",\n    \"soc\": \"percent\",\n    \"limit\": \"A\"\n  },\n  \"interpolation\": \"nearest\",\n  \"out_of_range_behavior\": \"reject\",\n  \"axes\": {\n    \"temperature_degC\": [\n      0.0,\n      10.0,\n      25.0\n    ],\n    \"soc_percent\": [\n      0.0,\n      50.0,\n      100.0\n    ]\n  },\n  \"charge_limit_crate\": {\n    \"description\": null,\n    \"values\": [\n      [\n        0.1,\n        0.2,\n        0.3\n      ],\n      [\n        0.4,\n        0.5,\n        0.6\n      ],\n      [\n        0.7,\n        0.8,\n        0.9\n      ]\n    ]\n  },\n  \"discharge_limit_crate\": {\n    \"description\": null,\n    \"values\": [\n      [\n        0.1,\n        0.2,\n        0.3\n      ],\n      [\n        0.4,\n        0.5,\n        0.6\n      ],\n      [\n        0.7,\n        0.8,\n        0.9\n      ]\n    ]\n  },\n  \"hard_cutoffs\": {\n    \"description\": null,\n    \"charge_allowed_below_degC\": -2.0,\n    \"charge_allowed_above_degC\": 27.5,\n    \"discharge_allowed_below_degC\": -4.5,\n    \"discharge_allowed_above_degC\": 30.0\n  }\n}"
    }
   },
   {
@@ -1081,6 +1097,8 @@
      "battery_model": "small",
      "chemistry": null,
      "nominal_voltage_v": {"$f64": "7ff0000000000000", "repr": "inf"},
+     "scale_efficiency_curves": false,
+     "efficiency_reference_capacity_wh": null,
      "nominal_capacity_wh": null,
      "max_charge_power_w": null,
      "max_discharge_power_w": null,
@@ -1204,6 +1222,8 @@
      "battery_model": "small",
      "chemistry": null,
      "nominal_voltage_v": {"$f64": "7ff0000000000000", "repr": "inf"},
+     "scale_efficiency_curves": false,
+     "efficiency_reference_capacity_wh": null,
      "nominal_capacity_wh": null,
      "max_charge_power_w": null,
      "max_discharge_power_w": null,
@@ -1322,7 +1342,7 @@
       "discharge_allowed_above_degC": {"$f64": "403e000000000000", "repr": "30.0"}
      }
     },
-    "json": "{\"schema_version\":\"1.1\",\"battery_model\":\"small\",\"chemistry\":null,\"nominal_voltage_v\":null,\"nominal_capacity_wh\":null,\"max_charge_power_w\":null,\"max_discharge_power_w\":null,\"technical_min_soc_percent\":5.0,\"technical_max_soc_percent\":95.0,\"full_charge_interval_days\":null,\"full_charge_detect_percentage\":99,\"charge_efficiency\":{\"description\":null,\"c_rate\":[0.1,0.5,1.0],\"efficiency\":[0.9,0.95,0.92],\"interpolation\":\"linear\",\"out_of_range_behavior\":\"clamp_to_nearest\"},\"discharge_efficiency\":{\"description\":null,\"c_rate\":[0.1,0.5,1.0],\"efficiency\":[0.9,0.95,0.92],\"interpolation\":\"linear\",\"out_of_range_behavior\":\"clamp_to_nearest\"},\"units\":{\"temperature\":\"degC\",\"soc\":\"percent\",\"limit\":\"C-rate\"},\"interpolation\":\"bilinear\",\"out_of_range_behavior\":\"clamp_to_nearest\",\"axes\":{\"temperature_degC\":[0.0,10.0,25.0],\"soc_percent\":[0.0,50.0,100.0]},\"charge_limit_crate\":{\"description\":null,\"values\":[[0.1,0.2,0.3],[0.4,0.5,0.6],[0.7,0.8,0.9]]},\"discharge_limit_crate\":{\"description\":null,\"values\":[[0.1,0.2,0.3],[0.4,0.5,0.6],[0.7,0.8,0.9]]},\"hard_cutoffs\":{\"description\":null,\"charge_allowed_below_degC\":null,\"charge_allowed_above_degC\":27.5,\"discharge_allowed_below_degC\":-4.5,\"discharge_allowed_above_degC\":30.0}}"
+    "json": "{\"schema_version\":\"1.1\",\"battery_model\":\"small\",\"chemistry\":null,\"nominal_voltage_v\":null,\"scale_efficiency_curves\":false,\"efficiency_reference_capacity_wh\":null,\"nominal_capacity_wh\":null,\"max_charge_power_w\":null,\"max_discharge_power_w\":null,\"technical_min_soc_percent\":5.0,\"technical_max_soc_percent\":95.0,\"full_charge_interval_days\":null,\"full_charge_detect_percentage\":99,\"charge_efficiency\":{\"description\":null,\"c_rate\":[0.1,0.5,1.0],\"efficiency\":[0.9,0.95,0.92],\"interpolation\":\"linear\",\"out_of_range_behavior\":\"clamp_to_nearest\"},\"discharge_efficiency\":{\"description\":null,\"c_rate\":[0.1,0.5,1.0],\"efficiency\":[0.9,0.95,0.92],\"interpolation\":\"linear\",\"out_of_range_behavior\":\"clamp_to_nearest\"},\"units\":{\"temperature\":\"degC\",\"soc\":\"percent\",\"limit\":\"C-rate\"},\"interpolation\":\"bilinear\",\"out_of_range_behavior\":\"clamp_to_nearest\",\"axes\":{\"temperature_degC\":[0.0,10.0,25.0],\"soc_percent\":[0.0,50.0,100.0]},\"charge_limit_crate\":{\"description\":null,\"values\":[[0.1,0.2,0.3],[0.4,0.5,0.6],[0.7,0.8,0.9]]},\"discharge_limit_crate\":{\"description\":null,\"values\":[[0.1,0.2,0.3],[0.4,0.5,0.6],[0.7,0.8,0.9]]},\"hard_cutoffs\":{\"description\":null,\"charge_allowed_below_degC\":null,\"charge_allowed_above_degC\":27.5,\"discharge_allowed_below_degC\":-4.5,\"discharge_allowed_above_degC\":30.0}}"
    }
   },
   {
@@ -1338,6 +1358,8 @@
      "battery_model": "small",
      "chemistry": null,
      "nominal_voltage_v": {"$f64": "7ff0000000000000", "repr": "inf"},
+     "scale_efficiency_curves": false,
+     "efficiency_reference_capacity_wh": null,
      "nominal_capacity_wh": null,
      "max_charge_power_w": null,
      "max_discharge_power_w": null,
@@ -1461,6 +1483,8 @@
      "battery_model": "small",
      "chemistry": null,
      "nominal_voltage_v": {"$f64": "7ff0000000000000", "repr": "inf"},
+     "scale_efficiency_curves": false,
+     "efficiency_reference_capacity_wh": null,
      "nominal_capacity_wh": null,
      "max_charge_power_w": null,
      "max_discharge_power_w": null,
@@ -1579,7 +1603,7 @@
       "discharge_allowed_above_degC": {"$f64": "403e000000000000", "repr": "30.0"}
      }
     },
-    "json": "{\n  \"schema_version\": \"1.1\",\n  \"battery_model\": \"small\",\n  \"chemistry\": null,\n  \"nominal_voltage_v\": null,\n  \"nominal_capacity_wh\": null,\n  \"max_charge_power_w\": null,\n  \"max_discharge_power_w\": null,\n  \"technical_min_soc_percent\": 5.0,\n  \"technical_max_soc_percent\": 95.0,\n  \"full_charge_interval_days\": null,\n  \"full_charge_detect_percentage\": 99,\n  \"charge_efficiency\": {\n    \"description\": null,\n    \"c_rate\": [\n      0.1,\n      0.5,\n      1.0\n    ],\n    \"efficiency\": [\n      0.9,\n      0.95,\n      0.92\n    ],\n    \"interpolation\": \"linear\",\n    \"out_of_range_behavior\": \"clamp_to_nearest\"\n  },\n  \"discharge_efficiency\": {\n    \"description\": null,\n    \"c_rate\": [\n      0.1,\n      0.5,\n      1.0\n    ],\n    \"efficiency\": [\n      0.9,\n      0.95,\n      0.92\n    ],\n    \"interpolation\": \"linear\",\n    \"out_of_range_behavior\": \"clamp_to_nearest\"\n  },\n  \"units\": {\n    \"temperature\": \"degC\",\n    \"soc\": \"percent\",\n    \"limit\": \"C-rate\"\n  },\n  \"interpolation\": \"bilinear\",\n  \"out_of_range_behavior\": \"clamp_to_nearest\",\n  \"axes\": {\n    \"temperature_degC\": [\n      0.0,\n      10.0,\n      25.0\n    ],\n    \"soc_percent\": [\n      0.0,\n      50.0,\n      100.0\n    ]\n  },\n  \"charge_limit_crate\": {\n    \"description\": null,\n    \"values\": [\n      [\n        0.1,\n        0.2,\n        0.3\n      ],\n      [\n        0.4,\n        0.5,\n        0.6\n      ],\n      [\n        0.7,\n        0.8,\n        0.9\n      ]\n    ]\n  },\n  \"discharge_limit_crate\": {\n    \"description\": null,\n    \"values\": [\n      [\n        0.1,\n        0.2,\n        0.3\n      ],\n      [\n        0.4,\n        0.5,\n        0.6\n      ],\n      [\n        0.7,\n        0.8,\n        0.9\n      ]\n    ]\n  },\n  \"hard_cutoffs\": {\n    \"description\": null,\n    \"charge_allowed_below_degC\": null,\n    \"charge_allowed_above_degC\": 27.5,\n    \"discharge_allowed_below_degC\": -4.5,\n    \"discharge_allowed_above_degC\": 30.0\n  }\n}"
+    "json": "{\n  \"schema_version\": \"1.1\",\n  \"battery_model\": \"small\",\n  \"chemistry\": null,\n  \"nominal_voltage_v\": null,\n  \"scale_efficiency_curves\": false,\n  \"efficiency_reference_capacity_wh\": null,\n  \"nominal_capacity_wh\": null,\n  \"max_charge_power_w\": null,\n  \"max_discharge_power_w\": null,\n  \"technical_min_soc_percent\": 5.0,\n  \"technical_max_soc_percent\": 95.0,\n  \"full_charge_interval_days\": null,\n  \"full_charge_detect_percentage\": 99,\n  \"charge_efficiency\": {\n    \"description\": null,\n    \"c_rate\": [\n      0.1,\n      0.5,\n      1.0\n    ],\n    \"efficiency\": [\n      0.9,\n      0.95,\n      0.92\n    ],\n    \"interpolation\": \"linear\",\n    \"out_of_range_behavior\": \"clamp_to_nearest\"\n  },\n  \"discharge_efficiency\": {\n    \"description\": null,\n    \"c_rate\": [\n      0.1,\n      0.5,\n      1.0\n    ],\n    \"efficiency\": [\n      0.9,\n      0.95,\n      0.92\n    ],\n    \"interpolation\": \"linear\",\n    \"out_of_range_behavior\": \"clamp_to_nearest\"\n  },\n  \"units\": {\n    \"temperature\": \"degC\",\n    \"soc\": \"percent\",\n    \"limit\": \"C-rate\"\n  },\n  \"interpolation\": \"bilinear\",\n  \"out_of_range_behavior\": \"clamp_to_nearest\",\n  \"axes\": {\n    \"temperature_degC\": [\n      0.0,\n      10.0,\n      25.0\n    ],\n    \"soc_percent\": [\n      0.0,\n      50.0,\n      100.0\n    ]\n  },\n  \"charge_limit_crate\": {\n    \"description\": null,\n    \"values\": [\n      [\n        0.1,\n        0.2,\n        0.3\n      ],\n      [\n        0.4,\n        0.5,\n        0.6\n      ],\n      [\n        0.7,\n        0.8,\n        0.9\n      ]\n    ]\n  },\n  \"discharge_limit_crate\": {\n    \"description\": null,\n    \"values\": [\n      [\n        0.1,\n        0.2,\n        0.3\n      ],\n      [\n        0.4,\n        0.5,\n        0.6\n      ],\n      [\n        0.7,\n        0.8,\n        0.9\n      ]\n    ]\n  },\n  \"hard_cutoffs\": {\n    \"description\": null,\n    \"charge_allowed_below_degC\": null,\n    \"charge_allowed_above_degC\": 27.5,\n    \"discharge_allowed_below_degC\": -4.5,\n    \"discharge_allowed_above_degC\": 30.0\n  }\n}"
    }
   },
   {
@@ -1593,6 +1617,8 @@
     "python": {
      "schema_version": "1.0",
      "inverter_model": "inv",
+     "scale_efficiency_curves": false,
+     "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
      "nominal_power_w": null,
      "max_ac_charge_power_w": null,
      "ac_charge_limits_total_charge": false,
@@ -1631,6 +1657,8 @@
     "json_mode": {
      "schema_version": "1.0",
      "inverter_model": "inv",
+     "scale_efficiency_curves": false,
+     "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
      "nominal_power_w": null,
      "max_ac_charge_power_w": null,
      "ac_charge_limits_total_charge": false,
@@ -1666,7 +1694,7 @@
      },
      "power_derating": null
     },
-    "json": "{\"schema_version\":\"1.0\",\"inverter_model\":\"inv\",\"nominal_power_w\":null,\"max_ac_charge_power_w\":null,\"ac_charge_limits_total_charge\":false,\"dc_to_ac_efficiency\":{\"description\":null,\"load_fraction\":[0.05,0.5,1.0],\"efficiency\":[0.9,0.97,0.96]},\"ac_to_dc_efficiency\":{\"description\":null,\"load_fraction\":[0.05,0.5,1.0],\"efficiency\":[0.9,0.97,0.96]},\"power_derating\":null}"
+    "json": "{\"schema_version\":\"1.0\",\"inverter_model\":\"inv\",\"scale_efficiency_curves\":false,\"standby_power_w\":0.0,\"nominal_power_w\":null,\"max_ac_charge_power_w\":null,\"ac_charge_limits_total_charge\":false,\"dc_to_ac_efficiency\":{\"description\":null,\"load_fraction\":[0.05,0.5,1.0],\"efficiency\":[0.9,0.97,0.96]},\"ac_to_dc_efficiency\":{\"description\":null,\"load_fraction\":[0.05,0.5,1.0],\"efficiency\":[0.9,0.97,0.96]},\"power_derating\":null}"
    }
   },
   {
@@ -1680,6 +1708,8 @@
     "python": {
      "schema_version": "1.0",
      "inverter_model": "inv",
+     "scale_efficiency_curves": false,
+     "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
      "nominal_power_w": null,
      "max_ac_charge_power_w": null,
      "ac_charge_limits_total_charge": false,
@@ -1718,6 +1748,8 @@
     "json_mode": {
      "schema_version": "1.0",
      "inverter_model": "inv",
+     "scale_efficiency_curves": false,
+     "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
      "nominal_power_w": null,
      "max_ac_charge_power_w": null,
      "ac_charge_limits_total_charge": false,
@@ -1753,7 +1785,7 @@
      },
      "power_derating": null
     },
-    "json": "{\n  \"schema_version\": \"1.0\",\n  \"inverter_model\": \"inv\",\n  \"nominal_power_w\": null,\n  \"max_ac_charge_power_w\": null,\n  \"ac_charge_limits_total_charge\": false,\n  \"dc_to_ac_efficiency\": {\n    \"description\": null,\n    \"load_fraction\": [\n      0.05,\n      0.5,\n      1.0\n    ],\n    \"efficiency\": [\n      0.9,\n      0.97,\n      0.96\n    ]\n  },\n  \"ac_to_dc_efficiency\": {\n    \"description\": null,\n    \"load_fraction\": [\n      0.05,\n      0.5,\n      1.0\n    ],\n    \"efficiency\": [\n      0.9,\n      0.97,\n      0.96\n    ]\n  },\n  \"power_derating\": null\n}"
+    "json": "{\n  \"schema_version\": \"1.0\",\n  \"inverter_model\": \"inv\",\n  \"scale_efficiency_curves\": false,\n  \"standby_power_w\": 0.0,\n  \"nominal_power_w\": null,\n  \"max_ac_charge_power_w\": null,\n  \"ac_charge_limits_total_charge\": false,\n  \"dc_to_ac_efficiency\": {\n    \"description\": null,\n    \"load_fraction\": [\n      0.05,\n      0.5,\n      1.0\n    ],\n    \"efficiency\": [\n      0.9,\n      0.97,\n      0.96\n    ]\n  },\n  \"ac_to_dc_efficiency\": {\n    \"description\": null,\n    \"load_fraction\": [\n      0.05,\n      0.5,\n      1.0\n    ],\n    \"efficiency\": [\n      0.9,\n      0.97,\n      0.96\n    ]\n  },\n  \"power_derating\": null\n}"
    }
   },
   {
@@ -1767,6 +1799,8 @@
     "python": {
      "schema_version": "1.0",
      "inverter_model": "inv",
+     "scale_efficiency_curves": false,
+     "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
      "nominal_power_w": {"$f64": "40c3880000000000", "repr": "10000.0"},
      "max_ac_charge_power_w": null,
      "ac_charge_limits_total_charge": false,
@@ -1817,6 +1851,8 @@
     "json_mode": {
      "schema_version": "1.0",
      "inverter_model": "inv",
+     "scale_efficiency_curves": false,
+     "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
      "nominal_power_w": {"$f64": "40c3880000000000", "repr": "10000.0"},
      "max_ac_charge_power_w": null,
      "ac_charge_limits_total_charge": false,
@@ -1864,7 +1900,7 @@
       ]
      }
     },
-    "json": "{\"schema_version\":\"1.0\",\"inverter_model\":\"inv\",\"nominal_power_w\":10000.0,\"max_ac_charge_power_w\":null,\"ac_charge_limits_total_charge\":false,\"dc_to_ac_efficiency\":{\"description\":null,\"load_fraction\":[0.05,0.5,1.0],\"efficiency\":[0.9,0.97,0.96]},\"ac_to_dc_efficiency\":{\"description\":null,\"load_fraction\":[0.05,0.5,1.0],\"efficiency\":[0.9,0.97,0.96]},\"power_derating\":{\"description\":null,\"temperature_degC\":[45.0,60.0],\"power_fraction\":[1.0,0.5]}}"
+    "json": "{\"schema_version\":\"1.0\",\"inverter_model\":\"inv\",\"scale_efficiency_curves\":false,\"standby_power_w\":0.0,\"nominal_power_w\":10000.0,\"max_ac_charge_power_w\":null,\"ac_charge_limits_total_charge\":false,\"dc_to_ac_efficiency\":{\"description\":null,\"load_fraction\":[0.05,0.5,1.0],\"efficiency\":[0.9,0.97,0.96]},\"ac_to_dc_efficiency\":{\"description\":null,\"load_fraction\":[0.05,0.5,1.0],\"efficiency\":[0.9,0.97,0.96]},\"power_derating\":{\"description\":null,\"temperature_degC\":[45.0,60.0],\"power_fraction\":[1.0,0.5]}}"
    }
   },
   {
@@ -1878,6 +1914,8 @@
     "python": {
      "schema_version": "1.0",
      "inverter_model": "inv",
+     "scale_efficiency_curves": false,
+     "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
      "nominal_power_w": {"$f64": "40c3880000000000", "repr": "10000.0"},
      "max_ac_charge_power_w": null,
      "ac_charge_limits_total_charge": false,
@@ -1928,6 +1966,8 @@
     "json_mode": {
      "schema_version": "1.0",
      "inverter_model": "inv",
+     "scale_efficiency_curves": false,
+     "standby_power_w": {"$f64": "0000000000000000", "repr": "0.0"},
      "nominal_power_w": {"$f64": "40c3880000000000", "repr": "10000.0"},
      "max_ac_charge_power_w": null,
      "ac_charge_limits_total_charge": false,
@@ -1975,7 +2015,7 @@
       ]
      }
     },
-    "json": "{\n  \"schema_version\": \"1.0\",\n  \"inverter_model\": \"inv\",\n  \"nominal_power_w\": 10000.0,\n  \"max_ac_charge_power_w\": null,\n  \"ac_charge_limits_total_charge\": false,\n  \"dc_to_ac_efficiency\": {\n    \"description\": null,\n    \"load_fraction\": [\n      0.05,\n      0.5,\n      1.0\n    ],\n    \"efficiency\": [\n      0.9,\n      0.97,\n      0.96\n    ]\n  },\n  \"ac_to_dc_efficiency\": {\n    \"description\": null,\n    \"load_fraction\": [\n      0.05,\n      0.5,\n      1.0\n    ],\n    \"efficiency\": [\n      0.9,\n      0.97,\n      0.96\n    ]\n  },\n  \"power_derating\": {\n    \"description\": null,\n    \"temperature_degC\": [\n      45.0,\n      60.0\n    ],\n    \"power_fraction\": [\n      1.0,\n      0.5\n    ]\n  }\n}"
+    "json": "{\n  \"schema_version\": \"1.0\",\n  \"inverter_model\": \"inv\",\n  \"scale_efficiency_curves\": false,\n  \"standby_power_w\": 0.0,\n  \"nominal_power_w\": 10000.0,\n  \"max_ac_charge_power_w\": null,\n  \"ac_charge_limits_total_charge\": false,\n  \"dc_to_ac_efficiency\": {\n    \"description\": null,\n    \"load_fraction\": [\n      0.05,\n      0.5,\n      1.0\n    ],\n    \"efficiency\": [\n      0.9,\n      0.97,\n      0.96\n    ]\n  },\n  \"ac_to_dc_efficiency\": {\n    \"description\": null,\n    \"load_fraction\": [\n      0.05,\n      0.5,\n      1.0\n    ],\n    \"efficiency\": [\n      0.9,\n      0.97,\n      0.96\n    ]\n  },\n  \"power_derating\": {\n    \"description\": null,\n    \"temperature_degC\": [\n      45.0,\n      60.0\n    ],\n    \"power_fraction\": [\n      1.0,\n      0.5\n    ]\n  }\n}"
    }
   },
   {

@@ -1,6 +1,6 @@
 """Golden cases of ``Series.groupby`` and ``Series.rolling`` as the reference uses them.
 
-pandas 3.1.1 with numpy 2.4.6, as the reference environment holds it
+pandas 3.1.2 with numpy 2.4.6, as the reference environment holds it
 (``rust/crates/eos-pandas``). Every recorded function takes and returns the plain forms
 of ``parity/pandascodec.py``.
 

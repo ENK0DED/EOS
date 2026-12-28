@@ -4,22 +4,22 @@
  "function": "parity.targets.numeric:numpy_sum_nd",
  "description": "Sums and means of float64 arrays of several dimensions without an axis, in layouts whose sum is not that of a copy in C order. numpy walks the memory, the axis with the smallest stride innermost, and joins axes that one stride walks. Fortran order is then one stride over the elements in another order than the index. Where several strides are left (gaps between the rows or columns, a transposed view of such, a broadcast row), numpy copies through its buffer if the rows that are left are short (up to 4096 values), in chunks of whole rows, and adds row by row otherwise. Values of numpy default_rng(20261220) whose sum differs from that of a copy in C order, except for \"every second of 10000 columns\" and \"one dimension, every third value\", which one stride walks in the order of the index. The call \"two rows with a gap, added as one chunk\" holds two rows with a gap: a chunk of both rows fills the buffer as well as one row does for one stride, and numpy takes the larger chunk, so the sum is that of the copy and not the sum row by row. The call \"windows of three values that overlap\" holds two axes of one stride: numpy keeps the order of the axes and adds window after window. The calls after it: arrays without elements (sum 0.0, mean NaN), and an axis of one element whose stride numpy does not read. Without that stride one stride walks the 9000 values and their sum is that of the copy; with it they would be added in chunks of 8192, which gives another sum.",
  "reference": {
-  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
   "python": "3.13.13",
-  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "lock": "f4308e1a7c924b50e665dd134cec9d59c572392790a48d5d74553b9fb1c0676f",
   "libraries": {
    "numpy": "2.4.6",
    "numba": "0.68.1",
    "llvmlite": "0.50.0",
    "scipy": "1.17.1",
-   "pandas": "3.1.1",
+   "pandas": "3.1.2",
    "scikit-learn": "1.9.1",
    "statsmodels": "0.15.0",
-   "pvlib": "0.16.1",
+   "pvlib": "0.16.2",
    "pendulum": "3.3.0",
    "pydantic": "2.14.4",
    "pydantic-core": "2.50.5",
-   "fastapi": "0.162.0"
+   "fastapi": "0.168.4"
   },
   "platform": {
    "system": "Linux",

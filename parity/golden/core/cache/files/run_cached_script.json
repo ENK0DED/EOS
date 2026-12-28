@@ -4,22 +4,22 @@
  "function": "parity.targets.corecache:run_cached_script",
  "description": "cache_in_file: the key of the arguments, the control parameters of a call, read and write failures, key_context with key_context_hold and the cap of its states.",
  "reference": {
-  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
   "python": "3.13.13",
-  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "lock": "f4308e1a7c924b50e665dd134cec9d59c572392790a48d5d74553b9fb1c0676f",
   "libraries": {
    "numpy": "2.4.6",
    "numba": "0.68.1",
    "llvmlite": "0.50.0",
    "scipy": "1.17.1",
-   "pandas": "3.1.1",
+   "pandas": "3.1.2",
    "scikit-learn": "1.9.1",
    "statsmodels": "0.15.0",
-   "pvlib": "0.16.1",
+   "pvlib": "0.16.2",
    "pendulum": "3.3.0",
    "pydantic": "2.14.4",
    "pydantic-core": "2.50.5",
-   "fastapi": "0.162.0"
+   "fastapi": "0.168.4"
   },
   "platform": {
    "system": "Linux",
@@ -227,7 +227,7 @@
       },
       "reads": 1,
       "logs": [
-       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: True, item: (0, b'\\x80\\x04\\x951\\x00\\x00\\x00\\x00\\x00\\x00')..."],
+       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: True"],
        ["DEBUG", "Used cache file for function: cached_compute"]
       ]
      },
@@ -238,7 +238,7 @@
       },
       "reads": 2,
       "logs": [
-       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x951\\x00\\x00\\x00\\x00\\x00\\x00')..."],
+       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False"],
        ["DEBUG", "Created cache file for function: cached_compute"]
       ]
      },
@@ -249,8 +249,8 @@
       },
       "reads": 2,
       "logs": [
-       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x951\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x951\\x00\\x00\\x00\\x00\\x00\\x00')..."],
+       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False"],
        ["DEBUG", "Created cache file for function: cached_compute"]
       ]
      },
@@ -261,9 +261,9 @@
       },
       "reads": 1,
       "logs": [
-       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x951\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x951\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: True, item: (0, b'\\x80\\x04\\x95C\\x00\\x00\\x00\\x00\\x00\\x00')..."],
+       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: True"],
        ["DEBUG", "Used cache file for function: cached_compute"]
       ]
      },
@@ -274,9 +274,9 @@
       },
       "reads": 2,
       "logs": [
-       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x951\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x951\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95C\\x00\\x00\\x00\\x00\\x00\\x00')..."],
+       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False"],
        ["DEBUG", "Created cache file for function: cached_compute"]
       ]
      },
@@ -287,10 +287,10 @@
       },
       "reads": 2,
       "logs": [
-       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x951\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x951\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95C\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95?\\x00\\x00\\x00\\x00\\x00\\x00')..."],
+       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False"],
        ["DEBUG", "Created cache file for function: cached_compute"]
       ]
      },
@@ -301,11 +301,11 @@
       },
       "reads": 2,
       "logs": [
-       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x951\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x951\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95C\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95?\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95?\\x00\\x00\\x00\\x00\\x00\\x00')..."],
+       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False"],
        ["DEBUG", "Created cache file for function: cached_compute"]
       ]
      },
@@ -319,14 +319,14 @@
        "calls": 1,
        "repr": "[1, 7]"
       },
-      "reads": 3,
+      "reads": 2,
       "logs": [
-       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x951\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x951\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95C\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95?\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95?\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95B\\x00\\x00\\x00\\x00\\x00\\x00')..."],
+       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
        ["DEBUG", "Created cache file for function: cached_ttl"]
       ]
      },
@@ -337,13 +337,13 @@
       },
       "reads": 2,
       "logs": [
-       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x951\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x951\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95C\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95?\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95?\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95B\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: True, item: (0, b'\\x80\\x04\\x95\\t\\x00\\x00\\x00\\x00\\x00\\x00')..."],
+       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: True"],
        ["DEBUG", "Used cache file for function: cached_ttl"]
       ]
      },
@@ -352,15 +352,15 @@
        "calls": 1,
        "repr": "[1, 8]"
       },
-      "reads": 4,
+      "reads": 3,
       "logs": [
-       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x951\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x951\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95C\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95?\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95?\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95B\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\t\\x00\\x00\\x00\\x00\\x00\\x00')..."],
+       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
        ["DEBUG", "Created cache file for function: cached_ttl"]
       ]
      },
@@ -371,14 +371,14 @@
       },
       "reads": 3,
       "logs": [
-       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x951\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x951\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95C\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95?\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95?\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95B\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\t\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: True, item: (0, b'\\x80\\x04\\x95\\t\\x00\\x00\\x00\\x00\\x00\\x00')..."],
+       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: True"],
        ["DEBUG", "Used cache file for function: cached_ttl"]
       ]
      },
@@ -389,14 +389,14 @@
       },
       "reads": 3,
       "logs": [
-       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x951\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x951\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95C\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95?\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95?\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95B\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\t\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: True, item: (0, b'\\x80\\x04\\x95\\t\\x00\\x00\\x00\\x00\\x00\\x00')..."],
+       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: True"],
        ["DEBUG", "Used cache file for function: cached_ttl"]
       ]
      },
@@ -407,14 +407,14 @@
       },
       "reads": 3,
       "logs": [
-       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x951\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x951\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95C\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95?\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95?\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95B\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\t\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: True, item: (0, b'\\x80\\x04\\x95\\t\\x00\\x00\\x00\\x00\\x00\\x00')..."],
+       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: True"],
        ["DEBUG", "Used cache file for function: cached_ttl"]
       ]
      },
@@ -425,12 +425,12 @@
       },
       "reads": 2,
       "logs": [
-       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x951\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x951\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95C\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95?\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95?\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95B\\x00\\x00\\x00\\x00\\x00\\x00')..."],
+       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False"],
        ["DEBUG", "Created cache file for function: _wrapped_inner"]
       ]
      },
@@ -441,13 +441,13 @@
       },
       "reads": 2,
       "logs": [
-       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x951\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x951\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95C\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95?\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95?\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95B\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\x0f\\x00\\x00\\x00\\x00\\x00\\x00')..."],
+       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False"],
        ["DEBUG", "Created cache file for function: _wrapped_inner"]
       ]
      },
@@ -458,14 +458,14 @@
       },
       "reads": 2,
       "logs": [
-       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x951\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x951\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95C\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95?\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95?\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95B\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\x0f\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\x14\\x00\\x00\\x00\\x00\\x00\\x00')..."],
+       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False"],
        ["DEBUG", "Created cache file for function: _wrapped_inner"]
       ]
      },
@@ -476,15 +476,15 @@
       },
       "reads": 1,
       "logs": [
-       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x951\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x951\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95C\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95?\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95?\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95B\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\x0f\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\x14\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: True, item: (0, b'\\x80\\x04\\x95\\x11\\x00\\x00\\x00\\x00\\x00\\x00')..."],
+       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: True"],
        ["DEBUG", "Used cache file for function: _wrapped_inner"]
       ]
      },
@@ -604,19 +604,19 @@
        "calls": 1,
        "repr": "[1, 1]"
       },
+      "reads": 2,
+      "logs": [
+       ["DEBUG", "Created cache file for function: cached_ttl"]
+      ]
+     },
+     {
+      "result": {
+       "calls": 1,
+       "repr": "[1, 2]"
+      },
       "reads": 3,
       "logs": [
-       ["DEBUG", "Created cache file for function: cached_ttl"]
-      ]
-     },
-     {
-      "result": {
-       "calls": 1,
-       "repr": "[1, 2]"
-      },
-      "reads": 4,
-      "logs": [
-       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: True, item: (0, b'\\x80\\x04\\x95\\t\\x00\\x00\\x00\\x00\\x00\\x00')..."],
+       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: True"],
        ["DEBUG", "Created cache file for function: cached_ttl"]
       ]
      },
@@ -627,7 +627,7 @@
       },
       "reads": 2,
       "logs": [
-       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: True, item: (0, b'\\x80\\x04\\x95\\t\\x00\\x00\\x00\\x00\\x00\\x00')..."],
+       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: True"],
        ["DEBUG", "Used cache file for function: cached_ttl"]
       ]
      },
@@ -638,7 +638,7 @@
       },
       "reads": 2,
       "logs": [
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: True, item: (0, b'\\x80\\x04\\x95\\t\\x00\\x00\\x00\\x00\\x00\\x00')..."],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: True"],
        ["DEBUG", "Used cache file for function: cached_ttl"]
       ]
      },
@@ -659,7 +659,7 @@
       },
       "reads": 0,
       "logs": [
-       ["DEBUG", "Search: ttl:None, until:2024-06-15 18:00:00+00:00, at:None, before:None -> hit: True, item: (0, b'\\x80\\x04\\x95\\t\\x00\\x00\\x00\\x00\\x00\\x00')..."],
+       ["DEBUG", "Search: ttl:None, until:2024-06-15 18:00:00+00:00, at:None, before:None -> hit: True"],
        ["DEBUG", "Used cache file for function: cached_ttl"]
       ]
      },
@@ -680,7 +680,7 @@
       },
       "reads": 1,
       "logs": [
-       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: True, item: (0, b'\\x80\\x04\\x95\\t\\x00\\x00\\x00\\x00\\x00\\x00')..."],
+       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: True"],
        ["DEBUG", "Used cache file for function: cached_ttl"]
       ]
      },
@@ -691,7 +691,7 @@
       },
       "reads": 2,
       "logs": [
-       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: True, item: (0, b'\\x80\\x04\\x95\\t\\x00\\x00\\x00\\x00\\x00\\x00')..."],
+       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: True"],
        ["DEBUG", "Used cache file for function: cached_ttl"]
       ]
      },
@@ -707,7 +707,7 @@
       },
       "reads": 1,
       "logs": [
-       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 12:20:30.123456+00:00, before:None -> hit: True, item: (0, b'\\x80\\x04\\x95\\t\\x00\\x00\\x00\\x00\\x00\\x00')..."],
+       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 12:20:30.123456+00:00, before:None -> hit: True"],
        ["DEBUG", "Used cache file for function: cached_ttl"]
       ]
      },
@@ -718,7 +718,7 @@
       },
       "reads": 1,
       "logs": [
-       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 12:20:30.123456+00:00, before:None -> hit: True, item: (0, b'\\x80\\x04\\x95\\t\\x00\\x00\\x00\\x00\\x00\\x00')..."],
+       ["DEBUG", "Search: ttl:1 hour, until:None, at:2024-06-15 12:20:30.123456+00:00, before:None -> hit: True"],
        ["DEBUG", "Used cache file for function: cached_ttl"]
       ]
      },
@@ -866,7 +866,7 @@
       },
       "reads": 1,
       "logs": [
-       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: True, item: (0, 'text a 1')..."],
+       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: True"],
        ["DEBUG", "Used cache file for function: cached_text"]
       ]
      },
@@ -877,11 +877,11 @@
       },
       "reads": 3,
       "logs": [
-       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False, item: (0, 'text a 1')..."],
+       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False"],
        ["DEBUG", "Created cache file for function: cached_text"],
        ["INFO", "Write failed: write() argument must be str, not int"],
-       ["DEBUG", "Search: ttl:None, until:None, at:None, before:2024-06-16 00:00:00+00:00 -> hit: False, item: (0, 'text a 1')..."],
-       ["DEBUG", "Search: ttl:None, until:None, at:None, before:2024-06-16 00:00:00+00:00 -> hit: True, item: (0, '')..."],
+       ["DEBUG", "Search: ttl:None, until:None, at:None, before:2024-06-16 00:00:00+00:00 -> hit: False"],
+       ["DEBUG", "Search: ttl:None, until:None, at:None, before:2024-06-16 00:00:00+00:00 -> hit: True"],
        ["DEBUG", "Deleted cache file: {dir}/cache/{tmp0}.txt"]
       ]
      },
@@ -892,11 +892,11 @@
       },
       "reads": 3,
       "logs": [
-       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False, item: (0, 'text a 1')..."],
+       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False"],
        ["DEBUG", "Created cache file for function: cached_text"],
        ["INFO", "Write failed: write() argument must be str, not int"],
-       ["DEBUG", "Search: ttl:None, until:None, at:None, before:2024-06-16 00:00:00+00:00 -> hit: False, item: (0, 'text a 1')..."],
-       ["DEBUG", "Search: ttl:None, until:None, at:None, before:2024-06-16 00:00:00+00:00 -> hit: True, item: (0, '')..."],
+       ["DEBUG", "Search: ttl:None, until:None, at:None, before:2024-06-16 00:00:00+00:00 -> hit: False"],
+       ["DEBUG", "Search: ttl:None, until:None, at:None, before:2024-06-16 00:00:00+00:00 -> hit: True"],
        ["DEBUG", "Deleted cache file: {dir}/cache/{tmp1}.txt"]
       ]
      },
@@ -904,7 +904,7 @@
       "raises": ["ValueError", "fail 1"],
       "reads": 1,
       "logs": [
-       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False, item: (0, 'text a 1')..."]
+       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False"]
       ]
      },
      {
@@ -914,11 +914,11 @@
       },
       "reads": 3,
       "logs": [
-       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False, item: (0, 'text a 1')..."],
+       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False"],
        ["DEBUG", "Created cache file for function: cached_deep"],
        ["INFO", "Write failed: maximum recursion depth exceeded while pickling an object"],
-       ["DEBUG", "Search: ttl:None, until:None, at:None, before:2024-06-16 00:00:00+00:00 -> hit: False, item: (0, 'text a 1')..."],
-       ["DEBUG", "Search: ttl:None, until:None, at:None, before:2024-06-16 00:00:00+00:00 -> hit: True, item: (0, b'')..."],
+       ["DEBUG", "Search: ttl:None, until:None, at:None, before:2024-06-16 00:00:00+00:00 -> hit: False"],
+       ["DEBUG", "Search: ttl:None, until:None, at:None, before:2024-06-16 00:00:00+00:00 -> hit: True"],
        ["DEBUG", "Deleted cache file: {dir}/cache/{tmp2}"]
       ]
      },
@@ -929,11 +929,11 @@
       },
       "reads": 3,
       "logs": [
-       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False, item: (0, 'text a 1')..."],
+       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False"],
        ["DEBUG", "Created cache file for function: cached_deep"],
        ["INFO", "Write failed: maximum recursion depth exceeded while pickling an object"],
-       ["DEBUG", "Search: ttl:None, until:None, at:None, before:2024-06-16 00:00:00+00:00 -> hit: False, item: (0, 'text a 1')..."],
-       ["DEBUG", "Search: ttl:None, until:None, at:None, before:2024-06-16 00:00:00+00:00 -> hit: True, item: (0, b'')..."],
+       ["DEBUG", "Search: ttl:None, until:None, at:None, before:2024-06-16 00:00:00+00:00 -> hit: False"],
+       ["DEBUG", "Search: ttl:None, until:None, at:None, before:2024-06-16 00:00:00+00:00 -> hit: True"],
        ["DEBUG", "Deleted cache file: {dir}/cache/{tmp3}"]
       ]
      },
@@ -944,7 +944,7 @@
       },
       "reads": 2,
       "logs": [
-       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False, item: (0, 'text a 1')..."],
+       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False"],
        ["DEBUG", "Created cache file for function: cached_deep"]
       ]
      },
@@ -955,8 +955,8 @@
       },
       "reads": 1,
       "logs": [
-       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False, item: (0, 'text a 1')..."],
-       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: True, item: (0, b'\\x80\\x04\\x95\\x0c\\x00\\x00\\x00\\x00\\x00\\x00')..."],
+       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: True"],
        ["DEBUG", "Used cache file for function: cached_deep"]
       ]
      },
@@ -967,8 +967,8 @@
       },
       "reads": 2,
       "logs": [
-       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False, item: (0, 'text a 1')..."],
-       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\x0c\\x00\\x00\\x00\\x00\\x00\\x00')..."],
+       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False"],
        ["DEBUG", "Created cache file for function: cached_compute"]
       ]
      },
@@ -989,9 +989,9 @@
       },
       "reads": 2,
       "logs": [
-       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False, item: (0, 'junk')..."],
-       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False, item: (0, b'junk')..."],
-       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: True, item: (0, b'junk')..."],
+       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: True"],
        ["DEBUG", "Used cache file for function: cached_compute"],
        ["INFO", "Read failed: pickle data was truncated"],
        ["DEBUG", "Created cache file for function: cached_compute"]
@@ -1004,9 +1004,9 @@
       },
       "reads": 1,
       "logs": [
-       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False, item: (0, 'junk')..."],
-       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False, item: (0, b'junk')..."],
-       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: True, item: (0, b'\\x80\\x04\\x951\\x00\\x00\\x00\\x00\\x00\\x00')..."],
+       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: True"],
        ["DEBUG", "Used cache file for function: cached_compute"]
       ]
      },
@@ -1017,7 +1017,7 @@
       },
       "reads": 1,
       "logs": [
-       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: True, item: (0, 'junk')..."],
+       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: True"],
        ["DEBUG", "Used cache file for function: cached_text"]
       ]
      },
@@ -1028,8 +1028,8 @@
       },
       "reads": 2,
       "logs": [
-       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False, item: (0, 'junk')..."],
-       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: True, item: (0, b'junk')..."],
+       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: True"],
        ["DEBUG", "Used cache file for function: cached_deep"],
        ["INFO", "Read failed: pickle data was truncated"],
        ["DEBUG", "Created cache file for function: cached_deep"]
@@ -1052,9 +1052,9 @@
       },
       "reads": 2,
       "logs": [
-       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False, item: (0, 'a longer t')..."],
-       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False, item: (0, b'a longer t')..."],
-       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: True, item: (0, b'a longer t')..."],
+       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: True"],
        ["DEBUG", "Used cache file for function: cached_compute"],
        ["INFO", "Read failed: unpickling stack underflow"],
        ["DEBUG", "Created cache file for function: cached_compute"]
@@ -1067,14 +1067,14 @@
       },
       "reads": 1,
       "logs": [
-       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False, item: (0, 'a longer t')..."],
-       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False, item: (0, b'a longer t')..."],
-       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: True, item: (0, b'\\x80\\x04\\x951\\x00\\x00\\x00\\x00\\x00\\x00')..."],
+       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: True"],
        ["DEBUG", "Used cache file for function: cached_compute"]
       ]
      },
      {
-      "result": ["61206c6f6e6765722074657874207468616e20746865207069636b6c65733a207878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878", "61206c6f6e6765722074657874207468616e20746865207069636b6c65733a207878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878", "80049531000000000000007d94288c0178944b078c0179944b028c047265737494298c04666c616794898c056578747261947d948c016e944b0b752e"],
+      "result": ["", "", "80049531000000000000007d94288c0178944b078c0179944b028c047265737494298c04666c616794898c056578747261947d948c016e944b0b752e"],
       "reads": 0,
       "logs": []
      }
@@ -1217,7 +1217,7 @@
        "calls": 1,
        "repr": "[1, 'a', 1]"
       },
-      "reads": 3,
+      "reads": 2,
       "logs": [
        ["DEBUG", "Created cache file for function: cached_context"]
       ]
@@ -1229,7 +1229,7 @@
       },
       "reads": 2,
       "logs": [
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: True, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: True"],
        ["DEBUG", "Used cache file for function: cached_context"]
       ]
      },
@@ -1243,9 +1243,9 @@
        "calls": 1,
        "repr": "[1, 'b', 2]"
       },
-      "reads": 5,
+      "reads": 4,
       "logs": [
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
        ["DEBUG", "Created cache file for function: cached_context"]
       ]
      },
@@ -1261,8 +1261,8 @@
       },
       "reads": 4,
       "logs": [
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: True, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: True"],
        ["INFO", "cached_context: changed settings apply from 2024-06-15T11:20:30.123456Z on; the cached result of the previous settings is used until then."],
        ["DEBUG", "Used cache file for function: cached_context"]
       ]
@@ -1274,8 +1274,8 @@
       },
       "reads": 4,
       "logs": [
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: True, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: True"],
        ["DEBUG", "Used cache file for function: cached_context"]
       ]
      },
@@ -1291,8 +1291,8 @@
       },
       "reads": 3,
       "logs": [
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: True, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: True"],
        ["DEBUG", "Used cache file for function: cached_context"]
       ]
      },
@@ -1308,8 +1308,8 @@
       },
       "reads": 4,
       "logs": [
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: True, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: True"],
        ["INFO", "cached_context: changed settings apply from 2024-06-15T11:20:30.123456Z on; the cached result of the previous settings is used until then."],
        ["DEBUG", "Used cache file for function: cached_context"]
       ]
@@ -1324,10 +1324,10 @@
        "calls": 1,
        "repr": "[1, 'c', 3]"
       },
-      "reads": 7,
+      "reads": 6,
       "logs": [
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 11:21:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 11:21:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 11:21:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 11:21:30.123456+00:00, before:None -> hit: False"],
        ["DEBUG", "Created cache file for function: cached_context"]
       ]
      },
@@ -1348,9 +1348,9 @@
       },
       "reads": 5,
       "logs": [
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 11:22:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 11:22:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 11:22:30.123456+00:00, before:None -> hit: True, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 11:22:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 11:22:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 11:22:30.123456+00:00, before:None -> hit: True"],
        ["INFO", "cached_context: changed settings apply from 2024-06-15T12:21:30.123456Z on; the cached result of the previous settings is used until then."],
        ["DEBUG", "Used cache file for function: cached_context"]
       ]
@@ -1360,11 +1360,11 @@
        "calls": 1,
        "repr": "[1, 'd', 4]"
       },
-      "reads": 7,
+      "reads": 6,
       "logs": [
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 11:22:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 11:22:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 11:22:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 11:22:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 11:22:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 11:22:30.123456+00:00, before:None -> hit: False"],
        ["DEBUG", "Created cache file for function: cached_context"]
       ]
      },
@@ -1383,7 +1383,7 @@
        "calls": 1,
        "repr": "[1, 'e', 5]"
       },
-      "reads": 5,
+      "reads": 4,
       "logs": [
        ["DEBUG", "Created cache file for function: cached_context"]
       ]
@@ -1405,7 +1405,7 @@
       },
       "reads": 3,
       "logs": [
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 14:21:30.123456+00:00, before:None -> hit: True, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 14:21:30.123456+00:00, before:None -> hit: True"],
        ["INFO", "cached_context: changed settings apply from 2024-06-15T15:20:30.123456Z on; the cached result of the previous settings is used until then."],
        ["DEBUG", "Used cache file for function: cached_context"]
       ]
@@ -1425,9 +1425,9 @@
        "calls": 1,
        "repr": "[1, 'g', 6]"
       },
-      "reads": 6,
+      "reads": 5,
       "logs": [
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 14:21:30.123456+00:00, before:None -> hit: True, item: (0, b'junk')..."],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 14:21:30.123456+00:00, before:None -> hit: True"],
        ["INFO", "cached_context: changed settings apply from 2024-06-15T15:20:30.123456Z on; the cached result of the previous settings is used until then."],
        ["DEBUG", "Used cache file for function: cached_context"],
        ["INFO", "Read failed: pickle data was truncated"],
@@ -1441,8 +1441,8 @@
       },
       "reads": 3,
       "logs": [
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 14:21:30.123456+00:00, before:None -> hit: False, item: (0, b'junk')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 14:21:30.123456+00:00, before:None -> hit: True, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 14:21:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 14:21:30.123456+00:00, before:None -> hit: True"],
        ["DEBUG", "Used cache file for function: cached_context"]
       ]
      },
@@ -1468,7 +1468,7 @@
        "calls": 1,
        "repr": "[1, 'h', 7]"
       },
-      "reads": 3,
+      "reads": 2,
       "logs": [
        ["DEBUG", "Created cache file for function: cached_context"]
       ]
@@ -1550,7 +1550,7 @@
       },
       "reads": 1,
       "logs": [
-       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: True, item: (0, 'a')..."],
+       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: True"],
        ["DEBUG", "Used cache file for function: cached_reset"]
       ]
      },
@@ -1571,11 +1571,11 @@
       },
       "reads": 3,
       "logs": [
-       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False, item: (0, 'a')..."],
-       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False, item: (0, b'\\x00')..."],
+       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:None, until:None, at:2024-06-15 23:59:59.999999+00:00, before:None -> hit: False"],
        ["DEBUG", "Created cache file for function: cached_reset"],
        ["INFO", "Write failed: write() argument must be str, not int"],
-       ["DEBUG", "Search: ttl:None, until:None, at:None, before:2024-06-16 00:00:00+00:00 -> hit: True, item: (0, '')..."],
+       ["DEBUG", "Search: ttl:None, until:None, at:None, before:2024-06-16 00:00:00+00:00 -> hit: True"],
        ["DEBUG", "Deleted cache file: {dir}/cache/{tmp0}.txt"]
       ]
      },
@@ -1638,7 +1638,7 @@
        "calls": 1,
        "repr": "[5, 'a', 1]"
       },
-      "reads": 3,
+      "reads": 2,
       "logs": [
        ["DEBUG", "Created cache file for function: cached_context"]
       ]
@@ -1653,9 +1653,9 @@
        "calls": 1,
        "repr": "[5, 'b', 2]"
       },
-      "reads": 5,
+      "reads": 4,
       "logs": [
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
        ["DEBUG", "Created cache file for function: cached_context"]
       ]
      },
@@ -1676,8 +1676,8 @@
       },
       "reads": 4,
       "logs": [
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 11:20:30.123455+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 11:20:30.123455+00:00, before:None -> hit: True, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 11:20:30.123455+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 11:20:30.123455+00:00, before:None -> hit: True"],
        ["INFO", "cached_context: changed settings apply from 2024-06-15T11:20:30.123456Z on; the cached result of the previous settings is used until then."],
        ["DEBUG", "Used cache file for function: cached_context"]
       ]
@@ -1692,10 +1692,10 @@
        "calls": 1,
        "repr": "[5, 'c', 3]"
       },
-      "reads": 7,
+      "reads": 6,
       "logs": [
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 11:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 11:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 11:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 11:20:30.123456+00:00, before:None -> hit: False"],
        ["DEBUG", "Created cache file for function: cached_context"]
       ]
      }
@@ -1762,7 +1762,7 @@
        "calls": 1,
        "repr": "[0, 'a', 1]"
       },
-      "reads": 3,
+      "reads": 2,
       "logs": [
        ["DEBUG", "Created cache file for function: cached_context"]
       ]
@@ -1777,9 +1777,9 @@
        "calls": 1,
        "repr": "[0, 'b', 2]"
       },
-      "reads": 5,
+      "reads": 4,
       "logs": [
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
        ["DEBUG", "Created cache file for function: cached_context"]
       ]
      },
@@ -1795,15 +1795,15 @@
       },
       "reads": 4,
       "logs": [
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: True, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: True"],
        ["INFO", "cached_context: changed settings apply from 2024-06-15T11:20:30.123456Z on; the cached result of the previous settings is used until then."],
        ["DEBUG", "Used cache file for function: cached_context"]
       ]
      },
      {
       "result": 255,
-      "reads": 33660,
+      "reads": 33405,
       "logs": []
      },
      {
@@ -1818,8 +1818,8 @@
       },
       "reads": 4,
       "logs": [
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: True, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: True"],
        ["INFO", "cached_context: changed settings apply from 2024-06-15T11:20:30.123456Z on; the cached result of the previous settings is used until then."],
        ["DEBUG", "Used cache file for function: cached_context"]
       ]
@@ -1831,7 +1831,7 @@
      },
      {
       "result": 1,
-      "reads": 260,
+      "reads": 259,
       "logs": []
      },
      {
@@ -1844,266 +1844,266 @@
        "calls": 1,
        "repr": "[0, 'f', 259]"
       },
-      "reads": 261,
+      "reads": 260,
       "logs": [
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\r\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\x0e\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\x0e\\x00\\x00\\x00\\x00\\x00\\x00')..."],
-       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False, item: (0, b'\\x80\\x04\\x95\\x0f\\x00\\x00\\x00\\x00\\x00\\x00')..."],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
+       ["DEBUG", "Search: ttl:2 hours, until:None, at:2024-06-15 10:20:30.123456+00:00, before:None -> hit: False"],
        ["DEBUG", "Created cache file for function: cached_context"]
       ]
      }

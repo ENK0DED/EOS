@@ -4,22 +4,22 @@
  "function": "parity.targets.modelsinverter:dc_to_ac_efficiency_at_each",
  "description": "48 random inputs per call, of numpy default_rng(20261214), on 8 curves that are not real: large steps and values that use all bits of a double.",
  "reference": {
-  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
   "python": "3.13.13",
-  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "lock": "f4308e1a7c924b50e665dd134cec9d59c572392790a48d5d74553b9fb1c0676f",
   "libraries": {
    "numpy": "2.4.6",
    "numba": "0.68.1",
    "llvmlite": "0.50.0",
    "scipy": "1.17.1",
-   "pandas": "3.1.1",
+   "pandas": "3.1.2",
    "scikit-learn": "1.9.1",
    "statsmodels": "0.15.0",
-   "pvlib": "0.16.1",
+   "pvlib": "0.16.2",
    "pendulum": "3.3.0",
    "pydantic": "2.14.4",
    "pydantic-core": "2.50.5",
-   "fastapi": "0.162.0"
+   "fastapi": "0.168.4"
   },
   "platform": {
    "system": "Linux",
@@ -40,7 +40,7 @@
   "KMP_INIT_AT_FORK": "FALSE"
  },
  "shared": {
-  "s0": {"$nd": {"dtype": "<f8", "shape": [8, 8], "zlib": "eNqbo822d9LezQ4MYPDBnkfMLYZv3Ut7v2jzxHdXV0HFYUACyheAi0vLff+V7LsBrj/s3hL+u9tf2ZeVFgkpBa5E0y/igEozMGy7ryC7Q28/XL/rFH3fByvf20/xi3994tRCNP0weyXg4vsUJVKuH9wG1/+wK1uqKPOdvUrXauW/b2cQdL9ysIDmB/Y9cP1OB+MjV3a+sre7m2yZ/nUWQfev+b/729Sta+H6Q4znHeSc/dq+7sOSZfOLCbs/0P7ezMumq+H6d5i5NNb9f2/fdEQ/IWvxGoLuf3EjK/yePCL8r61/2Vdf+cbehNfrYG76GoLuBwA2aG4r"}},
+  "s0": {"$nd": {"dtype": "<f8", "shape": [8, 9], "zlib": "eNqbo822d9LezQ4MYPDBnkfMLYZv3Ut7v2jzxHdXV0HFYUACyhdAE2dgkJb7/ivZdwPcnLB7S/jvbn9lX1ZaJKQUuBJNvYgDKo0A2+4ryO7Q2w83x3WKvu+Dle/tp/jFvz5xaiGaepg7JDDM2acokXL94Da4OQ+7sqWKMt/Zq3StVv77dgbR/lIOFtD8wL4Hbo7TwfjIlZ2v7O3uJlumf51FtL/W/N/9berWtXBzQoznHeSc/dq+7sOSZfOLifdXoP29mZdNV8PN2WHm0lj3/7190xH9hKzFa4j214sbWeH35BHxdW39y776yjf2JrxeB3PT1xDtLwBYEW4r"}},
   "s1": {"$nd": {"dtype": "<f8", "shape": [8, 2, 6], "zlib": "eNplkHss1AEAxyk5dZi8ynRm6hZzaLTUrL6LaVpmkTehlR6T0LjbkmQxjTzCXYd5DJ3mcRobuznSxZ2YHO76oXB3jvPqjlybzrT+u7Z8//58ts++ucXZPKqwHfyIFbZZ7ATCOpgmLxolqFgt2yW851AflRpVV76IgT7bYLGhCtRKr57XHhzEBKmcObUSsI1E6TkTMsR8upR3tHIFBv/NnP1ZV5I6gorbwd0i70msStQfGspkYB4maUsjlJj+FUjZ1aj0nqXAqvhR6yBsAqTGo3lTCLp5Lqx/lkBnc3HyMHUeY6KrDLq1Us87cZvO8EpGQKc6Pi6LlqB3OeVBdvQ0thkzjeRYxb4eZjV3w/XKILo8hWSiagza634ZQtok5toXBM8ocwgvNRlOdFsAv6XorWZwGQW6vfKdETHqufkaT80UFPVDtrSsRaRYWOhQoQQFJEca+Qe83p3gsG5topwxv3ae6IXLxaSq7S4pjN0V5i0WMuyWK0i5SuW+Hupmpl3XKB+846yaItNRhN6VzqTtfQPPtbW99Kkcmpraod6TS3rv/rELVmYPe/GS+N0fTxAQa8O9nPtkOHho1NmvaAVpO1GU8elNPf+nvsH/TeUkrnGT0s125KiLVvt5da7CNFy+WFi9vq8nlC44Ffm8CdK4vjtbuTww2iBx+iJGiA/F3SlGBqOYDJeiNRUCS7O4PkFrOOAfYvGeOoGqljAWaf071EfaEpOrVXgSbWigKFjH8mn7/Mi1LQTYMiGy2Yb1TA65RzmOOM90oYeaAC++gpPjMAs+P2Frw1K+r2fDJDNFJxZgoM7OraNGim52AuOeRIHLP1UjHvYbEMpLLKdoar0nMOpnWToI4JvMf3XWmEBxrfzrBFkGhdp36WOhEjfoKVba5n9//gVG/klq"}},
   "s2": {"$nd": {"dtype": "<f8", "shape": [8, 2, 6], "zlib": "eNpljm8s1AEAhjEUY04KldzZaHFqF5ruFu9+wkIWq1D+1FR2LcXWmbEkWsYImVnN7Vi7sEg6YWUZY5LM5HB3cpw7d+7ud+e0/DlXpj7dB97Pz7P34Tiq7X/EkHgbvWmSxmnAj4pgc79oYfTonoqI0cGasm/QN28JliHJ/r6XpuDNc+qVuGnAddlR8RL1aElMcS9+swBBgy4urX8ZFrvWGPiua2Z1DjIRqfFP0mN/XSNhLSPhSZN1P6yTo1szkEotMZg9Sjl746ubHkGV29yX0UKsUXitQ/xFPJ7eGl8/ooYrY2rFmSky82eM3R19hQpYiF4hS0uCI0iqipGsIJMh2P7z/2d3Dy2qNNF3Yx6M5hafhQ9KuDsfvnZoRw7Re1aleFiENuvKeAlFD4eaUmNRvBpWZE4z67UOXgddE0imGsN3cy8+v6HE6jptPChkDi3pLI/bfA3aaZZZaJIjzNftW/QkCUFWPbe5RIcMhJQz2HLQhr2VFR3iPT3V2WkTJ6lyNHI+WaXarWAk8BzvwvgsuC9uVX1O04Ka3ddEEyrMnmmhx4Zfo0Jd/raCMC2jlj7tx/u9hCmR1/HgMinq26+mh/JlZv6AdLTzl9GAgO9USvKJaRADD5ZL14QgTlna0WMle3puhtvbEiw9Ilf/nnU5JoKK6Lo35qzGlcjrPh8XpOBqAkJThhTIEAp76gfnkS9oJSRPdKDODyV4WCkx0jYRvGkjhonu4FpRJ8a4d0BuZsEM2KepuXbVK5Cp7nAcbUnE/SQy2sJn8Kiss/PZ2BLOGwsmGxRze3pSmWGXt2rl6B/bKDJEK+EXG+WZ8lQIv8n7RHHeIui97fKwnFmzFzjqZVAFL2PWYn3JqVCLGdmay1GtBhxOfeEQS42+OSanJUBl5v8BwDtGzQ=="}},
   "s3": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "Aut1pzqi7D8C63WnOqLsPwLrdac6ouw/Aut1pzqi7D8C63WnOqLsPwLrdac6ouw/Aut1pzqi7D8C63WnOqLsPwLrdac6ouw/Aut1pzqi7D8C63WnOqLsPwLrdac6ouw/"}},

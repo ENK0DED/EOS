@@ -1,6 +1,6 @@
 """Golden cases of ``pandas.DataFrame`` as the reference uses it (``rust/crates/eos-pandas``).
 
-pandas 3.1.1 with numpy 2.4.6, without bottleneck, as the reference environment holds it.
+pandas 3.1.2 with numpy 2.4.6, without bottleneck, as the reference environment holds it.
 Every recorded function takes and returns the plain forms of ``parity/pandascodec.py``.
 
 The reference builds frames of float64 columns from Series (``pd.concat(axis=1)``, the

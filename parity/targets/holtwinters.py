@@ -46,7 +46,7 @@ from parity.case import Case
 SEED = 20261218
 
 # Libraries of the reference that ``parity/reference.py`` does not pin.
-LIBRARIES = {"statsmodels": "0.15.0", "pandas": "3.1.1"}
+LIBRARIES = {"statsmodels": "0.15.0", "pandas": "3.1.2"}
 
 
 class _Provider:
