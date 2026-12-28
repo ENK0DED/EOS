@@ -28,7 +28,15 @@ export {
   type Tagged,
   type TransportShape,
 } from "./client";
-export { type ApiError, isApiError, isNotFound, isStale, isUnreachable } from "./errors";
+export {
+  type ApiError,
+  isApiError,
+  isMissingValue,
+  isNotFound,
+  isRefused,
+  isStale,
+  isUnreachable,
+} from "./errors";
 export {
   Config,
   ConfigBackups,

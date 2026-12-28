@@ -78,6 +78,8 @@ export function createHome(t: (key: string) => string) {
   const offline = shallowRef(false);
   const busy = shallowRef<string | null>(null);
   const unsaved = shallowRef(false);
+  /** The settings may have been replaced as a whole without the page having seen the new ones. */
+  const unseen = shallowRef(false);
   const error = shallowRef<string | null>(null);
   /** Diagnostic report of the failure above, on servers that keep one. */
   const errorReport = shallowRef<string | null>(null);
@@ -151,6 +153,7 @@ export function createHome(t: (key: string) => string) {
     }
     config.value = next;
     unsaved.value = dirty;
+    unseen.value = false;
     lastFull = 0;
   }
   async function execute<A>(
@@ -298,6 +301,7 @@ export function createHome(t: (key: string) => string) {
     missingProviders,
     busy,
     unsaved,
+    unseen,
     error,
     errorReport,
     loading,

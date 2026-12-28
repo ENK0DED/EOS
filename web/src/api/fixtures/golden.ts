@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 interface Exchange {
   label: string;
   request: { target: string };
-  response: { status: number; body: { text?: string } };
+  response: { status: number; headers: [string, string][]; body: { text?: string } };
 }
 
 const folder = fileURLToPath(new URL("../../../../parity/rest/golden/", import.meta.url));
@@ -18,7 +18,12 @@ export function golden(name: string) {
   return new Map(
     exchanges.map(({ label, request, response }) => [
       label,
-      { target: request.target, status: response.status, body: response.body.text ?? "" },
+      {
+        target: request.target,
+        status: response.status,
+        contentType: response.headers.find(([name]) => name === "content-type")?.[1] ?? "",
+        body: response.body.text ?? "",
+      },
     ]),
   );
 }

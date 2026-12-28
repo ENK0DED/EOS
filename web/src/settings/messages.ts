@@ -529,6 +529,14 @@ const settings: Copy = {
     "{path} changed on the server after you edited it. Choose which value to use.",
     "{path} wurde auf dem Server geändert, nachdem du den Wert bearbeitet hast. Wähle, welcher Wert gelten soll.",
   ],
+  unseen: [
+    "Wattwerk did not confirm that it replaced the settings, and they could not be read again. Nothing can be changed or saved until then.",
+    "Wattwerk hat nicht bestätigt, dass die Einstellungen ersetzt wurden, und sie ließen sich nicht neu lesen. Bis dahin lässt sich nichts ändern oder speichern.",
+  ],
+  replaced: [
+    "Wattwerk did not confirm that it replaced the settings. The page shows the ones in effect now. Check them before you save.",
+    "Wattwerk hat nicht bestätigt, dass die Einstellungen ersetzt wurden. Die Seite zeigt die jetzt geltenden. Prüfe sie, bevor du speicherst.",
+  ],
   keepEdit: ["Keep my change", "Meine Änderung behalten"],
   useServer: ["Use the new value", "Neuen Wert verwenden"],
   refusal: {
