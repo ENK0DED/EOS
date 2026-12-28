@@ -1,7 +1,14 @@
 import { Effect, Result, Schema } from "effect";
 import { Config, type ApiError, type Tagged } from "@/api";
-import { HttpError, NetworkError } from "@/api/errors";
-import { acceptServer, applyEdits, guardedWrite, refusal, saveEdits } from "./editor";
+import { DecodeError, HttpError, NetworkError, ProblemError } from "@/api/errors";
+import {
+  acceptServer,
+  applyEdits,
+  createSecretTags,
+  guardedWrite,
+  refusal,
+  saveEdits,
+} from "./editor";
 import { describe, expect, it } from "vitest";
 import configured from "./fixtures/config-configured.json";
 import fresh from "./fixtures/config-default.json";
@@ -193,6 +200,7 @@ it("validates the whole selection before constructing any write", () => {
 
 it.each([
   ["devices/batteries/bat1/battery_profile", ""],
+  ["adapter/homeassistant/device_measurement_entity_ids/bat1-soc-factor", "   "],
   ["thermal/electric_power_block_seconds", 901],
   ["pvforecast/akkudoktor/weather_models", []],
   ["presence/absences", Array.from({ length: 33 }, () => ({ start: "2026-12-24T08:00:00+01:00" }))],
@@ -418,5 +426,78 @@ describe("values that changed on the server", () => {
     ).toHaveLength(1);
     const offline = new NetworkError({ method: "GET", url: "", status: 0, message: "" });
     expect(await attempt("general/latitude", Effect.fail(offline))).toBe("unsent");
+    // Without the value of the server nothing is written, also over a missing or default one.
+    const problem = { type: "", title: "", detail: null, instance: null, reportId: null };
+    const request = { method: "GET", url: "", message: "" };
+    const unusable = [500, 503, 422].map(
+      (status) => new ProblemError({ ...problem, ...request, status }),
+    );
+    for (const error of [...unusable, new DecodeError({ ...request, status: 200 })]) {
+      expect(await attempt("general/latitude", Effect.fail(error))).toBe("unchecked");
+      expect(await attempt("devices/batteries/new", Effect.fail(error))).toBe("unchecked");
+    }
+    const garbled = new DecodeError({ ...request, method: "PUT", status: 200 });
+    expect(refusal(garbled)).toBe("unanswered");
+  });
+
+  it("replaces a hidden secret only while it has the tag of the start of the edit", async () => {
+    const path = "load/vrm/token";
+    let etag: string | null = '"old"';
+    const configValue = () => Effect.succeed({ value: MASK as unknown, etag });
+    const tags = createSecretTags((key) =>
+      Effect.runPromise(configValue()).then((now) => {
+        expect(key).toBe(path);
+        return now;
+      }),
+    );
+    const sent: unknown[] = [];
+    const setConfig = (...put: unknown[]) => {
+      sent.push(put);
+      return Effect.succeed(configured as unknown as Config);
+    };
+    const attempt = async () => {
+      const write = guardedWrite({ configValue, setConfig }, fresh as unknown as Config, tags);
+      const result = await Effect.runPromise(Effect.result(write(path, "new")));
+      return Result.isFailure(result) ? refusal(result.failure) : sent.at(-1);
+    };
+    tags.begin(path);
+    expect(await attempt()).toEqual([path, "new", '"old"']);
+    etag = '"rotated"';
+    tags.begin(path);
+    expect(await attempt()).toBe("stale");
+    tags.forget(path);
+    tags.begin(path);
+    expect(await attempt()).toEqual([path, "new", '"rotated"']);
+  });
+
+  it("stops before an edit whose value the previous answer shows changed", async () => {
+    const { bat2: _removed, ...rest } = configured.devices.batteries;
+    const lower = { ...rest.bat1, max_soc_percentage: 77 };
+    const draft = edit(edit(configured, "general/latitude", 49), "devices/batteries", {
+      bat1: lower,
+    });
+    const server = edit(
+      edit(configured, "general/latitude", 49),
+      "devices/batteries/bat1/max_soc_percentage",
+      88,
+    ) as Config;
+    const edits = changes(root, configured, draft);
+    const sent: string[] = [];
+    const write = (path: string) => {
+      sent.push(path);
+      return Effect.succeed(server);
+    };
+    const result = await Effect.runPromise(applyEdits(edits, [[]], write, [], shown.base)!);
+    expect(sent).toEqual(["general/latitude"]);
+    const next = acceptServer(server, result.remaining, { ...shown, draft: draft as Config });
+    expect(next.changed).toEqual([["devices", "batteries", "bat1", "max_soc_percentage"]]);
+  });
+
+  it("names a value that changed while its field held no valid JSON", () => {
+    const path = ["optimization", "penalties"];
+    const moved = setAt(configured, [...path, "ev_soc_miss"], 25) as unknown as Config;
+    const invalid = [{ path, text: "{" }];
+    expect(acceptServer(moved, [], { ...shown, invalid }).changed).toEqual([path]);
+    expect(acceptServer(shown.base, [], { ...shown, invalid }).changed).toEqual([]);
   });
 });

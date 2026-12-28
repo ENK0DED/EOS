@@ -22,6 +22,7 @@ const hasEnergy = computed(
     props.kind === "appliance" &&
     (props.device?.entries ?? []).some((entry) => entry.energy !== null),
 );
+const hasSolarLimit = computed(() => props.parts.some((part) => part.solarLimit !== null));
 const hasPower = computed(() =>
   (props.device?.entries ?? []).some((entry) => entry.power !== null),
 );
@@ -42,9 +43,14 @@ const hasPower = computed(() =>
             <th scope="col">{{ t("devices.schedule.end") }}</th>
             <th scope="col">{{ t("devices.schedule.mode") }}</th>
             <th v-if="hasPower" scope="col" class="num">{{ t("devices.schedule.power") }}</th>
+            <th v-if="hasSolarLimit" scope="col" class="num">
+              {{ t("devices.schedule.solarLimit") }}
+            </th>
             <th v-if="hasHeat" scope="col" class="num">{{ t("devices.now.heat") }}</th>
             <th v-if="hasEnergy" scope="col" class="num">{{ t("devices.schedule.energy") }}</th>
-            <th v-if="hasSoc" scope="col" class="num">{{ t("devices.schedule.soc") }}</th>
+            <th v-if="hasSoc" scope="col" class="num whitespace-normal">
+              {{ t("devices.schedule.soc") }}
+            </th>
           </tr>
         </thead>
         <tbody>
@@ -61,6 +67,7 @@ const hasPower = computed(() =>
               }}
             </td>
             <td v-if="hasPower" class="num">{{ power(part.power) }}</td>
+            <td v-if="hasSolarLimit" class="num">{{ power(part.solarLimit) }}</td>
             <td v-if="hasHeat" class="num">{{ power(part.heat) }}</td>
             <td v-if="hasEnergy" class="num">
               {{ part.energy === null ? "–" : `${num(part.energy, 2)} kWh` }}

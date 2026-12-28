@@ -20,7 +20,7 @@ import DeviceSchedule from "./DeviceSchedule.vue";
 import DeviceRooms from "./DeviceRooms.vue";
 import DeviceFacts from "./DeviceFacts.vue";
 import ReadingForm from "./ReadingForm.vue";
-import { readingKeys, segments, zonesOf, type DeviceKind } from "./model";
+import { readingKeys, segments, zonesOf, type DeviceKind, type Segment } from "./model";
 import { bandClass, modeLabel, type Warning } from "./modes";
 
 const props = defineProps<{
@@ -36,10 +36,13 @@ const { stamp, time } = useFormat();
 const { config, plan, now, expired } = useHome();
 
 const label = (mode: string) => modeLabel(props.kind, mode, t, te);
-const parts = computed(() => segments(props.device?.entries ?? []));
-const currentSegment = computed(
-  () => parts.value.find((part) => part.start <= now.value && now.value < part.end) ?? null,
+const parts = computed(() =>
+  segments((props.device?.entries ?? []).map((entry) => ({ ...entry, solarLimit: null }))),
 );
+/** The table also starts a row where the limit of solar charging changes. */
+const rows = computed(() => segments(props.device?.entries ?? []));
+const at = (segment: Segment) => segment.start <= now.value && now.value < segment.end;
+const currentSegment = computed(() => parts.value.find(at) ?? null);
 const next = computed(() => {
   const from = currentSegment.value?.end ?? now.value;
   return (
@@ -147,8 +150,8 @@ const zones = computed(() =>
       :kind="kind"
       :name="name"
       :device="device"
-      :parts="parts"
-      :current-start="currentSegment?.start"
+      :parts="rows"
+      :current-start="rows.find(at)?.start"
     />
     <section v-if="kind === 'vehicle'" class="panel" aria-labelledby="plugged-title">
       <h2 id="plugged-title">{{ t("devices.plugged.title") }}</h2>

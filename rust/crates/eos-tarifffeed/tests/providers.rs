@@ -26,6 +26,21 @@ fn horizon() -> Result<Horizon> {
     })
 }
 
+fn energy_charts(horizon: Horizon) -> energycharts::EnergyChartsInputs {
+    energycharts::EnergyChartsInputs {
+        horizon,
+        bidding_zone: None,
+        direct_marketing_enabled: false,
+        elecprice_provider: None,
+        elecprice_zone: "DE-LU".into(),
+        smard_region: "DE".into(),
+        smard_filter_id: energycharts::SMARD_DAY_AHEAD_FILTER_ID,
+        smard: false,
+        purchase_holds_other_market: false,
+        force_update: false,
+    }
+}
+
 #[test]
 fn recent_quarters_override_hourly_median_despite_one_gap() {
     let mut dates: Vec<i64> = (0..=12).map(|i| i * 3_600_000_000).collect();
@@ -171,6 +186,45 @@ fn sparse_fee_context_cannot_expand_a_short_price_window() -> Result<()> {
     Ok(())
 }
 
+/// `FeedInTariffEnergyCharts._update_data` checks the start before it drops the prices of
+/// the former market.
+#[test]
+fn prices_of_another_market_stay_without_a_start() -> Result<()> {
+    let mut seq = DataSequence::new(feed_in_tariff_record(), "test");
+    seq.update_value(
+        &berlin("2024-12-10 00:00:00")?,
+        vec![(RAW_KEY.into(), Value::Float(1e-4))],
+    )?;
+    let mut state = ProviderState::default();
+    state.source.updated("AT", true);
+    let update = |seq: &mut _, state: &mut _, horizon| {
+        energycharts::update_energycharts(
+            seq,
+            &energy_charts(horizon),
+            state,
+            &Fixtures::new(vec![]),
+            &|_| {},
+            None,
+            None,
+        )
+        .expect_err("no start, or no answer")
+    };
+    let without = Horizon {
+        ems_start: None,
+        ..horizon()?
+    };
+    assert_eq!(update(&mut seq, &mut state, without).class, "ValueError");
+    let held = |seq: &mut DataSequence| {
+        seq.key_to_raw_series(RAW_KEY, None, None, true)
+            .map(|series| series.len())
+    };
+    assert_eq!(held(&mut seq)?, 1);
+    // With a start they go, also when the request fails.
+    update(&mut seq, &mut state, horizon()?);
+    assert_eq!(held(&mut seq)?, 0);
+    Ok(())
+}
+
 #[test]
 fn distant_history_is_refused_before_resampling() -> Result<()> {
     let mut seq = DataSequence::new(feed_in_tariff_record(), "test");
@@ -179,18 +233,7 @@ fn distant_history_is_refused_before_resampling() -> Result<()> {
         "GET", "https://api.energy-charts.info/price", 200,
         br#"{"license_info":"","unit":"EUR/MWh","deprecated":false,"price":[1,2,3,4],"unix_seconds":[0,1733785200,1733786100,1733787000]}"#,
     )]);
-    let inputs = energycharts::EnergyChartsInputs {
-        horizon: horizon()?,
-        bidding_zone: None,
-        direct_marketing_enabled: false,
-        elecprice_provider: None,
-        elecprice_zone: "DE-LU".into(),
-        smard_region: "DE".into(),
-        smard_filter_id: energycharts::SMARD_DAY_AHEAD_FILTER_ID,
-        smard: false,
-        purchase_holds_other_market: false,
-        force_update: false,
-    };
+    let inputs = energy_charts(horizon()?);
     let err = energycharts::update_energycharts(
         &mut seq,
         &inputs,

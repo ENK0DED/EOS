@@ -777,6 +777,8 @@ export const Overview = open({
         ),
       ),
       estimated_from: maybe(Milliseconds),
+      /** Hourly estimates after the last point of `price`. */
+      estimate_beyond_horizon: maybe(Points),
       daily: Schema.Array(
         open({
           day: Milliseconds,

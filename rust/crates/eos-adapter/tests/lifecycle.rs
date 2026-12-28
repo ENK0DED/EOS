@@ -816,7 +816,10 @@ fn excessive_setting_paths_are_rejected_before_io() {
 }
 
 #[path = "../../eos-loadfeed/tests/common/mod.rs"]
+#[expect(dead_code, reason = "this replay has words of its own")]
 mod feed;
+#[path = "../../eos-pvfeed/tests/own/mod.rs"]
+mod own;
 
 #[test]
 fn recorded_pv_forecasts_through_the_adapter_reader() {
@@ -829,7 +832,8 @@ fn recorded_pv_forecasts_through_the_adapter_reader() {
     seams.prediction_provider_ids = Arc::new(feed::Ids(&[ID]));
     let classes = eos_providersettings::Classes::new(&seams);
     let class = classes.model("PVForecastCommonSettings").unwrap();
-    feed::replay("pvfeed/homeassistant/update_data", |call| {
+    let own = &own::HOMEASSISTANT;
+    feed::replay_own("pvfeed/homeassistant/update_data", own, |call| {
         let wire = feed::fixtures(call);
         let model = feed::settings(class, &feed::value(call.arg("settings").unwrap()));
         let settings = model.get("homeassistant").unwrap();

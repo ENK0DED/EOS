@@ -243,6 +243,8 @@ pub fn update_with_training(
     training.reset();
     let now = datetime_in(eos_time::context::now_us(), inputs.timezone)?;
     let market = market(inputs.settings);
+    // Without a start nothing can be fetched, so the prices held stay.
+    inputs.start_time()?;
     let state = &mut *inputs.state;
     let dropped =
         state

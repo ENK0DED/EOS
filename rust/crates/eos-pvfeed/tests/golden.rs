@@ -1,6 +1,7 @@
 //! Replay of parity/targets/pvfeed.py.
 #[path = "../../eos-loadfeed/tests/common/mod.rs"]
 mod common;
+mod own;
 use common::*;
 use eos_data::sequence::DataSequence;
 use eos_loadfeed::support::{datetime, number};
@@ -9,6 +10,7 @@ use eos_providersettings::{prediction::*, seams::PredictionProviderIds};
 use eos_pvfeed::*;
 use eos_pydantic::schema::ModelClass;
 use eos_time::datetimeutil::Input;
+use own::HOMEASSISTANT;
 use std::cell::Cell;
 use std::sync::Arc;
 
@@ -48,9 +50,99 @@ fn class() -> Arc<ModelClass> {
         },
     )
 }
-fn updates(name: &str) {
+/// As [`own::HOMEASSISTANT`].
+const FORECASTSOLAR: [(&str, Option<&str>); 13] = [
+    (
+        "Forecast.Solar: skipping unparseable timestamp 'not a date': Unable to parse string [not a date]",
+        Some(
+            "Forecast.Solar: skipping unparseable timestamp at index 11 (str of size 10): ParserError",
+        ),
+    ),
+    (
+        "Forecast.Solar: skipping unparseable timestamp '2025-13-01 12:00:00': Unable to parse string [2025-13-01 12:00:00]",
+        Some(
+            "Forecast.Solar: skipping unparseable timestamp at index 13 (str of size 19): ParserError",
+        ),
+    ),
+    (
+        "Forecast.Solar: skipping unparseable timestamp '2025-01-01 07:41:12': Mars/Base",
+        Some(
+            "Forecast.Solar: skipping unparseable timestamp at index 0 (str of size 19): InvalidTimezone",
+        ),
+    ),
+    (
+        "Forecast.Solar: skipping unparseable timestamp '2025-01-01 08:00:00': Mars/Base",
+        Some(
+            "Forecast.Solar: skipping unparseable timestamp at index 1 (str of size 19): InvalidTimezone",
+        ),
+    ),
+    (
+        "Forecast.Solar: skipping unparseable timestamp '2025-01-01 09:00:00': Mars/Base",
+        Some(
+            "Forecast.Solar: skipping unparseable timestamp at index 2 (str of size 19): InvalidTimezone",
+        ),
+    ),
+    (
+        "Forecast.Solar: skipping unparseable timestamp '2025-01-01 10:00:00': Mars/Base",
+        Some(
+            "Forecast.Solar: skipping unparseable timestamp at index 3 (str of size 19): InvalidTimezone",
+        ),
+    ),
+    (
+        "Forecast.Solar: skipping unparseable timestamp '2025-01-01 11:00:00': Mars/Base",
+        Some(
+            "Forecast.Solar: skipping unparseable timestamp at index 4 (str of size 19): InvalidTimezone",
+        ),
+    ),
+    (
+        "Forecast.Solar: skipping unparseable timestamp '2025-01-01 12:00:00': Mars/Base",
+        Some(
+            "Forecast.Solar: skipping unparseable timestamp: 11 in this answer, the first 5 are named above.",
+        ),
+    ),
+    (
+        "Forecast.Solar: skipping unparseable timestamp '2025-01-01 13:00:00': Mars/Base",
+        None,
+    ),
+    (
+        "Forecast.Solar: skipping unparseable timestamp '2025-01-01 14:00:00': Mars/Base",
+        None,
+    ),
+    (
+        "Forecast.Solar: skipping unparseable timestamp '2025-01-01 15:00:00': Mars/Base",
+        None,
+    ),
+    (
+        "Forecast.Solar: skipping unparseable timestamp '2025-01-01 16:00:00': Mars/Base",
+        None,
+    ),
+    (
+        "Forecast.Solar: skipping unparseable timestamp '2025-01-01 16:52:40': Mars/Base",
+        None,
+    ),
+];
+
+/// As [`own::HOMEASSISTANT`].
+const PVNODE: [(&str, Option<&str>); 2] = [
+    (
+        "pvnode: skipping unparseable timestamp 'garbage': Unable to parse string [garbage]",
+        Some("pvnode: skipping unparseable timestamp at index 8 (str of size 7): ParserError"),
+    ),
+    (
+        "pvnode: skipping unparseable timestamp 12345: Unable to parse string [12345]",
+        Some("pvnode: skipping unparseable timestamp at index 9 (int): ParserError"),
+    ),
+];
+
+/// As [`own::HOMEASSISTANT`].
+const SOLCAST: [(&str, Option<&str>); 1] = [(
+    "Solcast: skipping unparseable period_end 'garbage': Date string garbage does not match any known formats.",
+    Some("Solcast: skipping unparseable period_end at index 4 (str of size 7): ValueError"),
+)];
+
+fn updates(name: &str, own: &[(&str, Option<&str>)]) {
     let class = class();
-    replay(name, |c| {
+    replay_own(name, own, |c| {
         let id = c.arg("provider").unwrap().as_str().unwrap();
         let model = settings(&class, &value(c.arg("settings").unwrap()));
         assert!(enabled(&model, id));
@@ -151,27 +243,27 @@ fn updates(name: &str) {
 }
 #[test]
 fn akkudoktor_updates() {
-    updates("pvfeed/akkudoktor/update_data")
+    updates("pvfeed/akkudoktor/update_data", &[])
 }
 #[test]
 fn solar_updates() {
-    updates("pvfeed/forecastsolar/update_data")
+    updates("pvfeed/forecastsolar/update_data", &FORECASTSOLAR)
 }
 #[test]
 fn solcast_updates() {
-    updates("pvfeed/solcast/update_data")
+    updates("pvfeed/solcast/update_data", &SOLCAST)
 }
 #[test]
 fn homeassistant_updates() {
-    updates("pvfeed/homeassistant/update_data")
+    updates("pvfeed/homeassistant/update_data", &HOMEASSISTANT)
 }
 #[test]
 fn pvnode_updates() {
-    updates("pvfeed/pvnode/update_data")
+    updates("pvfeed/pvnode/update_data", &PVNODE)
 }
 #[test]
 fn vrm_updates() {
-    updates("pvfeed/vrm/update_data")
+    updates("pvfeed/vrm/update_data", &[])
 }
 #[test]
 fn period_minutes() {
@@ -271,6 +363,27 @@ fn adapter_state_needs_no_transport_or_token() {
     assert_eq!(rows.len(), 1);
     assert_eq!(number(&class.get(&rows[0], AC).unwrap()), Some(30.12));
     assert_eq!(number(&class.get(&rows[0], DC).unwrap()), None);
+
+    // A text or an object has no entry, however long it is.
+    let settings = eos_loadfeed::support::section(&model, "homeassistant").unwrap();
+    let keys = (0..10_000).map(|i| (i.to_string(), G::Int(i)));
+    for (forecast, count) in [
+        (G::Str("x".repeat(10_000)), 10_000),
+        (G::map(keys), 10_000),
+        (G::from("[]"), 2),
+    ] {
+        let state = value(&G::map([("attributes", G::map([("forecast", forecast)]))]));
+        let (error, entries) = eos_log::capture(eos_log::Level::Info, || {
+            homeassistant::parse(&state, settings, None).unwrap_err()
+        });
+        assert_eq!(
+            error.message,
+            "Entity 'sensor.pv1_power_now' attribute 'forecast' contained no usable forecast \
+             entries."
+        );
+        // The first entries, their number and the error.
+        assert_eq!(entries.len(), if count > 5 { 7 } else { 3 }, "{entries:?}");
+    }
 }
 
 #[test]

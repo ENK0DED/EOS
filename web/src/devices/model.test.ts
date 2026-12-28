@@ -532,6 +532,7 @@ describe("schedule", () => {
         end: 2 * hour,
         mode: "IDLE",
         factor: 1,
+        solarLimit: null,
         power: 1,
         heat: null,
         energy: null,
@@ -542,11 +543,21 @@ describe("schedule", () => {
         end: 3 * hour,
         mode: "FORCED_CHARGE",
         factor: 1,
+        solarLimit: null,
         power: 5,
         heat: null,
         energy: 5,
         soc: 80,
       },
+    ]);
+    const limits = [2.5, 2.5, 0, undefined].map((solarLimit, slot) => ({
+      ...entry(slot, "IDLE", 0, 50),
+      ...(solarLimit === undefined ? {} : { solarLimit }),
+    }));
+    expect(segments(limits).map(({ start, solarLimit }) => [start / hour, solarLimit])).toEqual([
+      [0, 2.5],
+      [2, 0],
+      [3, null],
     ]);
   });
 

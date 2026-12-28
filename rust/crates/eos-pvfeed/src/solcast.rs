@@ -1,5 +1,6 @@
 //! prediction/pvforecastsolcast.py. Solcast rooftop forecasts.
 use super::*;
+use eos_data::foreign::Skipped;
 use eos_numeric::py;
 use eos_requests::{Transport, url::quote};
 use eos_time::{datetime::Units, timedelta::Num};
@@ -47,7 +48,7 @@ pub fn period_minutes(s: &str) -> Result<i64> {
     Ok(if digits { 0 } else { hours })
 }
 /// Extract an interval start and its rounded watts. Skip missing or invalid dates.
-pub fn parse_row(row: &Value) -> Result<Option<(DateTime, f64)>> {
+fn parse_row(index: usize, row: &Value, skipped: &mut Skipped) -> Result<Option<(DateTime, f64)>> {
     let mut estimate = field(row, "pv_estimate");
     if matches!(estimate, Value::None) {
         estimate = field(row, "pv_estimate_period")
@@ -59,12 +60,7 @@ pub fn parse_row(row: &Value) -> Result<Option<(DateTime, f64)>> {
     let end = match date(stamp, None) {
         Ok(end) => end,
         Err(e) => {
-            eos_log::warning!(
-                MODULE,
-                "Solcast: skipping unparseable period_end {}: {}",
-                stamp.repr(),
-                e.py_str()
-            );
+            skipped.entry(index, stamp, &e);
             return Ok(None);
         }
     };
@@ -88,9 +84,15 @@ pub fn extract_values(body: &Value) -> Result<Vec<(DateTime, f64)>> {
     if !truth(entries) {
         return Ok(vec![]);
     }
+    let mut skipped = Skipped::new(
+        eos_log::Level::Warning,
+        MODULE,
+        "Solcast: skipping unparseable period_end",
+    );
     rows(entries)?
         .iter()
-        .filter_map(|row| parse_row(row).transpose())
+        .enumerate()
+        .filter_map(|(index, row)| parse_row(index, row, &mut skipped).transpose())
         .collect()
 }
 /// Fetch the site's 72 hour forecast.

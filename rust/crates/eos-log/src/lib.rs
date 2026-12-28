@@ -4,7 +4,9 @@
 //! reference calls its `logger`: the module below `akkudoktoreos` that logs there, then the
 //! arguments of `format!`. The message goes to the [`Sink`] of the thread ([`with_sink`]),
 //! else to that of the process ([`install`]). Without a sink nothing happens, and the
-//! arguments are evaluated only if the sink takes the level.
+//! arguments are formatted only if the sink takes the level. The expressions among them
+//! are always evaluated, as with `format_args!`: pass a value that is costly to make as
+//! something that makes it in its `Display`.
 //!
 //! This crate keeps no message and takes no lock. A message that a sink itself causes is
 //! dropped, so a sink cannot wait for itself. A thread that a crate starts works for the
@@ -141,15 +143,26 @@ pub fn log(level: Level, module: &'static str, message: Arguments<'_>) {
             WRITING.set(false);
         }
     }
+    impl Writing {
+        fn start() -> Self {
+            WRITING.set(true);
+            Self
+        }
+    }
+    if WRITING.get() {
+        return;
+    }
     let Some(sink) = current() else { return };
-    if WRITING.get() || !sink.enabled(level) {
+    let asking = Writing::start();
+    let enabled = sink.enabled(level);
+    drop(asking);
+    if !enabled {
         return;
     }
     let location = Location::caller();
     // Formatted before the mark is set: a value may log while it is written.
     let text = message.to_string();
-    WRITING.set(true);
-    let _writing = Writing;
+    let _writing = Writing::start();
     sink.write(&Record {
         level,
         module,
@@ -278,6 +291,8 @@ mod tests {
         struct Echo(Mutex<u32>);
         impl Sink for Echo {
             fn enabled(&self, _: Level) -> bool {
+                // Without an end if it came back here.
+                error!("sink", "asked");
                 true
             }
             fn write(&self, _: &Record<'_>) {

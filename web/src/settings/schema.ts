@@ -324,6 +324,14 @@ export function problemsOf(
   return found;
 }
 
+/** Check one write of the configuration, as an entry of its list or map too. */
+export function problemsAt(path: Path, value: unknown): FieldProblem[] {
+  const parent = path.length ? nodeAt(path.slice(0, -1)) : undefined;
+  return parent && isBlankEntry(parent, value)
+    ? [{ path, problem: { code: "required" } }]
+    : problemsOf(nodeAt(path), value, path);
+}
+
 /**
  * The field of a map entry that has to hold the entry's key: the one the map's description
  * names ("keyed by device_id"), else the entry's required id field.
