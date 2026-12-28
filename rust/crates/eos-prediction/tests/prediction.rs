@@ -352,6 +352,43 @@ fn presence_limits_do_not_disable_fixed_prices() -> Result<()> {
 }
 
 #[test]
+fn a_measured_value_without_a_forecast_is_no_pv_forecast_slot() -> Result<()> {
+    let w = World::new("pvslots");
+    let mut c = config(&w);
+    merge(
+        &mut c,
+        r#"{"pvforecast":{"provider":"PVForecastAkkudoktor"}}"#,
+    );
+    let mut p = Prediction::new(&c)?;
+    let sequence = &mut p.provider_by_id("PVForecastAkkudoktor")?.sequence;
+    let (ac, measured) = (
+        "pvforecast_ac_power",
+        "pvforecastakkudoktor_ac_power_measured",
+    );
+    for (minutes, values) in [
+        (0, vec![(ac, 100.0), (measured, 90.0)]),
+        (15, vec![(measured, 95.0)]),
+        (30, vec![("pvforecast_dc_power", 50.0)]),
+        (60, vec![(ac, 200.0)]),
+    ] {
+        let values = values.into_iter().map(|(k, v)| (k.into(), v.into()));
+        sequence.update_value(
+            &datetime_utc(START + minutes * HOUR / 60)?,
+            values.collect(),
+        )?;
+    }
+    let mut minutes = |key, dropna| {
+        let series = p.key_to_raw_series(&c, key, None, None, dropna).unwrap();
+        let stamps = series.index.iter().map(|t| (t - START) * 60 / HOUR);
+        stamps.collect::<Vec<_>>()
+    };
+    assert_eq!(minutes(ac, false), [0, 30, 60]);
+    assert_eq!(minutes(ac, true), [0, 60]);
+    assert_eq!(minutes(measured, false), [0, 15, 30, 60]);
+    Ok(())
+}
+
+#[test]
 fn dst_and_provider_lookback() -> Result<()> {
     let w = World::new("dst");
     let mut c = config(&w);
