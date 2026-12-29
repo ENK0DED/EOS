@@ -30,6 +30,7 @@ use eos_time::error::PyError;
 use eos_time::pystr;
 
 use crate::error::{DataError, Result};
+use crate::foreign::reason;
 use crate::record::DATE_TIME;
 use crate::sequence::DataSequence;
 use crate::series::Column;
@@ -907,8 +908,10 @@ fn import_field<T>(
     key: &str,
     convert: impl Fn(&Value) -> std::result::Result<T, PyError>,
 ) -> Result<T> {
-    let invalid =
-        |message: String| DataError::value(format!("Invalid {key} in import data: {message}"));
+    let invalid = |message: String| {
+        DataError::value(format!("Invalid {key} in import data: {message}"))
+            .told_as(format!("Invalid {key} in import data"))
+    };
     let value = getitem(data, key).map_err(|e| {
         if e.is_type_error() || e.is_value_error() {
             invalid(e.py_str())
@@ -935,6 +938,10 @@ fn processing_error(key: &str, error: DataError) -> DataError {
         error.py_str()
     ))
     .caused_by(&error)
+    .told_as(format!(
+        "Error processing values for key '{key}': {}",
+        reason(&error)
+    ))
 }
 
 impl DataSequence {
@@ -961,6 +968,10 @@ impl DataSequence {
         Err(DataError::value(format!(
             "No key of the import data can be imported: {}. Allowed keys: {}.",
             keys.join(", "),
+            allowed.join(", ")
+        ))
+        .told_as(format!(
+            "No key of the import data can be imported. Allowed keys: {}.",
             allowed.join(", ")
         )))
     }
@@ -1096,19 +1107,19 @@ impl DataSequence {
         let mut lists: ImportValues = Vec::new();
         for (key, value) in keys {
             let (Value::List(items) | Value::Tuple(items)) = value else {
-                return Err(DataError::value(format!(
-                    "Value for key '{key}' must be a list, tuple, or array"
-                )));
+                let text = format!("Value for key '{key}' must be a list, tuple, or array");
+                return Err(DataError::value(&text).told_as(&text));
             };
             lengths.insert(key.clone().into(), len_i64(items).into());
             lists.push((key, items.clone()));
         }
         let count = lists.first().map_or(0, |(_, items)| items.len());
         if lists.iter().any(|(_, items)| items.len() != count) {
-            return Err(DataError::value(format!(
+            let text = format!(
                 "All value lists must have the same length. Found lengths: {}",
                 Value::Dict(lengths).repr()
-            )));
+            );
+            return Err(DataError::value(&text).told_as(&text));
         }
         let Some(start) = start else {
             return Err(DataError::value("Timezone-aware datetime required"));
@@ -1192,7 +1203,7 @@ impl DataSequence {
     ///
     /// `ValueError("Invalid JSON string '<text>': <error>")` when the last form fails;
     /// the errors of a frame import; an exception other than `ValidationError` that a
-    /// model validator raises.
+    /// model validator raises. [`DataError::untold`] is the error without the text.
     pub fn import_from_json(&mut self, json_str: &str, options: &ImportOptions) -> Result<()> {
         let text = pystr::strip(json_str);
         let quoted = (text.starts_with('\'') && text.ends_with('\''))
@@ -1206,7 +1217,15 @@ impl DataSequence {
         } else {
             text
         };
-        self.import_json_text(pystr::strip(text), options)
+        let text = pystr::strip(text);
+        self.import_json_text(text, options).map_err(|error| {
+            if error.class == "NotSupported" {
+                return error;
+            }
+            let told = error.told.clone().unwrap_or_else(|| reason(&error));
+            let size = text.chars().count();
+            error.told_as(format!("Invalid JSON string (str of size {size}): {told}"))
+        })
     }
 
     fn import_json_text(&mut self, text: &str, options: &ImportOptions) -> Result<()> {
@@ -1235,11 +1254,19 @@ impl DataSequence {
             .and_then(|data| self.import_from_dict(&data, options));
         match result {
             Err(e) if e.class == "NotSupported" => Err(e),
-            Err(e) => Err(DataError::value(format!(
-                "Invalid JSON string '{text}': {}",
-                e.py_str()
-            ))
-            .caused_by(&e)),
+            Err(e) => {
+                let told = match &e.told {
+                    Some(told) => told.clone(),
+                    // Reason and position.
+                    None if e.class == "JSONDecodeError" => e.py_str(),
+                    None => reason(&e),
+                };
+                Err(
+                    DataError::value(format!("Invalid JSON string '{text}': {}", e.py_str()))
+                        .caused_by(&e)
+                        .told_as(told),
+                )
+            }
             Ok(()) => Ok(()),
         }
     }

@@ -23,6 +23,8 @@ pub struct DataError {
     pub message: String,
     /// `str(__cause__)` where a caller reports it instead of the message.
     pub cause: Option<String>,
+    /// The message for a log, if [`Self::message`] quotes a text from outside.
+    pub told: Option<String>,
 }
 
 /// The result of the data layer.
@@ -36,6 +38,23 @@ impl DataError {
             class: class.to_owned(),
             message: message.into(),
             cause: None,
+            told: None,
+        }
+    }
+
+    /// What a log may say instead of the message.
+    #[must_use]
+    pub fn told_as(mut self, text: impl Into<String>) -> Self {
+        self.told = Some(text.into());
+        self
+    }
+
+    /// The error without quoted texts, for a caller that logs it.
+    #[must_use]
+    pub fn untold(self) -> Self {
+        match self.told {
+            Some(text) => Self::new(&self.class, text),
+            None => self,
         }
     }
 

@@ -228,7 +228,39 @@ fn file_then_inline_and_error_paths() -> Result<()> {
         let missing = format!("No such file or directory: '{}/{file}'", w.text);
         assert!(e.message.contains(&missing), "{}", e.message);
     }
-    assert!(e.message.contains("Invalid JSON string ''"));
+    let empty = "Invalid JSON string (str of size 0): Expecting value: line 1 column 1 (char 0)";
+    assert!(e.message.contains(empty), "{}", e.message);
+    // The log and the error of the update never quote the file, e.g. one that is being written.
+    for (text, told) in [
+        (
+            r#"{"interval":"15 min","loadforecast_power_w":[378.25,5192.75,"#,
+            "(str of size 60): Expecting value: line 1 column 61 (char 60)",
+        ),
+        (
+            r#"{"loadforecast_power_w":[1,"Mustermann"]}"#,
+            "Error processing values for key 'loadforecast_power_w': ValidationError",
+        ),
+        (
+            r#"{"start_datetime":"Mustermann","loadforecast_power_w":[1]}"#,
+            "Invalid start_datetime in import data",
+        ),
+        (
+            r#"{"Mustermann":[1]}"#,
+            "Allowed keys: date_time, loadforecast_power_w",
+        ),
+        (r#"["Mustermann"]"#, "Invalid JSON string (str of size 14)"),
+    ] {
+        std::fs::write(w.root.join("load.json"), text).unwrap();
+        let mut failed = None;
+        let logged =
+            eos_log::capture(eos_log::Level::Debug, || failed = refresh(&mut p, &c).err()).1;
+        let logged = format!("{logged:?}{}", failed.unwrap().message);
+        assert!(logged.contains(told), "{told}: {logged}");
+        assert!(
+            !logged.contains("5192.75") && !logged.contains("Mustermann"),
+            "{logged}"
+        );
+    }
     Ok(())
 }
 

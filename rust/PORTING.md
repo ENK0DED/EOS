@@ -12570,6 +12570,7 @@ class. Do not collect messages in a list or a registry.
   | a sentence of the service (Tibber, Home Assistant, Node-RED) | its plain words, at most 200 characters (`foreign::plain`); every other word is `…` |
   | a failed request | `eos_requests::Error::told`: class, status and address, without path, header and the lines of the server. `message()` is still the text of requests |
   | a URL | scheme, host and port (`eos_log::address`) |
+  | an import file or `import_json` that cannot be used | size, reason and position, or the key (`DataError::untold`); the answer of the REST API keeps its text |
 
   The request URL, headers and status that `pvforecastakkudoktor.py` logs at INFO are left
   out. An error about a value that a user sends to the API still quotes it.

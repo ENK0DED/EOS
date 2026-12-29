@@ -57,12 +57,16 @@ fn update(u: &mut Update<'_, '_>, section: &str, field: &str) -> Result<()> {
             .ok_or_else(|| DataError::type_error("Expected an import file path"))?;
         u.base
             .sequence
-            .import_from_file(&Fs::new(config.cwd()), &PyPath::new(text), &options)?;
+            .import_from_file(&Fs::new(config.cwd()), &PyPath::new(text), &options)
+            .map_err(DataError::untold)?;
     }
     if let Some(text) = attr(settings, "import_json").and_then(Value::as_str_like)
         && (section == "pvforecast" || !text.is_empty())
     {
-        u.base.sequence.import_from_json(text, &options)?;
+        u.base
+            .sequence
+            .import_from_json(text, &options)
+            .map_err(DataError::untold)?;
     }
     Ok(())
 }
