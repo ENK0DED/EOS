@@ -582,6 +582,105 @@
    "ends_server": false
   },
   {
+   "label": "import of times to LoadImport",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/prediction/import/LoadImport?force_enable=true",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/json"],
+     ["Content-Length", "38"]
+    ],
+    "body": {
+     "text": "{\"date_time\":[\"2026-09-16T08:00:00Z\"]}"
+    }
+   },
+   "response": {
+    "status": 400,
+    "headers": [
+     ["content-length", "230"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"about:blank\",\"title\":\"Prediction import failed\",\"status\":400,\"detail\":\"akkudoktoreos.prediction.loadabc.LoadDataRecord() got multiple values for keyword argument 'date_time'\",\"instance\":\"/v1/prediction/import/LoadImport\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "import of times to PVForecastImport",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/prediction/import/PVForecastImport?force_enable=true",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/json"],
+     ["Content-Length", "38"]
+    ],
+    "body": {
+     "text": "{\"date_time\":[\"2026-09-16T08:00:00Z\"]}"
+    }
+   },
+   "response": {
+    "status": 400,
+    "headers": [
+     ["content-length", "248"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"about:blank\",\"title\":\"Prediction import failed\",\"status\":400,\"detail\":\"akkudoktoreos.prediction.pvforecastabc.PVForecastDataRecord() got multiple values for keyword argument 'date_time'\",\"instance\":\"/v1/prediction/import/PVForecastImport\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "import of times to ElecPriceImport",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/prediction/import/ElecPriceImport?force_enable=true",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/json"],
+     ["Content-Length", "38"]
+    ],
+    "body": {
+     "text": "{\"date_time\":[\"2026-09-16T08:00:00Z\"]}"
+    }
+   },
+   "response": {
+    "status": 400,
+    "headers": [
+     ["content-length", "245"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"about:blank\",\"title\":\"Prediction import failed\",\"status\":400,\"detail\":\"akkudoktoreos.prediction.elecpriceabc.ElecPriceDataRecord() got multiple values for keyword argument 'date_time'\",\"instance\":\"/v1/prediction/import/ElecPriceImport\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
    "label": "load of the disabled provider",
    "request": {
     "method": "GET",

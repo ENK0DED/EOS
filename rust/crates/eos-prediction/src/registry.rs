@@ -144,7 +144,9 @@ pub(crate) fn presence_class(config: &ConfigEos) -> RecordClass {
     } else {
         Vec::new()
     };
-    RecordClass::new("PresenceDataRecord", Some(keys), &[], |b| b)
+    RecordClass::new("PresenceDataRecord", Some(keys), &[], |b| {
+        b.module("akkudoktoreos.prediction.presence")
+    })
 }
 
 pub(crate) fn class(config: &ConfigEos, section: &str, id: &str) -> Result<RecordClass> {

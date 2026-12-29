@@ -12967,6 +12967,10 @@ reset or restart brings the default back. Here `settings_saved` therefore stays 
 save with such a null. The same applies to other values that the file leaves out, e.g. a PV
 plane without any value.
 
+The comparison ignores the order of entries, which the file sorts by name. Only
+`adapter.homeassistant.config_entity_ids` works in this order: if an entity changes the server
+that the next ones are read from, the first run after a restart can differ, as in the reference.
+
 A failed or successful periodic save of the configuration also counts for
 `save_failed` and `last_save_at`, like the other parts, and a successful `PUT /v1/config/file`
 clears its failure. See `the_runtime_tells_whether_the_file_holds_the_settings`,

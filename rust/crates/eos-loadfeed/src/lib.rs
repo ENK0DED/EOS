@@ -27,6 +27,11 @@ pub fn record_class(profile: bool) -> RecordClass {
         None,
         &[],
         |mut b| {
+            b = b.module(if profile {
+                "akkudoktoreos.prediction.loadakkudoktor"
+            } else {
+                "akkudoktoreos.prediction.loadabc"
+            });
             for (key, description) in [
                 (POWER, "Predicted load mean value (W)."),
                 (loadakkudoktor::MEAN, "Predicted load mean value (W)."),

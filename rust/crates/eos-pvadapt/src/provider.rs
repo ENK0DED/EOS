@@ -59,6 +59,7 @@ pub fn record_class() -> RecordClass {
         None,
         &[],
         |mut b| {
+            b = b.module("akkudoktoreos.prediction.pvakkuadapt");
             for (k, description) in [
                 (FIELDS[1], "Total DC power (W)."),
                 (FIELDS[0], "Total AC power (W)."),

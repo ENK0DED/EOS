@@ -2248,6 +2248,15 @@ def _group_d() -> list[Scenario]:
                     "/v1/prediction/import/LoadImport?force_enable=true",
                     json={"loadforecast_power_w": [500.0, 600.0]},
                 ),
+                *(
+                    Step(
+                        f"import of times to {provider}",
+                        "PUT",
+                        f"/v1/prediction/import/{provider}?force_enable=true",
+                        json={"date_time": ["2026-09-16T08:00:00Z"]},
+                    )
+                    for provider in ("LoadImport", "PVForecastImport", "ElecPriceImport")
+                ),
                 _get(
                     "load of the disabled provider",
                     f"/v1/prediction/list?key=loadforecast_power_w&{update_day}",

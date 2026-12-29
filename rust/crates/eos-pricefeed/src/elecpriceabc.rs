@@ -40,7 +40,7 @@ pub fn record_class() -> RecordClass {
         )])))
     };
     RecordClass::new("ElecPriceDataRecord", None, &[], |b| {
-        b.field(
+        b.module("akkudoktoreos.prediction.elecpriceabc").field(
             KEYS.raw,
             Type::optional(Type::Float),
             price("Raw electricity market price per Wh, always excluding fees [amount/Wh]"),

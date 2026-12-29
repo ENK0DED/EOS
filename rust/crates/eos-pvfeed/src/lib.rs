@@ -40,6 +40,11 @@ pub fn record_class(akku: bool) -> RecordClass {
         None,
         &[],
         |mut b| {
+            b = b.module(if akku {
+                "akkudoktoreos.prediction.pvforecastakkudoktor"
+            } else {
+                "akkudoktoreos.prediction.pvforecastabc"
+            });
             for (key, description) in [(DC, "Total DC power (W)."), (AC, "Total AC power (W).")] {
                 b = b.field(
                     key,
