@@ -63,7 +63,9 @@ test("Home Assistant ingress serves native forecasts, optimization and a dashboa
     await expect(page.getByText("Forecasts refreshed")).toBeVisible({ timeout: 30_000 });
     await page.reload();
     await expect(page.locator("main")).toHaveAttribute("data-page", "/forecast");
-    await expect(page.locator(".track").first()).toBeVisible();
+    // The first automatic run waits for `startup_delay`: there is no schedule yet.
+    await expect(page.getByRole("heading", { name: "Price outlook" })).toBeVisible();
+    await expect(page.locator(".track")).toHaveCount(0);
     await page.goto(base);
     const workload = page.waitForResponse(base + "v1/energy-management/workload");
     await page.getByRole("button", { name: "Plan now" }).click();
@@ -76,6 +78,8 @@ test("Home Assistant ingress serves native forecasts, optimization and a dashboa
     await expect(page.getByRole("dialog")).toHaveCount(0);
     await expect(page.locator(".totals")).toContainText("€");
     await expect(page.locator(".plans")).toContainText("dishwasher");
+    await page.getByRole("link", { name: "Forecast", exact: true }).click();
+    await expect(page.locator(".track").first()).toBeVisible();
     await page.getByRole("link", { name: "Models", exact: true }).click();
     await expect(page.locator("main h2")).toHaveText([
       "Price forecast",
