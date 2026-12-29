@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import json
 import math
-from datetime import datetime, timedelta
 from typing import Any
 
 from parity.rest.format import ROOT_TOKEN
@@ -225,10 +224,12 @@ def _config_file(settings: dict[str, Any]) -> tuple[tuple[str, bytes], ...]:
 
 def _day_curve(start: str, minutes: int, count: int, base: float, swing: float) -> list[float]:
     """Values of a daily curve with its highest at noon UTC, never below zero."""
-    first = datetime.fromisoformat(start)
+    from akkudoktoreos.utils.datetimeutil import to_datetime
+
+    first = to_datetime(start)
     values = []
     for i in range(count):
-        time = (first + timedelta(minutes=minutes * i)).timestamp() % 86400
+        time = first.add(minutes=minutes * i).timestamp() % 86400
         value = base - swing * math.cos(time / 86400 * 2 * math.pi) + (i % 7) * swing / 100
         values.append(round(max(0.0, value), 3))
     return values

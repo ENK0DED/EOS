@@ -11,7 +11,6 @@ import functools
 import gzip
 import json
 import math
-from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
@@ -66,8 +65,10 @@ def packaged(relative: str) -> Any:
 
 def _open_meteo(today: str) -> Fixture:
     """Quarter-hourly Open-Meteo weather from two days before ``today`` to three days after."""
-    first = datetime.fromisoformat(today).replace(tzinfo=timezone.utc) - timedelta(days=2)
-    times = [first + timedelta(minutes=15 * i) for i in range(6 * 96)]
+    from akkudoktoreos.utils.datetimeutil import to_datetime
+
+    first = to_datetime(today, in_timezone="UTC").subtract(days=2)
+    times = [first.add(minutes=15 * i) for i in range(6 * 96)]
     # Daylight from 7 to 17 o'clock UTC, brighter from day to day.
     sun = [
         max(0.0, math.sin((time.hour + time.minute / 60 - 7) / 10 * math.pi))
