@@ -114,11 +114,14 @@ test("Home Assistant ingress serves native forecasts, optimization and a dashboa
     await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
     await refreshed;
     // Another client is faster than the save: the page shows its change before it saves it.
-    beforeSave = async () => {
-      beforeSave = async () => {};
-      const interval = `http://127.0.0.1:${port}/v1/config/ems/interval`;
+    const change = async (path: string, body: string) => {
       const headers = { "content-type": "application/json" };
-      expect((await fetch(interval, { method: "PUT", headers, body: "607" })).status).toBe(200);
+      const url = `http://127.0.0.1:${port}/v1/config/${path}`;
+      expect((await fetch(url, { method: "PUT", headers, body })).status).toBe(200);
+    };
+    beforeSave = () => {
+      beforeSave = async () => {};
+      return change("ems/interval", "607");
     };
     const save = async (name: string) => {
       const saved = page.waitForResponse(base + "v1/config/file");
@@ -129,6 +132,18 @@ test("Home Assistant ingress serves native forecasts, optimization and a dashboa
     await expect(page.getByText(/^The settings changed on the server meanwhile/)).toBeVisible();
     expect(await save("Save")).toBe(200);
     await expect(page.getByText("Saved", { exact: true })).toBeVisible();
+    // Nor does it save a hidden secret that was replaced after it read the settings.
+    await page.goto(base + "#/settings/location");
+    const latitude = page.getByLabel("Latitude (°)", { exact: true });
+    await latitude.fill("51.5");
+    await latitude.press("Tab");
+    await change("load/vrm/token", '"replaced"');
+    await page.getByRole("button", { name: "Apply and save", exact: true }).click();
+    await expect(page.getByText(/^The settings changed on the server meanwhile/)).toBeVisible();
+    const file = () => readFileSync(join(home, "EOS.config.json"), "utf8");
+    expect(file()).not.toContain("replaced");
+    expect(await save("Apply and save")).toBe(200);
+    expect(file()).toContain("replaced");
     const stored = JSON.parse(readFileSync(join(home, "EOS.config.json"), "utf8"));
     expect(stored.eosdash.home).toMatchObject({ shape: "castle", facing: "E" });
     expect(stored.eosdash.home).not.toHaveProperty("mode");

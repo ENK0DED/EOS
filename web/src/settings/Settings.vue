@@ -25,6 +25,7 @@ import {
   isMissingValue,
   isNotFound,
   isOutdated,
+  sameSettings,
   type ApiError,
   type Config,
 } from "@/api";
@@ -243,6 +244,10 @@ function stageWeatherPreset() {
   update(["prediction", "weather_max_age_hours"], 3);
 }
 
+/** Whether both answers show the same settings, for a server without tags also computed values. */
+const same = (left: Config | null, right: Config | null) =>
+  sameSettings(left, right) ?? deepEqual(left, right);
+
 /**
  * Write the open changes below the paths one after another; stop at the first refusal. Part of a
  * held operation. Only what the server has afterwards counts. The settings then in effect if that
@@ -255,7 +260,7 @@ async function write(paths: readonly Path[] = [[]], forFile = false): Promise<Co
   if (!(await readSettings())) return null;
   await nextTick();
   if (conflicts.value.some((item) => paths.some((scope) => touches(item, scope)))) return null;
-  if (forFile && !deepEqual(seen, config.value)) return changedMeanwhile();
+  if (forFile && !same(seen, config.value)) return changedMeanwhile();
   const edits = open.value;
   const before = config.value;
   const send = guardedWrite(api, base.value, secretTags, forFile ? before : null);
@@ -277,10 +282,15 @@ async function write(paths: readonly Path[] = [[]], forFile = false): Promise<Co
     // The write may have taken effect, also one that the browser repeated after a broken
     // connection and that found the value of the first one. Only the server's value tells.
     if (uncertain && known && inEffect(config.value, edit)) {
-      const others = changes(root, before, config.value).some(
-        (change) => !edits.some((own) => touches(change, own.path)),
+      const others = changes(root, last ?? before, config.value).some(
+        (change) => !touches(change, edit.path),
       );
-      if (others) return changedMeanwhile();
+      if (others || (forFile && isOutdated(error))) return changedMeanwhile();
+      // Nobody knows what else happened until the answer got lost, e.g. to a hidden secret.
+      if (forFile) {
+        notice.value = t("settings.unconfirmed");
+        return null;
+      }
       return changesIn(pending.value, paths).length === 0 ? config.value : null;
     }
     // The edit itself was not refused. It stays open.
@@ -293,7 +303,7 @@ async function write(paths: readonly Path[] = [[]], forFile = false): Promise<Co
     };
     return null;
   }
-  if (known && last && !deepEqual(last, config.value)) return changedMeanwhile();
+  if (known && last && !same(last, config.value)) return changedMeanwhile();
   return known && changesIn(remaining, paths).length === 0 ? last : null;
 }
 function changedMeanwhile() {
@@ -327,7 +337,7 @@ const save = async () =>
     if (!written) return changedMeanwhile();
     // The file cannot keep an empty value over a default, nor one that the environment sets.
     if (saved.value === false) {
-      if (!deepEqual(written, config.value)) return changedMeanwhile();
+      if (!same(written, config.value)) return changedMeanwhile();
       notice.value = t("settings.notStorable");
     }
     return saved.value === true;
@@ -527,6 +537,7 @@ const status = computed(() => {
           :errors="errors"
           :disabled="disabled"
           :readiness="readiness"
+          :saved="saved === true"
           :apply="apply"
           :finish="finish"
           @recheck="checkReadiness"

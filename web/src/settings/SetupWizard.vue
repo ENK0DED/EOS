@@ -39,6 +39,8 @@ const props = withDefaults(
     pending?: readonly Pick<Change, "path">[];
     /** What the server still needs. Its answer counts, the rules of this page only without one. */
     readiness?: ReadinessState;
+    /** The file is known to hold the settings in effect now. */
+    saved?: boolean;
     /** Writes the open changes below the paths; false when one was refused. */
     apply: (paths: readonly Path[]) => Promise<boolean>;
     /** Writes everything and saves the file; false when that failed or left edits open. */
@@ -148,7 +150,7 @@ async function complete() {
     <div v-if="done" class="done" role="status">
       <HugeiconsIcon :icon="Tick02Icon" :stroke-width="2" aria-hidden="true" />
       <div>
-        <h2>{{ t("settings.setup.doneTitle") }}</h2>
+        <h2>{{ t(`settings.setup.${saved ? "doneTitle" : "doneOnly"}`) }}</h2>
         <p class="muted">{{ t(`settings.setup.${outcome}`) }}</p>
       </div>
       <Button

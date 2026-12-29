@@ -156,6 +156,7 @@ fn check_precondition(config: &ConfigEos, path: &str, if_match: &str) -> Result<
 /// Our own header. An answer with the whole configuration names the settings it shows, also a
 /// change of a hidden secret. A request that writes sends it back to write only while these
 /// settings are in effect. The key of the tag is of this process: none is valid after a restart.
+/// The part before the dash names the process: only tags of the same one can be compared.
 const SETTINGS_TAG: &str = "x-wattwerk-settings";
 
 fn settings_tag(config: &ConfigEos) -> Result<Option<String>, Raised> {
@@ -165,7 +166,9 @@ fn settings_tag(config: &ConfigEos) -> Result<Option<String>, Raised> {
     // No path has a NUL, so this is never the tag of a value.
     let tagged = format!("\0settings\0{settings}");
     let key = etag_key().map_err(unexpected)?;
-    Ok(Some(hmac_sha256(key, tagged.as_bytes())))
+    let process = hmac_sha256(key, b"\0process\0");
+    let settings = hmac_sha256(key, tagged.as_bytes());
+    Ok(Some(format!("{}-{settings}", &process[..16])))
 }
 
 /// 412 if other settings are in effect than those the client names. The worker runs nothing

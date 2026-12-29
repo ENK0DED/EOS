@@ -25,6 +25,7 @@ export {
   layer,
   makeEosApi,
   makeTransport,
+  sameSettings,
   type Tagged,
   type TransportShape,
 } from "./client";

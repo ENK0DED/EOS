@@ -743,7 +743,7 @@ async function twoClients(page: Page) {
     headers: { [header]: `settings-${app.state.revision}` },
   });
   /** What another client does when the server has the request, before or after it is handled. */
-  const between = { check: () => {}, write: () => {}, file: () => {} };
+  const between = { check: () => {}, write: () => {}, file: () => {}, lost: false };
   /** The server refuses a write of a client that has not seen the settings in effect. */
   const outdated = (route: Route) => {
     const seen = route.request().headers()[header];
@@ -765,6 +765,7 @@ async function twoClients(page: Page) {
     const reply = answer();
     if (name === "longitude") between.write();
     await answers.pass();
+    if (between.lost) return route.abort("connectionreset");
     return route.fulfill(reply);
   });
   await page.route("**/v1/config/file", (route) => {
@@ -786,7 +787,8 @@ async function twoClients(page: Page) {
 }
 
 test("a restore between two writes or before the save is not saved with them", async ({ page }) => {
-  const { app, config, change, between, files, longitude, enter } = await twoClients(page);
+  const { app, config, change, between, files, latitude, longitude, enter } =
+    await twoClients(page);
   const changed = page.getByText(/^The settings changed on the server meanwhile/);
   const save = page.getByRole("button", { name: "Apply and save", exact: true });
   const interval = config.general.config_save_interval_sec;
@@ -820,8 +822,36 @@ test("a restore between two writes or before the save is not saved with them", a
     await expect(page.getByText("In effect, not saved")).toBeVisible();
   }
   expect(config.general.config_save_interval_sec).toBe(interval + 120);
-  await page.getByRole("button", { name: "Save", exact: true }).click();
+  // The other client has the value of the second write already, but another one for the first.
+  await enter("60");
+  await enter("61", longitude);
+  between.check = () => {
+    between.check = () => {};
+    config.general.longitude = 61;
+    change(47, { saved: false, pending: false });
+  };
+  await save.click();
+  await expect(changed).toBeVisible();
+  await expect(latitude).toHaveValue("47");
+  await expect(longitude).toHaveValue("61");
+  // An answer that got lost does not tell what else happened.
+  await enter("48");
+  between.lost = true;
+  await save.click();
+  await expect(page.getByText(/^Wattwerk did not confirm every change/)).toBeVisible();
+  await expect(latitude).toHaveValue("48");
+  between.lost = false;
+  // A secret that was replaced since the page read the settings.
+  await enter("49");
+  rotate();
+  await save.click();
+  await expect(changed).toBeVisible();
+  expect(files).toEqual([]);
+  // A computed value, e.g. after the first plan, is no change of the settings.
+  config.optimization.keys = ["computed"];
+  await save.click();
   await expect(page.getByText("Saved", { exact: true })).toBeVisible();
+  await expect(changed).toHaveCount(0);
   expect(files).toEqual([49]);
   app.check();
 });
@@ -1470,6 +1500,7 @@ test("Save retries only the refused coordinate before writing the file", async (
       return route.fulfill(problem(422, "Invalid location", "Check this coordinate"));
     if (path.startsWith("general/")) config.general[path.slice(8)] = request.postDataJSON();
     if (request.postDataJSON() === 53.5) readable = false;
+    if (request.postDataJSON() === 52.5) app.state.settings = { saved: false, pending: false };
     if ([52.5, 53.5].includes(request.postDataJSON()))
       return route.fulfill(problem(412, "Configuration changed meanwhile", "changed"));
     return route.fulfill({ json: config });
@@ -1496,10 +1527,14 @@ test("Save retries only the refused coordinate before writing the file", async (
   await expect(page.getByText("Saved", { exact: true })).toBeVisible();
   expect(writes).toEqual(["general/latitude", "general/longitude", "general/longitude", "file"]);
   expect(config.general.longitude).toBe(7.6);
-  // The browser repeated a write that had taken effect: the file still has to be written.
+  // The browser repeated a write that had taken effect. Nobody knows what happened in between,
+  // so the page shows the settings before it writes the file.
   await latitude.fill("52.5");
   await latitude.press("Tab");
   await save.click();
+  await expect(page.getByText(/^Wattwerk did not confirm every change/)).toBeVisible();
+  expect(writes.slice(4)).toEqual(["general/latitude"]);
+  await page.getByRole("button", { name: "Save", exact: true }).click();
   await expect.poll(() => writes.slice(4)).toEqual(["general/latitude", "file"]);
   await expect(page.getByText("Saved", { exact: true })).toBeVisible();
   // Without the settings read again nobody knows what the repeated write left behind.
@@ -2473,6 +2508,13 @@ test("wizard steps leave separate changes pending until an explicit save of all 
   app.state.unstorable = false;
   await finish.click();
   await expect.poll(() => writes).toEqual([...saved, "file"]);
-  await expect(page.locator(".done")).toContainText("could not check whether settings");
+  const done = page.locator(".done");
+  await expect(done).toContainText("could not check whether settings");
+  await expect(done).toContainText("Settings saved");
+  // What another client changes later is not saved.
+  app.state.settings = { saved: false, pending: false };
+  await refreshSettings(page);
+  await expect(done).toContainText("Set-up completed");
+  await expect(done).not.toContainText("Settings saved");
   app.check();
 });

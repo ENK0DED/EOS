@@ -315,6 +315,17 @@ export interface Tagged<A> {
 /** What the server calls the settings of an answer. The tag also changes with a hidden secret. */
 const settingsTags = new WeakMap<object, string>();
 
+/**
+ * Whether two answers show the same settings, by the tags of the server. Computed values, which
+ * the answers also hold, do not count. Null if the tags do not tell: without them, or when the
+ * server was started again in between.
+ */
+export function sameSettings(left: Config | null, right: Config | null): boolean | null {
+  const [one, other] = [left, right].map((config) => config && settingsTags.get(config));
+  if (!one || !other || one.split("-")[0] !== other.split("-")[0]) return null;
+  return one === other;
+}
+
 /** An answer with its text as sent. */
 interface Answer<A> extends Tagged<A> {
   readonly text: string;

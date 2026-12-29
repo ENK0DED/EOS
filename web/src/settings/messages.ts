@@ -525,6 +525,10 @@ const settings: Copy = {
     "The settings changed on the server meanwhile. The page shows the ones in effect now. Check them before you save.",
     "Die Einstellungen wurden inzwischen auf dem Server geändert. Die Seite zeigt die jetzt geltenden. Prüfe sie, bevor du speicherst.",
   ],
+  unconfirmed: [
+    "Wattwerk did not confirm every change, so nothing was saved. The page shows the settings in effect now. Check them and save again.",
+    "Wattwerk hat nicht jede Änderung bestätigt, deshalb wurde nichts gespeichert. Die Seite zeigt die jetzt geltenden Einstellungen. Prüfe sie und speichere noch einmal.",
+  ],
   notSaved: [
     "Changes are unsaved. A restart would discard them.",
     "Änderungen sind nicht gespeichert. Ein Neustart verwirft sie.",
@@ -877,6 +881,7 @@ const settings: Copy = {
     ],
     finish: ["Apply and save all changes", "Alles übernehmen und speichern"],
     doneTitle: ["Settings saved", "Einstellungen gespeichert"],
+    doneOnly: ["Set-up completed", "Einrichtung abgeschlossen"],
     doneText: [
       "Wattwerk has what it needs to plan. The first plan appears on the overview.",
       "Wattwerk hat alles für die Planung. Der erste Plan erscheint in der Übersicht.",

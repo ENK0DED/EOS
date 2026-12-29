@@ -12961,7 +12961,7 @@ configuration file is up to date.
 
 Every answer that carries the whole configuration has the header `X-Wattwerk-Settings`, a tag of
 the settings in effect without computed fields. It changes with a hidden secret and with every
-start of the process. A request of `/v1/config` that writes, also `PUT /v1/config/file`, `reset`
+start of the process, which the part before the dash names. A request of `/v1/config` that writes, also `PUT /v1/config/file`, `reset`
 and `revert`, can send it back. Then it changes nothing and answers 412 unless these settings are
 still in effect. The worker checks and writes in one step. So the dashboard saves only what it
 shows, although a save writes whatever is in effect. `If-Match` of a single value stays as in the

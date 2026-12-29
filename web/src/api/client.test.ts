@@ -15,6 +15,7 @@ import {
   layer,
   makeEosApi,
   makeTransport,
+  sameSettings,
   type TransportShape,
 } from "./index";
 
@@ -675,7 +676,7 @@ describe("answers of the newer server", () => {
   });
 
   it("names the settings it has seen when it writes over them", async () => {
-    const answers = ["one", "two", null, "three"].map(
+    const answers = ["one-1", "one-2", null, "two-1"].map(
       (tag) => new Response("{}", { headers: tag ? { "x-wattwerk-settings": tag } : {} }),
     );
     const refusal = JSON.stringify({
@@ -696,9 +697,14 @@ describe("answers of the newer server", () => {
     const shown = await Effect.runPromise(api.config());
     const first = await Effect.runPromise(api.setConfig("general/latitude", 1, null, shown));
     const untold = await Effect.runPromise(api.saveConfig(first));
-    await Effect.runPromise(api.saveConfig(untold));
+    const restarted = await Effect.runPromise(api.saveConfig(untold));
     expect(isOutdated(await failure(api.saveConfig(first)))).toBe(true);
-    expect(sent).toEqual([undefined, "one", "two", undefined, "two"]);
+    expect(sent).toEqual([undefined, "one-1", "one-2", undefined, "one-2"]);
+    expect(sameSettings(shown, shown)).toBe(true);
+    expect(sameSettings(shown, first)).toBe(false);
+    // Without a tag, or after a restart of the server, nobody knows.
+    expect(sameSettings(first, untold)).toBe(null);
+    expect(sameSettings(first, restarted)).toBe(null);
   });
 
   it("reads readiness, overview, reports and the home location", async () => {
