@@ -136,6 +136,8 @@ pub(crate) struct Application {
     settings_generation: u64,
     /// The published settings, see [`ConfigEos::in_effect`].
     settings_text: Option<Arc<str>>,
+    /// The settings of the file that the monitor knows.
+    stored_text: Option<Arc<str>>,
     log_generation: u64,
     stop: watch::Sender<Option<Exit>>,
     started: String,
@@ -377,6 +379,7 @@ impl Application {
             published: publication::Publication::default(),
             settings_generation: generation,
             settings_text: None,
+            stored_text: None,
             log_generation: generation,
             stop,
             pins,

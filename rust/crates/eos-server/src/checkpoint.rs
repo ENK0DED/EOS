@@ -153,6 +153,7 @@ struct StoredSettings {
     shown: Option<Arc<str>>,
     stored: Option<Arc<str>>,
     equal: bool,
+    autosaves: bool,
 }
 
 impl StoredSettings {
@@ -223,6 +224,11 @@ impl Checkpoint {
         self.settings().equal
     }
 
+    /// Whether an automatic save puts the published settings into the file.
+    pub(crate) fn settings_autosave(&self) -> bool {
+        self.settings().autosaves
+    }
+
     /// The settings that a load of the configuration file gives, `None` if that is not known.
     pub(crate) fn settings_stored(&self, stored: Option<Arc<str>>) {
         let mut settings = self.settings();
@@ -231,9 +237,10 @@ impl Checkpoint {
     }
 
     /// The settings that are published now.
-    pub(crate) fn settings_shown(&self, shown: Option<Arc<str>>) {
+    pub(crate) fn settings_shown(&self, shown: Option<Arc<str>>, autosaves: bool) {
         let mut settings = self.settings();
         settings.shown = shown;
+        settings.autosaves = autosaves;
         settings.compare();
     }
 

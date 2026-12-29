@@ -15,6 +15,8 @@ DOCUMENT = ROOT / "rust/crates/eos-http/data/openapi.json"
 PROVIDERS = ["SQLite", "NoDB"]
 MODEL_IDS = ["adaptive-pv", "residual-load", "presence", "thermal"]
 ACTIONS = ["retrain", "reset"]
+# Answers name the settings in effect with it, see rust/PORTING.md.
+SETTINGS_HEADER = "X-Wattwerk-Settings"
 
 
 def _object(**fields: Any) -> dict[str, Any]:
@@ -300,6 +302,7 @@ def _runtime(document: dict[str, Any]) -> None:
                 "save_failed",
                 "settings_saved",
                 "settings_pending",
+                "settings_autosave",
             ),
             flag,
         ),
@@ -377,6 +380,10 @@ def _runtime(document: dict[str, Any]) -> None:
             "get": {"summary": description, "parameters": parameters, "responses": responses}
         }
     document["components"]["schemas"]["ForecastModel"]["properties"]["zones"] = _array(text)
+    tag = {
+        "schema": text,
+        "description": "Names the settings in effect. Valid until they change or the server restarts.",
+    }
     for path, methods in paths.items():
         for method, operation in methods.items():
             if method not in ("put", "post", "delete") or not path.startswith("/v1/"):
@@ -398,6 +405,17 @@ def _runtime(document: dict[str, Any]) -> None:
                         "description": "Require a writable destination column.",
                     }
                 )
+            if path.startswith("/v1/config"):
+                operation["parameters"].append(
+                    {
+                        "name": SETTINGS_HEADER,
+                        "in": "header",
+                        "schema": text,
+                        "description": "Change nothing, with 412, unless the settings in effect are "
+                        "still those of the answer that carried this value.",
+                    }
+                )
+                operation["responses"]["200"].setdefault("headers", {})[SETTINGS_HEADER] = tag
             if method == "delete" and path in ("/v1/prediction/range", "/v1/measurement/range"):
                 operation["parameters"].append(
                     {
@@ -407,6 +425,7 @@ def _runtime(document: dict[str, Any]) -> None:
                         "description": "Return a deletion receipt instead of the remaining series.",
                     }
                 )
+    paths["/v1/config"]["get"]["responses"]["200"].setdefault("headers", {})[SETTINGS_HEADER] = tag
     for key in ("view", "component"):
         paths["/v1/logging/log"]["get"]["parameters"].append(
             {

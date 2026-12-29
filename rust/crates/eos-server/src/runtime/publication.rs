@@ -129,9 +129,23 @@ impl Application {
     }
 
     /// Tells what the configuration file holds now, after a load or a save.
-    fn settings_stored(&self) {
+    fn settings_stored(&mut self) {
         let stored = self.config.stored().cloned();
-        self.monitor.checkpoint.settings_stored(stored);
+        self.monitor.checkpoint.settings_stored(stored.clone());
+        // Saving a file that could not be loaded starts the automatic saves again.
+        if stored != self.stored_text {
+            self.stored_text = stored;
+            let autosaves = self.autosaves();
+            let shown = self.settings_text.clone();
+            self.monitor.checkpoint.settings_shown(shown, autosaves);
+        }
+    }
+
+    /// Whether the automatic save is on and its file would give the settings in effect.
+    fn autosaves(&mut self) -> bool {
+        self.config.planning_block().is_none()
+            && matches!(self.config.pending_autosave(), Ok(Some(save))
+                if save.stored().is_some() && save.stored() == self.settings_text.as_ref())
     }
 
     fn publish_snapshot(
@@ -193,10 +207,15 @@ impl Application {
             self.settings_text = self.config.in_effect();
         }
         let shown = self.settings_text.clone();
+        let autosaves = if settings {
+            self.autosaves()
+        } else {
+            self.monitor.checkpoint.settings_autosave()
+        };
         self.monitor
             .publication(completed, capabilities, delivery_errors, || {
                 self.published.0.send_replace(next);
-                self.monitor.checkpoint.settings_shown(shown);
+                self.monitor.checkpoint.settings_shown(shown, autosaves);
             });
     }
 }

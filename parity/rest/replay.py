@@ -56,7 +56,7 @@ from typing import Any, Optional
 
 from parity.rest import format as fmt
 from parity.rest import scenario as scenario_module
-from parity.rest.wattwerk import load_case
+from parity.rest.wattwerk import SETTINGS_HEADER, load_case
 
 _START_TIMEOUT = 180.0
 _END_TIMEOUT = 60.0
@@ -339,7 +339,9 @@ def _compare_response(
     answered = collections.Counter(
         (name.lower(), fmt.shown_text(value, root))
         for name, value in headers
-        if name.lower() not in fmt.TRANSPORT_HEADERS and (name.lower() != "content-length" or head)
+        if name.lower() not in fmt.TRANSPORT_HEADERS
+        and name.lower() != SETTINGS_HEADER.lower()
+        and (name.lower() != "content-length" or head)
     )
     for (name, value), count in sorted((wanted - answered).items()):
         problems.append(f"header {name}: {value!r} missing" + (f" ({count}x)" if count > 1 else ""))

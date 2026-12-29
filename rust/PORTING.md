@@ -12954,6 +12954,19 @@ configuration file is up to date.
   the queue is not accepted yet. An operation publishes its settings before it ends: after an
   answer with `false`, `GET /v1/config` shows at least the settings which that answer describes.
 
+- `settings_autosave`: the automatic save is on and would put the settings in effect into the
+  file. It is false for settings that the file cannot hold (see below) and while EOS runs without
+  a file that it could not load. It does not tell whether somebody edited the file, which the save
+  only sees when it writes.
+
+Every answer that carries the whole configuration has the header `X-Wattwerk-Settings`, a tag of
+the settings in effect without computed fields. It changes with a hidden secret and with every
+start of the process. A request of `/v1/config` that writes, also `PUT /v1/config/file`, `reset`
+and `revert`, can send it back. Then it changes nothing and answers 412 unless these settings are
+still in effect. The worker checks and writes in one step. So the dashboard saves only what it
+shows, although a save writes whatever is in effect. `If-Match` of a single value stays as in the
+reference. See `a_write_can_ask_for_the_settings_its_client_has_seen`.
+
 The settings in effect are compared with those that the content of the file gives together with
 the environment (`ConfigEos::in_effect`, `ConfigEos::stored`), when settings are published,
 loaded or saved, not when the status is read. The file is not read for it. Values of the
@@ -12965,7 +12978,10 @@ A known limit of the reference: its file leaves out null, so it cannot hold a nu
 another default, e.g. `general.latitude`, except for the settings in `SWITCHED_OFF_BY_NULL`. A
 reset or restart brings the default back. Here `settings_saved` therefore stays false after a
 save with such a null. The same applies to other values that the file leaves out, e.g. a PV
-plane without any value.
+plane without any value. An empty value that means the same as a missing one makes no
+difference, e.g. a device group after its last device was removed. `adapter.mqtt.solution_keys`,
+`adapter.mqtt.device_ids` and the `userhorizon` of a plane mean something else when they are
+empty, although the file does not keep that.
 
 The comparison ignores the order of entries, which the file sorts by name. Only
 `adapter.homeassistant.config_entity_ids` works in this order: if an entity changes the server

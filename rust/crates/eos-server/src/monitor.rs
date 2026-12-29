@@ -201,6 +201,7 @@ impl Monitor {
         // Both of the same moment: an operation publishes its settings before it ends.
         value["settings_pending"] = json!(state.settings_requests > 0);
         value["settings_saved"] = json!(self.checkpoint.settings_saved());
+        value["settings_autosave"] = json!(self.checkpoint.settings_autosave());
         value["operations"] = json!(state.operations.iter().rev().take(16).collect::<Vec<_>>());
         let manager = state.scheduler.upgrade();
         let times = state.times.clone();

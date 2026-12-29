@@ -153,8 +153,36 @@ fn check_precondition(config: &ConfigEos, path: &str, if_match: &str) -> Result<
     .into())
 }
 
-fn response(value: &Value) -> HandlerResult {
-    Ok(Reply::Response(json_response(200, value)?))
+/// Our own header. An answer with the whole configuration names the settings it shows, also a
+/// change of a hidden secret. A request that writes sends it back to write only while these
+/// settings are in effect. The key of the tag is of this process: none is valid after a restart.
+const SETTINGS_TAG: &str = "x-wattwerk-settings";
+
+fn settings_tag(config: &ConfigEos) -> Result<Option<String>, Raised> {
+    let Some(settings) = config.in_effect() else {
+        return Ok(None);
+    };
+    // No path has a NUL, so this is never the tag of a value.
+    let tagged = format!("\0settings\0{settings}");
+    let key = etag_key().map_err(unexpected)?;
+    Ok(Some(hmac_sha256(key, tagged.as_bytes())))
+}
+
+/// 412 if other settings are in effect than those the client names. The worker runs nothing
+/// between this check and the write.
+fn check_settings(config: &ConfigEos, request: &Request) -> Result<(), Raised> {
+    let Some(expected) = request.header(SETTINGS_TAG) else {
+        return Ok(());
+    };
+    if settings_tag(config)?.is_some_and(|tag| tag == expected) {
+        return Ok(());
+    }
+    Err(EosProblem::new(
+        412,
+        "Settings changed meanwhile",
+        "The settings were changed after they were read; read them again and repeat the change.",
+    )
+    .into())
 }
 
 fn read_key(config: &ConfigEos, path: &str) -> HandlerResult {
@@ -332,6 +360,9 @@ pub(crate) fn handle_with_logger(
     logger: Option<&eos_logging::Logger>,
 ) -> HandlerResult {
     let args = arguments(row, &request, config)?;
+    if row.0 != "GET" {
+        check_settings(config, &request)?;
+    }
     let argument = |name| {
         args.get(name)
             .ok_or_else(|| Raised::other("KeyError", name))
@@ -387,5 +418,12 @@ pub(crate) fn handle_with_logger(
         _ => return Err(Raised::other("KeyError", row.2)),
     }
     let encoded = config.to_json_data().map_err(unexpected)?;
-    response(&redact(&encoded).map_err(config_error).map_err(unexpected)?)
+    let shown = redact(&encoded).map_err(config_error).map_err(unexpected)?;
+    let mut answer = json_response(200, &shown)?;
+    if let Some(tag) = settings_tag(config)? {
+        answer
+            .headers
+            .push((SETTINGS_TAG.to_owned(), tag.into_bytes()));
+    }
+    Ok(Reply::Response(answer))
 }

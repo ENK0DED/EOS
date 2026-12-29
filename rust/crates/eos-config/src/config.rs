@@ -2190,12 +2190,48 @@ fn settings_text(settings: &Value) -> Option<Arc<str>> {
         // EOS writes its own into each file.
         general.remove(&Value::from("version"));
     }
+    // The file leaves an empty value out. It stands for a missing one, e.g. after the last
+    // device was removed.
+    mark_empty_lists(&mut data);
+    let data = crate::configmigrate::remove_empty(data);
     let options = eos_coremodel::pyjson::DumpsOptions {
         sort_keys: true,
         ..eos_coremodel::pyjson::DumpsOptions::default()
     };
     let text = eos_coremodel::pyjson::dumps(&data, &options).ok()?;
     Some(text.into())
+}
+
+/// Marks the empty lists that EOS leaves out of the file although it takes them for something
+/// else than missing ones: publish nothing instead of all, no horizon instead of the default one.
+fn mark_empty_lists(settings: &mut Value) {
+    fn mark(settings: Option<&mut Value>, names: &[&str]) {
+        let Some(Value::Dict(settings)) = settings else {
+            return;
+        };
+        for name in names {
+            if let Some(value) = settings.get_mut(&Value::from(*name))
+                && matches!(value, Value::List(items) if items.is_empty())
+            {
+                *value = Value::from("[]");
+            }
+        }
+    }
+    fn below<'a>(settings: &'a mut Value, name: &str) -> Option<&'a mut Value> {
+        match settings {
+            Value::Dict(settings) => settings.get_mut(&Value::from(name)),
+            _ => None,
+        }
+    }
+    let mqtt = below(settings, "adapter").and_then(|adapter| below(adapter, "mqtt"));
+    mark(mqtt, &["solution_keys", "device_ids"]);
+    if let Some(Value::List(planes)) =
+        below(settings, "pvforecast").and_then(|pvforecast| below(pvforecast, "planes"))
+    {
+        for plane in planes {
+            mark(Some(plane), &["userhorizon"]);
+        }
+    }
 }
 
 /// `_file_data(content)`: the data a configuration file holds, `None` if it can not be read.

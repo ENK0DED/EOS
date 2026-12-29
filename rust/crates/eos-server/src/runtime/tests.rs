@@ -1010,14 +1010,91 @@ async fn the_settings_of_a_file_that_was_loaded_count_as_saved() {
         let runtime = json(&read(&app, "/v1/runtime").await);
         assert_eq!(runtime["settings_saved"], loaded);
         assert_eq!(runtime["settings_pending"], false);
+        // A file that could not be loaded is not saved automatically before that.
+        assert_eq!(runtime["settings_autosave"], loaded);
         // The former version is migrated in its file, a broken file stays.
         assert_eq!(std::fs::read_to_string(&file).unwrap() == text, !loaded);
         // Only an explicit save replaces the broken file.
         let save = app.handle(request("PUT", "/v1/config/file", "")).await;
         assert_eq!(save.status, 200);
-        let runtime = json(&read(&app, "/v1/runtime").await);
-        assert_eq!(runtime["settings_saved"], true);
+        // The file cannot hold a null in place of a default.
+        // It leaves out empty values, which mostly are the same as missing ones.
+        for (setting, value, saved, autosave) in [
+            ("devices/batteries", "{}", true, true),
+            ("pvforecast/planes", "[]", true, true),
+            ("adapter/provider", "[]", true, true),
+            ("adapter/mqtt/device_ids", "[]", false, false),
+            ("adapter/mqtt/device_ids", "null", true, true),
+            ("general/latitude", "null", false, false),
+            ("general/latitude", "52.52", true, true),
+            ("optimization/penalties", "{}", false, false),
+        ] {
+            let put = request("PUT", &format!("/v1/config/{setting}"), value);
+            assert_eq!(app.handle(put).await.status, 200);
+            let save = app.handle(request("PUT", "/v1/config/file", "")).await;
+            assert_eq!(save.status, 200);
+            let runtime = json(&read(&app, "/v1/runtime").await);
+            assert_eq!(runtime["settings_saved"], saved, "{setting}");
+            assert_eq!(runtime["settings_autosave"], autosave, "{setting}");
+        }
     }
+}
+
+#[tokio::test(flavor = "current_thread")]
+async fn a_write_can_ask_for_the_settings_its_client_has_seen() {
+    let world = support::World::new("seen");
+    let (_owner, app, _) = start_with_clock(&world, None).await;
+    let file = world.root.join("EOS.config.json");
+    let tag = |response: &Response| {
+        let mut headers = response.headers.iter();
+        let found = headers.find(|(name, _)| name == "x-wattwerk-settings");
+        found.expect("no tag of the settings").1.clone()
+    };
+    let write = async |method, target, body, seen: &[u8]| {
+        let mut write = request(method, target, body);
+        let header = (b"x-wattwerk-settings".to_vec(), seen.to_vec());
+        write.headers.push(header);
+        app.handle(write).await
+    };
+    let (interval, token) = ("/v1/config/ems/interval", "/v1/config/load/vrm/token");
+    let first = tag(&read(&app, CONFIG).await);
+    let own = write("PUT", interval, "607", &first).await;
+    assert_eq!(own.status, 200, "{}", json(&own));
+    let seen = tag(&own);
+    assert_ne!(seen, first);
+    assert_eq!(tag(&read(&app, CONFIG).await), seen);
+    // Another client changes a setting, or a secret that every answer hides.
+    for (target, theirs, back) in [
+        ("/v1/config/general/latitude", "47.0", None),
+        (token, r#""first""#, None),
+        (token, r#""second""#, Some(r#""first""#)),
+    ] {
+        let seen = tag(&read(&app, CONFIG).await);
+        let other = app.handle(request("PUT", target, theirs)).await;
+        assert_eq!(other.status, 200, "{}", json(&other));
+        let before = std::fs::read(&file).ok();
+        for (method, target, body) in [
+            ("PUT", "/v1/config/file", ""),
+            ("PUT", interval, "608"),
+            ("PUT", CONFIG, r#"{"ems": {"interval": 608}}"#),
+            ("POST", "/v1/config/reset", ""),
+        ] {
+            let refused = write(method, target, body, &seen).await;
+            assert_eq!(refused.status, 412, "{target}");
+            assert_eq!(json(&refused)["title"], "Settings changed meanwhile");
+        }
+        assert_eq!(std::fs::read(&file).ok(), before);
+        let now = read(&app, CONFIG).await;
+        assert_eq!(json(&now)["ems"]["interval"], 607.0);
+        assert_ne!(tag(&now), seen);
+        if let Some(back) = back {
+            // The same settings again are the ones the client has seen.
+            assert_eq!(app.handle(request("PUT", target, back)).await.status, 200);
+            assert_eq!(write("PUT", "/v1/config/file", "", &seen).await.status, 200);
+        }
+    }
+    let saved = json(&read(&app, "/v1/runtime").await);
+    assert_eq!(saved["settings_saved"], true);
 }
 
 #[tokio::test(flavor = "current_thread")]
