@@ -95,7 +95,11 @@ const shown = (value: unknown) =>
   </template>
   <template v-else>
     <template v-for="field in fields" :key="field.name">
-      <Collapsible v-if="depth > 0 && ['object', 'map'].includes(kindOf(field.node))" class="more">
+      <Collapsible
+        v-if="depth > 0 && ['object', 'map'].includes(kindOf(field.node))"
+        :default-open="(initialField + '/').startsWith(`${id}/${field.name}/`)"
+        class="more"
+      >
         <CollapsibleTrigger
           ><template #render="{ props: trigger }"
             ><Button variant="link" size="inline" v-bind="trigger"

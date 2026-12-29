@@ -34,10 +34,21 @@ form, **Discard** and the setup steps until their last read has ended.
 
 Whether the settings are saved is what the server says: `GET /v1/runtime` tells with
 `settings_saved` whether the file holds the settings in effect, and with `settings_pending`
-whether the server still works on a change, also one whose browser is gone. The form stays locked
-while a change is pending and opens after the settings were read once more. An older server tells
-neither. The page then knows only its own changes, and says that it is not known whether the
-settings are saved until it has saved them itself.
+whether the server still works on a change, also one whose browser is gone. The page takes the
+settings and this state only together: it reads the runtime, the settings and the runtime again,
+and tries again if `started_at` or `revision` changed in between (`readSettings` in
+`src/snapshot.ts`, at most three times). It does so before and after every write, never from the
+answer of the write itself. While a change is pending or no attempt succeeds, the form is locked
+and the state is "Not known whether saved".
+
+**Save** writes everything in effect to the file. If somebody else changed the settings since the
+page showed them, or a restore waits, nothing is saved: the page shows the settings of now, and
+you decide. The file cannot keep some values, for example an empty one over a default. The page
+says so after the save. It also says so when the automatic save is long overdue.
+
+An older server does not tell the state. The page then knows only its own changes, and says that
+it is not known whether the settings are saved until it has saved them itself.
+
 A server without `ETag` leaves a short gap between the check and the write.
 A stored secret stays hidden. A replacement stays in its field until it is applied, the reason
 for a refused one is not shown, and the `ETag` tells whether somebody else replaced it, also

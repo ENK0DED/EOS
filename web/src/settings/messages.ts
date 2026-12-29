@@ -513,6 +513,18 @@ const settings: Copy = {
     "Changes are saved automatically every {n} s.",
     "Änderungen werden alle {n} s automatisch gespeichert.",
   ],
+  autosaveOverdue: [
+    "Wattwerk has not saved the changes automatically yet. Save writes the file now.",
+    "Wattwerk hat die Änderungen noch nicht automatisch gespeichert. „Speichern“ schreibt die Datei jetzt.",
+  ],
+  notStorable: [
+    "The file is saved, but it cannot keep one of the values in effect, for example an empty one. After a restart the default or the value from the environment applies again.",
+    "Die Datei ist gespeichert, kann aber einen der geltenden Werte nicht festhalten, zum Beispiel einen leeren. Nach einem Neustart gilt wieder der Standardwert oder der Wert aus der Umgebung.",
+  ],
+  changedMeanwhile: [
+    "The settings changed on the server meanwhile. The page shows the ones in effect now. Check them before you save.",
+    "Die Einstellungen wurden inzwischen auf dem Server geändert. Die Seite zeigt die jetzt geltenden. Prüfe sie, bevor du speicherst.",
+  ],
   notSaved: [
     "Changes are unsaved. A restart would discard them.",
     "Änderungen sind nicht gespeichert. Ein Neustart verwirft sie.",
@@ -532,8 +544,8 @@ const settings: Copy = {
   ],
   lock: {
     unread: [
-      "Wattwerk did not confirm the last change, and the settings could not be read again. Nothing can be changed or saved until then.",
-      "Wattwerk hat die letzte Änderung nicht bestätigt, und die Einstellungen ließen sich nicht neu lesen. Bis dahin lässt sich nichts ändern oder speichern.",
+      "The settings could not be read again. Nothing can be changed or saved until then.",
+      "Die Einstellungen ließen sich nicht neu lesen. Bis dahin lässt sich nichts ändern oder speichern.",
     ],
     queued: [
       "Wattwerk is still working on a change of the settings. You can change and save them when it is done.",
@@ -541,12 +553,12 @@ const settings: Copy = {
     ],
   },
   readAgain: [
-    "Wattwerk finished changing the settings. The page shows the ones in effect now. Check them before you save.",
-    "Wattwerk ist mit der Änderung der Einstellungen fertig. Die Seite zeigt die jetzt geltenden. Prüfe sie, bevor du speicherst.",
+    "The settings were read again and are the ones in effect now. Check them before you save.",
+    "Die Einstellungen wurden neu gelesen und sind die jetzt geltenden. Prüfe sie, bevor du speicherst.",
   ],
   replaced: [
-    "Wattwerk did not confirm the last change. The page shows the settings in effect now. Check them before you save.",
-    "Wattwerk hat die letzte Änderung nicht bestätigt. Die Seite zeigt die jetzt geltenden Einstellungen. Prüfe sie, bevor du speicherst.",
+    "Wattwerk did not answer, so it is not known whether all settings were replaced. Check which ones are in effect before you save.",
+    "Wattwerk hat nicht geantwortet, deshalb ist unklar, ob alle Einstellungen ersetzt wurden. Prüfe vor dem Speichern, welche jetzt gelten.",
   ],
   keepEdit: ["Keep my change", "Meine Änderung behalten"],
   useServer: ["Use the new value", "Neuen Wert verwenden"],

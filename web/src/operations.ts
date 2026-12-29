@@ -8,8 +8,6 @@ import type { Operation, Runtime } from "@/api/runtime";
 interface Context {
   readonly busy: Readonly<Ref<string | null>>;
   readonly signal: AbortSignal;
-  /** The state of the server; the store hears it as well. */
-  readonly state: Effect.Effect<Runtime, ApiError>;
   read<A>(effect: Effect.Effect<A, ApiError>): Promise<A>;
   execute<A>(effect: Effect.Effect<A, ApiError>, action: string): Promise<A | undefined>;
   unconfirmed(): void;
@@ -52,7 +50,7 @@ export function createOperations(context: Context) {
     if (context.signal.aborted) return;
     const check = ++started;
     const id = pending.value;
-    const next = await context.read(context.state).catch(() => null);
+    const next = await context.read(api.runtime()).catch(() => null);
     if (check < applied || context.signal.aborted) return;
     if (next) runtime.value = next;
     if (!id || id !== pending.value || context.busy.value) return;
