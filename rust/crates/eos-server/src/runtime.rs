@@ -152,6 +152,8 @@ pub(crate) struct Application {
     settings: watch::Sender<Settings>,
     published: publication::Publication,
     settings_generation: u64,
+    /// The published settings as text of the configuration file.
+    settings_text: Option<Arc<str>>,
     log_generation: u64,
     stop: watch::Sender<Option<Exit>>,
     started: String,
@@ -395,6 +397,7 @@ impl Application {
             settings,
             published: publication::Publication::default(),
             settings_generation: generation,
+            settings_text: None,
             log_generation: generation,
             stop,
             pins,
@@ -709,6 +712,9 @@ impl Service for Application {
                 if reply.is_ok() {
                     self.monitor.saved("predictions", true);
                 }
+            }
+            if row.2 == "fastapi_config_file_put" && reply.is_ok() {
+                self.monitor.saved("configuration", true);
             }
             self.finish(changes, Some((row, &reply)));
             reply

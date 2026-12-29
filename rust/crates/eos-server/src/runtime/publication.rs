@@ -79,7 +79,8 @@ impl Application {
             response,
         } = outcome
         else {
-            self.publish_snapshot(true, None, None);
+            self.publish_snapshot(true, true, None, None);
+            self.settings_stored();
             self.monitor.set("storage", self.data.status(&self.config));
             return;
         };
@@ -93,9 +94,15 @@ impl Application {
         if settings_changed || changes.adapter_settings || changes.published || edited {
             // Computed settings can ask Home Assistant.
             self.while_offered(Scope::Everything, |app| {
-                app.publish_snapshot(changes.published, response, changes.delivery_errors);
+                app.publish_snapshot(
+                    settings_changed,
+                    changes.published,
+                    response,
+                    changes.delivery_errors,
+                );
             });
         }
+        self.settings_stored();
         self.monitor.set("storage", self.data.status(&self.config));
         let providers = self
             .data
@@ -121,8 +128,15 @@ impl Application {
         }
     }
 
+    /// Tells what the configuration file holds now, after a load or a save.
+    fn settings_stored(&self) {
+        let stored = self.config.stored().cloned();
+        self.monitor.checkpoint.settings_stored(stored);
+    }
+
     fn publish_snapshot(
         &mut self,
+        settings: bool,
         plan: bool,
         response: Option<Response<'_>>,
         delivery_errors: Option<usize>,
@@ -175,9 +189,14 @@ impl Application {
             .completed
             .as_ref()
             .and_then(|d| crate::admin::timestamp(Some(d)).ok());
+        if settings {
+            self.settings_text = self.config.to_config_json().ok().map(Arc::from);
+        }
+        let shown = self.settings_text.clone();
         self.monitor
             .publication(completed, capabilities, delivery_errors, || {
                 self.published.0.send_replace(next);
+                self.monitor.checkpoint.settings_shown(shown);
             });
     }
 }

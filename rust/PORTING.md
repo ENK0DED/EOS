@@ -12193,9 +12193,9 @@ container wrapper handles changing user. The CLI accepts `--reload` for settings
 compatibility but the native executable has no Python source watcher.
 
 The registry and measurements share `eos_server::admin::Stores`. Loading
-starts with the cache, then measurements, then predictions. Saving reverses
-this order. The database save endpoint explicitly stores measurements first.
-The cache load endpoint calls the save action in the Python reference too.
+starts with the cache, then measurements, then predictions. A stop and a restart save the
+configuration, the measurements, the predictions and the cache index, in this order. The
+database save endpoint stores the measurements, then the predictions.
 The management and health tests replay `a/admin` and `a/health`.
 
 ### Live settings and startup storage (`eos-server`)
@@ -12940,6 +12940,26 @@ parity executable runs its background jobs only on request, like the Python reco
 harness, but it saves at its end like the ordinary one. See
 `restart_saves_automatic_settings_only` and
 `probe_readiness_matches_dual_stack_listeners`.
+
+Our own addition, without a counterpart in the reference: `GET /v1/runtime` tells whether the
+configuration file is up to date.
+
+- `settings_saved`: the settings that `GET /v1/config` answers are those of the configuration
+  file, as this process last loaded or wrote it. It is false from the publication of a change
+  until a save succeeds, by `PUT /v1/config/file`, the periodic job, a restart or a stop, and
+  after a start with a file that could not be loaded. If the file was edited and then loaded
+  together with changed settings, it is false until the next save.
+- `settings_pending`: an accepted request of `/v1/config` other than `GET`, or a restart, has not
+  ended, also if its client is gone. A request that still waits for one of the eight places of
+  the queue is not accepted yet. An operation publishes its settings before it ends: after an
+  answer with `false`, `GET /v1/config` shows at least the settings which that answer describes.
+
+The texts for the file are compared when settings are published, loaded or saved, not when the
+status is read. A failed or successful periodic save of the configuration also counts for
+`save_failed` and `last_save_at`, like the other parts, and a successful `PUT /v1/config/file`
+clears its failure. See `the_runtime_tells_whether_the_file_holds_the_settings`,
+`the_settings_of_a_file_that_was_loaded_count_as_saved` and
+`periodic_saves_do_not_wait_for_a_prediction_update`.
 
 A write can include an `Idempotency-Key` of 8–80 ASCII letters, digits,
 underscores or hyphens. Check `GET /v1/operations/{id}` for queued, running,

@@ -777,7 +777,10 @@ What a server under test must do besides, as the Python server under
 
 - The root is an absolute path, also the folder of data and output; the client
   compares the files in it while the server runs, so every write of a request is on
-  disk before its answer ends.
+  disk before its answer ends. Only after a request that ends the server (restart,
+  shutdown) it compares once, when the process has ended: with the files recorded for
+  that request together with those of the shutdown, which count for a file in both. A
+  server may therefore save before or after that answer.
 - It listens only once its start (the lifespan: the configuration file, a migration)
   is done: the client compares the start files as soon as the port accepts. The port
   is the one the client chose; it may lie outside the range EOS accepts in its

@@ -358,7 +358,7 @@ pub(crate) fn lifespan_with(
         log,
         limits,
     });
-    let save = |part: Option<Part>, reported: Option<&'static str>| {
+    let save = |part: Option<Part>, name: &'static str| {
         let saver = saver.clone();
         JobFn::Async(Arc::new(move || {
             let saver = saver.clone();
@@ -370,9 +370,7 @@ pub(crate) fn lifespan_with(
                     Some(part) => saver.part(part).await,
                     None => saver.predictions(Operation::Predictions).await,
                 };
-                if let Some(name) = reported {
-                    saver.owner.monitor.saved(name, result.is_ok());
-                }
+                saver.owner.monitor.saved(name, result.is_ok());
                 result
             })
         }))
@@ -413,10 +411,10 @@ pub(crate) fn lifespan_with(
         }),
         jobs: [
             ready.clone(),
-            save(Some(Part::Configuration), None),
+            save(Some(Part::Configuration), "configuration"),
             operation(Operation::Clear),
-            save(Some(Part::Measurements), Some("measurements")),
-            save(None, Some("predictions")),
+            save(Some(Part::Measurements), "measurements"),
+            save(None, "predictions"),
             operation(Operation::Compact),
             operation(Operation::Schedule),
         ],

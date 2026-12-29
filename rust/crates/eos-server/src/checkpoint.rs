@@ -10,8 +10,8 @@
 //! The configuration and the measurements are saved independently and can be of different
 //! moments.
 //!
-//! The lock of the offer is held while a part is built or written, and never together with
-//! another one.
+//! The lock of the offer is held while a part is built or written. The one of
+//! [`StoredSettings`] can be taken while another one is held, and takes none itself.
 use eos_config::config::{Autosaved, ConfigEos, PendingSave};
 use eos_core::pathlib::{Fs, PyPath};
 use eos_data::measurement::{Measurement, Unsaved};
@@ -143,8 +143,24 @@ struct Installed {
     index: Writer,
 }
 
+/// Whether the configuration file holds the settings that `GET /v1/config` shows. Both are
+/// the texts of the file (`ConfigEos::to_config_json`), compared when one of them changes.
+#[derive(Default)]
+struct StoredSettings {
+    shown: Option<Arc<str>>,
+    stored: Option<Arc<str>>,
+    equal: bool,
+}
+
+impl StoredSettings {
+    fn compare(&mut self) {
+        self.equal = self.shown.is_some() && self.shown == self.stored;
+    }
+}
+
 #[derive(Default)]
 struct Shared {
+    settings: Mutex<StoredSettings>,
     offer: Mutex<Offer>,
     available: watch::Sender<Available>,
     installed: OnceLock<Installed>,
@@ -189,6 +205,31 @@ impl Checkpoint {
 
     fn lock(&self) -> MutexGuard<'_, Offer> {
         self.0.offer.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    fn settings(&self) -> MutexGuard<'_, StoredSettings> {
+        let settings = &self.0.settings;
+        settings.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    /// Whether the configuration file holds the published settings, as this process last
+    /// loaded or wrote it.
+    pub(crate) fn settings_saved(&self) -> bool {
+        self.settings().equal
+    }
+
+    /// The settings that the configuration file holds, `None` if that is not known.
+    pub(crate) fn settings_stored(&self, stored: Option<Arc<str>>) {
+        let mut settings = self.settings();
+        settings.stored = stored;
+        settings.compare();
+    }
+
+    /// The settings that are published now.
+    pub(crate) fn settings_shown(&self, shown: Option<Arc<str>>) {
+        let mut settings = self.settings();
+        settings.shown = shown;
+        settings.compare();
     }
 
     /// Saves the measurements and offers what is unsaved until the result is dropped.
@@ -285,6 +326,7 @@ impl Checkpoint {
                     during_write();
                     match save.write() {
                         Ok(Autosaved::Written) => {
+                            self.settings_stored(Some(save.settings().into()));
                             offer.written = offer.configuration.written();
                             Saved::Done
                         }
