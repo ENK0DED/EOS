@@ -90,7 +90,9 @@ no primary provider or with WeatherImport, Wattwerk skips both failover and reus
 
 **Forecast** compares the last days with the measurements. Only hours with both count.
 **Price outlook** shows the import price with fees, and from the hour without a market price
-the estimate with its likely and possible range, also beyond the end of the plan. Both parts need a server with
+the estimate with its likely and possible range, also beyond the end of the plan. **Price ranges
+by hour** lists these ranges as text. Under a day stand only the lowest and the highest end of its
+hourly ranges, which need not be the range of any hour. Both parts need a server with
 `GET /v1/prediction/overview` and stay hidden otherwise.
 
 ## Operations and data transfer

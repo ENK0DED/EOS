@@ -412,11 +412,20 @@ for (const [width, language] of [
         const review = page.locator("section", { has: page.locator("table") });
         await expect(review).toHaveCount(2);
         await expect(review.last()).toContainText(language === "de" ? "32,1" : "32.1");
-        const range = language === "de" ? /^Wahrscheinlich 7,0 bis / : /^Likely 7\.0 to /;
-        await expect(review.first().getByRole("cell", { name: range })).toBeVisible();
+        const ends =
+          language === "de"
+            ? /^Niedrigste und höchste Grenze der Stundenbereiche: wahrscheinlich 7,0 und /
+            : /^Lowest and highest end of the hourly ranges: likely 7\.0 and /;
+        await expect(review.first().getByRole("cell", { name: ends })).toBeVisible();
         const table = review.first().locator("div:has(> table)");
         if (width >= 390)
           expect(await table.evaluate((box) => box.scrollWidth - box.clientWidth)).toBe(0);
+        await page.getByRole("button", { name: /^(Price ranges by|Preisbereiche je)/ }).click();
+        const hours = review.first().getByRole("table").last().locator("tbody tr");
+        await expect(hours).toHaveCount(24);
+        await expect(hours.first()).toContainText(
+          language === "de" ? /[\d,]+ bis [\d,]+/ : /[\d.]+ to [\d.]+/,
+        );
       }
       if (path === "models") await expect(page.locator("main h2")).toHaveCount(6);
       await expect(page.locator("main")).not.toContainText(/(?:devices|ui|settings|models)\.\w+/, {
