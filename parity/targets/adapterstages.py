@@ -899,6 +899,43 @@ SCENARIOS: dict[str, dict[str, Any]] = {
             "devices/batteries/other/device_id",
         ],
     ),
+    # Each request uses the settings of its moment, also those an entity has just changed.
+    "another server from entities": _scenario(
+        {
+            "devices": BATTERY,
+            **_adapters(
+                "HomeAssistant",
+                homeassistant={
+                    "base_url": "http://ha.test:8123",
+                    "token": "own-stand-in",
+                    "config_entity_ids": {
+                        "adapter/homeassistant/base_url": "sensor.server",
+                        "devices/batteries/battery1/min_soc_percentage": "sensor.minimum",
+                        "adapter/homeassistant/token": "sensor.token",
+                    },
+                    "device_measurement_entity_ids": {"battery1-soc-factor": "sensor.soc"},
+                },
+            ),
+        },
+        [
+            _acquire(
+                fixtures={
+                    "GET http://ha.test:8123/api/states/sensor.server": _state(
+                        "http://other.test:8123"
+                    ),
+                    "GET http://other.test:8123/api/states/sensor.minimum": _state("5"),
+                    "GET http://other.test:8123/api/states/sensor.token": _state("other-stand-in"),
+                    "GET http://ha.test:8123/api/states/sensor.soc": _state("10", "%"),
+                    "GET http://other.test:8123/api/states/sensor.soc": _state("100", "%"),
+                }
+            )
+        ],
+        readings=["battery1-soc-factor"],
+        watched=[
+            "adapter/homeassistant/base_url",
+            "devices/batteries/battery1/min_soc_percentage",
+        ],
+    ),
     "meters stay registered": _scenario(
         {
             "measurement": {

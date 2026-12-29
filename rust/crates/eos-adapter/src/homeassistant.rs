@@ -103,8 +103,8 @@ fn request_error(error: eos_requests::Error) -> Error {
 pub struct HomeAssistant<'a> {
     transport: &'a dyn Transport,
     supervisor_token: Option<&'a str>,
-    base_url: Option<&'a str>,
-    token: Option<&'a str>,
+    base_url: Option<String>,
+    token: Option<String>,
 }
 
 impl<'a> HomeAssistant<'a> {
@@ -122,15 +122,22 @@ impl<'a> HomeAssistant<'a> {
     /// Use `base_url` and `token` of the settings (`_api_base_and_headers`): with a base URL
     /// the requests go to it with this token, else to the Supervisor with its own.
     #[must_use]
-    pub fn with_access(mut self, base_url: Option<&'a str>, token: Option<&'a str>) -> Self {
-        (self.base_url, self.token) = (base_url, token);
+    pub fn with_access(mut self, base_url: Option<&str>, token: Option<&str>) -> Self {
+        (self.base_url, self.token) = (base_url.map(str::to_owned), token.map(str::to_owned));
+        self
+    }
+
+    /// Use the base URL and the token `config` has now.
+    #[must_use]
+    pub(crate) fn configured_by(mut self, config: &ConfigEos) -> Self {
+        (self.base_url, self.token) = access(config);
         self
     }
 
     fn arguments(&self) -> Result<(String, Arguments)> {
         let (api, token) = homeassistant_api(
-            self.base_url,
-            self.token,
+            self.base_url.as_deref(),
+            self.token.as_deref(),
             self.supervisor_token,
             "adapter.homeassistant",
         )?;
@@ -149,6 +156,7 @@ impl<'a> HomeAssistant<'a> {
     fn explanation(&self, response: &Response) -> Result<String> {
         let tokens: Vec<_> = self
             .token
+            .as_deref()
             .into_iter()
             .chain(self.supervisor_token)
             .collect();
@@ -580,7 +588,7 @@ impl State {
     /// energy moves to an earlier time.
     pub(crate) fn acquire(
         &mut self,
-        client: &HomeAssistant<'_>,
+        mut client: HomeAssistant<'_>,
         config: &mut ConfigEos,
         measurement: &mut Measurement,
         observation: &DateTime,
@@ -594,7 +602,9 @@ impl State {
 
         let sync = mapping(settings(config)?, "config_entity_ids");
         for (key, id) in &sync {
-            record(notes, sync_setting(client, config, key, id))?;
+            record(notes, sync_setting(&client, config, key, id))?;
+            // Also the server or the token of the next request can have changed.
+            client = client.configured_by(config);
             progress(config, measurement);
         }
 
@@ -618,7 +628,7 @@ impl State {
                     let unit = expected_unit(resolved);
                     record(
                         notes,
-                        measure(client, measurement, observation, resolved, id, unit),
+                        measure(&client, measurement, observation, resolved, id, unit),
                     )?;
                     progress(config, measurement);
                 }
@@ -627,7 +637,7 @@ impl State {
         for id in meters.iter().flat_map(|(ids, _)| ids) {
             record(
                 notes,
-                measure(client, measurement, observation, id, id, Some("kWh")),
+                measure(&client, measurement, observation, id, id, Some("kWh")),
             )?;
             progress(config, measurement);
         }

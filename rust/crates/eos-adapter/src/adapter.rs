@@ -247,11 +247,9 @@ impl Adapter {
         let mut failures = Vec::new();
         let [ha, node, mqtt] = &mut self.providers;
         if force_enable || ha.enabled(config) {
-            let (base_url, token) = homeassistant::access(config);
-            let client = HomeAssistant::new(transport, self.token.as_deref())
-                .with_access(base_url.as_deref(), token.as_deref());
+            let client = HomeAssistant::new(transport, self.token.as_deref()).configured_by(config);
             let outcome = self.homeassistant.acquire(
-                &client,
+                client,
                 config,
                 measurement,
                 observation,
@@ -298,9 +296,7 @@ impl Adapter {
         let mut failures = Vec::new();
         let [ha, node, mqtt] = &self.providers;
         if force_enable || ha.enabled(config) {
-            let (base_url, token) = homeassistant::access(config);
-            let client = HomeAssistant::new(transport, self.token.as_deref())
-                .with_access(base_url.as_deref(), token.as_deref());
+            let client = HomeAssistant::new(transport, self.token.as_deref()).configured_by(config);
             let by_mqtt = self.mqtt.publishes_to_homeassistant(
                 config,
                 mqtt.enabled(config),

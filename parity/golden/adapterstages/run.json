@@ -497,6 +497,120 @@
    ]
   },
   {
+   "label": "another server from entities",
+   "args": {
+    "scenario": {
+     "token": "supervisor-stand-in",
+     "settings": {
+      "devices": {
+       "batteries": {
+        "battery1": {
+         "device_id": "battery1",
+         "profile_adjustment": {
+          "nominal_capacity_wh": 8000
+         },
+         "min_soc_percentage": 10
+        }
+       }
+      },
+      "adapter": {
+       "provider": ["HomeAssistant"],
+       "homeassistant": {
+        "base_url": "http://ha.test:8123",
+        "token": "own-stand-in",
+        "config_entity_ids": {
+         "adapter/homeassistant/base_url": "sensor.server",
+         "devices/batteries/battery1/min_soc_percentage": "sensor.minimum",
+         "adapter/homeassistant/token": "sensor.token"
+        },
+        "device_measurement_entity_ids": {
+         "battery1-soc-factor": "sensor.soc"
+        }
+       }
+      }
+     },
+     "readings": ["battery1-soc-factor"],
+     "steps": [
+      {
+       "stage": "DATA_ACQUISITION",
+       "now": 1735689723456789,
+       "fixtures": {
+        "GET http://ha.test:8123/api/states/sensor.server": [200, "{\"state\": \"http://other.test:8123\", \"attributes\": {}}"],
+        "GET http://other.test:8123/api/states/sensor.minimum": [200, "{\"state\": \"5\", \"attributes\": {}}"],
+        "GET http://other.test:8123/api/states/sensor.token": [200, "{\"state\": \"other-stand-in\", \"attributes\": {}}"],
+        "GET http://ha.test:8123/api/states/sensor.soc": [200, "{\"state\": \"10\", \"attributes\": {\"unit_of_measurement\": \"%\"}}"],
+        "GET http://other.test:8123/api/states/sensor.soc": [200, "{\"state\": \"100\", \"attributes\": {\"unit_of_measurement\": \"%\"}}"]
+       }
+      }
+     ],
+     "watched": ["adapter/homeassistant/base_url", "devices/batteries/battery1/min_soc_percentage"]
+    }
+   },
+   "result": [
+    {
+     "outcome": null,
+     "requests": [
+      [
+       "GET",
+       "http://ha.test:8123/api/states/sensor.server",
+       {
+        "Authorization": "Bearer own-stand-in",
+        "Content-Type": "application/json"
+       },
+       null,
+       10
+      ],
+      [
+       "GET",
+       "http://other.test:8123/api/states/sensor.minimum",
+       {
+        "Authorization": "Bearer own-stand-in",
+        "Content-Type": "application/json"
+       },
+       null,
+       10
+      ],
+      [
+       "GET",
+       "http://other.test:8123/api/states/sensor.token",
+       {
+        "Authorization": "Bearer own-stand-in",
+        "Content-Type": "application/json"
+       },
+       null,
+       10
+      ],
+      [
+       "GET",
+       "http://other.test:8123/api/states/sensor.soc",
+       {
+        "Authorization": "Bearer other-stand-in",
+        "Content-Type": "application/json"
+       },
+       null,
+       10
+      ]
+     ],
+     "mqtt": [],
+     "logged": [],
+     "connection": [],
+     "readings": [
+      [
+       1735689723456789,
+       {
+        "battery1-soc-factor": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       }
+      ]
+     ],
+     "updated": ["HomeAssistant"],
+     "watched": {
+      "adapter/homeassistant/base_url": "http://other.test:8123",
+      "devices/batteries/battery1/min_soc_percentage": 5
+     }
+    }
+   ]
+  },
+  {
    "label": "meters stay registered",
    "args": {
     "scenario": {
