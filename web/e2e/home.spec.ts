@@ -48,6 +48,17 @@ test("the built app loads through HA ingress and shares a home-zone cursor with 
   await page.getByRole("button", { name: "Refresh forecasts" }).click();
   await expect(page.getByText("Forecasts refreshed")).toBeVisible();
   expect(app.calls).toContain("POST prediction/update?force_update=true");
+  // A failed update may have renewed some forecasts: they are read, and the error stays.
+  const seen = app.calls.length;
+  await page.route("**/v1/prediction/update?*", (route) =>
+    route.fulfill(problem(503, "Update failed", "One source did not answer")),
+  );
+  await page.getByRole("button", { name: "Refresh forecasts" }).click();
+  await expect
+    .poll(() => app.calls.slice(seen))
+    .toEqual(expect.arrayContaining(["GET config", "GET prediction/overview"]));
+  await expect(page.getByText("One source did not answer")).toBeVisible();
+  await expect(page.getByText("Forecasts refreshed")).toHaveCount(0);
   // An older server leaves out the comparison without an error.
   expect(app.calls).toContain("GET prediction/overview");
   await expect(page.getByRole("heading", { name: "Forecast and reality" })).toHaveCount(0);
@@ -348,6 +359,15 @@ test("system status, provider refresh and confirmed restart", async ({ page }) =
     .toBe(2);
   await page.getByRole("button", { name: "Refresh PVForecastImport" }).click();
   await expect(page.getByText("Forecasts refreshed")).toBeVisible();
+  const reads = () => app.calls.filter((call) => call === "GET admin/database/stats").length;
+  const seen = reads();
+  await page.route("**/v1/prediction/update/PVForecastImport*", (route) =>
+    route.fulfill(problem(503, "Update failed", "One source did not answer")),
+  );
+  await page.getByRole("button", { name: "Refresh PVForecastImport" }).click();
+  await expect(page.getByText("One source did not answer")).toBeVisible();
+  await expect.poll(reads).toBeGreaterThan(seen);
+  await expect(page.getByText("One source did not answer")).toBeVisible();
   await page.getByRole("button", { name: "Restart server" }).click();
   expect(app.calls).not.toContain("POST admin/server/restart");
   await page.getByRole("alertdialog").getByRole("button", { name: "Restart server" }).click();

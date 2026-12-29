@@ -114,11 +114,10 @@ async function load() {
 onMounted(load);
 async function update(id?: string) {
   notice.value = "";
-  if (await updateForecast(id)) {
-    notice.value = "updated";
-    await refresh();
-    await load();
-  }
+  if (await updateForecast(id)) notice.value = "updated";
+  // Some providers may be updated also after a failure, whose message stays.
+  await refresh();
+  await load();
 }
 async function maintain(key: (typeof storage)[number]) {
   notice.value = "";

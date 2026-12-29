@@ -26,7 +26,8 @@ watch([() => plan.value?.id, config], load, { immediate: true });
 const done = shallowRef(false);
 async function update() {
   done.value = !!(await updateForecast());
-  if (done.value) await Promise.all([refresh(), load()]);
+  // Some providers may be updated also after a failure, whose message stays.
+  await Promise.all([refresh(), load()]);
 }
 </script>
 <template>
