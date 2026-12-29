@@ -11850,7 +11850,7 @@ scripted bytes; the requests it receives are recorded too) and
 | Rule | Proof |
 |---|---|
 | The probe reads `EOS_HEALTHCHECK_PORT_FILE` (`KeyError: 'EOS_HEALTHCHECK_PORT_FILE'`), the file as UTF-8 (`[Errno 2] No such file or directory: '<path>'`, `[Errno 21] Is a directory`, the `UnicodeDecodeError` text), `int()` of its text (`invalid literal for int() with base 10: <repr cut to 200 characters>`, the digit limit), a port in 1–65535 (`Invalid server port: <n>`). | `main`: `variable unset`, `no port file`, `port file is a folder`, `not utf-8`, `not a number`, `long text`, `empty file`, `port *`, `too many digits` |
-| It asks `GET http://127.0.0.1:<port>/v1/health` without a proxy, 3 s timeout: 200 is status 0; another success status 1 without text; an error status `HTTP Error <code>: <reason>`; no listener `<urlopen error [Errno 111] Connection refused>`. Every failure prints `EOS healthcheck failed: <error>` to stderr, status 1. | `main`: `healthy*`, `another success`, `not found`, `unavailable`, `nothing listens` |
+| It asks `GET http://127.0.0.1:<port>/v1/health` without a proxy, 3 s timeout (Wattwerk then `[::1]` if there is no connection, `a_server_on_ipv6_alone_is_healthy`; the reference reports a server on `::` as unhealthy): 200 is status 0; another success status 1 without text; an error status `HTTP Error <code>: <reason>`; no listener `<urlopen error [Errno 111] Connection refused>`. Every failure prints `EOS healthcheck failed: <error>` to stderr, status 1. | `main`: `healthy*`, `another success`, `not found`, `unavailable`, `nothing listens` |
 | The answer is read as `http.client` reads it: `100 Continue` answers (with their headers) skipped, the status line split at white space, the status by `int()` in 100–999, the version `HTTP/1.0` or `HTTP/1.x`, the reason as Latin-1 without the blanks around it, then the headers. The status line of the final answer decides (`103` is an `HTTP Error`). | `answers`: `continue *`, `two continues *`, `early hints then ok`, `* reason*`, `http 1.0`, `line feeds only`, `tabs *`, `status *`, `closed *` |
 | Redirects as urllib's opener follows them: 301, 302, 303, 307, 308 with `Location` (else `URI`, the first of each); a scheme other than `http`, `https`, `ftp` or none is `HTTP Error <code>: <reason> - Redirection to url '<url>' is not allowed`; a host without path gets `/`; the target quoted (Latin-1, punctuation safe) and joined to the last URL (`urljoin`), the fragment not asked for; the body of the redirect read (by length, chunked or to the close; short is `IncompleteRead`); a fifth visit of one URL or an eleventh redirect is `HTTP Error <code>: The HTTP server returned a redirect error that would lead to an infinite loop.` with the reason; other 3xx, and 30x without a target, are `HTTP Error`. | `answers`: `30*`, `302 *` |
 | `publish_port` writes nothing without the variable; else it normalizes the name as `Path` does (as the probe reads it: empty and `.` parts and a trailing slash dropped), makes the folders, writes `str(port)` to a new temporary file (mode 0600, as `NamedTemporaryFile`) in the folder of the file and moves it over the file; no temporary file is left. | `publish_port` (`trailing slash`, `empty and dot parts`, the modes) |
@@ -12860,8 +12860,9 @@ and fitted models. For fixed and timed searches see the [optimizer measurements]
 
 `GET /v1/runtime` serves readiness, storage and scheduler observations
 without entering the eight-slot data queue. The EMS shares its live stage
-with these readers. The probe uses IPv4 loopback, including via a dual-stack
-IPv6 wildcard listener. The process start and revision
+with these readers. An IPv6 listener accepts IPv6 connections only, as uvicorn's, also on `::`
+(`an_ipv6_listener_accepts_ipv6_only_and_the_probe`). The container probe therefore asks `::1`
+if nothing listens on 127.0.0.1. The process start and revision
 identify the published configuration and plan. A mixed read is discarded.
 This is not a transaction over optional live series. After a disconnect,
 a queued read can be skipped. Accepted writes run until completion unless
