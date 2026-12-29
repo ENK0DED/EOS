@@ -326,7 +326,7 @@ fn local_times_of_the_location_and_rejected_imports() {
 #[test]
 fn updates() {
     assert_eq!(
-        replay("d/update", 21),
+        replay("d/update", 24),
         [
             call("", false, false),
             call("", false, false),
