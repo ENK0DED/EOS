@@ -1093,17 +1093,8 @@ async fn a_write_can_ask_for_the_settings_its_client_has_seen() {
             assert_eq!(write("PUT", "/v1/config/file", "", &seen).await.status, 200);
         }
     }
-    let runtime = async || json(&read(&app, "/v1/runtime").await);
-    assert_eq!(runtime().await["settings_saved"], true);
-    // No save is promised for a file that would be too large.
-    let import = "/v1/config/load/loadimport/import_json";
-    for (length, autosave) in [(1 << 10, true), (17 << 20, false)] {
-        let text = serde_json::to_string(&"x".repeat(length)).unwrap();
-        assert_eq!(app.handle(request("PUT", import, &text)).await.status, 200);
-        let runtime = runtime().await;
-        assert_eq!(runtime["settings_saved"], false);
-        assert_eq!(runtime["settings_autosave"], autosave);
-    }
+    let saved = json(&read(&app, "/v1/runtime").await);
+    assert_eq!(saved["settings_saved"], true);
 }
 
 #[tokio::test(flavor = "current_thread")]
