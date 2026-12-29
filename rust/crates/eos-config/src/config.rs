@@ -35,7 +35,7 @@ use crate::base::computed;
 use crate::classes::{Classes, Sections, classes};
 use crate::configmigrate::{
     Environment, Files, MIGRATION_ERROR, migrate_config_data, migrate_config_file,
-    migrate_file_data, remove_empty, settings_file_data, truthy,
+    migrate_file_data, remove_empty, settings_file, settings_file_data, truthy,
 };
 use crate::error::{
     Error, class_of, from_core, from_former, from_settings, is_value_error, os_error, raised,
@@ -122,9 +122,10 @@ pub struct ConfigEos {
     file_content: Option<Vec<u8>>,
     /// `_config_autosave`.
     autosave: String,
-    /// The settings the configuration file holds, as [`ConfigEos::to_config_json`] writes
-    /// them, `None` if EOS does not know.
+    /// The settings a load of the configuration file gives, see [`ConfigEos::stored`].
     stored: Option<Arc<str>>,
+    /// The content [`ConfigEos::load_of`] last tried, and its answer.
+    tried: Option<(Vec<u8>, Option<Arc<str>>)>,
     /// `_config_not_saved`: the configuration the automatic save last left out, and the
     /// edited file it kept instead.
     not_saved: Option<(String, Vec<u8>)>,
@@ -374,6 +375,7 @@ impl ConfigEos {
             file_content: None,
             autosave: String::new(),
             stored: None,
+            tried: None,
             not_saved: None,
             initialized: false,
             generation: 0,
@@ -536,16 +538,20 @@ impl ConfigEos {
         self.store = PrivateStore::new();
         self.not_saved = None;
         self.built_settings_data = self.settings_data()?;
-        if self.file_content != state.content {
+        let is_edited = self.file_content != state.content;
+        if is_edited {
             // The file does not hold the last save any more.
             self.autosave.clear();
-            self.file_content = state.content;
-            self.stored = None;
+            self.file_content.clone_from(&state.content);
         }
+        let is_unchanged = self.runtime_groups.is_empty()
+            && matches!(&self.runtime_settings, Value::Dict(changes) if changes.is_empty());
         if !self.file_in_use {
             self.stored = None;
-        } else if matches!(&self.runtime_settings, Value::Dict(changes) if changes.is_empty()) {
-            self.stored = self.to_config_json().ok().map(Arc::from);
+        } else if is_unchanged {
+            self.stored = self.in_effect();
+        } else if is_edited {
+            self.stored = state.content.and_then(|content| self.load_of(&content));
         }
         self.initialized = true;
         Ok(())
@@ -569,6 +575,7 @@ impl ConfigEos {
             require_valid_file,
             rejected: None,
             is_trial: false,
+            content: None,
         };
         let mut state = self.file_state();
         let built = self.build_sources(attempt, &mut state);
@@ -691,18 +698,7 @@ impl ConfigEos {
             state.content = Some(self.files.read_bytes(config_file)?);
             // JsonConfigSettingsSource for the single, resolved file. Read it through the
             // same bounded reader as migration and backup restore.
-            let class = &self.classes.config_eos;
-            let mut values = Dict::new();
-            eos_settings::json::dict_update(&mut values, self.files.read_json(config_file)?)
-                .map_err(from_settings)?;
-            let source = eos_settings::base::InitSettingsSource::new(
-                &class.model,
-                class.config.case_sensitive,
-                &values,
-                class.config.nested_model_default_partial_update,
-            )
-            .map_err(from_settings)?;
-            *settings = source.call().map_err(from_settings)?.into_inner();
+            *settings = self.file_source(self.files.read_json(config_file)?)?;
             state.settings_loaded = true;
             // Not before: the file may be unreadable now.
             state.planning_block = None;
@@ -724,6 +720,48 @@ impl ConfigEos {
             // Only the migrated file could not be written.
             state.planning_block = None;
         }
+        Ok(())
+    }
+
+    /// The settings of a configuration file of the current version.
+    fn file_source(&self, data: Value) -> Result<Dict, Error> {
+        let class = &self.classes.config_eos;
+        let mut values = Dict::new();
+        eos_settings::json::dict_update(&mut values, data).map_err(from_settings)?;
+        let source = eos_settings::base::InitSettingsSource::new(
+            &class.model,
+            class.config.case_sensitive,
+            &values,
+            class.config.nested_model_default_partial_update,
+        )
+        .map_err(from_settings)?;
+        Ok(source.call().map_err(from_settings)?.into_inner())
+    }
+
+    /// `setup_config_file()`: the path of the configuration file, which is created if there is
+    /// none.
+    fn find_config_file(&self) -> Result<(), Error> {
+        let mut mkdtemp = || {
+            self.host.mkdtemp().map_err(|e| {
+                eos_settings::exceptions::Error::Raised(match e {
+                    Error::Raised(error) => error,
+                    Error::Validation(error) => PyErrorValue {
+                        class: "ValidationError".into(),
+                        message: error.to_string(),
+                    },
+                })
+            })
+        };
+        let config_file = eosconfig::setup_config_file(
+            &self.inputs.environ,
+            &self.inputs.user_config_dir,
+            &self.inputs.cwd,
+            &self.inputs.version,
+            Some(&self.inputs.package_root),
+            &mut mkdtemp,
+        )
+        .map_err(from_settings)?;
+        self.classes.context.set_config_file_path(Some(config_file));
         Ok(())
     }
 
@@ -757,28 +795,13 @@ impl ConfigEos {
         };
         let env = call(1)?;
         let dotenv = Dict::new();
-        let mut mkdtemp = || {
-            self.host.mkdtemp().map_err(|e| {
-                eos_settings::exceptions::Error::Raised(match e {
-                    Error::Raised(error) => error,
-                    Error::Validation(error) => PyErrorValue {
-                        class: "ValidationError".into(),
-                        message: error.to_string(),
-                    },
-                })
-            })
+        let file = if let Some(content) = attempt.content {
+            let text = eos_settings::json::decode_utf8(content).map_err(from_settings)?;
+            self.file_source(settings_file(&text)?)?
+        } else {
+            self.find_config_file()?;
+            self.file_settings(attempt, &[&env, &dotenv], state)?
         };
-        let config_file = eosconfig::setup_config_file(
-            &self.inputs.environ,
-            &self.inputs.user_config_dir,
-            &self.inputs.cwd,
-            &self.inputs.version,
-            Some(&self.inputs.package_root),
-            &mut mkdtemp,
-        )
-        .map_err(from_settings)?;
-        self.classes.context.set_config_file_path(Some(config_file));
-        let file = self.file_settings(attempt, &[&env, &dotenv], state)?;
         let init_values = call(0)?;
         let data_folder = eosconfig::data_folder_path_settings(
             &self.inputs.environ,
@@ -1031,24 +1054,62 @@ impl ConfigEos {
             });
         }
         self.files.write_config_file(&path, &config_json)?;
-        self.saved(config_json);
+        let stored = self.load_of(config_json.as_bytes());
+        self.saved(config_json, stored);
         Ok(())
     }
 
-    /// The settings the configuration file holds, as EOS last loaded or saved it and as
-    /// [`ConfigEos::to_config_json`] writes them. `None` if that is not known, e.g. for a file
-    /// that could not be loaded.
+    /// The settings that a load of the configuration file gives, as EOS last loaded or saved
+    /// it, in the form of [`ConfigEos::in_effect`]. `None` if that is not known, e.g. for a
+    /// file that could not be loaded.
     #[must_use]
     pub fn stored(&self) -> Option<&Arc<str>> {
         self.stored.as_ref()
     }
 
-    /// The file now holds the running configuration.
-    fn saved(&mut self, config_json: String) {
+    /// All settings in effect as text, to compare them. Unlike the text of the file it has the
+    /// defaults, null and what other sources give, but neither computed fields nor the version
+    /// of the file. It holds secrets.
+    #[must_use]
+    pub fn in_effect(&self) -> Option<Arc<str>> {
+        self.scoped(|| settings_text(&self.instance))
+    }
+
+    /// The settings that a load of a configuration file with this content would give without
+    /// the changes at runtime. `None` if it would fail. The file itself is not read.
+    fn load_of(&mut self, content: &[u8]) -> Option<Arc<str>> {
+        if let Some((tried, settings)) = &self.tried
+            && tried == content
+        {
+            return settings.clone();
+        }
+        let attempt = Attempt {
+            init: &Dict::new(),
+            runtime: &Value::Dict(Dict::new()),
+            groups: &Groups::new(),
+            require_valid_file: true,
+            rejected: None,
+            is_trial: true,
+            content: Some(content),
+        };
+        let mut state = self.file_state();
+        // The load itself has logged its warnings.
+        let settings = eos_log::with_sink(None, || {
+            self.scoped(|| {
+                let (instance, _) = self.build_sources(attempt, &mut state).ok()?;
+                settings_text(&instance)
+            })
+        });
+        self.tried = Some((content.to_vec(), settings.clone()));
+        settings
+    }
+
+    /// The file now holds the running configuration, and a load of it gives `stored`.
+    fn saved(&mut self, config_json: String, stored: Option<Arc<str>>) {
         self.load_error = None;
         self.file_in_use = true;
         self.file_content = Some(config_json.as_bytes().to_vec());
-        self.stored = Some(config_json.as_str().into());
+        self.stored = stored;
         self.autosave = config_json;
         self.not_saved = None;
     }
@@ -1115,7 +1176,7 @@ impl ConfigEos {
     /// # Errors
     ///
     /// A configuration without a file or a text.
-    pub fn pending_autosave(&self) -> Result<Option<PendingSave>, Error> {
+    pub fn pending_autosave(&mut self) -> Result<Option<PendingSave>, Error> {
         let automatic = match self
             .section("general")
             .and_then(|g| crate::base::attr(g, "config_save_mode"))
@@ -1135,6 +1196,7 @@ impl ConfigEos {
             files: self.files.clone(),
             path,
             changed: json != self.autosave,
+            stored: self.load_of(json.as_bytes()),
             json,
             known: self.file_content.clone(),
             minimum: eosconfig::config_minimum_content(&self.inputs.version).into_bytes(),
@@ -1149,7 +1211,7 @@ impl ConfigEos {
             .config_file_path()
             .is_some_and(|path| path.text == save.path)
         {
-            self.saved(save.json);
+            self.saved(save.json, save.stored);
         }
     }
 
@@ -1974,6 +2036,7 @@ impl ConfigEos {
             // If the file is unreadable now, try with its settings in use: they need the
             // members too.
             is_trial: true,
+            content: None,
         };
         let mut state = self.file_state();
         let result = self.scoped(|| self.build_sources(attempt, &mut state));
@@ -2105,10 +2168,35 @@ struct Attempt<'a> {
     rejected: Option<&'a str>,
     /// `_is_trial`: the settings are only tried.
     is_trial: bool,
+    /// The content to take for that of the configuration file, which is then not read. It has
+    /// the current version.
+    content: Option<&'a [u8]>,
 }
 
 /// What a setup built: the instance and the settings of each source.
 type Built = (Value, Vec<(String, Dict)>);
+
+/// See [`ConfigEos::in_effect`].
+fn settings_text(settings: &Value) -> Option<Arc<str>> {
+    let options = DumpOptions {
+        by_alias: true,
+        exclude_computed_fields: true,
+        ..DumpOptions::default()
+    };
+    let mut data = eos_pydantic::serialize::model_dump_json_mode(settings, &options).ok()?;
+    if let Value::Dict(root) = &mut data
+        && let Some(Value::Dict(general)) = root.get_mut(&Value::from("general"))
+    {
+        // EOS writes its own into each file.
+        general.remove(&Value::from("version"));
+    }
+    let options = eos_coremodel::pyjson::DumpsOptions {
+        sort_keys: true,
+        ..eos_coremodel::pyjson::DumpsOptions::default()
+    };
+    let text = eos_coremodel::pyjson::dumps(&data, &options).ok()?;
+    Some(text.into())
+}
 
 /// `_file_data(content)`: the data a configuration file holds, `None` if it can not be read.
 fn file_data(content: &[u8]) -> Option<Value> {
@@ -2144,6 +2232,8 @@ pub struct PendingSave {
     files: Files,
     path: String,
     json: String,
+    /// What a load of the written file gives.
+    stored: Option<Arc<str>>,
     /// Since the last save.
     changed: bool,
     /// The file as EOS last read or saved it.
@@ -2156,10 +2246,10 @@ pub struct PendingSave {
 }
 
 impl PendingSave {
-    /// The settings to save, as [`ConfigEos::to_config_json`] writes them.
+    /// [`ConfigEos::stored`] after the save.
     #[must_use]
-    pub fn settings(&self) -> &str {
-        &self.json
+    pub fn stored(&self) -> Option<&Arc<str>> {
+        self.stored.as_ref()
     }
 
     fn due(&self) -> Result<Due, Error> {

@@ -134,7 +134,7 @@ pub(crate) struct Application {
     settings: watch::Sender<Settings>,
     published: publication::Publication,
     settings_generation: u64,
-    /// The published settings as text of the configuration file.
+    /// The published settings, see [`ConfigEos::in_effect`].
     settings_text: Option<Arc<str>>,
     log_generation: u64,
     stop: watch::Sender<Option<Exit>>,

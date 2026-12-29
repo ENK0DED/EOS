@@ -162,11 +162,19 @@ async fn start_with_clock(
     world: &support::World,
     pins: Option<Pins>,
 ) -> (Worker<Application>, Arc<App>, watch::Receiver<Settings>) {
+    start_with(world, pins, &[]).await
+}
+
+async fn start_with(
+    world: &support::World,
+    pins: Option<Pins>,
+    environ: &[(&str, &str)],
+) -> (Worker<Application>, Arc<App>, watch::Receiver<Settings>) {
+    let folder = world.text.as_str();
+    let folders = [("EOS_DIR", folder), ("EOS_CONFIG_DIR", folder)];
+    let environ = folders.iter().chain(environ);
     let inputs = world.inputs(
-        vec![
-            ("EOS_DIR".into(), world.text.clone()),
-            ("EOS_CONFIG_DIR".into(), world.text.clone()),
-        ],
+        environ.map(|&(k, v)| (k.into(), v.into())).collect(),
         Dict::new(),
     );
     let (publish, settings) = watch::channel(Settings::initial());

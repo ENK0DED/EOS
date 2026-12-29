@@ -145,8 +145,9 @@ struct Installed {
     index: Writer,
 }
 
-/// Whether the configuration file holds the settings that `GET /v1/config` shows. Both are
-/// the texts of the file (`ConfigEos::to_config_json`), compared when one of them changes.
+/// Whether the configuration file holds the settings that `GET /v1/config` shows: those in
+/// effect (`ConfigEos::in_effect`) and those that a load of the file gives
+/// (`ConfigEos::stored`), compared when one of them changes.
 #[derive(Default)]
 struct StoredSettings {
     shown: Option<Arc<str>>,
@@ -222,7 +223,7 @@ impl Checkpoint {
         self.settings().equal
     }
 
-    /// The settings that the configuration file holds, `None` if that is not known.
+    /// The settings that a load of the configuration file gives, `None` if that is not known.
     pub(crate) fn settings_stored(&self, stored: Option<Arc<str>>) {
         let mut settings = self.settings();
         settings.stored = stored;
@@ -335,7 +336,7 @@ impl Checkpoint {
                     during_write();
                     match save.write() {
                         Ok(Autosaved::Written) => {
-                            self.settings_stored(Some(save.settings().into()));
+                            self.settings_stored(save.stored().cloned());
                             offer.written = offer.configuration.written();
                             Saved::Done
                         }
