@@ -14,8 +14,7 @@ use std::ffi::OsString;
 use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 
 use eos_commonsettings::runtime::{
-    self, EnergyManagement, FileSystem, FixedEnvironment, HostLookup, Runtime, SettingsConfig,
-    UserDatabase,
+    self, EnergyManagement, FileSystem, FixedEnvironment, Runtime, SettingsConfig, UserDatabase,
 };
 use eos_commonsettings::{
     configabc, dashsettings, emsettings, logsettings, optimization, searchsettings, server, utils,
@@ -443,7 +442,6 @@ pub fn instance_outcome(instance: &Value) -> Golden {
 #[derive(Default)]
 pub struct Observed {
     pub logs: Mutex<Vec<Golden>>,
-    pub lookups: Mutex<Vec<Golden>>,
     pub users: Mutex<Vec<Golden>>,
     pub ignored: Mutex<Vec<Golden>>,
 }
@@ -453,7 +451,6 @@ impl Observed {
     pub fn add_to(&self, pairs: &mut Vec<(&'static str, Golden)>) {
         for (key, items) in [
             ("logs", &self.logs),
-            ("lookups", &self.lookups),
             ("users", &self.users),
             ("ignored", &self.ignored),
         ] {
@@ -527,19 +524,11 @@ pub fn runtime_of(context: Option<&Golden>) -> (Runtime, Arc<Observed>) {
         config,
         documentation_mode,
         ems,
-        hosts: Arc::new(StubHosts(Arc::clone(&observed))),
         users: Arc::new(StubUsers(Arc::clone(&observed))),
         files: Arc::new(StubFiles { docker }),
     };
     (runtime, observed)
 }
-
-/// The answers of the stand-in of `socket.gethostbyname`, by name (`HOSTS` of the target).
-const HOSTS: [(&str, &str); 3] = [
-    ("localhost", "127.0.0.1"),
-    ("eos.local", "192.168.1.5"),
-    ("EOS.LOCAL.", "192.168.1.5"),
-];
 
 /// The users of the stand-in of `pwd.getpwnam` (`USERS` of the target).
 const USERS: [&str; 2] = ["root", "eos"];
@@ -551,40 +540,6 @@ fn raised_answer(error: &PyErrorValue) -> Golden {
         Golden::Str(error.class.clone()),
         Golden::Str(error.message.clone()),
     ])
-}
-
-/// The stand-in of `socket.gethostbyname` of the target: non-ASCII names are unknown, ASCII
-/// names pass the codec idna and are looked up in `HOSTS`.
-struct StubHosts(Arc<Observed>);
-
-impl HostLookup for StubHosts {
-    fn gethostbyname(&self, name: &str) -> Result<String, PyErrorValue> {
-        let unknown = PyErrorValue {
-            class: "gaierror".to_owned(),
-            message: "[Errno -2] Name or service not known".to_owned(),
-        };
-        let result = if name.is_ascii() {
-            runtime::idna_encode_ascii(name).and_then(|()| {
-                HOSTS
-                    .iter()
-                    .find(|(known, _)| *known == name)
-                    .map(|(_, address)| (*address).to_owned())
-                    .ok_or(unknown)
-            })
-        } else {
-            Err(unknown)
-        };
-        let answer = match &result {
-            Ok(address) => Golden::Str(address.clone()),
-            Err(error) => raised_answer(error),
-        };
-        self.0
-            .lookups
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .push(Golden::List(vec![Golden::Str(name.to_owned()), answer]));
-        result
-    }
 }
 
 /// The stand-in of `pwd.getpwnam` of the target.

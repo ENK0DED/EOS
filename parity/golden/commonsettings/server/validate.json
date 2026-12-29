@@ -42496,6 +42496,370 @@
      }
     }
    }
+  },
+  {
+   "label": "host 'localho\u017ft'",
+   "args": {
+    "model": "ServerCommonSettings",
+    "data": {
+     "host": "localho\u017ft"
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "ServerCommonSettings(host='localho\u017ft', port=8503, verbose=False, startup_eosdash=True, eosdash_host='127.0.0.1', eosdash_port=8504, eosdash_public_url=None, eosdash_supervise_interval_sec=10, run_as_user=None, mdns_enabled=True, mdns_host=None, reload=False)"
+     },
+     "fields_set": ["host"],
+     "value": [
+      "model",
+      "ServerCommonSettings",
+      {
+       "host": "localho\u017ft",
+       "port": 8503,
+       "verbose": false,
+       "startup_eosdash": true,
+       "eosdash_host": "127.0.0.1",
+       "eosdash_port": 8504,
+       "eosdash_public_url": null,
+       "eosdash_supervise_interval_sec": 10,
+       "run_as_user": null,
+       "mdns_enabled": true,
+       "mdns_host": null,
+       "reload": false
+      },
+      ["host"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "host": "localho\u017ft",
+       "port": 8503,
+       "verbose": false,
+       "startup_eosdash": true,
+       "eosdash_host": "127.0.0.1",
+       "eosdash_port": 8504,
+       "eosdash_public_url": null,
+       "eosdash_supervise_interval_sec": 10,
+       "run_as_user": null,
+       "mdns_enabled": true,
+       "mdns_host": null,
+       "reload": false
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "host": "localho\u017ft",
+       "port": 8503,
+       "verbose": false,
+       "startup_eosdash": true,
+       "eosdash_host": "127.0.0.1",
+       "eosdash_port": 8504,
+       "eosdash_public_url": null,
+       "eosdash_supervise_interval_sec": 10,
+       "run_as_user": null,
+       "mdns_enabled": true,
+       "mdns_host": null,
+       "reload": false
+      }
+     },
+     "dump_json": {
+      "ok": "{\"host\":\"localho\u017ft\",\"port\":8503,\"verbose\":false,\"startup_eosdash\":true,\"eosdash_host\":\"127.0.0.1\",\"eosdash_port\":8504,\"eosdash_public_url\":null,\"eosdash_supervise_interval_sec\":10,\"run_as_user\":null,\"mdns_enabled\":true,\"mdns_host\":null,\"reload\":false}"
+     }
+    }
+   }
+  },
+  {
+   "label": "eosdash_host 'localho\u017ft'",
+   "args": {
+    "model": "ServerCommonSettings",
+    "data": {
+     "eosdash_host": "localho\u017ft"
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "ServerCommonSettings(host='127.0.0.1', port=8503, verbose=False, startup_eosdash=True, eosdash_host='localho\u017ft', eosdash_port=8504, eosdash_public_url=None, eosdash_supervise_interval_sec=10, run_as_user=None, mdns_enabled=True, mdns_host=None, reload=False)"
+     },
+     "fields_set": ["eosdash_host"],
+     "value": [
+      "model",
+      "ServerCommonSettings",
+      {
+       "host": "127.0.0.1",
+       "port": 8503,
+       "verbose": false,
+       "startup_eosdash": true,
+       "eosdash_host": "localho\u017ft",
+       "eosdash_port": 8504,
+       "eosdash_public_url": null,
+       "eosdash_supervise_interval_sec": 10,
+       "run_as_user": null,
+       "mdns_enabled": true,
+       "mdns_host": null,
+       "reload": false
+      },
+      ["eosdash_host"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "host": "127.0.0.1",
+       "port": 8503,
+       "verbose": false,
+       "startup_eosdash": true,
+       "eosdash_host": "localho\u017ft",
+       "eosdash_port": 8504,
+       "eosdash_public_url": null,
+       "eosdash_supervise_interval_sec": 10,
+       "run_as_user": null,
+       "mdns_enabled": true,
+       "mdns_host": null,
+       "reload": false
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "host": "127.0.0.1",
+       "port": 8503,
+       "verbose": false,
+       "startup_eosdash": true,
+       "eosdash_host": "localho\u017ft",
+       "eosdash_port": 8504,
+       "eosdash_public_url": null,
+       "eosdash_supervise_interval_sec": 10,
+       "run_as_user": null,
+       "mdns_enabled": true,
+       "mdns_host": null,
+       "reload": false
+      }
+     },
+     "dump_json": {
+      "ok": "{\"host\":\"127.0.0.1\",\"port\":8503,\"verbose\":false,\"startup_eosdash\":true,\"eosdash_host\":\"localho\u017ft\",\"eosdash_port\":8504,\"eosdash_public_url\":null,\"eosdash_supervise_interval_sec\":10,\"run_as_user\":null,\"mdns_enabled\":true,\"mdns_host\":null,\"reload\":false}"
+     }
+    }
+   }
+  },
+  {
+   "label": "host '\uff11\uff12\uff17.\uff10.\uff10.\uff11'",
+   "args": {
+    "model": "ServerCommonSettings",
+    "data": {
+     "host": "\uff11\uff12\uff17.\uff10.\uff10.\uff11"
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "ServerCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "host"],
+       "msg": "Value error, Not a valid hostname: \uff11\uff12\uff17.\uff10.\uff10.\uff11",
+       "input": "\uff11\uff12\uff17.\uff10.\uff10.\uff11",
+       "ctx": {
+        "error": ["exception", "ValueError", "Not a valid hostname: \uff11\uff12\uff17.\uff10.\uff10.\uff11"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for ServerCommonSettings\nhost\n  Value error, Not a valid hostname: \uff11\uff12\uff17.\uff10.\uff10.\uff11 [type=value_error, input_value='\uff11\uff12\uff17.\uff10.\uff10.\uff11', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"host\"],\"msg\":\"Value error, Not a valid hostname: \uff11\uff12\uff17.\uff10.\uff10.\uff11\",\"input\":\"\uff11\uff12\uff17.\uff10.\uff10.\uff11\",\"ctx\":{\"error\":\"Not a valid hostname: \uff11\uff12\uff17.\uff10.\uff10.\uff11\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "eosdash_host '\uff11\uff12\uff17.\uff10.\uff10.\uff11'",
+   "args": {
+    "model": "ServerCommonSettings",
+    "data": {
+     "eosdash_host": "\uff11\uff12\uff17.\uff10.\uff10.\uff11"
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "ServerCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "eosdash_host"],
+       "msg": "Value error, Not a valid hostname: \uff11\uff12\uff17.\uff10.\uff10.\uff11",
+       "input": "\uff11\uff12\uff17.\uff10.\uff10.\uff11",
+       "ctx": {
+        "error": ["exception", "ValueError", "Not a valid hostname: \uff11\uff12\uff17.\uff10.\uff10.\uff11"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for ServerCommonSettings\neosdash_host\n  Value error, Not a valid hostname: \uff11\uff12\uff17.\uff10.\uff10.\uff11 [type=value_error, input_value='\uff11\uff12\uff17.\uff10.\uff10.\uff11', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"eosdash_host\"],\"msg\":\"Value error, Not a valid hostname: \uff11\uff12\uff17.\uff10.\uff10.\uff11\",\"input\":\"\uff11\uff12\uff17.\uff10.\uff10.\uff11\",\"ctx\":{\"error\":\"Not a valid hostname: \uff11\uff12\uff17.\uff10.\uff10.\uff11\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "host '\u0130' * 63",
+   "args": {
+    "model": "ServerCommonSettings",
+    "data": {
+     "host": "\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130"
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "ServerCommonSettings(host='\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130', port=8503, verbose=False, startup_eosdash=True, eosdash_host='127.0.0.1', eosdash_port=8504, eosdash_public_url=None, eosdash_supervise_interval_sec=10, run_as_user=None, mdns_enabled=True, mdns_host=None, reload=False)"
+     },
+     "fields_set": ["host"],
+     "value": [
+      "model",
+      "ServerCommonSettings",
+      {
+       "host": "\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130",
+       "port": 8503,
+       "verbose": false,
+       "startup_eosdash": true,
+       "eosdash_host": "127.0.0.1",
+       "eosdash_port": 8504,
+       "eosdash_public_url": null,
+       "eosdash_supervise_interval_sec": 10,
+       "run_as_user": null,
+       "mdns_enabled": true,
+       "mdns_host": null,
+       "reload": false
+      },
+      ["host"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "host": "\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130",
+       "port": 8503,
+       "verbose": false,
+       "startup_eosdash": true,
+       "eosdash_host": "127.0.0.1",
+       "eosdash_port": 8504,
+       "eosdash_public_url": null,
+       "eosdash_supervise_interval_sec": 10,
+       "run_as_user": null,
+       "mdns_enabled": true,
+       "mdns_host": null,
+       "reload": false
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "host": "\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130",
+       "port": 8503,
+       "verbose": false,
+       "startup_eosdash": true,
+       "eosdash_host": "127.0.0.1",
+       "eosdash_port": 8504,
+       "eosdash_public_url": null,
+       "eosdash_supervise_interval_sec": 10,
+       "run_as_user": null,
+       "mdns_enabled": true,
+       "mdns_host": null,
+       "reload": false
+      }
+     },
+     "dump_json": {
+      "ok": "{\"host\":\"\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\",\"port\":8503,\"verbose\":false,\"startup_eosdash\":true,\"eosdash_host\":\"127.0.0.1\",\"eosdash_port\":8504,\"eosdash_public_url\":null,\"eosdash_supervise_interval_sec\":10,\"run_as_user\":null,\"mdns_enabled\":true,\"mdns_host\":null,\"reload\":false}"
+     }
+    }
+   }
+  },
+  {
+   "label": "eosdash_host '\u0130' * 63",
+   "args": {
+    "model": "ServerCommonSettings",
+    "data": {
+     "eosdash_host": "\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130"
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "ServerCommonSettings(host='127.0.0.1', port=8503, verbose=False, startup_eosdash=True, eosdash_host='\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130', eosdash_port=8504, eosdash_public_url=None, eosdash_supervise_interval_sec=10, run_as_user=None, mdns_enabled=True, mdns_host=None, reload=False)"
+     },
+     "fields_set": ["eosdash_host"],
+     "value": [
+      "model",
+      "ServerCommonSettings",
+      {
+       "host": "127.0.0.1",
+       "port": 8503,
+       "verbose": false,
+       "startup_eosdash": true,
+       "eosdash_host": "\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130",
+       "eosdash_port": 8504,
+       "eosdash_public_url": null,
+       "eosdash_supervise_interval_sec": 10,
+       "run_as_user": null,
+       "mdns_enabled": true,
+       "mdns_host": null,
+       "reload": false
+      },
+      ["eosdash_host"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "host": "127.0.0.1",
+       "port": 8503,
+       "verbose": false,
+       "startup_eosdash": true,
+       "eosdash_host": "\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130",
+       "eosdash_port": 8504,
+       "eosdash_public_url": null,
+       "eosdash_supervise_interval_sec": 10,
+       "run_as_user": null,
+       "mdns_enabled": true,
+       "mdns_host": null,
+       "reload": false
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "host": "127.0.0.1",
+       "port": 8503,
+       "verbose": false,
+       "startup_eosdash": true,
+       "eosdash_host": "\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130",
+       "eosdash_port": 8504,
+       "eosdash_public_url": null,
+       "eosdash_supervise_interval_sec": 10,
+       "run_as_user": null,
+       "mdns_enabled": true,
+       "mdns_host": null,
+       "reload": false
+      }
+     },
+     "dump_json": {
+      "ok": "{\"host\":\"127.0.0.1\",\"port\":8503,\"verbose\":false,\"startup_eosdash\":true,\"eosdash_host\":\"\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\",\"eosdash_port\":8504,\"eosdash_public_url\":null,\"eosdash_supervise_interval_sec\":10,\"run_as_user\":null,\"mdns_enabled\":true,\"mdns_host\":null,\"reload\":false}"
+     }
+    }
+   }
   }
  ]
 }
