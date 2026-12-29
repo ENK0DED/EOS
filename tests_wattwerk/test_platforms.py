@@ -163,26 +163,6 @@ async def test_mode_follows_time(
     assert hass.states.get("sensor.house_battery_mode_now").state == "non_export"
 
 
-async def test_charge_limit_of_the_step(
-    hass: HomeAssistant,
-    entry: MockConfigEntry,
-    berlin: None,
-    aioclient_mock: AiohttpClientMocker,
-) -> None:
-    """The limit for charging from PV is an attribute of the mode now."""
-    plan = body("plan")
-    for instruction in plan["instructions"]:
-        if instruction["resource_id"] == "battery1":
-            instruction["pv_charge_limit_w"] = 1268.0
-    aioclient_mock.get(f"{BASE_URL}/v1/energy-management/plan", json=plan)
-    mock_server(aioclient_mock)
-    assert await hass.config_entries.async_setup(entry.entry_id)
-    await hass.async_block_till_done()
-    attributes = hass.states.get("sensor.house_battery_mode_now").attributes
-    assert attributes["pv_charge_limit_w"] == 1268.0
-    assert "pv_charge_limit_w" not in hass.states.get("sensor.ev1_mode_now").attributes
-
-
 async def test_plan_turns_invalid(
     hass: HomeAssistant,
     loaded: MockConfigEntry,
@@ -616,6 +596,30 @@ async def test_plan_ends_between_polls(
     assert hass.states.get(f"binary_sensor.{SYSTEM}_plan_valid").state == STATE_OFF
     for entity_id in PLAN_ENTITIES:
         assert hass.states.get(entity_id).state == STATE_UNKNOWN, entity_id
+
+
+async def test_charge_limit_changes_between_polls(
+    hass: HomeAssistant,
+    berlin: None,
+    entry: MockConfigEntry,
+    aioclient_mock: AiohttpClientMocker,
+    frozen_time: FrozenDateTimeFactory,
+) -> None:
+    """The limit for charging from PV follows the steps of the plan within a mode."""
+    hass.config_entries.async_update_entry(entry, options={CONF_SCAN_INTERVAL: 3600})
+    plan = body("plan")
+    step = next(item for item in plan["instructions"] if item["resource_id"] == "battery1")
+    step |= {"execution_time": "2026-12-12T19:30:00Z", "pv_charge_limit_w": 1500.0}
+    upcoming = step | {"execution_time": "2026-12-12T19:30:05Z", "pv_charge_limit_w": 0.0}
+    plan["instructions"] = [step, upcoming]
+    await _setup_with(hass, entry, aioclient_mock, plan=plan)
+    mode = "sensor.house_battery_mode_now"
+    assert hass.states.get(mode).attributes["pv_charge_limit_w"] == 1500.0
+
+    frozen_time.tick(timedelta(seconds=5))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    assert hass.states.get(mode).attributes["pv_charge_limit_w"] == 0.0
 
 
 async def test_plan_starts_between_polls(

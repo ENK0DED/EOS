@@ -417,11 +417,13 @@ class PlanData:
     def window_boundaries(self) -> list[datetime]:
         """Return the moments at which a validity window starts or ends.
 
-        These are the start and end of the plan, the issue and end of each thermal
-        lease and the bounds of its intervals: at each of them an entity can change
-        without new data.
+        These are the start and end of the plan and of the steps of its devices, the
+        issue and end of each thermal lease and the bounds of its intervals: at each of
+        them an entity can change without new data.
         """
-        moments: list[datetime | None] = []
+        moments: list[datetime | None] = [
+            step.start for schedule in self.schedules.values() for step in schedule.steps
+        ]
         if self.plan:
             moments += [
                 parse_datetime(self.plan.get("valid_from")),
