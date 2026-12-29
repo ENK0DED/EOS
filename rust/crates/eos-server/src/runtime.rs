@@ -224,7 +224,7 @@ impl Application {
             Arc::new(eos_mqtt::Network::default())
         };
         let (running, checkpoint) = (monitor.clone(), monitor.checkpoint.clone());
-        let adapter = Adapter::new(token.clone(), broker, crate::services::broker_log(&log))
+        let adapter = Adapter::new(token.clone(), broker, crate::services::broker_log())
             .stopped_by(Arc::new(move || running.cancelled()))
             .reporting(Arc::new(move |config, measurement| {
                 checkpoint.refresh(config, measurement);

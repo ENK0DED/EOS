@@ -22,7 +22,7 @@ pub struct Connections {
     pub cache: Arc<Registry>,
     /// Outgoing provider and adapter traffic.
     pub transport: Arc<dyn Transport + Send + Sync>,
-    /// Report adapter warnings to the same sink as HTTP and lifecycle messages.
+    /// The sink of the HTTP and lifecycle messages.
     pub log: Arc<dyn LogSink>,
     /// Submit an optimization notification without blocking a planning run.
     pub notifications: Notifications,
@@ -66,15 +66,15 @@ impl Transport for Stoppable {
 }
 
 /// The messages of the MQTT adapter about its connection. They name no login and no host.
-pub(crate) fn broker_log(log: &Arc<impl LogSink + 'static>) -> eos_adapter::Log {
-    let log = Arc::clone(log);
-    Arc::new(move |severity, text: &str| {
+#[must_use]
+pub fn broker_log() -> eos_adapter::Log {
+    Arc::new(|severity, text: &str| {
         let level = match severity {
-            eos_adapter::Severity::Info => Level::Info,
-            eos_adapter::Severity::Warning => Level::Warning,
-            eos_adapter::Severity::Error => Level::Error,
+            eos_adapter::Severity::Info => eos_log::Level::Info,
+            eos_adapter::Severity::Warning => eos_log::Level::Warning,
+            eos_adapter::Severity::Error => eos_log::Level::Error,
         };
-        log.log(LogRecord::loguru(level, text));
+        eos_log::log(level, "adapter.mqtt", format_args!("{text}"));
     })
 }
 
@@ -319,11 +319,11 @@ impl Services for Run<'_> {
         }
         for note in c.adapter.diagnostics() {
             let level = if note.kind.is_error() {
-                Level::Error
+                eos_log::Level::Error
             } else {
-                Level::Warning
+                eos_log::Level::Warning
             };
-            c.log.log(LogRecord::loguru(level, note.kind.summary()));
+            eos_log::log(level, note.kind.module(), format_args!("{}", note.message));
         }
         result.map_err(|error| Error::of(&error))
     }

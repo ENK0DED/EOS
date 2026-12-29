@@ -3478,7 +3478,7 @@ BEST_EFFORT warning).
 `RunSeparation` holds two distances between the starts of consecutive runs: `slots`, and
 `after_now` for a run in slot 0, which starts at the planning time and not with its slot, so it
 can end one slot later (`appliance_times` and `household` with a planning time within slot 0).
-The search of `eos-search` still takes one number of slots.
+`eos-optimization` passes both to the search of `eos-search`.
 
 ### Operations on values of the settings or of a caller (eos-appliance)
 
@@ -12005,6 +12005,12 @@ For a WebSocket handshake with a body or beyond the Python WebSocket field limit
 Rust can send a response where Python sends none. An upgrade behind another
 request can also discard the earlier answer that Python sometimes sends first.
 
+## Wattwerk dashboard compared with EOSdash
+
+Wattwerk has no search in the settings and no page for the profiles of batteries and inverters:
+a profile can be named there, but not viewed or edited. The planned limit for charging from
+solar is a column of the schedule, not a curve.
+
 ## Wattwerk dashboard files
 
 The production server can add `eos_http::dashboard::routes` before the
@@ -12101,7 +12107,7 @@ moments. See `runtime/tests/stop.rs`
 
 Requests that need the worker do wait for its running operation, except for health, the
 runtime status, restart and stop. In the reference they are answered while a provider or an
-adapter is asked.
+adapter is asked. This stays a difference: the worker owns the settings and the stores alone.
 
 `eos-server/tests/worker.rs` exercises the router with a thread-confined store.
 After building the web app, run the optional loopback check from `rust/` with
@@ -12228,9 +12234,8 @@ are outside this package.
   series again). `Error::forecast_coverage` holds the two windows computed when the error
   is made; the values are the same, because the series do not change in between
   (`optimization/grid/forecast_coverage`).
-- `validity_seconds` exists twice until the packages are joined: `forecast.rs` holds the
-  copy the planning uses, `eos_data::validity` the one of the stores. Both are replayed
-  against the same reference function (`optimization/grid/validity_seconds`).
+- The planning and the stores use the same `validity_seconds` (`eos_data::validity`), replayed
+  in `optimization/grid/validity_seconds`.
 - `_without_remuneration` logs a warning for the first run of the process that needs the
   zeros and a debug message later. `without_remuneration` pushes the line for the first
   run only (a static flag); the debug message is not written.
@@ -12419,8 +12424,9 @@ a non-adapter for the Home Assistant provider. Entity discovery reads only IDs
 from UTF-8 JSON. Individual reads, PV responses and Node-RED JSON use the feed
 size limits. Configuration permits up to 1,024 mapped entities across fields
 and paths of 64 components. Diagnostics retain 256 messages of 4,096 characters
-per stage. No library-level callback, logger or traceback parity is intended. The server
-logs only the summary of a message, without hosts, users or entity ids.
+per stage. No library-level callback, logger or traceback parity is intended. The server logs
+each message under the module of the reference. It names the entity, and hosts and secrets are
+replaced ("Live logging").
 
 ## MQTT client (`eos-mqtt`)
 

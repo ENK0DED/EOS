@@ -1,5 +1,4 @@
-//! What went wrong in a stage without ending it: the log messages of the reference, bounded,
-//! with a summary that names no entity for the log of the server.
+//! What went wrong in a stage without ending it: the log messages of the reference, bounded.
 
 /// Messages kept of one stage.
 const MAX_MESSAGES: usize = 256;
@@ -25,21 +24,12 @@ pub enum Kind {
 }
 
 impl Kind {
-    /// A text without the names of entities, addresses or answers of a service.
+    /// The module of the reference that logs the message.
     #[must_use]
-    pub fn summary(self) -> &'static str {
+    pub fn module(self) -> &'static str {
         match self {
-            Self::Entity => "Home Assistant entity update failed",
-            Self::Unreachable => {
-                "Home Assistant is not reachable: the remaining requests are skipped"
-            }
-            Self::Meters => "Home Assistant meters cannot be registered",
-            Self::MeasurementKey => "Legacy Home Assistant measurement key",
-            Self::SolutionKey => {
-                "The solution has no value for a configured Home Assistant entity, which is set \
-                 to unknown"
-            }
-            Self::Mqtt => "MQTT publish failed",
+            Self::Mqtt => "adapter.mqtt",
+            _ => "adapter.homeassistant",
         }
     }
 
@@ -55,7 +45,8 @@ impl Kind {
 pub struct Diagnostic {
     /// Its kind.
     pub kind: Kind,
-    /// The message of the reference. It can name entities and show answers of a service.
+    /// The message of the reference. It names entities, and has only the plain words of an
+    /// answer of a service.
     pub message: String,
 }
 

@@ -6,12 +6,12 @@ mod support;
 use eos_adapter::Adapter;
 use eos_cache::coreabc::Registry;
 use eos_data::{measurement::Measurement, timestamp::parse_datetime};
-use eos_ems::Services;
+use eos_ems::{Services, Stage};
 use eos_http::log::{Level, MemoryLog};
 use eos_prediction::Prediction;
 use eos_pydantic::value::{Dict, Value};
-use eos_requests::Fixtures;
-use eos_server::services::{Connections, Notifications, RunChanges};
+use eos_requests::fixtures::{Fixture, Fixtures};
+use eos_server::services::{Connections, Notifications, RunChanges, broker_log};
 use std::sync::{Arc, mpsc};
 use std::time::Duration;
 
@@ -35,7 +35,11 @@ fn refresh_and_read_share_the_public_registry() {
     let mut prediction = Prediction::new(&config).unwrap();
     eos_liveprices::register(&mut prediction, None).unwrap();
     eos_solar::register(&mut prediction).unwrap();
-    let transport = Arc::new(Fixtures::new(vec![]));
+    let url = "http://house.invalid:8123/api/states/sensor.interval";
+    let refused = br#"{"message": "Entity not found."}"#;
+    let transport = Arc::new(Fixtures::new(vec![Fixture::reply(
+        "GET", url, 404, refused,
+    )]));
     let log = Arc::new(MemoryLog::default());
     let monitor = eos_server::monitor::Monitor::default();
     let mut connections = Connections {
@@ -111,6 +115,47 @@ fn refresh_and_read_share_the_public_registry() {
         entries
             .iter()
             .all(|e| e.level == eos_log::Level::Warning && e.message.starts_with(failure))
+    );
+    let settings = Dict::from_str_pairs(vec![
+        ("base_url".into(), Value::from("http://house.invalid:8123")),
+        ("token".into(), Value::from("test-only")),
+        (
+            "config_entity_ids".into(),
+            Value::Dict(Dict::from_str_pairs(vec![(
+                "ems/interval".into(),
+                Value::from("sensor.interval"),
+            )])),
+        ),
+    ]);
+    for (key, value) in [
+        ("provider", Value::List(vec![Value::from("HomeAssistant")])),
+        ("homeassistant", Value::Dict(settings)),
+    ] {
+        config
+            .set_nested_value(&format!("adapter/{key}"), &value)
+            .unwrap();
+    }
+    // The log names the entity and the module of the reference.
+    let (result, entries) = eos_log::capture(eos_log::Level::Warning, || {
+        broker_log()(eos_adapter::Severity::Warning, "MQTT disconnected");
+        let stage = Stage::DataAcquisition;
+        run.adapter_mut(&mut config, stage, &start, &start, &mut measurement, None)
+    });
+    result.unwrap();
+    let entries: Vec<_> = entries
+        .iter()
+        .map(|e| (e.level, e.module, e.message.as_str()))
+        .collect();
+    assert_eq!(
+        entries,
+        [
+            (eos_log::Level::Warning, "adapter.mqtt", "MQTT disconnected"),
+            (
+                eos_log::Level::Error,
+                "adapter.homeassistant",
+                r#"Failed to read sensor.interval: {"message": "Entity not found."}"#
+            ),
+        ]
     );
     assert!(log.take().is_empty());
 }

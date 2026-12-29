@@ -680,7 +680,7 @@ impl Running {
                     transport,
                     monitor: monitor.clone(),
                 });
-                let log = crate::services::broker_log(&state.log);
+                let log = crate::services::broker_log();
                 state.connections.adapter = eos_adapter::Adapter::new(
                     Some("test-only".into()),
                     Arc::new(Broker(count)),

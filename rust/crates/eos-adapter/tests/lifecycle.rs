@@ -624,7 +624,7 @@ fn node_failures_do_not_advance_the_timestamp_or_undo_acquisition() {
             failure("not allowed".into()),
         ),
         (500, "upstream", no_detail("upstream")),
-        (500, "{}", no_detail("…")),
+        (500, "{}", no_detail("{}")),
         (500, "at 17 Bright%20Avenue", no_detail("at … …")),
         (400, "[]", "'list' object has no attribute 'get'".into()),
     ] {
