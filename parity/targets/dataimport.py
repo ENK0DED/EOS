@@ -493,7 +493,9 @@ def _covered_ops(rng: Rng) -> list[list[Any]]:
         start = 300 * int(rng.integers(-90, 60))
         count = int(rng.integers(1, 5 if number else 20))
         values = [
-            None if rng.random() < 0.08 else (f"n{number}" if key == "label" else number * 100.0 + i)
+            None
+            if rng.random() < 0.08
+            else (f"n{number}" if key == "label" else number * 100.0 + i)
             for i in range(count)
         ]
         if rng.random() < 0.6:
@@ -541,7 +543,12 @@ def _location_case() -> Case:
     start = "2024-07-01 00:00:00"
     rows = {start: {"power_w": 1.0}, "2024-07-01 01:00:00": {"power_w": 2.0}}
     texts = [
-        {"start_datetime": start, "interval": "1 hour", "power_w": [1.0, 2.0], "price_wh": [None, None]},
+        {
+            "start_datetime": start,
+            "interval": "1 hour",
+            "power_w": [1.0, 2.0],
+            "price_wh": [None, None],
+        },
         {"data": rows, "dtypes": {"power_w": "float64"}},
         {"data": rows, "tz": "America/New_York"},
         {"start_datetime": "2024-07-01T00:00:00Z", "power_w": [3.0]},
@@ -555,7 +562,10 @@ def _location_case() -> Case:
         {"data": {start: {"power_w": 8.0, "label": 5}}},
         {"start_datetime": start, "power_w": [None], "price_wh": [None]},
         {
-            "data": {start: {"load0_mr": "2024-07-01 05:00"}, "2024-07-01 01:00:00": {"load0_mr": None}},
+            "data": {
+                start: {"load0_mr": "2024-07-01 05:00"},
+                "2024-07-01 01:00:00": {"load0_mr": None},
+            },
             "datetime_columns": ["load0_mr"],
         },
     ]

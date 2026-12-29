@@ -3939,7 +3939,9 @@ def record() -> list[Case]:
     ):
         _calls(unions, "TaggedItems", [(f"json {text}", text)], ("json",))
     members = [{"n": "x"}, 5, {"n": 1}, None]
-    _calls(unions, "ValidatedUnion", [(f"member={v!r}", {"member": v}) for v in members], ("python",))
+    _calls(
+        unions, "ValidatedUnion", [(f"member={v!r}", {"member": v}) for v in members], ("python",)
+    )
     _calls(unions, "ValidatedUnion", [("json member", '{"member": {"n": "x"}}')], ("json",))
     shapes = [[1, 2], {"a": 1}, (1,), {"a": "x"}, ["x"], "ab", 5]
     _calls(unions, "UnionModels", [(f"shape={v!r}", {"shape": v}) for v in shapes], ("python",))

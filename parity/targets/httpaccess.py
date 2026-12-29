@@ -139,7 +139,10 @@ def record() -> list[Case]:
         ("encoded path", b"GET /a%20b/%C3%A9/%2F HTTP/1.1\r\n" + host + b"\r\n"),
         ("quotes", b'GET /ok"?x="1" HTTP/1.1\r\n' + host + b"\r\n"),
         ("bytes above ascii", b"GET /ok\xc3\xa9 HTTP/1.1\r\n" + host + b"\r\n"),
-        ("white space after a value", b"GET /header HTTP/1.1\r\n" + host + b"X-Probe: a b \t \r\n\r\n"),
+        (
+            "white space after a value",
+            b"GET /header HTTP/1.1\r\n" + host + b"X-Probe: a b \t \r\n\r\n",
+        ),
         ("head", b"HEAD /ok HTTP/1.1\r\n" + host + b"\r\n"),
         ("post", b"POST /ok HTTP/1.1\r\n" + host + b"Content-Length: 2\r\n\r\n{}"),
         ("raises", b"GET /boom HTTP/1.1\r\n" + host + b"\r\n"),
