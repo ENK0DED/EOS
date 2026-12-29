@@ -137,7 +137,7 @@ it("discards a cancelled chart read when a write changes the configuration", asy
     .mockReturnValue(Effect.succeed({ data: { "2026-03-26T10:00:00Z": 12 } }));
   const pending = home.refresh();
   await entered.promise;
-  home.applyConfig(next, true);
+  home.applyConfig(next);
   await home.refresh();
   delayed.resolve();
   await pending;
@@ -244,7 +244,7 @@ it("reports missing weather and fee data separately, accepting zero as a reading
   expect(home.missingProviders.value).toEqual(["ElecFeeFixed"]);
   const changed = Schema.decodeUnknownSync(Config)({ ...cfg, general: { latitude: 42 } });
   const previous = home.freshness.value;
-  home.applyConfig(changed, true);
+  home.applyConfig(changed);
   expect(home.freshness.value).toEqual({ measurements: {}, predictions: {}, failures: [] });
   expect(home.freshness.value.measurements).not.toBe(previous.measurements);
   expect(home.freshness.value.predictions).not.toBe(previous.predictions);

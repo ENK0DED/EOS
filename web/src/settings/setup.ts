@@ -3,7 +3,7 @@ import { Array as Arr } from "effect";
 import type { Config } from "@/api";
 import { deepEqual, getAt } from "./draft";
 import type { ReadinessState } from "./readiness";
-import { blockPaths, type Block } from "./sections";
+import type { Block } from "./sections";
 import { usesPlanes, type Path } from "./schema";
 
 /** The forecasts without which a planning run fails. A missing feed-in tariff counts as 0. */
@@ -79,21 +79,12 @@ export function setupBlocks(step: (typeof steps)[number], draft: unknown, config
         (typeof provider === "string" && usesPlanes(provider)) || edited(["pvforecast", "planes"])
       );
     if (block.kind === "provider" && block.section === "elecfee")
-      return !!getAt(draft, ["elecfee", "provider"]) || edited(["elecfee"]);
+      return !!getAt(draft, ["elecfee", "provider"]) || edited(["elecfee", "provider"]);
     if (block.kind === "fields" && block.path[0] !== "ems" && block.path[0] !== "general")
       return horizonTooLong(config) || block.fields.some((field) => edited([...block.path, field]));
     return true;
   });
 }
-
-/**
- * The paths a step writes: its fields, and everything of the forecasts it chooses a source for.
- * So the settings of a provider that was just deselected are not left behind.
- */
-export const setupPaths = (blocks: readonly Block[], draft: unknown): Path[] => [
-  ...blockPaths(blocks, draft),
-  ...blocks.flatMap((block) => (block.kind === "provider" ? [[block.section]] : [])),
-];
 
 export type SetupGap =
   | { step: "solar" | "load" | "prices"; reason: "provider"; section: ForecastSection }

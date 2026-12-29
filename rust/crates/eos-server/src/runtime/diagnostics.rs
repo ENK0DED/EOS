@@ -15,12 +15,7 @@ use crate::{secrets::redact, startup::EOS_VERSION};
 impl Application {
     /// The routes that list and return the reports.
     pub(super) fn reports(&self, row: &RouteRow, request: &Request) -> HandlerResult {
-        handle(
-            row,
-            request,
-            output_folder(&self.config).as_deref(),
-            &mut |message| self.log.event(Level::Warning, message),
-        )
+        handle(row, request, output_folder(&self.config).as_deref())
     }
 
     /// Save a report of the last run if it failed unexpectedly, and return its id. A report
@@ -32,20 +27,15 @@ impl Application {
         let coverage = failure
             .as_ref()
             .and_then(|failure| failure.error.coverage.as_deref());
-        let (config, log) = (&self.config, &self.log);
+        let config = &self.config;
         let saved = self.diagnostics.finished(
             failure.as_ref(),
             coverage,
             scheduled,
             |failure, coverage| {
-                save_report(
-                    failure,
-                    coverage,
-                    config,
-                    EOS_VERSION,
-                    &|settings| redact(settings).ok(),
-                    &mut |message| log.event(Level::Warning, message),
-                )
+                save_report(failure, coverage, config, EOS_VERSION, &|settings| {
+                    redact(settings).ok()
+                })
             },
         )?;
         match saved {

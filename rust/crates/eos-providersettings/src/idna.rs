@@ -8,7 +8,6 @@
 //! rules of its own version of Unicode. A name with one of either is refused here in the form
 //! of the codec, since another name would be another host.
 
-use eos_commonsettings::runtime::idna_encode_ascii;
 use eos_pydantic::value::PyErrorValue;
 use eos_time::pystr;
 use stringprep::tables;
@@ -29,7 +28,7 @@ fn refused<T>(start: usize, end: usize, reason: impl Into<String>) -> Result<T, 
 /// the label in `name`, but within the label as nameprep changed it.
 pub fn encode(name: &str) -> Result<String, PyErrorValue> {
     if name.is_ascii() {
-        return idna_encode_ascii(name).map(|()| name.to_owned());
+        return check_ascii(name).map(|()| name.to_owned());
     }
     // `dots`
     let mut labels: Vec<&str> = name
@@ -68,6 +67,34 @@ fn error(name: &str, start: usize, end: usize, reason: &str) -> PyErrorValue {
         class: "UnicodeEncodeError".to_owned(),
         message: format!("'idna' codec can't encode {what}: {reason}"),
     }
+}
+
+/// `name.encode("idna")` of an ASCII name (the fast path of `encodings/idna.py`): every
+/// label but the last must be non-empty, every label shorter than 64 characters.
+///
+/// # Errors
+///
+/// `UnicodeEncodeError` with the position of the label, as the codec gives it.
+fn check_ascii(name: &str) -> Result<(), PyErrorValue> {
+    if name.is_empty() {
+        return Ok(());
+    }
+    let last = name.rfind('.').map_or(0, |dot| dot + 1);
+    let mut start = 0;
+    for label in name.split('.') {
+        if label.is_empty() && start < last {
+            return Err(error(name, start, start + 1, "label empty"));
+        }
+        start += label.len() + 1;
+    }
+    start = 0;
+    for label in name.split('.') {
+        if label.len() >= 64 {
+            return Err(error(name, start, start + label.len(), "label too long"));
+        }
+        start += label.len() + 1;
+    }
+    Ok(())
 }
 
 /// `ToASCII`: a label of 1 to 63 characters.

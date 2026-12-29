@@ -1,4 +1,4 @@
-//! The application: FastAPI's routes with their handlers, dispatched as FastAPI 0.162 on
+//! The application: FastAPI's routes with their handlers, dispatched as FastAPI 0.168 on
 //! Starlette 1.7 does for `akkudoktoreos.server.eos:app`.
 //!
 //! A handler package declares an operation with [`App::route`] and writes the body of the

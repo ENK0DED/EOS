@@ -1,6 +1,6 @@
 //! The data of `DatetimeIndex` and `TimedeltaIndex` (`DatetimeArray`, `TimedeltaArray`):
 //! int64 values in one resolution, an optional zone, `NaT` as the int64 minimum, and the
-//! element-wise operations as pandas 3.1.1 runs them on arrays (`core/arrays/
+//! element-wise operations as pandas 3.1.2 runs them on arrays (`core/arrays/
 //! datetimelike.py`, `datetimes.py`, `timedeltas.py`, the overflow-safe kernels of
 //! `tslibs/np_datetime.pyx` and the numpy loops they call).
 //!

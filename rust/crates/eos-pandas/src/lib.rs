@@ -1,9 +1,9 @@
-//! The container operations of pandas 3.1.1 that EOS uses, with pandas' results.
+//! The container operations of pandas 3.1.2 that EOS uses, with pandas' results.
 //!
 //! [`Series`], [`DataFrame`] and [`Index`] hold the dtypes the reference computes with:
 //! `float64`, `int64`, `bool`, `object`, `str` (pandas' default text dtype, without
 //! pyarrow) and `datetime64` as plain counts of a unit without a time zone. Each
-//! operation follows the code that runs in pandas 3.1.1 with numpy 2.4.6 and without
+//! operation follows the code that runs in pandas 3.1.2 with numpy 2.4.6 and without
 //! bottleneck and numexpr (the environment of the reference): the order of a sum, the
 //! interpolation of a quantile, the alignment of labels, the dtype of a result. The rules
 //! and the golden cases that prove them are in `rust/PORTING.md`, section "pandas".

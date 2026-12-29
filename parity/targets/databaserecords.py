@@ -889,7 +889,10 @@ def _hand_made_scripts() -> list[tuple[str, dict[str, Any], list[list[Any]]]]:
             "neighbours that a filter accepts",
             _setup(),
             [
-                *[["store", h(1, hour), hour % 3 - 1.0 if hour % 4 else None] for hour in range(12)],
+                *[
+                    ["store", h(1, hour), hour % 3 - 1.0 if hour % 4 else None]
+                    for hour in range(12)
+                ],
                 ["prev", "20240301T090000Z", "has_value"],
                 ["prev", "20240301T090000Z", ["gt", 0.5]],
                 ["next", "20240301T030000Z", "has_value"],

@@ -120,14 +120,11 @@ fn summary(content: &[u8]) -> Option<Summary> {
 }
 
 /// The reports by the time of the failure, newest first. Damaged and foreign files are left
-/// out; `warn` gets the ones that cannot be read.
+/// out, the ones that cannot be read with a warning.
 ///
 /// # Errors
 /// A report folder that is a link or cannot be listed. A missing one has no reports.
-pub fn list_reports(
-    output: Option<&Path>,
-    warn: &mut dyn FnMut(&'static str),
-) -> io::Result<Vec<Summary>> {
+pub fn list_reports(output: Option<&Path>) -> io::Result<Vec<Summary>> {
     let entries = match report_directory(output).and_then(fs::read_dir) {
         Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(Vec::new()),
         entries => entries?,
@@ -156,7 +153,11 @@ pub fn list_reports(
             ),
             // Rotation can remove a report meanwhile.
             Err(error) if error.kind() == io::ErrorKind::NotFound => {}
-            Err(_) => warn("Could not read an EMS diagnostic report"),
+            Err(_) => eos_log::warning!(
+                "core.emsdiagnostics",
+                "Could not read EMS diagnostic report {}",
+                id.hyphenated()
+            ),
         }
     }
     reports.sort_by_key(|report| std::cmp::Reverse(report.1));
@@ -169,12 +170,7 @@ fn modified(entry: &fs::DirEntry) -> io::Result<SystemTime> {
 }
 
 /// `_save`: a private file that is complete or absent, then the removal of the oldest.
-pub(crate) fn store(
-    output: Option<&Path>,
-    id: &Uuid,
-    content: &[u8],
-    warn: &mut dyn FnMut(&'static str),
-) -> io::Result<()> {
+pub(crate) fn store(output: Option<&Path>, id: &Uuid, content: &[u8]) -> io::Result<()> {
     if content.len() as u64 > MAX_REPORT_BYTES {
         return Err(failed("The EMS report is too large"));
     }
@@ -188,7 +184,7 @@ pub(crate) fn store(
     }
     persistence::replace(&directory.join(file_name(id)), content)?;
     if rotate(&directory, id).is_err() {
-        warn("Could not rotate EMS reports");
+        eos_log::warning!("core.emsdiagnostics", "Could not rotate EMS reports");
     }
     Ok(())
 }

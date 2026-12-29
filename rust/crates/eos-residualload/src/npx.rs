@@ -1,7 +1,7 @@
 //! The numpy and pandas reductions the model calls, over plain slices.
 //!
 //! Each function names the call of the reference and the library code it follows
-//! (numpy 2.4.6, pandas 3.1.1). Only the arguments EOS passes are covered.
+//! (numpy 2.4.6, pandas 3.1.2). Only the arguments EOS passes are covered.
 
 use eos_numeric::np;
 
@@ -250,7 +250,7 @@ fn window_quantile(sorted: &[f64], q: f64) -> f64 {
 /// `series.groupby(keys).mean()` and `.count()` of float64 values whose group codes
 /// increase (`codes[i]` is the group of value `i`, groups `0..groups`).
 ///
-/// pandas 3.1.1 adds the groups with `np.add.reduceat` when no value is NaN
+/// pandas 3.1.2 adds the groups with `np.add.reduceat` when no value is NaN
 /// (`_reduceat_aggregate`), else with the Kahan sums of `group_mean`, NaN skipped. The
 /// mean is the sum over the count, NaN for a group without values; the count counts the
 /// values that are not NaN.

@@ -50,6 +50,8 @@ it("draws the real length of the points and the estimates after the last price",
   expect(chart.known).toBe("M0 50H6.25V50H12.5");
   expect(chart.estimated).toBe("M12.5 50H18.75V50H25V25H50V0H75V0H100");
   expect(chart.wide).toMatch(/^M25 0H50/);
+  // One outline for the three hours, there along the upper ends and back along the lower ones.
+  expect(chart.wide).toBe("M25 0H50V0H75V0H100V100H75V100H50V100H25Z");
   // A single estimate lasts an hour as well.
   const single = outlookChart(
     {

@@ -295,7 +295,7 @@ impl DataFrame {
     }
 
     /// Returns `DataFrame.sum(axis=1)`, `mean`, `max` or `min` of float64 columns, a
-    /// float64 Series with the index and no name, by the path pandas 3.1.1 takes
+    /// float64 Series with the index and no name, by the path pandas 3.1.2 takes
     /// (`DataFrame._reduce`):
     ///
     /// - One block: `nanops` on the block along its axis 0, except `sum` and `mean` of
@@ -847,7 +847,7 @@ mod tests {
     use super::*;
 
     /// The strides `blocks()` gives, unnormalized (the golden replay writes those of an
-    /// axis of length 1 as 0). pandas 3.1.1:
+    /// axis of length 1 as 0). pandas 3.1.2:
     /// `pd.DataFrame({"x": [2, 1, 1]}).sort_values("x")._mgr.blocks[0].values.strides`
     /// is `(8, 8)` (numpy marks a one-column block Fortran order, so `take` keeps it),
     /// before the sort `(24, 8)`; with a float column `y` beside it both blocks have

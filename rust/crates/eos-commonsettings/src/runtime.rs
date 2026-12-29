@@ -115,8 +115,6 @@ pub struct Runtime {
     pub documentation_mode: bool,
     /// `get_ems()`; `None` where it raises (no EMS yet).
     pub ems: Option<Arc<dyn EnergyManagement>>,
-    /// `socket.gethostbyname`.
-    pub hosts: Arc<dyn HostLookup>,
     /// `pwd.getpwnam`.
     pub users: Arc<dyn UserDatabase>,
     /// `os.path.exists`.
@@ -132,7 +130,6 @@ impl Runtime {
             config: None,
             documentation_mode: false,
             ems: None,
-            hosts: Arc::new(SystemHostLookup),
             users: Arc::new(SystemUserDatabase),
             files: Arc::new(SystemFileSystem),
         }
@@ -160,109 +157,11 @@ pub trait EnergyManagement: Send + Sync {
     fn optimization_solution_columns(&self) -> Result<Option<Vec<String>>, PyErrorValue>;
 }
 
-/// `socket.gethostbyname(name)`: the IPv4 address of a host name.
-pub trait HostLookup: Send + Sync {
-    /// The address as text (`"127.0.0.1"`).
-    ///
-    /// # Errors
-    ///
-    /// `UnicodeEncodeError` of the codec idna, `gaierror` of an unknown name (`[Errno -2]
-    /// Name or service not known`).
-    fn gethostbyname(&self, name: &str) -> Result<String, PyErrorValue>;
-}
-
 /// An exception of the class `class` with the message `message`.
 fn exception(class: &str, message: impl Into<String>) -> PyErrorValue {
     PyErrorValue {
         class: class.to_owned(),
         message: message.into(),
-    }
-}
-
-/// `name.encode("idna")` of an ASCII name (the fast path of `encodings/idna.py`): every
-/// label but the last must be non-empty, every label shorter than 64 characters.
-///
-/// # Errors
-///
-/// `UnicodeEncodeError` with the position of the label, as the codec gives it.
-pub fn idna_encode_ascii(name: &str) -> Result<(), PyErrorValue> {
-    let labels: Vec<&str> = name.split('.').collect();
-    let offset = |i: usize| labels[..i].iter().map(|l| l.len()).sum::<usize>() + i;
-    if !name.is_empty() {
-        for (i, label) in labels[..labels.len() - 1].iter().enumerate() {
-            if label.is_empty() {
-                let at = offset(i);
-                let code = name.as_bytes()[at];
-                return Err(exception(
-                    "UnicodeEncodeError",
-                    format!(
-                        "'idna' codec can't encode character '\\x{code:02x}' in position {at}: \
-                         label empty"
-                    ),
-                ));
-            }
-        }
-        for (i, label) in labels.iter().enumerate() {
-            if label.len() >= 64 {
-                let at = offset(i);
-                return Err(exception(
-                    "UnicodeEncodeError",
-                    format!(
-                        "'idna' codec can't encode characters in position {at}-{}: label too long",
-                        at + label.len() - 1
-                    ),
-                ));
-            }
-        }
-    }
-    Ok(())
-}
-
-/// The lookup of the operating system (`getaddrinfo` through the standard library), for
-/// ASCII names, as CPython's `socket_gethostbyname` and `setipaddr` handle them: the codec
-/// idna first (`label empty`, `label too long`), then the `TypeError` of a NUL character,
-/// `0.0.0.0` for the empty name, `255.255.255.255` for `<broadcast>`, else the first IPv4
-/// address of the resolver.
-///
-/// A name with a character beyond ASCII is the typed error `Unported`: Python encodes it
-/// with the codec idna (nameprep over the Unicode 3.2.0 database, punycode), which maps
-/// `localhoſt` to `localhost` and `１２７.０.０.１` to `127.0.0.1` and raises
-/// `UnicodeEncodeError` for a label that is too long after nameprep; that codec is not
-/// ported.
-#[derive(Debug, Clone, Copy, Default)]
-pub struct SystemHostLookup;
-
-impl HostLookup for SystemHostLookup {
-    fn gethostbyname(&self, name: &str) -> Result<String, PyErrorValue> {
-        use std::net::{SocketAddr, ToSocketAddrs};
-        if !name.is_ascii() {
-            return Err(exception(
-                "Unported",
-                format!("gethostbyname of {}", eos_time::pystr::repr(name)),
-            ));
-        }
-        idna_encode_ascii(name)?;
-        if name.contains('\0') {
-            return Err(exception(
-                "TypeError",
-                "gethostbyname() argument 1 must be encoded string without null bytes, not str",
-            ));
-        }
-        if name.is_empty() {
-            return Ok("0.0.0.0".to_owned());
-        }
-        if name == "<broadcast>" {
-            return Ok("255.255.255.255".to_owned());
-        }
-        let unknown = || exception("gaierror", "[Errno -2] Name or service not known");
-        let addresses = (name, 0).to_socket_addrs().map_err(|_| unknown())?;
-        addresses
-            .filter_map(|address| match address {
-                SocketAddr::V4(v4) => Some(v4.ip().to_string()),
-                SocketAddr::V6(_) => None,
-            })
-            .next()
-            .ok_or_else(unknown)
     }
 }
 

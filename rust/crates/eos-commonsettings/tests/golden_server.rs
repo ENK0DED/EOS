@@ -1,14 +1,13 @@
 //! Replays the golden cases of `server/server.py` and of what its validators call
-//! (`ipaddress.ip_address`, `urllib.parse.urlsplit`, the codec idna)
+//! (`ipaddress.ip_address`, `urllib.parse.urlsplit`)
 //! (`parity/targets/commonsettings.py`).
 
 mod common;
 
 use common::{Raised, in_context, str_arg};
 use eos_commonsettings::ipaddress::{Address, ip_address};
-use eos_commonsettings::runtime::{HostLookup, SystemHostLookup};
+use eos_commonsettings::server;
 use eos_commonsettings::urlparse::{NFKC_DELIMITER_CHARACTERS, urlsplit};
-use eos_commonsettings::{runtime, server};
 use eos_parity::{Case, Error, Report, Value as Golden};
 
 #[test]
@@ -44,37 +43,6 @@ fn validate_ip_or_hostname() -> Result<(), Error> {
         }];
         observed.add_to(&mut pairs);
         report.add(call.compare_outcome(Ok::<_, Raised>(Golden::map(pairs))));
-    }
-    report.finish();
-    Ok(())
-}
-
-/// `socket.gethostbyname` of the machine for names that need no resolver, against
-/// `SystemHostLookup`; and the names beyond ASCII, recorded with CPython's codec idna,
-/// which are not replayed.
-#[test]
-fn system_gethostbyname() -> Result<(), Error> {
-    let mut report = Report::new();
-    for call in &Case::load("commonsettings/server/system_gethostbyname")?.calls {
-        let outcome = match SystemHostLookup.gethostbyname(str_arg(call, "name")?) {
-            Ok(address) => ("ok", Golden::Str(address)),
-            Err(error) => ("raised", common::raised_entry(&error)),
-        };
-        report.add(call.compare_result(Golden::map([outcome])));
-    }
-    // WAITING (idna): nameprep over the Unicode 3.2.0 database and punycode are not ported;
-    // `SystemHostLookup` refuses these names with the typed error `Unported`.
-    for call in &Case::load("commonsettings/server/validate_ip_or_hostname_observed_idna")?.calls {
-        let name = str_arg(call, "value")?;
-        let refused = SystemHostLookup.gethostbyname(name);
-        assert!(
-            matches!(&refused, Err(error) if error.class == "Unported"),
-            "{name:?}: {refused:?}"
-        );
-        call.skip("the codec idna for names beyond ASCII is not ported");
-    }
-    for call in &Case::load("commonsettings/server/validate_idna")?.calls {
-        call.skip("the codec idna for names beyond ASCII is not ported");
     }
     report.finish();
     Ok(())
@@ -132,20 +100,6 @@ fn urlsplit_parts() -> Result<(), Error> {
                 ])
             })
             .map_err(|message| raised("ValueError", message));
-        report.add(call.compare_outcome(outcome));
-    }
-    report.finish();
-    Ok(())
-}
-
-#[test]
-fn idna_encode_ascii() -> Result<(), Error> {
-    let mut report = Report::new();
-    for call in &Case::load("commonsettings/server/idna_encode_ascii")?.calls {
-        let name = str_arg(call, "name")?;
-        let outcome = runtime::idna_encode_ascii(name)
-            .map(|()| Golden::Str(name.to_owned()))
-            .map_err(|error| raised(&error.class, error.message));
         report.add(call.compare_outcome(outcome));
     }
     report.finish();

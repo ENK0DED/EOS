@@ -1,4 +1,4 @@
-//! The format parser of `strptime.array_strptime` in pandas 3.1.1: `_validate_fmt`,
+//! The format parser of `strptime.array_strptime` in pandas 3.1.2: `_validate_fmt`,
 //! `_get_format_regex` with pandas' `TimeRE` (CPython 3.13's `_strptime.TimeRE` in the C
 //! locale, with `%f` up to nanoseconds, `%N` and `%Z` from `zoneinfo.available_timezones()`)
 //! and `_parse_with_format` with its julian-day helpers.

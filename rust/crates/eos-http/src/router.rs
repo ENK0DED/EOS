@@ -1,4 +1,4 @@
-//! Routing as Starlette 1.7 and FastAPI 0.162 do it for this application.
+//! Routing as Starlette 1.7 and FastAPI 0.168 do it for this application.
 //!
 //! A route path is compiled as `starlette.routing.compile_path` does: literal text and
 //! parameters `{name}` (convertor `str`, pattern `[^/]+`) and `{name:path}` (pattern `.*`),

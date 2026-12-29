@@ -8,27 +8,18 @@ import {
   hiddenPaths,
   jsonDraftKey,
   refusal,
-  saveEdits,
 } from "./editor";
 import { computed, nextTick, provide, shallowRef, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { onBeforeRouteLeave, useRoute, useRouter, type RouteLocationRaw } from "vue-router";
 import { useEventListener } from "@vueuse/core";
-import { Effect } from "effect";
+import type { Effect } from "effect";
 import { HugeiconsIcon } from "@hugeicons/vue";
 import { Tick02Icon, AlertCircleIcon } from "@hugeicons/core-free-icons";
 import { Select } from "@ui-sdk/vue/select";
 import SelectOptions from "@/components/SelectOptions.vue";
 import { Field, FieldLabel } from "@ui-sdk/vue/field";
-import {
-  api,
-  isApiError,
-  isMissingValue,
-  isNotFound,
-  type ApiError,
-  type Config,
-  type EosApiShape,
-} from "@/api";
+import { api, isApiError, isMissingValue, isNotFound, type ApiError, type Config } from "@/api";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useHome } from "@/state";
@@ -45,15 +36,16 @@ import {
   changes,
   deepEqual,
   getAt,
+  inEffect,
   pathText,
   setAt,
   takeOver,
   touches,
   type Change,
 } from "./draft";
-import { problemsAt, rootNode, titleOf, type Path } from "./schema";
+import { problemsAt, rootNode, type Path } from "./schema";
 import { containsSecret } from "./secrets";
-import { usePathLabel } from "./labels";
+import { usePartLabel, usePathLabel } from "./labels";
 import type { ReadinessState } from "./readiness";
 import {
   changesIn,
@@ -65,21 +57,28 @@ import {
 } from "./sections";
 import { needsSetup, openSteps } from "./setup";
 
-const { t, te } = useI18n();
+const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
-provide("initialField", typeof route.query.path === "string" ? route.query.path : "");
+provide(
+  "initialField",
+  computed(() => (typeof route.query.path === "string" ? route.query.path : "")),
+);
 const {
   config,
   busy,
-  unsaved,
-  unseen,
+  saved,
+  settingsLock,
+  runtime,
   loading,
   loadError,
   error: notice,
-  execute,
+  hold,
   read,
   applyConfig,
+  settingsWritten,
+  settingsIdle,
+  readSettings,
   refresh,
 } = useHome();
 
@@ -200,7 +199,7 @@ const counts = computed(() =>
 const problems = computed(() =>
   open.value.flatMap((change) => problemsAt(change.path, change.value)),
 );
-const disabled = computed(() => busy.value !== null || unseen.value);
+const disabled = computed(() => busy.value !== null || settingsLock.value !== null);
 
 /** Remember the tags of the hidden credentials at or below the path that the draft replaces. */
 function beginSecrets(path: Path) {
@@ -231,52 +230,53 @@ function stageWeatherPreset() {
   update(["prediction", "weather_max_age_hours"], 3);
 }
 
-/** Write the open changes below the paths one after another; stop at the first refusal. */
-async function apply(paths: readonly Path[] = [[]]): Promise<boolean> {
-  if (unseen.value) return false;
+/**
+ * Write the open changes below the paths one after another; stop at the first refusal. Part of a
+ * held operation, so that no edit changes until the settings were read again.
+ */
+async function write(paths: readonly Path[] = [[]]): Promise<boolean> {
+  if (!(await settingsIdle())) return false;
   if (conflicts.value.some((item) => paths.some((scope) => touches(item, scope)))) return false;
   const edits = open.value;
-  const write = guardedWrite(api, base.value, secretTags);
-  const program = applyEdits(edits, paths, write, invalid.value, base.value);
+  const send = guardedWrite(api, base.value, secretTags);
+  const program = applyEdits(edits, paths, send, invalid.value, base.value);
   if (!program) return false;
-  const outcome = await execute(program, "settings");
-  if (!outcome) return false;
-  outcome.accepted.forEach(secretTags.forget);
-  if (outcome.last) {
-    loadDraft(outcome.last, outcome.remaining);
-    applyConfig(outcome.last, outcome.persistence === "pending");
+  const { accepted, remaining, last, failed } = await read(program);
+  accepted.forEach(secretTags.forget);
+  if (last) {
+    loadDraft(last, remaining);
+    applyConfig(last);
   }
-  const { failed } = outcome;
+  const reason = failed && refusal(failed.error);
+  if (last || reason === "unanswered" || reason === "stale") await settingsWritten(false);
   if (!failed) {
     errors.value = {};
-    return changesIn(outcome.remaining, paths).length === 0;
+    return changesIn(remaining, paths).length === 0;
   }
   const { path, error } = failed;
-  const reason = refusal(error);
-  // The write may be in effect, which does not put it into the file.
-  if (reason === "unanswered") unsaved.value = true;
+  const edit = edits.find((change) => pathText(change.path) === path)!;
   // Show what the server has now, before the edit is tried again.
-  if (reason) {
-    await refresh();
-    await nextTick();
+  const known = reason !== null && (await readSettings());
+  await nextTick();
+  if (reason === "unanswered" || reason === "stale") {
+    // The write may have taken effect, also one that the browser repeated after a broken
+    // connection and that found the value of the first one. Only the server's value tells.
+    if (known && inEffect(config.value, edit)) {
+      errors.value = {};
+      return changesIn(pending.value, paths).length === 0;
+    }
+    if (!known) settingsLock.value ??= "unread";
   }
   if (reason === "stale")
     raise(secretTags.below(path).map((key) => ({ path: key.split("/"), removal: false })));
-  const edit = edits.find((change) => pathText(change.path) === path);
-  const written = !open.value.some((change) => pathText(change.path) === path);
-  if ((reason === "unanswered" || reason === "stale") && written) {
-    // Read back: the server has the value. A browser repeats a write whose connection broke, and
-    // the repetition finds the value changed by the first one.
-    unsaved.value = true;
-    errors.value = {};
-    return changesIn(pending.value, paths).length === 0;
-  }
-  const secret = edit && containsSecret(edit.path.at(-1) ?? "", edit.value);
+  const secret = containsSecret(edit.path.at(-1) ?? "", edit.value);
   errors.value = {
     [path]: reason || secret ? t(`settings.refusal.${reason ?? "secret"}`) : error.message,
   };
   return false;
 }
+const apply = async (paths?: readonly Path[]) =>
+  (await hold("settings", () => write(paths))) ?? false;
 
 function discard() {
   raised.value = [];
@@ -286,20 +286,19 @@ function discard() {
   errors.value = {};
 }
 
-async function save(): Promise<boolean> {
-  if (!(await apply())) return false;
-  const saved = await execute(saveEdits(api.saveConfig), "save");
-  if (!saved) {
-    unsaved.value = true;
-    return false;
-  }
-  applyConfig(saved.last, false);
-  return true;
-}
-/**
- * Save everything, then tell with a fresh answer whether something is missing. False also with
- * edits made during that check, so that no result takes the place of their fields.
- */
+const save = async () =>
+  (await hold("save", async () => {
+    if (!(await write())) return false;
+    let inFile = false;
+    try {
+      applyConfig(await read(api.saveConfig()));
+      return (inFile = true);
+    } finally {
+      await settingsWritten(inFile);
+    }
+  })) ?? false;
+
+/** Save everything, then tell with a fresh answer whether something is missing. */
 async function finish(): Promise<boolean> {
   if (!(await save())) return false;
   await checkReadiness();
@@ -310,26 +309,32 @@ async function finish(): Promise<boolean> {
  * Replace all settings. Without an answer of the server the page no longer knows them, and
  * nothing can be saved before it has read them again.
  */
-async function replaceAll(answer: ReturnType<EosApiShape["config"]>, action: string, dirty = true) {
-  const lost = (error: ApiError) =>
-    Effect.sync(() => {
-      if (refusal(error) === "unanswered") unsaved.value = unseen.value = true;
+const replaceAll = (action: string, answer: Effect.Effect<Config, ApiError>, inFile: boolean) =>
+  hold(action, async () => {
+    const next = await read(answer).catch(async (failure: unknown) => {
+      if (!isApiError(failure) || refusal(failure) !== "unanswered") throw failure;
+      settingsLock.value = "unread";
+      await settingsWritten(false);
+      if (!(await readSettings())) throw failure;
     });
-  const next = await execute(answer.pipe(Effect.tapError(lost)), action);
-  if (next) {
+    if (!next) return;
     discard();
-    applyConfig(next, dirty);
-  } else if (unseen.value) await readAgain();
-}
-const reset = () => replaceAll(api.resetConfig(), "reset", false);
-const revert = (id: string) => replaceAll(api.revertConfig(id), "revert");
-async function readAgain() {
-  const next = await execute(api.config(), "read");
-  if (!next) return;
-  discard();
-  applyConfig(next, true);
-  notice.value = t("settings.replaced");
-}
+    applyConfig(next);
+    await settingsWritten(inFile);
+  });
+const reset = () => replaceAll("reset", api.resetConfig(), true);
+const revert = (id: string) => replaceAll("revert", api.revertConfig(id), false);
+watch(settingsLock, (lock, before) => {
+  if (lock || !before) return;
+  errors.value = Object.fromEntries(
+    Object.entries(errors.value).filter(([key]) =>
+      open.value.some((change) => pathText(change.path) === key),
+    ),
+  );
+  notice.value = t(
+    runtime.value?.settings_pending === undefined ? "settings.replaced" : "settings.readAgain",
+  );
+});
 
 const confirmDiscard = shallowRef(false);
 const leaving = shallowRef<RouteLocationRaw | null>(null);
@@ -356,8 +361,7 @@ const part = computed(() => {
   const requested = route.query.part;
   return typeof requested === "string" && parts.value.includes(requested) ? requested : "general";
 });
-const partLabel = (key: string) =>
-  te(`settings.part.${key}`) ? t(`settings.part.${key}`) : titleOf(key, undefined);
+const partLabel = usePartLabel();
 const partOptions = computed(() =>
   parts.value.map((value) => ({
     value,
@@ -375,8 +379,9 @@ const saveInterval = computed(
 );
 const status = computed(() => {
   if (pending.value.length > 0) return "pending";
-  if (unsaved.value) return saveMode.value === "AUTOMATIC" ? "automatic" : "unsaved";
-  return "saved";
+  if (saved.value === null) return "unknown";
+  if (saved.value) return "saved";
+  return saveMode.value === "AUTOMATIC" ? "automatic" : "unsaved";
 });
 </script>
 
@@ -409,11 +414,17 @@ const status = computed(() => {
       <SettingsNavigation :section="section" :setup-needed="setupNeeded" :counts="counts" />
 
       <div class="content panel">
-        <div v-if="unseen" class="line flex-wrap gap-3">
-          <p role="alert" class="problem min-w-0 flex-1 basis-64">{{ t("settings.unseen") }}</p>
-          <Button variant="outline" :disabled="busy !== null" @click="readAgain">{{
-            t("ui.retry")
-          }}</Button>
+        <div v-if="settingsLock" class="line flex-wrap gap-3">
+          <p role="alert" class="problem min-w-0 flex-1 basis-64">
+            {{ t(`settings.lock.${settingsLock}`) }}
+          </p>
+          <Button
+            v-if="settingsLock === 'unread'"
+            variant="outline"
+            :disabled="busy !== null"
+            @click="hold('read', readSettings)"
+            >{{ t("ui.retry") }}</Button
+          >
         </div>
         <div v-if="conflicts.length" ref="conflictList" class="grid gap-4">
           <div
@@ -473,6 +484,7 @@ const status = computed(() => {
           :config="config"
           :draft="draft"
           :base="base"
+          :pending="pending"
           :errors="errors"
           :disabled="disabled"
           :readiness="readiness"
@@ -535,7 +547,7 @@ const status = computed(() => {
     </div>
 
     <SettingsSaveBar
-      v-if="config && (pending.length > 0 || (unsaved && section !== 'backups'))"
+      v-if="config && (pending.length > 0 || (saved === false && section !== 'backups'))"
       :pending="pending.length"
       :problems="problems.length + invalid.length + conflicts.length"
       :refused="refused"
@@ -552,6 +564,7 @@ const status = computed(() => {
       :title="t('settings.discardTitle')"
       :description="t('settings.discardText', { n: pending.length })"
       :confirm-label="t('settings.discard')"
+      :disabled="disabled"
       danger
       @confirm="discard"
     />
@@ -560,6 +573,7 @@ const status = computed(() => {
       :title="t('settings.leaveTitle')"
       :description="t('settings.leaveText', { n: pending.length })"
       :confirm-label="t('settings.leave')"
+      :disabled="busy !== null"
       danger
       @update:open="(value) => !value && (leaving = null)"
       @confirm="leave"

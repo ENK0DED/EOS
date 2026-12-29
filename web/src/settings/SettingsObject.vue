@@ -3,7 +3,7 @@ import { useI18n } from "vue-i18n";
 import { HugeiconsIcon } from "@hugeicons/vue";
 
 import { Button } from "@/components/ui/button";
-import { computed, inject } from "vue";
+import { computed, inject, type Ref } from "vue";
 import { ArrowDown01Icon } from "@hugeicons/core-free-icons";
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "@ui-sdk/vue/collapsible";
 import { deepEqual, getAt } from "./draft";
@@ -22,7 +22,8 @@ defineSlots<{
 }>();
 
 const { t } = useI18n();
-const initialField = inject<string>("initialField", "");
+const initialPath = inject<Ref<string> | null>("initialField", null);
+const initialField = computed(() => initialPath?.value ?? "");
 const fields = computed(() => {
   const all = Object.entries(props.node.props ?? {}).filter(([, node]) => !resolve(node).readOnly);
   return all.map(([name, node]) => ({ name, node }));

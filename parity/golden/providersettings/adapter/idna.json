@@ -72,6 +72,74 @@
    }
   },
   {
+   "label": "'a'",
+   "args": {
+    "name": "a"
+   },
+   "result": "a"
+  },
+  {
+   "label": "'a.'",
+   "args": {
+    "name": "a."
+   },
+   "result": "a."
+  },
+  {
+   "label": "'.'",
+   "args": {
+    "name": "."
+   },
+   "raises": {
+    "type": "UnicodeEncodeError",
+    "message": "'idna' codec can't encode character '\\x2e' in position 0: label empty"
+   }
+  },
+  {
+   "label": "'..'",
+   "args": {
+    "name": ".."
+   },
+   "raises": {
+    "type": "UnicodeEncodeError",
+    "message": "'idna' codec can't encode character '\\x2e' in position 0: label empty"
+   }
+  },
+  {
+   "label": "'.a'",
+   "args": {
+    "name": ".a"
+   },
+   "raises": {
+    "type": "UnicodeEncodeError",
+    "message": "'idna' codec can't encode character '\\x2e' in position 0: label empty"
+   }
+  },
+  {
+   "label": "'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'",
+   "args": {
+    "name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "result": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  {
+   "label": "'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'",
+   "args": {
+    "name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "raises": {
+    "type": "UnicodeEncodeError",
+    "message": "'idna' codec can't encode characters in position 0-63: label too long"
+   }
+  },
+  {
+   "label": "'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.'",
+   "args": {
+    "name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa."
+   },
+   "result": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa."
+  },
+  {
    "label": "'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.b'",
    "args": {
     "name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.b"
@@ -80,6 +148,54 @@
     "type": "UnicodeEncodeError",
     "message": "'idna' codec can't encode characters in position 0-63: label too long"
    }
+  },
+  {
+   "label": "'b.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'",
+   "args": {
+    "name": "b.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "raises": {
+    "type": "UnicodeEncodeError",
+    "message": "'idna' codec can't encode characters in position 2-65: label too long"
+   }
+  },
+  {
+   "label": "'b.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.c'",
+   "args": {
+    "name": "b.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.c"
+   },
+   "raises": {
+    "type": "UnicodeEncodeError",
+    "message": "'idna' codec can't encode characters in position 2-71: label too long"
+   }
+  },
+  {
+   "label": "'-'",
+   "args": {
+    "name": "-"
+   },
+   "result": "-"
+  },
+  {
+   "label": "'A.B'",
+   "args": {
+    "name": "A.B"
+   },
+   "result": "A.B"
+  },
+  {
+   "label": "'a b'",
+   "args": {
+    "name": "a b"
+   },
+   "result": "a b"
+  },
+  {
+   "label": "'a\\x00b'",
+   "args": {
+    "name": "a\u0000b"
+   },
+   "result": "a\u0000b"
   },
   {
    "label": "'stra\\xdfe.example'",

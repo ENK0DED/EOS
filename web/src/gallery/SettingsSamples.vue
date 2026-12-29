@@ -103,10 +103,10 @@ onMounted(() => {
 });
 
 const backups: Record<string, Partial<HomeStore>> = {
-  "no backups": { read: async () => ({}) as never },
+  "no backups": { read: async () => ({}) as never, saved: shallowRef(null) },
   "list not loaded, not saved": {
     read: () => Promise.reject(new Error("The server did not answer.")),
-    unsaved: shallowRef(true),
+    saved: shallowRef(false),
   },
 };
 </script>
@@ -225,11 +225,12 @@ const backups: Record<string, Partial<HomeStore>> = {
       :finish="accept"
     />
   </Specimen>
-  <Specimen component="SetupWizard" title="readiness not known" panel>
+  <Specimen component="SetupWizard" title="readiness not known, edits open elsewhere" panel>
     <SetupWizard
       :config="config"
       :draft="config"
       :base="config"
+      :pending="[{ path: ['load', 'vrm', 'token'] }]"
       :errors="{}"
       readiness="failed"
       :apply="accept"

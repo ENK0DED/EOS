@@ -518,6 +518,8 @@ export const runtime: Runtime = {
   stage: "IDLE",
   last_run_at: iso(NOW - 600_000),
   last_save_at: iso(NOW - 3_600_000),
+  settings_saved: true,
+  settings_pending: false,
   storage: {
     active: "SQLite",
     requested: "SQLite",

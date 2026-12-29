@@ -1,4 +1,4 @@
-//! The body of a request as FastAPI 0.162 reads it for an operation with a body parameter
+//! The body of a request as FastAPI 0.168 reads it for an operation with a body parameter
 //! (`get_request_handler`, `strict_content_type=True`), and `request.json()` of Starlette.
 //!
 //! - No body bytes: no body (`Undefined`): the parameter is missing or takes its default.

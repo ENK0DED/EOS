@@ -13,6 +13,13 @@ export function useFieldLabels() {
   };
 }
 
+/** Return the label of a top-level part of the configuration. */
+export function usePartLabel() {
+  const { t, te } = useI18n();
+  return (key: string): string =>
+    te(`settings.part.${key}`) ? t(`settings.part.${key}`) : titleOf(key, undefined);
+}
+
 /** Return the label of a configuration path: its field, after the entry the field belongs to. */
 export function usePathLabel() {
   const { t } = useI18n();

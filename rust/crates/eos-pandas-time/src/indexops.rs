@@ -1,5 +1,5 @@
 //! The operators of `DatetimeIndex` and `TimedeltaIndex` with scalars and with each other,
-//! dispatched as Python and pandas 3.1.1 do: the left operand's method first, the
+//! dispatched as Python and pandas 3.1.2 do: the left operand's method first, the
 //! reflected method of the right one where the first returns `NotImplemented`
 //! (`core/arrays/datetimelike.py`, `timedeltas.py`, `Index._cmp_method`), with the errors
 //! of the pairs pandas refuses.

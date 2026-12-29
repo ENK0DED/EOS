@@ -9,7 +9,7 @@ use crate::{
     worker::{Outside, Probe, Service},
 };
 use eos_adapter::{Adapter, HomeAssistant};
-use eos_commonsettings::runtime::{FixedEnvironment, HostLookup, Runtime};
+use eos_commonsettings::runtime::{FixedEnvironment, Runtime};
 use eos_config::{
     classes::Sections,
     config::{ConfigEos, Inputs, SystemHost},
@@ -29,7 +29,7 @@ use eos_logging::Logger;
 use eos_optimization::devices::ResourceRegistry;
 use eos_prediction::Prediction;
 use eos_presencerest::Profiles;
-use eos_pydantic::value::{Dict, PyErrorValue, Value};
+use eos_pydantic::value::{Dict, Value};
 use eos_requests::{Fixtures, Network, Transport};
 use eos_time::{datetime::DateTime, tz::TzArg};
 use std::{io, sync::Arc};
@@ -122,24 +122,6 @@ impl eos_log::Sink for ConfigurationLog {
                 .store(true, std::sync::atomic::Ordering::Relaxed);
         }
         eos_log::Sink::write(self.log.as_ref(), record);
-    }
-}
-
-struct Localhost;
-impl HostLookup for Localhost {
-    fn gethostbyname(&self, name: &str) -> Result<String, PyErrorValue> {
-        if name.eq_ignore_ascii_case("localhost") || name.parse::<std::net::Ipv4Addr>().is_ok() {
-            Ok(if name.eq_ignore_ascii_case("localhost") {
-                "127.0.0.1".into()
-            } else {
-                name.into()
-            })
-        } else {
-            Err(PyErrorValue {
-                class: "gaierror".into(),
-                message: "[Errno -2] Name or service not known".into(),
-            })
-        }
     }
 }
 
@@ -263,9 +245,6 @@ impl Application {
                 .map(|(k, v)| (k.clone(), v.into()))
                 .collect(),
         ));
-        if offline {
-            runtime.hosts = Arc::new(Localhost);
-        }
         let mut config = eos_log::with_sink(Some(reports.clone()), || {
             ConfigEos::new(
                 inputs,

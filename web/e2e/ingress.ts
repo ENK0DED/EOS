@@ -104,6 +104,8 @@ function initialState() {
     importProviders: [] as string[],
     failures: [] as string[],
     offline: false,
+    /** What the server tells about its settings; null for a server that does not. */
+    settings: { saved: true, pending: false } as { saved: boolean; pending: boolean } | null,
     workload: async (route: Route) => route.fulfill({ status: 404 }),
     run: async (route: Route) => route.fulfill({ json: JSON.parse(recording("plan")) }),
   };
@@ -127,6 +129,10 @@ function override(route: Route, { name, method }: Call, state: State) {
         revision: 1,
         queued: 0,
         draining: false,
+        ...(state.settings && {
+          settings_saved: state.settings.saved,
+          settings_pending: state.settings.pending,
+        }),
         storage: {
           active: "SQLite",
           requested: "SQLite",
@@ -210,7 +216,10 @@ export async function ingress(page: Page) {
   page.on("response", (response) => {
     const method = response.request().method();
     const [, path] = response.url().split("/v1/config");
-    if (!response.ok() || !(path === "" ? method === "GET" : path && method === "PUT")) return;
+    if (!response.ok() || !(path === "" ? method === "GET" : path && method !== "GET")) return;
+    // Only a save and a reset leave the settings as the file has them.
+    if (method !== "GET" && state.settings)
+      state.settings.saved = path === "/file" || path === "/reset";
     const known = state.config;
     state.config = response.json().catch(() => known);
   });
@@ -262,6 +271,24 @@ export async function newerServer(page: Page) {
     const { target, body } = golden("a/reports").get(label)!;
     await serve(target, body);
   }
+}
+
+/** Hold answers back while it is closed, to see a page that waits. */
+export function gate() {
+  let open = true;
+  let held: (() => void)[] = [];
+  return {
+    pass: () => (open ? Promise.resolve() : new Promise<void>((resolve) => held.push(resolve))),
+    waiting: () => held.length,
+    close: () => {
+      open = false;
+    },
+    open: () => {
+      open = true;
+      held.forEach((release) => release());
+      held = [];
+    },
+  };
 }
 
 /** Check document width after local fonts have loaded. */

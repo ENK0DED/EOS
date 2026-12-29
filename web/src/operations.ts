@@ -2,12 +2,14 @@
 import { useIntervalFn } from "@vueuse/core";
 import { Effect } from "effect";
 import { shallowRef, type Ref } from "vue";
-import { api, type ApiError } from "@/api";
+import { api, isAnswered, type ApiError } from "@/api";
 import type { Operation, Runtime } from "@/api/runtime";
 
 interface Context {
   readonly busy: Readonly<Ref<string | null>>;
   readonly signal: AbortSignal;
+  /** The state of the server; the store hears it as well. */
+  readonly state: Effect.Effect<Runtime, ApiError>;
   read<A>(effect: Effect.Effect<A, ApiError>): Promise<A>;
   execute<A>(effect: Effect.Effect<A, ApiError>, action: string): Promise<A | undefined>;
   unconfirmed(): void;
@@ -50,7 +52,7 @@ export function createOperations(context: Context) {
     if (context.signal.aborted) return;
     const check = ++started;
     const id = pending.value;
-    const next = await context.read(api.runtime()).catch(() => null);
+    const next = await context.read(context.state).catch(() => null);
     if (check < applied || context.signal.aborted) return;
     if (next) runtime.value = next;
     if (!id || id !== pending.value || context.busy.value) return;
@@ -90,7 +92,8 @@ export function createOperations(context: Context) {
         Effect.tapError((e) =>
           Effect.sync(() => {
             // A conflict can mean the server already accepted this ID.
-            if (e.status >= 400 && e.status < 500 && e.status !== 409) remember(null);
+            const ended = isAnswered(e) || (e.status >= 400 && e.status < 500);
+            if (ended && e.status !== 409) remember(null);
           }),
         ),
       ),

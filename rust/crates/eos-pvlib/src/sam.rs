@@ -502,7 +502,7 @@ fn adr_coefficients(
     }
     match dtype {
         _ if products == 0 => Ok(false),
-        // With one parameter, pandas 3.1.1 sets the row through `Block.setitem`: where the
+        // With one parameter, pandas 3.1.2 sets the row through `Block.setitem`: where the
         // first list is empty or holds only NaN, the check of the StringArray passes and
         // the write into its numpy array raises the ValueError; any other first list
         // fails the check (TypeError). With several parameters it sets the row through

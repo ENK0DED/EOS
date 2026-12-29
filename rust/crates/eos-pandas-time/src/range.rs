@@ -1,4 +1,4 @@
-//! `pd.date_range` of pandas 3.1.1 (`core/indexes/datetimes.py`, `DatetimeArray.
+//! `pd.date_range` of pandas 3.1.2 (`core/indexes/datetimes.py`, `DatetimeArray.
 //! _generate_range`, `core/arrays/_ranges.py`) for the frequencies of fixed length
 //! (`Tick`, a `Timedelta`) and `Day`, and for `freq=None` (numpy's `linspace`).
 //!

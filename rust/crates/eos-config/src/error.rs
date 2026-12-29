@@ -119,18 +119,12 @@ pub fn os_error2(error: &std::io::Error, source: &str, target: &str) -> Error {
 /// configuration raises.
 #[must_use]
 pub fn is_value_error(error: &Error) -> bool {
-    matches!(
-        class_of(error),
-        "ValueError"
-            | "ValidationError"
-            | "MigrationError"
-            | "SettingsError"
-            | "ThermalReferenceError"
-            | "JSONDecodeError"
-            | "UnicodeError"
-            | "UnicodeDecodeError"
-            | "UnicodeEncodeError"
-    )
+    let class = class_of(error);
+    eos_devsettings::profile::VALUE_ERROR_CLASSES.contains(&class)
+        || matches!(
+            class,
+            "MigrationError" | "SettingsError" | "ThermalReferenceError"
+        )
 }
 
 /// An item of the location of a validation error, as `str` gives it.

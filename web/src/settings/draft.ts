@@ -183,6 +183,18 @@ export function overtaken(before: unknown, after: unknown, open: readonly Change
   });
 }
 
+/** Whether the configuration has the change. A hidden credential never tells that it is the new one. */
+export function inEffect(config: unknown, change: Change): boolean {
+  if (change.map)
+    return (
+      change.map.removed.every(([name]) => getAt(config, [...change.path, name]) === undefined) &&
+      change.map.edits.every((edit) => inEffect(config, edit))
+    );
+  const value = writable(nodeAt(change.path), getAt(config, change.path)) ?? null;
+  // The server adds the defaults of the fields left out.
+  return deepEqual(mergeOver(value, change.value), value);
+}
+
 /** The draft with the server's value at the path, or without the path if the server has none. */
 export function takeOver<T>(draft: T, server: unknown, path: Path): T {
   const value = getAt(server, path);

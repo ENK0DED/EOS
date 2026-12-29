@@ -2262,7 +2262,7 @@ and the remaining take-backs were not done.
 ## The REST interface
 
 The Rust server must answer HTTP requests as the Python server
-(`akkudoktoreos.server.eos:app`, FastAPI 0.162.0 on Starlette 1.7.0, pydantic 2.14.4)
+(`akkudoktoreos.server.eos:app`, FastAPI 0.168 on Starlette 1.7.0, pydantic 2.14.4)
 does: same status, same headers the application sets, same body bytes, same files
 written. The proof are the REST cases in `parity/rest/golden/` (format and set-up
 contract: `parity/README.md`, "REST cases"). A case is a sequence of requests to one
@@ -2437,7 +2437,7 @@ nothing is written to disk unless the line says so.
 | `GET /openapi.json` is 433 959 bytes, rendered by FastAPI from the models; the Rust server serves the recorded bytes. | `a/docs` |
 | The lifespan writes `EOS.config.json` with only the version if the root has none, reads the configuration of the root (migrating an old one and keeping a backup `EOS.config.<YYYYMMDDHHmmss>`) and loads the state; at the end it saves the state. A file that is no JSON gives the default configuration with `general.version` `null` and stays; the first save keeps it as `EOS.config.unreadable.<YYYYMMDDHHmmss>`. | every case (`startup`), `c/migration`, `c/unreadable` |
 | The automatic save job of the retention manager (`autosave_config`) saves the configuration (automatic save mode) with what the settings hold at that moment, `logging.console_level` included; a reset afterwards returns to that file. A manual save mode from the environment keeps the file. The cases run the job with the step of the control, a deterministic run of the enabled jobs in order; the real tick starts the jobs that are due by monotonic time as concurrent tasks (`src/akkudoktoreos/server/retentionmanager.py:97`–`110`, `373`–`397`), so a server need not save right after its start. | `c/first_step`, `c/first_step_file` |
-| FastAPI parses a body as JSON only under a JSON content type (`application/json`, `application/*+json`, a charset allowed; `strict_content_type`, the default of FastAPI 0.162); with another content type or none the handler gets the raw bytes, which fail the validation of a model (422, above). A JSON content type with malformed JSON is 422 as well. | `b/*`, `a/wire` (vendor type with a charset) |
+| FastAPI parses a body as JSON only under a JSON content type (`application/json`, `application/*+json`, a charset allowed; `strict_content_type`, the default of FastAPI 0.168); with another content type or none the handler gets the raw bytes, which fail the validation of a model (422, above). A JSON content type with malformed JSON is 422 as well. | `b/*`, `a/wire` (vendor type with a charset) |
 | `PUT /v1/config/{path}` takes any value (`Body(None)`): no body sets the value to `null` (200); the bytes `5` as `text/plain` and `6` without a content type reach pydantic as bytes and set 5.0 and 6.0; `value=5` as a form is 400; a value of a wrong type or out of range and an unknown key are 400 `Error on update of configuration` with the pydantic text; malformed JSON is 422. An index past the end of a list is 200. | `b/config`, `c/lifecycle` |
 | Setting latitude or longitude recomputes `general.timezone` (45.5 → `Europe/Zagreb`, 10.0 → `Africa/Douala`, 47.0 → `Europe/Vienna`). | `c/environment`, `c/migration`, `c/first_step` |
 | `GET /v1/config/backup` answers the modification time of each backup file as `date_time` (the replay sets it to the instant of the case) and the backups in the order of the directory listing. | `c/migration` |
@@ -2722,7 +2722,7 @@ a path given as str, the same way.
 
 ## pandas (`eos-pandas`)
 
-The containers of pandas 3.1.1 (numpy 2.4.6, no bottleneck, numexpr or pyarrow) as the
+The containers of pandas 3.1.2 (numpy 2.4.6, no bottleneck, numexpr or pyarrow) as the
 reference uses them: `Series`, `DataFrame` and `Index` of float64, int64, bool, object,
 str and datetime64 (as int64 counts with a unit, no zone), with the operations of group
 (a) of the inventory below. Every result is compared bit for bit with its dtype, index
@@ -2786,7 +2786,7 @@ the end; `Column::is_na` and `label_eq` of such a position are `false`.
   `np.broadcast_to`), by `iloc_slice` (the product of the steps) and by
   `DataFrame.column` (the step between two rows of its block, 8 in a transposed frame of
   8 columns). It is also kept where pandas returns a view of unchanged values, measured
-  in pandas 3.1.1 on views of step 2: `dropna` and `fillna` without a missing value,
+  in pandas 3.1.2 on views of step 2: `dropna` and `fillna` without a missing value,
   `where` and `clip` that change nothing, `astype` to the same dtype, `take` and `iloc`
   of every position in order (not counted from the end), `reindex` to equal labels,
   `sort_index` and `sort_values` already in order, `shift(0)`, `drop_duplicates`
@@ -2952,7 +2952,7 @@ the end; `Column::is_na` and `label_eq` of such a position are `false`.
 ### DataFrame, concat, groupby, rolling
 
 - **Row reductions** (`axis=1`) follow the **blocks** of the frame (`DataFrame._reduce`
-  of pandas 3.1.1). One block: `nanops` along the block's axis 0, except `sum` and
+  of pandas 3.1.2). One block: `nanops` along the block's axis 0, except `sum` and
   `mean` of fewer than 6 rows, which reduce `df.T` (the block's array as a transposed
   view) along axis 1. Several blocks (`_reduce_axis1`): each block reduced on its own
   (`nansum`; `np.fmax.reduce`/`np.fmin.reduce`, with `skipna=False` `np.maximum`/
@@ -3039,7 +3039,7 @@ the end; `Column::is_na` and `label_eq` of such a position are `false`.
   positions step evenly (`maybe_indices_to_slice`), a mask (also `dropna`) keeps it only
   where the labels kept are one run. `series_iloc`, `series_take`, `series_filter`,
   `series_dropna` ("hourly ...", "15min DatetimeIndex at ...").
-- **groupby sum and mean of sorted keys without NaN are `np.add.reduceat`** (pandas 3.1.1
+- **groupby sum and mean of sorted keys without NaN are `np.add.reduceat`** (pandas 3.1.2
   `_reduceat_aggregate`): the first value of a group plus the pairwise sum of the others
   (`np::add_reduceat`), so `[-0.0, -0.0]` sums to `-0.0`. Unsorted keys or a NaN value
   take the Cython kernels: Kahan sums in the order of the values, `group_sum` resets the
@@ -3188,7 +3188,7 @@ transpose, `to_numpy` of a frame and iteration; `Series.between`, `map`,
 
 ### Inventory
 
-What `src/akkudoktoreos` uses of pandas 3.1.1, outside `server/dash/`: 38 modules import
+What `src/akkudoktoreos` uses of pandas 3.1.2, outside `server/dash/`: 38 modules import
 pandas. Counted with an AST walk over those 38 modules (`/var/tmp/eos-pandas/fix/inv/inv2.py`):
 
 - **pandas calls**: calls `x.name(...)` whose receiver the walk resolves to a pandas
@@ -3207,7 +3207,7 @@ So `pd.Series(...)` is called 59 times and referenced 161 times, `pd.DataFrame(.
 and 157, `pd.Index(...)` 5 and 14; `pd.concat` 19 times, 13 along columns and 6 along
 rows. Arguments are those the call sites pass (keyword counts in brackets).
 
-The environment: pandas 3.1.1, numpy 2.4.6, **no bottleneck, no numexpr, no pyarrow**
+The environment: pandas 3.1.2, numpy 2.4.6, **no bottleneck, no numexpr, no pyarrow**
 (`pandas.core.nanops._USE_BOTTLENECK` is false), so every reduction runs pandas' own
 `nanops` on numpy, and strings infer the dtype `str` =
 `StringDtype(storage="python", na_value=nan)` (object array of Python `str` underneath).
@@ -3665,7 +3665,7 @@ with an explicit end and duration zero, and early starts that cannot be used:
 
 ## eos-pandas-time (pandas date and time scalars and indexes)
 
-`crates/eos-pandas-time` ports the scalar date and time types of pandas 3.1.1 (numpy
+`crates/eos-pandas-time` ports the scalar date and time types of pandas 3.1.2 (numpy
 2.4.6, CPython 3.13) as EOS uses them: `Timestamp`, `Timedelta`, `NaT`, `to_offset` with
 the fixed frequencies (`Tick` classes, `Day`) and `DateOffset(days=…)`, their arithmetic,
 comparison and hash, and the operators between them, `NaT` and Python numbers. It sits on `eos-time` for zones (`zoneinfo`, `datetime.timezone`,
@@ -4498,7 +4498,7 @@ does.
 
 pydantic-core puts a `TzInfo` into every aware date-time it parses
 (`TypeAdapter(datetime).validate_python("…+01:00").tzinfo` is `TzInfo(3600)`, a `Z`
-gives the singleton `TzInfo(0)`); `eos-time` models it as `Tz::Core`. pandas 3.1.1 has
+gives the singleton `TzInfo(0)`); `eos-time` models it as `Tz::Core`. pandas 3.1.2 has
 no case for the class. The rules below were established by running pandas, and are
 recorded in `parity/golden/pandascoretz/` (recorder `parity/targets/pandascoretz.py`,
 replays `coretz_*` in `tests/golden_pandastime.rs` and `tests/golden_pandasindex.rs`;
@@ -9945,7 +9945,7 @@ ends, a panic restores the runtime). The replays build the classes once in the r
 the recorder (an empty environment), as the classes read the environment while they are
 built. The target sets them per call (`_runtime`) and records what the
 call did with them: log records (level and message), the names given to
-`socket.gethostbyname` and `pwd.getpwnam` with their answers. The configuration and the
+`pwd.getpwnam` with their answers. The configuration and the
 energy management are traits of this crate, marked `WAITING (eos-cache)`, until the
 registry of `core/coreabc.py` is ported.
 
@@ -9990,15 +9990,14 @@ the same inputs (`optimization/validate`), assignments and dumps.
 ### Server settings (`server/server.py`)
 
 `ServerCommonSettings` checks its hosts with `validate_ip_or_hostname` (an address of
-`ipaddress.ip_address`, else a host name of the pattern that `socket.gethostbyname`
-finds), its ports with `int()` of any value, `eosdash_public_url` with `urlsplit` and
-`run_as_user` with `pwd.getpwnam`. `crate::ipaddress` and `crate::urlparse` port the two
-standard library functions as far as the validators use them; the host lookup and the
-user database are traits of the runtime (`HostLookup`, `UserDatabase`). In the target and
-the replays they are stand-ins with the same table (`HOSTS`, `USERS`); a call records the
-names asked and the answers (`lookups`, `users`), so the order and number of lookups are
-compared too. `validate` of a host that is unknown raises `gaierror` out of
-`model_validate`, as in Python; the case records it as the entry `raised` with the lookups.
+`ipaddress.ip_address`, else a host name of the pattern; no name is looked up, so an outage
+of the name service does not make the settings invalid), its ports with `int()` of any
+value, `eosdash_public_url` with `urlsplit` and `run_as_user` with `pwd.getpwnam`.
+`crate::ipaddress` and `crate::urlparse` port the two standard library functions as far as
+the validators use them; the user database is a trait of the runtime (`UserDatabase`). In
+the target and the replays it is a stand-in with the same table (`USERS`); a call records
+the names asked and the answers (`users`), so the order and number of lookups are compared
+too.
 
 | Python | Rust | What to know | Case |
 |---|---|---|---|
@@ -10007,8 +10006,7 @@ compared too. `validate` of a host that is unknown raises `gaierror` out of
 | `_checknetloc` with `unicodedata.normalize('NFKC', ...)` | `urlparse::NFKC_DELIMITER_CHARACTERS` | The 19 characters whose NFKC form holds one of `/?#@:` (Unicode 15.1, e.g. `℀`, `＠`, `﹖`); none of the five delimiters starts a composition, so the check per character equals the check of the normalized netloc. | `server/netloc_nfkc_delimiters` (the table recorded over all code points); `urlsplit_parts` "'http://a＠b'" (one entry missing fails it, call 60) |
 | `SplitResult.hostname`, `.port`, `.username`, `.password` | `SplitResult` | `hostname` is `str.lower()` up to `%`, the zone kept as given; `port` takes ASCII digits only (`¹` and `٣` are refused although `isdigit`), converts them with `int()` (`pystr::int`: beyond 4300 digits, leading zeros counted, the `ValueError` of the limit comes before the range check), `0` to `65535`; a user name is present wherever the netloc holds `@` (also empty). | `urlsplit_parts` (the hostname not lowered fails calls 4, 91, 92; the range calls 9 and `validate` 701; zeros stripped before the limit calls 69, 71, 73 and `validate` 761, 763, 765) |
 | `validate_eosdash_public_url` | `server::validate_eosdash_public_url` | The URL is refused with one message for a wrong scheme, no host, a user or password, query, fragment, `?`, `#`, `\`, a white space of `str.isspace` or a character below U+0020; the port error of `urlsplit` comes after that check, a port of 0 last; trailing slashes are stripped. | `server/validate` "eosdash_public_url ..." (control characters allowed fails call 728; one slash stripped calls 695, 863) |
-| `hostname_regex` (`[A-Z\d-]` with `re.IGNORECASE`) | `server::hostname_matches`, `is_hostname_character` | The class holds the 680 decimal digits of Unicode and `İ`, `ı`, `ſ`, the Kelvin sign besides ASCII letters and `-`: 737 characters. Labels of 1 to 63, not starting or ending with `-`, one optional trailing dot, at most 253 characters (checked twice in the reference, once before the pattern). The message `Not a valid hostname: {value}` formats the object: a member of `class HostText(str, Enum)` (the `before` validator gets it unconverted) shows `HostText.BAD`, its text is matched and looked up; `ipaddress.ip_address` parses `str(address)`, so a member with the value `::1` is no address (`Not a valid hostname: HostText.IPV6`) and one with `127.0.0.1` goes on to the lookup of its text; `run_as_user` is an `after` validator and gets the plain str. | `server/hostname_characters` (the class recorded over all code points; without the Kelvin sign it fails); `validate_ip_or_hostname_observed` (a label ending in `-` fails calls 15, 18; both limits at 254 calls 11 to 13) |
-| `socket.gethostbyname(value)` | `runtime::HostLookup`, `SystemHostLookup`, `idna_encode_ascii` | CPython encodes the name with the codec idna first; its ASCII path is ported (`label empty`, `label too long` with their positions). After it `SystemHostLookup` follows `setipaddr`: the `TypeError` of a NUL (`gethostbyname() argument 1 must be encoded string without null bytes, not str`), `0.0.0.0` for the empty name, `255.255.255.255` for `<broadcast>`, else the first IPv4 address of `getaddrinfo` through the standard library. Only a name with a character beyond ASCII is the typed `Unported` error (see below). | `server/system_gethostbyname` (the machine's `gethostbyname` for names that need no resolver; the empty name as unknown fails call 0, NUL before the codec call 3) |
+| `hostname_regex` (`[A-Z\d-]` with `re.IGNORECASE`) | `server::hostname_matches`, `is_hostname_character` | The class holds the 680 decimal digits of Unicode and `İ`, `ı`, `ſ`, the Kelvin sign besides ASCII letters and `-`: 737 characters. Labels of 1 to 63, not starting or ending with `-`, one optional trailing dot, at most 253 characters (checked twice in the reference, once before the pattern). The message `Not a valid hostname: {value}` formats the object: a member of `class HostText(str, Enum)` (the `before` validator gets it unconverted) shows `HostText.BAD`, its text is matched; `ipaddress.ip_address` parses `str(address)`, so a member with the value `::1` is no address (`Not a valid hostname: HostText.IPV6`) and the text of one with `127.0.0.1` goes on to the pattern; `run_as_user` is an `after` validator and gets the plain str. | `server/hostname_characters` (the class recorded over all code points; without the Kelvin sign it fails); `validate_ip_or_hostname_observed` (a label ending in `-` fails calls 15, 18; both limits at 254 calls 11 to 13) |
 | `int(value)` of `validate_server_port`, `validate_eosdash_port` | `server::py_int` | Python's `int()`: a str with `pystr::int` (Unicode digits and white space, underscores, 4300 digits), bytes as `PyLong_FromString` reads a C string (ASCII only, a NUL ends the parse, the part before it may exceed the 4300 digits before the rest makes the literal invalid; the message shows `repr(value[:200])[:200]`), floats truncated (NaN `ValueError`, infinity `OverflowError`, which propagates), the `repr` of a str enum member in the message; other types raise `TypeError`, which propagates. In an add-on the port must be the default. | `server/validate` "port ..." (bytes with UTF-8 digits fail calls 781, 782, 826; non-ASCII bytes refused before the parse calls 788, 833; the repr not cut after 200 characters calls 786, 787, 789 to 803 and 831, 832, 834 to 848; the repr of all bytes the 13 probes of the review, calls 791 to 803 and 836 to 848; the member's text instead of its repr calls 784, 829; no add-on check `assign` call 13, `validate` calls 808, 809; `IntMixin` only calls 804, 805, 849, 850; the member's text in the host message calls 686, 687; the text in the address check calls 864 to 867 and `assign` calls 14 to 17) |
 | `pwd.getpwnam` of `validate_user` | `runtime::UserDatabase`, `SystemUserDatabase` | `KeyError` becomes `User '<name>' does not exist.`; the `ValueError` of a NUL character (`embedded null byte`) becomes a `value_error` of its own. `SystemUserDatabase` reads `/etc/passwd`; Python asks the name service switch, which may know users of other sources. `pwd` missing (not on Unix) is not ported. | `server/validate` "run_as_user 'a\x00b'" (taking NUL as unknown user fails call 860) |
 | `get_host_ip`, `_is_port_available`, `wait_for_port_free`, `drop_root_privileges`, `fix_data_directories_permissions` | not ported | Process and network helpers, no part of the settings (lines 39, 98, 154, 210, 310 of `server.py`). | |
@@ -10040,25 +10038,8 @@ nesting depth of the JSON reader (`optimization/validate_json_limits`, skipped).
   (`SettingsConfig`, `EnergyManagement`, `Runtime::documentation_mode`), marked
   `WAITING (eos-cache)`; nothing in this crate creates the singletons.
 - The process helpers of `server.py` (lines 39, 98, 154, 210, 310).
-- The codec idna for names beyond ASCII (nameprep over the Unicode 3.2.0 database of
-  `stringprep` and `unicodedata.ucd_3_2_0`, punycode), decided as not ported: a package
-  of its own. The host pattern lets the Unicode decimal digits and `İ`, `ı`, `ſ` and the Kelvin sign (U+212A) through, so
-  such names reach the lookup from JSON, the environment (`EOS_SERVER__HOST`) and REST,
-  for both host fields. Python accepts and resolves them: `localhoſt` is encoded as
-  `localhost` and `１２７.０.０.１` as `127.0.0.1` (both resolved to `127.0.0.1`), and
-  `"İ" * 63` raises `UnicodeEncodeError` (`'idna' codec can't encode characters in
-  position 0-125: label too long`, nameprep doubles each `İ`), a `value_error` of the
-  field. `SystemHostLookup` refuses every name with a character beyond ASCII with the
-  typed error `Unported`. The stand-ins of target and replay answer such names with
-  `gaierror` (`[Errno -2] Name or service not known`) where the real codec maps them or
-  raises `UnicodeEncodeError`. The cases `server/validate_ip_or_hostname_observed_idna`
-  and `server/validate_idna` record the three names with CPython's codec and a table of
-  answers (`IDNA_HOSTS`, context `idna`), ready for a port of the codec; the replay skips
-  them with the reason and checks that `SystemHostLookup` refuses them.
-- `SystemHostLookup` asks `getaddrinfo` through the standard library and reports every
-  failure as `gaierror` `[Errno -2] Name or service not known`; CPython's
-  `gethostbyname` gives the error code of the resolver. `SystemUserDatabase` reads
-  `/etc/passwd` instead of the name service switch. Both are outside the replays.
+- `SystemUserDatabase` reads
+  `/etc/passwd` instead of the name service switch, outside the replays.
 - `runtime_environment` takes the Python version as an argument
   (`REFERENCE_PYTHON_VERSION`).
 - The typed error `Unported` where the port meets a value it does not reproduce: `in` on

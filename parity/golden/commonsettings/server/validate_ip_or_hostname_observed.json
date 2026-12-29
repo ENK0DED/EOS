@@ -2,7 +2,7 @@
  "format": "eos-golden/3",
  "case": "commonsettings/server/validate_ip_or_hostname_observed",
  "function": "parity.targets.commonsettings:validate_ip_or_hostname_observed",
- "description": "validate_ip_or_hostname: IP addresses, host names within and beyond the pattern, known and unknown to the stand-in of gethostbyname.",
+ "description": "validate_ip_or_hostname: IP addresses, host names within and beyond the pattern.",
  "reference": {
   "commit": "d7ec2cbeddcde44327d22a8e899880f965bcbf5c",
   "python": "3.13.13",
@@ -468,6 +468,36 @@
    },
    "result": {
     "ok": "xn--bcher-kva"
+   }
+  },
+  {
+   "label": "'localho\u017ft'",
+   "args": {
+    "value": "localho\u017ft",
+    "context": null
+   },
+   "result": {
+    "ok": "localho\u017ft"
+   }
+  },
+  {
+   "label": "'\uff11\uff12\uff17.\uff10.\uff10.\uff11'",
+   "args": {
+    "value": "\uff11\uff12\uff17.\uff10.\uff10.\uff11",
+    "context": null
+   },
+   "result": {
+    "raised": ["ValueError", "Not a valid hostname: \uff11\uff12\uff17.\uff10.\uff10.\uff11"]
+   }
+  },
+  {
+   "label": "'\u0130' * 63",
+   "args": {
+    "value": "\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130",
+    "context": null
+   },
+   "result": {
+    "ok": "\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130\u0130"
    }
   }
  ]

@@ -28,14 +28,9 @@ fn unexpected(error: io::Error) -> Raised {
 ///
 /// # Errors
 /// The exception for the HTTP application's problem handlers.
-pub fn handle(
-    row: &RouteRow,
-    request: &Request,
-    output: Option<&Path>,
-    warn: &mut dyn FnMut(&'static str),
-) -> HandlerResult {
+pub fn handle(row: &RouteRow, request: &Request, output: Option<&Path>) -> HandlerResult {
     if row.2 == "fastapi_energy_management_reports_get" {
-        let reports = list_reports(output, warn).map_err(unexpected)?;
+        let reports = list_reports(output).map_err(unexpected)?;
         let list = Value::List(reports.iter().map(crate::Summary::value).collect());
         let text = model_dump_json(&list, &DumpOptions::default(), None)
             .map_err(|error| Raised::other(error.class, &error.message))?;

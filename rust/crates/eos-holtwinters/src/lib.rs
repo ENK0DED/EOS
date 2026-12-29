@@ -1,7 +1,7 @@
 //! Holt-Winters fallback of the price predictions.
 //!
 //! Port of `PricePredictionProviderBase._predict_ets` (`akkudoktoreos/prediction/
-//! priceabc.py`) and of everything it reaches in statsmodels 0.15.0, pandas 3.1.1,
+//! priceabc.py`) and of everything it reaches in statsmodels 0.15.0, pandas 3.1.2,
 //! scipy 1.17.1 and OpenBLAS, so that a forecast has the same bits as in the reference.
 //! One module per source file, from the reference down:
 //!

@@ -1,4 +1,4 @@
-//! The cache of `pd.to_datetime` (pandas 3.1.1 `core/tools/datetimes.py`: `should_cache`,
+//! The cache of `pd.to_datetime` (pandas 3.1.2 `core/tools/datetimes.py`: `should_cache`,
 //! `_maybe_cache`, `_convert_and_box_cache`, and `Series.map` with a `Series`): above 50
 //! values of objects that repeat, pandas converts the unique values and maps every value
 //! to the conversion of its unique value by a lookup in the index of the unique values.

@@ -1,9 +1,10 @@
 <script setup lang="ts">
 /** The cheapest and dearest hour of each day, and the range of a price that is not set yet. */
-import { computed } from "vue";
+import { computed, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 import type { Overview } from "@/api";
 import { useFormat } from "@/format";
+import { Button } from "./ui/button";
 import { ChartContainer } from "./ui/chart";
 import { dayRange, outlookChart } from "./outlook";
 
@@ -22,13 +23,14 @@ const rows = computed(() =>
     range: dayRange(props.price.band, (at) => day(at) === day(row.day)),
   })),
 );
-const span = (range: { low: number; high: number }) =>
-  t("ui.fromTo", { low: num(range.low, 1), high: num(range.high, 1) });
+const span = (key: "fromTo" | "outlookEnds", low: number, high: number) =>
+  t(`ui.${key}`, { low: num(low, 1), high: num(high, 1) });
 const legend = [
   { key: "price", look: "h-0.5 bg-foreground" },
-  { key: "narrow", look: "h-3 bg-tariff/70" },
-  { key: "wide", look: "h-3 bg-tariff/35" },
+  { key: "narrow", look: "h-3 border border-tariff bg-tariff/35" },
+  { key: "wide", look: "h-3 border border-tariff bg-tariff/10" },
 ] as const;
+const byHour = shallowRef(false);
 </script>
 
 <template>
@@ -59,8 +61,18 @@ const legend = [
             aria-hidden="true"
             class="absolute inset-0 size-full text-tariff"
           >
-            <path :d="chart.wide" fill="currentColor" fill-opacity=".35" />
-            <path :d="chart.narrow" fill="currentColor" fill-opacity=".5" />
+            <path
+              v-for="{ part, opacity } in [
+                { part: 'wide', opacity: 0.1 },
+                { part: 'narrow', opacity: 0.25 },
+              ] as const"
+              :key="part"
+              :d="chart[part]"
+              fill="currentColor"
+              :fill-opacity="opacity"
+              stroke="currentColor"
+              vector-effect="non-scaling-stroke"
+            />
             <path
               v-for="part in ['known', 'estimated'] as const"
               :key="part"
@@ -124,8 +136,8 @@ const legend = [
               <td colspan="3" class="hint num whitespace-normal">
                 {{
                   t("ui.outlookRange", {
-                    narrow: span(row.range.narrow),
-                    wide: span(row.range.wide),
+                    narrow: span("outlookEnds", row.range.narrow.low, row.range.narrow.high),
+                    wide: span("outlookEnds", row.range.wide.low, row.range.wide.high),
                   })
                 }}
               </td>
@@ -133,6 +145,32 @@ const legend = [
           </template>
         </tbody>
       </table>
+    </div>
+    <div v-if="price.band?.length">
+      <Button variant="outline" :aria-expanded="byHour" @click="byHour = !byHour">{{
+        t("ui.outlookByHour")
+      }}</Button>
+      <div v-if="byHour" class="mt-4 max-h-110 overflow-auto" tabindex="0">
+        <table class="data-table">
+          <caption class="sr-only">
+            {{ t("ui.outlookByHour") }}
+          </caption>
+          <thead class="sticky top-0 bg-muted">
+            <tr>
+              <th scope="col">{{ t("ui.outlookHour") }}</th>
+              <th scope="col" class="num">{{ t("ui.outlook_narrow") }}</th>
+              <th scope="col" class="num">{{ t("ui.outlook_wide") }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="row in price.band" :key="row.time">
+              <th scope="row">{{ stamp(row.time) }}</th>
+              <td class="num">{{ span("fromTo", row.p25, row.p75) }}</td>
+              <td class="num">{{ span("fromTo", row.p10, row.p90) }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </div>
   </section>
 </template>

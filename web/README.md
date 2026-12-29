@@ -12,7 +12,8 @@ fields, text lengths, numeric steps or list sizes flagged beside the fields
 before continuing. A local validation error prevents all writes in that
 selection. Incomplete JSON stays in the draft across refreshes and section
 changes until corrected or discarded. Other setup steps remain usable.
-**Apply and continue** applies only the fields on the current setup step.
+**Apply and continue** applies exactly the fields the current setup step shows. Below them the
+step names every other edit that is not applied yet, with a link to its field.
 **Apply and save all changes** includes pending edits from outside setup.
 Pending device removals survive a refresh. If a device changed on the server
 while its removal was pending, choose whether to keep it or confirm removal.
@@ -27,8 +28,16 @@ check counts only with a decoded value, or with the server's own problem documen
 key. After an empty answer or a page of a proxy nothing is written and your edit stays. A write
 is refused only if the server says so in a problem document with status 4xx. After any other
 failure the page reads the settings again, and a change that took effect still waits for **Save**.
-After a restore or reset without an answer nothing can be changed or saved until all settings
-have been read again.
+If they cannot be read, or after a restore or reset without an answer, nothing can be changed or
+saved until all settings have been read again. An Apply, a save, a restore and a reset lock the
+form, **Discard** and the setup steps until their last read has ended.
+
+Whether the settings are saved is what the server says: `GET /v1/runtime` tells with
+`settings_saved` whether the file holds the settings in effect, and with `settings_pending`
+whether the server still works on a change, also one whose browser is gone. The form stays locked
+while a change is pending and opens after the settings were read once more. An older server tells
+neither. The page then knows only its own changes, and says that it is not known whether the
+settings are saved until it has saved them itself.
 A server without `ETag` leaves a short gap between the check and the write.
 A stored secret stays hidden. A replacement stays in its field until it is applied, the reason
 for a refused one is not shown, and the `ETag` tells whether somebody else replaced it, also
@@ -90,7 +99,9 @@ no primary provider or with WeatherImport, Wattwerk skips both failover and reus
 
 **Forecast** compares the last days with the measurements. Only hours with both count.
 **Price outlook** shows the import price with fees, and from the hour without a market price
-the estimate with its likely and possible range, also beyond the end of the plan. Both parts need a server with
+the estimate with its likely and possible range, also beyond the end of the plan. **Price ranges
+by hour** lists these ranges as text. Under a day stand only the lowest and the highest end of its
+hourly ranges, which need not be the range of any hour. Both parts need a server with
 `GET /v1/prediction/overview` and stay hidden otherwise.
 
 ## Operations and data transfer

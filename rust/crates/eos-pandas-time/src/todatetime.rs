@@ -1,4 +1,4 @@
-//! `pd.to_datetime` of pandas 3.1.1 (`core/tools/datetimes.py`) for the inputs EOS passes:
+//! `pd.to_datetime` of pandas 3.1.2 (`core/tools/datetimes.py`) for the inputs EOS passes:
 //! scalars, lists, numpy arrays, `Index` and `Series` of strings, numbers, `datetime`
 //! objects and `Timestamp`s, and of `datetime64` values, with `utc`, `format=None` (the
 //! guessed format), `"mixed"`, `"ISO8601"`, an explicit ISO 8601 format, `unit` and

@@ -1,6 +1,6 @@
 //! Set operations of indexes: `Index.union`, `Index.intersection`, the outer join of
 //! `Index.join` that arithmetic aligns with, and the combined index of `concat`
-//! (`pandas/core/indexes/base.py`, `range.py`, `api.py` of pandas 3.1.1).
+//! (`pandas/core/indexes/base.py`, `range.py`, `api.py` of pandas 3.1.2).
 //!
 //! The labels are unique in every path but the shortcuts for equal and empty indexes;
 //! duplicates elsewhere are [`Error::NotPorted`] (`union_with_duplicates`,
