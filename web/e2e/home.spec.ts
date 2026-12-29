@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { test, expect } from "@playwright/test";
-import { base, ingress, fits, newerServer, problem, recording } from "./ingress";
+import { base, fits, gate, ingress, newerServer, problem, recording } from "./ingress";
 import { golden } from "../src/api/fixtures/golden";
 import { answers } from "../src/api/fixtures/recorded.json";
 
@@ -1837,24 +1837,52 @@ test("the set-up keeps edits in view and tells a failed check from nothing missi
   expect(config.elecfee.provider).toBeNull();
   // An older server does not check, so the page tells that the forecasts end too early.
   await expect(page.getByText(/^The forecasts cover 12 h, but the plan covers 24 h/)).toBeVisible();
-  let ready: (() => void) | undefined;
+  const checks = gate();
   await page.route("**/v1/config/readiness", async (route) => {
-    await new Promise<void>((resolve) => {
-      ready = resolve;
-    });
+    await checks.pass();
     return route.fulfill(problem(503, "Busy", "Busy"));
   });
+  const release = async () => {
+    await expect.poll(() => checks.waiting()).toBeGreaterThan(0);
+    const answered = page.waitForResponse("**/v1/config/readiness");
+    checks.open();
+    await answered;
+  };
+  checks.close();
   // An edit during the check after the save stays in view.
   const finish = page.getByRole("button", { name: "Apply and save all changes", exact: true });
   await finish.click();
-  await expect.poll(() => ready).toBeDefined();
+  await expect.poll(() => checks.waiting()).toBeGreaterThan(0);
   const hours = page.locator('[id="field-prediction/hours"] input[type=text]');
   await hours.fill("20");
   await hours.press("Tab");
-  ready!();
+  await release();
   await expect(page.getByText("Wattwerk could not check what is still missing.")).toBeVisible();
   await expect(hours).toHaveValue("20");
   await expect(page.locator(".done")).toHaveCount(0);
+  // Neither does the result cover an edit that was applied meanwhile, nor another step.
+  const retry = page.locator(".wizard").getByRole("button", { name: "Try again" });
+  checks.close();
+  await finish.click();
+  await expect.poll(() => checks.waiting()).toBeGreaterThan(0);
+  await expect(hours).toBeEnabled();
+  await hours.fill("22");
+  await hours.press("Tab");
+  await page.getByRole("button", { name: "Apply", exact: true }).click();
+  await expect.poll(() => config.prediction.hours).toBe(22);
+  await release();
+  await expect(retry).toBeVisible();
+  await expect(hours).toHaveValue("22");
+  await expect(page.locator(".done")).toHaveCount(0);
+  checks.close();
+  await finish.click();
+  await expect.poll(() => checks.waiting()).toBeGreaterThan(0);
+  await steps.getByRole("button", { name: /Weather/ }).click();
+  await release();
+  await expect(retry).toBeVisible();
+  await expect(steps.locator("[aria-current=step]")).toContainText("Weather");
+  await expect(page.locator(".done")).toHaveCount(0);
+  await steps.getByRole("button", { name: /Planning/ }).click();
   await page.unroute("**/v1/config/readiness");
   let status = 503;
   await page.route("**/v1/config/readiness", (route) =>
@@ -1870,7 +1898,38 @@ test("the set-up keeps edits in view and tells a failed check from nothing missi
   await expect(result).not.toContainText("could not check");
   await steps.getByRole("button", { name: /Planning/ }).click();
   await expect(result).toHaveCount(0);
-  await expect(hours).toHaveValue("20");
+  await expect(hours).toHaveValue("22");
+  app.check();
+});
+
+test("a set-up step writes only what it shows and names the other open edits", async ({ page }) => {
+  const app = await ingress(page);
+  const config = JSON.parse(recording("config"));
+  const writes: string[] = [];
+  await page.route("**/v1/config", (route) => route.fulfill({ json: config }));
+  await page.route("**/v1/config/**", (route) => {
+    const request = route.request();
+    if (request.method() !== "PUT") return route.fallback();
+    writes.push(request.url().split("/v1/config/")[1]!);
+    return route.fulfill({ json: config });
+  });
+  await page.goto(base + "#/settings/advanced?part=load");
+  const token = page.locator('[id="field-load/vrm/token"] input');
+  await token.fill("mine");
+  await token.press("Tab");
+  await page.goto(base + "#/settings/setup");
+  const steps = page.locator(".steps");
+  await steps.getByRole("button", { name: /Consumption/ }).click();
+  await expect(page.locator(".wizard .setting").first()).toContainText("LoadImport");
+  await expect(token).toHaveCount(0);
+  const open = page.getByText("Not part of this step and not applied yet:");
+  await expect(open).toBeVisible();
+  await page.getByRole("button", { name: "Apply and continue" }).click();
+  await expect(steps.locator("[aria-current=step]")).toContainText("Prices");
+  expect(writes).toEqual([]);
+  // The edit is still there, one click away.
+  await open.getByRole("link", { name: "Consumption forecast: Token" }).click();
+  await expect(token).toHaveValue("mine");
   app.check();
 });
 

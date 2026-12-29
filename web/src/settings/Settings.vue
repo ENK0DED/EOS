@@ -473,6 +473,7 @@ const status = computed(() => {
           :config="config"
           :draft="draft"
           :base="base"
+          :pending="pending"
           :errors="errors"
           :disabled="disabled"
           :readiness="readiness"

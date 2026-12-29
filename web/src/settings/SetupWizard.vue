@@ -14,7 +14,8 @@ import SettingsBlock from "./SettingsBlock.vue";
 import SettingsField from "./SettingsField.vue";
 import LocationFinder from "./LocationFinder.vue";
 import SetupTodo from "./SetupTodo.vue";
-import { getAt } from "./draft";
+import { getAt, pathText, touches, type Change } from "./draft";
+import { usePartLabel, usePathLabel } from "./labels";
 import { nodeAt, type Path } from "./schema";
 import { blockPaths } from "./sections";
 import type { ReadinessState } from "./readiness";
@@ -23,7 +24,6 @@ import {
   plansAutomatically,
   setupBlocks,
   setupGaps,
-  setupPaths,
   steps,
   type SetupGap,
 } from "./setup";
@@ -35,6 +35,8 @@ const props = withDefaults(
     base: unknown;
     errors: Readonly<Record<string, string>>;
     disabled?: boolean;
+    /** All edits that are not applied yet. */
+    pending?: readonly Pick<Change, "path">[];
     /** What the server still needs. Its answer counts, the rules of this page only without one. */
     readiness?: ReadinessState;
     /** Writes the open changes below the paths; false when one was refused. */
@@ -42,10 +44,12 @@ const props = withDefaults(
     /** Writes everything and saves the file; false when that failed or left edits open. */
     finish: () => Promise<boolean>;
   }>(),
-  { readiness: "absent" },
+  { readiness: "absent", pending: () => [] },
 );
 const emit = defineEmits<{ update: [path: Path, value: unknown]; recheck: [] }>();
 const { t } = useI18n();
+const partLabel = usePartLabel();
+const pathLabel = usePathLabel();
 
 const answer = computed(() => (typeof props.readiness === "object" ? props.readiness : null));
 const gaps = computed(() => (answer.value ? [] : setupGaps(props.config)));
@@ -54,7 +58,21 @@ const firstGap = steps.findIndex((step) => missing.value.has(step.id));
 const index = shallowRef(firstGap < 0 ? 0 : firstGap);
 const current = computed(() => steps[index.value]!);
 const blocks = computed(() => setupBlocks(current.value, props.draft, props.config));
-const paths = computed(() => setupPaths(blocks.value, props.draft));
+const paths = computed(() => blockPaths(blocks.value, props.draft));
+/** Open edits this step does not show and does not write, with the way to them. */
+const hidden = computed(() =>
+  props.pending
+    .filter((change) => !paths.value.some((path) => touches(change, path)))
+    .map(({ path }) => ({
+      key: pathText(path),
+      label: `${partLabel(String(path[0]))}: ${pathLabel(path)}`,
+      to: {
+        name: "settings",
+        params: { section: "advanced" },
+        query: { part: path[0], path: pathText(path) },
+      },
+    })),
+);
 const last = computed(() => index.value === steps.length - 1);
 const open = computed(() =>
   Object.entries(answer.value?.areas ?? {}).flatMap(([area, texts]) =>
@@ -80,17 +98,25 @@ const gapText = ({ reason, section }: SetupGap) =>
       })
     : t(`settings.setup.gap.${reason}`, { section: t(`settings.group.${section}`) });
 
+/** Counts what the user does, so that the result of an earlier Finish does not cover it. */
+let action = 0;
 function show(position: number) {
+  action += 1;
   index.value = position;
   done.value = false;
+}
+function edit(path: Path, value: unknown) {
+  action += 1;
+  emit("update", path, value);
 }
 
 async function next() {
   if (!(await props.apply(paths.value))) return;
-  if (!last.value) index.value += 1;
+  if (!last.value) show(index.value + 1);
 }
 async function complete() {
-  done.value = await props.finish();
+  const own = ++action;
+  if ((await props.finish()) && own === action) done.value = true;
 }
 </script>
 
@@ -168,7 +194,7 @@ async function complete() {
         v-if="current.id === 'location'"
         :home-assistant="readiness !== 'loading' && readiness !== 'absent'"
         :disabled="disabled"
-        @update="(path, value) => emit('update', path, value)"
+        @update="edit"
       />
       <template v-for="block in blocks" :key="JSON.stringify(block)">
         <div v-if="block.kind === 'fields'" class="grid gap-4.5">
@@ -181,7 +207,7 @@ async function complete() {
             :base="getAt(base, path)"
             :errors="errors"
             :disabled="disabled"
-            @update="(path, value) => emit('update', path, value)"
+            @update="edit"
           />
         </div>
         <SettingsBlock
@@ -191,16 +217,28 @@ async function complete() {
           :base="base"
           :errors="errors"
           :disabled="disabled"
-          @update="(path, value) => emit('update', path, value)"
+          @update="edit"
         />
       </template>
       <section v-if="last && answer && elsewhere.length" class="grid gap-3">
         <h3 class="text-base font-semibold">{{ t("settings.setup.elsewhere") }}</h3>
         <SetupTodo :readiness="answer" :areas="elsewhere" linked />
       </section>
+      <p v-if="hidden.length" class="muted">
+        {{ t("settings.setup.openElsewhere") }}
+        <template v-for="({ key, label, to }, position) in hidden" :key="key"
+          >{{ position ? ", " : ""
+          }}<RouterLink :to="to" class="underline">{{ label }}</RouterLink></template
+        >
+      </p>
       <p v-if="last" class="muted">{{ t("settings.setup.finishHint") }}</p>
       <div class="actions">
-        <Button v-if="index > 0" variant="ghost" size="lg" :disabled="disabled" @click="index -= 1"
+        <Button
+          v-if="index > 0"
+          variant="ghost"
+          size="lg"
+          :disabled="disabled"
+          @click="show(index - 1)"
           ><HugeiconsIcon :icon="ArrowLeftIcon" :stroke-width="2" aria-hidden="true" />{{
             t("settings.setup.back")
           }}</Button

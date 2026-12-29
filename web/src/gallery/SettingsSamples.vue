@@ -225,11 +225,12 @@ const backups: Record<string, Partial<HomeStore>> = {
       :finish="accept"
     />
   </Specimen>
-  <Specimen component="SetupWizard" title="readiness not known" panel>
+  <Specimen component="SetupWizard" title="readiness not known, edits open elsewhere" panel>
     <SetupWizard
       :config="config"
       :draft="config"
       :base="config"
+      :pending="[{ path: ['load', 'vrm', 'token'] }]"
       :errors="{}"
       readiness="failed"
       :apply="accept"

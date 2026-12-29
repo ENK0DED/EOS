@@ -12,7 +12,8 @@ fields, text lengths, numeric steps or list sizes flagged beside the fields
 before continuing. A local validation error prevents all writes in that
 selection. Incomplete JSON stays in the draft across refreshes and section
 changes until corrected or discarded. Other setup steps remain usable.
-**Apply and continue** applies only the fields on the current setup step.
+**Apply and continue** applies exactly the fields the current setup step shows. Below them the
+step names every other edit that is not applied yet, with a link to its field.
 **Apply and save all changes** includes pending edits from outside setup.
 Pending device removals survive a refresh. If a device changed on the server
 while its removal was pending, choose whether to keep it or confirm removal.

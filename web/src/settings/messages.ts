@@ -866,6 +866,10 @@ const settings: Copy = {
       "Wattwerk could not check whether settings needed for planning are missing.",
       "Wattwerk konnte nicht prüfen, ob für die Planung nötige Angaben fehlen.",
     ],
+    openElsewhere: [
+      "Not part of this step and not applied yet:",
+      "Nicht Teil dieses Schritts und noch nicht übernommen:",
+    ],
     unknownMissing: [
       "Wattwerk could not check everything, but some settings needed for planning are still missing.",
       "Wattwerk konnte nicht alles prüfen, aber einige für die Planung nötige Angaben fehlen noch.",
