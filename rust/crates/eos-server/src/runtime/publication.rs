@@ -190,7 +190,7 @@ impl Application {
             .as_ref()
             .and_then(|d| crate::admin::timestamp(Some(d)).ok());
         if settings {
-            self.settings_text = self.config.to_config_json().ok().map(Arc::from);
+            self.settings_text = self.config.in_effect();
         }
         let shown = self.settings_text.clone();
         self.monitor

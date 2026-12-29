@@ -12939,21 +12939,33 @@ over and misses none.
 Our own addition, without a counterpart in the reference: `GET /v1/runtime` tells whether the
 configuration file is up to date.
 
-- `settings_saved`: the settings that `GET /v1/config` answers are those of the configuration
-  file, as this process last loaded or wrote it. It is false from the publication of a change
-  until a save succeeds, by `PUT /v1/config/file`, the periodic job, a restart or a stop, and
-  after a start with a file that could not be loaded. If the file was edited and then loaded
-  together with changed settings, it is false until the next save.
+- `settings_saved`: a load of the configuration file, as this process last loaded or wrote it,
+  would give the settings that `GET /v1/config` answers. It is false from the publication of a
+  change until a save succeeds, by `PUT /v1/config/file`, the periodic job, a restart or a stop,
+  and after a start with a file that could not be loaded.
 - `settings_pending`: an accepted request of `/v1/config` other than `GET`, or a restart, has not
   ended, also if its client is gone. A request that still waits for one of the eight places of
   the queue is not accepted yet. An operation publishes its settings before it ends: after an
   answer with `false`, `GET /v1/config` shows at least the settings which that answer describes.
 
-The texts for the file are compared when settings are published, loaded or saved, not when the
-status is read. A failed or successful periodic save of the configuration also counts for
+The settings in effect are compared with those that the content of the file gives together with
+the environment (`ConfigEos::in_effect`, `ConfigEos::stored`), when settings are published,
+loaded or saved, not when the status is read. The file is not read for it. Values of the
+environment count as saved, but they have priority at a load: if one was changed at runtime,
+`settings_saved` stays false after a save. Computed fields and `general.version`, which EOS
+writes itself, do not count.
+
+A known limit of the reference: its file leaves out null, so it cannot hold a null in place of
+another default, e.g. `general.latitude`, except for the settings in `SWITCHED_OFF_BY_NULL`. A
+reset or restart brings the default back. Here `settings_saved` therefore stays false after a
+save with such a null. The same applies to other values that the file leaves out, e.g. a PV
+plane without any value.
+
+A failed or successful periodic save of the configuration also counts for
 `save_failed` and `last_save_at`, like the other parts, and a successful `PUT /v1/config/file`
 clears its failure. See `the_runtime_tells_whether_the_file_holds_the_settings`,
-`the_settings_of_a_file_that_was_loaded_count_as_saved` and
+`the_settings_of_a_file_that_was_loaded_count_as_saved`,
+`settings_of_the_environment_count_as_saved_until_they_are_changed` and
 `periodic_saves_do_not_wait_for_a_prediction_update`.
 
 A write can include an `Idempotency-Key` of 8–80 ASCII letters, digits,

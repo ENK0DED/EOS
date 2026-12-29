@@ -402,6 +402,8 @@ async fn the_runtime_tells_whether_the_file_holds_the_settings() {
         200
     );
     assert_eq!(eos.settings().await, [false, false]);
+    assert_eq!(eos.send("PUT", interval, "700").await.0, 200);
+    assert_eq!(eos.settings().await, [true, false]);
     // A failed save, by a request and by the job. The next one is the job, or the request.
     for (value, by_request) in [("610", true), ("609", false)] {
         assert_eq!(eos.send("PUT", interval, value).await.0, 200);
@@ -454,6 +456,66 @@ async fn the_runtime_tells_whether_the_file_holds_the_settings() {
         701.0
     );
     assert_eq!(eos.settings().await, [true, false]);
+    // The file cannot hold a null in place of a default, so no save keeps it, neither one by
+    // a request nor one by the job.
+    let latitude = "/v1/config/general/latitude";
+    assert_eq!(eos.send("PUT", latitude, "52.52").await.0, 200);
+    assert_eq!(eos.send("PUT", file, "").await.0, 200);
+    assert_eq!(eos.settings().await, [true, false]);
+    for (value, undo) in [
+        ("611", ("PUT", latitude, "52.52")),
+        ("612", ("POST", "/v1/config/reset", "")),
+    ] {
+        assert_eq!(eos.send("PUT", latitude, "null").await.0, 200);
+        assert_eq!(eos.settings().await, [false, false]);
+        assert_eq!(eos.send("PUT", interval, value).await.0, 200);
+        if undo.0 == "PUT" {
+            assert_eq!(eos.send("PUT", file, "").await.0, 200);
+        } else {
+            let (release, client) = eos.hang_in(UPDATE).await;
+            assert_eq!(eos.save_fails().await, [false; 2]);
+            assert_eq!(eos.settings().await, [false, false]);
+            release.send(()).unwrap();
+            assert_eq!(client.await.unwrap().unwrap().0, 200);
+        }
+        assert_eq!(eos.interval_on_disk().to_string(), format!("{value}.0"));
+        assert_eq!(eos.settings().await, [false, false]);
+        assert_eq!(eos.send(undo.0, undo.1, undo.2).await.0, 200);
+        assert_eq!(eos.send("GET", latitude, "").await.1, 52.52);
+        assert_eq!(eos.settings().await, [true, false]);
+    }
+}
+
+#[tokio::test]
+async fn settings_of_the_environment_count_as_saved_until_they_are_changed() {
+    let world = support::World::new("settings-environment");
+    let environ = [
+        ("EOS_CACHE__CLEANUP_INTERVAL", "45"),
+        ("EOS_OPTIMIZATION__ALGORITHM", "GENETIC0"),
+    ];
+    let (_owner, app, _) = start_with(&world, None, &environ).await;
+    let saved = async || json(&read(&app, "/v1/runtime").await)["settings_saved"].clone();
+    let send = async |target, body| {
+        let answer = app.handle(request("PUT", target, body)).await;
+        assert_eq!(answer.status, 200, "{}", json(&answer));
+    };
+    let (cleanup, file) = ("/v1/config/cache/cleanup_interval", "/v1/config/file");
+    assert_eq!(json(&read(&app, cleanup).await), 45.0);
+    assert_eq!(saved().await, true);
+    send(file, "").await;
+    assert_eq!(saved().await, true);
+    // Another setting is saved next to them.
+    send("/v1/config/ems/interval", "607").await;
+    assert_eq!(saved().await, false);
+    send(file, "").await;
+    assert_eq!(saved().await, true);
+    // At the next load the environment has priority over the file.
+    send(cleanup, "50").await;
+    assert_eq!(saved().await, false);
+    send(file, "").await;
+    assert_eq!(saved().await, false);
+    send(cleanup, "45").await;
+    assert_eq!(saved().await, true);
 }
 
 #[tokio::test]

@@ -1891,6 +1891,26 @@ pub fn settings_json_data(settings: &Value) -> Result<Value, Error> {
         .map_err(|e| raised(e.class, e.message))
 }
 
+/// The data of the text of a settings file.
+///
+/// # Errors
+///
+/// Those of [`Files::read_json`] for a text that is no JSON.
+pub(crate) fn settings_file(text: &str) -> Result<Value, Error> {
+    let mut data = eos_settings::pyjson::loads(text).map_err(|e| from_settings(e.into()))?;
+    // Applied only to settings files, including backups and current-version
+    // files. Live API and environment values still require a valid provider.
+    if let Value::Dict(root) = &mut data
+        && let Some(Value::Dict(database)) = root.get_mut(&key("database"))
+        && let Some(provider) = database.get_mut(&key("provider"))
+        && provider.as_str_like() == Some("LMDB")
+    {
+        *provider = Value::from("SQLite");
+        eos_log::warning!("config.configmigrate", "{}", STORAGE_UPGRADE);
+    }
+    Ok(data)
+}
+
 /// Bound the bytes read before decoding a configuration or its backup. Even the
 /// unstripped example is under 16 KiB, leaving room for large device collections.
 pub const MAX_CONFIG_BYTES: u64 = 16 * 1024 * 1024;
@@ -1940,19 +1960,7 @@ impl Files {
     ///
     /// As [`Files::read_text`], and what `json.loads` raises.
     pub fn read_json(&self, path: &str) -> Result<Value, Error> {
-        let text = self.read_text(path)?;
-        let mut data = eos_settings::pyjson::loads(&text).map_err(|e| from_settings(e.into()))?;
-        // Applied only to settings files, including backups and current-version
-        // files. Live API and environment values still require a valid provider.
-        if let Value::Dict(root) = &mut data
-            && let Some(Value::Dict(database)) = root.get_mut(&key("database"))
-            && let Some(provider) = database.get_mut(&key("provider"))
-            && provider.as_str_like() == Some("LMDB")
-        {
-            *provider = Value::from("SQLite");
-            eos_log::warning!("config.configmigrate", "{}", STORAGE_UPGRADE);
-        }
-        Ok(data)
+        settings_file(&self.read_text(path)?)
     }
 
     /// `Path(path).exists()`.
