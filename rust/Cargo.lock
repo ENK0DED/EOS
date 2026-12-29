@@ -1170,6 +1170,7 @@ dependencies = [
  "eos-solar",
  "eos-thermal",
  "eos-time",
+ "nix",
  "num-bigint",
  "serde",
  "serde_json",

@@ -5,8 +5,13 @@
 //! during the start. A thread with an event loop of its own waits for the signals and ends the
 //! process when its time is over.
 use crate::lifecycle::Exit;
+use nix::sys::{
+    signal::{SigSet, Signal},
+    signalfd::{SfdFlags, SignalFd},
+};
 use std::{io, sync::mpsc, thread, time::Duration};
 use tokio::{
+    io::unix::AsyncFd,
     signal::unix::{SignalKind, signal},
     sync::watch,
 };
@@ -35,10 +40,39 @@ impl Default for Limits {
 /// The exit code of a stop that took too long, the one of `timeout`.
 pub(crate) const EXIT_CODE: i32 = 124;
 
+fn terminate() -> SigSet {
+    let mut signals = SigSet::empty();
+    signals.add(Signal::SIGTERM);
+    signals
+}
+
+/// Keeps SIGTERM pending until the thread of [`start`] reads it, instead of a handler: then
+/// [`raise_again`] can still end the process with it. Call it before other threads start, they
+/// take it over. So does the process of a restart, which misses no signal.
+///
+/// # Errors
+///
+/// Those of `pthread_sigmask`.
+pub(crate) fn hold_terminate() -> io::Result<()> {
+    Ok(terminate().thread_block()?)
+}
+
+/// uvicorn raises the signal of a stop again when the server has ended, and
+/// `POST /v1/admin/server/shutdown` sends SIGTERM to its own process: the parent sees a process
+/// that SIGTERM ended (143 in a shell). Does not return then. Returns as the first process of a
+/// container, which Linux does not end by a signal without a handler, and which ends with 0
+/// (`end_main_process_on_stop`).
+pub(crate) fn raise_again() {
+    if std::process::id() != 1 && nix::sys::signal::raise(Signal::SIGTERM).is_ok() {
+        // The signal waits for this thread alone.
+        let _ = terminate().thread_unblock();
+    }
+}
+
 /// uvicorn's `handle_exit` for the whole life of the process: SIGTERM and SIGINT stop the
 /// server, also instead of a requested restart (`cancel_restart_on_stop`). SIGINT while it
 /// stops ends it without waiting: the result becomes `true`. As the first process of a
-/// container (PID 1) Linux would ignore a signal without a handler, also during the start.
+/// container (PID 1) Linux would ignore a signal that nobody waits for, also during the start.
 ///
 /// An accepted restart and the first request of a stop, also during a restart, each start their
 /// time of `limits`. When the first one is over, the process ends as after a kill: without a
@@ -56,12 +90,14 @@ pub(crate) fn start(
     let (force, forced) = watch::channel(false);
     let (ready, started) = mpsc::channel();
     let watch = async move {
+        let flags = SfdFlags::SFD_NONBLOCK | SfdFlags::SFD_CLOEXEC;
+        let terminated = SignalFd::with_flags(&terminate(), flags).map_err(io::Error::from);
         let handlers = (
-            signal(SignalKind::terminate()),
+            terminated.and_then(AsyncFd::new),
             signal(SignalKind::interrupt()),
         );
-        let (mut terminate, mut interrupt) = match handlers {
-            (Ok(terminate), Ok(interrupt)) => (terminate, interrupt),
+        let (terminated, mut interrupt) = match handlers {
+            (Ok(terminated), Ok(interrupt)) => (terminated, interrupt),
             (Err(error), _) | (_, Err(error)) => {
                 let _ = ready.send(Err(error));
                 return;
@@ -71,13 +107,18 @@ pub(crate) fn start(
         let signals = async {
             loop {
                 let interrupted = tokio::select! {
-                    _ = terminate.recv() => false,
+                    () = received(&terminated) => false,
                     _ = interrupt.recv() => true,
                 };
-                if interrupted && (*ending.borrow() || *stop.borrow() == Some(Exit::Stop)) {
+                let stops = stop.borrow().as_ref().is_some_and(Exit::is_stop);
+                if interrupted && (*ending.borrow() || stops) {
                     force.send_replace(true);
                 }
-                stop.send_replace(Some(Exit::Stop));
+                if !interrupted {
+                    stop.send_replace(Some(Exit::Stop));
+                } else if !stops {
+                    stop.send_replace(Some(Exit::Interrupt));
+                }
             }
         };
         let after = async |limit, requested: fn(&Exit) -> bool| {
@@ -90,8 +131,8 @@ pub(crate) fn start(
         };
         let end = async {
             tokio::select! {
-                () = after(limits.stop, |exit| *exit == Exit::Stop) => {}
-                () = after(limits.restart, |exit| *exit != Exit::Stop) => {}
+                () = after(limits.stop, Exit::is_stop) => {}
+                () = after(limits.restart, |exit| !exit.is_stop()) => {}
             }
             std::process::exit(EXIT_CODE);
         };
@@ -107,6 +148,17 @@ pub(crate) fn start(
         .recv()
         .map_err(|_| io::Error::other("Cannot wait for signals"))??;
     Ok(forced)
+}
+
+/// Waits for the next SIGTERM.
+async fn received(terminated: &AsyncFd<SignalFd>) {
+    while let Ok(mut ready) = terminated.readable().await {
+        if let Ok(Some(_)) = terminated.get_ref().read_signal() {
+            return;
+        }
+        ready.clear_ready();
+    }
+    std::future::pending().await
 }
 
 /// Runs the writes in a child process, which this function also is.

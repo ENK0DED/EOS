@@ -785,8 +785,8 @@ What a server under test must do besides, as the Python server under
   is done: the client compares the start files as soon as the port accepts. The port
   is the one the client chose; it may lie outside the range EOS accepts in its
   settings, which keep 8503.
-- The process the client started is the server and ends on `SIGTERM` (exit status 0,
-  or by the signal), and after shutdown and restart by itself with status 0.
+- The process the client started is the server and ends on `SIGTERM` and after a shutdown
+  (exit status 0, or by the signal), and after a restart by itself with status 0.
 - The clock: the process runs with `TZ=UTC`; answers in the configured zone
   (`general.timezone`, from the location) come from the settings, not the process.
 - Ids: per process, a counter for each kind starts at 1: `plan-instruction` and
@@ -826,8 +826,8 @@ recorded. An excluded part must still have its form (each rule names it `value`:
 process id a positive JSON integer, the installation folder an absolute path without NUL), and one
 rule must give the same value in every answer of a case. At the end the client sends
 `SIGTERM` (unless the last request ended the server) and compares the files written at
-the end. A server that a request ended must exit with status 0; one ended by `SIGTERM`
-with 0 or by the signal (`-15`, or `143` through a shell). A server that ended before the
+the end. A server that a restart ended must exit with status 0; one ended by a shutdown or
+`SIGTERM` with 0 or by the signal (`-15`, or `143` through a shell). A server that ended before the
 end, or with another status, fails the case; a failed case ends with the number of
 requests attempted (a request counts once the client tried to send it, also when no
 server was listening). Outgoing requests are not compared: a server on a port does not report

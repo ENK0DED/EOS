@@ -48,11 +48,21 @@ impl Default for Limits {
 
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) enum Exit {
+    /// SIGTERM or the shutdown endpoint.
     Stop,
+    /// SIGINT alone, which ends the process with another status.
+    Interrupt,
     Restart {
         data: Option<String>,
         config: Option<String>,
     },
+}
+
+impl Exit {
+    /// Whether the server stops for good.
+    pub(crate) fn is_stop(&self) -> bool {
+        matches!(self, Self::Stop | Self::Interrupt)
+    }
 }
 
 #[derive(Clone)]

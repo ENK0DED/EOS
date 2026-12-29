@@ -69,6 +69,10 @@ pub fn main(offline: bool) -> i32 {
         }
         Ok(parsed) => parsed,
     };
+    if let Err(error) = watchdog::hold_terminate() {
+        eprintln!("Wattwerk: {error}");
+        return 1;
+    }
     let result = tokio::runtime::Builder::new_current_thread()
         .enable_all()
         .max_blocking_threads(40)
@@ -80,7 +84,12 @@ pub fn main(offline: bool) -> i32 {
             result
         });
     match result {
-        Ok(Exit::Stop) => 0,
+        Ok(Exit::Stop) => {
+            watchdog::raise_again();
+            0
+        }
+        // uvicorn raises SIGINT again as well, but `uvicorn.run` catches it.
+        Ok(Exit::Interrupt) => 0,
         Ok(Exit::Restart { data, config }) if !offline => {
             // Replace the process after the listener and stores are closed. This
             // also works when the server is PID 1 in an application container.
@@ -296,7 +305,7 @@ impl Server {
             monitor.set("probe_bound", serde_json::json!(loopback));
             wire::serve_listeners(Arc::new(app), listeners, config, async {
                 tokio::select! {
-                    _ = self.stopping.wait_for(|exit| *exit == Some(Exit::Stop)) => {}
+                    _ = self.stopping.wait_for(|exit| exit.as_ref().is_some_and(Exit::is_stop)) => {}
                     () = monitor.restart_due() => {}
                 }
                 self.ending.send_replace(true);

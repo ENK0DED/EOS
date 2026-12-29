@@ -12923,8 +12923,18 @@ In the save mode `AUTOMATIC`, a restart and a stop save the settings in use, als
 untouched minimum file of a first start, as in the reference. In `MANUAL` the file stays. The
 parity executable runs its background jobs only on request, like the Python recording
 harness, but it saves at its end like the ordinary one. See
-`restart_saves_automatic_settings_only` and
-`probe_readiness_matches_dual_stack_listeners`.
+`restart_saves_automatic_settings_only`.
+
+SIGTERM and the shutdown endpoint end the process by SIGTERM, so its parent sees the signal
+(143 in a shell, a clean end for systemd): uvicorn raises the signal of a stop again after its
+shutdown, and the endpoint of the reference sends itself SIGTERM. As the first process of a
+container (PID 1) it ends with 0, and so it does after SIGINT alone, because `uvicorn.run`
+catches the `KeyboardInterrupt`. After a SIGINT and a SIGTERM the signal is SIGTERM. A second
+SIGINT that interrupts the end gives 1, the watchdog 124. The process has no handler for
+SIGTERM: it blocks the signal and a thread reads it (`signalfd`), so at the end it only has to
+let it through (`eos_server::watchdog::raise_again`, `tests/stop_limit.rs`
+`an_end_in_time_shows_what_requested_it`). The process of a restart takes the blocked signal
+over and misses none.
 
 Our own addition, without a counterpart in the reference: `GET /v1/runtime` tells whether the
 configuration file is up to date.

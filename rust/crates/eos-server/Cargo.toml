@@ -45,6 +45,7 @@ eos-time.workspace = true
 eos-config.workspace = true
 eos-commonsettings.workspace = true
 eos-http.workspace = true
+nix.workspace = true
 sha2.workspace = true
 socket2.workspace = true
 tokio.workspace = true
