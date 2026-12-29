@@ -682,6 +682,29 @@ async def test_unload_cancels_the_boundary_update(
     assert coordinator._cancel_boundary is None
 
 
+async def test_refresh_that_ends_after_unload_leaves_no_timer(
+    hass: HomeAssistant, loaded: MockConfigEntry
+) -> None:
+    """A slow answer that arrives after unloading starts no boundary update."""
+    coordinator = loaded.runtime_data.plan
+    health = await coordinator.client.get_health()
+    asked = asyncio.Event()
+    release = asyncio.Event()
+
+    async def answer_late() -> Any:
+        asked.set()
+        await release.wait()
+        return health
+
+    with patch.object(coordinator.client, "get_health", side_effect=answer_late):
+        refresh = asyncio.create_task(coordinator.async_refresh())
+        await asked.wait()
+        assert await hass.config_entries.async_unload(loaded.entry_id)
+        release.set()
+        await refresh
+    assert coordinator._cancel_boundary is None
+
+
 async def test_late_answer_does_not_undo_newer_write(
     hass: HomeAssistant, loaded: MockConfigEntry
 ) -> None:

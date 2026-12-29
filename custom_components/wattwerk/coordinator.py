@@ -163,7 +163,8 @@ class WattwerkPlanCoordinator(DataUpdateCoordinator[PlanData]):
         hour) would otherwise stay in force until the next poll.
         """
         self._async_cancel_boundary()
-        if self.data is None:
+        # A refresh can end after the entry was unloaded.
+        if self.data is None or self._shutdown_requested:
             return
         now = dt_util.utcnow()
         upcoming = [moment for moment in self.data.window_boundaries() if moment > now]
