@@ -407,7 +407,7 @@ impl Services for Hooks {
 }
 
 #[test]
-fn acquisition_realigns_the_start_for_the_updated_grid() {
+fn acquisition_of_another_interval_keeps_the_start() {
     let now = date("2026-09-16T08:40:00+02:00");
     with_clock(&now, || {
         let world = World::new("retime");
@@ -430,7 +430,7 @@ fn acquisition_realigns_the_start_for_the_updated_grid() {
         assert!(!e.message.contains("offline"), "{e}");
         assert_eq!(
             ems.start_datetime().unwrap().timestamp().unwrap(),
-            date("2026-09-16T08:30:00+02:00").timestamp().unwrap()
+            date("2026-09-16T08:00:00+02:00").timestamp().unwrap()
         );
         assert_eq!(hooks.events, ["DATA_AQUISITION", "update"]);
     });
