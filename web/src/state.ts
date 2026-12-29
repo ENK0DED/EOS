@@ -212,6 +212,8 @@ export function createHome(t: (key: string) => string) {
         freshness.value = createReadingFreshness();
         lastCharts.value = null;
         incomplete.value = true;
+        // Somebody else may have changed them since the page saved them.
+        if (inFile === undefined && ownSave) ownSave = null;
       }
       show(now.config, now.state);
       lastFull = 0;

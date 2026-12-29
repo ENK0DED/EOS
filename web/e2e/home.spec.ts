@@ -1550,6 +1550,16 @@ test("Save retries only the refused coordinate before writing the file", async (
   await expect(latitude).toBeEnabled();
   await expect(page.getByText("In effect, saved automatically")).toBeVisible();
   expect(writes.slice(6)).toEqual(["general/latitude"]);
+  // What this page saved last does not count after a change of another client.
+  await latitude.fill("54.5");
+  await latitude.press("Tab");
+  await save.click();
+  await expect(page.getByText("Saved", { exact: true })).toBeVisible();
+  config.general.latitude = 49;
+  await page.getByRole("link", { name: /^Save & backups/ }).click();
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByText(/^The settings changed on the server meanwhile/)).toBeVisible();
+  await expect(page.getByText("Saved", { exact: true })).toHaveCount(0);
   app.check();
 });
 
@@ -2498,17 +2508,20 @@ test("wizard steps leave separate changes pending until an explicit save of all 
     route.fulfill({ status: 503, json: { title: "Busy", status: 503 } }),
   );
   const finish = page.getByRole("button", { name: "Apply and save all changes", exact: true });
-  // The set-up is not done while the file lacks a value that is in effect.
+  // The set-up ends also if the file cannot keep a value, but it does not say "saved".
   app.state.unstorable = true;
   await finish.click();
+  const done = page.locator(".done");
+  await expect(done).toContainText("Set-up completed");
+  await expect(done).not.toContainText(/saved/i);
   await expect(page.getByText(/cannot keep one of the values in effect/)).toBeVisible();
   const saved = [...location, "general/config_save_interval_sec", "file"];
   expect(writes).toEqual(saved);
-  await expect(page.locator(".done")).toHaveCount(0);
   app.state.unstorable = false;
+  await page.locator(".steps button").last().click();
+  await expect(done).toHaveCount(0);
   await finish.click();
   await expect.poll(() => writes).toEqual([...saved, "file"]);
-  const done = page.locator(".done");
   await expect(done).toContainText("could not check whether settings");
   await expect(done).toContainText("Settings saved");
   // What another client changes later is not saved.

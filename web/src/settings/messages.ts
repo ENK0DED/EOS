@@ -907,8 +907,8 @@ const settings: Copy = {
       "Wattwerk konnte nicht prüfen, was noch fehlt.",
     ],
     stillMissing: [
-      "Saved. Some settings needed for planning are still missing.",
-      "Gespeichert. Einige für die Planung nötige Angaben fehlen noch.",
+      "Some settings needed for planning are still missing.",
+      "Einige für die Planung nötige Angaben fehlen noch.",
     ],
     toOverview: ["Go to the overview", "Zur Übersicht"],
   },

@@ -143,9 +143,8 @@ impl Application {
 
     /// Whether the automatic save is on and its file would give the settings in effect.
     fn autosaves(&mut self) -> bool {
-        self.config.planning_block().is_none()
-            && matches!(self.config.pending_autosave(), Ok(Some(save))
-                if save.stored().is_some() && save.stored() == self.settings_text.as_ref())
+        matches!(self.config.pending_autosave(), Ok(Some(save))
+            if save.keeps(self.settings_text.as_ref()))
     }
 
     fn publish_snapshot(

@@ -320,7 +320,7 @@ function discard() {
   errors.value = {};
 }
 
-/** Write everything and the file. True only if the file is known to hold the settings in effect. */
+/** Write everything and the file. False too if nobody knows what the file holds afterwards. */
 const save = async () =>
   !!(await hold("save", async () => {
     const applied = await write([[]], true);
@@ -340,7 +340,7 @@ const save = async () =>
       if (!same(written, config.value)) return changedMeanwhile();
       notice.value = t("settings.notStorable");
     }
-    return saved.value === true;
+    return saved.value !== null;
   }));
 
 /** Save everything, then tell with a fresh answer whether something is missing. */

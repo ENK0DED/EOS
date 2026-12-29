@@ -2288,6 +2288,16 @@ impl PendingSave {
         self.stored.as_ref()
     }
 
+    /// Whether a load of the written file would give these settings, see
+    /// [`ConfigEos::in_effect`]. False also for a text that EOS refuses to write.
+    #[must_use]
+    pub fn keeps(&self, settings: Option<&Arc<str>>) -> bool {
+        self.block.is_none()
+            && settings.is_some()
+            && self.stored() == settings
+            && crate::configmigrate::check_config_size(&self.path, self.json.len() as u64).is_ok()
+    }
+
     fn due(&self) -> Result<Due, Error> {
         // `_is_new_minimum_file`: EOS creates the minimum file if there is none, so it is no
         // edit. Only the exact text counts: a user may write the same data to go back to the
