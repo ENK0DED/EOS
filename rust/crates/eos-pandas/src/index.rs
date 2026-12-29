@@ -678,7 +678,7 @@ mod tests {
 
     /// `Index.equals` returns `True` for the same object before it compares
     /// (`self.is_(other)`), a Python bool also for a float64 Index; another float64
-    /// Index of the same labels gives `np.True_` (pandas 3.1.1).
+    /// Index of the same labels gives `np.True_` (pandas 3.1.2).
     #[test]
     fn equals_of_the_same_object_is_a_python_bool() {
         let floats = Index::new(Column::Float64(vec![f64::NAN, 1.0]), Scalar::None);

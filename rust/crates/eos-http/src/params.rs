@@ -1,4 +1,4 @@
-//! The parameters of an operation and their validation, as FastAPI 0.162 solves them
+//! The parameters of an operation and their validation, as FastAPI 0.168 solves them
 //! (`solve_dependencies`, `request_params_to_args`, `request_body_to_args`).
 //!
 //! A [`Signature`] declares the parameters of a handler in the order of its Python

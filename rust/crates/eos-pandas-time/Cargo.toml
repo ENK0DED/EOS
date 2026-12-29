@@ -1,6 +1,6 @@
 [package]
 name = "eos-pandas-time"
-description = "pandas 3.1.1 date and time types as EOS uses them: Timestamp, Timedelta, NaT, the fixed offsets, the data of DatetimeIndex and TimedeltaIndex, date_range and to_datetime"
+description = "pandas 3.1.2 date and time types as EOS uses them: Timestamp, Timedelta, NaT, the fixed offsets, the data of DatetimeIndex and TimedeltaIndex, date_range and to_datetime"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

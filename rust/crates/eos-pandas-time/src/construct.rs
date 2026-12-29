@@ -1,4 +1,4 @@
-//! The index constructors of pandas 3.1.1 for a list of objects: `pd.DatetimeIndex(list,
+//! The index constructors of pandas 3.1.2 for a list of objects: `pd.DatetimeIndex(list,
 //! tz=...)` (`DatetimeArray._from_sequence_not_strict` with `_sequence_to_dt64`) and
 //! `pd.Index(list)` (`sanitize_array` with `lib.maybe_convert_objects`), which keeps an
 //! object index unless the values infer a `datetime64`, `str`, `bool`, `int64` or

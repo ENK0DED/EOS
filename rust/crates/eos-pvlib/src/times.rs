@@ -133,7 +133,7 @@ impl Timedelta {
     }
 
     /// Returns `self / 2` of pandas: the ticks divided as integers, truncated toward zero
-    /// (measured with pandas 3.1.1: 9007199254740995 ns / 2 is 4503599627370497 ns, and
+    /// (measured with pandas 3.1.2: 9007199254740995 ns / 2 is 4503599627370497 ns, and
     /// -9007199254740995 ns / 2 is -4503599627370497 ns, where floats would give
     /// 4503599627370498).
     #[must_use]
@@ -435,7 +435,7 @@ mod tests {
             Timedelta::new(-i64::MAX, Unit::Nanosecond).map(Timedelta::negated),
             Timedelta::new(i64::MAX, Unit::Nanosecond)
         );
-        // pandas 3.1.1 divides the ticks as integers, truncated toward zero.
+        // pandas 3.1.2 divides the ticks as integers, truncated toward zero.
         let halved = |nanoseconds, unit| {
             Timedelta::new(nanoseconds, unit).map(|delta| delta.halved().nanoseconds())
         };

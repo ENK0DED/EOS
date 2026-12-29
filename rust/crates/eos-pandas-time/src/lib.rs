@@ -1,4 +1,4 @@
-//! pandas 3.1.1 date and time scalars as EOS uses them, ported by hand: `Timestamp`,
+//! pandas 3.1.2 date and time scalars as EOS uses them, ported by hand: `Timestamp`,
 //! `Timedelta`, `NaT`, the offsets `Hour` to `Nano`, `Day` and `DateOffset(days=n)`, and the
 //! operators between them and Python numbers; the data of `DatetimeIndex` and
 //! `TimedeltaIndex` (int64 values, a unit, a zone) with their element-wise operations and

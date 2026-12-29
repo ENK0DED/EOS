@@ -1,5 +1,5 @@
 //! The part of `pandas.read_csv` that `pvlib/pvsystem.py:_parse_raw_sam_df` calls:
-//! `read_csv(text, index_col=0, skiprows=[1, 2])` with the C parser of pandas 3.1.1
+//! `read_csv(text, index_col=0, skiprows=[1, 2])` with the C parser of pandas 3.1.2
 //! (`pandas/_libs/src/parser/tokenizer.cpp`, `pandas/_libs/parsers.pyx`) and the default
 //! options: comma, double quote, doubled quotes, blank lines skipped, the default strings
 //! for missing values, low memory.

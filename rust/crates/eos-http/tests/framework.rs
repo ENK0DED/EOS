@@ -2,7 +2,7 @@
 //! and FastAPI that the application of EOS hides behind its catch-all routes
 //! (`redirect_slashes`, the 404 of the router), panics of handlers, and HEAD.
 //!
-//! The expected answers are those of Starlette 1.7 and FastAPI 0.162 for the same route
+//! The expected answers are those of Starlette 1.7 and FastAPI 0.168 for the same route
 //! shapes (the answers of the full application are in `tests/wire.rs` and the REST cases).
 
 mod common;
