@@ -308,8 +308,10 @@ impl Saver {
             self.all(Operation::Predictions).await;
             drop(receipt);
             let _ = saved.send(());
-            tokio::time::sleep(self.limits.restart).await;
-            self.owner.monitor.restart_now();
+            let monitor = &self.owner.monitor;
+            // A stop ends the pause.
+            let _ = tokio::time::timeout(self.limits.restart, monitor.restart_due()).await;
+            monitor.restart_now();
         });
         let _ = answer.await;
     }

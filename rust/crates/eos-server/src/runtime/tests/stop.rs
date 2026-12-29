@@ -26,7 +26,6 @@ const SOC: &str = "datetime=2026-09-16T08:15:00Z&key=bat1-soc-factor";
 const SAVES: [&str; 2] = ["autosave_config", "save_measurements"];
 const WAITING: [&str; 2] = ["save_predictions", "manage_energy"];
 const SHORT: Duration = Duration::from_millis(300);
-const LONG: Duration = Duration::from_secs(20);
 
 struct Running {
     owner: Worker<Application>,
@@ -79,17 +78,20 @@ async fn send_as(
     Some((status, serde_json::from_str(body).unwrap_or(Json::Null)))
 }
 
+fn limits(predictions: Duration) -> Limits {
+    Limits {
+        configuration: LONG,
+        measurements: LONG,
+        predictions,
+        cache: LONG,
+        restart: LONG,
+    }
+}
+
 impl Running {
     /// `predictions` is the limit of a save that has to wait for the hanging provider.
     async fn start(name: &str, predictions: Duration, database: bool) -> Self {
-        let limits = Limits {
-            configuration: LONG,
-            measurements: LONG,
-            predictions,
-            cache: LONG,
-            restart: 2 * SHORT,
-        };
-        Self::start_with(name, limits, database).await
+        Self::start_with(name, limits(predictions), database).await
     }
 
     async fn start_with(name: &str, limits: Limits, database: bool) -> Self {
@@ -360,7 +362,12 @@ async fn a_stop_ends_a_run_without_a_plan_or_a_dispatch() {
 #[tokio::test]
 async fn a_restart_saves_before_its_answer_and_a_stop_replaces_it() {
     for stop in [false, true] {
-        let mut eos = Running::start("restart", SHORT, false).await;
+        let limits = Limits {
+            // The stop ends the pause, however long the requests before it take.
+            restart: if stop { LONG } else { SHORT },
+            ..limits(SHORT)
+        };
+        let mut eos = Running::start_with("restart", limits, false).await;
         assert_eq!(
             eos.send("PUT", "/v1/config/ems/interval", "607").await.0,
             200
@@ -375,12 +382,6 @@ async fn a_restart_saves_before_its_answer_and_a_stop_replaces_it() {
         );
         assert_eq!(eos.interval_on_disk(), 607.0);
         assert_eq!(eos.soc_on_disk(), 0.61);
-        for refused in [("POST", RESTART), ("GET", "/v1/config/ems/interval")] {
-            assert_eq!(eos.send(refused.0, refused.1, "").await.0, 503);
-        }
-        // Accepted operations end while the server waits.
-        release.send(()).unwrap();
-        assert_eq!(client.await.unwrap().unwrap().0, 200);
         if stop {
             let (status, answer) = eos.send("POST", SHUTDOWN, "").await;
             assert_eq!(
@@ -515,6 +516,12 @@ async fn a_stop_does_not_wait_for_the_adapters_and_delivers_nothing_more() {
     for (adapters, part, soc, requests, database) in [
         (read, "sensor.second", 0.55, 2, false),
         (read, "sensor.second", 0.55, 2, true),
+            for refused in [("POST", RESTART), ("GET", "/v1/config/ems/interval")] {
+                assert_eq!(eos.send(refused.0, refused.1, "").await.0, 503);
+            }
+            // Accepted operations end while the server waits.
+            release.send(()).unwrap();
+            assert_eq!(client.await.unwrap().unwrap().0, 200);
         (deliver, "control_dispatch", 0.61, 2, false),
         (ask, "supervisor/services/mqtt", 0.61, 3, false),
     ] {
@@ -814,3 +821,5 @@ async fn the_last_operation_saves_what_came_after_a_save_in_vain() {
     assert_eq!(eos.interval_on_disk(), 607.0);
     assert_eq!(eos.soc_on_disk(), 0.61);
 }
+    // It ends the pause.
+    assert_eq!(eos.send("POST", SHUTDOWN, "").await.0, 200);

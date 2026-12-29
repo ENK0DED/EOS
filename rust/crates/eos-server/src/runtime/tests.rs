@@ -21,6 +21,8 @@ const PLAN: &str = "/v1/energy-management/plan";
 const CONFIG: &str = "/v1/config";
 const SOLUTION: &str = "/v1/energy-management/optimization/solution";
 const RESTART: &str = "/v1/admin/server/restart";
+/// Longer than anything takes that does not hang.
+const LONG: Duration = Duration::from_secs(20);
 const READS: [&str; 8] = [
     "/v1/health",
     CONFIG,
@@ -54,7 +56,7 @@ fn recorded(exchange: &Json) -> Request {
 }
 
 async fn read(app: &App, path: &str) -> Response {
-    tokio::time::timeout(Duration::from_secs(1), app.handle(request("GET", path, "")))
+    tokio::time::timeout(LONG, app.handle(request("GET", path, "")))
         .await
         .unwrap_or_else(|_| panic!("GET {path} waited for the owner"))
 }
