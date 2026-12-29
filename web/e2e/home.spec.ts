@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
 import { base, fits, gate, ingress, newerServer, problem, recording } from "./ingress";
 import { golden } from "../src/api/fixtures/golden";
 import { answers } from "../src/api/fixtures/recorded.json";
@@ -653,6 +653,7 @@ test("a restore without an answer allows no save before the settings are read ag
   await expect(unread).toBeVisible();
   const save = page.getByRole("button", { name: "Save", exact: true });
   await expect(save).toBeDisabled();
+  await expect(page.getByText("Not known whether saved").first()).toBeVisible();
   await expect(page.getByRole("button", { name: "Reset to file" })).toBeDisabled();
   await page.getByRole("link", { name: "Home & location" }).click();
   const latitude = page.getByLabel("Latitude (°)", { exact: true });
@@ -663,12 +664,12 @@ test("a restore without an answer allows no save before the settings are read ag
   const retry = page.locator(".content").getByRole("button", { name: "Try again" });
   await retry.click();
   await expect(retry).toBeEnabled();
-  await expect(save).toBeDisabled();
+  await expect(save).toHaveCount(0);
+  // The page also tries by itself.
   readable = true;
-  await retry.click();
   await expect(latitude).toHaveValue("47.5");
   await expect(unread).toHaveCount(0);
-  await expect(page.getByText(/did not confirm the last change/)).toBeVisible();
+  await expect(page.getByText(/not known whether all settings were replaced/)).toBeVisible();
   await expect(page.getByText("In effect, not saved")).toBeVisible();
   expect(saves).toBe(0);
   await save.click();
@@ -704,20 +705,157 @@ test("a queued restore keeps saving locked until its settings are read", async (
   const latitude = page.getByLabel("Latitude (°)", { exact: true });
   const save = page.getByRole("button", { name: "Save", exact: true });
   await expect(latitude).toBeDisabled();
-  await expect(save).toBeDisabled();
+  await expect(save).toHaveCount(0);
   reads.close();
   config.general.latitude = 47.5;
+  app.state.revision += 1;
   app.state.settings = { saved: false, pending: false };
   await expect.poll(() => reads.waiting()).toBeGreaterThan(0);
-  await expect(save).toBeDisabled();
+  await expect(save).toHaveCount(0);
   await expect(latitude).toBeDisabled();
   reads.open();
   await expect(latitude).toHaveValue("47.5");
   await expect(latitude).toBeEnabled();
-  await expect(page.getByText(/finished changing the settings/)).toBeVisible();
+  await expect(page.getByText(/not known whether all settings were replaced/)).toBeVisible();
   await expect(page.getByText("In effect, not saved")).toBeVisible();
   await expect(save).toBeEnabled();
   expect(app.calls.some((call) => call.startsWith("PUT config/"))).toBe(false);
+  app.check();
+});
+
+/** Settings in MANUAL mode with another client that can change them while an answer waits. */
+async function twoClients(page: Page) {
+  const app = await ingress(page);
+  const config = JSON.parse(recording("config"));
+  Object.assign(config.general, { config_save_mode: "MANUAL", latitude: 45 });
+  app.state.scripted = true;
+  const answers = gate();
+  const files: number[] = [];
+  /** What another client did, with the state the server has then. */
+  const change = (latitude: number, settings: { saved: boolean; pending: boolean }) => {
+    config.general.latitude = latitude;
+    app.state.revision += 1;
+    app.state.settings = settings;
+  };
+  await page.route("**/v1/config", (route) => route.fulfill({ json: config }));
+  await page.route("**/v1/config/general/latitude", async (route) => {
+    if (route.request().method() === "GET") return route.fulfill({ json: config.general.latitude });
+    change(route.request().postDataJSON(), { saved: false, pending: false });
+    const json = structuredClone(config);
+    await answers.pass();
+    return route.fulfill({ json });
+  });
+  await page.route("**/v1/config/file", (route) => {
+    files.push(config.general.latitude);
+    change(config.general.latitude, { saved: true, pending: false });
+    return route.fulfill({ json: config });
+  });
+  await page.goto(base + "#/settings/location");
+  const latitude = page.getByLabel("Latitude (°)", { exact: true });
+  const enter = async (value: string) => {
+    await latitude.fill(value);
+    await latitude.press("Tab");
+  };
+  return { app, change, answers, files, latitude, enter };
+}
+
+test("a restore that waits when the write is answered is not saved with it", async ({ page }) => {
+  const { app, change, answers, files, latitude, enter } = await twoClients(page);
+  await enter("51");
+  answers.close();
+  await page.getByRole("button", { name: "Apply and save", exact: true }).click();
+  await expect.poll(() => answers.waiting()).toBe(1);
+  change(51, { saved: false, pending: true });
+  answers.open();
+  await expect(page.getByText(/^Wattwerk is still working on a change/)).toBeVisible();
+  await expect(latitude).toBeDisabled();
+  change(47, { saved: false, pending: false });
+  await expect(latitude).toBeEnabled();
+  await expect(latitude).toHaveValue("47");
+  expect(files).toEqual([]);
+  await expect(page.getByText(/^The settings were read again/)).toBeVisible();
+  // A restore that is done by then is not saved unseen either.
+  await enter("51");
+  answers.close();
+  await page.getByRole("button", { name: "Apply and save", exact: true }).click();
+  await expect.poll(() => answers.waiting()).toBe(1);
+  change(48, { saved: false, pending: false });
+  answers.open();
+  await expect(latitude).toHaveValue("48");
+  await expect(page.getByText(/^The settings changed on the server meanwhile/)).toBeVisible();
+  await expect(page.getByText("In effect, not saved")).toBeVisible();
+  expect(files).toEqual([]);
+  // The user has seen them now and decides.
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByText("Saved", { exact: true })).toBeVisible();
+  expect(files).toEqual([48]);
+  app.check();
+});
+
+test("a late answer to a write does not hide a later reset", async ({ page }) => {
+  const { app, change, answers, latitude, enter } = await twoClients(page);
+  await enter("47");
+  answers.close();
+  await page.getByRole("button", { name: "Apply", exact: true }).click();
+  await expect.poll(() => answers.waiting()).toBe(1);
+  change(49, { saved: true, pending: false });
+  answers.open();
+  await expect(page.getByText("Saved", { exact: true })).toBeVisible();
+  await expect(latitude).toHaveValue("49");
+  await expect(page.getByText(/^The settings changed on the server meanwhile/)).toBeVisible();
+  app.check();
+});
+
+test("a value the file cannot hold and a late automatic save are explained", async ({ page }) => {
+  const app = await ingress(page);
+  const config = JSON.parse(recording("config"));
+  await page.route("**/v1/config", (route) => route.fulfill({ json: config }));
+  await page.route("**/v1/config/file", (route) => route.fulfill({ json: config }));
+  Object.assign(app.state, { unstorable: true, settings: { saved: false, pending: false } });
+  await page.goto(base + "#/settings/location");
+  await expect(page.getByText(/^Changes are saved automatically every/)).toBeVisible();
+  const interval = config.general.config_save_interval_sec * 1000;
+  await page.clock.setFixedTime(Date.parse("2026-09-16T08:20:30Z") + 2 * interval + 40_000);
+  await refreshSettings(page);
+  await expect(page.getByText(/has not saved the changes automatically yet/)).toBeVisible();
+  await expect(page.getByText("In effect, not saved")).toBeVisible();
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByText(/cannot keep one of the values in effect/)).toBeVisible();
+  await expect(page.getByText(/has not saved the changes automatically yet/)).toBeVisible();
+  await expect(page.getByText("Saved", { exact: true })).toHaveCount(0);
+  app.check();
+});
+
+test("a confirmed reset discards open edits unless the server refused it", async ({ page }) => {
+  const app = await ingress(page);
+  const config = JSON.parse(recording("config"));
+  let answer: ReturnType<typeof problem> | { status: number; body: string } = problem(
+    409,
+    "Refused",
+    "No reset now",
+  );
+  await page.route("**/v1/config", (route) => route.fulfill({ json: config }));
+  await page.route("**/v1/config/reset", (route) => route.fulfill(answer));
+  await page.goto(base + "#/settings/location");
+  const latitude = page.getByLabel("Latitude (°)", { exact: true });
+  const before = await latitude.inputValue();
+  await latitude.fill("51.5");
+  await latitude.press("Tab");
+  const reset = async () => {
+    await page.getByRole("link", { name: /^Save & backups/ }).click();
+    await page.getByRole("button", { name: "Reset to file" }).click();
+    await page.getByRole("alertdialog").getByRole("button", { name: "Reset to file" }).click();
+  };
+  await reset();
+  await expect(page.getByText("No reset now")).toBeVisible();
+  await expect(page.getByText("1 change not applied", { exact: true })).toBeVisible();
+  answer = { status: 502, body: "Bad gateway" };
+  await reset();
+  await expect(page.getByText("1 change not applied", { exact: true })).toHaveCount(0);
+  await expect(page.getByText("Saved", { exact: true }).first()).toBeVisible();
+  await expect(page.getByText(/not known whether all settings were replaced/)).toBeVisible();
+  await page.getByRole("link", { name: "Home & location" }).click();
+  await expect(latitude).toHaveValue(before);
   app.check();
 });
 
@@ -1215,11 +1353,15 @@ test("Save retries only the refused coordinate before writing the file", async (
     if (writes.length === 2)
       return route.fulfill(problem(422, "Invalid location", "Check this coordinate"));
     if (path.startsWith("general/")) config.general[path.slice(8)] = request.postDataJSON();
+    if (request.postDataJSON() === 53.5) readable = false;
     if ([52.5, 53.5].includes(request.postDataJSON()))
       return route.fulfill(problem(412, "Configuration changed meanwhile", "changed"));
     return route.fulfill({ json: config });
   });
-  await page.route("**/v1/config", (route) => route.fulfill({ json: config }));
+  let readable = true;
+  await page.route("**/v1/config", (route) =>
+    readable ? route.fulfill({ json: config }) : route.fulfill(problem(503, "Busy", "Busy")),
+  );
   await page.goto(base + "#/settings/location");
   const latitude = page.getByLabel(/Latitude \(°\)/);
   const longitude = page.getByLabel(/Longitude \(°\)/);
@@ -1245,10 +1387,6 @@ test("Save retries only the refused coordinate before writing the file", async (
   await expect.poll(() => writes.slice(4)).toEqual(["general/latitude", "file"]);
   await expect(page.getByText("Saved", { exact: true })).toBeVisible();
   // Without the settings read again nobody knows what the repeated write left behind.
-  let readable = false;
-  await page.route("**/v1/config", (route) =>
-    readable ? route.fulfill({ json: config }) : route.fulfill(problem(503, "Busy", "Busy")),
-  );
   app.state.settings = null;
   await latitude.fill("53.5");
   await latitude.press("Tab");
@@ -1824,7 +1962,7 @@ test("conflicting removals need a decision and discard restores the server entry
   );
   await edit("51.5", 49);
   await apply.click();
-  await expect(page.getByText(/changed on the server meanwhile/).first()).toBeVisible();
+  await expect(page.getByText(/^Latitude \(°\) changed on the server/)).toBeVisible();
   await page.getByRole("button", { name: "Keep my change" }).click();
   await expect(latitude).toHaveValue("51.5");
   await expect(apply).toBeEnabled();

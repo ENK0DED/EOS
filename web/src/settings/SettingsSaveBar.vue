@@ -9,6 +9,8 @@ defineProps<{
   problems: number;
   refused: { path: string; message?: string } | null;
   automatic: boolean;
+  /** The automatic save should have happened by now. */
+  overdue?: boolean;
   saveInterval: number | null;
   disabled: boolean;
 }>();
@@ -28,6 +30,7 @@ const { t } = useI18n();
             t("settings.refused", refused)
           }}</span>
         </template>
+        <template v-else-if="automatic && overdue">{{ t("settings.autosaveOverdue") }}</template>
         <template v-else-if="automatic">{{
           t("settings.autosave", { n: saveInterval ?? 0 })
         }}</template>

@@ -86,7 +86,6 @@ const folder = "src/domain/fixtures/configured/";
 export const recording = (name: string) => readFileSync(folder + name + ".json", "utf8");
 const recorded = new Map(Object.values(answers).map((a) => [a.method + " " + a.target, a]));
 const files: Record<string, string> = {
-  config: "config",
   "energy-management/plan": "plan",
   "energy-management/thermal-plan": "thermal",
   "energy-management/optimization/solution": "solution",
@@ -104,8 +103,14 @@ function initialState() {
     importProviders: [] as string[],
     failures: [] as string[],
     offline: false,
+    /** Counts what the server published, as the real one does before a change ends. */
+    revision: 1,
     /** What the server tells about its settings; null for a server that does not. */
     settings: { saved: true, pending: false } as { saved: boolean; pending: boolean } | null,
+    /** The test itself keeps `revision` and `settings`, for changes of several clients. */
+    scripted: false,
+    /** The settings have an empty value that the file cannot hold. */
+    unstorable: false,
     workload: async (route: Route) => route.fulfill({ status: 404 }),
     run: async (route: Route) => route.fulfill({ json: JSON.parse(recording("plan")) }),
   };
@@ -126,7 +131,7 @@ function override(route: Route, { name, method }: Call, state: State) {
     return route.fulfill({
       json: {
         started_at: "2026-09-16T08:20:30Z",
-        revision: 1,
+        revision: state.revision,
         queued: 0,
         draining: false,
         ...(state.settings && {
@@ -182,10 +187,17 @@ async function configValue(route: Route, path: string[], state: State) {
     : route.fulfill({ json: value });
 }
 
+/** The settings of the last write, before one those of the recording. */
+async function currentConfig(route: Route, state: State) {
+  const json = (await state.config) ?? JSON.parse(recording("config"));
+  return route.fulfill({ json });
+}
+
 function recordedReply(route: Route, { name, method, url }: Call, state: State) {
   const [area, ...path] = name.split("/").map(decodeURIComponent);
   if (area === "config" && path.length && method === "GET" && path[0] !== "backup")
     return configValue(route, path, state);
+  if (name === "config" && method === "GET") return currentConfig(route, state);
   if (files[name] && method === "GET")
     return route.fulfill({ contentType: "application/json", body: recording(files[name]) });
   if (name === "resource/status") return reply(route, answers.statusMissing);
@@ -218,8 +230,11 @@ export async function ingress(page: Page) {
     const [, path] = response.url().split("/v1/config");
     if (!response.ok() || !(path === "" ? method === "GET" : path && method !== "GET")) return;
     // Only a save and a reset leave the settings as the file has them.
-    if (method !== "GET" && state.settings)
-      state.settings.saved = path === "/file" || path === "/reset";
+    if (method !== "GET" && !state.scripted) {
+      state.revision += 1;
+      if (state.settings)
+        state.settings.saved = !state.unstorable && (path === "/file" || path === "/reset");
+    }
     const known = state.config;
     state.config = response.json().catch(() => known);
   });

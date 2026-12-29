@@ -16,6 +16,10 @@ import { surfaceKeys, surfaceHours } from "@/domain/weather";
 import { measurementAgeSeconds } from "@/domain/measured";
 import { chartHistorySeconds } from "@/domain/requests";
 
+/** Whether the server published nothing between the two answers. */
+const sameMoment = (before: Runtime | null, after: Runtime | null) =>
+  before?.revision === after?.revision && before?.started_at === after?.started_at;
+
 /** Missing means a confirmed 404. Unavailable means the read failed. */
 type ReadingState = "current" | "missing" | "retained" | "unavailable";
 type Source =
@@ -60,8 +64,7 @@ function needsFullRefresh(
 ) {
   if (!runtime || !previous.config || previous.offline || previous.loadError) return true;
   return (
-    runtime.revision !== previous.runtime?.revision ||
-    runtime.started_at !== previous.runtime?.started_at ||
+    !sameMoment(runtime, previous.runtime) ||
     previous.now - previous.lastFull >= 5 * 60_000 ||
     health["energy-management"]?.last_run_datetime !==
       previous.health?.["energy-management"]?.last_run_datetime ||
@@ -239,6 +242,25 @@ function readSnapshot(api: EosApiShape, previous: Previous, force: boolean) {
     return { health, plan, before, after, details };
   });
 }
+
+/**
+ * Read the settings together with what the server says about them, both of one moment. The state
+ * is null for a server without `GET /v1/runtime`. Null if the server published something during
+ * every attempt; the last answer may still name a change that waits.
+ */
+export function readSettings(api: Pick<EosApiShape, "runtime" | "config">) {
+  return Effect.gen(function* () {
+    let latest: { config: Config; state: Runtime | null } | null = null;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const before = yield* nullable(api.runtime());
+      const config = yield* api.config();
+      const state = before && (yield* nullable(api.runtime()));
+      latest = sameMoment(before, state) ? { config, state } : null;
+      if (latest && !state?.settings_pending) break;
+    }
+    return latest;
+  });
+}
 export type Snapshot = Effect.Success<ReturnType<typeof readSnapshot>>;
 
 /** Discard a crossed publication. Retry once with a fresh configuration. */
@@ -254,8 +276,7 @@ export async function loadSnapshot(
     });
     if (Result.isFailure(result) || signal.aborted) return result;
     const { before, after } = result.success;
-    if (!before || (before.revision === after?.revision && before.started_at === after.started_at))
-      return result;
+    if (sameMoment(before, after)) return result;
     if (!after) return null;
     force = true;
   }

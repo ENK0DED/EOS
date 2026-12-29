@@ -85,6 +85,13 @@ const bars = {
     refused: { path: "Interval", message: "must be at least 60" },
   },
   "saves by itself": { pending: 0, problems: 0, refused: null, automatic: true },
+  "automatic save overdue": {
+    pending: 0,
+    problems: 0,
+    refused: null,
+    automatic: true,
+    overdue: true,
+  },
   "not saved": { pending: 0, problems: 0, refused: null },
 };
 const fresh = { ...config, pvforecast: {}, load: {}, elecprice: {} };

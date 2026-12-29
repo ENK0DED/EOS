@@ -68,16 +68,14 @@ const {
   config,
   busy,
   saved,
+  unsavedFor,
   settingsLock,
-  runtime,
   loading,
   loadError,
   error: notice,
   hold,
   read,
-  applyConfig,
-  settingsWritten,
-  settingsIdle,
+  doubtSettings,
   readSettings,
   refresh,
 } = useHome();
@@ -163,6 +161,12 @@ function loadDraft(next: Config, pending: readonly Change[]) {
     ...accepted.conflicts.map((path) => ({ path, removal: true })),
     ...accepted.changed.map((path) => ({ path, removal: false })),
   ]);
+  // A refusal ends with its edit, also when the server turns out to have the value.
+  errors.value = Object.fromEntries(
+    Object.entries(errors.value).filter(([key]) =>
+      open.value.some((change) => pathText(change.path) === key),
+    ),
+  );
 }
 
 watch(
@@ -232,47 +236,56 @@ function stageWeatherPreset() {
 
 /**
  * Write the open changes below the paths one after another; stop at the first refusal. Part of a
- * held operation, so that no edit changes until the settings were read again.
+ * held operation. Only what the server has afterwards counts. True if that is what was written.
+ * Before a save of the file it must also be what the page showed, since the file gets all of it.
  */
-async function write(paths: readonly Path[] = [[]]): Promise<boolean> {
-  if (!(await settingsIdle())) return false;
+async function write(paths: readonly Path[] = [[]], forFile = false): Promise<boolean> {
+  // Not behind a change that waits in the server, and against the values of now.
+  const seen = config.value;
+  if (!(await readSettings())) return false;
+  await nextTick();
   if (conflicts.value.some((item) => paths.some((scope) => touches(item, scope)))) return false;
+  if (forFile && !deepEqual(seen, config.value)) return changedMeanwhile();
   const edits = open.value;
   const send = guardedWrite(api, base.value, secretTags);
   const program = applyEdits(edits, paths, send, invalid.value, base.value);
   if (!program) return false;
+  if (changesIn(edits, paths).length === 0) return true;
+  const before = config.value;
+  doubtSettings();
   const { accepted, remaining, last, failed } = await read(program);
   accepted.forEach(secretTags.forget);
-  if (last) {
-    loadDraft(last, remaining);
-    applyConfig(last);
-  }
+  if (last) loadDraft(last, remaining);
   const reason = failed && refusal(failed.error);
-  if (last || reason === "unanswered" || reason === "stale") await settingsWritten(false);
-  if (!failed) {
-    errors.value = {};
-    return changesIn(remaining, paths).length === 0;
-  }
-  const { path, error } = failed;
-  const edit = edits.find((change) => pathText(change.path) === path)!;
-  // Show what the server has now, before the edit is tried again.
-  const known = reason !== null && (await readSettings());
+  const uncertain = reason === "unanswered" || reason === "stale";
+  const known = await readSettings(last || uncertain ? false : undefined);
   await nextTick();
-  if (reason === "unanswered" || reason === "stale") {
+  errors.value = {};
+  if (failed) {
+    const { path, error } = failed;
+    const edit = edits.find((change) => pathText(change.path) === path)!;
     // The write may have taken effect, also one that the browser repeated after a broken
     // connection and that found the value of the first one. Only the server's value tells.
-    if (known && inEffect(config.value, edit)) {
-      errors.value = {};
+    if (uncertain && known && inEffect(config.value, edit)) {
+      const others = changes(root, before, config.value).some(
+        (change) => !edits.some((own) => touches(change, own.path)),
+      );
+      if (others) return changedMeanwhile();
       return changesIn(pending.value, paths).length === 0;
     }
-    if (!known) settingsLock.value ??= "unread";
+    if (reason === "stale")
+      raise(secretTags.below(path).map((key) => ({ path: key.split("/"), removal: false })));
+    const secret = containsSecret(edit.path.at(-1) ?? "", edit.value);
+    errors.value = {
+      [path]: reason || secret ? t(`settings.refusal.${reason ?? "secret"}`) : error.message,
+    };
+    return false;
   }
-  if (reason === "stale")
-    raise(secretTags.below(path).map((key) => ({ path: key.split("/"), removal: false })));
-  const secret = containsSecret(edit.path.at(-1) ?? "", edit.value);
-  errors.value = {
-    [path]: reason || secret ? t(`settings.refusal.${reason ?? "secret"}`) : error.message,
-  };
+  if (known && last && !deepEqual(last, config.value)) return changedMeanwhile();
+  return known && changesIn(remaining, paths).length === 0;
+}
+function changedMeanwhile() {
+  notice.value = t("settings.changedMeanwhile");
   return false;
 }
 const apply = async (paths?: readonly Path[]) =>
@@ -288,14 +301,20 @@ function discard() {
 
 const save = async () =>
   (await hold("save", async () => {
-    if (!(await write())) return false;
-    let inFile = false;
+    if (!(await write([[]], true))) return false;
+    doubtSettings();
+    let written: Config | null = null;
     try {
-      applyConfig(await read(api.saveConfig()));
-      return (inFile = true);
+      written = await read(api.saveConfig());
     } finally {
-      await settingsWritten(inFile);
+      await readSettings(written !== null);
     }
+    // The file cannot keep an empty value over a default, nor one that the environment sets.
+    if (saved.value === false) {
+      if (!deepEqual(written, config.value)) return changedMeanwhile();
+      notice.value = t("settings.notStorable");
+    }
+    return true;
   })) ?? false;
 
 /** Save everything, then tell with a fresh answer whether something is missing. */
@@ -306,35 +325,25 @@ async function finish(): Promise<boolean> {
 }
 
 /**
- * Replace all settings. Without an answer of the server the page no longer knows them, and
- * nothing can be saved before it has read them again.
+ * Replace all settings. The confirmed discard holds unless nothing was replaced for certain: the
+ * server refused, or the request was never sent.
  */
 const replaceAll = (action: string, answer: Effect.Effect<Config, ApiError>, inFile: boolean) =>
   hold(action, async () => {
-    const next = await read(answer).catch(async (failure: unknown) => {
-      if (!isApiError(failure) || refusal(failure) !== "unanswered") throw failure;
-      settingsLock.value = "unread";
-      await settingsWritten(false);
-      if (!(await readSettings())) throw failure;
-    });
-    if (!next) return;
-    discard();
-    applyConfig(next);
-    await settingsWritten(inFile);
+    if (!(await readSettings())) return;
+    doubtSettings();
+    const failure = await read(answer).then(
+      () => null,
+      (error: unknown) => error,
+    );
+    const refused = isApiError(failure) && refusal(failure) === null;
+    if (!refused) discard();
+    await readSettings(refused ? undefined : failure === null && inFile);
+    if (refused) throw failure;
+    if (failure !== null) notice.value = t("settings.replaced");
   });
 const reset = () => replaceAll("reset", api.resetConfig(), true);
 const revert = (id: string) => replaceAll("revert", api.revertConfig(id), false);
-watch(settingsLock, (lock, before) => {
-  if (lock || !before) return;
-  errors.value = Object.fromEntries(
-    Object.entries(errors.value).filter(([key]) =>
-      open.value.some((change) => pathText(change.path) === key),
-    ),
-  );
-  notice.value = t(
-    runtime.value?.settings_pending === undefined ? "settings.replaced" : "settings.readAgain",
-  );
-});
 
 const confirmDiscard = shallowRef(false);
 const leaving = shallowRef<RouteLocationRaw | null>(null);
@@ -389,11 +398,13 @@ const saveMode = computed(() => config.value?.general?.config_save_mode ?? null)
 const saveInterval = computed(
   () => getAt(config.value, ["general", "config_save_interval_sec"]) as number | null,
 );
+/** The server skips the automatic save, for example of a file that somebody edited. */
+const overdue = computed(() => unsavedFor.value > 2 * (saveInterval.value ?? 0) * 1000 + 30_000);
 const status = computed(() => {
   if (pending.value.length > 0) return "pending";
   if (saved.value === null) return "unknown";
   if (saved.value) return "saved";
-  return saveMode.value === "AUTOMATIC" ? "automatic" : "unsaved";
+  return saveMode.value === "AUTOMATIC" && !overdue.value ? "automatic" : "unsaved";
 });
 </script>
 
@@ -426,17 +437,16 @@ const status = computed(() => {
       <SettingsNavigation :section="section" :setup-needed="setupNeeded" :counts="counts" />
 
       <div class="content panel">
-        <div v-if="settingsLock" class="line flex-wrap gap-3">
+        <div
+          v-if="settingsLock === 'queued' || (settingsLock && !busy)"
+          class="line flex-wrap gap-3"
+        >
           <p role="alert" class="problem min-w-0 flex-1 basis-64">
             {{ t(`settings.lock.${settingsLock}`) }}
           </p>
-          <Button
-            v-if="settingsLock === 'unread'"
-            variant="outline"
-            :disabled="busy !== null"
-            @click="hold('read', readSettings)"
-            >{{ t("ui.retry") }}</Button
-          >
+          <Button v-if="settingsLock === 'unread'" variant="outline" @click="readSettings()">{{
+            t("ui.retry")
+          }}</Button>
         </div>
         <div v-if="conflicts.length" ref="conflictList" class="grid gap-4">
           <div
@@ -564,6 +574,7 @@ const status = computed(() => {
       :problems="problems.length + invalid.length + conflicts.length"
       :refused="refused"
       :automatic="saveMode === 'AUTOMATIC'"
+      :overdue="overdue"
       :save-interval="saveInterval"
       :disabled="disabled"
       @discard="confirmDiscard = true"

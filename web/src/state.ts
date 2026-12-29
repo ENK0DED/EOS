@@ -6,7 +6,6 @@ import { useDocumentVisibility, useIntervalFn } from "@vueuse/core";
 import {
   api,
   isApiError,
-  isNotFound,
   isUnreachable,
   type ApiError,
   type Capabilities,
@@ -23,7 +22,12 @@ import { epoch } from "./domain/wire";
 import { createOperations } from "./operations";
 import type { Runtime } from "@/api/runtime";
 import { deriveHome, predictionKeys } from "@/domain";
-import { createReadingFreshness, loadSnapshot, type Snapshot } from "./snapshot";
+import {
+  createReadingFreshness,
+  loadSnapshot,
+  readSettings as settingsOf,
+  type Snapshot,
+} from "./snapshot";
 
 export type HomeStore = ReturnType<typeof createHome>;
 const key: InjectionKey<HomeStore> = Symbol("home");
@@ -51,8 +55,13 @@ export function provideHome() {
   };
   useIntervalFn(poll, 30000);
   home.pollOperations(() => visibility.value === "visible");
-  useIntervalFn(() => {
-    if (visibility.value === "visible") void home.unlockSettings();
+  let unlocking = false;
+  useIntervalFn(async () => {
+    if (visibility.value !== "visible" || !home.settingsLock.value || home.busy.value) return;
+    if (unlocking) return;
+    unlocking = true;
+    await home.readSettings();
+    unlocking = false;
   }, 3000);
   const shown = () => {
     if (visibility.value === "visible" && !home.busy.value) void home.refresh();
@@ -82,11 +91,13 @@ export function createHome(t: (key: string) => string) {
   const loading = shallowRef(true);
   const offline = shallowRef(false);
   const busy = shallowRef<string | null>(null);
-  /** Whether the file holds the settings in effect, null while nobody has told. */
+  /** Whether the file holds the settings in effect, null while that is not known. */
   const saved = shallowRef<boolean | null>(null);
+  /** For how long the page has seen the settings in effect without the file holding them, in ms. */
+  const unsavedFor = shallowRef(0);
   /**
    * Why settings cannot be written now: the server still works on a change (`queued`), or the
-   * page has not read the settings since a change whose outcome it does not know (`unread`).
+   * page could not read them after one (`unread`).
    */
   const settingsLock = shallowRef<"queued" | "unread" | null>(null);
   const error = shallowRef<string | null>(null);
@@ -142,28 +153,6 @@ export function createHome(t: (key: string) => string) {
   const freshness = shallowRef(createReadingFreshness());
   let lastFull = 0;
   const lifetime = new AbortController();
-  // An answer counts only if it was asked for after the one that counted last, and after a write.
-  let asked = 0;
-  let heard = 0;
-  /** Whether this server tells if the settings are saved. */
-  let tells = false;
-  const state = Effect.suspend(() => {
-    const turn = ++asked;
-    return api.runtime().pipe(
-      Effect.tap((answer) =>
-        Effect.sync(() => {
-          if (turn <= heard) return;
-          heard = turn;
-          tells = answer.settings_saved !== undefined;
-          if (answer.settings_saved !== undefined) saved.value = answer.settings_saved;
-          // The own write of this tab is pending as well while it lasts.
-          if (busy.value) return;
-          if (answer.settings_pending) settingsLock.value = "queued";
-          else if (settingsLock.value === "queued") settingsLock.value = "unread";
-        }),
-      ),
-    );
-  });
   const describe = (e: ApiError) =>
     isUnreachable(e) ? t("ui.offline") : e._tag === "DecodeError" ? t("ui.failed") : e.message;
   async function read<A>(effect: Effect.Effect<A, ApiError>): Promise<A> {
@@ -172,59 +161,59 @@ export function createHome(t: (key: string) => string) {
     return result.success;
   }
 
-  /** Show settings the server has just sent. */
-  function applyConfig(next: Config) {
-    request?.abort();
-    if (JSON.stringify(config.value) !== JSON.stringify(next)) {
-      measurements.value = {};
-      predictions.value = {};
-      statuses.value = {};
-      freshness.value = createReadingFreshness();
-      lastCharts.value = null;
-      incomplete.value = true;
-    }
+  /** The state of the server at the moment of the shown settings, null when that is not known. */
+  let applied: Runtime | null = null;
+  /** What this page did last to the file. It counts only for a server that does not tell. */
+  let ownSave: boolean | null = null;
+  let unsavedSince = 0;
+  let reads = 0;
+  /** Show settings with the state of the same moment. Nothing else says that they are saved. */
+  function show(next: Config, state: Runtime | null) {
+    const same = JSON.stringify(config.value) === JSON.stringify(next);
     config.value = next;
+    applied = state;
+    const pending = !!state?.settings_pending;
+    saved.value = pending ? null : (state?.settings_saved ?? ownSave);
+    // A server that does not tell never says either that an automatic save has happened.
+    if (state?.settings_saved !== false || !same) unsavedSince = Date.now();
+    unsavedFor.value = Date.now() - unsavedSince;
+    if (settingsLock.value && !pending && !busy.value) error.value ??= t("settings.readAgain");
+    settingsLock.value = pending ? "queued" : null;
+  }
+  /** Before a write: what the page shows may no longer be in effect until it is read again. */
+  function doubtSettings() {
+    request?.abort();
+    applied = null;
+    saved.value = null;
+    settingsLock.value = "unread";
     lastFull = 0;
   }
-  /** After a write: what follows from it for the file, or what the server says if it does. */
-  async function settingsWritten(inFile: boolean) {
-    heard = asked;
-    saved.value = inFile;
-    const answer = await read(state).catch(() => null);
-    if (answer?.settings_pending) settingsLock.value = "queued";
-  }
   /**
-   * Read the settings again and end the lock. False while the server still works on a change or
-   * does not answer. The order counts: settings read after "nothing pending" are the ones of now.
+   * Read the settings and their state again. False, with a lock, while the server works on a
+   * change or no answer shows them.
+   *
+   * @param inFile What an own write did to the file, for a server that does not tell.
    */
-  async function readSettings(): Promise<boolean> {
+  async function readSettings(inFile?: boolean): Promise<boolean> {
+    if (inFile !== undefined) ownSave = inFile;
     request?.abort();
-    const answer = await read(state).catch((e: unknown) =>
-      isApiError(e) && isNotFound(e) ? "older" : null,
-    );
-    if (answer === null) return false;
-    if (answer !== "older" && answer.settings_pending) {
-      settingsLock.value = "queued";
-      return false;
+    const turn = ++reads;
+    const now = await read(settingsOf(api)).catch(() => null);
+    if (turn !== reads || lifetime.signal.aborted) return false;
+    if (!now) doubtSettings();
+    else {
+      if (JSON.stringify(config.value) !== JSON.stringify(now.config)) {
+        measurements.value = {};
+        predictions.value = {};
+        statuses.value = {};
+        freshness.value = createReadingFreshness();
+        lastCharts.value = null;
+        incomplete.value = true;
+      }
+      show(now.config, now.state);
+      lastFull = 0;
     }
-    const next = await read(api.config()).catch(() => null);
-    if (!next) return false;
-    applyConfig(next);
-    settingsLock.value = null;
-    return true;
-  }
-  /** Whether no change of the settings waits in the server, as far as it tells. */
-  async function settingsIdle(): Promise<boolean> {
-    const answer = await read(state).catch(() => null);
-    if (answer?.settings_pending) settingsLock.value = "queued";
     return settingsLock.value === null;
-  }
-  let unlocking = false;
-  async function unlockSettings() {
-    if (!settingsLock.value || busy.value || unlocking) return;
-    unlocking = true;
-    await readSettings();
-    unlocking = false;
   }
   /** Keep edits, refreshes and other writes out until the work and its rereads are done. */
   async function hold<A>(action: string, work: () => Promise<A>): Promise<A | undefined> {
@@ -249,7 +238,6 @@ export function createHome(t: (key: string) => string) {
   const operations = createOperations({
     busy,
     signal: lifetime.signal,
-    state,
     read,
     execute,
     unconfirmed() {
@@ -277,19 +265,18 @@ export function createHome(t: (key: string) => string) {
   }
 
   // A refresh publishes one snapshot. A write invalidates any older read in flight.
-  let applied: Runtime | null = null;
-  function publish(snapshot: Snapshot, force: boolean) {
+  function publish(snapshot: Snapshot) {
     const { health: nextHealth, plan: nextPlan, details, after } = snapshot;
     operations.runtime.value = after;
-    applied = after;
+    if (!details && config.value) show(config.value, after);
     if (details) {
       const partial = details.freshness.failures.length > 0;
       const { sameConfig, consistent, cfg, sol, heat, detail, status, meters, forecasts, actions } =
         details;
-      // Somebody else may have saved or changed them since this tab knew.
-      if (!tells && saved.value && JSON.stringify(cfg) !== JSON.stringify(config.value))
-        saved.value = null;
-      if (force || !sameConfig) config.value = cfg;
+      // Somebody else may have changed them since the page saved them.
+      if (config.value && JSON.stringify(cfg) !== JSON.stringify(config.value) && ownSave)
+        ownSave = null;
+      show(cfg, after);
       solution.value = sol;
       thermal.value = heat;
       report.value = detail;
@@ -314,10 +301,11 @@ export function createHome(t: (key: string) => string) {
     request?.abort();
     const active = new AbortController();
     request = active;
+    reads += 1;
     now.value = Date.now();
     try {
       const result = await loadSnapshot(
-        { ...api, runtime: () => state },
+        api,
         {
           config: config.value,
           health: health.value,
@@ -344,7 +332,7 @@ export function createHome(t: (key: string) => string) {
         loadError.value = describe(result.failure);
         return;
       }
-      publish(result.success, force);
+      publish(result.success);
     } catch {
       if (!active.signal.aborted) loadError.value = t("ui.failed");
     } finally {
@@ -375,6 +363,7 @@ export function createHome(t: (key: string) => string) {
     missingProviders,
     busy,
     saved,
+    unsavedFor,
     settingsLock,
     error,
     errorReport,
@@ -401,11 +390,8 @@ export function createHome(t: (key: string) => string) {
     hold,
     read,
     run,
-    applyConfig,
-    settingsWritten,
-    settingsIdle,
+    doubtSettings,
     readSettings,
-    unlockSettings,
     dispose,
   };
 }
