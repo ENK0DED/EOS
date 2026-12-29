@@ -224,9 +224,13 @@ impl Application {
             Arc::new(eos_mqtt::Network::default())
         };
         let (running, checkpoint) = (monitor.clone(), monitor.checkpoint.clone());
+        let filter = log.clone();
         let adapter = Adapter::new(token.clone(), broker, crate::services::broker_log())
             .stopped_by(Arc::new(move || running.cancelled()))
             .reporting(Arc::new(move |config, measurement| {
+                // An entity can hold the address or the token of the next request. If this
+                // fails, nothing can be written either.
+                let _ = filter.learn(config);
                 checkpoint.refresh(config, measurement);
             }));
         let mut sections = Sections::live(&inputs);

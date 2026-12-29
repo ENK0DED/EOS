@@ -117,7 +117,7 @@ pub fn plain(text: &str, secrets: &[&str]) -> String {
     for word in read.split_whitespace() {
         let known = word
             .chars()
-            .all(|c| c.is_alphabetic() || ".,;:!?()[]{}'\"-".contains(c));
+            .all(|c| c.is_alphabetic() || ".,;:!?()'\"-".contains(c));
         let word = if known && !secret(word) { word } else { "…" };
         length += word.chars().count() + 1;
         // The mark of the cut has to fit too.

@@ -7,7 +7,7 @@ use crate::{
     lifecycle::{Exit, Limits},
 };
 use eos_http::{lifespan::Lifespan, wire::ServerConfig};
-use eos_requests::Transport;
+use eos_requests::{Fixture, FixtureAnswer, Fixtures, Transport};
 use std::{
     path::PathBuf,
     sync::atomic::{AtomicU32, Ordering},
@@ -1017,4 +1017,36 @@ async fn the_last_operation_saves_what_came_after_a_save_in_vain() {
     eos.ended().await;
     assert_eq!(eos.interval_on_disk(), 607.0);
     assert_eq!(eos.soc_on_disk(), 0.61);
+}
+
+/// An entity can change the address of Home Assistant for the next request of the same run.
+#[tokio::test]
+async fn the_log_hides_an_address_that_an_adapter_has_just_read() {
+    let eos = Running::start("adapter-address", LONG, false).await;
+    let api = "http://192.0.2.7:8123";
+    let mut refused = Fixture::reply("GET", &format!("{api}/api/states/sensor.soc"), 200, b"");
+    refused.answer = FixtureAnswer::Error("refused".into());
+    let transport = Arc::new(Fixtures::new(vec![
+        Fixture::reply(
+            "GET",
+            "http://house.invalid/api/states/sensor.address",
+            200,
+            format!(r#"{{"state": "{api}"}}"#).as_bytes(),
+        ),
+        refused,
+    ]));
+    let settings = r#"{"adapter": {"provider": ["HomeAssistant"], "homeassistant": {
+        "base_url": "http://house.invalid", "token": "test-only",
+        "config_entity_ids": {"adapter/homeassistant/base_url": "sensor.address"},
+        "device_measurement_entity_ids": {"bat1-soc-factor": "sensor.soc"}}}}"#;
+    assert_eq!(eos.send("PUT", CONFIG, settings).await.0, 200);
+    let used = transport.clone();
+    let set = eos
+        .owner
+        .call(move |state| state.connections.transport = used);
+    set.await.unwrap();
+    eos.send("POST", RUN, "{}").await;
+    assert_eq!(transport.outgoing().len(), 2);
+    assert!(eos.logged("adapter.homeassistant"));
+    assert!(!eos.logged("192.0.2.7"));
 }

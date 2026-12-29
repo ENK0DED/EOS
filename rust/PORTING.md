@@ -12573,7 +12573,7 @@ class. Do not collect messages in a list or a registry.
   |---|---|
   | a value that cannot be read | place, kind and size (`eos_data::foreign::{unread, kind, reason}`) |
   | an answer with another schema | field, reason and type of each error (`foreign::places`) |
-  | a sentence of the service (Tibber, Home Assistant, Node-RED) | its plain words, at most 200 characters (`foreign::plain`); every other word is `…` |
+  | a sentence of the service (Tibber, Home Assistant, Node-RED) | its plain words, at most 200 characters (`foreign::plain`); every other word is `…`. Of a JSON answer of Home Assistant only its `message` |
   | a failed request | `eos_requests::Error::told`: class, status and address, without path, header and the lines of the server. `message()` is still the text of requests |
   | a URL | scheme, host and port (`eos_log::address`) |
   | an import file or `import_json` that cannot be used | size, reason and position, or the key (`DataError::untold`); the answer of the REST API keeps its text |
@@ -12621,7 +12621,8 @@ and the forms below. A message over 16 KiB is cut after a word first, and ends w
 | the data, config, cache and home folders, as configured (also relative) and as absolute paths | `<data>`, `<config>`, `<cache>`, `<home>`; the file name stays |
 | `input_value=` of a validation error, and the value in our own errors about dates and numbers | `***`; place and reason stay |
 
-`Logger::update` reads these values from the live configuration. The last 256 former ones of
+`Logger::update` reads these values from the live configuration, `Logger::learn` during a run
+after each setting that Home Assistant changes. The last 256 former ones of
 each kind stay replaced until a restart, older ones do not. Names of devices, meters and entities stay, because they are
 needed to find a fault. The filter does not know: an address that is not configured (such
 as the one a host name resolves to), a login name that stands alone, one coordinate with

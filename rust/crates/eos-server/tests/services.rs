@@ -153,7 +153,7 @@ fn refresh_and_read_share_the_public_registry() {
             (
                 eos_log::Level::Error,
                 "adapter.homeassistant",
-                r#"Failed to read sensor.interval: {"message": "Entity not found."}"#
+                "Failed to read sensor.interval: Entity not found."
             ),
         ]
     );

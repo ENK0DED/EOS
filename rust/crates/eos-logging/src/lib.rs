@@ -156,13 +156,20 @@ impl Logger {
     pub fn update(&self, config: &ConfigEos) -> Result<(), Error> {
         // Also when the settings of the log are invalid or the same as before: any other
         // setting can hold a new secret.
-        self.outputs
-            .lock()
-            .map_err(|_| Error::Write)?
-            .known
-            .refresh(config);
+        self.learn(config)?;
         let (settings, actions) = settings(config, self.fallback.as_deref())?;
         self.configure(settings, actions)
+    }
+
+    /// Learn the private values of the live model, e.g. while a run still changes it.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if a writer has panicked.
+    pub fn learn(&self, config: &ConfigEos) -> Result<(), Error> {
+        let mut outputs = self.outputs.lock().map_err(|_| Error::Write)?;
+        outputs.known.refresh(config);
+        Ok(())
     }
 
     fn configure(&self, settings: TrackedLogging, actions: Vec<TrackAction>) -> Result<(), Error> {
