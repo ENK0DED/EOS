@@ -133,6 +133,11 @@ export function isNotFound(error: ApiError): boolean {
   return (error._tag === "ProblemError" || error._tag === "HttpError") && error.status === 404;
 }
 
+/** Tell whether the server itself answered with a problem, so that the request is finished. */
+export function isAnswered(error: ApiError): boolean {
+  return (error._tag === "ProblemError" || error._tag === "ValidationError") && error.fromServer;
+}
+
 /**
  * Tell whether the server itself refused a request, so that it changed nothing. Any other
  * failure of a write, also JSON of a gateway, leaves open whether the write is in effect.
@@ -141,12 +146,7 @@ export function isNotFound(error: ApiError): boolean {
  * @returns True for a problem document of the server with status 4xx.
  */
 export function isRefused(error: ApiError): boolean {
-  return (
-    (error._tag === "ProblemError" || error._tag === "ValidationError") &&
-    error.fromServer &&
-    error.status >= 400 &&
-    error.status < 500
-  );
+  return isAnswered(error) && error.status >= 400 && error.status < 500;
 }
 
 /** Tell whether a conditional write was refused because the value changed meanwhile. */

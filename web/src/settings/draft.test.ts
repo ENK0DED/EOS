@@ -9,7 +9,6 @@ import {
   guardedWrite,
   hiddenPaths,
   refusal,
-  saveEdits,
 } from "./editor";
 import { describe, expect, it } from "vitest";
 import configured from "./fixtures/config-configured.json";
@@ -144,7 +143,6 @@ it("keeps all edits when the first selected write fails", async () => {
       path: "general/longitude",
       error: expect.objectContaining({ message: "lost reply" }),
     },
-    persistence: "unchanged",
   });
 });
 
@@ -163,7 +161,6 @@ it("retries only unconfirmed paths after a partial settings apply", async () => 
   };
   const partial = await Effect.runPromise(applyEdits(changes, [[]], send)!);
   expect(partial.last).toBe(server);
-  expect(partial.persistence).toBe("pending");
   expect(partial.accepted).toEqual(new Set(["general/latitude"]));
   expect(partial.failed?.path).toBe("general/longitude");
   expect(partial.remaining).toHaveLength(2);
@@ -173,13 +170,6 @@ it("retries only unconfirmed paths after a partial settings apply", async () => 
   const retry = await Effect.runPromise(applyEdits(partial.remaining, [[]], send)!);
   expect(retry.failed).toBeNull();
   expect(retry.remaining).toEqual([]);
-  expect(retry.persistence).toBe("pending");
-  const failed = saveEdits(() =>
-    Effect.fail(new NetworkError({ method: "PUT", url: "save", status: 0, message: "lost reply" })),
-  );
-  await expect(Effect.runPromise(failed)).rejects.toBeDefined();
-  const saved = await Effect.runPromise(saveEdits(() => Effect.succeed(server)));
-  expect(saved.persistence).toBe("saved");
   expect(calls).toEqual([
     "general/latitude",
     "general/longitude",

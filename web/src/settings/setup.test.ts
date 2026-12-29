@@ -4,15 +4,7 @@ import { Config } from "@/api";
 import configured from "./fixtures/config-configured.json";
 import fresh from "./fixtures/config-default.json";
 import { blockPaths } from "./sections";
-import {
-  needsSetup,
-  openSteps,
-  plansAutomatically,
-  setupBlocks,
-  setupGaps,
-  setupPaths,
-  steps,
-} from "./setup";
+import { needsSetup, openSteps, plansAutomatically, setupBlocks, setupGaps, steps } from "./setup";
 
 const decode = (value: unknown): Config => Schema.decodeUnknownSync(Config)(value);
 const withSection = (base: Config, section: string, patch: Record<string, unknown>): Config =>
@@ -110,7 +102,7 @@ describe("wizard write scope", () => {
       "optimization/horizon_hours",
     ]);
   });
-  it("keeps the parts with an edit, and writes the settings of a deselected provider", () => {
+  it("keeps the parts with an edit, and leaves the settings of a deselected provider", () => {
     const step = (id: string) => steps.find((step) => step.id === id)!;
     const kinds = (id: string, draft: unknown, config: unknown) =>
       setupBlocks(step(id), draft, config).map((block) =>
@@ -121,7 +113,8 @@ describe("wizard write scope", () => {
     expect(kinds("prices", cleared, fees)).toContain("elecfee");
     expect(kinds("prices", cleared, cleared)).not.toContain("elecfee");
     const fields = setupBlocks(step("prices"), cleared, fees);
-    expect(setupPaths(fields, cleared)).toContainEqual(["elecfee"]);
+    expect(blockPaths(fields, cleared)).toContainEqual(["elecfee", "provider"]);
+    expect(blockPaths(fields, cleared)).not.toContainEqual(["elecfee", "elecfeefixed"]);
     const hours = (value: number) => ({
       prediction: { hours: value },
       optimization: { horizon_hours: 24 },

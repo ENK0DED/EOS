@@ -33,6 +33,10 @@ export const Runtime = Schema.Struct({
   probe_bound: flag,
   solar: flag,
   settings_unreadable: flag,
+  /** The configuration file holds the settings in effect. Older servers do not tell. */
+  settings_saved: flag,
+  /** A request that writes settings or their file is accepted and not finished. */
+  settings_pending: flag,
   storage_imported: flag,
   network_unsupported: flag,
   database_failed: flag,

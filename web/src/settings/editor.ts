@@ -238,12 +238,6 @@ export function applyEdits(
       accepted,
       remaining: open.filter((change) => !accepted.has(pathText(change.path))),
       failed,
-      persistence: last ? ("pending" as const) : ("unchanged" as const),
     };
   });
-}
-
-/** A failed save leaves the already accepted changes pending for a later retry. */
-export function saveEdits(save: EosApiShape["saveConfig"]) {
-  return save().pipe(Effect.map((last) => ({ last, persistence: "saved" as const })));
 }

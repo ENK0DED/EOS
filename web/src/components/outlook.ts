@@ -52,11 +52,17 @@ export function outlookChart(
         return `${joined ? "V" : `M${x(at)} `}${y(value)}H${x(priceEnds[index]!)}`;
       })
       .join("");
+  const runs: number[][] = [];
+  for (const index of band.keys())
+    if (index && bandEnds[index - 1] === band[index]!.time) runs.at(-1)!.push(index);
+    else runs.push([index]);
+  // One shape for hours without a gap, so that its outline has no lines between them.
   const area = (upper: "p90" | "p75", lower: "p10" | "p25") =>
-    band
-      .map((row, index) => {
-        const [left, right] = [x(row.time), x(bandEnds[index]!)];
-        return `M${left} ${y(row[upper])}H${right}V${y(row[lower])}H${left}Z`;
+    runs
+      .map((run) => {
+        const top = run.map((i) => `${y(band[i]![upper])}H${x(bandEnds[i]!)}`);
+        const bottom = run.toReversed().map((i) => `V${y(band[i]![lower])}H${x(band[i]!.time)}`);
+        return `M${x(band[run[0]!]!.time)} ${top.join("V")}${bottom.join("")}Z`;
       })
       .join("");
   return {
@@ -69,7 +75,10 @@ export function outlookChart(
   };
 }
 
-/** The lowest and highest price of both expected ranges among the hours of one day. */
+/**
+ * The lowest lower and the highest upper end of both expected ranges among the hours of one day.
+ * No hour needs to have this range, and it says nothing about how likely the day stays within it.
+ */
 export function dayRange(band: Price["band"], inDay: (at: number) => boolean) {
   const rows = (band ?? []).filter(({ time }) => inDay(time));
   if (!rows.length) return null;

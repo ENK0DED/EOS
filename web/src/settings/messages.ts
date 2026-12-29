@@ -495,6 +495,7 @@ const settings: Copy = {
     automatic: ["In effect, saved automatically", "Aktiv, wird automatisch gespeichert"],
     unsaved: ["In effect, not saved", "Aktiv, nicht gespeichert"],
     saved: ["Saved", "Gespeichert"],
+    unknown: ["Not known whether saved", "Unklar, ob gespeichert"],
   },
   changes: ["{n} change | {n} changes", "{n} Änderung | {n} Änderungen"],
   changesRegion: ["Changes", "Änderungen"],
@@ -529,13 +530,23 @@ const settings: Copy = {
     "{path} changed on the server after you edited it. Choose which value to use.",
     "{path} wurde auf dem Server geändert, nachdem du den Wert bearbeitet hast. Wähle, welcher Wert gelten soll.",
   ],
-  unseen: [
-    "Wattwerk did not confirm that it replaced the settings, and they could not be read again. Nothing can be changed or saved until then.",
-    "Wattwerk hat nicht bestätigt, dass die Einstellungen ersetzt wurden, und sie ließen sich nicht neu lesen. Bis dahin lässt sich nichts ändern oder speichern.",
+  lock: {
+    unread: [
+      "Wattwerk did not confirm the last change, and the settings could not be read again. Nothing can be changed or saved until then.",
+      "Wattwerk hat die letzte Änderung nicht bestätigt, und die Einstellungen ließen sich nicht neu lesen. Bis dahin lässt sich nichts ändern oder speichern.",
+    ],
+    queued: [
+      "Wattwerk is still working on a change of the settings. You can change and save them when it is done.",
+      "Wattwerk arbeitet noch an einer Änderung der Einstellungen. Du kannst sie ändern und speichern, sobald das fertig ist.",
+    ],
+  },
+  readAgain: [
+    "Wattwerk finished changing the settings. The page shows the ones in effect now. Check them before you save.",
+    "Wattwerk ist mit der Änderung der Einstellungen fertig. Die Seite zeigt die jetzt geltenden. Prüfe sie, bevor du speicherst.",
   ],
   replaced: [
-    "Wattwerk did not confirm that it replaced the settings. The page shows the ones in effect now. Check them before you save.",
-    "Wattwerk hat nicht bestätigt, dass die Einstellungen ersetzt wurden. Die Seite zeigt die jetzt geltenden. Prüfe sie, bevor du speicherst.",
+    "Wattwerk did not confirm the last change. The page shows the settings in effect now. Check them before you save.",
+    "Wattwerk hat die letzte Änderung nicht bestätigt. Die Seite zeigt die jetzt geltenden Einstellungen. Prüfe sie, bevor du speicherst.",
   ],
   keepEdit: ["Keep my change", "Meine Änderung behalten"],
   useServer: ["Use the new value", "Neuen Wert verwenden"],
@@ -865,6 +876,10 @@ const settings: Copy = {
     doneUnknown: [
       "Wattwerk could not check whether settings needed for planning are missing.",
       "Wattwerk konnte nicht prüfen, ob für die Planung nötige Angaben fehlen.",
+    ],
+    openElsewhere: [
+      "Not part of this step and not applied yet:",
+      "Nicht Teil dieses Schritts und noch nicht übernommen:",
     ],
     unknownMissing: [
       "Wattwerk could not check everything, but some settings needed for planning are still missing.",
