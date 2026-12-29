@@ -2073,6 +2073,23 @@ test("a set-up step writes only what it shows and names the other open edits", a
   await page.getByRole("button", { name: "Apply and continue" }).click();
   await expect(steps.locator("[aria-current=step]")).toContainText("Prices");
   expect(writes).toEqual([]);
+  // An edit in a closed section opens it, and the page moves to the field.
+  await page.goto(base + "#/settings/advanced?part=devices");
+  const nested = "devices/batteries/bat1/profile_adjustment";
+  const group = page
+    .locator(`[id="field-devices/batteries/bat1"]`)
+    .getByRole("button", { name: /^BatteryProfileAdjustment/ });
+  await group.click();
+  const field = page.locator(`[id="field-${nested}/nominal_capacity_wh"] input[type=text]`);
+  await field.fill("9000");
+  await field.press("Tab");
+  await page.goto(base + "#/settings/setup");
+  await steps.getByRole("button", { name: /Prices/ }).click();
+  await open.getByRole("link", { name: /bat1/ }).click();
+  await expect(field).toHaveValue("9000");
+  await expect(field).toBeFocused();
+  await expect(field).toBeInViewport();
+  await page.goto(base + "#/settings/setup");
   // The edit is still there, one click away.
   await open.getByRole("link", { name: "Consumption forecast: Token" }).click();
   await expect(token).toHaveValue("mine");

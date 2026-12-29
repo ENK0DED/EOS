@@ -356,6 +356,18 @@ function leave() {
   if (target) void router.push(target);
 }
 
+// A link to a field moves to it. The sections around it open by themselves.
+watch(
+  () => route.query.path,
+  async (path) => {
+    if (typeof path !== "string") return;
+    await nextTick();
+    const field = document.getElementById("field-" + path);
+    field?.querySelector<HTMLElement>("input, textarea, button")?.focus();
+  },
+  { immediate: true, flush: "post" },
+);
+
 const parts = computed(() => Object.keys(root.props ?? {}));
 const part = computed(() => {
   const requested = route.query.part;
