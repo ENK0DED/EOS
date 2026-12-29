@@ -28,8 +28,16 @@ check counts only with a decoded value, or with the server's own problem documen
 key. After an empty answer or a page of a proxy nothing is written and your edit stays. A write
 is refused only if the server says so in a problem document with status 4xx. After any other
 failure the page reads the settings again, and a change that took effect still waits for **Save**.
-After a restore or reset without an answer nothing can be changed or saved until all settings
-have been read again.
+If they cannot be read, or after a restore or reset without an answer, nothing can be changed or
+saved until all settings have been read again. An Apply, a save, a restore and a reset lock the
+form, **Discard** and the setup steps until their last read has ended.
+
+Whether the settings are saved is what the server says: `GET /v1/runtime` tells with
+`settings_saved` whether the file holds the settings in effect, and with `settings_pending`
+whether the server still works on a change, also one whose browser is gone. The form stays locked
+while a change is pending and opens after the settings were read once more. An older server tells
+neither. The page then knows only its own changes, and says that it is not known whether the
+settings are saved until it has saved them itself.
 A server without `ETag` leaves a short gap between the check and the write.
 A stored secret stays hidden. A replacement stays in its field until it is applied, the reason
 for a refused one is not shown, and the `ETag` tells whether somebody else replaced it, also

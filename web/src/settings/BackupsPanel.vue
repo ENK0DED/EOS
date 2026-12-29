@@ -12,7 +12,7 @@ import ConfirmDialog from "@/components/ConfirmDialog.vue";
 const props = defineProps<{ pending: number; disabled?: boolean }>();
 const emit = defineEmits<{ save: []; reset: []; revert: [id: string] }>();
 const { t } = useI18n();
-const { read, config, unsaved } = useHome();
+const { read, config, saved } = useHome();
 const { stamp } = useFormat();
 
 const backups = shallowRef<ConfigBackups | null>(null);
@@ -56,8 +56,8 @@ defineExpose({ load });
       <p v-if="file" class="muted">
         {{ t("settings.file.path") }} <span class="wrap-anywhere text-foreground">{{ file }}</span>
       </p>
-      <p :class="unsaved ? 'callout' : 'hint'" role="status">
-        {{ unsaved ? t("settings.status.unsaved") : t("settings.status.saved") }}
+      <p :class="saved ? 'hint' : 'callout'" role="status">
+        {{ t(`settings.status.${saved === null ? "unknown" : saved ? "saved" : "unsaved"}`) }}
       </p>
       <div class="actions">
         <Button size="lg" :disabled="disabled || props.pending > 0" @click="emit('save')"

@@ -30,6 +30,7 @@ export {
 } from "./client";
 export {
   type ApiError,
+  isAnswered,
   isApiError,
   isMissingValue,
   isNotFound,

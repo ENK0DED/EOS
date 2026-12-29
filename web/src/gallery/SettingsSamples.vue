@@ -103,10 +103,10 @@ onMounted(() => {
 });
 
 const backups: Record<string, Partial<HomeStore>> = {
-  "no backups": { read: async () => ({}) as never },
+  "no backups": { read: async () => ({}) as never, saved: shallowRef(null) },
   "list not loaded, not saved": {
     read: () => Promise.reject(new Error("The server did not answer.")),
-    unsaved: shallowRef(true),
+    saved: shallowRef(false),
   },
 };
 </script>

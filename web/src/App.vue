@@ -44,7 +44,7 @@ const {
   health,
   refresh,
   busy,
-  unsaved,
+  saved,
   incomplete,
   lastCharts,
   pendingRun,
@@ -93,7 +93,7 @@ watchEffect(() => {
           }"
         >
           <HugeiconsIcon :icon="icon" :stroke-width="2" aria-hidden="true" />{{ t("ui." + name)
-          }}<i v-if="name === 'settings' && unsaved" :aria-label="t('ui.dirty')" />
+          }}<i v-if="name === 'settings' && saved === false" :aria-label="t('ui.dirty')" />
         </RouterLink>
       </nav>
       <div class="tools">

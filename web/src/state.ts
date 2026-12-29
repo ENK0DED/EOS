@@ -5,6 +5,8 @@ import { useI18n } from "vue-i18n";
 import { useDocumentVisibility, useIntervalFn } from "@vueuse/core";
 import {
   api,
+  isApiError,
+  isNotFound,
   isUnreachable,
   type ApiError,
   type Capabilities,
@@ -49,6 +51,9 @@ export function provideHome() {
   };
   useIntervalFn(poll, 30000);
   home.pollOperations(() => visibility.value === "visible");
+  useIntervalFn(() => {
+    if (visibility.value === "visible") void home.unlockSettings();
+  }, 3000);
   const shown = () => {
     if (visibility.value === "visible" && !home.busy.value) void home.refresh();
   };
@@ -77,9 +82,13 @@ export function createHome(t: (key: string) => string) {
   const loading = shallowRef(true);
   const offline = shallowRef(false);
   const busy = shallowRef<string | null>(null);
-  const unsaved = shallowRef(false);
-  /** The settings may have been replaced as a whole without the page having seen the new ones. */
-  const unseen = shallowRef(false);
+  /** Whether the file holds the settings in effect, null while nobody has told. */
+  const saved = shallowRef<boolean | null>(null);
+  /**
+   * Why settings cannot be written now: the server still works on a change (`queued`), or the
+   * page has not read the settings since a change whose outcome it does not know (`unread`).
+   */
+  const settingsLock = shallowRef<"queued" | "unread" | null>(null);
   const error = shallowRef<string | null>(null);
   /** Diagnostic report of the failure above, on servers that keep one. */
   const errorReport = shallowRef<string | null>(null);
@@ -133,6 +142,28 @@ export function createHome(t: (key: string) => string) {
   const freshness = shallowRef(createReadingFreshness());
   let lastFull = 0;
   const lifetime = new AbortController();
+  // An answer counts only if it was asked for after the one that counted last, and after a write.
+  let asked = 0;
+  let heard = 0;
+  /** Whether this server tells if the settings are saved. */
+  let tells = false;
+  const state = Effect.suspend(() => {
+    const turn = ++asked;
+    return api.runtime().pipe(
+      Effect.tap((answer) =>
+        Effect.sync(() => {
+          if (turn <= heard) return;
+          heard = turn;
+          tells = answer.settings_saved !== undefined;
+          if (answer.settings_saved !== undefined) saved.value = answer.settings_saved;
+          // The own write of this tab is pending as well while it lasts.
+          if (busy.value) return;
+          if (answer.settings_pending) settingsLock.value = "queued";
+          else if (settingsLock.value === "queued") settingsLock.value = "unread";
+        }),
+      ),
+    );
+  });
   const describe = (e: ApiError) =>
     isUnreachable(e) ? t("ui.offline") : e._tag === "DecodeError" ? t("ui.failed") : e.message;
   async function read<A>(effect: Effect.Effect<A, ApiError>): Promise<A> {
@@ -141,9 +172,10 @@ export function createHome(t: (key: string) => string) {
     return result.success;
   }
 
-  function applyConfig(next: Config, dirty: boolean) {
+  /** Show settings the server has just sent. */
+  function applyConfig(next: Config) {
+    request?.abort();
     if (JSON.stringify(config.value) !== JSON.stringify(next)) {
-      request?.abort();
       measurements.value = {};
       predictions.value = {};
       statuses.value = {};
@@ -152,33 +184,72 @@ export function createHome(t: (key: string) => string) {
       incomplete.value = true;
     }
     config.value = next;
-    unsaved.value = dirty;
-    unseen.value = false;
     lastFull = 0;
   }
-  async function execute<A>(
-    effect: Effect.Effect<A, ApiError>,
-    action: string,
-  ): Promise<A | undefined> {
+  /** After a write: what follows from it for the file, or what the server says if it does. */
+  async function settingsWritten(inFile: boolean) {
+    heard = asked;
+    saved.value = inFile;
+    const answer = await read(state).catch(() => null);
+    if (answer?.settings_pending) settingsLock.value = "queued";
+  }
+  /**
+   * Read the settings again and end the lock. False while the server still works on a change or
+   * does not answer. The order counts: settings read after "nothing pending" are the ones of now.
+   */
+  async function readSettings(): Promise<boolean> {
+    request?.abort();
+    const answer = await read(state).catch((e: unknown) =>
+      isApiError(e) && isNotFound(e) ? "older" : null,
+    );
+    if (answer === null) return false;
+    if (answer !== "older" && answer.settings_pending) {
+      settingsLock.value = "queued";
+      return false;
+    }
+    const next = await read(api.config()).catch(() => null);
+    if (!next) return false;
+    applyConfig(next);
+    settingsLock.value = null;
+    return true;
+  }
+  /** Whether no change of the settings waits in the server, as far as it tells. */
+  async function settingsIdle(): Promise<boolean> {
+    const answer = await read(state).catch(() => null);
+    if (answer?.settings_pending) settingsLock.value = "queued";
+    return settingsLock.value === null;
+  }
+  let unlocking = false;
+  async function unlockSettings() {
+    if (!settingsLock.value || busy.value || unlocking) return;
+    unlocking = true;
+    await readSettings();
+    unlocking = false;
+  }
+  /** Keep edits, refreshes and other writes out until the work and its rereads are done. */
+  async function hold<A>(action: string, work: () => Promise<A>): Promise<A | undefined> {
     if (busy.value || lifetime.signal.aborted) return;
     busy.value = action;
     error.value = null;
     errorReport.value = null;
     request?.abort();
     try {
-      const result = await Effect.runPromise(Effect.result(effect), { signal: lifetime.signal });
-      if (Result.isSuccess(result)) return result.success;
-      error.value = describe(result.failure);
-      if (result.failure._tag === "ProblemError") errorReport.value = result.failure.reportId;
-    } catch {
-      if (!lifetime.signal.aborted) error.value = t("ui.failed");
+      return await work();
+    } catch (failure) {
+      if (lifetime.signal.aborted) return;
+      error.value = isApiError(failure) ? describe(failure) : t("ui.failed");
+      if (isApiError(failure) && failure._tag === "ProblemError")
+        errorReport.value = failure.reportId;
     } finally {
       busy.value = null;
     }
   }
+  const execute = <A>(effect: Effect.Effect<A, ApiError>, action: string) =>
+    hold(action, () => read(effect));
   const operations = createOperations({
     busy,
     signal: lifetime.signal,
+    state,
     read,
     execute,
     unconfirmed() {
@@ -215,6 +286,9 @@ export function createHome(t: (key: string) => string) {
       const partial = details.freshness.failures.length > 0;
       const { sameConfig, consistent, cfg, sol, heat, detail, status, meters, forecasts, actions } =
         details;
+      // Somebody else may have saved or changed them since this tab knew.
+      if (!tells && saved.value && JSON.stringify(cfg) !== JSON.stringify(config.value))
+        saved.value = null;
       if (force || !sameConfig) config.value = cfg;
       solution.value = sol;
       thermal.value = heat;
@@ -243,7 +317,7 @@ export function createHome(t: (key: string) => string) {
     now.value = Date.now();
     try {
       const result = await loadSnapshot(
-        api,
+        { ...api, runtime: () => state },
         {
           config: config.value,
           health: health.value,
@@ -300,8 +374,8 @@ export function createHome(t: (key: string) => string) {
     predictions,
     missingProviders,
     busy,
-    unsaved,
-    unseen,
+    saved,
+    settingsLock,
     error,
     errorReport,
     loading,
@@ -324,9 +398,14 @@ export function createHome(t: (key: string) => string) {
     pollOperations: operations.pollWhile,
     refresh,
     execute,
+    hold,
     read,
     run,
     applyConfig,
+    settingsWritten,
+    settingsIdle,
+    readSettings,
+    unlockSettings,
     dispose,
   };
 }
