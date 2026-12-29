@@ -459,14 +459,16 @@ impl Application {
     }
 
     /// Offers the unsaved state to the jobs that save it, for the time of an operation that
-    /// can take long.
+    /// can take long. `changes` tells whether it changes something.
     pub(crate) fn while_offered<R>(
         &mut self,
         scope: Scope,
+        changes: bool,
         operation: impl FnOnce(&mut Self) -> R,
     ) -> R {
         let checkpoint = self.monitor.checkpoint.clone();
-        let offer = checkpoint.open(scope, &mut self.config, &mut self.data.measurement);
+        let measurement = &mut self.data.measurement;
+        let offer = checkpoint.open(scope, changes, &mut self.config, measurement);
         let result = operation(self);
         drop(offer);
         checkpoint.note(&mut self.config, &mut self.data.measurement);
@@ -693,8 +695,9 @@ impl Service for Application {
         let context = self.pins.as_ref().map(Pins::context).unwrap_or_default();
         eos_time::context::with_context(context, || {
             let mut changes = RunChanges::default();
-            let reply =
-                self.while_offered(scope(row), |app| app.dispatch(row, request, &mut changes));
+            let reply = self.while_offered(scope(row), row.0 != "GET", |app| {
+                app.dispatch(row, request, &mut changes)
+            });
             let reply = self.diagnose(reply);
             if row.0 != "GET" && self.pins.is_none() {
                 // Only the compiled operation name. Never include request fields, identifiers or URLs.

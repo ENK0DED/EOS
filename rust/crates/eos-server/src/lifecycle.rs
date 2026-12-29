@@ -121,7 +121,7 @@ fn failed(e: impl std::fmt::Display) -> PyException {
 }
 
 #[derive(Copy, Clone)]
-enum Operation {
+pub(crate) enum Operation {
     Load,
     /// The last operation before the process ends: the predictions, which only the owner can
     /// save, and what else has to be closed on its thread.
@@ -135,7 +135,7 @@ enum Operation {
 }
 
 impl Application {
-    fn perform(&mut self, job: Operation) -> Result<(), PyException> {
+    pub(crate) fn perform(&mut self, job: Operation) -> Result<(), PyException> {
         let context = self
             .pins
             .as_ref()
@@ -148,7 +148,7 @@ impl Application {
                 Operation::Schedule | Operation::Compact => Scope::Everything,
                 _ => Scope::Nothing,
             };
-            let result = self.while_offered(scope, |app| match job {
+            let result = self.while_offered(scope, true, |app| match job {
                 Operation::Load => app.data.stores().load().map_err(failed),
                 Operation::Autosave => app.config.autosave().map_err(failed),
                 Operation::Clear => {
@@ -161,7 +161,9 @@ impl Application {
                     if app.config.autosave().is_err() {
                         app.monitor.saved("configuration", false);
                     }
-                    if app.data.stores().save_measurements().is_err() {
+                    if !app.data.measurement.is_saved()
+                        && app.data.stores().save_measurements().is_err()
+                    {
                         app.monitor.saved("measurements", false);
                     }
                     let result = app.data.stores().save_predictions().map_err(failed);

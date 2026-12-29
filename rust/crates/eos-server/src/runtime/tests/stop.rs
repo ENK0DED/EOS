@@ -345,6 +345,30 @@ async fn periodic_saves_do_not_wait_for_a_prediction_update() {
 }
 
 #[tokio::test]
+async fn the_measurement_file_is_only_written_for_a_change() {
+    use std::os::unix::fs::MetadataExt;
+    let eos = Running::start("measurement-file", LONG, false).await;
+    eos.put_values().await;
+    // Every write replaces the file.
+    let file = || std::fs::metadata(eos.file("measurement.json")).map_or(0, |file| file.ino());
+    let before = file();
+    let read = eos.send("GET", "/v1/config/ems/interval", "").await;
+    assert_eq!(read.0, 200);
+    assert_eq!(file(), before);
+    // The next change saves the measurements first, without waiting for a job.
+    let put = eos.send("PUT", "/v1/config/ems/interval", "608").await;
+    assert_eq!(put.0, 200);
+    assert_eq!(eos.soc_on_disk(), 0.61);
+    // The end of the process has nothing left to write.
+    let saved = file();
+    eos.owner
+        .call(|app| app.perform(lifecycle::Operation::Exit).unwrap())
+        .await
+        .unwrap();
+    assert_eq!(file(), saved);
+}
+
+#[tokio::test]
 async fn the_runtime_tells_whether_the_file_holds_the_settings() {
     let eos = Running::start("settings-saved", LONG, false).await;
     let (interval, file) = ("/v1/config/ems/interval", "/v1/config/file");

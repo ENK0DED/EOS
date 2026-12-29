@@ -87,6 +87,8 @@ struct Offer {
     scope: Option<Scope>,
     configuration: Offered<PendingSave>,
     measurements: Offered<Unsaved>,
+    /// The former offer, so that many reads do not build the same one again.
+    former: Option<Unsaved>,
     /// What the owner still has to note, see [`Checkpoint::note`]. A configuration file that
     /// it does not know counts as an edit of the user.
     written: Option<PendingSave>,
@@ -181,7 +183,9 @@ impl Drop for Open {
         let mut offer = self.0.lock();
         offer.scope = None;
         offer.configuration = Offered::Not;
-        offer.measurements = Offered::Not;
+        if let Offered::Unsaved(save) = std::mem::take(&mut offer.measurements) {
+            offer.former = Some(save);
+        }
         self.0.0.available.send_replace(Available::default());
     }
 }
@@ -232,15 +236,19 @@ impl Checkpoint {
         settings.compare();
     }
 
-    /// Saves the measurements and offers what is unsaved until the result is dropped.
+    /// Offers what is unsaved until the result is dropped. The measurements are saved before
+    /// if the operation changes something (`changes`). In a database only their changes are
+    /// written, so other operations save them, too. The file is written as a whole.
     pub(crate) fn open(
         &self,
         scope: Scope,
+        changes: bool,
         config: &mut ConfigEos,
         measurement: &mut Measurement,
     ) -> Open {
         self.note(config, measurement);
         if scope != Scope::Nothing
+            && (changes || measurement.sequence.db_enabled())
             && !measurement.is_saved()
             && let Some(installed) = self.0.installed.get()
         {
@@ -260,9 +268,10 @@ impl Checkpoint {
         let Some(scope) = offer.scope.filter(|scope| *scope != Scope::Nothing) else {
             return;
         };
+        let former = offer.former.take();
         offer.measurements = match self.0.installed.get() {
             Some(installed) => measurement
-                .unsaved(&installed.fs, Some(&installed.folder))
+                .unsaved(&installed.fs, Some(&installed.folder), former)
                 .into(),
             None => Offered::Not,
         };

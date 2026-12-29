@@ -850,11 +850,17 @@ impl Measurement {
 
     /// What [`Measurement::save`] would add to the saved measurements now. Tell a successful
     /// write with [`Measurement::saved`]. `None` if there is nothing or no place to save.
+    /// `former` is an earlier result, whose changes are taken if none followed.
     ///
     /// # Errors
     ///
     /// Invalid records.
-    pub fn unsaved(&mut self, fs: &Fs, folder: Option<&PyPath>) -> Result<Option<Unsaved>> {
+    pub fn unsaved(
+        &mut self,
+        fs: &Fs,
+        folder: Option<&PyPath>,
+        former: Option<Unsaved>,
+    ) -> Result<Option<Unsaved>> {
         if self.is_saved() {
             return Ok(None);
         }
@@ -874,10 +880,12 @@ impl Measurement {
         let Some(target) = target else {
             return Ok(None);
         };
-        Ok(Some(Unsaved {
-            changes: self.sequence.changes()?,
-            target,
-        }))
+        let former = former.map(|former| former.changes);
+        let changes = match former.filter(|changes| self.sequence.is_current(changes)) {
+            Some(changes) => changes,
+            None => self.sequence.changes()?,
+        };
+        Ok(Some(Unsaved { changes, target }))
     }
 
     /// Notes a successful write of `unsaved`.

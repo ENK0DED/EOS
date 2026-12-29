@@ -12095,9 +12095,12 @@ A save does not wait for a long operation of the worker: not for a provider, not
 adapter that is read or written (Home Assistant, Node-RED, the MQTT service of the
 Supervisor), not for the planning (`eos_server::checkpoint`). Before an operation that can
 wait for the network or plan, the worker saves the changed measurements, so they can be
-saved earlier than in the reference. Then it offers the configuration and the unsaved
-records, again after each setting and reading that an adapter gets and before it publishes
-changed settings. While the operation runs, the periodic jobs and the save of a stop write
+saved earlier than in the reference. Without a database it does so only before an operation
+that changes something, a request other than `GET`, a job or the publication of new
+settings: it has to replace the whole `measurement.json` (`runtime/tests/stop.rs`
+`the_measurement_file_is_only_written_for_a_change`). Then it offers the configuration and
+the unsaved records, again after each setting and reading that an adapter gets and before it
+publishes changed settings. While the operation runs, the periodic jobs and the save of a stop write
 the offer from a thread of their own, a second one writes the cache index. The offer holds
 the data and the target, not the result of an attempt: after a failed write the next save
 tries again. The saver decides at the write whether the configuration file was edited. It

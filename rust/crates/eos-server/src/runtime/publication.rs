@@ -93,7 +93,7 @@ impl Application {
         });
         if settings_changed || changes.adapter_settings || changes.published || edited {
             // Computed settings can ask Home Assistant.
-            self.while_offered(Scope::Everything, |app| {
+            self.while_offered(Scope::Everything, true, |app| {
                 app.publish_snapshot(
                     settings_changed,
                     changes.published,

@@ -843,6 +843,11 @@ impl DataSequence {
         self.revision == self.saved
     }
 
+    /// Whether nothing was changed or deleted since `changes`.
+    pub(crate) fn is_current(&self, changes: &Changes) -> bool {
+        self.revision == changes.revision
+    }
+
     /// The changes since the last save, see [`crate::measurement::Unsaved`].
     pub(crate) fn changes(&mut self) -> Result<Changes> {
         self.order_records();
@@ -877,7 +882,7 @@ impl DataSequence {
     /// Notes that another thread has written `changes`, unless more followed: a later save
     /// then writes them once more.
     pub(crate) fn changes_saved(&mut self, changes: &Changes) {
-        if self.revision != changes.revision {
+        if !self.is_current(changes) {
             return;
         }
         for (ts, record) in &changes.records {
