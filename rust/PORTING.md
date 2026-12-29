@@ -12894,11 +12894,13 @@ server then ends in this order:
 
 That is 55 s at most, below the 60 s that the Home Assistant app gives a stop. These limits
 need a running event loop. If it is blocked, also during the start, a thread of its own
-(`eos_server::watchdog`) ends the process 57 s after the first request to stop, or after the
-server began to end for a restart, with the exit code 124. That is like a kill: it logs and
-saves nothing, a second SIGTERM has no effect, and a second SIGINT still ends the server
-without waiting. SQLite and the files that are replaced as a whole stay valid; a temporary
-file `.wattwerk-*.tmp` can remain.
+(`eos_server::watchdog`) ends the process with the exit code 124: 57 s after the first request
+to stop, and 77 s after a restart was accepted, which includes its save before the answer
+(15 s) and its pause. A stop during a restart gets its own 57 s; what is over first counts.
+The end is like a kill: it logs and saves nothing. A second SIGTERM has no effect. A second
+SIGINT ends the server without waiting, but only while the event loop runs; if it is blocked,
+the process ends with the time of the watchdog. SQLite and the files that are replaced as a
+whole stay valid; a temporary file `.wattwerk-*.tmp` can remain.
 
 Only the save of the predictions waits for the worker, as an update may be changing them. In
 the same 5 s the worker saves the configuration and the measurements once more, for what an
@@ -12930,12 +12932,12 @@ An accepted operation that did not start before the stop answers 503. See
 `the_last_operation_saves_what_came_after_a_save_in_vain`), `tests/stop_limit.rs` with the
 real process, `watchdog.rs` `the_end_leaves_a_valid_database_and_a_complete_file` and
 `eos-ems` `a_run_ends_at_the_next_step_when_the_server_stops`. The parity executable takes the
-limit of the watchdog from `EOS_PARITY_STOP_SECONDS`, for these tests.
-Restart and
-shutdown flush pending automatic edits without rewriting an untouched
-configuration or persisting manual changes. As in the Python recording
-harness, the parity executable disables automatic jobs, including the exit
-flush of settings. The restart test exercises the ordinary process mode. See
+limits of the watchdog from `EOS_PARITY_STOP_SECONDS` and `EOS_PARITY_RESTART_SECONDS`, for
+these tests.
+In the save mode `AUTOMATIC`, a restart and a stop save the settings in use, also over the
+untouched minimum file of a first start, as in the reference. In `MANUAL` the file stays. The
+parity executable runs its background jobs only on request, like the Python recording
+harness, but it saves at its end like the ordinary one. See
 `restart_saves_automatic_settings_only` and
 `probe_readiness_matches_dual_stack_listeners`.
 

@@ -29,6 +29,8 @@ use tokio::{net::TcpListener, sync::watch};
 
 /// The seconds that a stop of the fixture process may take, for tests of the limit.
 const ENV_STOP_SECONDS: &str = "EOS_PARITY_STOP_SECONDS";
+/// The same for a restart.
+const ENV_RESTART_SECONDS: &str = "EOS_PARITY_RESTART_SECONDS";
 
 fn fail(error: impl std::fmt::Display) -> io::Error {
     io::Error::other(error.to_string())
@@ -103,14 +105,19 @@ pub fn main(offline: bool) -> i32 {
 }
 
 async fn serve(args: CliArgs, unknown: Vec<String>, offline: bool) -> io::Result<Exit> {
-    let limit = env::var(ENV_STOP_SECONDS)
-        .ok()
-        .filter(|_| offline)
-        .and_then(|seconds| seconds.parse().ok())
-        .map_or(watchdog::LIMIT, Duration::from_secs);
+    let seconds = |name, default| {
+        let seconds = env::var(name).ok().filter(|_| offline);
+        let seconds = seconds.and_then(|seconds| seconds.parse().ok());
+        seconds.map_or(default, Duration::from_secs)
+    };
+    let defaults = watchdog::Limits::default();
+    let limits = watchdog::Limits {
+        stop: seconds(ENV_STOP_SECONDS, defaults.stop),
+        restart: seconds(ENV_RESTART_SECONDS, defaults.restart),
+    };
     let (stop, stopping) = watch::channel(None);
     let ending = watch::Sender::new(false);
-    let mut forced = watchdog::start(stop.clone(), ending.clone(), limit)?;
+    let mut forced = watchdog::start(stop.clone(), ending.clone(), limits)?;
     let setup = if offline {
         Some(
             SetUp::from_vars(|key| env::var(key).ok())

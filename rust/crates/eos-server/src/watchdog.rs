@@ -11,8 +11,26 @@ use tokio::{
     sync::watch,
 };
 
-/// Below the 60 s that the container settings grant, above the limits of the steps.
-pub(crate) const LIMIT: Duration = Duration::from_secs(57);
+/// The longest times until the process ends.
+#[derive(Clone, Copy)]
+pub(crate) struct Limits {
+    /// After the first request of a stop.
+    pub(crate) stop: Duration,
+    /// After a restart was accepted.
+    pub(crate) restart: Duration,
+}
+
+impl Default for Limits {
+    fn default() -> Self {
+        Self {
+            // Below the 60 s that the container settings grant, above the limits of the steps.
+            stop: Duration::from_secs(57),
+            // In addition the save before the answer (15 s) and the pause after it (5 s), see
+            // [`crate::lifecycle::Limits`].
+            restart: Duration::from_secs(77),
+        }
+    }
+}
 
 /// The exit code of a stop that took too long, the one of `timeout`.
 pub(crate) const EXIT_CODE: i32 = 124;
@@ -22,9 +40,10 @@ pub(crate) const EXIT_CODE: i32 = 124;
 /// stops ends it without waiting: the result becomes `true`. As the first process of a
 /// container (PID 1) Linux would ignore a signal without a handler, also during the start.
 ///
-/// The first request of a stop, or the end of the server for a restart (`ending`), starts the
-/// time `limit`. Then the process ends as after a kill: without a message, which could block,
-/// and without a save. SQLite and the files that are replaced as a whole stay valid.
+/// An accepted restart and the first request of a stop, also during a restart, each start their
+/// time of `limits`. When the first one is over, the process ends as after a kill: without a
+/// message, which could block, and without a save. SQLite and the files that are replaced as a
+/// whole stay valid.
 ///
 /// # Errors
 ///
@@ -32,7 +51,7 @@ pub(crate) const EXIT_CODE: i32 = 124;
 pub(crate) fn start(
     stop: watch::Sender<Option<Exit>>,
     ending: watch::Sender<bool>,
-    limit: Duration,
+    limits: Limits,
 ) -> io::Result<watch::Receiver<bool>> {
     let (force, forced) = watch::channel(false);
     let (ready, started) = mpsc::channel();
@@ -61,14 +80,19 @@ pub(crate) fn start(
                 stop.send_replace(Some(Exit::Stop));
             }
         };
-        let (mut stopping, mut ends) = (stop.subscribe(), ending.subscribe());
-        let end = async {
-            // The senders live as long as this thread.
-            tokio::select! {
-                _ = stopping.wait_for(|exit| *exit == Some(Exit::Stop)) => {}
-                _ = ends.wait_for(|ending| *ending) => {}
-            }
+        let after = async |limit, requested: fn(&Exit) -> bool| {
+            // The sender lives as long as this thread.
+            let mut exit = stop.subscribe();
+            let _ = exit
+                .wait_for(|exit| exit.as_ref().is_some_and(requested))
+                .await;
             tokio::time::sleep(limit).await;
+        };
+        let end = async {
+            tokio::select! {
+                () = after(limits.stop, |exit| *exit == Exit::Stop) => {}
+                () = after(limits.restart, |exit| *exit != Exit::Stop) => {}
+            }
             std::process::exit(EXIT_CODE);
         };
         tokio::join!(signals, end);
@@ -97,14 +121,21 @@ fn the_end_leaves_a_valid_database_and_a_complete_file() {
     };
     if let Some(folder) = std::env::var_os(FOLDER) {
         let folder = Path::new(&folder);
-        let stop = watch::Sender::new(Some(Exit::Stop));
-        let limit = Duration::from_millis(400);
-        let _forced = start(stop, watch::Sender::new(false), limit).unwrap();
+        let stop = watch::Sender::new(None);
+        let limits = Limits {
+            stop: Duration::from_millis(400),
+            ..Limits::default()
+        };
+        let _forced = start(stop.clone(), watch::Sender::new(false), limits).unwrap();
         let file = folder.join("state.json");
+        let (written, first) = mpsc::channel();
         thread::spawn(move || {
             for n in 0..=i32::MAX {
                 let state = serde_json::json!({"n": n, "values": vec![n; 20_000]});
                 eos_coremodel::persistence::replace(&file, state.to_string().as_bytes()).unwrap();
+                if n == 0 {
+                    written.send(()).unwrap();
+                }
             }
         });
         let mut db = open(folder);
@@ -127,6 +158,11 @@ fn the_end_leaves_a_valid_database_and_a_complete_file() {
                 Ok(())
             })
             .unwrap();
+            if n == 0 {
+                // The time begins when both have written once.
+                first.recv().unwrap();
+                stop.send_replace(Some(Exit::Stop));
+            }
         }
     }
     for round in 0..5 {
