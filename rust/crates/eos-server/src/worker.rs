@@ -65,7 +65,7 @@ pub(crate) type Completion =
     Arc<dyn Fn(Operation) -> Pin<Box<dyn Future<Output = ()> + Send>> + Send + Sync>;
 
 /// The operation that is answered only when its [`Completion`] has ended.
-const RESTART: &str = "fastapi_admin_server_restart_post";
+pub(crate) const RESTART: &str = "fastapi_admin_server_restart_post";
 
 /// A handle to the shared service. Clones access the same owner.
 pub struct Worker<S> {

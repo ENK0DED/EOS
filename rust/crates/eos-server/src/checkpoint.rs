@@ -10,8 +10,8 @@
 //! The configuration and the measurements are saved independently and can be of different
 //! moments.
 //!
-//! The lock of the offer is held while a part is built or written, and never together with
-//! another one.
+//! The lock of the offer is held while a part is built or written. The one of
+//! [`StoredSettings`] can be taken while another one is held, and takes none itself.
 use eos_config::config::{Autosaved, ConfigEos, PendingSave};
 use eos_core::pathlib::{Fs, PyPath};
 use eos_data::measurement::{Measurement, Unsaved};
@@ -87,6 +87,8 @@ struct Offer {
     scope: Option<Scope>,
     configuration: Offered<PendingSave>,
     measurements: Offered<Unsaved>,
+    /// The former offer, so that many reads do not build the same one again.
+    former: Option<Unsaved>,
     /// What the owner still has to note, see [`Checkpoint::note`]. A configuration file that
     /// it does not know counts as an edit of the user.
     written: Option<PendingSave>,
@@ -143,8 +145,24 @@ struct Installed {
     index: Writer,
 }
 
+/// Whether the configuration file holds the settings that `GET /v1/config` shows. Both are
+/// the texts of the file (`ConfigEos::to_config_json`), compared when one of them changes.
+#[derive(Default)]
+struct StoredSettings {
+    shown: Option<Arc<str>>,
+    stored: Option<Arc<str>>,
+    equal: bool,
+}
+
+impl StoredSettings {
+    fn compare(&mut self) {
+        self.equal = self.shown.is_some() && self.shown == self.stored;
+    }
+}
+
 #[derive(Default)]
 struct Shared {
+    settings: Mutex<StoredSettings>,
     offer: Mutex<Offer>,
     available: watch::Sender<Available>,
     installed: OnceLock<Installed>,
@@ -165,7 +183,9 @@ impl Drop for Open {
         let mut offer = self.0.lock();
         offer.scope = None;
         offer.configuration = Offered::Not;
-        offer.measurements = Offered::Not;
+        if let Offered::Unsaved(save) = std::mem::take(&mut offer.measurements) {
+            offer.former = Some(save);
+        }
         self.0.0.available.send_replace(Available::default());
     }
 }
@@ -191,15 +211,44 @@ impl Checkpoint {
         self.0.offer.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
-    /// Saves the measurements and offers what is unsaved until the result is dropped.
+    fn settings(&self) -> MutexGuard<'_, StoredSettings> {
+        let settings = &self.0.settings;
+        settings.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    /// Whether the configuration file holds the published settings, as this process last
+    /// loaded or wrote it.
+    pub(crate) fn settings_saved(&self) -> bool {
+        self.settings().equal
+    }
+
+    /// The settings that the configuration file holds, `None` if that is not known.
+    pub(crate) fn settings_stored(&self, stored: Option<Arc<str>>) {
+        let mut settings = self.settings();
+        settings.stored = stored;
+        settings.compare();
+    }
+
+    /// The settings that are published now.
+    pub(crate) fn settings_shown(&self, shown: Option<Arc<str>>) {
+        let mut settings = self.settings();
+        settings.shown = shown;
+        settings.compare();
+    }
+
+    /// Offers what is unsaved until the result is dropped. The measurements are saved before
+    /// if the operation changes something (`changes`). In a database only their changes are
+    /// written, so other operations save them, too. The file is written as a whole.
     pub(crate) fn open(
         &self,
         scope: Scope,
+        changes: bool,
         config: &mut ConfigEos,
         measurement: &mut Measurement,
     ) -> Open {
         self.note(config, measurement);
         if scope != Scope::Nothing
+            && (changes || measurement.sequence.db_enabled())
             && !measurement.is_saved()
             && let Some(installed) = self.0.installed.get()
         {
@@ -219,9 +268,10 @@ impl Checkpoint {
         let Some(scope) = offer.scope.filter(|scope| *scope != Scope::Nothing) else {
             return;
         };
+        let former = offer.former.take();
         offer.measurements = match self.0.installed.get() {
             Some(installed) => measurement
-                .unsaved(&installed.fs, Some(&installed.folder))
+                .unsaved(&installed.fs, Some(&installed.folder), former)
                 .into(),
             None => Offered::Not,
         };
@@ -285,6 +335,7 @@ impl Checkpoint {
                     during_write();
                     match save.write() {
                         Ok(Autosaved::Written) => {
+                            self.settings_stored(Some(save.settings().into()));
                             offer.written = offer.configuration.written();
                             Saved::Done
                         }

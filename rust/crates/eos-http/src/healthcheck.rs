@@ -4,7 +4,8 @@
 //! The probe reads the port from the file named by `EOS_HEALTHCHECK_PORT_FILE` and asks
 //! `GET http://127.0.0.1:<port>/v1/health` without a proxy, as urllib does (3 s timeout):
 //! the answer read as `http.client` reads it, the redirects followed as urllib's opener
-//! follows them. Its error texts are those of Python: `KeyError`, `OSError`
+//! follows them. If nothing accepts a connection there, it asks `[::1]`: a server on `::`
+//! accepts only IPv6, and the reference then reports it as unhealthy. Its error texts are those of Python: `KeyError`, `OSError`
 //! (`[Errno n] text: 'path'`), `int()` (`invalid literal ...`, the digit limit),
 //! `UnicodeDecodeError`, `URLError`, `HTTPError`.
 
@@ -124,6 +125,8 @@ fn failed(message: &str) -> Outcome {
 enum Failure {
     /// An exception `main` catches (`KeyError`, `OSError`, `ValueError`): its text.
     Caught(String),
+    /// The same if there is no connection.
+    Unreachable(String),
     /// An exception `main` does not catch (`http.client.HTTPException`): Python ends with
     /// its traceback and status 1; the port writes the class and a text of its own.
     Uncaught(&'static str, String),
@@ -429,16 +432,16 @@ fn open(url: &str) -> Result<Answer, Failure> {
     let target = target(url)?;
     let url_error = |error: &std::io::Error| {
         if error.kind() == std::io::ErrorKind::TimedOut {
-            Failure::Caught("<urlopen error timed out>".to_owned())
+            "<urlopen error timed out>".to_owned()
         } else if error.raw_os_error().is_some() {
-            Failure::Caught(format!("<urlopen error {}>", os_error(error, None)))
+            format!("<urlopen error {}>", os_error(error, None))
         } else {
-            Failure::Caught(format!("<urlopen error {error}>"))
+            format!("<urlopen error {error}>")
         }
     };
     let addresses: Vec<SocketAddr> = (target.address.0.as_str(), target.address.1)
         .to_socket_addrs()
-        .map_err(|error| url_error(&error))?
+        .map_err(|error| Failure::Caught(url_error(&error)))?
         .collect();
     // `socket.create_connection`: each address in turn, the last error raised.
     let mut last = std::io::Error::new(
@@ -455,7 +458,7 @@ fn open(url: &str) -> Result<Answer, Failure> {
             Err(error) => last = error,
         }
     }
-    let mut stream = connected.ok_or_else(|| url_error(&last))?;
+    let mut stream = connected.ok_or_else(|| Failure::Unreachable(url_error(&last)))?;
     let _ = stream.set_read_timeout(Some(TIMEOUT));
     let _ = stream.set_write_timeout(Some(TIMEOUT));
     let request = format!(
@@ -470,7 +473,7 @@ fn open(url: &str) -> Result<Answer, Failure> {
                 .map(|c| u8::try_from(c).unwrap_or(b'?'))
                 .collect::<Vec<u8>>(),
         )
-        .map_err(|error| url_error(&error))?;
+        .map_err(|error| Failure::Caught(url_error(&error)))?;
     let mut reader = BufReader::new(stream);
     loop {
         let (status, reason) = read_status(&mut reader)?;
@@ -593,8 +596,18 @@ fn redirect_target(answer: &Answer, url: &str) -> Result<Option<String>, Failure
 fn get_health(port: u16) -> Result<u16, Failure> {
     let mut url = format!("http://127.0.0.1:{port}/v1/health");
     let mut visited: Option<Vec<(String, u32)>> = None;
+    let mut first = Some(open(&url).or_else(|failure| {
+        let Failure::Unreachable(message) = failure else {
+            return Err(failure);
+        };
+        url = format!("http://[::1]:{port}/v1/health");
+        open(&url).map_err(|failure| match failure {
+            Failure::Unreachable(_) => Failure::Unreachable(message),
+            failure => failure,
+        })
+    }));
     loop {
-        let mut answer = open(&url)?;
+        let mut answer = first.take().unwrap_or_else(|| open(&url))?;
         if (200..300).contains(&answer.status) {
             return Ok(answer.status);
         }
@@ -653,7 +666,7 @@ pub fn main(port_file: Option<&str>) -> Outcome {
             status: i32::from(status != 200),
             stderr: String::new(),
         },
-        Err(Failure::Caught(message)) => failed(&message),
+        Err(Failure::Caught(message) | Failure::Unreachable(message)) => failed(&message),
         Err(Failure::Uncaught(class, text)) => Outcome {
             status: 1,
             stderr: format!("EOS healthcheck failed: http.client.{class}: {text}\n"),

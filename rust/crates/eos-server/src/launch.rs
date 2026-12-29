@@ -20,15 +20,21 @@ use eos_http::{
 use eos_logging::Logger;
 use std::{
     env, io,
+    net::{Ipv4Addr, Ipv6Addr, SocketAddr},
     os::unix::process::CommandExt,
     process::Command,
     sync::Arc,
     time::{Duration, Instant},
 };
-use tokio::{net::TcpListener, sync::watch};
+use tokio::{
+    net::{TcpListener, TcpSocket},
+    sync::watch,
+};
 
 /// The seconds that a stop of the fixture process may take, for tests of the limit.
 const ENV_STOP_SECONDS: &str = "EOS_PARITY_STOP_SECONDS";
+/// The same for a restart.
+const ENV_RESTART_SECONDS: &str = "EOS_PARITY_RESTART_SECONDS";
 
 fn fail(error: impl std::fmt::Display) -> io::Error {
     io::Error::other(error.to_string())
@@ -63,6 +69,10 @@ pub fn main(offline: bool) -> i32 {
         }
         Ok(parsed) => parsed,
     };
+    if let Err(error) = watchdog::hold_terminate() {
+        eprintln!("Wattwerk: {error}");
+        return 1;
+    }
     let result = tokio::runtime::Builder::new_current_thread()
         .enable_all()
         .max_blocking_threads(40)
@@ -74,7 +84,12 @@ pub fn main(offline: bool) -> i32 {
             result
         });
     match result {
-        Ok(Exit::Stop) => 0,
+        Ok(Exit::Stop) => {
+            watchdog::raise_again();
+            0
+        }
+        // uvicorn raises SIGINT again as well, but `uvicorn.run` catches it.
+        Ok(Exit::Interrupt) => 0,
         Ok(Exit::Restart { data, config }) if !offline => {
             // Replace the process after the listener and stores are closed. This
             // also works when the server is PID 1 in an application container.
@@ -103,14 +118,19 @@ pub fn main(offline: bool) -> i32 {
 }
 
 async fn serve(args: CliArgs, unknown: Vec<String>, offline: bool) -> io::Result<Exit> {
-    let limit = env::var(ENV_STOP_SECONDS)
-        .ok()
-        .filter(|_| offline)
-        .and_then(|seconds| seconds.parse().ok())
-        .map_or(watchdog::LIMIT, Duration::from_secs);
+    let seconds = |name, default| {
+        let seconds = env::var(name).ok().filter(|_| offline);
+        let seconds = seconds.and_then(|seconds| seconds.parse().ok());
+        seconds.map_or(default, Duration::from_secs)
+    };
+    let defaults = watchdog::Limits::default();
+    let limits = watchdog::Limits {
+        stop: seconds(ENV_STOP_SECONDS, defaults.stop),
+        restart: seconds(ENV_RESTART_SECONDS, defaults.restart),
+    };
     let (stop, stopping) = watch::channel(None);
     let ending = watch::Sender::new(false);
-    let mut forced = watchdog::start(stop.clone(), ending.clone(), limit)?;
+    let mut forced = watchdog::start(stop.clone(), ending.clone(), limits)?;
     let setup = if offline {
         Some(
             SetUp::from_vars(|key| env::var(key).ok())
@@ -285,7 +305,7 @@ impl Server {
             monitor.set("probe_bound", serde_json::json!(loopback));
             wire::serve_listeners(Arc::new(app), listeners, config, async {
                 tokio::select! {
-                    _ = self.stopping.wait_for(|exit| *exit == Some(Exit::Stop)) => {}
+                    _ = self.stopping.wait_for(|exit| exit.as_ref().is_some_and(Exit::is_stop)) => {}
                     () = monitor.restart_due() => {}
                 }
                 self.ending.send_replace(true);
@@ -307,32 +327,42 @@ impl Server {
     }
 }
 
-// The packaged probe always uses 127.0.0.1. A wildcard IPv6 listener
-// receives it only when the operating system enabled dual-stack service.
+// The packaged probe asks 127.0.0.1 and then ::1.
 fn accepts_probe(listener: &TcpListener) -> bool {
-    use std::net::{IpAddr, Ipv4Addr};
-    match listener.local_addr().map(|addr| addr.ip()) {
-        Ok(IpAddr::V4(ip)) => ip.is_unspecified() || ip == Ipv4Addr::LOCALHOST,
-        Ok(IpAddr::V6(ip)) => {
-            (ip.is_unspecified() || ip.to_ipv4_mapped() == Some(Ipv4Addr::LOCALHOST))
-                && matches!(socket2::SockRef::from(listener).only_v6(), Ok(false))
-        }
-        Err(_) => false,
-    }
+    listener.local_addr().is_ok_and(|addr| {
+        let ip = addr.ip();
+        ip.is_unspecified() || ip == Ipv4Addr::LOCALHOST || ip == Ipv6Addr::LOCALHOST
+    })
 }
 
 #[tokio::test]
-async fn probe_readiness_matches_dual_stack_listeners() {
-    for only_v6 in [true, false] {
-        let Ok(socket) = tokio::net::TcpSocket::new_v6() else {
-            return;
-        };
-        socket2::SockRef::from(&socket)
-            .set_only_v6(only_v6)
-            .unwrap();
-        socket.bind("[::]:0".parse().unwrap()).unwrap();
-        assert_eq!(accepts_probe(&socket.listen(1).unwrap()), !only_v6);
+async fn an_ipv6_listener_accepts_ipv6_only_and_the_probe() {
+    // A system without IPv6 has nothing to check.
+    if std::net::TcpListener::bind("[::1]:0").is_err() {
+        return;
     }
+    for host in ["::1", "::"] {
+        let (listeners, port) = bind_host(host, 0).await.unwrap();
+        assert_eq!(listeners.len(), 1);
+        assert!(socket2::SockRef::from(&listeners[0]).only_v6().unwrap());
+        assert!(accepts_probe(&listeners[0]));
+        assert!(std::net::TcpStream::connect(("127.0.0.1", port)).is_err());
+        std::net::TcpStream::connect(("::1", port)).unwrap();
+    }
+}
+
+/// Like `TcpListener::bind`, but an IPv6 address accepts IPv6 connections only, as in uvicorn.
+fn listen_on(addr: SocketAddr) -> io::Result<TcpListener> {
+    let socket = if addr.is_ipv6() {
+        let socket = TcpSocket::new_v6()?;
+        socket2::SockRef::from(&socket).set_only_v6(true)?;
+        socket
+    } else {
+        TcpSocket::new_v4()?
+    };
+    socket.set_reuseaddr(true)?;
+    socket.bind(addr)?;
+    socket.listen(1024)
 }
 
 async fn bind_host(host: &str, mut port: u16) -> io::Result<(Vec<TcpListener>, u16)> {
@@ -343,7 +373,7 @@ async fn bind_host(host: &str, mut port: u16) -> io::Result<(Vec<TcpListener>, u
         if !seen.insert(addr) {
             continue;
         }
-        let listener = match TcpListener::bind(addr).await {
+        let listener = match listen_on(addr) {
             Ok(listener) => listener,
             Err(e)
                 if matches!(

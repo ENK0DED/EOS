@@ -3,6 +3,7 @@
 import argparse
 import json
 import os
+import signal
 import socket
 import subprocess
 import tempfile
@@ -97,7 +98,8 @@ def smoke(context: Path, binary: Path, data: Path) -> None:
             if json.loads(request(port, "GET", path)) != changed:
                 raise RuntimeError("Saved interval lost during restart")
             request(port, "POST", "/v1/admin/server/shutdown")
-            if server.wait(timeout=15) != 0:
+            # Started directly, it ends by the signal, as the parent of the process sees it.
+            if server.wait(timeout=15) != -signal.SIGTERM:
                 raise RuntimeError(f"Shutdown failed with {server.returncode}")
         finally:
             if server.poll() is None:

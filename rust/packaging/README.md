@@ -79,7 +79,8 @@ Open `http://127.0.0.1:8513/`. The server and health probe use UID and GID
 volume while stopped, including `/data/config/EOS.config.json`, user profiles
 and databases. Keep the data path under `/data` when importing settings.
 The probe runs `wattwerk --healthcheck` using the port the server writes to
-`/data/health-port`. The app uses one listener on container port 8503.
+`/data/health-port`. It asks 127.0.0.1 and, if nothing listens there, `::1`: with the host `::`
+the server accepts IPv6 connections only. The app uses one listener on container port 8503.
 
 ### Announce the server on the local network
 

@@ -20,6 +20,11 @@ use tokio::sync::watch;
 /// The one operation that is accepted while the server stops: it replaces a restart.
 const SHUTDOWN: &str = "fastapi_admin_server_shutdown_post";
 
+/// Whether a request changes, restores, resets or saves settings. A restart saves them, too.
+fn is_settings_request(row: &RouteRow) -> bool {
+    row.0 != "GET" && row.1.starts_with("/v1/config") || row.2 == crate::worker::RESTART
+}
+
 #[derive(Default)]
 struct State {
     status: Value,
@@ -32,6 +37,8 @@ struct State {
     /// The server has stopped: accepted operations that did not start are refused.
     stopped: bool,
     revision: u64,
+    /// The accepted requests that change or save settings and have not ended.
+    settings_requests: usize,
 }
 
 enum AdapterPhase {
@@ -191,6 +198,9 @@ impl Monitor {
         let mut value = state.status.clone();
         value["draining"] = json!(state.draining);
         value["queued"] = json!(queued);
+        // Both of the same moment: an operation publishes its settings before it ends.
+        value["settings_pending"] = json!(state.settings_requests > 0);
+        value["settings_saved"] = json!(self.checkpoint.settings_saved());
         value["operations"] = json!(state.operations.iter().rev().take(16).collect::<Vec<_>>());
         let manager = state.scheduler.upgrade();
         let times = state.times.clone();
@@ -231,10 +241,13 @@ impl Monitor {
             ) => Some(path),
             _ => None,
         };
+        let settings = is_settings_request(row);
+        state.settings_requests += usize::from(settings);
         Ok(Operation {
             monitor: self.clone(),
             id,
             label,
+            settings,
             active: false,
             succeeded: false,
         })
@@ -246,6 +259,7 @@ impl Monitor {
             monitor: self.clone(),
             id: None,
             label: Some("scheduled"),
+            settings: false,
             active: false,
             succeeded: false,
         };
@@ -306,6 +320,8 @@ pub(crate) struct Operation {
     monitor: Monitor,
     id: Option<String>,
     label: Option<&'static str>,
+    /// Counted in [`State::settings_requests`].
+    settings: bool,
     active: bool,
     succeeded: bool,
 }
@@ -349,10 +365,11 @@ impl Operation {
 
 impl Drop for Operation {
     fn drop(&mut self) {
-        if !self.active && self.id.is_none() {
+        if !self.active && self.id.is_none() && !self.settings {
             return;
         }
         let mut state = self.monitor.lock();
+        state.settings_requests -= usize::from(self.settings);
         if self.active {
             state.status["running"] = Value::Null;
             // Only the owner has an active operation, and only one.

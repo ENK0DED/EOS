@@ -5,26 +5,79 @@
 //! during the start. A thread with an event loop of its own waits for the signals and ends the
 //! process when its time is over.
 use crate::lifecycle::Exit;
+use nix::sys::{
+    signal::{SigSet, Signal},
+    signalfd::{SfdFlags, SignalFd},
+};
 use std::{io, sync::mpsc, thread, time::Duration};
 use tokio::{
+    io::unix::AsyncFd,
     signal::unix::{SignalKind, signal},
     sync::watch,
 };
 
-/// Below the 60 s that the container settings grant, above the limits of the steps.
-pub(crate) const LIMIT: Duration = Duration::from_secs(57);
+/// The longest times until the process ends.
+#[derive(Clone, Copy)]
+pub(crate) struct Limits {
+    /// After the first request of a stop.
+    pub(crate) stop: Duration,
+    /// After a restart was accepted.
+    pub(crate) restart: Duration,
+}
+
+impl Default for Limits {
+    fn default() -> Self {
+        Self {
+            // Below the 60 s that the container settings grant, above the limits of the steps.
+            stop: Duration::from_secs(57),
+            // In addition the save before the answer (15 s) and the pause after it (5 s), see
+            // [`crate::lifecycle::Limits`].
+            restart: Duration::from_secs(77),
+        }
+    }
+}
 
 /// The exit code of a stop that took too long, the one of `timeout`.
 pub(crate) const EXIT_CODE: i32 = 124;
 
+fn terminate() -> SigSet {
+    let mut signals = SigSet::empty();
+    signals.add(Signal::SIGTERM);
+    signals
+}
+
+/// Keeps SIGTERM pending until the thread of [`start`] reads it, instead of a handler: then
+/// [`raise_again`] can still end the process with it. Call it before other threads start, they
+/// take it over. So does the process of a restart, which misses no signal.
+///
+/// # Errors
+///
+/// Those of `pthread_sigmask`.
+pub(crate) fn hold_terminate() -> io::Result<()> {
+    Ok(terminate().thread_block()?)
+}
+
+/// uvicorn raises the signal of a stop again when the server has ended, and
+/// `POST /v1/admin/server/shutdown` sends SIGTERM to its own process: the parent sees a process
+/// that SIGTERM ended (143 in a shell). Does not return then. Returns as the first process of a
+/// container, which Linux does not end by a signal without a handler, and which ends with 0
+/// (`end_main_process_on_stop`).
+pub(crate) fn raise_again() {
+    if std::process::id() != 1 && nix::sys::signal::raise(Signal::SIGTERM).is_ok() {
+        // The signal waits for this thread alone.
+        let _ = terminate().thread_unblock();
+    }
+}
+
 /// uvicorn's `handle_exit` for the whole life of the process: SIGTERM and SIGINT stop the
 /// server, also instead of a requested restart (`cancel_restart_on_stop`). SIGINT while it
 /// stops ends it without waiting: the result becomes `true`. As the first process of a
-/// container (PID 1) Linux would ignore a signal without a handler, also during the start.
+/// container (PID 1) Linux would ignore a signal that nobody waits for, also during the start.
 ///
-/// The first request of a stop, or the end of the server for a restart (`ending`), starts the
-/// time `limit`. Then the process ends as after a kill: without a message, which could block,
-/// and without a save. SQLite and the files that are replaced as a whole stay valid.
+/// An accepted restart and the first request of a stop, also during a restart, each start their
+/// time of `limits`. When the first one is over, the process ends as after a kill: without a
+/// message, which could block, and without a save. SQLite and the files that are replaced as a
+/// whole stay valid.
 ///
 /// # Errors
 ///
@@ -32,17 +85,19 @@ pub(crate) const EXIT_CODE: i32 = 124;
 pub(crate) fn start(
     stop: watch::Sender<Option<Exit>>,
     ending: watch::Sender<bool>,
-    limit: Duration,
+    limits: Limits,
 ) -> io::Result<watch::Receiver<bool>> {
     let (force, forced) = watch::channel(false);
     let (ready, started) = mpsc::channel();
     let watch = async move {
+        let flags = SfdFlags::SFD_NONBLOCK | SfdFlags::SFD_CLOEXEC;
+        let terminated = SignalFd::with_flags(&terminate(), flags).map_err(io::Error::from);
         let handlers = (
-            signal(SignalKind::terminate()),
+            terminated.and_then(AsyncFd::new),
             signal(SignalKind::interrupt()),
         );
-        let (mut terminate, mut interrupt) = match handlers {
-            (Ok(terminate), Ok(interrupt)) => (terminate, interrupt),
+        let (terminated, mut interrupt) = match handlers {
+            (Ok(terminated), Ok(interrupt)) => (terminated, interrupt),
             (Err(error), _) | (_, Err(error)) => {
                 let _ = ready.send(Err(error));
                 return;
@@ -52,23 +107,33 @@ pub(crate) fn start(
         let signals = async {
             loop {
                 let interrupted = tokio::select! {
-                    _ = terminate.recv() => false,
+                    () = received(&terminated) => false,
                     _ = interrupt.recv() => true,
                 };
-                if interrupted && (*ending.borrow() || *stop.borrow() == Some(Exit::Stop)) {
+                let stops = stop.borrow().as_ref().is_some_and(Exit::is_stop);
+                if interrupted && (*ending.borrow() || stops) {
                     force.send_replace(true);
                 }
-                stop.send_replace(Some(Exit::Stop));
+                if !interrupted {
+                    stop.send_replace(Some(Exit::Stop));
+                } else if !stops {
+                    stop.send_replace(Some(Exit::Interrupt));
+                }
             }
         };
-        let (mut stopping, mut ends) = (stop.subscribe(), ending.subscribe());
-        let end = async {
-            // The senders live as long as this thread.
-            tokio::select! {
-                _ = stopping.wait_for(|exit| *exit == Some(Exit::Stop)) => {}
-                _ = ends.wait_for(|ending| *ending) => {}
-            }
+        let after = async |limit, requested: fn(&Exit) -> bool| {
+            // The sender lives as long as this thread.
+            let mut exit = stop.subscribe();
+            let _ = exit
+                .wait_for(|exit| exit.as_ref().is_some_and(requested))
+                .await;
             tokio::time::sleep(limit).await;
+        };
+        let end = async {
+            tokio::select! {
+                () = after(limits.stop, Exit::is_stop) => {}
+                () = after(limits.restart, |exit| !exit.is_stop()) => {}
+            }
             std::process::exit(EXIT_CODE);
         };
         tokio::join!(signals, end);
@@ -85,6 +150,17 @@ pub(crate) fn start(
     Ok(forced)
 }
 
+/// Waits for the next SIGTERM.
+async fn received(terminated: &AsyncFd<SignalFd>) {
+    while let Ok(mut ready) = terminated.readable().await {
+        if let Ok(Some(_)) = terminated.get_ref().read_signal() {
+            return;
+        }
+        ready.clear_ready();
+    }
+    std::future::pending().await
+}
+
 /// Runs the writes in a child process, which this function also is.
 #[test]
 fn the_end_leaves_a_valid_database_and_a_complete_file() {
@@ -97,14 +173,21 @@ fn the_end_leaves_a_valid_database_and_a_complete_file() {
     };
     if let Some(folder) = std::env::var_os(FOLDER) {
         let folder = Path::new(&folder);
-        let stop = watch::Sender::new(Some(Exit::Stop));
-        let limit = Duration::from_millis(400);
-        let _forced = start(stop, watch::Sender::new(false), limit).unwrap();
+        let stop = watch::Sender::new(None);
+        let limits = Limits {
+            stop: Duration::from_millis(400),
+            ..Limits::default()
+        };
+        let _forced = start(stop.clone(), watch::Sender::new(false), limits).unwrap();
         let file = folder.join("state.json");
+        let (written, first) = mpsc::channel();
         thread::spawn(move || {
             for n in 0..=i32::MAX {
                 let state = serde_json::json!({"n": n, "values": vec![n; 20_000]});
                 eos_coremodel::persistence::replace(&file, state.to_string().as_bytes()).unwrap();
+                if n == 0 {
+                    written.send(()).unwrap();
+                }
             }
         });
         let mut db = open(folder);
@@ -127,6 +210,11 @@ fn the_end_leaves_a_valid_database_and_a_complete_file() {
                 Ok(())
             })
             .unwrap();
+            if n == 0 {
+                // The time begins when both have written once.
+                first.recv().unwrap();
+                stop.send_replace(Some(Exit::Stop));
+            }
         }
     }
     for round in 0..5 {

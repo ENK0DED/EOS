@@ -1216,7 +1216,7 @@ fn unsaved_changes_are_added_to_what_is_saved() -> TestResult {
             set(&mut m, hour, hour.into())?;
         }
         assert!(m.save(&fs, Some(&folder))?);
-        assert!(m.unsaved(&fs, Some(&folder))?.is_none());
+        assert!(m.unsaved(&fs, Some(&folder), None)?.is_none());
         set(&mut m, 2, 20.0)?;
         set(&mut m, 0, 10.0)?;
         assert_eq!(
@@ -1224,18 +1224,20 @@ fn unsaved_changes_are_added_to_what_is_saved() -> TestResult {
                 .delete_by_datetime(Some(&at(3)?), Some(&at(4)?))?,
             1
         );
-        let write = |m: &mut Measurement| {
-            let unsaved = m.unsaved(&fs, Some(&folder)).unwrap().unwrap();
+        let write = |m: &mut Measurement, former| {
+            let unsaved = m.unsaved(&fs, Some(&folder), former).unwrap().unwrap();
             let result = std::thread::scope(|s| s.spawn(|| unsaved.write()).join().unwrap());
             (unsaved, result)
         };
-        let (first, result) = write(&mut m);
+        let (first, result) = write(&mut m, None);
+        result?;
+        let (first, result) = write(&mut m, Some(first));
         result?;
         // A change after it is not saved yet.
         set(&mut m, 5, 50.0)?;
         m.saved(&first);
         assert!(!m.is_saved());
-        let (second, result) = write(&mut m);
+        let (second, result) = write(&mut m, Some(first));
         result?;
         m.saved(&second);
         assert!(m.is_saved());
@@ -1251,7 +1253,7 @@ fn unsaved_changes_are_added_to_what_is_saved() -> TestResult {
             // Without the saved records there is nothing to add to.
             set(&mut m, 6, 60.0)?;
             std::fs::remove_file(&path)?;
-            assert!(write(&mut m).1.is_err());
+            assert!(write(&mut m, None).1.is_err());
             assert!(!path.exists());
             cold
         };

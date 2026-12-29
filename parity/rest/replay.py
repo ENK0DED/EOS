@@ -395,7 +395,7 @@ def replay_case(
         f"start: {item}"
         for item in _files_difference(document["startup"]["files"], {}, files, shown_root)
     ]
-    ended = False
+    ended = restarted = False
     last_files: dict[str, Any] = {}
     values: dict[str, str] = {}
     tags = fmt.EntityTags()
@@ -412,6 +412,7 @@ def replay_case(
                 report.append((label, False))
             break
         ended = exchange["ends_server"]
+        restarted = ended and exchange["request"]["target"] == "/v1/admin/server/restart"
         differences = [
             f"{label}: {item}"
             for item in _compare_response(exchange, status, headers, body, shown_root, values)
@@ -431,7 +432,7 @@ def replay_case(
             report.append((label, not differences))
     if process is not None:
         expected = {**last_files, **document["shutdown"]["files"]}
-        problems += _end_problems(process, ended, expected, files, watch, root)
+        problems += _end_problems(process, (ended, restarted), expected, files, watch, root)
     if problems:
         problems.append(f"attempted {attempted} of {len(document['exchanges'])} requests")
     return problems
@@ -439,7 +440,7 @@ def replay_case(
 
 def _end_problems(
     process: subprocess.Popen[bytes],
-    ended: bool,
+    requested: tuple[bool, bool],
     expected: dict[str, Any],
     files: dict[str, Any],
     watch: tuple[str, ...],
@@ -447,11 +448,13 @@ def _end_problems(
 ) -> list[str]:
     """End the server (unless its last exchange ended it) and compare its end.
 
-    ``files`` are the watched files before, ``expected`` those it writes at its end.
+    ``requested``: whether its last exchange ended it, and whether by a restart. ``files`` are
+    the watched files before, ``expected`` those it writes at its end.
 
-    A server that a request ended must exit with status 0; one ended by ``SIGTERM`` with
-    0 or by the signal (``-15``, or ``143`` from a shell that ran it).
+    A server that a restart ended must exit with status 0; one ended by ``SIGTERM`` or by the
+    shutdown endpoint with 0 or by the signal (``-15``, or ``143`` from a shell that ran it).
     """
+    ended, restarted = requested
     problems = []
     if not ended:
         if process.poll() is not None:
@@ -464,7 +467,7 @@ def _end_problems(
         process.kill()
         process.wait()
         return problems
-    allowed = (0,) if ended else (0, -signal.SIGTERM, 128 + signal.SIGTERM)
+    allowed = (0,) if restarted else (0, -signal.SIGTERM, 128 + signal.SIGTERM)
     if process.returncode not in allowed and not problems:
         problems.append(f"end: exit status {process.returncode}, expected one of {list(allowed)}")
     after = scenario_module.snapshot(root, watch)

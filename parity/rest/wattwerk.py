@@ -298,6 +298,8 @@ def _runtime(document: dict[str, Any]) -> None:
                 "dashboard",
                 "writable",
                 "save_failed",
+                "settings_saved",
+                "settings_pending",
             ),
             flag,
         ),

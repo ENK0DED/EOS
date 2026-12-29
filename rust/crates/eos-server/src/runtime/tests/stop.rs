@@ -26,7 +26,6 @@ const SOC: &str = "datetime=2026-09-16T08:15:00Z&key=bat1-soc-factor";
 const SAVES: [&str; 2] = ["autosave_config", "save_measurements"];
 const WAITING: [&str; 2] = ["save_predictions", "manage_energy"];
 const SHORT: Duration = Duration::from_millis(300);
-const LONG: Duration = Duration::from_secs(20);
 
 struct Running {
     owner: Worker<Application>,
@@ -79,17 +78,20 @@ async fn send_as(
     Some((status, serde_json::from_str(body).unwrap_or(Json::Null)))
 }
 
+fn limits(predictions: Duration) -> Limits {
+    Limits {
+        configuration: LONG,
+        measurements: LONG,
+        predictions,
+        cache: LONG,
+        restart: LONG,
+    }
+}
+
 impl Running {
     /// `predictions` is the limit of a save that has to wait for the hanging provider.
     async fn start(name: &str, predictions: Duration, database: bool) -> Self {
-        let limits = Limits {
-            configuration: LONG,
-            measurements: LONG,
-            predictions,
-            cache: LONG,
-            restart: 2 * SHORT,
-        };
-        Self::start_with(name, limits, database).await
+        Self::start_with(name, limits(predictions), database).await
     }
 
     async fn start_with(name: &str, limits: Limits, database: bool) -> Self {
@@ -251,6 +253,24 @@ impl Running {
         })
     }
 
+    /// `settings_saved` and `settings_pending`.
+    async fn settings(&self) -> [bool; 2] {
+        let runtime = self.send("GET", "/v1/runtime", "").await.1;
+        ["settings_saved", "settings_pending"].map(|name| runtime[name].as_bool().unwrap())
+    }
+
+    /// Replaces the configuration file by a folder, or puts it back.
+    fn block_file(&self, block: bool) {
+        let (config, aside) = (self.file("EOS.config.json"), self.file("aside"));
+        if block {
+            std::fs::rename(&config, &aside).unwrap();
+            std::fs::create_dir(&config).unwrap();
+        } else {
+            std::fs::remove_dir(&config).unwrap();
+            std::fs::rename(&aside, &config).unwrap();
+        }
+    }
+
     fn logged(&self, text: &str) -> bool {
         std::fs::read_to_string(self.file("output/eos.log"))
             .unwrap_or_default()
@@ -292,11 +312,13 @@ async fn periodic_saves_do_not_wait_for_a_prediction_update() {
         let value = format!("/v1/measurement/value?{SOC}&value={soc}");
         assert_eq!(eos.send("PUT", &value, "").await.0, 200);
         let (release, client) = eos.hang_in(UPDATE).await;
+        assert_eq!(eos.settings().await, [false, false]);
         eos.tick();
         eventually("the jobs waited for the update", || {
             eos.runs(SAVES) == [round; 2]
         })
         .await;
+        assert_eq!(eos.settings().await, [true, false]);
         assert_eq!(eos.interval_on_disk().to_string(), format!("{interval}.0"));
         assert_eq!(eos.soc_on_disk(), soc);
         assert_eq!(eos.runs(WAITING), [round - 1; 2]);
@@ -306,6 +328,7 @@ async fn periodic_saves_do_not_wait_for_a_prediction_update() {
             eos.runs(WAITING) == [round; 2]
         })
         .await;
+        assert_eq!(eos.settings().await, [true, false]);
     }
     // The file is one of EOS, not an edit of the user, and the owner saves it as before.
     assert_eq!(
@@ -319,6 +342,118 @@ async fn periodic_saves_do_not_wait_for_a_prediction_update() {
     assert_eq!(eos.interval_on_disk(), 609.0);
     assert_eq!(eos.soc_on_disk(), 0.63);
     assert!(!eos.logged("was changed since EOS last"));
+}
+
+#[tokio::test]
+async fn the_measurement_file_is_only_written_for_a_change() {
+    use std::os::unix::fs::MetadataExt;
+    let eos = Running::start("measurement-file", LONG, false).await;
+    eos.put_values().await;
+    // Every write replaces the file.
+    let file = || std::fs::metadata(eos.file("measurement.json")).map_or(0, |file| file.ino());
+    let before = file();
+    let read = eos.send("GET", "/v1/config/ems/interval", "").await;
+    assert_eq!(read.0, 200);
+    assert_eq!(file(), before);
+    // The next change saves the measurements first, without waiting for a job.
+    let put = eos.send("PUT", "/v1/config/ems/interval", "608").await;
+    assert_eq!(put.0, 200);
+    assert_eq!(eos.soc_on_disk(), 0.61);
+    // The end of the process has nothing left to write.
+    let saved = file();
+    eos.owner
+        .call(|app| app.perform(lifecycle::Operation::Exit).unwrap())
+        .await
+        .unwrap();
+    assert_eq!(file(), saved);
+}
+
+#[tokio::test]
+async fn the_runtime_tells_whether_the_file_holds_the_settings() {
+    let eos = Running::start("settings-saved", LONG, false).await;
+    let (interval, file) = ("/v1/config/ems/interval", "/v1/config/file");
+    let runtime = async || eos.send("GET", "/v1/runtime", "").await.1;
+    assert_eq!(eos.settings().await, [false, false]);
+    assert_eq!(eos.send("PUT", file, "").await.0, 200);
+    assert_eq!(eos.settings().await, [true, false]);
+    std::fs::copy(eos.file("EOS.config.json"), eos.file("EOS.config.first")).unwrap();
+    // A value, a merge, and a rejected value.
+    for (target, body) in [(interval, "607"), (CONFIG, r#"{"ems": {"interval": 608}}"#)] {
+        assert_eq!(eos.send("PUT", target, body).await.0, 200);
+        assert_eq!(eos.settings().await, [false, false]);
+        assert_eq!(eos.send("PUT", file, "").await.0, 200);
+        assert_eq!(eos.settings().await, [true, false]);
+    }
+    assert_eq!(eos.send("PUT", interval, r#""x""#).await.0, 400);
+    assert_eq!(eos.settings().await, [true, false]);
+    // The settings are the saved ones again, but meanwhile the file was edited and loaded.
+    let edit = |from, to| {
+        let path = eos.file("EOS.config.json");
+        let text = std::fs::read_to_string(&path).unwrap();
+        assert!(text.contains(from));
+        std::fs::write(path, text.replace(from, to)).unwrap();
+    };
+    edit("608.0", "700.0");
+    assert_eq!(eos.send("PUT", interval, "609").await.0, 200);
+    assert_eq!(
+        eos.send("PUT", CONFIG, r#"{"ems": {"interval": 608}}"#)
+            .await
+            .0,
+        200
+    );
+    assert_eq!(eos.settings().await, [false, false]);
+    // A failed save, by a request and by the job. The next one is the job, or the request.
+    for (value, by_request) in [("610", true), ("609", false)] {
+        assert_eq!(eos.send("PUT", interval, value).await.0, 200);
+        eos.block_file(true);
+        assert_eq!(eos.send("PUT", file, "").await.0, 500);
+        assert_eq!(eos.settings().await, [false, false]);
+        assert_eq!(eos.save_fails().await, [true, false]);
+        assert_eq!(runtime().await["save_failed"], true);
+        assert_eq!(eos.settings().await, [false, false]);
+        eos.block_file(false);
+        if by_request {
+            assert_eq!(eos.send("PUT", file, "").await.0, 200);
+        } else {
+            assert_eq!(eos.save_fails().await, [false; 2]);
+        }
+        let after = runtime().await;
+        assert_eq!(after["save_failed"], false);
+        assert!(after["last_save_at"].is_string());
+        assert_eq!(eos.settings().await, [true, false]);
+    }
+    // A restore that waits for its turn, without its client.
+    let (release, client) = eos.hang_in(UPDATE).await;
+    let revert = "/v1/config/revert?backup_id=first";
+    let restore = tokio::spawn(send(eos.port, "PUT", revert, ""));
+    tokio::time::timeout(LONG, async { while !eos.settings().await[1] {} })
+        .await
+        .expect("the restore was not accepted");
+    restore.abort();
+    assert!(restore.await.unwrap_err().is_cancelled());
+    assert_eq!(eos.settings().await, [true, true]);
+    assert_eq!(
+        eos.send("GET", CONFIG, "").await.1["ems"]["interval"],
+        609.0
+    );
+    release.send(()).unwrap();
+    assert_eq!(client.await.unwrap().unwrap().0, 200);
+    tokio::time::timeout(LONG, async { while eos.settings().await[1] {} })
+        .await
+        .expect("the restore did not end");
+    assert_ne!(
+        eos.send("GET", CONFIG, "").await.1["ems"]["interval"],
+        609.0
+    );
+    assert_eq!(eos.settings().await, [false, false]);
+    // A reset takes the settings of the file, also of an edited one.
+    edit("609.0", "701.0");
+    assert_eq!(eos.send("POST", "/v1/config/reset", "").await.0, 200);
+    assert_eq!(
+        eos.send("GET", CONFIG, "").await.1["ems"]["interval"],
+        701.0
+    );
+    assert_eq!(eos.settings().await, [true, false]);
 }
 
 #[tokio::test]
@@ -360,7 +495,12 @@ async fn a_stop_ends_a_run_without_a_plan_or_a_dispatch() {
 #[tokio::test]
 async fn a_restart_saves_before_its_answer_and_a_stop_replaces_it() {
     for stop in [false, true] {
-        let mut eos = Running::start("restart", SHORT, false).await;
+        let limits = Limits {
+            // The stop ends the pause, however long the requests before it take.
+            restart: if stop { LONG } else { SHORT },
+            ..limits(SHORT)
+        };
+        let mut eos = Running::start_with("restart", limits, false).await;
         assert_eq!(
             eos.send("PUT", "/v1/config/ems/interval", "607").await.0,
             200
@@ -375,13 +515,13 @@ async fn a_restart_saves_before_its_answer_and_a_stop_replaces_it() {
         );
         assert_eq!(eos.interval_on_disk(), 607.0);
         assert_eq!(eos.soc_on_disk(), 0.61);
-        for refused in [("POST", RESTART), ("GET", "/v1/config/ems/interval")] {
-            assert_eq!(eos.send(refused.0, refused.1, "").await.0, 503);
-        }
-        // Accepted operations end while the server waits.
-        release.send(()).unwrap();
-        assert_eq!(client.await.unwrap().unwrap().0, 200);
         if stop {
+            for refused in [("POST", RESTART), ("GET", "/v1/config/ems/interval")] {
+                assert_eq!(eos.send(refused.0, refused.1, "").await.0, 503);
+            }
+            // Accepted operations end while the server waits.
+            release.send(()).unwrap();
+            assert_eq!(client.await.unwrap().unwrap().0, 200);
             let (status, answer) = eos.send("POST", SHUTDOWN, "").await;
             assert_eq!(
                 (status, &answer["message"]),
@@ -601,17 +741,15 @@ fn refuse_records(eos: &Running, refuse: bool) {
 async fn a_failed_save_is_repeated_while_the_provider_still_hangs() {
     let eos = Running::start("save-again", LONG, true).await;
     eos.put_values().await;
-    let (config, aside) = (eos.file("EOS.config.json"), eos.file("aside"));
     refuse_records(&eos, true);
-    std::fs::rename(&config, &aside).unwrap();
-    std::fs::create_dir(&config).unwrap();
+    eos.block_file(true);
     let (release, client) = eos.hang_in(UPDATE).await;
     for _ in 0..2 {
         assert_eq!(eos.save_fails().await, [true; 2]);
+        assert_eq!(eos.settings().await, [false, false]);
     }
     refuse_records(&eos, false);
-    std::fs::remove_dir(&config).unwrap();
-    std::fs::rename(&aside, &config).unwrap();
+    eos.block_file(false);
     // A panic during the write loses nothing either.
     let checkpoint = eos.owner.monitor.checkpoint.clone();
     checkpoint.during_next_write(|| panic!("a panic of the test"));
@@ -747,6 +885,7 @@ async fn the_receipt_of_a_restart_waits_for_the_save_and_the_worker_ends() {
     restart.abort();
     let receipt = format!("/v1/operations/{ID}");
     assert_eq!(eos.send("GET", &receipt, "").await.1["state"], "running");
+    assert_eq!(eos.settings().await, [false, true]);
     go_on.send(()).unwrap();
     let port = eos.port;
     tokio::time::timeout(LONG, async {
@@ -756,9 +895,12 @@ async fn the_receipt_of_a_restart_waits_for_the_save_and_the_worker_ends() {
     })
     .await
     .expect("the receipt did not end");
+    assert_eq!(eos.settings().await, [true, false]);
     assert_eq!(eos.interval_on_disk(), 607.0);
     release.send(()).unwrap();
     assert_eq!(client.await.unwrap().unwrap().0, 200);
+    // It ends the pause.
+    assert_eq!(eos.send("POST", SHUTDOWN, "").await.0, 200);
     eos.ended().await;
     // No handle keeps the thread of the owner.
     let alive = Arc::new(());

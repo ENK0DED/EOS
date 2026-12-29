@@ -11850,7 +11850,7 @@ scripted bytes; the requests it receives are recorded too) and
 | Rule | Proof |
 |---|---|
 | The probe reads `EOS_HEALTHCHECK_PORT_FILE` (`KeyError: 'EOS_HEALTHCHECK_PORT_FILE'`), the file as UTF-8 (`[Errno 2] No such file or directory: '<path>'`, `[Errno 21] Is a directory`, the `UnicodeDecodeError` text), `int()` of its text (`invalid literal for int() with base 10: <repr cut to 200 characters>`, the digit limit), a port in 1–65535 (`Invalid server port: <n>`). | `main`: `variable unset`, `no port file`, `port file is a folder`, `not utf-8`, `not a number`, `long text`, `empty file`, `port *`, `too many digits` |
-| It asks `GET http://127.0.0.1:<port>/v1/health` without a proxy, 3 s timeout: 200 is status 0; another success status 1 without text; an error status `HTTP Error <code>: <reason>`; no listener `<urlopen error [Errno 111] Connection refused>`. Every failure prints `EOS healthcheck failed: <error>` to stderr, status 1. | `main`: `healthy*`, `another success`, `not found`, `unavailable`, `nothing listens` |
+| It asks `GET http://127.0.0.1:<port>/v1/health` without a proxy, 3 s timeout (Wattwerk then `[::1]` if there is no connection, `a_server_on_ipv6_alone_is_healthy`; the reference reports a server on `::` as unhealthy): 200 is status 0; another success status 1 without text; an error status `HTTP Error <code>: <reason>`; no listener `<urlopen error [Errno 111] Connection refused>`. Every failure prints `EOS healthcheck failed: <error>` to stderr, status 1. | `main`: `healthy*`, `another success`, `not found`, `unavailable`, `nothing listens` |
 | The answer is read as `http.client` reads it: `100 Continue` answers (with their headers) skipped, the status line split at white space, the status by `int()` in 100–999, the version `HTTP/1.0` or `HTTP/1.x`, the reason as Latin-1 without the blanks around it, then the headers. The status line of the final answer decides (`103` is an `HTTP Error`). | `answers`: `continue *`, `two continues *`, `early hints then ok`, `* reason*`, `http 1.0`, `line feeds only`, `tabs *`, `status *`, `closed *` |
 | Redirects as urllib's opener follows them: 301, 302, 303, 307, 308 with `Location` (else `URI`, the first of each); a scheme other than `http`, `https`, `ftp` or none is `HTTP Error <code>: <reason> - Redirection to url '<url>' is not allowed`; a host without path gets `/`; the target quoted (Latin-1, punctuation safe) and joined to the last URL (`urljoin`), the fragment not asked for; the body of the redirect read (by length, chunked or to the close; short is `IncompleteRead`); a fifth visit of one URL or an eleventh redirect is `HTTP Error <code>: The HTTP server returned a redirect error that would lead to an infinite loop.` with the reason; other 3xx, and 30x without a target, are `HTTP Error`. | `answers`: `30*`, `302 *` |
 | `publish_port` writes nothing without the variable; else it normalizes the name as `Path` does (as the probe reads it: empty and `.` parts and a trailing slash dropped), makes the folders, writes `str(port)` to a new temporary file (mode 0600, as `NamedTemporaryFile`) in the folder of the file and moves it over the file; no temporary file is left. | `publish_port` (`trailing slash`, `empty and dot parts`, the modes) |
@@ -12076,9 +12076,12 @@ A save does not wait for a long operation of the worker: not for a provider, not
 adapter that is read or written (Home Assistant, Node-RED, the MQTT service of the
 Supervisor), not for the planning (`eos_server::checkpoint`). Before an operation that can
 wait for the network or plan, the worker saves the changed measurements, so they can be
-saved earlier than in the reference. Then it offers the configuration and the unsaved
-records, again after each setting and reading that an adapter gets and before it publishes
-changed settings. While the operation runs, the periodic jobs and the save of a stop write
+saved earlier than in the reference. Without a database it does so only before an operation
+that changes something, a request other than `GET`, a job or the publication of new
+settings: it has to replace the whole `measurement.json` (`runtime/tests/stop.rs`
+`the_measurement_file_is_only_written_for_a_change`). Then it offers the configuration and
+the unsaved records, again after each setting and reading that an adapter gets and before it
+publishes changed settings. While the operation runs, the periodic jobs and the save of a stop write
 the offer from a thread of their own, a second one writes the cache index. The offer holds
 the data and the target, not the result of an attempt: after a failed write the next save
 tries again. The saver decides at the write whether the configuration file was edited. It
@@ -12174,9 +12177,9 @@ container wrapper handles changing user. The CLI accepts `--reload` for settings
 compatibility but the native executable has no Python source watcher.
 
 The registry and measurements share `eos_server::admin::Stores`. Loading
-starts with the cache, then measurements, then predictions. Saving reverses
-this order. The database save endpoint explicitly stores measurements first.
-The cache load endpoint calls the save action in the Python reference too.
+starts with the cache, then measurements, then predictions. A stop and a restart save the
+configuration, the measurements, the predictions and the cache index, in this order. The
+database save endpoint stores the measurements, then the predictions.
 The management and health tests replay `a/admin` and `a/health`.
 
 ### Live settings and startup storage (`eos-server`)
@@ -12857,8 +12860,9 @@ and fitted models. For fixed and timed searches see the [optimizer measurements]
 
 `GET /v1/runtime` serves readiness, storage and scheduler observations
 without entering the eight-slot data queue. The EMS shares its live stage
-with these readers. The probe uses IPv4 loopback, including via a dual-stack
-IPv6 wildcard listener. The process start and revision
+with these readers. An IPv6 listener accepts IPv6 connections only, as uvicorn's, also on `::`
+(`an_ipv6_listener_accepts_ipv6_only_and_the_probe`). The container probe therefore asks `::1`
+if nothing listens on 127.0.0.1. The process start and revision
 identify the published configuration and plan. A mixed read is discarded.
 This is not a transaction over optional live series. After a disconnect,
 a queued read can be skipped. Accepted writes run until completion unless
@@ -12875,11 +12879,13 @@ server then ends in this order:
 
 That is 55 s at most, below the 60 s that the Home Assistant app gives a stop. These limits
 need a running event loop. If it is blocked, also during the start, a thread of its own
-(`eos_server::watchdog`) ends the process 57 s after the first request to stop, or after the
-server began to end for a restart, with the exit code 124. That is like a kill: it logs and
-saves nothing, a second SIGTERM has no effect, and a second SIGINT still ends the server
-without waiting. SQLite and the files that are replaced as a whole stay valid; a temporary
-file `.wattwerk-*.tmp` can remain.
+(`eos_server::watchdog`) ends the process with the exit code 124: 57 s after the first request
+to stop, and 77 s after a restart was accepted, which includes its save before the answer
+(15 s) and its pause. A stop during a restart gets its own 57 s; what is over first counts.
+The end is like a kill: it logs and saves nothing. A second SIGTERM has no effect. A second
+SIGINT ends the server without waiting, but only while the event loop runs; if it is blocked,
+the process ends with the time of the watchdog. SQLite and the files that are replaced as a
+whole stay valid; a temporary file `.wattwerk-*.tmp` can remain.
 
 Only the save of the predictions waits for the worker, as an update may be changing them. In
 the same 5 s the worker saves the configuration and the measurements once more, for what an
@@ -12911,14 +12917,44 @@ An accepted operation that did not start before the stop answers 503. See
 `the_last_operation_saves_what_came_after_a_save_in_vain`), `tests/stop_limit.rs` with the
 real process, `watchdog.rs` `the_end_leaves_a_valid_database_and_a_complete_file` and
 `eos-ems` `a_run_ends_at_the_next_step_when_the_server_stops`. The parity executable takes the
-limit of the watchdog from `EOS_PARITY_STOP_SECONDS`, for these tests.
-Restart and
-shutdown flush pending automatic edits without rewriting an untouched
-configuration or persisting manual changes. As in the Python recording
-harness, the parity executable disables automatic jobs, including the exit
-flush of settings. The restart test exercises the ordinary process mode. See
-`restart_saves_automatic_settings_only` and
-`probe_readiness_matches_dual_stack_listeners`.
+limits of the watchdog from `EOS_PARITY_STOP_SECONDS` and `EOS_PARITY_RESTART_SECONDS`, for
+these tests.
+In the save mode `AUTOMATIC`, a restart and a stop save the settings in use, also over the
+untouched minimum file of a first start, as in the reference. In `MANUAL` the file stays. The
+parity executable runs its background jobs only on request, like the Python recording
+harness, but it saves at its end like the ordinary one. See
+`restart_saves_automatic_settings_only`.
+
+SIGTERM and the shutdown endpoint end the process by SIGTERM, so its parent sees the signal
+(143 in a shell, a clean end for systemd): uvicorn raises the signal of a stop again after its
+shutdown, and the endpoint of the reference sends itself SIGTERM. As the first process of a
+container (PID 1) it ends with 0, and so it does after SIGINT alone, because `uvicorn.run`
+catches the `KeyboardInterrupt`. After a SIGINT and a SIGTERM the signal is SIGTERM. A second
+SIGINT that interrupts the end gives 1, the watchdog 124. The process has no handler for
+SIGTERM: it blocks the signal and a thread reads it (`signalfd`), so at the end it only has to
+let it through (`eos_server::watchdog::raise_again`, `tests/stop_limit.rs`
+`an_end_in_time_shows_what_requested_it`). The process of a restart takes the blocked signal
+over and misses none.
+
+Our own addition, without a counterpart in the reference: `GET /v1/runtime` tells whether the
+configuration file is up to date.
+
+- `settings_saved`: the settings that `GET /v1/config` answers are those of the configuration
+  file, as this process last loaded or wrote it. It is false from the publication of a change
+  until a save succeeds, by `PUT /v1/config/file`, the periodic job, a restart or a stop, and
+  after a start with a file that could not be loaded. If the file was edited and then loaded
+  together with changed settings, it is false until the next save.
+- `settings_pending`: an accepted request of `/v1/config` other than `GET`, or a restart, has not
+  ended, also if its client is gone. A request that still waits for one of the eight places of
+  the queue is not accepted yet. An operation publishes its settings before it ends: after an
+  answer with `false`, `GET /v1/config` shows at least the settings which that answer describes.
+
+The texts for the file are compared when settings are published, loaded or saved, not when the
+status is read. A failed or successful periodic save of the configuration also counts for
+`save_failed` and `last_save_at`, like the other parts, and a successful `PUT /v1/config/file`
+clears its failure. See `the_runtime_tells_whether_the_file_holds_the_settings`,
+`the_settings_of_a_file_that_was_loaded_count_as_saved` and
+`periodic_saves_do_not_wait_for_a_prediction_update`.
 
 A write can include an `Idempotency-Key` of 8–80 ASCII letters, digits,
 underscores or hyphens. Check `GET /v1/operations/{id}` for queued, running,

@@ -29,7 +29,11 @@ fn serve(status: u16) -> (u16, std::thread::JoinHandle<()>) {
         .local_addr()
         .unwrap_or_else(|error| panic!("{error}"))
         .port();
-    let thread = std::thread::spawn(move || {
+    (port, answer_one(listener, status))
+}
+
+fn answer_one(listener: TcpListener, status: u16) -> std::thread::JoinHandle<()> {
+    std::thread::spawn(move || {
         if let Ok((mut stream, _)) = listener.accept() {
             let mut head = Vec::new();
             let mut byte = [0u8; 1];
@@ -43,8 +47,22 @@ fn serve(status: u16) -> (u16, std::thread::JoinHandle<()>) {
             );
             let _ = stream.write_all(answer.as_bytes());
         }
-    });
-    (port, thread)
+    })
+}
+
+/// A server on `::` or `::1` has no listener for 127.0.0.1.
+#[test]
+fn a_server_on_ipv6_alone_is_healthy() {
+    let Ok(listener) = TcpListener::bind("[::1]:0") else {
+        return; // no IPv6 here
+    };
+    let port = listener.local_addr().unwrap().port();
+    let server = answer_one(listener, 200);
+    let path = folder("ipv6").join("port");
+    std::fs::write(&path, port.to_string()).unwrap();
+    let outcome = main(path.to_str());
+    assert_eq!((outcome.status, outcome.stderr.as_str()), (0, ""));
+    server.join().unwrap();
 }
 
 /// A port nothing listens on.

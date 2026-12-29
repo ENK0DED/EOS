@@ -122,6 +122,9 @@ pub struct ConfigEos {
     file_content: Option<Vec<u8>>,
     /// `_config_autosave`.
     autosave: String,
+    /// The settings the configuration file holds, as [`ConfigEos::to_config_json`] writes
+    /// them, `None` if EOS does not know.
+    stored: Option<Arc<str>>,
     /// `_config_not_saved`: the configuration the automatic save last left out, and the
     /// edited file it kept instead.
     not_saved: Option<(String, Vec<u8>)>,
@@ -370,6 +373,7 @@ impl ConfigEos {
             file_in_use: false,
             file_content: None,
             autosave: String::new(),
+            stored: None,
             not_saved: None,
             initialized: false,
             generation: 0,
@@ -536,6 +540,12 @@ impl ConfigEos {
             // The file does not hold the last save any more.
             self.autosave.clear();
             self.file_content = state.content;
+            self.stored = None;
+        }
+        if !self.file_in_use {
+            self.stored = None;
+        } else if matches!(&self.runtime_settings, Value::Dict(changes) if changes.is_empty()) {
+            self.stored = self.to_config_json().ok().map(Arc::from);
         }
         self.initialized = true;
         Ok(())
@@ -1025,11 +1035,20 @@ impl ConfigEos {
         Ok(())
     }
 
+    /// The settings the configuration file holds, as EOS last loaded or saved it and as
+    /// [`ConfigEos::to_config_json`] writes them. `None` if that is not known, e.g. for a file
+    /// that could not be loaded.
+    #[must_use]
+    pub fn stored(&self) -> Option<&Arc<str>> {
+        self.stored.as_ref()
+    }
+
     /// The file now holds the running configuration.
     fn saved(&mut self, config_json: String) {
         self.load_error = None;
         self.file_in_use = true;
         self.file_content = Some(config_json.as_bytes().to_vec());
+        self.stored = Some(config_json.as_str().into());
         self.autosave = config_json;
         self.not_saved = None;
     }
@@ -2137,6 +2156,12 @@ pub struct PendingSave {
 }
 
 impl PendingSave {
+    /// The settings to save, as [`ConfigEos::to_config_json`] writes them.
+    #[must_use]
+    pub fn settings(&self) -> &str {
+        &self.json
+    }
+
     fn due(&self) -> Result<Due, Error> {
         // `_is_new_minimum_file`: EOS creates the minimum file if there is none, so it is no
         // edit. Only the exact text counts: a user may write the same data to go back to the

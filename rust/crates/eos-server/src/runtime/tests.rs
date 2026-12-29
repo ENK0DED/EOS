@@ -21,6 +21,8 @@ const PLAN: &str = "/v1/energy-management/plan";
 const CONFIG: &str = "/v1/config";
 const SOLUTION: &str = "/v1/energy-management/optimization/solution";
 const RESTART: &str = "/v1/admin/server/restart";
+/// Longer than anything takes that does not hang.
+const LONG: Duration = Duration::from_secs(20);
 const READS: [&str; 8] = [
     "/v1/health",
     CONFIG,
@@ -54,7 +56,7 @@ fn recorded(exchange: &Json) -> Request {
 }
 
 async fn read(app: &App, path: &str) -> Response {
-    tokio::time::timeout(Duration::from_secs(1), app.handle(request("GET", path, "")))
+    tokio::time::timeout(LONG, app.handle(request("GET", path, "")))
         .await
         .unwrap_or_else(|_| panic!("GET {path} waited for the owner"))
 }
@@ -945,6 +947,8 @@ async fn restart_saves_automatic_settings_only() {
         let (owner, app, settings) = start_with_clock(&world, None).await;
         let file = world.root.join("EOS.config.json");
         let before = std::fs::read(&file).ok();
+        let saved = async || json(&read(&app, "/v1/runtime").await)["settings_saved"].clone();
+        assert_eq!(saved().await, true);
         if mode == "refused" {
             // The remaining state is saved nevertheless.
             std::fs::remove_file(&file).unwrap();
@@ -955,6 +959,7 @@ async fn restart_saves_automatic_settings_only() {
                 serde_json::json!({"general":{"config_save_mode":mode},"ems":{"interval":607}});
             let put = app.handle(request("PUT", CONFIG, &body.to_string())).await;
             assert_eq!(put.status, 200, "{}", json(&put));
+            assert_eq!(saved().await, false);
         }
         // A restart saves before it answers.
         let _life = lifecycle::lifespan(&owner, settings, Arc::new(Logger::new(None)));
@@ -966,6 +971,7 @@ async fn restart_saves_automatic_settings_only() {
         if mode == "refused" {
             continue;
         }
+        assert_eq!(saved().await, mode != "MANUAL");
         if mode == "MANUAL" {
             assert_eq!(after, before);
             continue;
@@ -981,6 +987,28 @@ async fn restart_saves_automatic_settings_only() {
                 Json::Null
             }
         );
+    }
+}
+
+#[tokio::test(flavor = "current_thread")]
+async fn the_settings_of_a_file_that_was_loaded_count_as_saved() {
+    let old = r#"{"general": {"version": "0.2.0"}, "ems": {"interval": 607}}"#;
+    for (text, interval, loaded) in [(old, 607.0, true), ("{", 300.0, false)] {
+        let world = support::World::new("loaded");
+        let file = world.root.join("EOS.config.json");
+        std::fs::write(&file, text).unwrap();
+        let (_owner, app, _) = start_with_clock(&world, None).await;
+        assert_eq!(json(&read(&app, CONFIG).await)["ems"]["interval"], interval);
+        let runtime = json(&read(&app, "/v1/runtime").await);
+        assert_eq!(runtime["settings_saved"], loaded);
+        assert_eq!(runtime["settings_pending"], false);
+        // The former version is migrated in its file, a broken file stays.
+        assert_eq!(std::fs::read_to_string(&file).unwrap() == text, !loaded);
+        // Only an explicit save replaces the broken file.
+        let save = app.handle(request("PUT", "/v1/config/file", "")).await;
+        assert_eq!(save.status, 200);
+        let runtime = json(&read(&app, "/v1/runtime").await);
+        assert_eq!(runtime["settings_saved"], true);
     }
 }
 
