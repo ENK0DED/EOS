@@ -9,6 +9,7 @@ import {
   type ApiError,
   EosApi,
   isNotFound,
+  isOutdated,
   isStale,
   isUnreachable,
   layer,
@@ -671,6 +672,33 @@ describe("answers of the newer server", () => {
     expect(isStale(await failure(api.setConfig("general/latitude", 48.2, etag)))).toBe(true);
     await Effect.runPromise(api.setConfig("general/latitude", 48.2, null));
     expect(sent.map(({ headers }) => headers["If-Match"])).toEqual([undefined, '"tag"', undefined]);
+  });
+
+  it("names the settings it has seen when it writes over them", async () => {
+    const answers = ["one", "two", null, "three"].map(
+      (tag) => new Response("{}", { headers: tag ? { "x-wattwerk-settings": tag } : {} }),
+    );
+    const refusal = JSON.stringify({
+      type: "about:blank",
+      title: "Settings changed meanwhile",
+      status: 412,
+      detail: "Read them again",
+      instance: "/v1/config/file",
+    });
+    const type = "application/problem+json";
+    answers.push(new Response(refusal, { status: 412, headers: { "content-type": type } }));
+    const sent: (string | undefined)[] = [];
+    const fetch = async (_url: string, { headers }: RequestInit) => {
+      sent.push((headers as Record<string, string>)["X-Wattwerk-Settings"]);
+      return answers[sent.length - 1]!;
+    };
+    const api = makeEosApi(makeTransport({ fetch }));
+    const shown = await Effect.runPromise(api.config());
+    const first = await Effect.runPromise(api.setConfig("general/latitude", 1, null, shown));
+    const untold = await Effect.runPromise(api.saveConfig(first));
+    await Effect.runPromise(api.saveConfig(untold));
+    expect(isOutdated(await failure(api.saveConfig(first)))).toBe(true);
+    expect(sent).toEqual([undefined, "one", "two", undefined, "two"]);
   });
 
   it("reads readiness, overview, reports and the home location", async () => {

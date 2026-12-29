@@ -476,7 +476,7 @@ describe("values that changed on the server", () => {
     );
     const sent: unknown[] = [];
     const setConfig = (...put: unknown[]) => {
-      sent.push(put);
+      sent.push(put.slice(0, 3));
       return Effect.succeed(configured as unknown as Config);
     };
     const attempt = async () => {

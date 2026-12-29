@@ -19,7 +19,15 @@ import { Tick02Icon, AlertCircleIcon } from "@hugeicons/core-free-icons";
 import { Select } from "@ui-sdk/vue/select";
 import SelectOptions from "@/components/SelectOptions.vue";
 import { Field, FieldLabel } from "@ui-sdk/vue/field";
-import { api, isApiError, isMissingValue, isNotFound, type ApiError, type Config } from "@/api";
+import {
+  api,
+  isApiError,
+  isMissingValue,
+  isNotFound,
+  isOutdated,
+  type ApiError,
+  type Config,
+} from "@/api";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useHome } from "@/state";
@@ -68,6 +76,7 @@ const {
   config,
   busy,
   saved,
+  autosaves,
   unsavedFor,
   settingsLock,
   loading,
@@ -236,22 +245,23 @@ function stageWeatherPreset() {
 
 /**
  * Write the open changes below the paths one after another; stop at the first refusal. Part of a
- * held operation. Only what the server has afterwards counts. True if that is what was written.
- * Before a save of the file it must also be what the page showed, since the file gets all of it.
+ * held operation. Only what the server has afterwards counts. The settings then in effect if that
+ * is what was written, else null. Before a save of the file they must also be what the page showed
+ * and nothing else may change between the writes, since the file gets all of it.
  */
-async function write(paths: readonly Path[] = [[]], forFile = false): Promise<boolean> {
+async function write(paths: readonly Path[] = [[]], forFile = false): Promise<Config | null> {
   // Not behind a change that waits in the server, and against the values of now.
   const seen = config.value;
-  if (!(await readSettings())) return false;
+  if (!(await readSettings())) return null;
   await nextTick();
-  if (conflicts.value.some((item) => paths.some((scope) => touches(item, scope)))) return false;
+  if (conflicts.value.some((item) => paths.some((scope) => touches(item, scope)))) return null;
   if (forFile && !deepEqual(seen, config.value)) return changedMeanwhile();
   const edits = open.value;
-  const send = guardedWrite(api, base.value, secretTags);
-  const program = applyEdits(edits, paths, send, invalid.value, base.value);
-  if (!program) return false;
-  if (changesIn(edits, paths).length === 0) return true;
   const before = config.value;
+  const send = guardedWrite(api, base.value, secretTags, forFile ? before : null);
+  const program = applyEdits(edits, paths, send, invalid.value, base.value);
+  if (!program) return null;
+  if (changesIn(edits, paths).length === 0) return before;
   doubtSettings();
   const { accepted, remaining, last, failed } = await read(program);
   accepted.forEach(secretTags.forget);
@@ -271,25 +281,26 @@ async function write(paths: readonly Path[] = [[]], forFile = false): Promise<bo
         (change) => !edits.some((own) => touches(change, own.path)),
       );
       if (others) return changedMeanwhile();
-      return changesIn(pending.value, paths).length === 0;
+      return changesIn(pending.value, paths).length === 0 ? config.value : null;
     }
+    // The edit itself was not refused. It stays open.
+    if (isOutdated(error)) return changedMeanwhile();
     if (reason === "stale")
       raise(secretTags.below(path).map((key) => ({ path: key.split("/"), removal: false })));
     const secret = containsSecret(edit.path.at(-1) ?? "", edit.value);
     errors.value = {
       [path]: reason || secret ? t(`settings.refusal.${reason ?? "secret"}`) : error.message,
     };
-    return false;
+    return null;
   }
   if (known && last && !deepEqual(last, config.value)) return changedMeanwhile();
-  return known && changesIn(remaining, paths).length === 0;
+  return known && changesIn(remaining, paths).length === 0 ? last : null;
 }
 function changedMeanwhile() {
   notice.value = t("settings.changedMeanwhile");
-  return false;
+  return null;
 }
-const apply = async (paths?: readonly Path[]) =>
-  (await hold("settings", () => write(paths))) ?? false;
+const apply = async (paths?: readonly Path[]) => !!(await hold("settings", () => write(paths)));
 
 function discard() {
   raised.value = [];
@@ -299,23 +310,28 @@ function discard() {
   errors.value = {};
 }
 
+/** Write everything and the file. True only if the file is known to hold the settings in effect. */
 const save = async () =>
-  (await hold("save", async () => {
-    if (!(await write([[]], true))) return false;
+  !!(await hold("save", async () => {
+    const applied = await write([[]], true);
+    if (!applied) return false;
     doubtSettings();
     let written: Config | null = null;
     try {
-      written = await read(api.saveConfig());
+      written = await read(api.saveConfig(applied));
+    } catch (error) {
+      if (!isApiError(error) || !isOutdated(error)) throw error;
     } finally {
       await readSettings(written !== null);
     }
+    if (!written) return changedMeanwhile();
     // The file cannot keep an empty value over a default, nor one that the environment sets.
     if (saved.value === false) {
       if (!deepEqual(written, config.value)) return changedMeanwhile();
       notice.value = t("settings.notStorable");
     }
-    return true;
-  })) ?? false;
+    return saved.value === true;
+  }));
 
 /** Save everything, then tell with a fresh answer whether something is missing. */
 async function finish(): Promise<boolean> {
@@ -398,13 +414,14 @@ const saveMode = computed(() => config.value?.general?.config_save_mode ?? null)
 const saveInterval = computed(
   () => getAt(config.value, ["general", "config_save_interval_sec"]) as number | null,
 );
+const automatic = computed(() => saveMode.value === "AUTOMATIC" && autosaves.value);
 /** The server skips the automatic save, for example of a file that somebody edited. */
 const overdue = computed(() => unsavedFor.value > 2 * (saveInterval.value ?? 0) * 1000 + 30_000);
 const status = computed(() => {
   if (pending.value.length > 0) return "pending";
   if (saved.value === null) return "unknown";
   if (saved.value) return "saved";
-  return saveMode.value === "AUTOMATIC" && !overdue.value ? "automatic" : "unsaved";
+  return automatic.value && !overdue.value ? "automatic" : "unsaved";
 });
 </script>
 
@@ -573,7 +590,7 @@ const status = computed(() => {
       :pending="pending.length"
       :problems="problems.length + invalid.length + conflicts.length"
       :refused="refused"
-      :automatic="saveMode === 'AUTOMATIC'"
+      :automatic="automatic"
       :overdue="overdue"
       :save-interval="saveInterval"
       :disabled="disabled"

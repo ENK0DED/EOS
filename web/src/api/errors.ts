@@ -154,6 +154,13 @@ export function isStale(error: ApiError): boolean {
   return isRefused(error) && error.status === 412;
 }
 
+/** Tell whether a write was refused because other settings than its client has seen are in effect. */
+export function isOutdated(error: ApiError): boolean {
+  return (
+    isStale(error) && error._tag === "ProblemError" && error.title === "Settings changed meanwhile"
+  );
+}
+
 /** How the servers name a missing key; older ones answer some of them with status 400. */
 const missingKey =
   /not found in model|Invalid dict key at|list index out of range|object has no attribute/;

@@ -520,6 +520,7 @@ export const runtime: Runtime = {
   last_save_at: iso(NOW - 3_600_000),
   settings_saved: true,
   settings_pending: false,
+  settings_autosave: true,
   storage: {
     active: "SQLite",
     requested: "SQLite",

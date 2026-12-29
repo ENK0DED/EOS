@@ -35,6 +35,7 @@ export {
   isMissingValue,
   isNotFound,
   isRefused,
+  isOutdated,
   isStale,
   isUnreachable,
 } from "./errors";

@@ -37,6 +37,8 @@ export const Runtime = Schema.Struct({
   settings_saved: flag,
   /** A request that writes settings or their file is accepted and not finished. */
   settings_pending: flag,
+  /** The automatic save will write the settings in effect. */
+  settings_autosave: flag,
   storage_imported: flag,
   network_unsupported: flag,
   database_failed: flag,

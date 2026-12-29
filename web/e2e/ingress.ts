@@ -106,7 +106,11 @@ function initialState() {
     /** Counts what the server published, as the real one does before a change ends. */
     revision: 1,
     /** What the server tells about its settings; null for a server that does not. */
-    settings: { saved: true, pending: false } as { saved: boolean; pending: boolean } | null,
+    settings: { saved: true, pending: false } as {
+      saved: boolean;
+      pending: boolean;
+      autosave?: boolean;
+    } | null,
     /** The test itself keeps `revision` and `settings`, for changes of several clients. */
     scripted: false,
     /** The settings have an empty value that the file cannot hold. */
@@ -137,6 +141,7 @@ function override(route: Route, { name, method }: Call, state: State) {
         ...(state.settings && {
           settings_saved: state.settings.saved,
           settings_pending: state.settings.pending,
+          settings_autosave: state.settings.autosave,
         }),
         storage: {
           active: "SQLite",

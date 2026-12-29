@@ -93,6 +93,8 @@ export function createHome(t: (key: string) => string) {
   const busy = shallowRef<string | null>(null);
   /** Whether the file holds the settings in effect, null while that is not known. */
   const saved = shallowRef<boolean | null>(null);
+  /** Whether the automatic save, if it is on, will write them. Older servers do not tell. */
+  const autosaves = shallowRef(true);
   /** For how long the page has seen the settings in effect without the file holding them, in ms. */
   const unsavedFor = shallowRef(0);
   /**
@@ -174,6 +176,7 @@ export function createHome(t: (key: string) => string) {
     applied = state;
     const pending = !!state?.settings_pending;
     saved.value = pending ? null : (state?.settings_saved ?? ownSave);
+    autosaves.value = state?.settings_autosave ?? true;
     // A server that does not tell never says either that an automatic save has happened.
     if (state?.settings_saved !== false || !same) unsavedSince = Date.now();
     unsavedFor.value = Date.now() - unsavedSince;
@@ -322,6 +325,8 @@ export function createHome(t: (key: string) => string) {
         active.signal,
       );
       if (active.signal.aborted) return;
+      // Another client may have changed them since the last answer.
+      if (!result || Result.isFailure(result)) saved.value = null;
       if (!result) {
         incomplete.value = true;
         lastFull = 0;
@@ -334,7 +339,9 @@ export function createHome(t: (key: string) => string) {
       }
       publish(result.success);
     } catch {
-      if (!active.signal.aborted) loadError.value = t("ui.failed");
+      if (active.signal.aborted) return;
+      saved.value = null;
+      loadError.value = t("ui.failed");
     } finally {
       if (request === active) {
         request = undefined;
@@ -363,6 +370,7 @@ export function createHome(t: (key: string) => string) {
     missingProviders,
     busy,
     saved,
+    autosaves,
     unsavedFor,
     settingsLock,
     error,

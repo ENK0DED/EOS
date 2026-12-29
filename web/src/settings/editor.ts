@@ -112,12 +112,17 @@ type Write = (path: string, value: unknown, latest?: Config) => Effect.Effect<Co
  * Write a value only while the server still has the one the page shows, and fail with status 412
  * otherwise. Nothing is written before the server has told its value, or has said itself that
  * there is none. A server without entity tags leaves a short gap between the check and the write.
+ *
+ * @param settings - Write only while all of these are in effect, and later writes only while those
+ *   of the last answer are. Then nobody else has changed a setting between two writes.
  */
 export function guardedWrite(
   api: Pick<EosApiShape, "configValue" | "setConfig">,
   shown: Config | null,
   secrets: SecretTags = { below: () => [], seen: () => Promise.resolve(undefined) },
+  settings: Config | null = null,
 ): Write {
+  let expected = settings;
   return (text, value, latest) => {
     const path = text.split("/");
     const node = nodeAt(path);
@@ -157,7 +162,9 @@ export function guardedWrite(
         const seen = yield* Effect.promise(() => secrets.seen(secret));
         if (seen !== etag) return yield* Effect.fail(stale);
       }
-      return yield* api.setConfig(text, value, now?.etag ?? null);
+      const answer = yield* api.setConfig(text, value, now?.etag ?? null, expected);
+      if (expected) expected = answer;
+      return answer;
     });
   };
 }

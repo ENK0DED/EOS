@@ -3,7 +3,7 @@ import { useI18n } from "vue-i18n";
 import { HugeiconsIcon } from "@hugeicons/vue";
 
 import { Button } from "@/components/ui/button";
-import { computed, inject, type Ref } from "vue";
+import { computed, inject, shallowRef, watch, type Ref } from "vue";
 import { ArrowDown01Icon } from "@hugeicons/core-free-icons";
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "@ui-sdk/vue/collapsible";
 import { deepEqual, getAt } from "./draft";
@@ -53,6 +53,24 @@ const rest = computed(() => {
   return fields.value.filter((field) => !covered.has(field.name));
 });
 
+/** The open sections by name, those behind the "more" button under a name no field has. */
+const open = shallowRef<Record<string, boolean>>({});
+const toggle = (name: string, next: boolean) => {
+  open.value = { ...open.value, [name]: next };
+};
+const more = " more";
+// A link opens the way to its field, also in a section that is on the page already.
+watch(
+  initialField,
+  (path) => {
+    if (!path.startsWith(`${props.id}/`)) return;
+    const below = path.slice(props.id.length + 1);
+    if (!props.only) toggle(below.split("/")[0]!, true);
+    else if (!curated.value.some((entry) => entry.sub === below)) toggle(more, true);
+  },
+  { immediate: true },
+);
+
 const shown = (value: unknown) =>
   value === null || value === undefined
     ? "–"
@@ -67,12 +85,9 @@ const shown = (value: unknown) =>
     /></template>
     <Collapsible
       v-if="rest.length > 0"
-      :default-open="
-        !!initialField &&
-        initialField.startsWith(id + '/') &&
-        !curated.some((entry) => initialField === id + '/' + entry.sub)
-      "
+      :open="open[more] ?? false"
       class="more"
+      @update:open="toggle(more, $event)"
     >
       <CollapsibleTrigger
         ><template #render="{ props: trigger }"
@@ -97,8 +112,9 @@ const shown = (value: unknown) =>
     <template v-for="field in fields" :key="field.name">
       <Collapsible
         v-if="depth > 0 && ['object', 'map'].includes(kindOf(field.node))"
-        :default-open="(initialField + '/').startsWith(`${id}/${field.name}/`)"
+        :open="open[field.name] ?? false"
         class="more"
+        @update:open="toggle(field.name, $event)"
       >
         <CollapsibleTrigger
           ><template #render="{ props: trigger }"

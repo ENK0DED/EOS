@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, type Page, type Route } from "@playwright/test";
 import { base, fits, gate, ingress, newerServer, problem, recording } from "./ingress";
 import { golden } from "../src/api/fixtures/golden";
 import { answers } from "../src/api/fixtures/recorded.json";
@@ -737,27 +737,136 @@ async function twoClients(page: Page) {
     app.state.revision += 1;
     app.state.settings = settings;
   };
-  await page.route("**/v1/config", (route) => route.fulfill({ json: config }));
-  await page.route("**/v1/config/general/latitude", async (route) => {
-    if (route.request().method() === "GET") return route.fulfill({ json: config.general.latitude });
-    change(route.request().postDataJSON(), { saved: false, pending: false });
-    const json = structuredClone(config);
+  const header = "x-wattwerk-settings";
+  const answer = () => ({
+    json: structuredClone(config),
+    headers: { [header]: `settings-${app.state.revision}` },
+  });
+  /** What another client does when the server has the request, before or after it is handled. */
+  const between = { check: () => {}, write: () => {}, file: () => {} };
+  /** The server refuses a write of a client that has not seen the settings in effect. */
+  const outdated = (route: Route) => {
+    const seen = route.request().headers()[header];
+    return seen !== undefined && seen !== answer().headers[header]
+      ? route.fulfill(problem(412, "Settings changed meanwhile", "Read them again"))
+      : null;
+  };
+  await page.route("**/v1/config", (route) => route.fulfill(answer()));
+  await page.route(/\/v1\/config\/general\/(latitude|longitude)$/, async (route) => {
+    const name = route.request().url().split("/").at(-1)!;
+    if (route.request().method() === "GET") {
+      if (name === "longitude") between.check();
+      return route.fulfill({ json: config.general[name] });
+    }
+    const refused = outdated(route);
+    if (refused) return refused;
+    config.general[name] = route.request().postDataJSON();
+    change(config.general.latitude, { saved: false, pending: false });
+    const reply = answer();
+    if (name === "longitude") between.write();
     await answers.pass();
-    return route.fulfill({ json });
+    return route.fulfill(reply);
   });
   await page.route("**/v1/config/file", (route) => {
+    between.file();
+    const refused = outdated(route);
+    if (refused) return refused;
     files.push(config.general.latitude);
-    change(config.general.latitude, { saved: true, pending: false });
-    return route.fulfill({ json: config });
+    app.state.settings = { saved: true, pending: false };
+    return route.fulfill(answer());
   });
   await page.goto(base + "#/settings/location");
   const latitude = page.getByLabel("Latitude (°)", { exact: true });
-  const enter = async (value: string) => {
-    await latitude.fill(value);
-    await latitude.press("Tab");
+  const longitude = page.getByLabel("Longitude (°)", { exact: true });
+  const enter = async (value: string, field = latitude) => {
+    await field.fill(value);
+    await field.press("Tab");
   };
-  return { app, change, answers, files, latitude, enter };
+  return { app, config, change, between, answers, files, latitude, longitude, enter };
 }
+
+test("a restore between two writes or before the save is not saved with them", async ({ page }) => {
+  const { app, config, change, between, files, longitude, enter } = await twoClients(page);
+  const changed = page.getByText(/^The settings changed on the server meanwhile/);
+  const save = page.getByRole("button", { name: "Apply and save", exact: true });
+  const interval = config.general.config_save_interval_sec;
+  const restore = () => {
+    // Nothing this page edits, and at the last moment only a secret, which no answer shows.
+    config.general.config_save_interval_sec += 60;
+    change(config.general.latitude, { saved: false, pending: false });
+  };
+  const rotate = () => change(config.general.latitude, { saved: false, pending: false });
+  for (const [moment, other, open] of [
+    ["check", restore, true],
+    ["write", restore, false],
+    ["write", rotate, false],
+    ["file", rotate, false],
+  ] as const) {
+    const at = String(Number(config.general.latitude) + 1);
+    await enter(at);
+    await enter(at, longitude);
+    between[moment] = () => {
+      between[moment] = () => {};
+      other();
+    };
+    await save.click();
+    await expect(changed, moment).toBeVisible();
+    await expect(page.getByText("In effect, not saved")).toHaveCount(open ? 0 : 1);
+    expect(files).toEqual([]);
+    // The edit that was not written stays open.
+    await expect(longitude).toHaveValue(at);
+    await expect(page.getByText("1 change not applied", { exact: true })).toHaveCount(open ? 1 : 0);
+    if (open) await page.getByRole("button", { name: "Apply", exact: true }).click();
+    await expect(page.getByText("In effect, not saved")).toBeVisible();
+  }
+  expect(config.general.config_save_interval_sec).toBe(interval + 120);
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByText("Saved", { exact: true })).toBeVisible();
+  expect(files).toEqual([49]);
+  app.check();
+});
+
+test("a failed refresh no longer says that the settings are saved", async ({ page }) => {
+  const app = await ingress(page);
+  await page.goto(base + "#/settings/location");
+  await expect(page.getByText("Saved", { exact: true })).toBeVisible();
+  app.state.offline = true;
+  await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+  await expect(page.getByText("Not known whether saved")).toBeVisible();
+  await expect(page.getByText("Saved", { exact: true })).toHaveCount(0);
+  app.state.offline = false;
+  await refreshSettings(page);
+  await expect(page.getByText("Saved", { exact: true })).toBeVisible();
+  app.check();
+});
+
+test("a link opens the section around its field on a page that is open already", async ({
+  page,
+}) => {
+  const app = await ingress(page);
+  const config = JSON.parse(recording("config"));
+  config.adapter.homeassistant.config_entity_ids = { interval: "sensor.interval" };
+  await page.route("**/v1/config", (route) => route.fulfill({ json: config }));
+  const follow = (query: string) =>
+    page.evaluate((to) => {
+      location.hash = "#/settings/advanced?" + to;
+    }, query);
+  const entry = "adapter/homeassistant/config_entity_ids/interval";
+  const field = page.locator(`[id="field-${entry}"]`);
+  await page.goto(base + "#/settings/advanced?part=adapter");
+  await expect(page.getByLabel("Port", { exact: true }).first()).toBeVisible();
+  await expect(field).toHaveCount(0);
+  await follow("part=adapter&path=" + entry);
+  await expect(field.locator("input")).toBeFocused();
+  // It can be closed again, and the next link opens it again.
+  const trigger = page.locator(".content button[aria-expanded=true]");
+  await trigger.click();
+  await expect(field).toHaveCount(0);
+  await follow("part=adapter");
+  await follow("part=adapter&path=" + entry);
+  await expect(field.locator("input")).toBeFocused();
+  app.check();
+});
 
 test("a restore that waits when the write is answered is not saved with it", async ({ page }) => {
   const { app, change, answers, files, latitude, enter } = await twoClients(page);
@@ -823,6 +932,13 @@ test("a value the file cannot hold and a late automatic save are explained", asy
   await expect(page.getByText(/cannot keep one of the values in effect/)).toBeVisible();
   await expect(page.getByText(/has not saved the changes automatically yet/)).toBeVisible();
   await expect(page.getByText("Saved", { exact: true })).toHaveCount(0);
+  // A server that knows it before promises no automatic save.
+  app.state.settings = { saved: false, pending: false, autosave: false };
+  await page.clock.setFixedTime(Date.parse("2026-09-16T08:20:30Z"));
+  await page.reload();
+  await expect(page.getByText("In effect, not saved")).toBeVisible();
+  await expect(page.getByText(/^Changes are unsaved/)).toBeVisible();
+  await expect(page.getByText(/^Changes are saved automatically/)).toHaveCount(0);
   app.check();
 });
 
@@ -2346,10 +2462,17 @@ test("wizard steps leave separate changes pending until an explicit save of all 
   await page.route("**/v1/config/readiness", (route) =>
     route.fulfill({ status: 503, json: { title: "Busy", status: 503 } }),
   );
-  await page.getByRole("button", { name: "Apply and save all changes", exact: true }).click();
-  await expect
-    .poll(() => writes)
-    .toEqual([...location, "general/config_save_interval_sec", "file"]);
+  const finish = page.getByRole("button", { name: "Apply and save all changes", exact: true });
+  // The set-up is not done while the file lacks a value that is in effect.
+  app.state.unstorable = true;
+  await finish.click();
+  await expect(page.getByText(/cannot keep one of the values in effect/)).toBeVisible();
+  const saved = [...location, "general/config_save_interval_sec", "file"];
+  expect(writes).toEqual(saved);
+  await expect(page.locator(".done")).toHaveCount(0);
+  app.state.unstorable = false;
+  await finish.click();
+  await expect.poll(() => writes).toEqual([...saved, "file"]);
   await expect(page.locator(".done")).toContainText("could not check whether settings");
   app.check();
 });

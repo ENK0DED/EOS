@@ -40,6 +40,7 @@ test("Home Assistant ingress serves native forecasts, optimization and a dashboa
       .poll(() => existsSync(marker) && readFileSync(marker, "utf8").trim(), { timeout: 15_000 })
       .toBe(port);
     const errors: string[] = [];
+    let beforeSave = async () => {};
     await page.route("**/*", async (route) => {
       const url = route.request().url();
       if (!url.startsWith(base)) {
@@ -47,6 +48,7 @@ test("Home Assistant ingress serves native forecasts, optimization and a dashboa
         return route.abort();
       }
       const path = url.slice(base.length);
+      if (path === "v1/config/file") await beforeSave();
       const response = await route.fetch({
         url: `http://127.0.0.1:${port}/${path}`,
         maxRedirects: 0,
@@ -111,9 +113,22 @@ test("Home Assistant ingress serves native forecasts, optimization and a dashboa
     const refreshed = page.waitForResponse(base + "v1/config");
     await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
     await refreshed;
-    const saved = page.waitForResponse(base + "v1/config/file");
-    await page.getByRole("button", { name: "Apply and save" }).click();
-    expect((await saved).status()).toBe(200);
+    // Another client is faster than the save: the page shows its change before it saves it.
+    beforeSave = async () => {
+      beforeSave = async () => {};
+      const interval = `http://127.0.0.1:${port}/v1/config/ems/interval`;
+      const headers = { "content-type": "application/json" };
+      expect((await fetch(interval, { method: "PUT", headers, body: "607" })).status).toBe(200);
+    };
+    const save = async (name: string) => {
+      const saved = page.waitForResponse(base + "v1/config/file");
+      await page.getByRole("button", { name, exact: true }).click();
+      return (await saved).status();
+    };
+    expect(await save("Apply and save")).toBe(412);
+    await expect(page.getByText(/^The settings changed on the server meanwhile/)).toBeVisible();
+    expect(await save("Save")).toBe(200);
+    await expect(page.getByText("Saved", { exact: true })).toBeVisible();
     const stored = JSON.parse(readFileSync(join(home, "EOS.config.json"), "utf8"));
     expect(stored.eosdash.home).toMatchObject({ shape: "castle", facing: "E" });
     expect(stored.eosdash.home).not.toHaveProperty("mode");

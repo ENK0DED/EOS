@@ -298,6 +298,8 @@ interface RequestSpec<S extends Schema.Top> {
   readonly column?: string;
   /** Entity tag the server must still have for a write to happen, else it answers 412. */
   readonly ifMatch?: string;
+  /** Settings that must still be in effect. Without effect for those of a server without tags. */
+  readonly ifSettings?: Config | null;
   readonly schema: S;
   readonly cache?: RequestCache;
   /** Optional override of the deadline for the request method. Zero waits without limit. */
@@ -309,6 +311,9 @@ export interface Tagged<A> {
   readonly value: A;
   readonly etag: string | null;
 }
+
+/** What the server calls the settings of an answer. The tag also changes with a hidden secret. */
+const settingsTags = new WeakMap<object, string>();
 
 /** An answer with its text as sent. */
 interface Answer<A> extends Tagged<A> {
@@ -335,6 +340,8 @@ function sendTagged<S extends Schema.Codec<unknown, unknown, never, never>>(
   if (spec.column) headers["X-Wattwerk-Column"] = spec.column;
   if (spec.operationId) headers["Idempotency-Key"] = spec.operationId;
   if (spec.ifMatch) headers["If-Match"] = spec.ifMatch;
+  const seen = spec.ifSettings && settingsTags.get(spec.ifSettings);
+  if (seen) headers["X-Wattwerk-Settings"] = seen;
   let body: string | undefined = undefined;
   if (spec.body !== undefined) {
     headers["Content-Type"] = "application/json";
@@ -359,7 +366,9 @@ function sendTagged<S extends Schema.Codec<unknown, unknown, never, never>>(
         const text = await response.text();
         const { status, statusText, ok } = response;
         const contentType = response.headers.get("content-type") ?? "";
-        return { status, statusText, contentType, ok, text, etag: response.headers.get("etag") };
+        const etag = response.headers.get("etag");
+        const settings = response.headers.get("x-wattwerk-settings");
+        return { status, statusText, contentType, ok, text, etag, settings };
       } catch (cause) {
         if (controller.signal.aborted && !signal.aborted) {
           throw new NetworkError({
@@ -419,7 +428,11 @@ function sendTagged<S extends Schema.Codec<unknown, unknown, never, never>>(
         }
       }
       return Schema.decodeUnknownEffect(spec.schema)(json, { errors: "all" }).pipe(
-        Effect.map((value) => ({ value, etag: answer.etag, text: answer.text })),
+        Effect.map((value) => {
+          if (answer.settings && value !== null && typeof value === "object")
+            settingsTags.set(value, answer.settings);
+          return { value, etag: answer.etag, text: answer.text };
+        }),
         Effect.mapError(
           (cause) =>
             new DecodeError({
@@ -560,15 +573,17 @@ export interface EosApiShape {
   readonly update: (provider?: string, options?: UpdateOptions) => Effect.Effect<void, ApiError>;
   /**
    * `PUT /v1/config/{path}`: in effect at once, saved only by {@link EosApiShape.saveConfig}.
-   * With a tag of `configValue`, 412 when the value changed since.
+   * With a tag of `configValue`, 412 when the value changed since. With the settings of an
+   * earlier answer, 412 when any setting changed since.
    */
   readonly setConfig: (
     path: string,
     value: unknown,
     etag?: string | null,
+    settings?: Config | null,
   ) => Effect.Effect<Config, ApiError>;
-  /** `PUT /v1/config/file`. */
-  readonly saveConfig: () => Effect.Effect<Config, ApiError>;
+  /** `PUT /v1/config/file`; with the settings of an answer, 412 when others are in effect. */
+  readonly saveConfig: (settings?: Config | null) => Effect.Effect<Config, ApiError>;
   /** `POST /v1/config/reset`. */
   readonly resetConfig: () => Effect.Effect<Config, ApiError>;
   /** `GET /v1/config/backup`. */
@@ -792,7 +807,7 @@ export function makeEosApi(transport: TransportShape): EosApiShape {
         Effect.asVoid,
       );
     },
-    setConfig: (path, value, etag) =>
+    setConfig: (path, value, etag, settings) =>
       value === undefined
         ? Effect.fail(refuse("value", "value must not be undefined; send null to clear"))
         : configPath(path).pipe(
@@ -803,10 +818,17 @@ export function makeEosApi(transport: TransportShape): EosApiShape {
                 body: value,
                 schema: Config,
                 ...(etag ? { ifMatch: etag } : {}),
+                ifSettings: settings,
               }),
             ),
           ),
-    saveConfig: () => send(transport, { method: "PUT", path: "v1/config/file", schema: Config }),
+    saveConfig: (settings) =>
+      send(transport, {
+        method: "PUT",
+        path: "v1/config/file",
+        schema: Config,
+        ifSettings: settings,
+      }),
     resetConfig: () => send(transport, { method: "POST", path: "v1/config/reset", schema: Config }),
     backups: () => get("v1/config/backup", ConfigBackups),
     revertConfig: (backupId) =>
