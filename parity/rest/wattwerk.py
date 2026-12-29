@@ -430,6 +430,12 @@ def openapi(source: bytes) -> bytes:
         warnings=_array({"type": "string"}),
         errors=_array({"type": "string"}),
     )
+    # Unlike the reference, the process always replaces itself, also below an init process.
+    document["paths"]["/v1/admin/server/restart"]["post"]["description"] = (
+        "Restart the server.\n\n"
+        "Save the state, answer and restart about five seconds later in the same process, so that "
+        "a container goes on. A stop meanwhile replaces the restart."
+    )
     document["paths"]["/v1/energy-management/workload"] = {
         "get": {
             "summary": "Estimate configured planning work before runtime overrides",
