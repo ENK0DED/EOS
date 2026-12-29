@@ -248,6 +248,10 @@ fn file_then_inline_and_error_paths() -> Result<()> {
             r#"{"Mustermann":[1]}"#,
             "Allowed keys: date_time, loadforecast_power_w",
         ),
+        (
+            r#"{"data":{},"dtypes":{"Mustermann":"bool"}}"#,
+            "): KeyError",
+        ),
         (r#"["Mustermann"]"#, "Invalid JSON string (str of size 14)"),
     ] {
         std::fs::write(w.root.join("load.json"), text).unwrap();

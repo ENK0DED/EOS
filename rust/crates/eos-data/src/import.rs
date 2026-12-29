@@ -30,7 +30,6 @@ use eos_time::error::PyError;
 use eos_time::pystr;
 
 use crate::error::{DataError, Result};
-use crate::foreign::reason;
 use crate::record::DATE_TIME;
 use crate::sequence::DataSequence;
 use crate::series::Column;
@@ -929,6 +928,16 @@ fn import_field<T>(
 /// The imported values of the keys: each list belongs to the same date-times.
 type ImportValues = Vec<(String, Vec<Value>)>;
 
+/// Why imported data cannot be used, without them. Unlike in `foreign::reason` a `KeyError`
+/// names a key of the data.
+fn told_reason(error: &DataError) -> String {
+    if error.is_type_error() {
+        format!("{}: {}", error.class, error.py_str())
+    } else {
+        error.class.clone()
+    }
+}
+
 fn processing_error(key: &str, error: DataError) -> DataError {
     if error.class == "NotSupported" {
         return error;
@@ -940,7 +949,7 @@ fn processing_error(key: &str, error: DataError) -> DataError {
     .caused_by(&error)
     .told_as(format!(
         "Error processing values for key '{key}': {}",
-        reason(&error)
+        told_reason(&error)
     ))
 }
 
@@ -1222,7 +1231,7 @@ impl DataSequence {
             if error.class == "NotSupported" {
                 return error;
             }
-            let told = error.told.clone().unwrap_or_else(|| reason(&error));
+            let told = error.told.clone().unwrap_or_else(|| told_reason(&error));
             let size = text.chars().count();
             error.told_as(format!("Invalid JSON string (str of size {size}): {told}"))
         })
@@ -1259,7 +1268,7 @@ impl DataSequence {
                     Some(told) => told.clone(),
                     // Reason and position.
                     None if e.class == "JSONDecodeError" => e.py_str(),
-                    None => reason(&e),
+                    None => told_reason(&e),
                 };
                 Err(
                     DataError::value(format!("Invalid JSON string '{text}': {}", e.py_str()))
