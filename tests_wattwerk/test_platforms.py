@@ -163,6 +163,26 @@ async def test_mode_follows_time(
     assert hass.states.get("sensor.house_battery_mode_now").state == "non_export"
 
 
+async def test_charge_limit_of_the_step(
+    hass: HomeAssistant,
+    entry: MockConfigEntry,
+    berlin: None,
+    aioclient_mock: AiohttpClientMocker,
+) -> None:
+    """The limit for charging from PV is an attribute of the mode now."""
+    plan = body("plan")
+    for instruction in plan["instructions"]:
+        if instruction["resource_id"] == "battery1":
+            instruction["pv_charge_limit_w"] = 1268.0
+    aioclient_mock.get(f"{BASE_URL}/v1/energy-management/plan", json=plan)
+    mock_server(aioclient_mock)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    attributes = hass.states.get("sensor.house_battery_mode_now").attributes
+    assert attributes["pv_charge_limit_w"] == 1268.0
+    assert "pv_charge_limit_w" not in hass.states.get("sensor.ev1_mode_now").attributes
+
+
 async def test_plan_turns_invalid(
     hass: HomeAssistant,
     loaded: MockConfigEntry,

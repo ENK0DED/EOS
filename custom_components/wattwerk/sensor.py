@@ -315,7 +315,7 @@ def _mode_now(sensor: WattwerkPlanSensor, data: PlanData, now: datetime) -> Stat
 def _mode_now_attributes(
     sensor: WattwerkPlanSensor, data: PlanData, now: datetime
 ) -> dict[str, Any]:
-    """Return factor, start and end of the current step."""
+    """Return factor, limits, start and end of the current step."""
     schedule = data.schedule(sensor.device_id, now)
     step = schedule.current(now) if schedule else None
     if step is None:
@@ -325,9 +325,11 @@ def _mode_now_attributes(
         "since": step.start.isoformat(),
         "until": step.end.isoformat() if step.end else None,
     }
-    threshold = as_float(step.instruction.get("peak_shaving_threshold_w"))
-    if threshold is not None:
-        attributes["peak_shaving_threshold_w"] = threshold
+    # They can change from step to step within a mode.
+    for key in ("peak_shaving_threshold_w", "pv_charge_limit_w"):
+        limit = as_float(step.instruction.get(key))
+        if limit is not None:
+            attributes[key] = limit
     return attributes
 
 

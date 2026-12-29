@@ -88,6 +88,7 @@ class Instruction(TypedDict, total=False):
     operation_mode_id: str
     operation_mode_factor: float
     peak_shaving_threshold_w: float | None
+    pv_charge_limit_w: float | None
     abnormal_condition: bool
 
 
