@@ -127,8 +127,7 @@ fn failed(error: impl std::fmt::Display) -> io::Error {
     io::Error::other(error.to_string())
 }
 
-/// `save_report`: write the report of a failed run and return its id. `warn` gets what went
-/// wrong while old reports were removed.
+/// `save_report`: write the report of a failed run and return its id.
 ///
 /// # Errors
 /// No output folder, a report folder that is a link, settings that cannot be masked, a report
@@ -139,7 +138,6 @@ pub fn save_report(
     config: &ConfigEos,
     version: &str,
     redact: Redact<'_>,
-    warn: &mut dyn FnMut(&'static str),
 ) -> io::Result<Uuid> {
     let id = Uuid::parse_str(&eos_coremodel::pydantic::uuid4()).map_err(failed)?;
     let now = DateTime::now(&TzArg::Name("UTC".into())).map_err(|error| failed(error.message))?;
@@ -195,6 +193,6 @@ pub fn save_report(
     report.retain(|(_, value)| !matches!(value, Value::None));
     let text = model_dump_json(&snapshot::dict(report), &DumpOptions::default(), Some(2))
         .map_err(failed)?;
-    files::store(output_folder(config).as_deref(), &id, text.as_bytes(), warn)?;
+    files::store(output_folder(config).as_deref(), &id, text.as_bytes())?;
     Ok(id)
 }

@@ -220,15 +220,7 @@ fn report_text() {
             events(call.arg("events").unwrap()),
         );
         let coverage = coverage(call.arg("coverage").ok());
-        let id = save_report(
-            &failure,
-            coverage.as_ref(),
-            &config,
-            "1.2.3",
-            &redact,
-            &mut |warning| panic!("{warning}"),
-        )
-        .unwrap();
+        let id = save_report(&failure, coverage.as_ref(), &config, "1.2.3", &redact).unwrap();
         let output = world.root.join("output");
         let content = String::from_utf8(load_report(Some(&output), &id).unwrap()).unwrap();
         assert!(!content.contains("hunter2"));
@@ -254,7 +246,7 @@ fn listing() {
             )
             .unwrap();
         }
-        let reports = list_reports(Some(&output), &mut |warning| panic!("{warning}")).unwrap();
+        let reports = quiet(|| list_reports(Some(&output))).unwrap();
         Golden::List(
             reports
                 .iter()
@@ -318,9 +310,14 @@ fn diagnose() {
 
 fn save(config: &ConfigEos) -> std::io::Result<Uuid> {
     let failure = failure("RuntimeError", Stage::DataAcquisition, vec![]);
-    save_report(&failure, None, config, "1", &redact, &mut |warning| {
-        panic!("{warning}")
-    })
+    quiet(|| save_report(&failure, None, config, "1", &redact))
+}
+
+/// The result of `run`, which must log nothing.
+fn quiet<R>(run: impl FnOnce() -> R) -> R {
+    let (result, messages) = eos_log::capture(eos_log::Level::Debug, run);
+    assert_eq!(messages, []);
+    result
 }
 
 fn names(folder: &Path) -> Vec<String> {
@@ -371,7 +368,7 @@ fn links_large_and_unreadable_files_are_refused() {
     let missing = |output: &Path| load_report(Some(output), &id).unwrap_err().kind();
     let not_found = std::io::ErrorKind::NotFound;
     assert_eq!(missing(&output), not_found);
-    assert!(list_reports(None, &mut |_| ()).unwrap().is_empty());
+    assert!(list_reports(None).unwrap().is_empty());
     assert_eq!(load_report(None, &id).unwrap_err().kind(), not_found);
 
     // A linked folder is neither read nor written.
@@ -381,7 +378,7 @@ fn links_large_and_unreadable_files_are_refused() {
     fs::write(target.join(&name), &content).unwrap();
     symlink(&target, &folder).unwrap();
     assert!(save(&config).is_err());
-    assert!(list_reports(Some(&output), &mut |_| ()).is_err());
+    assert!(list_reports(Some(&output)).is_err());
     assert_ne!(missing(&output), not_found);
     assert_eq!(names(&target), std::slice::from_ref(&name));
     fs::remove_file(&folder).unwrap();
@@ -389,7 +386,7 @@ fn links_large_and_unreadable_files_are_refused() {
     // Nor is a file in its place.
     fs::write(&folder, "").unwrap();
     assert!(save(&config).is_err());
-    assert!(list_reports(Some(&output), &mut |_| ()).is_err());
+    assert!(list_reports(Some(&output)).is_err());
     assert_ne!(missing(&output), not_found);
     fs::remove_file(&folder).unwrap();
 
@@ -397,21 +394,19 @@ fn links_large_and_unreadable_files_are_refused() {
     fs::create_dir(&folder).unwrap();
     symlink(target.join(&name), folder.join(&name)).unwrap();
     assert_eq!(missing(&output), not_found);
-    assert!(
-        list_reports(Some(&output), &mut |warning| panic!("{warning}"))
-            .unwrap()
-            .is_empty()
-    );
+    assert!(quiet(|| list_reports(Some(&output))).unwrap().is_empty());
     fs::remove_file(folder.join(&name)).unwrap();
 
     // One that is too large is left out of the list, with a warning.
     let file = fs::File::create(folder.join(&name)).unwrap();
     file.set_len(MAX_REPORT_BYTES + 1).unwrap();
     assert!(load_report(Some(&output), &id).is_err());
-    let mut warnings = 0;
-    let reports = list_reports(Some(&output), &mut |_| warnings += 1).unwrap();
-    assert!(reports.is_empty());
-    assert_eq!(warnings, 1);
+    let (reports, warnings) =
+        eos_log::capture(eos_log::Level::Debug, || list_reports(Some(&output)));
+    assert!(reports.unwrap().is_empty());
+    let expected = format!("Could not read EMS diagnostic report {}", id.hyphenated());
+    assert_eq!(warnings.len(), 1);
+    assert_eq!(warnings[0].message, expected);
 }
 
 #[test]
@@ -432,7 +427,7 @@ fn damaged_files_hide_no_valid_report_from_the_list() {
         file.set_modified(start - Duration::from_secs(n.into()))
             .unwrap();
     }
-    let reports = list_reports(Some(&output), &mut |warning| panic!("{warning}")).unwrap();
+    let reports = quiet(|| list_reports(Some(&output))).unwrap();
     let shown: Vec<_> = reports
         .iter()
         .map(|report| u16::from_be_bytes([report.report_id.0[14], report.report_id.0[15]]))
@@ -445,7 +440,7 @@ fn settings_that_cannot_be_masked_are_not_saved() {
     let world = World::new("unmasked");
     let config = config(&world, "{}");
     let failure = failure("RuntimeError", Stage::Idle, vec![]);
-    assert!(save_report(&failure, None, &config, "1", &|_| None, &mut |_| ()).is_err());
+    assert!(save_report(&failure, None, &config, "1", &|_| None).is_err());
     assert!(!world.root.join("output").exists());
 }
 

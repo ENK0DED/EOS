@@ -425,6 +425,7 @@ dependencies = [
  "eos-data",
  "eos-ems",
  "eos-http",
+ "eos-log",
  "eos-parity",
  "eos-providersettings",
  "eos-pydantic",

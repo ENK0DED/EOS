@@ -17,6 +17,7 @@ eos-coremodel.workspace = true
 eos-data.workspace = true
 eos-ems.workspace = true
 eos-http.workspace = true
+eos-log.workspace = true
 eos-pydantic.workspace = true
 eos-pydantic-time.workspace = true
 eos-settings.workspace = true
