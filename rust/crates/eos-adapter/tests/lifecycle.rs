@@ -12,7 +12,6 @@ use eos_data::{
     timestamp::{datetime_utc, instant_us},
 };
 use eos_emplan::emplan::plan::energy_management_plan;
-use eos_log::{Level, capture};
 use eos_optimization::solution::{Column, Frame, OptimizationSolution};
 use eos_parity::{Case, Report, Value as Golden};
 use eos_providersettings::seams::AdapterProviderIds;
@@ -626,6 +625,7 @@ fn node_failures_do_not_advance_the_timestamp_or_undo_acquisition() {
         ),
         (500, "upstream", no_detail("upstream")),
         (500, "{}", no_detail("…")),
+        (500, r#"{"password": "swordfish"}"#, no_detail("…")),
         (500, "at 17 Bright%20Avenue", no_detail("at … …")),
         (400, "[]", "'list' object has no attribute 'get'".into()),
     ] {
@@ -742,12 +742,7 @@ fn configuration_handles_unreachable_or_invalid_entity_lists() {
             "GET", &url, status, body,
         )]));
         let client = HomeAssistant::new(wire.as_ref(), Some("stand-in"));
-        let (ids, logged) = capture(Level::Info, || client.get_homeassistant_entity_ids());
-        assert!(ids.is_err());
-        // The reference logs an answer that is an error, and no other failure.
-        let logged: Vec<_> = logged.iter().map(|e| (e.level, &*e.message)).collect();
-        let refused = (Level::Error, "Failed to read entity states: error");
-        assert!(logged == if status == 500 { vec![refused] } else { vec![] });
+        assert!(client.get_homeassistant_entity_ids().is_err());
         assert!(
             adapter
                 .runtime(wire.clone())
@@ -869,7 +864,7 @@ fn recorded_pv_forecasts_through_the_adapter_reader() {
             .ok()
             .and_then(|v| v.as_str().ok());
         let client = HomeAssistant::new(&wire, supervisor);
-        let answer = feed::logged(Level::Info, || {
+        let answer = feed::logged(eos_log::Level::Info, || {
             client
                 .pv_entity(
                     field(settings, "base_url").as_str_like(),

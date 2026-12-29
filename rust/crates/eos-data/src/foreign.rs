@@ -88,12 +88,14 @@ const SAID: usize = 200;
 
 /// The plain words of a sentence a service wrote, in at most 200 characters. A word with
 /// anything but letters and punctuation can be a number, an address, a key or an encoded
-/// form of one, and becomes `…`, as does a word of `secrets`.
+/// form of one, and becomes `…`, as does a word of `secrets`. JSON is no sentence, and
+/// any of its values can be private: what follows the first bracket is one `…`.
 #[must_use]
 pub fn plain(text: &str, secrets: &[&str]) -> String {
-    let read = match text.char_indices().nth(READ) {
+    let long = text.char_indices().nth(READ).map(|(end, _)| end);
+    let read = match long.into_iter().chain(text.find(['{', '['])).min() {
         // The last word can be the beginning of a longer one.
-        Some((end, _)) => text[..end]
+        Some(end) => text[..end]
             .rsplit_once(char::is_whitespace)
             .map_or("", |(whole, _)| whole),
         None => text,
@@ -266,6 +268,8 @@ mod tests {
             ("see https://ken:pw@a.example/x", "see …"),
             ("a\nb\tc", "a b c"),
             ("got 'Geheimnis', of two, words.", "got … of … …"),
+            (r#"{"password": "swordfish"}"#, "…"),
+            (r#"Refused: ["swordfish", "x"] sorry"#, "Refused: …"),
             ("", ""),
         ] {
             assert_eq!(said(text), plain);

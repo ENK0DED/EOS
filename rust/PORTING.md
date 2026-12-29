@@ -12424,7 +12424,8 @@ a non-adapter for the Home Assistant provider. Entity discovery reads only IDs
 from UTF-8 JSON. Individual reads, PV responses and Node-RED JSON use the feed
 size limits. Configuration permits up to 1,024 mapped entities across fields
 and paths of 64 components. Diagnostics retain 256 messages of 4,096 characters
-per stage. No library-level callback, logger or traceback parity is intended. The server logs
+per stage. A refused list of entities is not logged: the server also asks for it when it renews its
+copy of the settings, not only when a client reads them. No library-level callback, logger or traceback parity is intended. The server logs
 each message under the module of the reference. It names the entity, and hosts and secrets are
 replaced ("Live logging").
 
@@ -12573,7 +12574,7 @@ class. Do not collect messages in a list or a registry.
   |---|---|
   | a value that cannot be read | place, kind and size (`eos_data::foreign::{unread, kind, reason}`) |
   | an answer with another schema | field, reason and type of each error (`foreign::places`) |
-  | a sentence of the service (Tibber, Home Assistant, Node-RED) | its plain words, at most 200 characters (`foreign::plain`); every other word is `…`. Of a JSON answer of Home Assistant only its `message` |
+  | a sentence of the service (Tibber, Home Assistant, Node-RED) | its plain words, at most 200 characters (`foreign::plain`); every other word is `…`, and so is everything from the first bracket on. Of a JSON answer of Home Assistant only its `message` |
   | a failed request | `eos_requests::Error::told`: class, status and address, without path, header and the lines of the server. `message()` is still the text of requests |
   | a URL | scheme, host and port (`eos_log::address`) |
   | an import file or `import_json` that cannot be used | size, reason and position, or the key (`DataError::untold`); the answer of the REST API keeps its text |

@@ -183,12 +183,10 @@ impl<'a> HomeAssistant<'a> {
         let response = eos_requests::get(self.transport, &url, &args).map_err(request_error)?;
         if !response.ok() {
             let name = entity.unwrap_or("entity states");
-            let message = format!("Failed to read {name}: {}", self.explanation(&response)?);
-            // The caller notes the error of one entity, but only drops that of the list.
-            if entity.is_none() {
-                eos_log::error!("adapter.homeassistant", "{message}");
-            }
-            return Err(Error::value(message));
+            return Err(Error::value(format!(
+                "Failed to read {name}: {}",
+                self.explanation(&response)?
+            )));
         }
         Ok(response)
     }
