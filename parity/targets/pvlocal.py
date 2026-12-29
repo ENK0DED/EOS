@@ -1034,6 +1034,30 @@ def _pvlib_cases() -> list[Case]:
     call("one value ends in the horizon", [plane], weather_dhi=[times[6]])
     call("only older values", [plane], weather_temp_air=[times[0] - 25 * HOUR_US])
     call("weather covers the horizon exactly", [plane], weather_ghi=times[:48])
+    # The ends are compared by their local time: 02:00 occurs twice, the first of both counts.
+    midnight = _us("2026-10-25T00:00:00+02:00")
+    autumn = {**weather, "index": grid - times[0] + midnight}
+    quarter = HOUR_US // 4
+    for label, first, others in (
+        ("first end in the repeated hour", 12, 8),
+        ("other ends in the repeated hour", 8, 12),
+        ("later moment with an earlier local time", 10, 12),
+    ):
+        update.call(
+            label,
+            [plane],
+            place,
+            autumn,
+            midnight,
+            {
+                key: [
+                    midnight + i * quarter
+                    for i in range(first if key == "weather_temp_air" else others)
+                ]
+                for key in stored
+            },
+            [],
+        )
     update.call(
         "ratings",
         [dict(plane, module_model="410", inverter_model="10000")],

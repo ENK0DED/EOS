@@ -124,8 +124,11 @@ pub fn stamps_start(start: &DateTime) -> Result<DateTime> {
 }
 
 /// `_weather_end`: the end of the value that ends first, or `day` without values.
+///
+/// Python compares the ends by their local time and takes the first of equal ones. In the
+/// repeated hour of autumn that is not always the earliest moment.
 fn weather_end(inputs: &PvlibInputs<'_>, day: DateTime) -> Result<DateTime> {
-    let mut first = i64::MAX;
+    let mut first: Option<DateTime> = None;
     for stamps in inputs.stamps {
         let Some(&last) = stamps.last() else {
             return Ok(day);
@@ -138,9 +141,12 @@ fn weather_end(inputs: &PvlibInputs<'_>, day: DateTime) -> Result<DateTime> {
             let middle = (steps.len() - 1) / 2;
             *steps.select_nth_unstable(middle).1
         };
-        first = first.min(last + step);
+        let end = datetime_in(last + step, inputs.zone)?;
+        if first.as_ref().is_none_or(|first| end.n < first.n) {
+            first = Some(end);
+        }
     }
-    datetime_in(first, inputs.zone)
+    Ok(first.unwrap_or(day))
 }
 
 /// `add_cyclic_hour_features`: sine and cosine of fractional wall-clock hour.

@@ -50,7 +50,8 @@
   "s7": {"$nd": {"dtype": "<f8", "shape": [192], "zlib": "eNqNVD1oU1EU7iJCBUWIQ8XWUk37YkyN+X/Ne+mX+tNSk6ZpE1ziWoUudTR2cFEHhbo46CBIRJzq0KWuKToUxUXoIkIsSKEigtTBydzzc8Xp9S4nN+fnfuc733k9PXy2m6HVyU4/2MZwprHS3ruRwVe6+5jqdH/c99C9NEOjeRwzPz65uG3czRy2Wkt+71YOqaQ5Lh6195zGiovv1fWBu7suDpmAaZfrvspxvYM5XF8wJxtoNV7ztd5+65O/N8v4VzOYM2nVDH47JiHN/dTSjH8txf6jKdzsdtVaSrI/lASlrSdgspxGAszev7v6NV7zP7w3xwPRFboAoqc9Kf4STpq0ZyWJKzGvf0qIUOEynj7pnltlmGh/swway/EZ7Jr+F2dAtG/Mcr3ZOe7zyzzzs1hHgRLrPJcjdXSoQI3z1mqMf3keBsbAJck/XMVr4qvCdR5URBcV5vVyBS/M2E9VmMfHV4T3KcF7UeYD7q8AiR/neWz60r9n+aH6jo971Jhv9Rdkqe62x7i+5Zm3nTGrjyBL/f7IMZ6fWebl1/71Qbx+TMh+JLifh+elfhzXTFufzwnemOCMij8SaHmvIlgmATnYIP2MiK5H7P8az3qMCq9neT+vxuz7rItR6S/Ysq6jsu+O6Cks+h+yd/VrvObre/q+4lF8xMfLuPCSYDuctvtLejjg8pxbY9z/hGfnr3pR/aieVF/0ftTDguiD9P88Lzzlbb2I5POeFAR/gfduGqzrviK/s1PEG+pzgnG+K8p3EYzn7bjFp98n1Q89cyJu50c03hmW98LCV1j29LTgHpL5Dkrdfrn3Bdr/4wdtvb8CN5Z4"}},
   "s8": {"$nd": {"dtype": "<f8", "shape": [192], "zlib": "eNrtlL1LQmEUxqWxKZKKtggsAodKrSXyjaxJijQkccgSJQ368iOvXvVCSzQlNlhTY6MQNDs1FRRtBREEQVvQx5z3/s7/UINn+fG873PO8N7nXJutXWbd3pjVo6BDnZ22Kjwq2qPcrlY9+JRlbi6ohFmhZe79Yfzvq8q0uWZj6GoC/0sSdu9AdxqGcjCvMeeqQN93kfnuEvPSZfRXmftsBf9Phf4pA1+8gi8gPm8Jn1Pn/LmA/1jjfiZP32eO+8Ec50tZ+owM/kYare/ir20p61mcKfqu4+iLNXRvRI2bvqcA/WpO3sEr2qM6LDpUO3n/qIw+vocxDM/HRE/CLsl/1A9X5PsaIfgRkbxE4UYMDsge1DfhoeyBT/bAJnug8jJPctrU5V5yfiTsNOCi8ESYFE4L7cI72ZeG7EW1RE73dPIcLMIDDV7uw9cstGfwP0r+Z7eZc5+S90igR9bxvUXQWhD2z/P/qCnRE6pucejP8/8LuZrplA=="}},
   "s9": {"$nd": {"dtype": "<f8", "shape": [192], "zlib": "eNrtkz1LA0EURResRLGSYBpJIcE0fiRBtJsEFESRRBOzu67sZjeKhQiCP8DCRrAUIVZWol0gYm1hI8TWTkghlmJhLZrco39Bi7zmcOfNG+bN3GdZvfiNw2Ejjol3E+iseJEXrSWxURTbZfY5YmJTDAJxKjTn9e94Dsx2J2K+9L5nHludcLT+Sr3lKh93TaYbrvKjrPe7qvtgf9uRvvGUP/ZNtlM2WZWuh+hI++4jnefWVP8Od0L69unPpe+y6molnZdaU/1bUfdrFqSTy/SxIF7m6G+We6TR46aL1ojpme5/hP4lxv8k8d80ekY8yctHzUXp3QL/VxJtG9944hH+b+ArO2I/fruChS35JcSfB1XpIR//b0h/4v8H/H+KPwPmZIA5uXW0r8pcDDJfZ9wvYSt/XeH8ivJ766zj9xf6SsD2KvPA3Af0b1ZU//TzLvN6p74c588xF2l0SvlM/M/9/wV7zv06"}},
-  "s10": {"$nd": {"dtype": "<f8", "shape": [192], "zlib": "eNrtk8ErBFEcx0cuTmqTg2IjXKwDu1uImpdWK8mSpDbUKmOstXbXjJ2ZkyPWYa/rJCdRUk5uDpTVrouTHCgXWw6KA+Wged/v/8Bhf5dPv/d+v+/vvZnvU5RquBGQca+CL2pJxhvzD3VZc8MjamS1V5Td7fFOsV9wwwdeDIiglBlGXhwVsvxyQvjd9dwC+KgJKZ9KCilfuyGk/JCBPtOE/ukm+l+zYNICP0nHBhUH7Od6in1HBvicwZxwGrpz6zinL4F53zrypxXsX8VxnuNV9OcT4I3OeUucF6N+FH2hGcyZjuB+zSGsl3qhf97FvE3cSXpE1Xn/I+Djogo+qEG+A+QVvoc6IdNCI/+jl/+vgz7vJv1gax+4NUhOcj1K39A/Zxp82LIGXqfhvx8DfgpYyG8t7MdszP+i//MO6iIO6uod1JVZt2cjz1FnN4v6Hb6TbRN5he9wLIP6kxTYlIR/w3HoGRrqDhfRfzAP6rNgzxT4PsLvE+D9+X2UdrLhz/3/Cw78/2M="}}
+  "s10": {"$nd": {"dtype": "<f8", "shape": [192], "zlib": "eNrtk8ErBFEcx0cuTmqTg2IjXKwDu1uImpdWK8mSpDbUKmOstXbXjJ2ZkyPWYa/rJCdRUk5uDpTVrouTHCgXWw6KA+Wged/v/8Bhf5dPv/d+v+/vvZnvU5RquBGQca+CL2pJxhvzD3VZc8MjamS1V5Td7fFOsV9wwwdeDIiglBlGXhwVsvxyQvjd9dwC+KgJKZ9KCilfuyGk/JCBPtOE/ukm+l+zYNICP0nHBhUH7Od6in1HBvicwZxwGrpz6zinL4F53zrypxXsX8VxnuNV9OcT4I3OeUucF6N+FH2hGcyZjuB+zSGsl3qhf97FvE3cSXpE1Xn/I+Djogo+qEG+A+QVvoc6IdNCI/+jl/+vgz7vJv1gax+4NUhOcj1K39A/Zxp82LIGXqfhvx8DfgpYyG8t7MdszP+i//MO6iIO6uod1JVZt2cjz1FnN4v6Hb6TbRN5he9wLIP6kxTYlIR/w3HoGRrqDhfRfzAP6rNgzxT4PsLvE+D9+X2UdrLhz/3/Cw78/2M="}},
+  "s11": {"$nd": {"dtype": "<i8", "shape": [192], "zlib": "eNodxXk4FgYcwPH3YYzlYUaWyiqLxkwzlaY8mimW8WhWiTDLUilT6dA001ipLM/bTIdcb+RI5L4SI5YO47F0qKkYa8zomCW25/f9/PNReHfanfLXVCg+iNzClrNUbNB0k19s0k2Re/Wc+XpJBJevKeC0iR6OU01Nlbe5erLvYCw7K6v5HbthNuoyT5P/+2Yt95spua2lmau+HGeVoW26fLhyA+/wT2F/9Q52ydbOkN91d2TjkXBWS8rlPxd1c0f3ZJV8IdaNsyyj+UhrGe8OH+BAY9PT8vLa1Wy7Lp6nazWwRv4o/7XCOlPufLaO604e55wlrazsfSlL/uqgPQfNDWP3jkxeEHGHZ7yhf0bWaljGw8GRfFuniBvO9/HZVSbZcuLYJ/x12gEOXlrLno8e8/tHLHJk03kBPOnWD/xkbwvfNVXkyk3N87lgcwgf00/n6LIbvMlXJ0/2Ujjx4sxdbLY8n3WHHvA/R6eclbsXevDlu99y0b5KPjlniGOuzs6Xt2z14VVGCexYfYnf+myM9TVszsnPc9bzQ49kvvq4jUuPvVwgpzg48P4H2zhsfzavsbrHTm0GhfLbOz9iw2lRPH6xhH8PesSt2jPPyxXnVnK61yE+OFrH208947VOVkXy0r5Atj6cxK/bXGPFDbVi+Y89C7l9RihXN6r49MZbHK+rVyLvLHbmAO897DpewDYZvTzVZVqprD7gyQMJ3/Gv82u49vYwn4maUyYnzPbjiMtK/jz0Z3YzmOB5FbblsonfRtZUS+WhrA6+6fZKhVz/tyPnJu7go/Z5HPlbN38RY1Qpe1h8zHbXo3nm9nLWnjLIIzWmVfKdQG9u1Pye8/Ma+EfPfznqqXW1vOFEEK9wPMH2Pa38ZpxGjaxjvYiftofxvV1Z3Dy9iwvr9S/Ix9e78L5JezmksIg/XdnPDs9NamXzVC/Wc47j0f5avh//hFves7woF3cGcHJkIsfOusKhTYo6eXXIAl7y6ma2KE3n13w6eWxCp17uUTnxNdfdXDaYz6nKh3zAzvgneWuXB/tEx/CH5lVsdWWIJ4eZNcgThr7cV5nAv/g3caX6C87ItmmUD7kHc/hIMvsltfOyxVqX5Ln3HeT/AfA97dU="}}
  },
  "calls": [
   {
@@ -9270,6 +9271,340 @@
      [1772578800000000, null, null]
     ],
     "messages": []
+   }
+  },
+  {
+   "label": "first end in the repeated hour",
+   "args": {
+    "planes": [
+     {
+      "surface_tilt": {"$f64": "401c000000000000", "repr": "7.0"},
+      "surface_azimuth": {"$f64": "4065400000000000", "repr": "170.0"},
+      "module_model": "AXITEC_AC_410MH_144S",
+      "inverter_model": "Sungrow__SH25T",
+      "inverter_paco": 10000,
+      "modules_per_string": 12,
+      "strings_per_inverter": 1
+     }
+    ],
+    "place": {
+     "latitude": {"$f64": "404a428f5c28f5c3", "repr": "52.52"},
+     "longitude": {"$f64": "402acf5c28f5c28f", "repr": "13.405"},
+     "timezone": "Europe/Berlin",
+     "hours": 48,
+     "altitude_raw": 18
+    },
+    "weather": {
+     "index": {"$shared": "s11"},
+     "weather_temp_air": {"$shared": "s6"},
+     "weather_wind_speed": {"$shared": "s7"},
+     "weather_ghi": {"$shared": "s8"},
+     "weather_dhi": {"$shared": "s9"},
+     "weather_dni": {"$shared": "s10"}
+    },
+    "start_us": 1792879200000000,
+    "stamps": {
+     "weather_temp_air": [1792879200000000, 1792880100000000, 1792881000000000, 1792881900000000, 1792882800000000, 1792883700000000, 1792884600000000, 1792885500000000, 1792886400000000, 1792887300000000, 1792888200000000, 1792889100000000],
+     "weather_ghi": [1792879200000000, 1792880100000000, 1792881000000000, 1792881900000000, 1792882800000000, 1792883700000000, 1792884600000000, 1792885500000000],
+     "weather_dni": [1792879200000000, 1792880100000000, 1792881000000000, 1792881900000000, 1792882800000000, 1792883700000000, 1792884600000000, 1792885500000000],
+     "weather_dhi": [1792879200000000, 1792880100000000, 1792881000000000, 1792881900000000, 1792882800000000, 1792883700000000, 1792884600000000, 1792885500000000]
+    },
+    "records": []
+   },
+   "result": {
+    "raised": null,
+    "query": [
+     ["weather_temp_air", "weather_relative_humidity", "weather_preciptable_water", "weather_total_clouds", "weather_wind_speed", "weather_ghi", "weather_dhi", "weather_dni"],
+     1792879200000000,
+     1793052000000000,
+     900,
+     "linear",
+     "mean",
+     true,
+     "context",
+     true
+    ],
+    "records": [
+     [
+      1792879200000000,
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      {"$f64": "0000000000000000", "repr": "0.0"}
+     ],
+     [
+      1792880100000000,
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      {"$f64": "0000000000000000", "repr": "0.0"}
+     ],
+     [
+      1792881000000000,
+      {"$f64": "36e7534723fc430f", "repr": "3.268571305194714e-44"},
+      {"$f64": "0000000000000000", "repr": "0.0"}
+     ],
+     [
+      1792881900000000,
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      {"$f64": "0000000000000000", "repr": "0.0"}
+     ],
+     [
+      1792882800000000,
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      {"$f64": "0000000000000000", "repr": "0.0"}
+     ],
+     [
+      1792883700000000,
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      {"$f64": "0000000000000000", "repr": "0.0"}
+     ],
+     [
+      1792884600000000,
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      {"$f64": "0000000000000000", "repr": "0.0"}
+     ],
+     [
+      1792885500000000,
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      {"$f64": "0000000000000000", "repr": "0.0"}
+     ],
+     [
+      1792886400000000,
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      {"$f64": "0000000000000000", "repr": "0.0"}
+     ],
+     [
+      1792887300000000,
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      {"$f64": "0000000000000000", "repr": "0.0"}
+     ],
+     [
+      1792888200000000,
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      {"$f64": "0000000000000000", "repr": "0.0"}
+     ],
+     [
+      1792889100000000,
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      {"$f64": "0000000000000000", "repr": "0.0"}
+     ]
+    ],
+    "messages": [
+     ["WARNING", "prediction.pvforecastpvlib", "PVForecastPVLib: the weather data of 'OpenMeteo' end at 2026-10-25 02:00:00+01:00, before the end of the prediction at 2026-10-26 23:00:00+01:00. There is no PV forecast from then on."]
+    ]
+   }
+  },
+  {
+   "label": "other ends in the repeated hour",
+   "args": {
+    "planes": [
+     {
+      "surface_tilt": {"$f64": "401c000000000000", "repr": "7.0"},
+      "surface_azimuth": {"$f64": "4065400000000000", "repr": "170.0"},
+      "module_model": "AXITEC_AC_410MH_144S",
+      "inverter_model": "Sungrow__SH25T",
+      "inverter_paco": 10000,
+      "modules_per_string": 12,
+      "strings_per_inverter": 1
+     }
+    ],
+    "place": {
+     "latitude": {"$f64": "404a428f5c28f5c3", "repr": "52.52"},
+     "longitude": {"$f64": "402acf5c28f5c28f", "repr": "13.405"},
+     "timezone": "Europe/Berlin",
+     "hours": 48,
+     "altitude_raw": 18
+    },
+    "weather": {
+     "index": {"$shared": "s11"},
+     "weather_temp_air": {"$shared": "s6"},
+     "weather_wind_speed": {"$shared": "s7"},
+     "weather_ghi": {"$shared": "s8"},
+     "weather_dhi": {"$shared": "s9"},
+     "weather_dni": {"$shared": "s10"}
+    },
+    "start_us": 1792879200000000,
+    "stamps": {
+     "weather_temp_air": [1792879200000000, 1792880100000000, 1792881000000000, 1792881900000000, 1792882800000000, 1792883700000000, 1792884600000000, 1792885500000000],
+     "weather_ghi": [1792879200000000, 1792880100000000, 1792881000000000, 1792881900000000, 1792882800000000, 1792883700000000, 1792884600000000, 1792885500000000, 1792886400000000, 1792887300000000, 1792888200000000, 1792889100000000],
+     "weather_dni": [1792879200000000, 1792880100000000, 1792881000000000, 1792881900000000, 1792882800000000, 1792883700000000, 1792884600000000, 1792885500000000, 1792886400000000, 1792887300000000, 1792888200000000, 1792889100000000],
+     "weather_dhi": [1792879200000000, 1792880100000000, 1792881000000000, 1792881900000000, 1792882800000000, 1792883700000000, 1792884600000000, 1792885500000000, 1792886400000000, 1792887300000000, 1792888200000000, 1792889100000000]
+    },
+    "records": []
+   },
+   "result": {
+    "raised": null,
+    "query": [
+     ["weather_temp_air", "weather_relative_humidity", "weather_preciptable_water", "weather_total_clouds", "weather_wind_speed", "weather_ghi", "weather_dhi", "weather_dni"],
+     1792879200000000,
+     1793052000000000,
+     900,
+     "linear",
+     "mean",
+     true,
+     "context",
+     true
+    ],
+    "records": [
+     [
+      1792879200000000,
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      {"$f64": "0000000000000000", "repr": "0.0"}
+     ],
+     [
+      1792880100000000,
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      {"$f64": "0000000000000000", "repr": "0.0"}
+     ],
+     [
+      1792881000000000,
+      {"$f64": "36e7534723fc430f", "repr": "3.268571305194714e-44"},
+      {"$f64": "0000000000000000", "repr": "0.0"}
+     ],
+     [
+      1792881900000000,
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      {"$f64": "0000000000000000", "repr": "0.0"}
+     ],
+     [
+      1792882800000000,
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      {"$f64": "0000000000000000", "repr": "0.0"}
+     ],
+     [
+      1792883700000000,
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      {"$f64": "0000000000000000", "repr": "0.0"}
+     ],
+     [
+      1792884600000000,
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      {"$f64": "0000000000000000", "repr": "0.0"}
+     ],
+     [
+      1792885500000000,
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      {"$f64": "0000000000000000", "repr": "0.0"}
+     ]
+    ],
+    "messages": [
+     ["WARNING", "prediction.pvforecastpvlib", "PVForecastPVLib: the weather data of 'OpenMeteo' end at 2026-10-25 02:00:00+02:00, before the end of the prediction at 2026-10-26 23:00:00+01:00. There is no PV forecast from then on."]
+    ]
+   }
+  },
+  {
+   "label": "later moment with an earlier local time",
+   "args": {
+    "planes": [
+     {
+      "surface_tilt": {"$f64": "401c000000000000", "repr": "7.0"},
+      "surface_azimuth": {"$f64": "4065400000000000", "repr": "170.0"},
+      "module_model": "AXITEC_AC_410MH_144S",
+      "inverter_model": "Sungrow__SH25T",
+      "inverter_paco": 10000,
+      "modules_per_string": 12,
+      "strings_per_inverter": 1
+     }
+    ],
+    "place": {
+     "latitude": {"$f64": "404a428f5c28f5c3", "repr": "52.52"},
+     "longitude": {"$f64": "402acf5c28f5c28f", "repr": "13.405"},
+     "timezone": "Europe/Berlin",
+     "hours": 48,
+     "altitude_raw": 18
+    },
+    "weather": {
+     "index": {"$shared": "s11"},
+     "weather_temp_air": {"$shared": "s6"},
+     "weather_wind_speed": {"$shared": "s7"},
+     "weather_ghi": {"$shared": "s8"},
+     "weather_dhi": {"$shared": "s9"},
+     "weather_dni": {"$shared": "s10"}
+    },
+    "start_us": 1792879200000000,
+    "stamps": {
+     "weather_temp_air": [1792879200000000, 1792880100000000, 1792881000000000, 1792881900000000, 1792882800000000, 1792883700000000, 1792884600000000, 1792885500000000, 1792886400000000, 1792887300000000],
+     "weather_ghi": [1792879200000000, 1792880100000000, 1792881000000000, 1792881900000000, 1792882800000000, 1792883700000000, 1792884600000000, 1792885500000000, 1792886400000000, 1792887300000000, 1792888200000000, 1792889100000000],
+     "weather_dni": [1792879200000000, 1792880100000000, 1792881000000000, 1792881900000000, 1792882800000000, 1792883700000000, 1792884600000000, 1792885500000000, 1792886400000000, 1792887300000000, 1792888200000000, 1792889100000000],
+     "weather_dhi": [1792879200000000, 1792880100000000, 1792881000000000, 1792881900000000, 1792882800000000, 1792883700000000, 1792884600000000, 1792885500000000, 1792886400000000, 1792887300000000, 1792888200000000, 1792889100000000]
+    },
+    "records": []
+   },
+   "result": {
+    "raised": null,
+    "query": [
+     ["weather_temp_air", "weather_relative_humidity", "weather_preciptable_water", "weather_total_clouds", "weather_wind_speed", "weather_ghi", "weather_dhi", "weather_dni"],
+     1792879200000000,
+     1793052000000000,
+     900,
+     "linear",
+     "mean",
+     true,
+     "context",
+     true
+    ],
+    "records": [
+     [
+      1792879200000000,
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      {"$f64": "0000000000000000", "repr": "0.0"}
+     ],
+     [
+      1792880100000000,
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      {"$f64": "0000000000000000", "repr": "0.0"}
+     ],
+     [
+      1792881000000000,
+      {"$f64": "36e7534723fc430f", "repr": "3.268571305194714e-44"},
+      {"$f64": "0000000000000000", "repr": "0.0"}
+     ],
+     [
+      1792881900000000,
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      {"$f64": "0000000000000000", "repr": "0.0"}
+     ],
+     [
+      1792882800000000,
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      {"$f64": "0000000000000000", "repr": "0.0"}
+     ],
+     [
+      1792883700000000,
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      {"$f64": "0000000000000000", "repr": "0.0"}
+     ],
+     [
+      1792884600000000,
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      {"$f64": "0000000000000000", "repr": "0.0"}
+     ],
+     [
+      1792885500000000,
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      {"$f64": "0000000000000000", "repr": "0.0"}
+     ],
+     [
+      1792886400000000,
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      {"$f64": "0000000000000000", "repr": "0.0"}
+     ],
+     [
+      1792887300000000,
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      {"$f64": "0000000000000000", "repr": "0.0"}
+     ],
+     [
+      1792888200000000,
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      {"$f64": "0000000000000000", "repr": "0.0"}
+     ],
+     [
+      1792889100000000,
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      {"$f64": "0000000000000000", "repr": "0.0"}
+     ]
+    ],
+    "messages": [
+     ["WARNING", "prediction.pvforecastpvlib", "PVForecastPVLib: the weather data of 'OpenMeteo' end at 2026-10-25 02:00:00+01:00, before the end of the prediction at 2026-10-26 23:00:00+01:00. There is no PV forecast from then on."]
+    ]
    }
   },
   {

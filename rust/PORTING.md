@@ -12347,6 +12347,11 @@ With no location zone, purchase prices use UTC for timestamp conversion.
 Akkudoktor still receives `tz=None` as in Python. `PriceModels` keeps the source state
 of each provider as long as the registry, also after a failed update.
 
+Energy-Charts without a location zone differs on purpose, for purchase and feed-in
+prices: with only old stored prices, Python fails before the request with
+`TypeError: Cannot compare tz-naive and tz-aware timestamps`. Wattwerk requests the
+prices.
+
 The one-hour request cache distinguishes providers, arguments and the settings
 listed by each Python decorator. Hits retain the fetch time. Force bypasses
 lookup but reusing a cache file retains its original expiry until cleanup. A change of
