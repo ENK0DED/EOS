@@ -210,12 +210,14 @@ export function deriveHome(input: DeriveInput): Home {
   );
   const entriesOf = deviceSchedules(planned, plan, interval, input.thermal, heaters);
   const allNotices = notices(report);
+  /** The names of the settings page. */
+  const names = record(at(config, "eosdash", "plan", "device_alias"));
   const devices: Device[] = all.map((device) => {
     const own = allNotices.filter((notice) => notice.devices.includes(device.id));
     const storage = device.kind === "battery" || device.kind === "vehicle";
     return {
       id: device.id,
-      name: text(device.settings["name"]) ?? device.id,
+      name: text(names?.[device.id]) ?? text(device.settings["name"]) ?? device.id,
       kind: device.kind,
       configured: isConfigured.has(device.id),
       ...entriesOf(device, device.kind === "battery" ? capacityWh(device) : null),

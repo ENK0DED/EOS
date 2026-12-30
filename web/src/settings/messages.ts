@@ -4,6 +4,7 @@ import { pick, type Copy, type Pair } from "./copy";
 import { page } from "./pagemessages";
 import type { SectionId } from "./sections";
 import { setupCopy } from "./setupmessages";
+import { source } from "./sourcemessages";
 
 const section: Record<SectionId, Pair> = {
   setup: ["Set-up", "Einrichtung"],
@@ -123,6 +124,7 @@ const settings: Copy = {
     "Richte dein Zuhause ein und wie Wattwerk dafür plant.",
   ],
   page,
+  source,
   sections: ["Settings sections", "Bereiche der Einstellungen"],
   section,
   sectionHint,
@@ -331,10 +333,6 @@ const settings: Copy = {
   noProviderSettings: [
     "This provider needs no further settings.",
     "Dieser Anbieter braucht keine weiteren Angaben.",
-  ],
-  planesUnused: [
-    "The selected provider does not use panel data.",
-    "Der gewählte Anbieter nutzt keine Moduldaten.",
   ],
   unset: ["Not set", "Nicht gesetzt"],
   none: ["None", "Keine"],

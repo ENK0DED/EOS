@@ -3,7 +3,7 @@ import type { Config } from "@/api";
 import { getAt } from "./draft";
 import type { ReadinessState } from "./readiness";
 import { usesPlanes } from "./schema";
-import { hasGap, sections, type Block, type SectionId } from "./sections";
+import { hasGap, panels, sections, type Block, type SectionId } from "./sections";
 
 export type SetupStep = "found" | "location" | "solar" | "devices" | "prices" | "load" | "finish";
 
@@ -29,7 +29,7 @@ export const steps: readonly {
     id: "solar",
     areas: ["pv"],
     page: "solar",
-    blocks: [{ kind: "planes", path: ["pvforecast", "planes"] }, provider("pvforecast")],
+    blocks: [panels, { kind: "planes", path: ["pvforecast", "planes"] }, provider("pvforecast")],
   },
   {
     id: "devices",

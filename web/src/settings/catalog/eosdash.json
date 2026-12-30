@@ -750,8 +750,8 @@
       "de": "Namen der Geräte"
     },
     "help": {
-      "en": "Your own names for devices in the older dashboard. It has no effect in Wattwerk.",
-      "de": "Eigene Namen für Geräte im älteren Dashboard. In Wattwerk ohne Wirkung."
+      "en": "Your own names for devices. Wattwerk, Home Assistant and the older dashboard show them.",
+      "de": "Eigene Namen für Geräte. Wattwerk, Home Assistant und das ältere Dashboard zeigen sie."
     },
     "level": "expert",
     "input": "map",
@@ -763,8 +763,8 @@
       "de": "Name des Geräts"
     },
     "help": {
-      "en": "The name shown for this device. It has no effect in Wattwerk.",
-      "de": "Der angezeigte Name dieses Geräts. In Wattwerk ohne Wirkung."
+      "en": "The name shown for this device. It is easier to change it on the page of the device.",
+      "de": "Der angezeigte Name dieses Geräts. Einfacher änderst du ihn auf der Seite des Geräts."
     },
     "level": "expert",
     "input": "text"

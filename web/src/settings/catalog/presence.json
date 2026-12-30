@@ -59,11 +59,7 @@
       "de": "Die Bereiche, in denen Anwesenheit gemessen wird, zum Beispiel Wohnzimmer oder ganze Wohnung. Lege für jeden Sensor einen Eintrag an."
     },
     "level": "advanced",
-    "input": "map",
-    "pitfall": {
-      "en": "The name of an area may only contain letters without accents, digits, hyphens and underscores.",
-      "de": "Der Name eines Bereichs darf nur Buchstaben ohne Umlaute, Ziffern, Binde- und Unterstriche enthalten."
-    }
+    "input": "map"
   },
   "presence/zones/*": {
     "label": {

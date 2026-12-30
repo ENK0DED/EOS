@@ -60,7 +60,8 @@ describe("a part", () => {
       { kind: "entries", path: ["devices", "batteries"] },
       { base: configured, locale: "de" },
     );
-    expect(html).toContain("bat1");
+    expect(html).toContain("Speicher 1");
+    expect(html).toContain("<code");
     expect(html).toContain("Nutzbare Speichergröße");
     expect(html).toMatch(/Feinheiten \(\d+\)/);
     expect(html).toMatch(/Für Fachleute \(\d+\)/);
@@ -74,5 +75,42 @@ describe("a part", () => {
     expect(html).not.toContain("PVForecastAkkudoktor<");
     expect(html).toContain('id="field-pvforecast/akkudoktor/calibration_enabled"');
     expect(html).not.toContain('id="field-pvforecast/vrm/token"');
+  });
+
+  it("asks for the contract, and warns when fees count twice", async () => {
+    const fees = [{ start_time: "00:00", end_time: "00:00", value: 0.15 }];
+    const page = {
+      edits: {
+        "elecprice/provider": "ElecPriceTibber",
+        "elecfee/provider": "ElecFeeFixed",
+        "elecfee/elecfeefixed/consumption_amt_kwh/windows": fees,
+      },
+      locale: "de",
+    } as const;
+    const price = await part({ kind: "provider", path: ["elecprice"] }, page);
+    expect(price).toContain("Was für einen Stromvertrag hast du?");
+    expect(price).toContain("zählen doppelt");
+    const dynamic = { ...page.edits, "elecprice/provider": "ElecPriceSMARD" };
+    const fee = await part({ kind: "provider", path: ["elecfee"] }, { ...page, edits: dynamic });
+    expect(fee).toContain("15 ct/kWh, den ganzen Tag");
+    expect(fee).toContain("+ 15 ct/kWh");
+  });
+
+  it("asks for solar panels first and is silent about the roof without them", async () => {
+    const zeros = JSON.stringify({ pvforecast_ac_power: [0, 0] });
+    const page = {
+      edits: {
+        "pvforecast/provider": "PVForecastImport",
+        "pvforecast/pvforecastimport/import_json": zeros,
+        "pvforecast/planes": [{ peakpower: 5.4, surface_azimuth: 180, surface_tilt: 30 }],
+      },
+    };
+    const roof: Block = { kind: "planes", path: ["pvforecast", "planes"] };
+    expect(await part({ kind: "panels", path: ["pvforecast", "provider"] }, page)).toContain(
+      "The zeros only cover 2 hours",
+    );
+    expect(await part(roof, page)).not.toContain("5.4 kWp");
+    const chosen = { edits: { ...page.edits, "pvforecast/provider": "PVForecastAkkudoktor" } };
+    expect(await part(roof, chosen)).toContain("Roof side facing south");
   });
 });

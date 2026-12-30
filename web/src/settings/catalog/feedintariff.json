@@ -163,19 +163,19 @@
   },
   "feedintariff/feedintarifffixed/feed_in_tariff_amt_kwh/windows": {
     "label": {
-      "en": "Periods of the payment",
-      "de": "Zeiträume für die Vergütung"
+      "en": "Payment per kilowatt-hour",
+      "de": "Vergütung pro Kilowattstunde"
     },
     "help": {
-      "en": "Which value applies at which time of day. One period from 00:00 to 00:00 covers the whole day.",
-      "de": "Welcher Wert zu welcher Uhrzeit gilt. Ein Zeitraum von 00:00 bis 00:00 deckt den ganzen Tag ab."
+      "en": "What you get for a kilowatt-hour you feed in. The amount is on the statement of your grid operator.",
+      "de": "Was du für eine eingespeiste Kilowattstunde bekommst. Der Betrag steht auf der Abrechnung deines Netzbetreibers."
     },
     "level": "basic",
-    "input": "timewindows",
+    "input": "tariff",
     "default": null,
     "pitfall": {
-      "en": "Times without a period count as unpaid. Make sure that the periods cover the whole day.",
-      "de": "Zu Zeiten ohne Zeitraum rechnet der Plan ohne Vergütung. Achte darauf, dass die Zeiträume den ganzen Tag abdecken."
+      "en": "If it depends on the time: times without a period count as unpaid. Make sure that the periods cover the whole day.",
+      "de": "Wenn es von der Uhrzeit abhängt: Zu Zeiten ohne Zeitraum rechnet der Plan ohne Vergütung. Achte darauf, dass die Zeiträume den ganzen Tag abdecken."
     },
     "needed": true
   },

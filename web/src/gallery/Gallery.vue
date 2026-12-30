@@ -10,6 +10,7 @@ import ModelSamples from "./ModelSamples.vue";
 import OneOffs from "./OneOffs.vue";
 import SettingsSamples from "./SettingsSamples.vue";
 import SharedSamples from "./SharedSamples.vue";
+import SourceSamples from "./SourceSamples.vue";
 import SystemSamples from "./SystemSamples.vue";
 import "@/devices/form.css";
 
@@ -21,6 +22,7 @@ const parts = [
   { id: "devices", title: "Devices", samples: DeviceSamples },
   { id: "models", title: "Models", samples: ModelSamples },
   { id: "settings", title: "Settings", samples: SettingsSamples },
+  { id: "sources", title: "Sources and devices", samples: SourceSamples },
   { id: "system", title: "System", samples: SystemSamples },
 ];
 const show = (id: string) => document.getElementById("part-" + id)?.scrollIntoView();

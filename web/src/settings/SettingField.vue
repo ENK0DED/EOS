@@ -1,0 +1,58 @@
+<script setup lang="ts">
+/** A setting with its control always open, where a few answers belong together. */
+import { computed } from "vue";
+import { useI18n } from "vue-i18n";
+import { useSetting } from "./context";
+import { controlFor } from "./controls";
+import HelpTip from "./HelpTip.vue";
+import type { Path } from "./schema";
+
+const props = defineProps<{ path: Path }>();
+const { t } = useI18n();
+const { id, label, help, entry, node, changed, error, missing } = useSetting(() => props.path);
+const control = computed(() => controlFor(node.value, entry.value));
+</script>
+<template>
+  <div :id="'field-' + id" class="setting-field" :data-changed="changed || undefined">
+    <div class="name">
+      <span>{{ label }}</span
+      ><span v-if="changed" class="dot" :title="t('settings.changed')" /><span
+        v-if="missing"
+        class="missing"
+        >{{ t("settings.page.missing") }}</span><HelpTip :path="path" />
+    </div>
+    <p v-if="help" class="hint">{{ help }}</p>
+    <component :is="control" :path="path" />
+    <p v-if="error" class="problem" role="alert">{{ error }}</p>
+  </div>
+</template>
+<style scoped>
+.setting-field {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  min-width: 0;
+}
+.setting-field > .hint {
+  max-width: 68ch;
+}
+.name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 6px;
+  font-size: 15px;
+  font-weight: 620;
+}
+.missing {
+  color: var(--danger);
+  font-size: 13px;
+}
+.dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--sun);
+}
+</style>

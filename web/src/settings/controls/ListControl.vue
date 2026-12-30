@@ -7,6 +7,8 @@ import { Add01Icon, Delete02Icon } from "@hugeicons/core-free-icons";
 import { Button } from "@/components/ui/button";
 import { entryAt, useCatalog } from "../catalog";
 import { useSetting } from "../context";
+import { isObject } from "../draft";
+import { withoutGuesses } from "../entries";
 import { controlFor } from "./index";
 import { rowsOf } from "../rows";
 import { kindOf, nodeAt, resolve, template, type Path } from "../schema";
@@ -24,12 +26,22 @@ const full = computed(
   () => node.value.maxItems !== undefined && items.value.length >= node.value.maxItems,
 );
 const add = () =>
-  set([...items.value, node.value.items ? template(resolve(node.value.items)) : null]);
+  set([
+    ...items.value,
+    node.value.items
+      ? withoutGuesses(at(items.value.length), template(resolve(node.value.items)))
+      : null,
+  ]);
 function remove(index: number) {
   const next = items.value.filter((_, position) => position !== index);
   set(next.length === 0 && node.value.nullable ? null : next);
 }
-const nameOf = (index: number) => `${labelOf(at(index))} ${index + 1}`;
+/** The name of an entry: its own, else its number. */
+const nameOf = (index: number) => {
+  const item = items.value[index];
+  const own = isObject(item) ? (item.label ?? item.name) : undefined;
+  return typeof own === "string" && own.trim() ? own : `${labelOf(at(index))} ${index + 1}`;
+};
 </script>
 <template>
   <p v-if="items.length === 0" class="muted">{{ t("settings.entry.empty") }}</p>
@@ -37,7 +49,12 @@ const nameOf = (index: number) => `${labelOf(at(index))} ${index + 1}`;
     <template v-if="objects">
       <div class="entry-head">
         <h4>{{ nameOf(index) }}</h4>
-        <Button variant="ghost" size="sm" :disabled="disabled" @click="remove(index)"
+        <Button
+          variant="ghost"
+          size="sm"
+          :disabled="disabled"
+          :aria-label="t('settings.entry.remove', { name: nameOf(index) })"
+          @click="remove(index)"
           ><HugeiconsIcon :icon="Delete02Icon" :stroke-width="2" aria-hidden="true" />{{
             t("settings.entry.removeShort")
           }}</Button

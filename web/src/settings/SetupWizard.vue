@@ -49,7 +49,7 @@ const emit = defineEmits<{ recheck: []; askHome: [] }>();
 const { t } = useI18n();
 const { draft, disabled, update } = useSettings();
 const describe = useDescribe();
-const pathLabel = usePathLabel();
+const pathLabel = usePathLabel(() => draft.value);
 
 const edited = computed(() => props.pending.length > 0);
 const answer = computed(() =>

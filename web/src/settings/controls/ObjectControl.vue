@@ -4,6 +4,7 @@ import { computed, defineAsyncComponent } from "vue";
 import { useI18n } from "vue-i18n";
 import { Button } from "@/components/ui/button";
 import { useSetting } from "../context";
+import { withoutGuesses } from "../entries";
 import { rowsOf } from "../rows";
 import { template, type Path } from "../schema";
 
@@ -14,7 +15,10 @@ const { t } = useI18n();
 const { node, value, label, disabled, set } = useSetting(() => props.path);
 const rows = computed(() => rowsOf(props.path));
 const present = computed(() => value.value !== null && value.value !== undefined);
-const start = () => set(template({ ...node.value, default: undefined, nullable: false }) ?? {});
+const start = () => {
+  const empty = template({ ...node.value, default: undefined, nullable: false }) ?? {};
+  set(withoutGuesses(props.path, empty));
+};
 </script>
 <template>
   <Button

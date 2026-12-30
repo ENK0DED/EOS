@@ -94,9 +94,15 @@ export const groups: readonly Group[] = [
         select: "#pv-accuracy",
       },
       {
+        name: "Field group",
+        file: "settings/SettingRows.vue",
+        from: "part battery, fine tuning open",
+        select: ".folded h4",
+      },
+      {
         name: "Entry",
         file: "settings/controls/MapControl.vue",
-        from: "block devices",
+        from: "plain map",
         select: ".entry-head",
       },
     ],
@@ -297,8 +303,26 @@ export const groups: readonly Group[] = [
       {
         name: "Entry box",
         file: "settings/controls/MapControl.vue",
-        from: "block devices",
+        from: "plain map",
         select: ".entry",
+      },
+      {
+        name: "Device card",
+        file: "settings/EntryCard.vue",
+        from: "block devices",
+        select: ".card",
+      },
+      {
+        name: "Answer",
+        file: "settings/AnswerCards.vue",
+        from: "part no solar panels",
+        select: ".answer",
+      },
+      {
+        name: "Example bill",
+        file: "settings/BillExample.vue",
+        from: "part fees of a dynamic tariff",
+        select: ".bill",
       },
       {
         name: "Setting",
@@ -399,7 +423,7 @@ export const groups: readonly Group[] = [
       {
         name: "New entry",
         file: "settings/SettingsEntryForm.vue",
-        from: "block devices",
+        from: "plain map",
         select: ".add",
       },
       {
