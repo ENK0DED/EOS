@@ -1,0 +1,2851 @@
+{
+  "adapter": {
+    "label": {
+      "en": "Connections",
+      "de": "Anbindungen"
+    },
+    "help": {
+      "en": "How Wattwerk reads your sensors and passes on its plan. It never switches devices itself: your smart home does that with the plan.",
+      "de": "Wie Wattwerk deine Sensoren ausliest und seinen Plan weitergibt. Es schaltet Geräte nie selbst: Das macht dein Smart Home anhand des Plans."
+    },
+    "level": "basic"
+  },
+  "adapter/provider": {
+    "label": {
+      "en": "Active connections",
+      "de": "Aktive Anbindungen"
+    },
+    "help": {
+      "en": "The systems Wattwerk works with. You can use several at once, for example Home Assistant for sensors and MQTT for the plan.",
+      "de": "Die Systeme, mit denen Wattwerk zusammenarbeitet. Mehrere gleichzeitig sind möglich, etwa Home Assistant für Sensoren und MQTT für den Plan."
+    },
+    "level": "basic",
+    "input": "multiselect",
+    "options": {
+      "HomeAssistant": {
+        "label": {
+          "en": "Home Assistant",
+          "de": "Home Assistant"
+        },
+        "help": {
+          "en": "Reads your sensors and writes the plan back as sensors. The usual choice.",
+          "de": "Liest deine Sensoren und schreibt den Plan als Sensoren zurück. Die übliche Wahl."
+        }
+      },
+      "MQTT": {
+        "label": {
+          "en": "MQTT",
+          "de": "MQTT"
+        },
+        "help": {
+          "en": "Sends the plan to an MQTT broker, a message service for smart homes. It sends only and does not read sensors.",
+          "de": "Schickt den Plan an einen MQTT-Broker, einen Nachrichtendienst fürs Smart Home. Sendet nur und liest keine Sensoren."
+        }
+      },
+      "NodeRED": {
+        "label": {
+          "en": "Node-RED",
+          "de": "Node-RED"
+        },
+        "help": {
+          "en": "Sends the plan to your own Node-RED flows. Reading sensors this way does not work yet.",
+          "de": "Schickt den Plan an deine eigenen Node-RED-Abläufe. Sensoren auf diesem Weg auszulesen klappt noch nicht."
+        }
+      }
+    },
+    "default": null,
+    "recommended": {
+      "value": [
+        "HomeAssistant"
+      ],
+      "when": {
+        "en": "if you use Home Assistant",
+        "de": "wenn du Home Assistant nutzt"
+      },
+      "why": {
+        "en": "It is the only connection that also reads the charge level of your battery and your meters.",
+        "de": "Nur diese Anbindung liest auch den Ladestand deines Speichers und deine Zähler aus."
+      },
+      "source": "docs/akkudoktoreos/adapter/adapterhomeassistant.md",
+      "sure": "high"
+    },
+    "pitfall": {
+      "en": "Connections only work while automatic planning or forecasts are switched on.",
+      "de": "Anbindungen arbeiten nur, solange automatisches Planen oder Prognosen eingeschaltet sind."
+    }
+  },
+  "adapter/provider/*": {
+    "label": {
+      "en": "Connection",
+      "de": "Anbindung"
+    },
+    "help": {
+      "en": "One system Wattwerk works with.",
+      "de": "Ein System, mit dem Wattwerk zusammenarbeitet."
+    },
+    "level": "basic",
+    "input": "select",
+    "options": {
+      "HomeAssistant": {
+        "label": {
+          "en": "Home Assistant",
+          "de": "Home Assistant"
+        },
+        "help": {
+          "en": "Reads your sensors and writes the plan back as sensors. The usual choice.",
+          "de": "Liest deine Sensoren und schreibt den Plan als Sensoren zurück. Die übliche Wahl."
+        }
+      },
+      "MQTT": {
+        "label": {
+          "en": "MQTT",
+          "de": "MQTT"
+        },
+        "help": {
+          "en": "Sends the plan to an MQTT broker, a message service for smart homes. It sends only and does not read sensors.",
+          "de": "Schickt den Plan an einen MQTT-Broker, einen Nachrichtendienst fürs Smart Home. Sendet nur und liest keine Sensoren."
+        }
+      },
+      "NodeRED": {
+        "label": {
+          "en": "Node-RED",
+          "de": "Node-RED"
+        },
+        "help": {
+          "en": "Sends the plan to your own Node-RED flows. Reading sensors this way does not work yet.",
+          "de": "Schickt den Plan an deine eigenen Node-RED-Abläufe. Sensoren auf diesem Weg auszulesen klappt noch nicht."
+        }
+      }
+    }
+  },
+  "adapter/homeassistant": {
+    "label": {
+      "en": "Home Assistant",
+      "de": "Home Assistant"
+    },
+    "help": {
+      "en": "Which sensors Wattwerk reads from Home Assistant and which results it writes back.",
+      "de": "Welche Sensoren Wattwerk aus Home Assistant liest und welche Ergebnisse es zurückschreibt."
+    },
+    "level": "basic"
+  },
+  "adapter/homeassistant/base_url": {
+    "label": {
+      "en": "Home Assistant address",
+      "de": "Adresse von Home Assistant"
+    },
+    "help": {
+      "en": "The address you open in your browser, for example http://homeassistant.local:8123. Leave it empty if Wattwerk runs as an app in Home Assistant.",
+      "de": "Die Adresse, die du im Browser öffnest, zum Beispiel http://homeassistant.local:8123. Lass das Feld leer, wenn Wattwerk als App in Home Assistant läuft."
+    },
+    "level": "basic",
+    "input": "url",
+    "default": null
+  },
+  "adapter/homeassistant/token": {
+    "label": {
+      "en": "Access token",
+      "de": "Zugriffstoken"
+    },
+    "help": {
+      "en": "A long password that lets Wattwerk into Home Assistant. Create it there in your profile under Security, long-lived access tokens. Not needed if Wattwerk runs as an app in Home Assistant.",
+      "de": "Ein langes Passwort, mit dem Wattwerk auf Home Assistant zugreift. Du erstellst es dort in deinem Profil unter Sicherheit, Langlebige Zugriffstoken. Als App in Home Assistant braucht Wattwerk keins."
+    },
+    "level": "basic",
+    "input": "secret",
+    "default": null,
+    "pitfall": {
+      "en": "The token must belong to an administrator, otherwise Wattwerk can read but not write the plan.",
+      "de": "Der Token muss zu einem Administrator gehören, sonst kann Wattwerk zwar lesen, aber den Plan nicht schreiben."
+    }
+  },
+  "adapter/homeassistant/load_emr_entity_ids": {
+    "label": {
+      "en": "Consumption meters",
+      "de": "Verbrauchszähler"
+    },
+    "help": {
+      "en": "The sensors that count what your home uses. With them Wattwerk can fit its consumption forecast to your home, so the plan suits you better. Several are added up.",
+      "de": "Die Sensoren, die den Verbrauch deines Zuhauses zählen. Damit kann Wattwerk seine Verbrauchsprognose an dein Zuhause anpassen, und der Plan passt besser zu dir. Mehrere werden zusammengezählt."
+    },
+    "level": "basic",
+    "input": "list",
+    "default": null,
+    "pitfall": {
+      "en": "Choose the meter total in kWh that keeps growing, not the current power in W and not a value that starts at zero every day.",
+      "de": "Wähle den Zählerstand in kWh, der immer weiter wächst, nicht die aktuelle Leistung in W und keinen Wert, der jeden Tag bei null beginnt."
+    }
+  },
+  "adapter/homeassistant/load_emr_entity_ids/*": {
+    "label": {
+      "en": "Consumption meter",
+      "de": "Verbrauchszähler"
+    },
+    "help": {
+      "en": "The Home Assistant sensor with the meter total in kWh.",
+      "de": "Der Sensor aus Home Assistant mit dem Zählerstand in kWh."
+    },
+    "level": "basic",
+    "input": "entity"
+  },
+  "adapter/homeassistant/pv_production_emr_entity_ids": {
+    "label": {
+      "en": "Solar meters",
+      "de": "Solarzähler"
+    },
+    "help": {
+      "en": "The sensors that count your solar production. Wattwerk shows them and can correct its solar forecast with them.",
+      "de": "Die Sensoren, die deine Solarerzeugung zählen. Wattwerk zeigt sie an und kann damit seine Solarprognose korrigieren."
+    },
+    "level": "basic",
+    "input": "list",
+    "default": null,
+    "pitfall": {
+      "en": "Choose the meter total in kWh that keeps growing, not the current power in W and not a value that starts at zero every day.",
+      "de": "Wähle den Zählerstand in kWh, der immer weiter wächst, nicht die aktuelle Leistung in W und keinen Wert, der jeden Tag bei null beginnt."
+    }
+  },
+  "adapter/homeassistant/pv_production_emr_entity_ids/*": {
+    "label": {
+      "en": "Solar meter",
+      "de": "Solarzähler"
+    },
+    "help": {
+      "en": "The Home Assistant sensor with the meter total in kWh.",
+      "de": "Der Sensor aus Home Assistant mit dem Zählerstand in kWh."
+    },
+    "level": "basic",
+    "input": "entity"
+  },
+  "adapter/homeassistant/grid_import_emr_entity_ids": {
+    "label": {
+      "en": "Grid import meters",
+      "de": "Bezugszähler"
+    },
+    "help": {
+      "en": "The sensors that count the electricity you buy. Only for the display of your grid use, the plan does not need them.",
+      "de": "Die Sensoren, die deinen eingekauften Strom zählen. Nur für die Anzeige deines Netzbezugs, der Plan braucht sie nicht."
+    },
+    "level": "advanced",
+    "input": "list",
+    "default": null,
+    "pitfall": {
+      "en": "Choose the meter total in kWh that keeps growing, not the current power in W and not a value that starts at zero every day.",
+      "de": "Wähle den Zählerstand in kWh, der immer weiter wächst, nicht die aktuelle Leistung in W und keinen Wert, der jeden Tag bei null beginnt."
+    }
+  },
+  "adapter/homeassistant/grid_import_emr_entity_ids/*": {
+    "label": {
+      "en": "Grid import meter",
+      "de": "Bezugszähler"
+    },
+    "help": {
+      "en": "The Home Assistant sensor with the meter total in kWh.",
+      "de": "Der Sensor aus Home Assistant mit dem Zählerstand in kWh."
+    },
+    "level": "advanced",
+    "input": "entity"
+  },
+  "adapter/homeassistant/grid_export_emr_entity_ids": {
+    "label": {
+      "en": "Grid export meters",
+      "de": "Einspeisezähler"
+    },
+    "help": {
+      "en": "The sensors that count the electricity you feed into the grid. Only for the display, the plan does not need them.",
+      "de": "Die Sensoren, die deinen eingespeisten Strom zählen. Nur für die Anzeige, der Plan braucht sie nicht."
+    },
+    "level": "advanced",
+    "input": "list",
+    "default": null,
+    "pitfall": {
+      "en": "Choose the meter total in kWh that keeps growing, not the current power in W and not a value that starts at zero every day.",
+      "de": "Wähle den Zählerstand in kWh, der immer weiter wächst, nicht die aktuelle Leistung in W und keinen Wert, der jeden Tag bei null beginnt."
+    }
+  },
+  "adapter/homeassistant/grid_export_emr_entity_ids/*": {
+    "label": {
+      "en": "Grid export meter",
+      "de": "Einspeisezähler"
+    },
+    "help": {
+      "en": "The Home Assistant sensor with the meter total in kWh.",
+      "de": "Der Sensor aus Home Assistant mit dem Zählerstand in kWh."
+    },
+    "level": "advanced",
+    "input": "entity"
+  },
+  "adapter/homeassistant/device_measurement_entity_ids": {
+    "label": {
+      "en": "Device readings",
+      "de": "Gerätemesswerte"
+    },
+    "help": {
+      "en": "Links the values of your devices to sensors in Home Assistant. Most important is the charge level of battery and car, because every plan starts from it.",
+      "de": "Verknüpft die Messwerte deiner Geräte mit Sensoren in Home Assistant. Am wichtigsten ist der Ladestand von Speicher und Auto, denn damit beginnt jeder Plan."
+    },
+    "level": "basic",
+    "input": "map",
+    "default": null,
+    "pitfall": {
+      "en": "Without a charge level, every plan assumes an empty battery.",
+      "de": "Ohne Ladestand geht jeder Plan von einem leeren Speicher aus."
+    }
+  },
+  "adapter/homeassistant/device_measurement_entity_ids/*": {
+    "label": {
+      "en": "Sensor",
+      "de": "Sensor"
+    },
+    "help": {
+      "en": "The Home Assistant sensor for this value. Percent, W or kW and °C or °F are converted by themselves if the sensor states its unit.",
+      "de": "Der Sensor aus Home Assistant für diesen Wert. Prozent, W oder kW und °C oder °F werden von selbst umgerechnet, wenn der Sensor seine Einheit angibt."
+    },
+    "level": "basic",
+    "input": "entity",
+    "pitfall": {
+      "en": "Sensors that show words such as “on” or “home” do not work. Presence needs a sensor with 1 and 0.",
+      "de": "Sensoren, die Wörter wie „an“ oder „zu Hause“ zeigen, funktionieren nicht. Für Anwesenheit brauchst du einen Sensor mit 1 und 0."
+    }
+  },
+  "adapter/homeassistant/device_instruction_entity_ids": {
+    "label": {
+      "en": "Instructions for devices",
+      "de": "Anweisungen für Geräte"
+    },
+    "help": {
+      "en": "Which devices get a sensor in Home Assistant that shows what they should do now. Your automations use it to switch battery, car charger or appliances.",
+      "de": "Für welche Geräte in Home Assistant ein Sensor entsteht, der zeigt, was sie jetzt tun sollen. Deine Automationen schalten damit Speicher, Ladestation oder Haushaltsgeräte."
+    },
+    "level": "basic",
+    "input": "list",
+    "default": null,
+    "pitfall": {
+      "en": "Without these sensors nothing happens at your devices, even with a good plan.",
+      "de": "Ohne diese Sensoren passiert an deinen Geräten nichts, auch wenn der Plan gut ist."
+    }
+  },
+  "adapter/homeassistant/device_instruction_entity_ids/*": {
+    "label": {
+      "en": "Instruction sensor",
+      "de": "Anweisungssensor"
+    },
+    "help": {
+      "en": "Wattwerk creates this sensor. Its name is “sensor.eos_” followed by the ID of the device.",
+      "de": "Diesen Sensor legt Wattwerk an. Er heißt „sensor.eos_“ und dann die Kennung des Geräts."
+    },
+    "level": "basic",
+    "input": "entity"
+  },
+  "adapter/homeassistant/solution_entity_ids": {
+    "label": {
+      "en": "Plan results",
+      "de": "Planergebnisse"
+    },
+    "help": {
+      "en": "Which numbers of the plan Home Assistant gets as sensors, for example expected costs or charge level. Good for your own charts; devices do not need them.",
+      "de": "Welche Zahlen aus dem Plan Home Assistant als Sensoren bekommt, zum Beispiel erwartete Kosten oder Ladestand. Praktisch für eigene Diagramme, die Geräte brauchen sie nicht."
+    },
+    "level": "advanced",
+    "input": "list",
+    "options": {
+      "sensor.eos_load_energy_wh": {
+        "label": {
+          "en": "Consumption",
+          "de": "Verbrauch"
+        },
+        "help": {
+          "en": "Energy your home uses in this plan step.",
+          "de": "Energie, die dein Zuhause in diesem Planschritt braucht."
+        }
+      },
+      "sensor.eos_grid_consumption_energy_wh": {
+        "label": {
+          "en": "Grid import",
+          "de": "Netzbezug"
+        },
+        "help": {
+          "en": "Energy bought from the grid in this plan step.",
+          "de": "Energie, die in diesem Planschritt aus dem Netz kommt."
+        }
+      },
+      "sensor.eos_grid_feedin_energy_wh": {
+        "label": {
+          "en": "Grid export",
+          "de": "Einspeisung"
+        },
+        "help": {
+          "en": "Energy fed into the grid in this plan step.",
+          "de": "Energie, die in diesem Planschritt ins Netz geht."
+        }
+      },
+      "sensor.eos_costs_amt": {
+        "label": {
+          "en": "Costs",
+          "de": "Kosten"
+        },
+        "help": {
+          "en": "What the bought electricity costs in this plan step.",
+          "de": "Was der eingekaufte Strom in diesem Planschritt kostet."
+        }
+      },
+      "sensor.eos_revenue_amt": {
+        "label": {
+          "en": "Income",
+          "de": "Einnahmen"
+        },
+        "help": {
+          "en": "What the exported electricity earns in this plan step.",
+          "de": "Was die Einspeisung in diesem Planschritt einbringt."
+        }
+      },
+      "sensor.eos_losses_energy_wh": {
+        "label": {
+          "en": "Losses",
+          "de": "Verluste"
+        },
+        "help": {
+          "en": "Energy lost when charging, discharging and converting.",
+          "de": "Energie, die beim Laden, Entladen und Umwandeln verloren geht."
+        }
+      },
+      "sensor.eos_<device>_soc_factor": {
+        "label": {
+          "en": "Charge level",
+          "de": "Ladestand"
+        },
+        "help": {
+          "en": "Planned charge level of this battery or car, from 0 to 1.",
+          "de": "Geplanter Ladestand dieses Speichers oder Autos, von 0 bis 1."
+        }
+      },
+      "sensor.eos_<device>_energy_wh": {
+        "label": {
+          "en": "Energy of the device",
+          "de": "Energie des Geräts"
+        },
+        "help": {
+          "en": "Energy this car or appliance takes in this plan step.",
+          "de": "Energie, die dieses Auto oder Gerät in diesem Planschritt braucht."
+        }
+      },
+      "sensor.eos_<device>_pv_charge_limit_w": {
+        "label": {
+          "en": "Limit for solar charging",
+          "de": "Grenze beim Solarladen"
+        },
+        "help": {
+          "en": "How fast the battery may charge from the sun at most.",
+          "de": "Wie schnell der Speicher höchstens mit Sonnenstrom laden darf."
+        }
+      },
+      "sensor.eos_<device>_idle_op_mode": {
+        "label": {
+          "en": "Idle, active",
+          "de": "Ruhe, aktiv"
+        },
+        "help": {
+          "en": "1 while the device neither charges nor discharges, otherwise 0.",
+          "de": "1, solange das Gerät weder lädt noch entlädt, sonst 0."
+        }
+      },
+      "sensor.eos_<device>_idle_op_factor": {
+        "label": {
+          "en": "Idle, strength",
+          "de": "Ruhe, Stärke"
+        },
+        "help": {
+          "en": "How strongly this applies while the device neither charges nor discharges, from 0 to 1.",
+          "de": "Wie stark das gilt, solange das Gerät weder lädt noch entlädt, von 0 bis 1."
+        }
+      },
+      "sensor.eos_<device>_self_consumption_op_mode": {
+        "label": {
+          "en": "Self-consumption, active",
+          "de": "Eigenverbrauch, aktiv"
+        },
+        "help": {
+          "en": "1 while the battery stores surplus and supplies the home, otherwise 0.",
+          "de": "1, solange der Speicher Überschuss aufnimmt und das Haus versorgt, sonst 0."
+        }
+      },
+      "sensor.eos_<device>_self_consumption_op_factor": {
+        "label": {
+          "en": "Self-consumption, strength",
+          "de": "Eigenverbrauch, Stärke"
+        },
+        "help": {
+          "en": "How strongly this applies while the battery stores surplus and supplies the home, from 0 to 1.",
+          "de": "Wie stark das gilt, solange der Speicher Überschuss aufnimmt und das Haus versorgt, von 0 bis 1."
+        }
+      },
+      "sensor.eos_<device>_non_export_op_mode": {
+        "label": {
+          "en": "Charge surplus only, active",
+          "de": "Nur Überschuss laden, aktiv"
+        },
+        "help": {
+          "en": "1 while the battery stores surplus but does not discharge, otherwise 0.",
+          "de": "1, solange der Speicher Überschuss aufnimmt, aber nicht entlädt, sonst 0."
+        }
+      },
+      "sensor.eos_<device>_non_export_op_factor": {
+        "label": {
+          "en": "Charge surplus only, strength",
+          "de": "Nur Überschuss laden, Stärke"
+        },
+        "help": {
+          "en": "How strongly this applies while the battery stores surplus but does not discharge, from 0 to 1.",
+          "de": "Wie stark das gilt, solange der Speicher Überschuss aufnimmt, aber nicht entlädt, von 0 bis 1."
+        }
+      },
+      "sensor.eos_<device>_forced_charge_op_mode": {
+        "label": {
+          "en": "Charge now, active",
+          "de": "Jetzt laden, aktiv"
+        },
+        "help": {
+          "en": "1 while the battery charges, also from the grid, otherwise 0.",
+          "de": "1, solange der Speicher lädt, auch aus dem Netz, sonst 0."
+        }
+      },
+      "sensor.eos_<device>_forced_charge_op_factor": {
+        "label": {
+          "en": "Charge now, strength",
+          "de": "Jetzt laden, Stärke"
+        },
+        "help": {
+          "en": "How strongly this applies while the battery charges, also from the grid, from 0 to 1.",
+          "de": "Wie stark das gilt, solange der Speicher lädt, auch aus dem Netz, von 0 bis 1."
+        }
+      },
+      "sensor.eos_<device>_grid_support_import_op_mode": {
+        "label": {
+          "en": "Charge from grid, active",
+          "de": "Netzladen, aktiv"
+        },
+        "help": {
+          "en": "1 while the car charges with the planned power, otherwise 0.",
+          "de": "1, solange das Auto mit der geplanten Leistung lädt, sonst 0."
+        }
+      },
+      "sensor.eos_<device>_grid_support_import_op_factor": {
+        "label": {
+          "en": "Charge from grid, strength",
+          "de": "Netzladen, Stärke"
+        },
+        "help": {
+          "en": "How strongly this applies while the car charges with the planned power, from 0 to 1.",
+          "de": "Wie stark das gilt, solange das Auto mit der geplanten Leistung lädt, von 0 bis 1."
+        }
+      },
+      "sensor.eos_<device>_grid_support_export_op_mode": {
+        "label": {
+          "en": "Sell from battery, active",
+          "de": "Speicher einspeisen, aktiv"
+        },
+        "help": {
+          "en": "1 while the battery sells energy to the grid, otherwise 0.",
+          "de": "1, solange der Speicher Strom ins Netz verkauft, sonst 0."
+        }
+      },
+      "sensor.eos_<device>_grid_support_export_op_factor": {
+        "label": {
+          "en": "Sell from battery, strength",
+          "de": "Speicher einspeisen, Stärke"
+        },
+        "help": {
+          "en": "How strongly this applies while the battery sells energy to the grid, from 0 to 1.",
+          "de": "Wie stark das gilt, solange der Speicher Strom ins Netz verkauft, von 0 bis 1."
+        }
+      },
+      "sensor.eos_<device>_run_op_mode": {
+        "label": {
+          "en": "Running, active",
+          "de": "Läuft, aktiv"
+        },
+        "help": {
+          "en": "1 while the appliance runs, otherwise 0.",
+          "de": "1, solange das Haushaltsgerät läuft, sonst 0."
+        }
+      },
+      "sensor.eos_<device>_run_op_factor": {
+        "label": {
+          "en": "Running, strength",
+          "de": "Läuft, Stärke"
+        },
+        "help": {
+          "en": "How strongly this applies while the appliance runs, from 0 to 1.",
+          "de": "Wie stark das gilt, solange das Haushaltsgerät läuft, von 0 bis 1."
+        }
+      },
+      "sensor.eos_<device>_off_op_mode": {
+        "label": {
+          "en": "Switched off, active",
+          "de": "Ausgeschaltet, aktiv"
+        },
+        "help": {
+          "en": "1 while the appliance is off, otherwise 0.",
+          "de": "1, solange das Haushaltsgerät aus ist, sonst 0."
+        }
+      },
+      "sensor.eos_<device>_off_op_factor": {
+        "label": {
+          "en": "Switched off, strength",
+          "de": "Ausgeschaltet, Stärke"
+        },
+        "help": {
+          "en": "How strongly this applies while the appliance is off, from 0 to 1.",
+          "de": "Wie stark das gilt, solange das Haushaltsgerät aus ist, von 0 bis 1."
+        }
+      },
+      "sensor.eos_<device>_peak_shaving_op_mode": {
+        "label": {
+          "en": "Peak shaving, active",
+          "de": "Spitzen kappen, aktiv"
+        },
+        "help": {
+          "en": "Plans do not use this mode, so the value stays 0.",
+          "de": "Der Plan nutzt diese Betriebsart nicht, der Wert bleibt also 0."
+        }
+      },
+      "sensor.eos_<device>_peak_shaving_op_factor": {
+        "label": {
+          "en": "Peak shaving, strength",
+          "de": "Spitzen kappen, Stärke"
+        },
+        "help": {
+          "en": "Plans do not use this mode, so the value stays 0.",
+          "de": "Der Plan nutzt diese Betriebsart nicht, der Wert bleibt also 0."
+        }
+      },
+      "sensor.eos_<device>_frequency_regulation_op_mode": {
+        "label": {
+          "en": "Frequency support, active",
+          "de": "Netzfrequenz stützen, aktiv"
+        },
+        "help": {
+          "en": "Plans do not use this mode, so the value stays 0.",
+          "de": "Der Plan nutzt diese Betriebsart nicht, der Wert bleibt also 0."
+        }
+      },
+      "sensor.eos_<device>_frequency_regulation_op_factor": {
+        "label": {
+          "en": "Frequency support, strength",
+          "de": "Netzfrequenz stützen, Stärke"
+        },
+        "help": {
+          "en": "Plans do not use this mode, so the value stays 0.",
+          "de": "Der Plan nutzt diese Betriebsart nicht, der Wert bleibt also 0."
+        }
+      },
+      "sensor.eos_<device>_ramp_rate_control_op_mode": {
+        "label": {
+          "en": "Smoothing, active",
+          "de": "Glätten, aktiv"
+        },
+        "help": {
+          "en": "Plans do not use this mode, so the value stays 0.",
+          "de": "Der Plan nutzt diese Betriebsart nicht, der Wert bleibt also 0."
+        }
+      },
+      "sensor.eos_<device>_ramp_rate_control_op_factor": {
+        "label": {
+          "en": "Smoothing, strength",
+          "de": "Glätten, Stärke"
+        },
+        "help": {
+          "en": "Plans do not use this mode, so the value stays 0.",
+          "de": "Der Plan nutzt diese Betriebsart nicht, der Wert bleibt also 0."
+        }
+      },
+      "sensor.eos_<device>_reserve_backup_op_mode": {
+        "label": {
+          "en": "Emergency reserve, active",
+          "de": "Notreserve, aktiv"
+        },
+        "help": {
+          "en": "Plans do not use this mode, so the value stays 0.",
+          "de": "Der Plan nutzt diese Betriebsart nicht, der Wert bleibt also 0."
+        }
+      },
+      "sensor.eos_<device>_reserve_backup_op_factor": {
+        "label": {
+          "en": "Emergency reserve, strength",
+          "de": "Notreserve, Stärke"
+        },
+        "help": {
+          "en": "Plans do not use this mode, so the value stays 0.",
+          "de": "Der Plan nutzt diese Betriebsart nicht, der Wert bleibt also 0."
+        }
+      },
+      "sensor.eos_<device>_outage_supply_op_mode": {
+        "label": {
+          "en": "Outage supply, active",
+          "de": "Notstrom, aktiv"
+        },
+        "help": {
+          "en": "Plans do not use this mode, so the value stays 0.",
+          "de": "Der Plan nutzt diese Betriebsart nicht, der Wert bleibt also 0."
+        }
+      },
+      "sensor.eos_<device>_outage_supply_op_factor": {
+        "label": {
+          "en": "Outage supply, strength",
+          "de": "Notstrom, Stärke"
+        },
+        "help": {
+          "en": "Plans do not use this mode, so the value stays 0.",
+          "de": "Der Plan nutzt diese Betriebsart nicht, der Wert bleibt also 0."
+        }
+      },
+      "sensor.eos_<device>_forced_discharge_op_mode": {
+        "label": {
+          "en": "Discharge now, active",
+          "de": "Jetzt entladen, aktiv"
+        },
+        "help": {
+          "en": "Plans do not use this mode, so the value stays 0.",
+          "de": "Der Plan nutzt diese Betriebsart nicht, der Wert bleibt also 0."
+        }
+      },
+      "sensor.eos_<device>_forced_discharge_op_factor": {
+        "label": {
+          "en": "Discharge now, strength",
+          "de": "Jetzt entladen, Stärke"
+        },
+        "help": {
+          "en": "Plans do not use this mode, so the value stays 0.",
+          "de": "Der Plan nutzt diese Betriebsart nicht, der Wert bleibt also 0."
+        }
+      },
+      "sensor.eos_<device>_fault_op_mode": {
+        "label": {
+          "en": "Fault, active",
+          "de": "Störung, aktiv"
+        },
+        "help": {
+          "en": "Plans do not use this mode, so the value stays 0.",
+          "de": "Der Plan nutzt diese Betriebsart nicht, der Wert bleibt also 0."
+        }
+      },
+      "sensor.eos_<device>_fault_op_factor": {
+        "label": {
+          "en": "Fault, strength",
+          "de": "Störung, Stärke"
+        },
+        "help": {
+          "en": "Plans do not use this mode, so the value stays 0.",
+          "de": "Der Plan nutzt diese Betriebsart nicht, der Wert bleibt also 0."
+        }
+      },
+      "sensor.eos_<device>_defer_op_mode": {
+        "label": {
+          "en": "Postponed, active",
+          "de": "Verschoben, aktiv"
+        },
+        "help": {
+          "en": "Plans do not use this mode, so the value stays 0.",
+          "de": "Der Plan nutzt diese Betriebsart nicht, der Wert bleibt also 0."
+        }
+      },
+      "sensor.eos_<device>_defer_op_factor": {
+        "label": {
+          "en": "Postponed, strength",
+          "de": "Verschoben, Stärke"
+        },
+        "help": {
+          "en": "Plans do not use this mode, so the value stays 0.",
+          "de": "Der Plan nutzt diese Betriebsart nicht, der Wert bleibt also 0."
+        }
+      },
+      "sensor.eos_<device>_pause_op_mode": {
+        "label": {
+          "en": "Paused, active",
+          "de": "Pausiert, aktiv"
+        },
+        "help": {
+          "en": "Plans do not use this mode, so the value stays 0.",
+          "de": "Der Plan nutzt diese Betriebsart nicht, der Wert bleibt also 0."
+        }
+      },
+      "sensor.eos_<device>_pause_op_factor": {
+        "label": {
+          "en": "Paused, strength",
+          "de": "Pausiert, Stärke"
+        },
+        "help": {
+          "en": "Plans do not use this mode, so the value stays 0.",
+          "de": "Der Plan nutzt diese Betriebsart nicht, der Wert bleibt also 0."
+        }
+      },
+      "sensor.eos_<device>_resume_op_mode": {
+        "label": {
+          "en": "Resumed, active",
+          "de": "Fortgesetzt, aktiv"
+        },
+        "help": {
+          "en": "Plans do not use this mode, so the value stays 0.",
+          "de": "Der Plan nutzt diese Betriebsart nicht, der Wert bleibt also 0."
+        }
+      },
+      "sensor.eos_<device>_resume_op_factor": {
+        "label": {
+          "en": "Resumed, strength",
+          "de": "Fortgesetzt, Stärke"
+        },
+        "help": {
+          "en": "Plans do not use this mode, so the value stays 0.",
+          "de": "Der Plan nutzt diese Betriebsart nicht, der Wert bleibt also 0."
+        }
+      },
+      "sensor.eos_<device>_limit_power_op_mode": {
+        "label": {
+          "en": "Limited power, active",
+          "de": "Begrenzte Leistung, aktiv"
+        },
+        "help": {
+          "en": "Plans do not use this mode, so the value stays 0.",
+          "de": "Der Plan nutzt diese Betriebsart nicht, der Wert bleibt also 0."
+        }
+      },
+      "sensor.eos_<device>_limit_power_op_factor": {
+        "label": {
+          "en": "Limited power, strength",
+          "de": "Begrenzte Leistung, Stärke"
+        },
+        "help": {
+          "en": "Plans do not use this mode, so the value stays 0.",
+          "de": "Der Plan nutzt diese Betriebsart nicht, der Wert bleibt also 0."
+        }
+      },
+      "sensor.eos_<device>_forced_run_op_mode": {
+        "label": {
+          "en": "Run now, active",
+          "de": "Sofort laufen, aktiv"
+        },
+        "help": {
+          "en": "Plans do not use this mode, so the value stays 0.",
+          "de": "Der Plan nutzt diese Betriebsart nicht, der Wert bleibt also 0."
+        }
+      },
+      "sensor.eos_<device>_forced_run_op_factor": {
+        "label": {
+          "en": "Run now, strength",
+          "de": "Sofort laufen, Stärke"
+        },
+        "help": {
+          "en": "Plans do not use this mode, so the value stays 0.",
+          "de": "Der Plan nutzt diese Betriebsart nicht, der Wert bleibt also 0."
+        }
+      },
+      "sensor.eos_genetic_ac_charge_factor": {
+        "label": {
+          "en": "Grid charging, older form",
+          "de": "Netzladen, ältere Form"
+        },
+        "help": {
+          "en": "Share of the power with which the first battery charges from the grid. Kept for older automations.",
+          "de": "Anteil der Leistung, mit der der erste Speicher aus dem Netz lädt. Für ältere Automationen gedacht."
+        }
+      },
+      "sensor.eos_genetic_dc_charge_factor": {
+        "label": {
+          "en": "Solar charging, older form",
+          "de": "Solarladen, ältere Form"
+        },
+        "help": {
+          "en": "Share of the power with which the first battery may charge from the sun. Kept for older automations.",
+          "de": "Anteil der Leistung, mit der der erste Speicher mit Sonnenstrom laden darf. Für ältere Automationen gedacht."
+        }
+      },
+      "sensor.eos_genetic_discharge_allowed_factor": {
+        "label": {
+          "en": "Discharging allowed, older form",
+          "de": "Entladen erlaubt, ältere Form"
+        },
+        "help": {
+          "en": "1 if the first battery may discharge, otherwise 0. Kept for older automations.",
+          "de": "1, wenn der erste Speicher entladen darf, sonst 0. Für ältere Automationen gedacht."
+        }
+      },
+      "sensor.eos_genetic_battery_grid_export_allowed_factor": {
+        "label": {
+          "en": "Battery export allowed, older form",
+          "de": "Speichereinspeisung erlaubt, ältere Form"
+        },
+        "help": {
+          "en": "1 if the first battery may feed into the grid, otherwise 0. Kept for older automations.",
+          "de": "1, wenn der erste Speicher ins Netz einspeisen darf, sonst 0. Für ältere Automationen gedacht."
+        }
+      },
+      "sensor.eos_genetic_ev_charge_factor": {
+        "label": {
+          "en": "Car charging, older form",
+          "de": "Autoladen, ältere Form"
+        },
+        "help": {
+          "en": "Share of the power with which the first car charges. Kept for older automations.",
+          "de": "Anteil der Leistung, mit der das erste Auto lädt. Für ältere Automationen gedacht."
+        }
+      },
+      "sensor.eos_date_time": {
+        "label": {
+          "en": "Time of the plan step",
+          "de": "Zeit des Planschritts"
+        },
+        "help": {
+          "en": "When the current plan step begins.",
+          "de": "Wann der aktuelle Planschritt beginnt."
+        }
+      }
+    },
+    "default": null
+  },
+  "adapter/homeassistant/solution_entity_ids/*": {
+    "label": {
+      "en": "Result sensor",
+      "de": "Ergebnissensor"
+    },
+    "help": {
+      "en": "Wattwerk creates this sensor and updates it with every plan.",
+      "de": "Diesen Sensor legt Wattwerk an und erneuert ihn mit jedem Plan."
+    },
+    "level": "advanced",
+    "input": "entity",
+    "options": {
+      "sensor.eos_load_energy_wh": {
+        "label": {
+          "en": "Consumption",
+          "de": "Verbrauch"
+        },
+        "help": {
+          "en": "Energy your home uses in this plan step.",
+          "de": "Energie, die dein Zuhause in diesem Planschritt braucht."
+        }
+      },
+      "sensor.eos_grid_consumption_energy_wh": {
+        "label": {
+          "en": "Grid import",
+          "de": "Netzbezug"
+        },
+        "help": {
+          "en": "Energy bought from the grid in this plan step.",
+          "de": "Energie, die in diesem Planschritt aus dem Netz kommt."
+        }
+      },
+      "sensor.eos_grid_feedin_energy_wh": {
+        "label": {
+          "en": "Grid export",
+          "de": "Einspeisung"
+        },
+        "help": {
+          "en": "Energy fed into the grid in this plan step.",
+          "de": "Energie, die in diesem Planschritt ins Netz geht."
+        }
+      },
+      "sensor.eos_costs_amt": {
+        "label": {
+          "en": "Costs",
+          "de": "Kosten"
+        },
+        "help": {
+          "en": "What the bought electricity costs in this plan step.",
+          "de": "Was der eingekaufte Strom in diesem Planschritt kostet."
+        }
+      },
+      "sensor.eos_revenue_amt": {
+        "label": {
+          "en": "Income",
+          "de": "Einnahmen"
+        },
+        "help": {
+          "en": "What the exported electricity earns in this plan step.",
+          "de": "Was die Einspeisung in diesem Planschritt einbringt."
+        }
+      },
+      "sensor.eos_losses_energy_wh": {
+        "label": {
+          "en": "Losses",
+          "de": "Verluste"
+        },
+        "help": {
+          "en": "Energy lost when charging, discharging and converting.",
+          "de": "Energie, die beim Laden, Entladen und Umwandeln verloren geht."
+        }
+      },
+      "sensor.eos_<device>_soc_factor": {
+        "label": {
+          "en": "Charge level",
+          "de": "Ladestand"
+        },
+        "help": {
+          "en": "Planned charge level of this battery or car, from 0 to 1.",
+          "de": "Geplanter Ladestand dieses Speichers oder Autos, von 0 bis 1."
+        }
+      },
+      "sensor.eos_<device>_energy_wh": {
+        "label": {
+          "en": "Energy of the device",
+          "de": "Energie des Geräts"
+        },
+        "help": {
+          "en": "Energy this car or appliance takes in this plan step.",
+          "de": "Energie, die dieses Auto oder Gerät in diesem Planschritt braucht."
+        }
+      },
+      "sensor.eos_<device>_pv_charge_limit_w": {
+        "label": {
+          "en": "Limit for solar charging",
+          "de": "Grenze beim Solarladen"
+        },
+        "help": {
+          "en": "How fast the battery may charge from the sun at most.",
+          "de": "Wie schnell der Speicher höchstens mit Sonnenstrom laden darf."
+        }
+      },
+      "sensor.eos_<device>_idle_op_mode": {
+        "label": {
+          "en": "Idle, active",
+          "de": "Ruhe, aktiv"
+        },
+        "help": {
+          "en": "1 while the device neither charges nor discharges, otherwise 0.",
+          "de": "1, solange das Gerät weder lädt noch entlädt, sonst 0."
+        }
+      },
+      "sensor.eos_<device>_idle_op_factor": {
+        "label": {
+          "en": "Idle, strength",
+          "de": "Ruhe, Stärke"
+        },
+        "help": {
+          "en": "How strongly this applies while the device neither charges nor discharges, from 0 to 1.",
+          "de": "Wie stark das gilt, solange das Gerät weder lädt noch entlädt, von 0 bis 1."
+        }
+      },
+      "sensor.eos_<device>_self_consumption_op_mode": {
+        "label": {
+          "en": "Self-consumption, active",
+          "de": "Eigenverbrauch, aktiv"
+        },
+        "help": {
+          "en": "1 while the battery stores surplus and supplies the home, otherwise 0.",
+          "de": "1, solange der Speicher Überschuss aufnimmt und das Haus versorgt, sonst 0."
+        }
+      },
+      "sensor.eos_<device>_self_consumption_op_factor": {
+        "label": {
+          "en": "Self-consumption, strength",
+          "de": "Eigenverbrauch, Stärke"
+        },
+        "help": {
+          "en": "How strongly this applies while the battery stores surplus and supplies the home, from 0 to 1.",
+          "de": "Wie stark das gilt, solange der Speicher Überschuss aufnimmt und das Haus versorgt, von 0 bis 1."
+        }
+      },
+      "sensor.eos_<device>_non_export_op_mode": {
+        "label": {
+          "en": "Charge surplus only, active",
+          "de": "Nur Überschuss laden, aktiv"
+        },
+        "help": {
+          "en": "1 while the battery stores surplus but does not discharge, otherwise 0.",
+          "de": "1, solange der Speicher Überschuss aufnimmt, aber nicht entlädt, sonst 0."
+        }
+      },
+      "sensor.eos_<device>_non_export_op_factor": {
+        "label": {
+          "en": "Charge surplus only, strength",
+          "de": "Nur Überschuss laden, Stärke"
+        },
+        "help": {
+          "en": "How strongly this applies while the battery stores surplus but does not discharge, from 0 to 1.",
+          "de": "Wie stark das gilt, solange der Speicher Überschuss aufnimmt, aber nicht entlädt, von 0 bis 1."
+        }
+      },
+      "sensor.eos_<device>_forced_charge_op_mode": {
+        "label": {
+          "en": "Charge now, active",
+          "de": "Jetzt laden, aktiv"
+        },
+        "help": {
+          "en": "1 while the battery charges, also from the grid, otherwise 0.",
+          "de": "1, solange der Speicher lädt, auch aus dem Netz, sonst 0."
+        }
+      },
+      "sensor.eos_<device>_forced_charge_op_factor": {
+        "label": {
+          "en": "Charge now, strength",
+          "de": "Jetzt laden, Stärke"
+        },
+        "help": {
+          "en": "How strongly this applies while the battery charges, also from the grid, from 0 to 1.",
+          "de": "Wie stark das gilt, solange der Speicher lädt, auch aus dem Netz, von 0 bis 1."
+        }
+      },
+      "sensor.eos_<device>_grid_support_import_op_mode": {
+        "label": {
+          "en": "Charge from grid, active",
+          "de": "Netzladen, aktiv"
+        },
+        "help": {
+          "en": "1 while the car charges with the planned power, otherwise 0.",
+          "de": "1, solange das Auto mit der geplanten Leistung lädt, sonst 0."
+        }
+      },
+      "sensor.eos_<device>_grid_support_import_op_factor": {
+        "label": {
+          "en": "Charge from grid, strength",
+          "de": "Netzladen, Stärke"
+        },
+        "help": {
+          "en": "How strongly this applies while the car charges with the planned power, from 0 to 1.",
+          "de": "Wie stark das gilt, solange das Auto mit der geplanten Leistung lädt, von 0 bis 1."
+        }
+      },
+      "sensor.eos_<device>_grid_support_export_op_mode": {
+        "label": {
+          "en": "Sell from battery, active",
+          "de": "Speicher einspeisen, aktiv"
+        },
+        "help": {
+          "en": "1 while the battery sells energy to the grid, otherwise 0.",
+          "de": "1, solange der Speicher Strom ins Netz verkauft, sonst 0."
+        }
+      },
+      "sensor.eos_<device>_grid_support_export_op_factor": {
+        "label": {
+          "en": "Sell from battery, strength",
+          "de": "Speicher einspeisen, Stärke"
+        },
+        "help": {
+          "en": "How strongly this applies while the battery sells energy to the grid, from 0 to 1.",
+          "de": "Wie stark das gilt, solange der Speicher Strom ins Netz verkauft, von 0 bis 1."
+        }
+      },
+      "sensor.eos_<device>_run_op_mode": {
+        "label": {
+          "en": "Running, active",
+          "de": "Läuft, aktiv"
+        },
+        "help": {
+          "en": "1 while the appliance runs, otherwise 0.",
+          "de": "1, solange das Haushaltsgerät läuft, sonst 0."
+        }
+      },
+      "sensor.eos_<device>_run_op_factor": {
+        "label": {
+          "en": "Running, strength",
+          "de": "Läuft, Stärke"
+        },
+        "help": {
+          "en": "How strongly this applies while the appliance runs, from 0 to 1.",
+          "de": "Wie stark das gilt, solange das Haushaltsgerät läuft, von 0 bis 1."
+        }
+      },
+      "sensor.eos_<device>_off_op_mode": {
+        "label": {
+          "en": "Switched off, active",
+          "de": "Ausgeschaltet, aktiv"
+        },
+        "help": {
+          "en": "1 while the appliance is off, otherwise 0.",
+          "de": "1, solange das Haushaltsgerät aus ist, sonst 0."
+        }
+      },
+      "sensor.eos_<device>_off_op_factor": {
+        "label": {
+          "en": "Switched off, strength",
+          "de": "Ausgeschaltet, Stärke"
+        },
+        "help": {
+          "en": "How strongly this applies while the appliance is off, from 0 to 1.",
+          "de": "Wie stark das gilt, solange das Haushaltsgerät aus ist, von 0 bis 1."
+        }
+      },
+      "sensor.eos_<device>_peak_shaving_op_mode": {
+        "label": {
+          "en": "Peak shaving, active",
+          "de": "Spitzen kappen, aktiv"
+        },
+        "help": {
+          "en": "Plans do not use this mode, so the value stays 0.",
+          "de": "Der Plan nutzt diese Betriebsart nicht, der Wert bleibt also 0."
+        }
+      },
+      "sensor.eos_<device>_peak_shaving_op_factor": {
+        "label": {
+          "en": "Peak shaving, strength",
+          "de": "Spitzen kappen, Stärke"
+        },
+        "help": {
+          "en": "Plans do not use this mode, so the value stays 0.",
+          "de": "Der Plan nutzt diese Betriebsart nicht, der Wert bleibt also 0."
+        }
+      },
+      "sensor.eos_<device>_frequency_regulation_op_mode": {
+        "label": {
+          "en": "Frequency support, active",
+          "de": "Netzfrequenz stützen, aktiv"
+        },
+        "help": {
+          "en": "Plans do not use this mode, so the value stays 0.",
+          "de": "Der Plan nutzt diese Betriebsart nicht, der Wert bleibt also 0."
+        }
+      },
+      "sensor.eos_<device>_frequency_regulation_op_factor": {
+        "label": {
+          "en": "Frequency support, strength",
+          "de": "Netzfrequenz stützen, Stärke"
+        },
+        "help": {
+          "en": "Plans do not use this mode, so the value stays 0.",
+          "de": "Der Plan nutzt diese Betriebsart nicht, der Wert bleibt also 0."
+        }
+      },
+      "sensor.eos_<device>_ramp_rate_control_op_mode": {
+        "label": {
+          "en": "Smoothing, active",
+          "de": "Glätten, aktiv"
+        },
+        "help": {
+          "en": "Plans do not use this mode, so the value stays 0.",
+          "de": "Der Plan nutzt diese Betriebsart nicht, der Wert bleibt also 0."
+        }
+      },
+      "sensor.eos_<device>_ramp_rate_control_op_factor": {
+        "label": {
+          "en": "Smoothing, strength",
+          "de": "Glätten, Stärke"
+        },
+        "help": {
+          "en": "Plans do not use this mode, so the value stays 0.",
+          "de": "Der Plan nutzt diese Betriebsart nicht, der Wert bleibt also 0."
+        }
+      },
+      "sensor.eos_<device>_reserve_backup_op_mode": {
+        "label": {
+          "en": "Emergency reserve, active",
+          "de": "Notreserve, aktiv"
+        },
+        "help": {
+          "en": "Plans do not use this mode, so the value stays 0.",
+          "de": "Der Plan nutzt diese Betriebsart nicht, der Wert bleibt also 0."
+        }
+      },
+      "sensor.eos_<device>_reserve_backup_op_factor": {
+        "label": {
+          "en": "Emergency reserve, strength",
+          "de": "Notreserve, Stärke"
+        },
+        "help": {
+          "en": "Plans do not use this mode, so the value stays 0.",
+          "de": "Der Plan nutzt diese Betriebsart nicht, der Wert bleibt also 0."
+        }
+      },
+      "sensor.eos_<device>_outage_supply_op_mode": {
+        "label": {
+          "en": "Outage supply, active",
+          "de": "Notstrom, aktiv"
+        },
+        "help": {
+          "en": "Plans do not use this mode, so the value stays 0.",
+          "de": "Der Plan nutzt diese Betriebsart nicht, der Wert bleibt also 0."
+        }
+      },
+      "sensor.eos_<device>_outage_supply_op_factor": {
+        "label": {
+          "en": "Outage supply, strength",
+          "de": "Notstrom, Stärke"
+        },
+        "help": {
+          "en": "Plans do not use this mode, so the value stays 0.",
+          "de": "Der Plan nutzt diese Betriebsart nicht, der Wert bleibt also 0."
+        }
+      },
+      "sensor.eos_<device>_forced_discharge_op_mode": {
+        "label": {
+          "en": "Discharge now, active",
+          "de": "Jetzt entladen, aktiv"
+        },
+        "help": {
+          "en": "Plans do not use this mode, so the value stays 0.",
+          "de": "Der Plan nutzt diese Betriebsart nicht, der Wert bleibt also 0."
+        }
+      },
+      "sensor.eos_<device>_forced_discharge_op_factor": {
+        "label": {
+          "en": "Discharge now, strength",
+          "de": "Jetzt entladen, Stärke"
+        },
+        "help": {
+          "en": "Plans do not use this mode, so the value stays 0.",
+          "de": "Der Plan nutzt diese Betriebsart nicht, der Wert bleibt also 0."
+        }
+      },
+      "sensor.eos_<device>_fault_op_mode": {
+        "label": {
+          "en": "Fault, active",
+          "de": "Störung, aktiv"
+        },
+        "help": {
+          "en": "Plans do not use this mode, so the value stays 0.",
+          "de": "Der Plan nutzt diese Betriebsart nicht, der Wert bleibt also 0."
+        }
+      },
+      "sensor.eos_<device>_fault_op_factor": {
+        "label": {
+          "en": "Fault, strength",
+          "de": "Störung, Stärke"
+        },
+        "help": {
+          "en": "Plans do not use this mode, so the value stays 0.",
+          "de": "Der Plan nutzt diese Betriebsart nicht, der Wert bleibt also 0."
+        }
+      },
+      "sensor.eos_<device>_defer_op_mode": {
+        "label": {
+          "en": "Postponed, active",
+          "de": "Verschoben, aktiv"
+        },
+        "help": {
+          "en": "Plans do not use this mode, so the value stays 0.",
+          "de": "Der Plan nutzt diese Betriebsart nicht, der Wert bleibt also 0."
+        }
+      },
+      "sensor.eos_<device>_defer_op_factor": {
+        "label": {
+          "en": "Postponed, strength",
+          "de": "Verschoben, Stärke"
+        },
+        "help": {
+          "en": "Plans do not use this mode, so the value stays 0.",
+          "de": "Der Plan nutzt diese Betriebsart nicht, der Wert bleibt also 0."
+        }
+      },
+      "sensor.eos_<device>_pause_op_mode": {
+        "label": {
+          "en": "Paused, active",
+          "de": "Pausiert, aktiv"
+        },
+        "help": {
+          "en": "Plans do not use this mode, so the value stays 0.",
+          "de": "Der Plan nutzt diese Betriebsart nicht, der Wert bleibt also 0."
+        }
+      },
+      "sensor.eos_<device>_pause_op_factor": {
+        "label": {
+          "en": "Paused, strength",
+          "de": "Pausiert, Stärke"
+        },
+        "help": {
+          "en": "Plans do not use this mode, so the value stays 0.",
+          "de": "Der Plan nutzt diese Betriebsart nicht, der Wert bleibt also 0."
+        }
+      },
+      "sensor.eos_<device>_resume_op_mode": {
+        "label": {
+          "en": "Resumed, active",
+          "de": "Fortgesetzt, aktiv"
+        },
+        "help": {
+          "en": "Plans do not use this mode, so the value stays 0.",
+          "de": "Der Plan nutzt diese Betriebsart nicht, der Wert bleibt also 0."
+        }
+      },
+      "sensor.eos_<device>_resume_op_factor": {
+        "label": {
+          "en": "Resumed, strength",
+          "de": "Fortgesetzt, Stärke"
+        },
+        "help": {
+          "en": "Plans do not use this mode, so the value stays 0.",
+          "de": "Der Plan nutzt diese Betriebsart nicht, der Wert bleibt also 0."
+        }
+      },
+      "sensor.eos_<device>_limit_power_op_mode": {
+        "label": {
+          "en": "Limited power, active",
+          "de": "Begrenzte Leistung, aktiv"
+        },
+        "help": {
+          "en": "Plans do not use this mode, so the value stays 0.",
+          "de": "Der Plan nutzt diese Betriebsart nicht, der Wert bleibt also 0."
+        }
+      },
+      "sensor.eos_<device>_limit_power_op_factor": {
+        "label": {
+          "en": "Limited power, strength",
+          "de": "Begrenzte Leistung, Stärke"
+        },
+        "help": {
+          "en": "Plans do not use this mode, so the value stays 0.",
+          "de": "Der Plan nutzt diese Betriebsart nicht, der Wert bleibt also 0."
+        }
+      },
+      "sensor.eos_<device>_forced_run_op_mode": {
+        "label": {
+          "en": "Run now, active",
+          "de": "Sofort laufen, aktiv"
+        },
+        "help": {
+          "en": "Plans do not use this mode, so the value stays 0.",
+          "de": "Der Plan nutzt diese Betriebsart nicht, der Wert bleibt also 0."
+        }
+      },
+      "sensor.eos_<device>_forced_run_op_factor": {
+        "label": {
+          "en": "Run now, strength",
+          "de": "Sofort laufen, Stärke"
+        },
+        "help": {
+          "en": "Plans do not use this mode, so the value stays 0.",
+          "de": "Der Plan nutzt diese Betriebsart nicht, der Wert bleibt also 0."
+        }
+      },
+      "sensor.eos_genetic_ac_charge_factor": {
+        "label": {
+          "en": "Grid charging, older form",
+          "de": "Netzladen, ältere Form"
+        },
+        "help": {
+          "en": "Share of the power with which the first battery charges from the grid. Kept for older automations.",
+          "de": "Anteil der Leistung, mit der der erste Speicher aus dem Netz lädt. Für ältere Automationen gedacht."
+        }
+      },
+      "sensor.eos_genetic_dc_charge_factor": {
+        "label": {
+          "en": "Solar charging, older form",
+          "de": "Solarladen, ältere Form"
+        },
+        "help": {
+          "en": "Share of the power with which the first battery may charge from the sun. Kept for older automations.",
+          "de": "Anteil der Leistung, mit der der erste Speicher mit Sonnenstrom laden darf. Für ältere Automationen gedacht."
+        }
+      },
+      "sensor.eos_genetic_discharge_allowed_factor": {
+        "label": {
+          "en": "Discharging allowed, older form",
+          "de": "Entladen erlaubt, ältere Form"
+        },
+        "help": {
+          "en": "1 if the first battery may discharge, otherwise 0. Kept for older automations.",
+          "de": "1, wenn der erste Speicher entladen darf, sonst 0. Für ältere Automationen gedacht."
+        }
+      },
+      "sensor.eos_genetic_battery_grid_export_allowed_factor": {
+        "label": {
+          "en": "Battery export allowed, older form",
+          "de": "Speichereinspeisung erlaubt, ältere Form"
+        },
+        "help": {
+          "en": "1 if the first battery may feed into the grid, otherwise 0. Kept for older automations.",
+          "de": "1, wenn der erste Speicher ins Netz einspeisen darf, sonst 0. Für ältere Automationen gedacht."
+        }
+      },
+      "sensor.eos_genetic_ev_charge_factor": {
+        "label": {
+          "en": "Car charging, older form",
+          "de": "Autoladen, ältere Form"
+        },
+        "help": {
+          "en": "Share of the power with which the first car charges. Kept for older automations.",
+          "de": "Anteil der Leistung, mit der das erste Auto lädt. Für ältere Automationen gedacht."
+        }
+      },
+      "sensor.eos_date_time": {
+        "label": {
+          "en": "Time of the plan step",
+          "de": "Zeit des Planschritts"
+        },
+        "help": {
+          "en": "When the current plan step begins.",
+          "de": "Wann der aktuelle Planschritt beginnt."
+        }
+      }
+    }
+  },
+  "adapter/homeassistant/config_entity_ids": {
+    "label": {
+      "en": "Settings from Home Assistant",
+      "de": "Einstellungen aus Home Assistant"
+    },
+    "help": {
+      "en": "Lets a Home Assistant entity decide a setting, for example the departure charge of the car. The value is read before every plan and replaces what you entered here.",
+      "de": "Lässt eine Entität aus Home Assistant eine Einstellung bestimmen, etwa die Ladung des Autos bei der Abfahrt. Der Wert wird vor jedem Plan gelesen und ersetzt, was du hier eingetragen hast."
+    },
+    "level": "advanced",
+    "input": "map",
+    "default": null,
+    "pitfall": {
+      "en": "Units are not converted here. A battery capacity must be in Wh, power in W.",
+      "de": "Einheiten werden hier nicht umgerechnet. Eine Speicherkapazität muss in Wh vorliegen, eine Leistung in W."
+    }
+  },
+  "adapter/homeassistant/config_entity_ids/*": {
+    "label": {
+      "en": "Entity",
+      "de": "Entität"
+    },
+    "help": {
+      "en": "The entity that supplies the value. If it is unavailable, the last value stays.",
+      "de": "Die Entität, die den Wert liefert. Ist sie nicht erreichbar, bleibt der letzte Wert."
+    },
+    "level": "advanced",
+    "input": "entity"
+  },
+  "adapter/homeassistant/homeassistant_entity_ids": {
+    "internal": true
+  },
+  "adapter/homeassistant/eos_solution_entity_ids": {
+    "internal": true
+  },
+  "adapter/homeassistant/eos_device_instruction_entity_ids": {
+    "internal": true
+  },
+  "adapter/providers": {
+    "internal": true
+  },
+  "adapter/nodered": {
+    "label": {
+      "en": "Node-RED",
+      "de": "Node-RED"
+    },
+    "help": {
+      "en": "Where your Node-RED runs, a tool for building your own automations. Wattwerk sends every new plan there.",
+      "de": "Wo dein Node-RED läuft, ein Werkzeug für selbst gebaute Automationen. Wattwerk schickt jeden neuen Plan dorthin."
+    },
+    "level": "advanced"
+  },
+  "adapter/nodered/host": {
+    "label": {
+      "en": "Node-RED address",
+      "de": "Adresse von Node-RED"
+    },
+    "help": {
+      "en": "Name or number of the computer Node-RED runs on. The preset only fits if it is the same computer as Wattwerk.",
+      "de": "Name oder IP-Adresse des Rechners, auf dem Node-RED läuft. Die Voreinstellung passt nur, wenn es derselbe Rechner wie bei Wattwerk ist."
+    },
+    "level": "advanced",
+    "input": "text",
+    "default": "127.0.0.1",
+    "pitfall": {
+      "en": "In a container or app, 127.0.0.1 means the container itself. Then enter the real address of the computer.",
+      "de": "In einem Container oder einer App meint 127.0.0.1 den Container selbst. Trag dann die echte Adresse des Rechners ein."
+    }
+  },
+  "adapter/nodered/port": {
+    "label": {
+      "en": "Node-RED port",
+      "de": "Port von Node-RED"
+    },
+    "help": {
+      "en": "The number after the colon in the Node-RED address. Change it only if you changed it in Node-RED.",
+      "de": "Die Zahl nach dem Doppelpunkt in der Adresse von Node-RED. Ändere sie nur, wenn du sie in Node-RED geändert hast."
+    },
+    "level": "advanced",
+    "input": "number",
+    "default": 1880,
+    "recommended": {
+      "value": 1880,
+      "when": null,
+      "why": {
+        "en": "This is the usual port of Node-RED.",
+        "de": "Das ist der übliche Port von Node-RED."
+      },
+      "source": "src/akkudoktoreos/adapter/nodered.py",
+      "sure": "high"
+    }
+  },
+  "adapter/mqtt": {
+    "label": {
+      "en": "MQTT",
+      "de": "MQTT"
+    },
+    "help": {
+      "en": "Sends the plan as messages to an MQTT broker, a message service for smart homes. In Home Assistant this creates devices you can rename and assign to rooms.",
+      "de": "Schickt den Plan als Nachrichten an einen MQTT-Broker, einen Nachrichtendienst fürs Smart Home. In Home Assistant entstehen daraus Geräte, die du umbenennen und Räumen zuordnen kannst."
+    },
+    "level": "advanced"
+  },
+  "adapter/mqtt/host": {
+    "label": {
+      "en": "Broker address",
+      "de": "Adresse des Brokers"
+    },
+    "help": {
+      "en": "Name or number of the computer the broker runs on, without mqtt:// and without port. Leave it empty in the Home Assistant app: it then uses the broker installed there.",
+      "de": "Name oder IP-Adresse des Rechners mit dem Broker, ohne mqtt:// und ohne Port. In der Home-Assistant-App lass das Feld leer: Dann nimmt sie den dort installierten Broker."
+    },
+    "level": "advanced",
+    "input": "text",
+    "default": null
+  },
+  "adapter/mqtt/port": {
+    "label": {
+      "en": "Broker port",
+      "de": "Port des Brokers"
+    },
+    "help": {
+      "en": "Change it only if your broker uses another port. Only counts together with an address.",
+      "de": "Ändere ihn nur, wenn dein Broker einen anderen Port nutzt. Zählt nur zusammen mit einer Adresse."
+    },
+    "level": "expert",
+    "input": "number",
+    "default": 1883,
+    "recommended": {
+      "value": 1883,
+      "when": null,
+      "why": {
+        "en": "This is the usual MQTT port. Encrypted connections are not supported, so port 8883 does not work.",
+        "de": "Das ist der übliche MQTT-Port. Verschlüsselte Verbindungen gehen nicht, Port 8883 also auch nicht."
+      },
+      "source": "docs/akkudoktoreos/adapter/adaptermqtt.md",
+      "sure": "high"
+    }
+  },
+  "adapter/mqtt/username": {
+    "label": {
+      "en": "Username",
+      "de": "Benutzername"
+    },
+    "help": {
+      "en": "The username for the broker, if it asks for one. Only counts together with an address.",
+      "de": "Der Benutzername für den Broker, falls er einen verlangt. Zählt nur zusammen mit einer Adresse."
+    },
+    "level": "advanced",
+    "input": "text",
+    "default": null
+  },
+  "adapter/mqtt/password": {
+    "label": {
+      "en": "Password",
+      "de": "Passwort"
+    },
+    "help": {
+      "en": "The password for the broker, if it asks for one. Only counts together with an address.",
+      "de": "Das Passwort für den Broker, falls er eins verlangt. Zählt nur zusammen mit einer Adresse."
+    },
+    "level": "advanced",
+    "input": "secret",
+    "default": null
+  },
+  "adapter/mqtt/homeassistant_discovery": {
+    "label": {
+      "en": "Show in Home Assistant",
+      "de": "In Home Assistant anzeigen"
+    },
+    "help": {
+      "en": "Lets Home Assistant create the sensors for the plan by itself. Switch it off only if Home Assistant does not use this broker.",
+      "de": "Damit legt Home Assistant die Sensoren für den Plan von selbst an. Schalte es nur aus, wenn Home Assistant diesen Broker nicht nutzt."
+    },
+    "level": "advanced",
+    "input": "switch",
+    "default": true,
+    "recommended": {
+      "value": true,
+      "when": null,
+      "why": {
+        "en": "Without it you would have to create every sensor by hand.",
+        "de": "Sonst müsstest du jeden Sensor von Hand anlegen."
+      },
+      "source": "docs/akkudoktoreos/adapter/adaptermqtt.md",
+      "sure": "high"
+    }
+  },
+  "adapter/mqtt/discovery_prefix": {
+    "label": {
+      "en": "Search area in Home Assistant",
+      "de": "Suchbereich von Home Assistant"
+    },
+    "help": {
+      "en": "The part of the broker where Home Assistant looks for new devices. Change it only if you changed the same value in Home Assistant.",
+      "de": "Der Bereich im Broker, in dem Home Assistant nach neuen Geräten sucht. Ändere ihn nur, wenn du denselben Wert in Home Assistant geändert hast."
+    },
+    "level": "expert",
+    "input": "text",
+    "default": "homeassistant",
+    "recommended": {
+      "value": "homeassistant",
+      "when": null,
+      "why": {
+        "en": "Home Assistant uses the same preset.",
+        "de": "Home Assistant hat dieselbe Voreinstellung."
+      },
+      "source": "docs/akkudoktoreos/adapter/adaptermqtt.md",
+      "sure": "high"
+    }
+  },
+  "adapter/mqtt/base_topic": {
+    "label": {
+      "en": "Name on the broker",
+      "de": "Name im Broker"
+    },
+    "help": {
+      "en": "All messages from Wattwerk start with this name. Change it only if several copies of Wattwerk use the same broker; each needs its own name.",
+      "de": "Mit diesem Namen beginnen alle Nachrichten von Wattwerk. Ändere ihn nur, wenn mehrere Wattwerk denselben Broker nutzen, jedes braucht dann einen eigenen."
+    },
+    "level": "expert",
+    "input": "text",
+    "default": "eos",
+    "recommended": {
+      "value": "eos",
+      "when": null,
+      "why": {
+        "en": "One installation needs no other name.",
+        "de": "Eine einzelne Installation braucht keinen anderen Namen."
+      },
+      "source": "docs/akkudoktoreos/adapter/adaptermqtt.md",
+      "sure": "high"
+    },
+    "pitfall": {
+      "en": "After a change Home Assistant creates new sensors. Automations with the old ones stop working.",
+      "de": "Nach einer Änderung legt Home Assistant neue Sensoren an. Automationen mit den alten funktionieren dann nicht mehr."
+    }
+  },
+  "adapter/mqtt/solution_keys": {
+    "label": {
+      "en": "Plan results to send",
+      "de": "Gesendete Planergebnisse"
+    },
+    "help": {
+      "en": "Which numbers of the plan are sent. Leave it empty to send all. Choose a few if you find the many sensors confusing.",
+      "de": "Welche Zahlen aus dem Plan gesendet werden. Leer heißt alle. Wähle einzelne aus, wenn dir die vielen Sensoren zu unübersichtlich sind."
+    },
+    "level": "advanced",
+    "input": "list",
+    "options": {
+      "load_energy_wh": {
+        "label": {
+          "en": "Consumption",
+          "de": "Verbrauch"
+        },
+        "help": {
+          "en": "Energy your home uses in this plan step.",
+          "de": "Energie, die dein Zuhause in diesem Planschritt braucht."
+        }
+      },
+      "grid_consumption_energy_wh": {
+        "label": {
+          "en": "Grid import",
+          "de": "Netzbezug"
+        },
+        "help": {
+          "en": "Energy bought from the grid in this plan step.",
+          "de": "Energie, die in diesem Planschritt aus dem Netz kommt."
+        }
+      },
+      "grid_feedin_energy_wh": {
+        "label": {
+          "en": "Grid export",
+          "de": "Einspeisung"
+        },
+        "help": {
+          "en": "Energy fed into the grid in this plan step.",
+          "de": "Energie, die in diesem Planschritt ins Netz geht."
+        }
+      },
+      "costs_amt": {
+        "label": {
+          "en": "Costs",
+          "de": "Kosten"
+        },
+        "help": {
+          "en": "What the bought electricity costs in this plan step.",
+          "de": "Was der eingekaufte Strom in diesem Planschritt kostet."
+        }
+      },
+      "revenue_amt": {
+        "label": {
+          "en": "Income",
+          "de": "Einnahmen"
+        },
+        "help": {
+          "en": "What the exported electricity earns in this plan step.",
+          "de": "Was die Einspeisung in diesem Planschritt einbringt."
+        }
+      },
+      "losses_energy_wh": {
+        "label": {
+          "en": "Losses",
+          "de": "Verluste"
+        },
+        "help": {
+          "en": "Energy lost when charging, discharging and converting.",
+          "de": "Energie, die beim Laden, Entladen und Umwandeln verloren geht."
+        }
+      },
+      "<device>_soc_factor": {
+        "label": {
+          "en": "Charge level",
+          "de": "Ladestand"
+        },
+        "help": {
+          "en": "Planned charge level of this battery or car, from 0 to 1.",
+          "de": "Geplanter Ladestand dieses Speichers oder Autos, von 0 bis 1."
+        }
+      },
+      "<device>_energy_wh": {
+        "label": {
+          "en": "Energy of the device",
+          "de": "Energie des Geräts"
+        },
+        "help": {
+          "en": "Energy this car or appliance takes in this plan step.",
+          "de": "Energie, die dieses Auto oder Gerät in diesem Planschritt braucht."
+        }
+      },
+      "<device>_pv_charge_limit_w": {
+        "label": {
+          "en": "Limit for solar charging",
+          "de": "Grenze beim Solarladen"
+        },
+        "help": {
+          "en": "How fast the battery may charge from the sun at most.",
+          "de": "Wie schnell der Speicher höchstens mit Sonnenstrom laden darf."
+        }
+      },
+      "<device>_idle_op_mode": {
+        "label": {
+          "en": "Idle, active",
+          "de": "Ruhe, aktiv"
+        },
+        "help": {
+          "en": "1 while the device neither charges nor discharges, otherwise 0.",
+          "de": "1, solange das Gerät weder lädt noch entlädt, sonst 0."
+        }
+      },
+      "<device>_idle_op_factor": {
+        "label": {
+          "en": "Idle, strength",
+          "de": "Ruhe, Stärke"
+        },
+        "help": {
+          "en": "How strongly this applies while the device neither charges nor discharges, from 0 to 1.",
+          "de": "Wie stark das gilt, solange das Gerät weder lädt noch entlädt, von 0 bis 1."
+        }
+      },
+      "<device>_self_consumption_op_mode": {
+        "label": {
+          "en": "Self-consumption, active",
+          "de": "Eigenverbrauch, aktiv"
+        },
+        "help": {
+          "en": "1 while the battery stores surplus and supplies the home, otherwise 0.",
+          "de": "1, solange der Speicher Überschuss aufnimmt und das Haus versorgt, sonst 0."
+        }
+      },
+      "<device>_self_consumption_op_factor": {
+        "label": {
+          "en": "Self-consumption, strength",
+          "de": "Eigenverbrauch, Stärke"
+        },
+        "help": {
+          "en": "How strongly this applies while the battery stores surplus and supplies the home, from 0 to 1.",
+          "de": "Wie stark das gilt, solange der Speicher Überschuss aufnimmt und das Haus versorgt, von 0 bis 1."
+        }
+      },
+      "<device>_non_export_op_mode": {
+        "label": {
+          "en": "Charge surplus only, active",
+          "de": "Nur Überschuss laden, aktiv"
+        },
+        "help": {
+          "en": "1 while the battery stores surplus but does not discharge, otherwise 0.",
+          "de": "1, solange der Speicher Überschuss aufnimmt, aber nicht entlädt, sonst 0."
+        }
+      },
+      "<device>_non_export_op_factor": {
+        "label": {
+          "en": "Charge surplus only, strength",
+          "de": "Nur Überschuss laden, Stärke"
+        },
+        "help": {
+          "en": "How strongly this applies while the battery stores surplus but does not discharge, from 0 to 1.",
+          "de": "Wie stark das gilt, solange der Speicher Überschuss aufnimmt, aber nicht entlädt, von 0 bis 1."
+        }
+      },
+      "<device>_forced_charge_op_mode": {
+        "label": {
+          "en": "Charge now, active",
+          "de": "Jetzt laden, aktiv"
+        },
+        "help": {
+          "en": "1 while the battery charges, also from the grid, otherwise 0.",
+          "de": "1, solange der Speicher lädt, auch aus dem Netz, sonst 0."
+        }
+      },
+      "<device>_forced_charge_op_factor": {
+        "label": {
+          "en": "Charge now, strength",
+          "de": "Jetzt laden, Stärke"
+        },
+        "help": {
+          "en": "How strongly this applies while the battery charges, also from the grid, from 0 to 1.",
+          "de": "Wie stark das gilt, solange der Speicher lädt, auch aus dem Netz, von 0 bis 1."
+        }
+      },
+      "<device>_grid_support_import_op_mode": {
+        "label": {
+          "en": "Charge from grid, active",
+          "de": "Netzladen, aktiv"
+        },
+        "help": {
+          "en": "1 while the car charges with the planned power, otherwise 0.",
+          "de": "1, solange das Auto mit der geplanten Leistung lädt, sonst 0."
+        }
+      },
+      "<device>_grid_support_import_op_factor": {
+        "label": {
+          "en": "Charge from grid, strength",
+          "de": "Netzladen, Stärke"
+        },
+        "help": {
+          "en": "How strongly this applies while the car charges with the planned power, from 0 to 1.",
+          "de": "Wie stark das gilt, solange das Auto mit der geplanten Leistung lädt, von 0 bis 1."
+        }
+      },
+      "<device>_grid_support_export_op_mode": {
+        "label": {
+          "en": "Sell from battery, active",
+          "de": "Speicher einspeisen, aktiv"
+        },
+        "help": {
+          "en": "1 while the battery sells energy to the grid, otherwise 0.",
+          "de": "1, solange der Speicher Strom ins Netz verkauft, sonst 0."
+        }
+      },
+      "<device>_grid_support_export_op_factor": {
+        "label": {
+          "en": "Sell from battery, strength",
+          "de": "Speicher einspeisen, Stärke"
+        },
+        "help": {
+          "en": "How strongly this applies while the battery sells energy to the grid, from 0 to 1.",
+          "de": "Wie stark das gilt, solange der Speicher Strom ins Netz verkauft, von 0 bis 1."
+        }
+      },
+      "<device>_run_op_mode": {
+        "label": {
+          "en": "Running, active",
+          "de": "Läuft, aktiv"
+        },
+        "help": {
+          "en": "1 while the appliance runs, otherwise 0.",
+          "de": "1, solange das Haushaltsgerät läuft, sonst 0."
+        }
+      },
+      "<device>_run_op_factor": {
+        "label": {
+          "en": "Running, strength",
+          "de": "Läuft, Stärke"
+        },
+        "help": {
+          "en": "How strongly this applies while the appliance runs, from 0 to 1.",
+          "de": "Wie stark das gilt, solange das Haushaltsgerät läuft, von 0 bis 1."
+        }
+      },
+      "<device>_off_op_mode": {
+        "label": {
+          "en": "Switched off, active",
+          "de": "Ausgeschaltet, aktiv"
+        },
+        "help": {
+          "en": "1 while the appliance is off, otherwise 0.",
+          "de": "1, solange das Haushaltsgerät aus ist, sonst 0."
+        }
+      },
+      "<device>_off_op_factor": {
+        "label": {
+          "en": "Switched off, strength",
+          "de": "Ausgeschaltet, Stärke"
+        },
+        "help": {
+          "en": "How strongly this applies while the appliance is off, from 0 to 1.",
+          "de": "Wie stark das gilt, solange das Haushaltsgerät aus ist, von 0 bis 1."
+        }
+      },
+      "<device>_peak_shaving_op_mode": {
+        "label": {
+          "en": "Peak shaving, active",
+          "de": "Spitzen kappen, aktiv"
+        },
+        "help": {
+          "en": "Plans do not use this mode, so the value stays 0.",
+          "de": "Der Plan nutzt diese Betriebsart nicht, der Wert bleibt also 0."
+        }
+      },
+      "<device>_peak_shaving_op_factor": {
+        "label": {
+          "en": "Peak shaving, strength",
+          "de": "Spitzen kappen, Stärke"
+        },
+        "help": {
+          "en": "Plans do not use this mode, so the value stays 0.",
+          "de": "Der Plan nutzt diese Betriebsart nicht, der Wert bleibt also 0."
+        }
+      },
+      "<device>_frequency_regulation_op_mode": {
+        "label": {
+          "en": "Frequency support, active",
+          "de": "Netzfrequenz stützen, aktiv"
+        },
+        "help": {
+          "en": "Plans do not use this mode, so the value stays 0.",
+          "de": "Der Plan nutzt diese Betriebsart nicht, der Wert bleibt also 0."
+        }
+      },
+      "<device>_frequency_regulation_op_factor": {
+        "label": {
+          "en": "Frequency support, strength",
+          "de": "Netzfrequenz stützen, Stärke"
+        },
+        "help": {
+          "en": "Plans do not use this mode, so the value stays 0.",
+          "de": "Der Plan nutzt diese Betriebsart nicht, der Wert bleibt also 0."
+        }
+      },
+      "<device>_ramp_rate_control_op_mode": {
+        "label": {
+          "en": "Smoothing, active",
+          "de": "Glätten, aktiv"
+        },
+        "help": {
+          "en": "Plans do not use this mode, so the value stays 0.",
+          "de": "Der Plan nutzt diese Betriebsart nicht, der Wert bleibt also 0."
+        }
+      },
+      "<device>_ramp_rate_control_op_factor": {
+        "label": {
+          "en": "Smoothing, strength",
+          "de": "Glätten, Stärke"
+        },
+        "help": {
+          "en": "Plans do not use this mode, so the value stays 0.",
+          "de": "Der Plan nutzt diese Betriebsart nicht, der Wert bleibt also 0."
+        }
+      },
+      "<device>_reserve_backup_op_mode": {
+        "label": {
+          "en": "Emergency reserve, active",
+          "de": "Notreserve, aktiv"
+        },
+        "help": {
+          "en": "Plans do not use this mode, so the value stays 0.",
+          "de": "Der Plan nutzt diese Betriebsart nicht, der Wert bleibt also 0."
+        }
+      },
+      "<device>_reserve_backup_op_factor": {
+        "label": {
+          "en": "Emergency reserve, strength",
+          "de": "Notreserve, Stärke"
+        },
+        "help": {
+          "en": "Plans do not use this mode, so the value stays 0.",
+          "de": "Der Plan nutzt diese Betriebsart nicht, der Wert bleibt also 0."
+        }
+      },
+      "<device>_outage_supply_op_mode": {
+        "label": {
+          "en": "Outage supply, active",
+          "de": "Notstrom, aktiv"
+        },
+        "help": {
+          "en": "Plans do not use this mode, so the value stays 0.",
+          "de": "Der Plan nutzt diese Betriebsart nicht, der Wert bleibt also 0."
+        }
+      },
+      "<device>_outage_supply_op_factor": {
+        "label": {
+          "en": "Outage supply, strength",
+          "de": "Notstrom, Stärke"
+        },
+        "help": {
+          "en": "Plans do not use this mode, so the value stays 0.",
+          "de": "Der Plan nutzt diese Betriebsart nicht, der Wert bleibt also 0."
+        }
+      },
+      "<device>_forced_discharge_op_mode": {
+        "label": {
+          "en": "Discharge now, active",
+          "de": "Jetzt entladen, aktiv"
+        },
+        "help": {
+          "en": "Plans do not use this mode, so the value stays 0.",
+          "de": "Der Plan nutzt diese Betriebsart nicht, der Wert bleibt also 0."
+        }
+      },
+      "<device>_forced_discharge_op_factor": {
+        "label": {
+          "en": "Discharge now, strength",
+          "de": "Jetzt entladen, Stärke"
+        },
+        "help": {
+          "en": "Plans do not use this mode, so the value stays 0.",
+          "de": "Der Plan nutzt diese Betriebsart nicht, der Wert bleibt also 0."
+        }
+      },
+      "<device>_fault_op_mode": {
+        "label": {
+          "en": "Fault, active",
+          "de": "Störung, aktiv"
+        },
+        "help": {
+          "en": "Plans do not use this mode, so the value stays 0.",
+          "de": "Der Plan nutzt diese Betriebsart nicht, der Wert bleibt also 0."
+        }
+      },
+      "<device>_fault_op_factor": {
+        "label": {
+          "en": "Fault, strength",
+          "de": "Störung, Stärke"
+        },
+        "help": {
+          "en": "Plans do not use this mode, so the value stays 0.",
+          "de": "Der Plan nutzt diese Betriebsart nicht, der Wert bleibt also 0."
+        }
+      },
+      "<device>_defer_op_mode": {
+        "label": {
+          "en": "Postponed, active",
+          "de": "Verschoben, aktiv"
+        },
+        "help": {
+          "en": "Plans do not use this mode, so the value stays 0.",
+          "de": "Der Plan nutzt diese Betriebsart nicht, der Wert bleibt also 0."
+        }
+      },
+      "<device>_defer_op_factor": {
+        "label": {
+          "en": "Postponed, strength",
+          "de": "Verschoben, Stärke"
+        },
+        "help": {
+          "en": "Plans do not use this mode, so the value stays 0.",
+          "de": "Der Plan nutzt diese Betriebsart nicht, der Wert bleibt also 0."
+        }
+      },
+      "<device>_pause_op_mode": {
+        "label": {
+          "en": "Paused, active",
+          "de": "Pausiert, aktiv"
+        },
+        "help": {
+          "en": "Plans do not use this mode, so the value stays 0.",
+          "de": "Der Plan nutzt diese Betriebsart nicht, der Wert bleibt also 0."
+        }
+      },
+      "<device>_pause_op_factor": {
+        "label": {
+          "en": "Paused, strength",
+          "de": "Pausiert, Stärke"
+        },
+        "help": {
+          "en": "Plans do not use this mode, so the value stays 0.",
+          "de": "Der Plan nutzt diese Betriebsart nicht, der Wert bleibt also 0."
+        }
+      },
+      "<device>_resume_op_mode": {
+        "label": {
+          "en": "Resumed, active",
+          "de": "Fortgesetzt, aktiv"
+        },
+        "help": {
+          "en": "Plans do not use this mode, so the value stays 0.",
+          "de": "Der Plan nutzt diese Betriebsart nicht, der Wert bleibt also 0."
+        }
+      },
+      "<device>_resume_op_factor": {
+        "label": {
+          "en": "Resumed, strength",
+          "de": "Fortgesetzt, Stärke"
+        },
+        "help": {
+          "en": "Plans do not use this mode, so the value stays 0.",
+          "de": "Der Plan nutzt diese Betriebsart nicht, der Wert bleibt also 0."
+        }
+      },
+      "<device>_limit_power_op_mode": {
+        "label": {
+          "en": "Limited power, active",
+          "de": "Begrenzte Leistung, aktiv"
+        },
+        "help": {
+          "en": "Plans do not use this mode, so the value stays 0.",
+          "de": "Der Plan nutzt diese Betriebsart nicht, der Wert bleibt also 0."
+        }
+      },
+      "<device>_limit_power_op_factor": {
+        "label": {
+          "en": "Limited power, strength",
+          "de": "Begrenzte Leistung, Stärke"
+        },
+        "help": {
+          "en": "Plans do not use this mode, so the value stays 0.",
+          "de": "Der Plan nutzt diese Betriebsart nicht, der Wert bleibt also 0."
+        }
+      },
+      "<device>_forced_run_op_mode": {
+        "label": {
+          "en": "Run now, active",
+          "de": "Sofort laufen, aktiv"
+        },
+        "help": {
+          "en": "Plans do not use this mode, so the value stays 0.",
+          "de": "Der Plan nutzt diese Betriebsart nicht, der Wert bleibt also 0."
+        }
+      },
+      "<device>_forced_run_op_factor": {
+        "label": {
+          "en": "Run now, strength",
+          "de": "Sofort laufen, Stärke"
+        },
+        "help": {
+          "en": "Plans do not use this mode, so the value stays 0.",
+          "de": "Der Plan nutzt diese Betriebsart nicht, der Wert bleibt also 0."
+        }
+      },
+      "genetic_ac_charge_factor": {
+        "label": {
+          "en": "Grid charging, older form",
+          "de": "Netzladen, ältere Form"
+        },
+        "help": {
+          "en": "Share of the power with which the first battery charges from the grid. Kept for older automations.",
+          "de": "Anteil der Leistung, mit der der erste Speicher aus dem Netz lädt. Für ältere Automationen gedacht."
+        }
+      },
+      "genetic_dc_charge_factor": {
+        "label": {
+          "en": "Solar charging, older form",
+          "de": "Solarladen, ältere Form"
+        },
+        "help": {
+          "en": "Share of the power with which the first battery may charge from the sun. Kept for older automations.",
+          "de": "Anteil der Leistung, mit der der erste Speicher mit Sonnenstrom laden darf. Für ältere Automationen gedacht."
+        }
+      },
+      "genetic_discharge_allowed_factor": {
+        "label": {
+          "en": "Discharging allowed, older form",
+          "de": "Entladen erlaubt, ältere Form"
+        },
+        "help": {
+          "en": "1 if the first battery may discharge, otherwise 0. Kept for older automations.",
+          "de": "1, wenn der erste Speicher entladen darf, sonst 0. Für ältere Automationen gedacht."
+        }
+      },
+      "genetic_battery_grid_export_allowed_factor": {
+        "label": {
+          "en": "Battery export allowed, older form",
+          "de": "Speichereinspeisung erlaubt, ältere Form"
+        },
+        "help": {
+          "en": "1 if the first battery may feed into the grid, otherwise 0. Kept for older automations.",
+          "de": "1, wenn der erste Speicher ins Netz einspeisen darf, sonst 0. Für ältere Automationen gedacht."
+        }
+      },
+      "genetic_ev_charge_factor": {
+        "label": {
+          "en": "Car charging, older form",
+          "de": "Autoladen, ältere Form"
+        },
+        "help": {
+          "en": "Share of the power with which the first car charges. Kept for older automations.",
+          "de": "Anteil der Leistung, mit der das erste Auto lädt. Für ältere Automationen gedacht."
+        }
+      }
+    },
+    "default": null
+  },
+  "adapter/mqtt/solution_keys/*": {
+    "label": {
+      "en": "Plan result",
+      "de": "Planergebnis"
+    },
+    "help": {
+      "en": "One number of the plan.",
+      "de": "Eine Zahl aus dem Plan."
+    },
+    "level": "advanced",
+    "input": "select",
+    "options": {
+      "load_energy_wh": {
+        "label": {
+          "en": "Consumption",
+          "de": "Verbrauch"
+        },
+        "help": {
+          "en": "Energy your home uses in this plan step.",
+          "de": "Energie, die dein Zuhause in diesem Planschritt braucht."
+        }
+      },
+      "grid_consumption_energy_wh": {
+        "label": {
+          "en": "Grid import",
+          "de": "Netzbezug"
+        },
+        "help": {
+          "en": "Energy bought from the grid in this plan step.",
+          "de": "Energie, die in diesem Planschritt aus dem Netz kommt."
+        }
+      },
+      "grid_feedin_energy_wh": {
+        "label": {
+          "en": "Grid export",
+          "de": "Einspeisung"
+        },
+        "help": {
+          "en": "Energy fed into the grid in this plan step.",
+          "de": "Energie, die in diesem Planschritt ins Netz geht."
+        }
+      },
+      "costs_amt": {
+        "label": {
+          "en": "Costs",
+          "de": "Kosten"
+        },
+        "help": {
+          "en": "What the bought electricity costs in this plan step.",
+          "de": "Was der eingekaufte Strom in diesem Planschritt kostet."
+        }
+      },
+      "revenue_amt": {
+        "label": {
+          "en": "Income",
+          "de": "Einnahmen"
+        },
+        "help": {
+          "en": "What the exported electricity earns in this plan step.",
+          "de": "Was die Einspeisung in diesem Planschritt einbringt."
+        }
+      },
+      "losses_energy_wh": {
+        "label": {
+          "en": "Losses",
+          "de": "Verluste"
+        },
+        "help": {
+          "en": "Energy lost when charging, discharging and converting.",
+          "de": "Energie, die beim Laden, Entladen und Umwandeln verloren geht."
+        }
+      },
+      "<device>_soc_factor": {
+        "label": {
+          "en": "Charge level",
+          "de": "Ladestand"
+        },
+        "help": {
+          "en": "Planned charge level of this battery or car, from 0 to 1.",
+          "de": "Geplanter Ladestand dieses Speichers oder Autos, von 0 bis 1."
+        }
+      },
+      "<device>_energy_wh": {
+        "label": {
+          "en": "Energy of the device",
+          "de": "Energie des Geräts"
+        },
+        "help": {
+          "en": "Energy this car or appliance takes in this plan step.",
+          "de": "Energie, die dieses Auto oder Gerät in diesem Planschritt braucht."
+        }
+      },
+      "<device>_pv_charge_limit_w": {
+        "label": {
+          "en": "Limit for solar charging",
+          "de": "Grenze beim Solarladen"
+        },
+        "help": {
+          "en": "How fast the battery may charge from the sun at most.",
+          "de": "Wie schnell der Speicher höchstens mit Sonnenstrom laden darf."
+        }
+      },
+      "<device>_idle_op_mode": {
+        "label": {
+          "en": "Idle, active",
+          "de": "Ruhe, aktiv"
+        },
+        "help": {
+          "en": "1 while the device neither charges nor discharges, otherwise 0.",
+          "de": "1, solange das Gerät weder lädt noch entlädt, sonst 0."
+        }
+      },
+      "<device>_idle_op_factor": {
+        "label": {
+          "en": "Idle, strength",
+          "de": "Ruhe, Stärke"
+        },
+        "help": {
+          "en": "How strongly this applies while the device neither charges nor discharges, from 0 to 1.",
+          "de": "Wie stark das gilt, solange das Gerät weder lädt noch entlädt, von 0 bis 1."
+        }
+      },
+      "<device>_self_consumption_op_mode": {
+        "label": {
+          "en": "Self-consumption, active",
+          "de": "Eigenverbrauch, aktiv"
+        },
+        "help": {
+          "en": "1 while the battery stores surplus and supplies the home, otherwise 0.",
+          "de": "1, solange der Speicher Überschuss aufnimmt und das Haus versorgt, sonst 0."
+        }
+      },
+      "<device>_self_consumption_op_factor": {
+        "label": {
+          "en": "Self-consumption, strength",
+          "de": "Eigenverbrauch, Stärke"
+        },
+        "help": {
+          "en": "How strongly this applies while the battery stores surplus and supplies the home, from 0 to 1.",
+          "de": "Wie stark das gilt, solange der Speicher Überschuss aufnimmt und das Haus versorgt, von 0 bis 1."
+        }
+      },
+      "<device>_non_export_op_mode": {
+        "label": {
+          "en": "Charge surplus only, active",
+          "de": "Nur Überschuss laden, aktiv"
+        },
+        "help": {
+          "en": "1 while the battery stores surplus but does not discharge, otherwise 0.",
+          "de": "1, solange der Speicher Überschuss aufnimmt, aber nicht entlädt, sonst 0."
+        }
+      },
+      "<device>_non_export_op_factor": {
+        "label": {
+          "en": "Charge surplus only, strength",
+          "de": "Nur Überschuss laden, Stärke"
+        },
+        "help": {
+          "en": "How strongly this applies while the battery stores surplus but does not discharge, from 0 to 1.",
+          "de": "Wie stark das gilt, solange der Speicher Überschuss aufnimmt, aber nicht entlädt, von 0 bis 1."
+        }
+      },
+      "<device>_forced_charge_op_mode": {
+        "label": {
+          "en": "Charge now, active",
+          "de": "Jetzt laden, aktiv"
+        },
+        "help": {
+          "en": "1 while the battery charges, also from the grid, otherwise 0.",
+          "de": "1, solange der Speicher lädt, auch aus dem Netz, sonst 0."
+        }
+      },
+      "<device>_forced_charge_op_factor": {
+        "label": {
+          "en": "Charge now, strength",
+          "de": "Jetzt laden, Stärke"
+        },
+        "help": {
+          "en": "How strongly this applies while the battery charges, also from the grid, from 0 to 1.",
+          "de": "Wie stark das gilt, solange der Speicher lädt, auch aus dem Netz, von 0 bis 1."
+        }
+      },
+      "<device>_grid_support_import_op_mode": {
+        "label": {
+          "en": "Charge from grid, active",
+          "de": "Netzladen, aktiv"
+        },
+        "help": {
+          "en": "1 while the car charges with the planned power, otherwise 0.",
+          "de": "1, solange das Auto mit der geplanten Leistung lädt, sonst 0."
+        }
+      },
+      "<device>_grid_support_import_op_factor": {
+        "label": {
+          "en": "Charge from grid, strength",
+          "de": "Netzladen, Stärke"
+        },
+        "help": {
+          "en": "How strongly this applies while the car charges with the planned power, from 0 to 1.",
+          "de": "Wie stark das gilt, solange das Auto mit der geplanten Leistung lädt, von 0 bis 1."
+        }
+      },
+      "<device>_grid_support_export_op_mode": {
+        "label": {
+          "en": "Sell from battery, active",
+          "de": "Speicher einspeisen, aktiv"
+        },
+        "help": {
+          "en": "1 while the battery sells energy to the grid, otherwise 0.",
+          "de": "1, solange der Speicher Strom ins Netz verkauft, sonst 0."
+        }
+      },
+      "<device>_grid_support_export_op_factor": {
+        "label": {
+          "en": "Sell from battery, strength",
+          "de": "Speicher einspeisen, Stärke"
+        },
+        "help": {
+          "en": "How strongly this applies while the battery sells energy to the grid, from 0 to 1.",
+          "de": "Wie stark das gilt, solange der Speicher Strom ins Netz verkauft, von 0 bis 1."
+        }
+      },
+      "<device>_run_op_mode": {
+        "label": {
+          "en": "Running, active",
+          "de": "Läuft, aktiv"
+        },
+        "help": {
+          "en": "1 while the appliance runs, otherwise 0.",
+          "de": "1, solange das Haushaltsgerät läuft, sonst 0."
+        }
+      },
+      "<device>_run_op_factor": {
+        "label": {
+          "en": "Running, strength",
+          "de": "Läuft, Stärke"
+        },
+        "help": {
+          "en": "How strongly this applies while the appliance runs, from 0 to 1.",
+          "de": "Wie stark das gilt, solange das Haushaltsgerät läuft, von 0 bis 1."
+        }
+      },
+      "<device>_off_op_mode": {
+        "label": {
+          "en": "Switched off, active",
+          "de": "Ausgeschaltet, aktiv"
+        },
+        "help": {
+          "en": "1 while the appliance is off, otherwise 0.",
+          "de": "1, solange das Haushaltsgerät aus ist, sonst 0."
+        }
+      },
+      "<device>_off_op_factor": {
+        "label": {
+          "en": "Switched off, strength",
+          "de": "Ausgeschaltet, Stärke"
+        },
+        "help": {
+          "en": "How strongly this applies while the appliance is off, from 0 to 1.",
+          "de": "Wie stark das gilt, solange das Haushaltsgerät aus ist, von 0 bis 1."
+        }
+      },
+      "<device>_peak_shaving_op_mode": {
+        "label": {
+          "en": "Peak shaving, active",
+          "de": "Spitzen kappen, aktiv"
+        },
+        "help": {
+          "en": "Plans do not use this mode, so the value stays 0.",
+          "de": "Der Plan nutzt diese Betriebsart nicht, der Wert bleibt also 0."
+        }
+      },
+      "<device>_peak_shaving_op_factor": {
+        "label": {
+          "en": "Peak shaving, strength",
+          "de": "Spitzen kappen, Stärke"
+        },
+        "help": {
+          "en": "Plans do not use this mode, so the value stays 0.",
+          "de": "Der Plan nutzt diese Betriebsart nicht, der Wert bleibt also 0."
+        }
+      },
+      "<device>_frequency_regulation_op_mode": {
+        "label": {
+          "en": "Frequency support, active",
+          "de": "Netzfrequenz stützen, aktiv"
+        },
+        "help": {
+          "en": "Plans do not use this mode, so the value stays 0.",
+          "de": "Der Plan nutzt diese Betriebsart nicht, der Wert bleibt also 0."
+        }
+      },
+      "<device>_frequency_regulation_op_factor": {
+        "label": {
+          "en": "Frequency support, strength",
+          "de": "Netzfrequenz stützen, Stärke"
+        },
+        "help": {
+          "en": "Plans do not use this mode, so the value stays 0.",
+          "de": "Der Plan nutzt diese Betriebsart nicht, der Wert bleibt also 0."
+        }
+      },
+      "<device>_ramp_rate_control_op_mode": {
+        "label": {
+          "en": "Smoothing, active",
+          "de": "Glätten, aktiv"
+        },
+        "help": {
+          "en": "Plans do not use this mode, so the value stays 0.",
+          "de": "Der Plan nutzt diese Betriebsart nicht, der Wert bleibt also 0."
+        }
+      },
+      "<device>_ramp_rate_control_op_factor": {
+        "label": {
+          "en": "Smoothing, strength",
+          "de": "Glätten, Stärke"
+        },
+        "help": {
+          "en": "Plans do not use this mode, so the value stays 0.",
+          "de": "Der Plan nutzt diese Betriebsart nicht, der Wert bleibt also 0."
+        }
+      },
+      "<device>_reserve_backup_op_mode": {
+        "label": {
+          "en": "Emergency reserve, active",
+          "de": "Notreserve, aktiv"
+        },
+        "help": {
+          "en": "Plans do not use this mode, so the value stays 0.",
+          "de": "Der Plan nutzt diese Betriebsart nicht, der Wert bleibt also 0."
+        }
+      },
+      "<device>_reserve_backup_op_factor": {
+        "label": {
+          "en": "Emergency reserve, strength",
+          "de": "Notreserve, Stärke"
+        },
+        "help": {
+          "en": "Plans do not use this mode, so the value stays 0.",
+          "de": "Der Plan nutzt diese Betriebsart nicht, der Wert bleibt also 0."
+        }
+      },
+      "<device>_outage_supply_op_mode": {
+        "label": {
+          "en": "Outage supply, active",
+          "de": "Notstrom, aktiv"
+        },
+        "help": {
+          "en": "Plans do not use this mode, so the value stays 0.",
+          "de": "Der Plan nutzt diese Betriebsart nicht, der Wert bleibt also 0."
+        }
+      },
+      "<device>_outage_supply_op_factor": {
+        "label": {
+          "en": "Outage supply, strength",
+          "de": "Notstrom, Stärke"
+        },
+        "help": {
+          "en": "Plans do not use this mode, so the value stays 0.",
+          "de": "Der Plan nutzt diese Betriebsart nicht, der Wert bleibt also 0."
+        }
+      },
+      "<device>_forced_discharge_op_mode": {
+        "label": {
+          "en": "Discharge now, active",
+          "de": "Jetzt entladen, aktiv"
+        },
+        "help": {
+          "en": "Plans do not use this mode, so the value stays 0.",
+          "de": "Der Plan nutzt diese Betriebsart nicht, der Wert bleibt also 0."
+        }
+      },
+      "<device>_forced_discharge_op_factor": {
+        "label": {
+          "en": "Discharge now, strength",
+          "de": "Jetzt entladen, Stärke"
+        },
+        "help": {
+          "en": "Plans do not use this mode, so the value stays 0.",
+          "de": "Der Plan nutzt diese Betriebsart nicht, der Wert bleibt also 0."
+        }
+      },
+      "<device>_fault_op_mode": {
+        "label": {
+          "en": "Fault, active",
+          "de": "Störung, aktiv"
+        },
+        "help": {
+          "en": "Plans do not use this mode, so the value stays 0.",
+          "de": "Der Plan nutzt diese Betriebsart nicht, der Wert bleibt also 0."
+        }
+      },
+      "<device>_fault_op_factor": {
+        "label": {
+          "en": "Fault, strength",
+          "de": "Störung, Stärke"
+        },
+        "help": {
+          "en": "Plans do not use this mode, so the value stays 0.",
+          "de": "Der Plan nutzt diese Betriebsart nicht, der Wert bleibt also 0."
+        }
+      },
+      "<device>_defer_op_mode": {
+        "label": {
+          "en": "Postponed, active",
+          "de": "Verschoben, aktiv"
+        },
+        "help": {
+          "en": "Plans do not use this mode, so the value stays 0.",
+          "de": "Der Plan nutzt diese Betriebsart nicht, der Wert bleibt also 0."
+        }
+      },
+      "<device>_defer_op_factor": {
+        "label": {
+          "en": "Postponed, strength",
+          "de": "Verschoben, Stärke"
+        },
+        "help": {
+          "en": "Plans do not use this mode, so the value stays 0.",
+          "de": "Der Plan nutzt diese Betriebsart nicht, der Wert bleibt also 0."
+        }
+      },
+      "<device>_pause_op_mode": {
+        "label": {
+          "en": "Paused, active",
+          "de": "Pausiert, aktiv"
+        },
+        "help": {
+          "en": "Plans do not use this mode, so the value stays 0.",
+          "de": "Der Plan nutzt diese Betriebsart nicht, der Wert bleibt also 0."
+        }
+      },
+      "<device>_pause_op_factor": {
+        "label": {
+          "en": "Paused, strength",
+          "de": "Pausiert, Stärke"
+        },
+        "help": {
+          "en": "Plans do not use this mode, so the value stays 0.",
+          "de": "Der Plan nutzt diese Betriebsart nicht, der Wert bleibt also 0."
+        }
+      },
+      "<device>_resume_op_mode": {
+        "label": {
+          "en": "Resumed, active",
+          "de": "Fortgesetzt, aktiv"
+        },
+        "help": {
+          "en": "Plans do not use this mode, so the value stays 0.",
+          "de": "Der Plan nutzt diese Betriebsart nicht, der Wert bleibt also 0."
+        }
+      },
+      "<device>_resume_op_factor": {
+        "label": {
+          "en": "Resumed, strength",
+          "de": "Fortgesetzt, Stärke"
+        },
+        "help": {
+          "en": "Plans do not use this mode, so the value stays 0.",
+          "de": "Der Plan nutzt diese Betriebsart nicht, der Wert bleibt also 0."
+        }
+      },
+      "<device>_limit_power_op_mode": {
+        "label": {
+          "en": "Limited power, active",
+          "de": "Begrenzte Leistung, aktiv"
+        },
+        "help": {
+          "en": "Plans do not use this mode, so the value stays 0.",
+          "de": "Der Plan nutzt diese Betriebsart nicht, der Wert bleibt also 0."
+        }
+      },
+      "<device>_limit_power_op_factor": {
+        "label": {
+          "en": "Limited power, strength",
+          "de": "Begrenzte Leistung, Stärke"
+        },
+        "help": {
+          "en": "Plans do not use this mode, so the value stays 0.",
+          "de": "Der Plan nutzt diese Betriebsart nicht, der Wert bleibt also 0."
+        }
+      },
+      "<device>_forced_run_op_mode": {
+        "label": {
+          "en": "Run now, active",
+          "de": "Sofort laufen, aktiv"
+        },
+        "help": {
+          "en": "Plans do not use this mode, so the value stays 0.",
+          "de": "Der Plan nutzt diese Betriebsart nicht, der Wert bleibt also 0."
+        }
+      },
+      "<device>_forced_run_op_factor": {
+        "label": {
+          "en": "Run now, strength",
+          "de": "Sofort laufen, Stärke"
+        },
+        "help": {
+          "en": "Plans do not use this mode, so the value stays 0.",
+          "de": "Der Plan nutzt diese Betriebsart nicht, der Wert bleibt also 0."
+        }
+      },
+      "genetic_ac_charge_factor": {
+        "label": {
+          "en": "Grid charging, older form",
+          "de": "Netzladen, ältere Form"
+        },
+        "help": {
+          "en": "Share of the power with which the first battery charges from the grid. Kept for older automations.",
+          "de": "Anteil der Leistung, mit der der erste Speicher aus dem Netz lädt. Für ältere Automationen gedacht."
+        }
+      },
+      "genetic_dc_charge_factor": {
+        "label": {
+          "en": "Solar charging, older form",
+          "de": "Solarladen, ältere Form"
+        },
+        "help": {
+          "en": "Share of the power with which the first battery may charge from the sun. Kept for older automations.",
+          "de": "Anteil der Leistung, mit der der erste Speicher mit Sonnenstrom laden darf. Für ältere Automationen gedacht."
+        }
+      },
+      "genetic_discharge_allowed_factor": {
+        "label": {
+          "en": "Discharging allowed, older form",
+          "de": "Entladen erlaubt, ältere Form"
+        },
+        "help": {
+          "en": "1 if the first battery may discharge, otherwise 0. Kept for older automations.",
+          "de": "1, wenn der erste Speicher entladen darf, sonst 0. Für ältere Automationen gedacht."
+        }
+      },
+      "genetic_battery_grid_export_allowed_factor": {
+        "label": {
+          "en": "Battery export allowed, older form",
+          "de": "Speichereinspeisung erlaubt, ältere Form"
+        },
+        "help": {
+          "en": "1 if the first battery may feed into the grid, otherwise 0. Kept for older automations.",
+          "de": "1, wenn der erste Speicher ins Netz einspeisen darf, sonst 0. Für ältere Automationen gedacht."
+        }
+      },
+      "genetic_ev_charge_factor": {
+        "label": {
+          "en": "Car charging, older form",
+          "de": "Autoladen, ältere Form"
+        },
+        "help": {
+          "en": "Share of the power with which the first car charges. Kept for older automations.",
+          "de": "Anteil der Leistung, mit der das erste Auto lädt. Für ältere Automationen gedacht."
+        }
+      }
+    }
+  },
+  "adapter/mqtt/device_ids": {
+    "label": {
+      "en": "Devices to send",
+      "de": "Gesendete Geräte"
+    },
+    "help": {
+      "en": "For which devices instructions are sent. Leave it empty to send all.",
+      "de": "Für welche Geräte Anweisungen gesendet werden. Leer heißt alle."
+    },
+    "level": "advanced",
+    "input": "list",
+    "default": null,
+    "recommended": {
+      "value": null,
+      "when": null,
+      "why": {
+        "en": "New devices are then included by themselves.",
+        "de": "Neue Geräte sind dann von selbst dabei."
+      },
+      "source": "docs/akkudoktoreos/adapter/adaptermqtt.md",
+      "sure": "medium"
+    }
+  },
+  "adapter/mqtt/device_ids/*": {
+    "label": {
+      "en": "Device",
+      "de": "Gerät"
+    },
+    "help": {
+      "en": "A device whose instructions are sent.",
+      "de": "Ein Gerät, dessen Anweisungen gesendet werden."
+    },
+    "level": "advanced",
+    "input": "device"
+  }
+}

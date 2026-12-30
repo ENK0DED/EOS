@@ -1,0 +1,261 @@
+{
+  "logging": {
+    "label": {
+      "en": "Log",
+      "de": "Protokoll"
+    },
+    "help": {
+      "en": "How much Wattwerk writes down about its work. Only interesting when you look for the cause of a problem.",
+      "de": "Wie viel Wattwerk über seine Arbeit aufschreibt. Nur interessant, wenn du die Ursache eines Problems suchst."
+    },
+    "level": "expert"
+  },
+  "logging/console_level": {
+    "label": {
+      "en": "Messages in the app log",
+      "de": "Meldungen im App-Protokoll"
+    },
+    "help": {
+      "en": "How detailed the messages are that you see in the log of the Home Assistant app or of the container.",
+      "de": "Wie ausführlich die Meldungen sind, die du im Protokoll der Home-Assistant-App oder des Containers siehst."
+    },
+    "level": "advanced",
+    "input": "select",
+    "options": {
+      "CRITICAL": {
+        "label": {
+          "en": "Only severe failures",
+          "de": "Nur schwere Ausfälle"
+        },
+        "help": {
+          "en": "Only when Wattwerk can no longer work.",
+          "de": "Nur, wenn Wattwerk nicht mehr arbeiten kann."
+        }
+      },
+      "ERROR": {
+        "label": {
+          "en": "Errors",
+          "de": "Fehler"
+        },
+        "help": {
+          "en": "When something failed.",
+          "de": "Wenn etwas nicht geklappt hat."
+        }
+      },
+      "WARNING": {
+        "label": {
+          "en": "Warnings and errors",
+          "de": "Warnungen und Fehler"
+        },
+        "help": {
+          "en": "Also when something looks wrong but work goes on.",
+          "de": "Auch, wenn etwas auffällig ist, aber weiterläuft."
+        }
+      },
+      "INFO": {
+        "label": {
+          "en": "Normal",
+          "de": "Normal"
+        },
+        "help": {
+          "en": "Also important steps, such as a finished plan.",
+          "de": "Auch wichtige Schritte, etwa ein fertiger Plan."
+        }
+      },
+      "DEBUG": {
+        "label": {
+          "en": "Detailed",
+          "de": "Ausführlich"
+        },
+        "help": {
+          "en": "Many details, for finding a problem.",
+          "de": "Viele Einzelheiten, um einen Fehler zu finden."
+        }
+      },
+      "TRACE": {
+        "label": {
+          "en": "Everything",
+          "de": "Alles"
+        },
+        "help": {
+          "en": "Every small step. The log grows very fast.",
+          "de": "Jeder kleine Schritt. Das Protokoll wächst sehr schnell."
+        }
+      }
+    },
+    "default": "INFO",
+    "recommended": {
+      "value": "INFO",
+      "when": null,
+      "why": {
+        "en": "Shows what happens without flooding the log. Choose detailed only while you look for a problem.",
+        "de": "Zeigt, was passiert, ohne das Protokoll zu überfluten. „Ausführlich“ nur, solange du einen Fehler suchst."
+      },
+      "source": "src/akkudoktoreos/core/logging.py:158",
+      "sure": "high"
+    }
+  },
+  "logging/file_level": {
+    "label": {
+      "en": "Messages in a log file",
+      "de": "Meldungen in einer Protokolldatei"
+    },
+    "help": {
+      "en": "Also writes the messages to a file, and old files are deleted after three days. Empty means no file. Switch it on if somebody helping you asks for the log.",
+      "de": "Schreibt die Meldungen zusätzlich in eine Datei, alte Dateien werden nach drei Tagen gelöscht. Leer heißt keine Datei. Schalte es ein, wenn dich jemand beim Helfen um das Protokoll bittet."
+    },
+    "level": "expert",
+    "input": "select",
+    "options": {
+      "CRITICAL": {
+        "label": {
+          "en": "Only severe failures",
+          "de": "Nur schwere Ausfälle"
+        },
+        "help": {
+          "en": "Only when Wattwerk can no longer work.",
+          "de": "Nur, wenn Wattwerk nicht mehr arbeiten kann."
+        }
+      },
+      "ERROR": {
+        "label": {
+          "en": "Errors",
+          "de": "Fehler"
+        },
+        "help": {
+          "en": "When something failed.",
+          "de": "Wenn etwas nicht geklappt hat."
+        }
+      },
+      "WARNING": {
+        "label": {
+          "en": "Warnings and errors",
+          "de": "Warnungen und Fehler"
+        },
+        "help": {
+          "en": "Also when something looks wrong but work goes on.",
+          "de": "Auch, wenn etwas auffällig ist, aber weiterläuft."
+        }
+      },
+      "INFO": {
+        "label": {
+          "en": "Normal",
+          "de": "Normal"
+        },
+        "help": {
+          "en": "Also important steps, such as a finished plan.",
+          "de": "Auch wichtige Schritte, etwa ein fertiger Plan."
+        }
+      },
+      "DEBUG": {
+        "label": {
+          "en": "Detailed",
+          "de": "Ausführlich"
+        },
+        "help": {
+          "en": "Many details, for finding a problem.",
+          "de": "Viele Einzelheiten, um einen Fehler zu finden."
+        }
+      },
+      "TRACE": {
+        "label": {
+          "en": "Everything",
+          "de": "Alles"
+        },
+        "help": {
+          "en": "Every small step. The log grows very fast.",
+          "de": "Jeder kleine Schritt. Das Protokoll wächst sehr schnell."
+        }
+      }
+    },
+    "default": null,
+    "recommended": {
+      "value": null,
+      "when": null,
+      "why": {
+        "en": "Without a file the storage, for example an SD card, is written less.",
+        "de": "Ohne Datei wird der Speicher, etwa eine SD-Karte, weniger beschrieben."
+      },
+      "source": "src/akkudoktoreos/core/logging.py:207",
+      "sure": "medium"
+    }
+  },
+  "logging/api_level": {
+    "label": {
+      "en": "Messages for programs",
+      "de": "Meldungen für Programme"
+    },
+    "help": {
+      "en": "Has no effect at the moment. Leave it empty.",
+      "de": "Zurzeit ohne Wirkung. Lass das Feld leer."
+    },
+    "level": "expert",
+    "input": "select",
+    "options": {
+      "CRITICAL": {
+        "label": {
+          "en": "Only severe failures",
+          "de": "Nur schwere Ausfälle"
+        },
+        "help": {
+          "en": "Only when Wattwerk can no longer work.",
+          "de": "Nur, wenn Wattwerk nicht mehr arbeiten kann."
+        }
+      },
+      "ERROR": {
+        "label": {
+          "en": "Errors",
+          "de": "Fehler"
+        },
+        "help": {
+          "en": "When something failed.",
+          "de": "Wenn etwas nicht geklappt hat."
+        }
+      },
+      "WARNING": {
+        "label": {
+          "en": "Warnings and errors",
+          "de": "Warnungen und Fehler"
+        },
+        "help": {
+          "en": "Also when something looks wrong but work goes on.",
+          "de": "Auch, wenn etwas auffällig ist, aber weiterläuft."
+        }
+      },
+      "INFO": {
+        "label": {
+          "en": "Normal",
+          "de": "Normal"
+        },
+        "help": {
+          "en": "Also important steps, such as a finished plan.",
+          "de": "Auch wichtige Schritte, etwa ein fertiger Plan."
+        }
+      },
+      "DEBUG": {
+        "label": {
+          "en": "Detailed",
+          "de": "Ausführlich"
+        },
+        "help": {
+          "en": "Many details, for finding a problem.",
+          "de": "Viele Einzelheiten, um einen Fehler zu finden."
+        }
+      },
+      "TRACE": {
+        "label": {
+          "en": "Everything",
+          "de": "Alles"
+        },
+        "help": {
+          "en": "Every small step. The log grows very fast.",
+          "de": "Jeder kleine Schritt. Das Protokoll wächst sehr schnell."
+        }
+      }
+    },
+    "default": null
+  },
+  "logging/file_path": {
+    "internal": true
+  }
+}

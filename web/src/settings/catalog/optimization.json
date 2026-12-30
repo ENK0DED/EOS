@@ -1,0 +1,455 @@
+{
+  "optimization": {
+    "label": {
+      "en": "How plans are made",
+      "de": "Wie geplant wird"
+    },
+    "help": {
+      "en": "How far ahead and how finely Wattwerk plans and what matters most to it. The presets suit most homes.",
+      "de": "Wie weit und wie fein Wattwerk plant und was dabei am meisten zählt. Für die meisten Haushalte passen die Voreinstellungen."
+    },
+    "level": "advanced"
+  },
+  "optimization/interval_sec": {
+    "label": {
+      "en": "Length of a plan step",
+      "de": "Länge eines Planschritts"
+    },
+    "help": {
+      "en": "The plan is divided into steps of this length, and a device keeps its task during one step. Choose quarter hours if your electricity price changes every quarter hour.",
+      "de": "Der Plan ist in Schritte dieser Länge geteilt, und ein Gerät behält seine Aufgabe für einen Schritt. Nimm Viertelstunden, wenn sich dein Strompreis alle 15 Minuten ändert."
+    },
+    "level": "basic",
+    "input": "select",
+    "options": {
+      "900": {
+        "label": {
+          "en": "Quarter hour",
+          "de": "Viertelstunde"
+        },
+        "help": {
+          "en": "Finer plan that uses cheap quarter hours. Takes more computing time.",
+          "de": "Feinerer Plan, der günstige Viertelstunden nutzt. Braucht mehr Rechenzeit."
+        }
+      },
+      "3600": {
+        "label": {
+          "en": "One hour",
+          "de": "Eine Stunde"
+        },
+        "help": {
+          "en": "Coarser plan with prices averaged over the hour. Good for a fixed price or a very slow computer.",
+          "de": "Gröberer Plan mit gemittelten Stundenpreisen. Passt bei festem Strompreis oder sehr langsamem Rechner."
+        }
+      }
+    },
+    "default": 3600,
+    "recommended": {
+      "value": 900,
+      "when": {
+        "en": "with prices that change during the day",
+        "de": "bei Preisen, die sich im Laufe des Tages ändern"
+      },
+      "why": {
+        "en": "Day-ahead and Tibber prices come in quarter hours. In the project's measurement a full plan with battery and car took under ten seconds.",
+        "de": "Börsen- und Tibber-Preise gelten je Viertelstunde. In der Messung des Projekts dauerte ein ganzer Plan mit Speicher und Auto unter zehn Sekunden."
+      },
+      "source": "CHANGELOG.md:485-505",
+      "sure": "medium"
+    },
+    "pitfall": {
+      "en": "If EOS Connect controls Wattwerk, it sets this value itself and overwrites your choice.",
+      "de": "Wenn EOS Connect Wattwerk steuert, setzt es diesen Wert selbst und überschreibt deine Wahl."
+    }
+  },
+  "optimization/horizon_hours": {
+    "label": {
+      "en": "Plan this far ahead",
+      "de": "So weit vorausplanen"
+    },
+    "help": {
+      "en": "For this time your devices get tasks. The forecasts must reach at least this far, otherwise there is no plan.",
+      "de": "Für diesen Zeitraum bekommen deine Geräte Aufgaben. Die Prognosen müssen mindestens so weit reichen, sonst gibt es keinen Plan."
+    },
+    "level": "advanced",
+    "input": "duration:h",
+    "default": 24,
+    "recommended": {
+      "value": 24,
+      "when": null,
+      "why": {
+        "en": "One day covers day and night, and the plan is renewed all the time anyway.",
+        "de": "Ein Tag umfasst Tag und Nacht, und der Plan wird ohnehin laufend erneuert."
+      },
+      "source": "src/akkudoktoreos/optimization/optimization.py:209",
+      "sure": "medium"
+    },
+    "pitfall": {
+      "en": "With 0 there is no plan at all.",
+      "de": "Mit 0 entsteht gar kein Plan."
+    }
+  },
+  "optimization/tail_horizon_hours": {
+    "label": {
+      "en": "Look further ahead",
+      "de": "Weiter vorausschauen"
+    },
+    "help": {
+      "en": "After the planned time Wattwerk looks at the forecasts for this much longer, so that it knows whether it pays to keep energy in the battery. Devices get no tasks for this time.",
+      "de": "Nach dem geplanten Zeitraum schaut Wattwerk noch so lange in die Prognosen, um zu erkennen, ob es sich lohnt, Energie im Speicher zu behalten. Für diese Zeit bekommen Geräte keine Aufgaben."
+    },
+    "level": "expert",
+    "input": "duration:h",
+    "default": 48,
+    "recommended": {
+      "value": 48,
+      "when": null,
+      "why": {
+        "en": "Two more days show the next sunny or expensive day. If the forecasts are shorter, Wattwerk uses what there is.",
+        "de": "Zwei weitere Tage zeigen den nächsten sonnigen oder teuren Tag. Reichen die Prognosen nicht so weit, nimmt Wattwerk, was da ist."
+      },
+      "source": "src/akkudoktoreos/optimization/request/grid.py:131",
+      "sure": "medium"
+    }
+  },
+  "optimization/measurement_max_age_seconds": {
+    "label": {
+      "en": "Oldest usable charge level",
+      "de": "Höchstalter des Ladestands"
+    },
+    "help": {
+      "en": "A measured charge level older than this is ignored. Raise it if your battery or car reports only now and then.",
+      "de": "Ein gemessener Ladestand, der älter ist, wird nicht mehr verwendet. Erhöhe den Wert, wenn dein Speicher oder Auto den Stand nur ab und zu meldet."
+    },
+    "level": "advanced",
+    "input": "duration:s",
+    "default": 900,
+    "recommended": {
+      "value": 900,
+      "when": {
+        "en": "more than twice the pause between two plans",
+        "de": "mehr als das Doppelte der Pause zwischen zwei Plänen"
+      },
+      "why": {
+        "en": "Long enough that one failed reading does no harm when planning every five minutes.",
+        "de": "Lang genug, damit bei einem Plan alle fünf Minuten ein ausgefallener Messwert nicht schadet."
+      },
+      "source": "src/akkudoktoreos/optimization/optimization.py:218",
+      "sure": "high"
+    },
+    "pitfall": {
+      "en": "Without a fresh charge level, the plan assumes an empty battery.",
+      "de": "Ohne aktuellen Ladestand geht der Plan von einem leeren Speicher aus."
+    }
+  },
+  "optimization/terminal_value_mode": {
+    "label": {
+      "en": "Value of the remaining charge",
+      "de": "Wert der Restladung"
+    },
+    "help": {
+      "en": "How much the energy still in the battery at the end of the plan is worth. This decides whether the battery is kept charged for the next day.",
+      "de": "Wie viel die Energie wert ist, die am Ende des Plans noch im Speicher ist. Davon hängt ab, ob für den nächsten Tag etwas aufgehoben wird."
+    },
+    "level": "expert",
+    "input": "select",
+    "options": {
+      "AUTO": {
+        "label": {
+          "en": "From the forecasts",
+          "de": "Aus den Prognosen"
+        },
+        "help": {
+          "en": "Wattwerk works out the value from the prices, sun and consumption that follow.",
+          "de": "Wattwerk errechnet den Wert aus den folgenden Preisen, der Sonne und dem Verbrauch."
+        }
+      },
+      "FIXED": {
+        "label": {
+          "en": "Fixed price",
+          "de": "Fester Preis"
+        },
+        "help": {
+          "en": "Every remaining kilowatt hour counts with the price you enter.",
+          "de": "Jede übrige Kilowattstunde zählt mit dem Preis, den du einträgst."
+        }
+      }
+    },
+    "default": "AUTO",
+    "recommended": {
+      "value": "AUTO",
+      "when": null,
+      "why": {
+        "en": "It adapts to weather and prices every day.",
+        "de": "Der Wert passt sich jeden Tag an Wetter und Preise an."
+      },
+      "source": "src/akkudoktoreos/optimization/optimization.py:237",
+      "sure": "high"
+    }
+  },
+  "optimization/terminal_value_euro_per_kwh": {
+    "label": {
+      "en": "Price for remaining charge",
+      "de": "Preis für die Restladung"
+    },
+    "help": {
+      "en": "What a kilowatt hour left in the battery at the end of the plan is worth to you. Only counts if you chose the fixed price above.",
+      "de": "Was dir eine Kilowattstunde wert ist, die am Ende des Plans noch im Speicher ist. Zählt nur, wenn du den festen Preis gewählt hast."
+    },
+    "level": "expert",
+    "input": "price",
+    "default": 0,
+    "pitfall": {
+      "en": "With a fixed price of 0 the battery is emptied towards the end of every plan.",
+      "de": "Bei einem festen Preis von 0 wird der Speicher zum Ende jedes Plans hin geleert."
+    }
+  },
+  "optimization/terminal_value_window_hours": {
+    "label": {
+      "en": "Period for the remaining charge",
+      "de": "Zeitraum für die Restladung"
+    },
+    "help": {
+      "en": "From how many of the last forecast hours Wattwerk works out the value of the remaining charge. Only counts if the value comes from the forecasts.",
+      "de": "Aus wie vielen der letzten Prognosestunden Wattwerk den Wert der Restladung errechnet. Zählt nur, wenn der Wert aus den Prognosen kommt."
+    },
+    "level": "expert",
+    "input": "duration:h",
+    "default": 24,
+    "recommended": {
+      "value": 24,
+      "when": null,
+      "why": {
+        "en": "One day covers a full cycle of consumption and sun.",
+        "de": "Ein Tag umfasst einmal den ganzen Verlauf von Verbrauch und Sonne."
+      },
+      "source": "src/akkudoktoreos/optimization/optimization.py:263",
+      "sure": "high"
+    }
+  },
+  "optimization/penalties": {
+    "label": {
+      "en": "What matters most",
+      "de": "Was wichtig ist"
+    },
+    "help": {
+      "en": "How strongly the plan holds on to your goals when missing them would save money. Higher means more important, 0 means it does not matter.",
+      "de": "Wie fest der Plan an deinen Zielen hält, wenn es billiger wäre, sie zu verfehlen. Höher heißt wichtiger, 0 heißt egal."
+    },
+    "level": "expert",
+    "input": "map",
+    "default": {
+      "ev_soc_miss": 10,
+      "ac_charge_break_even": 1,
+      "battery_full_charge_miss": 10,
+      "battery_reserve_miss": 10
+    }
+  },
+  "optimization/penalties/*": {
+    "label": {
+      "en": "Importance",
+      "de": "Gewicht"
+    },
+    "help": {
+      "en": "How important this goal is compared with saving money. The presets make sure that your goals are met whenever possible.",
+      "de": "Wie wichtig dieses Ziel gegenüber dem Sparen ist. Mit den Voreinstellungen werden deine Ziele eingehalten, sooft es geht."
+    },
+    "level": "expert",
+    "input": "number",
+    "options": {
+      "ev_soc_miss": {
+        "label": {
+          "en": "Car charged in time",
+          "de": "Auto rechtzeitig geladen"
+        },
+        "help": {
+          "en": "Costs in euros for every percent the car is below its target at departure. With 10 the car is charged even at high prices.",
+          "de": "Kosten in Euro für jedes Prozent, das dem Auto bei der Abfahrt zum Ziel fehlt. Mit 10 wird das Auto auch bei hohen Preisen geladen."
+        }
+      },
+      "battery_full_charge_miss": {
+        "label": {
+          "en": "Regular full battery charge",
+          "de": "Regelmäßige Vollladung"
+        },
+        "help": {
+          "en": "Costs in euros for every percent missing when the battery is due for a full charge. Only counts if you set up regular full charging.",
+          "de": "Kosten in Euro für jedes Prozent, das bei einer fälligen Vollladung des Speichers fehlt. Zählt nur, wenn du regelmäßiges Vollladen eingerichtet hast."
+        }
+      },
+      "battery_reserve_miss": {
+        "label": {
+          "en": "Battery reserve kept",
+          "de": "Reserve im Speicher"
+        },
+        "help": {
+          "en": "Costs in euros for every percent and hour the battery is below its reserve. Only counts if you set a reserve.",
+          "de": "Kosten in Euro für jedes Prozent und jede Stunde, die der Speicher unter seiner Reserve liegt. Zählt nur, wenn du eine Reserve festgelegt hast."
+        }
+      },
+      "ac_charge_break_even": {
+        "label": {
+          "en": "Grid charging must pay",
+          "de": "Netzladen muss sich lohnen"
+        },
+        "help": {
+          "en": "Holds back charging the battery from the grid when the energy will not earn back its cost. 1 is normal, 0 switches this protection off.",
+          "de": "Bremst das Laden des Speichers aus dem Netz, wenn der Strom seine Kosten nicht wieder einspielt. 1 ist normal, 0 schaltet den Schutz aus."
+        }
+      }
+    },
+    "recommended": {
+      "value": null,
+      "when": {
+        "en": "the preset of each goal",
+        "de": "die Voreinstellung des jeweiligen Ziels"
+      },
+      "why": {
+        "en": "Keep the presets: 10 for the three goals and 1 for grid charging. No measurement supports other values.",
+        "de": "Behalte die Voreinstellungen: 10 bei den drei Zielen und 1 beim Netzladen. Für andere Werte gibt es keinen Beleg."
+      },
+      "source": "src/akkudoktoreos/optimization/optimization.py:26",
+      "sure": "medium"
+    }
+  },
+  "optimization/search": {
+    "label": {
+      "en": "Computing effort",
+      "de": "Rechenaufwand"
+    },
+    "help": {
+      "en": "How thoroughly Wattwerk looks for the cheapest plan. Only worth a look if planning takes too long.",
+      "de": "Wie gründlich Wattwerk nach dem günstigsten Plan sucht. Nur interessant, wenn das Planen zu lange dauert."
+    },
+    "level": "expert"
+  },
+  "optimization/search/effort": {
+    "label": {
+      "en": "Thoroughness",
+      "de": "Gründlichkeit"
+    },
+    "help": {
+      "en": "More effort finds slightly better plans but takes longer. Choose low if your computer cannot keep up.",
+      "de": "Mehr Aufwand findet etwas bessere Pläne, dauert aber länger. Wähle „Gering“, wenn dein Rechner nicht hinterherkommt."
+    },
+    "level": "expert",
+    "input": "select",
+    "options": {
+      "LOW": {
+        "label": {
+          "en": "Low",
+          "de": "Gering"
+        },
+        "help": {
+          "en": "Fastest, for slow computers. The plan can be a little more expensive.",
+          "de": "Am schnellsten, für langsame Rechner. Der Plan kann etwas teurer ausfallen."
+        }
+      },
+      "NORMAL": {
+        "label": {
+          "en": "Normal",
+          "de": "Normal"
+        },
+        "help": {
+          "en": "Good plans in a short time.",
+          "de": "Gute Pläne in kurzer Zeit."
+        }
+      },
+      "HIGH": {
+        "label": {
+          "en": "High",
+          "de": "Hoch"
+        },
+        "help": {
+          "en": "Slower, and rarely more than one percent better.",
+          "de": "Langsamer und selten mehr als ein Prozent besser."
+        }
+      }
+    },
+    "default": "NORMAL",
+    "recommended": {
+      "value": "NORMAL",
+      "when": null,
+      "why": {
+        "en": "This is the measured default. High is rarely better by more than a percent.",
+        "de": "Das ist der gemessene Standard. „Hoch“ ist selten mehr als ein Prozent besser."
+      },
+      "source": "src/akkudoktoreos/optimization/searchsettings.py:16",
+      "sure": "high"
+    }
+  },
+  "optimization/search/time_budget_seconds": {
+    "label": {
+      "en": "Time limit for planning",
+      "de": "Zeitlimit für die Planung"
+    },
+    "help": {
+      "en": "After this time Wattwerk stops searching and takes the best plan so far. Leave it empty unless your computer is so slow that plans come too late.",
+      "de": "Nach dieser Zeit hört Wattwerk auf zu suchen und nimmt den bis dahin besten Plan. Lass das Feld leer, solange dein Rechner die Pläne rechtzeitig fertig bekommt."
+    },
+    "level": "expert",
+    "input": "duration:s",
+    "default": null,
+    "recommended": {
+      "value": null,
+      "when": null,
+      "why": {
+        "en": "Normal plans finish in seconds, so no limit is needed.",
+        "de": "Pläne sind normalerweise in Sekunden fertig, ein Limit ist nicht nötig."
+      },
+      "source": "CHANGELOG.md:485-497",
+      "sure": "medium"
+    }
+  },
+  "optimization/self_consumption_interpolator": {
+    "label": {
+      "en": "Calculation library",
+      "de": "Rechenbibliothek"
+    },
+    "help": {
+      "en": "A technical choice of the original EOS server. It has no effect in Wattwerk, and the plan is the same either way.",
+      "de": "Eine technische Auswahl des ursprünglichen EOS-Servers. In Wattwerk ist sie ohne Wirkung, und der Plan ist in beiden Fällen gleich."
+    },
+    "level": "expert",
+    "input": "select",
+    "options": {
+      "scipy": {
+        "label": {
+          "en": "Standard",
+          "de": "Standard"
+        },
+        "help": {
+          "en": "The usual way.",
+          "de": "Der übliche Weg."
+        }
+      },
+      "numpy": {
+        "label": {
+          "en": "Uses less memory",
+          "de": "Braucht weniger Speicher"
+        },
+        "help": {
+          "en": "Saves about 35 MB of memory in the original EOS and takes slightly longer.",
+          "de": "Spart im ursprünglichen EOS rund 35 MB Arbeitsspeicher und rechnet etwas länger."
+        }
+      }
+    },
+    "default": "scipy",
+    "recommended": {
+      "value": "scipy",
+      "when": null,
+      "why": {
+        "en": "Both give the same values, and Wattwerk uses neither.",
+        "de": "Beide liefern dieselben Werte, und Wattwerk nutzt keine davon."
+      },
+      "source": "src/akkudoktoreos/optimization/optimization.py:336",
+      "sure": "high"
+    }
+  },
+  "optimization/horizon": {
+    "internal": true
+  },
+  "optimization/keys": {
+    "internal": true
+  }
+}

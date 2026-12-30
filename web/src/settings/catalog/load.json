@@ -1,0 +1,198 @@
+{
+  "load": {
+    "label": {
+      "en": "Consumption forecast",
+      "de": "Verbrauchsprognose"
+    },
+    "help": {
+      "en": "How much electricity your home will use in the coming days, without the devices that are planned separately.",
+      "de": "Wie viel Strom dein Haushalt in den nächsten Tagen braucht, ohne die Geräte, die eigens geplant werden."
+    },
+    "level": "basic"
+  },
+  "load/provider": {
+    "label": {
+      "en": "Source of the forecast",
+      "de": "Quelle der Prognose"
+    },
+    "help": {
+      "en": "How your consumption is estimated. A typical household profile works everywhere, your own meters make it more accurate.",
+      "de": "Wie dein Verbrauch geschätzt wird. Ein typisches Haushaltsprofil geht immer, deine eigenen Zähler machen es genauer."
+    },
+    "level": "basic",
+    "input": "select",
+    "options": {
+      "LoadAkkudoktorAdjusted": {
+        "label": {
+          "en": "Household profile with your meter",
+          "de": "Haushaltsprofil mit deinem Zähler"
+        },
+        "help": {
+          "en": "A typical household profile that is adjusted to your real consumption of the last seven days. Right as soon as a consumption meter is connected.",
+          "de": "Ein typisches Haushaltsprofil, das an deinen echten Verbrauch der letzten sieben Tage angepasst wird. Passt, sobald ein Verbrauchszähler verbunden ist."
+        }
+      },
+      "LoadAkkudoktor": {
+        "label": {
+          "en": "Typical household profile",
+          "de": "Typisches Haushaltsprofil"
+        },
+        "help": {
+          "en": "A built-in average course of consumption, scaled to your consumption per year. Right for the start and without a meter.",
+          "de": "Ein eingebauter durchschnittlicher Verbrauchsverlauf, umgerechnet auf deinen Jahresverbrauch. Passt für den Anfang und ohne Zähler."
+        }
+      },
+      "LoadVrm": {
+        "label": {
+          "en": "Victron VRM",
+          "de": "Victron VRM"
+        },
+        "help": {
+          "en": "Uses the consumption forecast of the VRM portal. Right for homes with a Victron system that is already set up there.",
+          "de": "Nutzt die Verbrauchsprognose des VRM-Portals. Passt für Haushalte mit einer Anlage von Victron, die dort schon eingerichtet ist."
+        }
+      },
+      "LoadImport": {
+        "label": {
+          "en": "Own data",
+          "de": "Eigene Daten"
+        },
+        "help": {
+          "en": "For homes whose own system calculates the consumption forecast.",
+          "de": "Für Haushalte, deren eigenes System die Verbrauchsprognose berechnet."
+        }
+      }
+    },
+    "default": null,
+    "recommended": {
+      "value": null,
+      "when": {
+        "en": "Adjusted profile if a consumption meter is connected, plain profile otherwise.",
+        "de": "Angepasstes Profil, wenn ein Verbrauchszähler verbunden ist, sonst das einfache Profil."
+      },
+      "why": {
+        "en": "The adjusted profile follows your real consumption of the last seven days, by hour and separately for workdays and weekends. Without meter readings it behaves like the plain profile.",
+        "de": "Das angepasste Profil folgt deinem echten Verbrauch der letzten sieben Tage, je Stunde und getrennt nach Werktagen und Wochenende. Ohne Zählerstände verhält es sich wie das einfache Profil."
+      },
+      "source": "src/akkudoktoreos/prediction/loadakkudoktor.py:160",
+      "sure": "high"
+    }
+  },
+  "load/loadakkudoktor": {
+    "label": {
+      "en": "Household profile",
+      "de": "Haushaltsprofil"
+    },
+    "help": {
+      "en": "A built-in typical course of consumption over the day and year, scaled to your home.",
+      "de": "Ein eingebauter typischer Verlauf des Verbrauchs über Tag und Jahr, angepasst an deinen Haushalt."
+    },
+    "level": "basic"
+  },
+  "load/loadakkudoktor/loadakkudoktor_year_energy_kwh": {
+    "label": {
+      "en": "Consumption per year",
+      "de": "Verbrauch pro Jahr"
+    },
+    "help": {
+      "en": "The electricity your home uses in a year, in kilowatt-hours. You find it on your annual bill; add the solar power you use yourself, and leave out the car and heat pump if they are planned separately.",
+      "de": "Der Strom, den dein Haushalt im Jahr braucht, in Kilowattstunden. Er steht auf der Jahresabrechnung. Rechne selbst genutzten Solarstrom dazu und lass Auto und Wärmepumpe weg, wenn sie eigens geplant werden."
+    },
+    "level": "basic",
+    "input": "number",
+    "default": null,
+    "pitfall": {
+      "en": "Without this value there is no consumption forecast and no plan. With solar panels, the bill shows only what came from the grid, which is too little.",
+      "de": "Ohne diesen Wert gibt es keine Verbrauchsprognose und keinen Plan. Mit Solaranlage zeigt die Rechnung nur den Strom aus dem Netz, das ist zu wenig."
+    }
+  },
+  "load/loadimport": {
+    "label": {
+      "en": "Own consumption data",
+      "de": "Eigene Verbrauchsdaten"
+    },
+    "help": {
+      "en": "For homes whose own system calculates a consumption forecast. The values come from a file, from the text below or through the programming interface.",
+      "de": "Für Haushalte, deren eigenes System eine Verbrauchsprognose berechnet. Die Werte kommen aus einer Datei, aus dem Text unten oder über die Programmierschnittstelle."
+    },
+    "level": "expert"
+  },
+  "load/loadimport/import_file_path": {
+    "label": {
+      "en": "File with the values",
+      "de": "Datei mit den Werten"
+    },
+    "help": {
+      "en": "Full path of a file in JSON format on the computer that runs Wattwerk. It has to exist already and is read at every update.",
+      "de": "Vollständiger Pfad einer Datei im JSON-Format auf dem Rechner, auf dem Wattwerk läuft. Sie muss bereits vorhanden sein und wird bei jeder Aktualisierung gelesen."
+    },
+    "level": "expert",
+    "input": "file",
+    "default": null,
+    "pitfall": {
+      "en": "Use either file and text, or the programming interface. The file and the text overwrite values that your own system sends.",
+      "de": "Nutze entweder Datei und Text oder die Programmierschnittstelle. Datei und Text überschreiben Werte, die dein eigenes System sendet."
+    }
+  },
+  "load/loadimport/import_json": {
+    "label": {
+      "en": "Values as text",
+      "de": "Werte als Text"
+    },
+    "help": {
+      "en": "The expected consumption as a list in JSON format, one value per hour, in watts.",
+      "de": "Der erwartete Verbrauch als Liste im JSON-Format, ein Wert pro Stunde, in Watt."
+    },
+    "level": "expert",
+    "input": "json",
+    "default": null
+  },
+  "load/vrm": {
+    "label": {
+      "en": "Victron VRM",
+      "de": "Victron VRM"
+    },
+    "help": {
+      "en": "Access to the consumption forecast in the VRM portal of Victron. It has to be set up there under Dynamic ESS.",
+      "de": "Zugang zur Verbrauchsprognose im VRM-Portal von Victron. Sie muss dort unter Dynamic ESS eingerichtet sein."
+    },
+    "level": "advanced"
+  },
+  "load/vrm/token": {
+    "label": {
+      "en": "Access key",
+      "de": "Zugangsschlüssel"
+    },
+    "help": {
+      "en": "You create it in the VRM portal under Preferences. Solar and consumption forecast each have their own field for it.",
+      "de": "Du erstellst ihn im VRM-Portal unter „Einstellungen“. Solarprognose und Verbrauchsprognose haben je ein eigenes Feld dafür."
+    },
+    "level": "basic",
+    "input": "secret",
+    "default": "your-token",
+    "pitfall": {
+      "en": "The default is only an example and does not work.",
+      "de": "Die Voreinstellung ist nur ein Beispiel und funktioniert nicht."
+    }
+  },
+  "load/vrm/site_id": {
+    "label": {
+      "en": "Installation number",
+      "de": "Nummer der Anlage"
+    },
+    "help": {
+      "en": "The number in the address of your installation page in the VRM portal.",
+      "de": "Die Zahl in der Adresse deiner Anlagenseite im VRM-Portal."
+    },
+    "level": "basic",
+    "input": "number",
+    "default": 12345,
+    "pitfall": {
+      "en": "The default is only an example and does not work.",
+      "de": "Die Voreinstellung ist nur ein Beispiel und funktioniert nicht."
+    }
+  },
+  "load/providers": {
+    "internal": true
+  }
+}

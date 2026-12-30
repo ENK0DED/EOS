@@ -1,0 +1,243 @@
+{
+  "server": {
+    "label": {
+      "en": "Server and network",
+      "de": "Server und Netzwerk"
+    },
+    "help": {
+      "en": "How Wattwerk can be reached in your home network. As an app in Home Assistant this is already set up. Changes take effect after a restart.",
+      "de": "Wie Wattwerk in deinem Heimnetz erreichbar ist. Als App in Home Assistant ist das schon eingerichtet. Änderungen gelten nach einem Neustart."
+    },
+    "level": "expert"
+  },
+  "server/host": {
+    "label": {
+      "en": "Reachable from",
+      "de": "Erreichbar von"
+    },
+    "help": {
+      "en": "127.0.0.1 allows only the computer Wattwerk runs on, 0.0.0.0 allows your whole home network. Open it if you want the dashboard on your phone or another computer.",
+      "de": "127.0.0.1 erlaubt nur den Rechner, auf dem Wattwerk läuft, 0.0.0.0 dein ganzes Heimnetz. Öffne es, wenn du das Dashboard am Handy oder an einem anderen Rechner nutzen willst."
+    },
+    "level": "advanced",
+    "input": "text",
+    "options": {
+      "127.0.0.1": {
+        "label": {
+          "en": "This computer only",
+          "de": "Nur dieser Rechner"
+        },
+        "help": {
+          "en": "Nobody else in the network can open Wattwerk.",
+          "de": "Niemand sonst im Netz kann Wattwerk öffnen."
+        }
+      },
+      "0.0.0.0": {
+        "label": {
+          "en": "Whole home network",
+          "de": "Ganzes Heimnetz"
+        },
+        "help": {
+          "en": "Every device in your network can open Wattwerk and change it.",
+          "de": "Jedes Gerät in deinem Netz kann Wattwerk öffnen und verstellen."
+        }
+      }
+    },
+    "default": "127.0.0.1",
+    "pitfall": {
+      "en": "Wattwerk has no login. Everybody who can reach it can change it, so never open it to the internet.",
+      "de": "Wattwerk hat keine Anmeldung. Wer es erreicht, kann alles ändern. Gib es deshalb nie ins Internet frei."
+    }
+  },
+  "server/port": {
+    "label": {
+      "en": "Port",
+      "de": "Port"
+    },
+    "help": {
+      "en": "The number after the colon in the address of Wattwerk. Change it only if another program already uses it. In the Home Assistant app it is fixed.",
+      "de": "Die Zahl nach dem Doppelpunkt in der Adresse von Wattwerk. Ändere sie nur, wenn ein anderes Programm sie schon nutzt. In der Home-Assistant-App ist sie fest."
+    },
+    "level": "expert",
+    "input": "number",
+    "default": 8503,
+    "recommended": {
+      "value": 8503,
+      "when": null,
+      "why": {
+        "en": "Integrations and guides expect this number. Allowed are 1024 to 49151.",
+        "de": "Integrationen und Anleitungen gehen von dieser Zahl aus. Erlaubt sind 1024 bis 49151."
+      },
+      "source": "src/akkudoktoreos/server/server.py:600",
+      "sure": "high"
+    },
+    "pitfall": {
+      "en": "After a change you find the dashboard only under the new number, and connected programs need it too.",
+      "de": "Nach einer Änderung findest du das Dashboard nur noch unter der neuen Zahl, und verbundene Programme brauchen sie auch."
+    }
+  },
+  "server/mdns_enabled": {
+    "label": {
+      "en": "Can be found automatically",
+      "de": "Automatisch auffindbar"
+    },
+    "help": {
+      "en": "Wattwerk announces itself in your home network, so that Home Assistant suggests it by itself. Switch it off if you do not want that.",
+      "de": "Wattwerk meldet sich in deinem Heimnetz, damit Home Assistant es von selbst vorschlägt. Schalte es aus, wenn du das nicht möchtest."
+    },
+    "level": "advanced",
+    "input": "switch",
+    "default": true,
+    "recommended": {
+      "value": true,
+      "when": null,
+      "why": {
+        "en": "Makes connecting Home Assistant easier. Only version and port become visible in your network.",
+        "de": "Erleichtert die Verbindung mit Home Assistant. Im Netz sichtbar werden nur Version und Port."
+      },
+      "source": "docs/akkudoktoreos/integration.md",
+      "sure": "high"
+    }
+  },
+  "server/mdns_host": {
+    "label": {
+      "en": "Announced address",
+      "de": "Gemeldete Adresse"
+    },
+    "help": {
+      "en": "Only needed if other devices reach Wattwerk under a different address than its own, for example through a proxy. Otherwise leave it empty.",
+      "de": "Nur nötig, wenn andere Geräte Wattwerk unter einer anderen als der eigenen Adresse erreichen, zum Beispiel über einen Proxy. Sonst leer lassen."
+    },
+    "level": "expert",
+    "input": "text",
+    "default": null,
+    "recommended": {
+      "value": null,
+      "when": null,
+      "why": {
+        "en": "Wattwerk finds its own address and notices when it changes.",
+        "de": "Wattwerk findet seine Adresse selbst und merkt, wenn sie sich ändert."
+      },
+      "source": "src/akkudoktoreos/server/server.py:510",
+      "sure": "high"
+    }
+  },
+  "server/run_as_user": {
+    "label": {
+      "en": "Run as user",
+      "de": "Ausführen als Benutzer"
+    },
+    "help": {
+      "en": "The Linux user Wattwerk switches to after it starts. Only for a server you set up yourself and start as administrator.",
+      "de": "Der Linux-Benutzer, zu dem Wattwerk nach dem Start wechselt. Nur für einen selbst eingerichteten Server, der als Administrator startet."
+    },
+    "level": "expert",
+    "input": "text",
+    "default": null,
+    "pitfall": {
+      "en": "If this user does not exist, Wattwerk does not start.",
+      "de": "Gibt es diesen Benutzer nicht, startet Wattwerk nicht."
+    }
+  },
+  "server/verbose": {
+    "label": {
+      "en": "More messages",
+      "de": "Mehr Meldungen"
+    },
+    "help": {
+      "en": "Has no effect. Use the levels in the log settings if you want more messages.",
+      "de": "Ohne Wirkung. Mehr Meldungen bekommst du über die Stufen bei den Protokoll-Einstellungen."
+    },
+    "level": "expert",
+    "input": "switch",
+    "default": false
+  },
+  "server/startup_eosdash": {
+    "label": {
+      "en": "Start the older dashboard",
+      "de": "Älteres Dashboard starten"
+    },
+    "help": {
+      "en": "Belongs to the original EOS server. It has no effect in Wattwerk, which always brings its own dashboard.",
+      "de": "Gehört zum ursprünglichen EOS-Server. In Wattwerk ohne Wirkung, denn das eigene Dashboard ist immer dabei."
+    },
+    "level": "expert",
+    "input": "switch",
+    "default": true
+  },
+  "server/eosdash_host": {
+    "label": {
+      "en": "Address of the older dashboard",
+      "de": "Adresse des älteren Dashboards"
+    },
+    "help": {
+      "en": "Belongs to the older dashboard of the original EOS. Wattwerk uses it only to forward old links. Leave it as it is.",
+      "de": "Gehört zum älteren Dashboard des ursprünglichen EOS. Wattwerk nutzt den Wert nur, um alte Links weiterzuleiten. Lass ihn, wie er ist."
+    },
+    "level": "expert",
+    "input": "text",
+    "default": "127.0.0.1"
+  },
+  "server/eosdash_port": {
+    "label": {
+      "en": "Port of the older dashboard",
+      "de": "Port des älteren Dashboards"
+    },
+    "help": {
+      "en": "Belongs to the older dashboard of the original EOS. Wattwerk uses it only to forward old links. Leave it as it is.",
+      "de": "Gehört zum älteren Dashboard des ursprünglichen EOS. Wattwerk nutzt den Wert nur, um alte Links weiterzuleiten. Lass ihn, wie er ist."
+    },
+    "level": "expert",
+    "input": "number",
+    "default": 8504
+  },
+  "server/eosdash_public_url": {
+    "label": {
+      "en": "Public dashboard address",
+      "de": "Öffentliche Dashboard-Adresse"
+    },
+    "help": {
+      "en": "The address old links are forwarded to when Wattwerk is behind a proxy. Without a proxy leave it empty.",
+      "de": "Die Adresse, zu der alte Links weitergeleitet werden, wenn Wattwerk hinter einem Proxy läuft. Ohne Proxy leer lassen."
+    },
+    "level": "expert",
+    "input": "url",
+    "default": null
+  },
+  "server/eosdash_supervise_interval_sec": {
+    "label": {
+      "en": "Check the older dashboard every",
+      "de": "Älteres Dashboard prüfen alle"
+    },
+    "help": {
+      "en": "Belongs to the original EOS server, which restarts its dashboard if it fails. It has no effect in Wattwerk.",
+      "de": "Gehört zum ursprünglichen EOS-Server, der sein Dashboard bei einem Ausfall neu startet. In Wattwerk ohne Wirkung."
+    },
+    "level": "expert",
+    "input": "duration:s",
+    "default": 10
+  },
+  "server/reload": {
+    "label": {
+      "en": "Restart on code changes",
+      "de": "Neustart bei Programmänderungen"
+    },
+    "help": {
+      "en": "For developers of the original EOS server. It has no effect in Wattwerk.",
+      "de": "Für Entwickler des ursprünglichen EOS-Servers. In Wattwerk ohne Wirkung."
+    },
+    "level": "expert",
+    "input": "switch",
+    "default": false,
+    "recommended": {
+      "value": false,
+      "when": null,
+      "why": {
+        "en": "Only useful for programming.",
+        "de": "Nur beim Programmieren sinnvoll."
+      },
+      "source": "src/akkudoktoreos/server/server.py",
+      "sure": "high"
+    }
+  }
+}

@@ -1,0 +1,122 @@
+{
+  "weather": {
+    "label": {
+      "en": "Weather",
+      "de": "Wetter"
+    },
+    "help": {
+      "en": "The weather forecast for planning the heating, and for the solar forecast from exact module data. The other solar forecasts get their weather themselves.",
+      "de": "Die Wettervorhersage für die Planung der Heizung und für die Solarprognose aus genauen Moduldaten. Die anderen Solarprognosen holen ihr Wetter selbst."
+    },
+    "level": "basic"
+  },
+  "weather/provider": {
+    "label": {
+      "en": "Weather service",
+      "de": "Wetterdienst"
+    },
+    "help": {
+      "en": "Where the forecast comes from. These services get the location of your home and need no account.",
+      "de": "Woher die Vorhersage kommt. Diese Dienste bekommen den Standort deines Hauses und brauchen kein Konto."
+    },
+    "level": "basic",
+    "input": "select",
+    "options": {
+      "OpenMeteo": {
+        "label": {
+          "en": "Open-Meteo",
+          "de": "Open-Meteo"
+        },
+        "help": {
+          "en": "Free weather service with real values for solar radiation. Works worldwide and fits every home.",
+          "de": "Kostenloser Wetterdienst mit echten Werten für die Sonnenstrahlung. Funktioniert weltweit und passt für jeden Haushalt."
+        }
+      },
+      "BrightSky": {
+        "label": {
+          "en": "Bright Sky",
+          "de": "Bright Sky"
+        },
+        "help": {
+          "en": "Free access to the data of the German Weather Service. Good as a backup in Germany; solar radiation is only estimated from the clouds.",
+          "de": "Kostenloser Zugang zu den Daten des Deutschen Wetterdienstes. Gut als Ersatz in Deutschland, die Sonnenstrahlung wird nur aus den Wolken geschätzt."
+        }
+      },
+      "ClearOutside": {
+        "label": {
+          "en": "Clear Outside",
+          "de": "Clear Outside"
+        },
+        "help": {
+          "en": "Reads the weather from a website for amateur astronomers. Only as a last backup, it stops working when the website changes.",
+          "de": "Liest das Wetter von einer Internetseite für Hobbyastronomen. Nur als letzter Ersatz, er fällt aus, wenn sich die Seite ändert."
+        }
+      },
+      "WeatherImport": {
+        "label": {
+          "en": "Own data",
+          "de": "Eigene Daten"
+        },
+        "help": {
+          "en": "For homes whose own system delivers the weather. Backup services do not step in then.",
+          "de": "Für Haushalte, deren eigenes System das Wetter liefert. Ersatzdienste springen dann nicht ein."
+        }
+      }
+    },
+    "default": null,
+    "recommended": {
+      "value": "OpenMeteo",
+      "when": null,
+      "why": {
+        "en": "It works worldwide and is the only one that delivers real solar radiation. The others estimate it from the clouds.",
+        "de": "Er funktioniert weltweit und liefert als einziger echte Sonnenstrahlung. Die anderen schätzen sie aus der Bewölkung."
+      },
+      "source": "src/akkudoktoreos/prediction/weatherbrightsky.py:207",
+      "sure": "high"
+    }
+  },
+  "weather/weatherimport": {
+    "label": {
+      "en": "Own weather data",
+      "de": "Eigene Wetterdaten"
+    },
+    "help": {
+      "en": "For homes whose own system calculates a weather forecast. The values come from a file, from the text below or through the programming interface.",
+      "de": "Für Haushalte, deren eigenes System eine Wettervorhersage berechnet. Die Werte kommen aus einer Datei, aus dem Text unten oder über die Programmierschnittstelle."
+    },
+    "level": "expert"
+  },
+  "weather/weatherimport/import_file_path": {
+    "label": {
+      "en": "File with the values",
+      "de": "Datei mit den Werten"
+    },
+    "help": {
+      "en": "Full path of a file in JSON format on the computer that runs Wattwerk. It has to exist already and is read at every update.",
+      "de": "Vollständiger Pfad einer Datei im JSON-Format auf dem Rechner, auf dem Wattwerk läuft. Sie muss bereits vorhanden sein und wird bei jeder Aktualisierung gelesen."
+    },
+    "level": "expert",
+    "input": "file",
+    "default": null,
+    "pitfall": {
+      "en": "Use either file and text, or the programming interface. The file and the text overwrite values that your own system sends.",
+      "de": "Nutze entweder Datei und Text oder die Programmierschnittstelle. Datei und Text überschreiben Werte, die dein eigenes System sendet."
+    }
+  },
+  "weather/weatherimport/import_json": {
+    "label": {
+      "en": "Values as text",
+      "de": "Werte als Text"
+    },
+    "help": {
+      "en": "The weather as lists in JSON format, one value per hour, for example the air temperature in °C.",
+      "de": "Das Wetter als Listen im JSON-Format, ein Wert pro Stunde, zum Beispiel die Lufttemperatur in °C."
+    },
+    "level": "expert",
+    "input": "json",
+    "default": null
+  },
+  "weather/providers": {
+    "internal": true
+  }
+}

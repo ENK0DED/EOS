@@ -1,0 +1,207 @@
+{
+  "general": {
+    "label": {
+      "en": "Home and storage",
+      "de": "Zuhause und Speicherort"
+    },
+    "help": {
+      "en": "Where your home is and how Wattwerk keeps its settings. The location matters most, because sun, weather and time depend on it.",
+      "de": "Wo dein Zuhause liegt und wie Wattwerk seine Einstellungen aufbewahrt. Am wichtigsten ist der Standort, denn Sonne, Wetter und Uhrzeit hängen davon ab."
+    },
+    "level": "basic"
+  },
+  "general/latitude": {
+    "label": {
+      "en": "Latitude",
+      "de": "Breitengrad"
+    },
+    "help": {
+      "en": "How far north or south your home is. Together with the longitude it decides sunrise, weather and solar forecast. You find both numbers in a map app by tapping your house.",
+      "de": "Wie weit nördlich oder südlich dein Zuhause liegt. Zusammen mit dem Längengrad bestimmt der Wert Sonnenaufgang, Wetter und Solarprognose. Beide Zahlen zeigt dir eine Karten-App, wenn du auf dein Haus tippst."
+    },
+    "level": "basic",
+    "input": "number",
+    "default": 52.52,
+    "pitfall": {
+      "en": "The preset location is Berlin. Until you change it, weather and solar forecast are made for Berlin.",
+      "de": "Voreingestellt ist Berlin. Solange du das nicht änderst, gelten Wetter und Solarprognose für Berlin."
+    }
+  },
+  "general/longitude": {
+    "label": {
+      "en": "Longitude",
+      "de": "Längengrad"
+    },
+    "help": {
+      "en": "How far east or west your home is. Use the second number that the map app shows for your house.",
+      "de": "Wie weit östlich oder westlich dein Zuhause liegt. Nimm die zweite Zahl, die die Karten-App für dein Haus zeigt."
+    },
+    "level": "basic",
+    "input": "number",
+    "default": 13.405,
+    "pitfall": {
+      "en": "Do not swap the two numbers. In Germany the longitude is between about 6 and 15, the latitude between about 47 and 55.",
+      "de": "Vertausche die beiden Zahlen nicht. In Deutschland liegt der Längengrad etwa zwischen 6 und 15, der Breitengrad etwa zwischen 47 und 55."
+    }
+  },
+  "general/timezone_override": {
+    "label": {
+      "en": "Time zone",
+      "de": "Zeitzone"
+    },
+    "help": {
+      "en": "Usually Wattwerk finds the time zone from your location. Set one only if the times shown are wrong, for example close to a border.",
+      "de": "Normalerweise ergibt sich die Zeitzone aus deinem Standort. Gib nur dann eine an, wenn die angezeigten Uhrzeiten nicht stimmen, zum Beispiel nahe einer Grenze."
+    },
+    "level": "expert",
+    "input": "select",
+    "default": null,
+    "recommended": {
+      "value": null,
+      "when": null,
+      "why": {
+        "en": "The time zone follows from the location.",
+        "de": "Die Zeitzone ergibt sich aus dem Standort."
+      },
+      "source": "src/akkudoktoreos/config/config.py:635",
+      "sure": "high"
+    }
+  },
+  "general/config_save_mode": {
+    "label": {
+      "en": "Save settings",
+      "de": "Einstellungen speichern"
+    },
+    "help": {
+      "en": "Whether changed settings are written to disk by themselves. Settings that were not written are gone after a restart.",
+      "de": "Ob geänderte Einstellungen von selbst auf die Festplatte geschrieben werden. Nicht geschriebene Änderungen sind nach einem Neustart weg."
+    },
+    "level": "expert",
+    "input": "select",
+    "options": {
+      "AUTOMATIC": {
+        "label": {
+          "en": "Automatically",
+          "de": "Automatisch"
+        },
+        "help": {
+          "en": "Changes are written shortly after you make them.",
+          "de": "Änderungen werden kurz danach von selbst geschrieben."
+        }
+      },
+      "MANUAL": {
+        "label": {
+          "en": "Only when I save",
+          "de": "Nur beim Speichern"
+        },
+        "help": {
+          "en": "Changes made by other programs stay temporary until somebody saves them.",
+          "de": "Änderungen durch andere Programme bleiben vorläufig, bis jemand sie speichert."
+        }
+      }
+    },
+    "default": "AUTOMATIC",
+    "recommended": {
+      "value": "AUTOMATIC",
+      "when": null,
+      "why": {
+        "en": "No change is lost at a restart.",
+        "de": "Bei einem Neustart geht keine Änderung verloren."
+      },
+      "source": "docs/akkudoktoreos/configuration.md:98",
+      "sure": "high"
+    }
+  },
+  "general/config_save_interval_sec": {
+    "label": {
+      "en": "Save changes every",
+      "de": "Änderungen speichern alle"
+    },
+    "help": {
+      "en": "How long a change may wait until it is written to disk. Only matters with automatic saving, and nothing is written when nothing changed.",
+      "de": "Wie lange eine Änderung höchstens wartet, bis sie auf die Festplatte geschrieben wird. Gilt nur beim automatischen Speichern. Ohne Änderung wird nichts geschrieben."
+    },
+    "level": "expert",
+    "input": "duration:s",
+    "default": 60,
+    "recommended": {
+      "value": 60,
+      "when": null,
+      "why": {
+        "en": "A power cut costs at most one minute of changes, and unchanged settings are not written again.",
+        "de": "Ein Stromausfall kostet höchstens eine Minute an Änderungen, und unveränderte Einstellungen werden nicht neu geschrieben."
+      },
+      "source": "src/akkudoktoreos/config/config.py:573",
+      "sure": "medium"
+    }
+  },
+  "general/version": {
+    "label": {
+      "en": "Version of the settings",
+      "de": "Version der Einstellungen"
+    },
+    "help": {
+      "en": "Wattwerk notes here which version wrote the settings, so that an update can convert them. Leave it as it is.",
+      "de": "Wattwerk merkt sich hier, mit welcher Version die Einstellungen gespeichert wurden, damit ein Update sie umwandeln kann. Lass den Wert, wie er ist."
+    },
+    "level": "expert",
+    "input": "text",
+    "default": null,
+    "pitfall": {
+      "en": "A wrong value can make an update convert the settings wrongly or not at all.",
+      "de": "Ein falscher Wert kann dazu führen, dass ein Update die Einstellungen falsch oder gar nicht umwandelt."
+    }
+  },
+  "general/data_folder_path": {
+    "label": {
+      "en": "Data folder",
+      "de": "Datenordner"
+    },
+    "help": {
+      "en": "The folder for history, learned data and logs. In the Home Assistant app it is fixed. Elsewhere change it only if you want the data on another disk.",
+      "de": "Der Ordner für Verlauf, Gelerntes und Protokolle. In der Home-Assistant-App ist er fest vorgegeben. Sonst änderst du ihn nur, wenn die Daten auf einem anderen Datenträger liegen sollen."
+    },
+    "level": "expert",
+    "input": "file",
+    "default": null,
+    "pitfall": {
+      "en": "A new folder starts empty after the restart. Existing history stays in the old one.",
+      "de": "Ein neuer Ordner ist nach dem Neustart leer. Der bisherige Verlauf bleibt im alten Ordner."
+    }
+  },
+  "general/data_output_subpath": {
+    "label": {
+      "en": "Folder for logs and reports",
+      "de": "Ordner für Protokolle und Berichte"
+    },
+    "help": {
+      "en": "Name of the folder inside the data folder that holds logs, reports and learned solar data. In the Home Assistant app it is fixed.",
+      "de": "Name des Ordners innerhalb des Datenordners für Protokolle, Berichte und gelernte Solardaten. In der Home-Assistant-App ist er fest vorgegeben."
+    },
+    "level": "expert",
+    "input": "file",
+    "default": "output",
+    "recommended": {
+      "value": "output",
+      "when": null,
+      "why": {
+        "en": "There is no benefit in another name, and a new folder starts without the learned data.",
+        "de": "Ein anderer Name bringt nichts, und ein neuer Ordner beginnt ohne das bisher Gelernte."
+      },
+      "source": "src/akkudoktoreos/prediction/pvakkuadapt.py:176",
+      "sure": "medium"
+    }
+  },
+  "general/timezone": {
+    "internal": true
+  },
+  "general/data_output_path": {
+    "internal": true
+  },
+  "general/config_folder_path": {
+    "internal": true
+  },
+  "general/config_file_path": {
+    "internal": true
+  }
+}

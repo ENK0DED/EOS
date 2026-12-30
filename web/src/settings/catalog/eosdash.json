@@ -1,0 +1,811 @@
+{
+  "eosdash": {
+    "label": {
+      "en": "Appearance",
+      "de": "Darstellung"
+    },
+    "help": {
+      "en": "How your home and the prices look in the dashboard. Nothing here changes the plan.",
+      "de": "Wie dein Zuhause und die Preise im Dashboard aussehen. Auf den Plan hat das keinen Einfluss."
+    },
+    "level": "basic"
+  },
+  "eosdash/home": {
+    "label": {
+      "en": "Your home",
+      "de": "Dein Zuhause"
+    },
+    "help": {
+      "en": "How the picture of your home in the dashboard looks, for everybody who opens it.",
+      "de": "Wie das Bild deines Zuhauses im Dashboard aussieht, für alle, die es öffnen."
+    },
+    "level": "basic",
+    "default": null
+  },
+  "eosdash/home/shape": {
+    "label": {
+      "en": "House style",
+      "de": "Haustyp"
+    },
+    "help": {
+      "en": "Choose the picture that looks most like your home.",
+      "de": "Wähle das Bild, das deinem Zuhause am ähnlichsten ist."
+    },
+    "level": "basic",
+    "input": "select",
+    "options": {
+      "row": {
+        "label": {
+          "en": "Terraced house",
+          "de": "Reihenhaus"
+        },
+        "help": {
+          "en": "One of several houses in a row.",
+          "de": "Eins von mehreren Häusern in einer Reihe."
+        }
+      },
+      "bungalow": {
+        "label": {
+          "en": "Bungalow",
+          "de": "Bungalow"
+        },
+        "help": {
+          "en": "One floor.",
+          "de": "Ein Stockwerk."
+        }
+      },
+      "house": {
+        "label": {
+          "en": "House",
+          "de": "Haus"
+        },
+        "help": {
+          "en": "A detached family house.",
+          "de": "Ein freistehendes Einfamilienhaus."
+        }
+      },
+      "villa": {
+        "label": {
+          "en": "Large house",
+          "de": "Großes Haus"
+        },
+        "help": {
+          "en": "A spacious house.",
+          "de": "Ein geräumiges Haus."
+        }
+      },
+      "apartment": {
+        "label": {
+          "en": "Apartment block",
+          "de": "Mehrfamilienhaus"
+        },
+        "help": {
+          "en": "Several flats under one roof.",
+          "de": "Mehrere Wohnungen unter einem Dach."
+        }
+      },
+      "cabin": {
+        "label": {
+          "en": "Cabin",
+          "de": "Hütte"
+        },
+        "help": {
+          "en": "A small wooden house.",
+          "de": "Ein kleines Holzhaus."
+        }
+      },
+      "castle": {
+        "label": {
+          "en": "Castle",
+          "de": "Schloss"
+        },
+        "help": {
+          "en": "Just for fun.",
+          "de": "Nur zum Spaß."
+        }
+      }
+    },
+    "default": "house"
+  },
+  "eosdash/home/facing": {
+    "label": {
+      "en": "Front door faces",
+      "de": "Ausrichtung der Haustür"
+    },
+    "help": {
+      "en": "The direction you look when you step out of the door. Only turns the picture; the direction of your solar panels is set with the panels.",
+      "de": "Die Richtung, in die du schaust, wenn du aus der Tür trittst. Dreht nur das Bild, die Ausrichtung deiner Module stellst du bei der Solaranlage ein."
+    },
+    "level": "basic",
+    "input": "compass",
+    "options": {
+      "N": {
+        "label": {
+          "en": "North",
+          "de": "Norden"
+        },
+        "help": {
+          "en": "The front door faces north.",
+          "de": "Die Haustür zeigt nach Norden."
+        }
+      },
+      "NE": {
+        "label": {
+          "en": "Northeast",
+          "de": "Nordosten"
+        },
+        "help": {
+          "en": "The front door faces northeast.",
+          "de": "Die Haustür zeigt nach Nordosten."
+        }
+      },
+      "E": {
+        "label": {
+          "en": "East",
+          "de": "Osten"
+        },
+        "help": {
+          "en": "The front door faces east.",
+          "de": "Die Haustür zeigt nach Osten."
+        }
+      },
+      "SE": {
+        "label": {
+          "en": "Southeast",
+          "de": "Südosten"
+        },
+        "help": {
+          "en": "The front door faces southeast.",
+          "de": "Die Haustür zeigt nach Südosten."
+        }
+      },
+      "S": {
+        "label": {
+          "en": "South",
+          "de": "Süden"
+        },
+        "help": {
+          "en": "The front door faces south.",
+          "de": "Die Haustür zeigt nach Süden."
+        }
+      },
+      "SW": {
+        "label": {
+          "en": "Southwest",
+          "de": "Südwesten"
+        },
+        "help": {
+          "en": "The front door faces southwest.",
+          "de": "Die Haustür zeigt nach Südwesten."
+        }
+      },
+      "W": {
+        "label": {
+          "en": "West",
+          "de": "Westen"
+        },
+        "help": {
+          "en": "The front door faces west.",
+          "de": "Die Haustür zeigt nach Westen."
+        }
+      },
+      "NW": {
+        "label": {
+          "en": "Northwest",
+          "de": "Nordwesten"
+        },
+        "help": {
+          "en": "The front door faces northwest.",
+          "de": "Die Haustür zeigt nach Nordwesten."
+        }
+      }
+    },
+    "default": "S"
+  },
+  "eosdash/home/garage": {
+    "label": {
+      "en": "Garage",
+      "de": "Garage"
+    },
+    "help": {
+      "en": "Shows a garage or carport next to your home.",
+      "de": "Zeigt eine Garage oder einen Carport neben deinem Zuhause."
+    },
+    "level": "basic",
+    "input": "switch",
+    "default": true
+  },
+  "eosdash/home/solar_layout": {
+    "label": {
+      "en": "Panel placement",
+      "de": "Modulanordnung"
+    },
+    "help": {
+      "en": "Where the picture shows your solar panels.",
+      "de": "Wo das Bild deine Solarmodule zeigt."
+    },
+    "level": "basic",
+    "input": "select",
+    "options": {
+      "roof": {
+        "label": {
+          "en": "Rooftop",
+          "de": "Dachanlage"
+        },
+        "help": {
+          "en": "Panels on the roof.",
+          "de": "Module auf dem Dach."
+        }
+      },
+      "balcony": {
+        "label": {
+          "en": "Balcony solar",
+          "de": "Balkonkraftwerk"
+        },
+        "help": {
+          "en": "Panels on the balcony only.",
+          "de": "Module nur am Balkon."
+        }
+      },
+      "both": {
+        "label": {
+          "en": "Roof and balcony",
+          "de": "Dach und Balkon"
+        },
+        "help": {
+          "en": "Panels in both places.",
+          "de": "Module an beiden Stellen."
+        }
+      }
+    },
+    "default": "roof"
+  },
+  "eosdash/home/balcony_panels": {
+    "label": {
+      "en": "Balcony panels",
+      "de": "Balkonmodule"
+    },
+    "help": {
+      "en": "How many panels hang on the balcony in the picture, from 1 to 4.",
+      "de": "Wie viele Module im Bild am Balkon hängen, von 1 bis 4."
+    },
+    "level": "basic",
+    "input": "number",
+    "default": 2
+  },
+  "eosdash/home/hidden_equipment": {
+    "label": {
+      "en": "Hidden equipment",
+      "de": "Ausgeblendete Geräte"
+    },
+    "help": {
+      "en": "Devices you do not want to see in the picture. They are still planned.",
+      "de": "Geräte, die du im Bild nicht sehen willst. Geplant werden sie trotzdem."
+    },
+    "level": "advanced",
+    "input": "multiselect",
+    "options": {
+      "solar": {
+        "label": {
+          "en": "Solar panels",
+          "de": "Solarmodule"
+        },
+        "help": {
+          "en": "Hides the panels.",
+          "de": "Blendet die Module aus."
+        }
+      },
+      "battery": {
+        "label": {
+          "en": "Home battery",
+          "de": "Batteriespeicher"
+        },
+        "help": {
+          "en": "Hides the battery.",
+          "de": "Blendet den Speicher aus."
+        }
+      },
+      "inverter": {
+        "label": {
+          "en": "Inverter",
+          "de": "Wechselrichter"
+        },
+        "help": {
+          "en": "Hides the inverter.",
+          "de": "Blendet den Wechselrichter aus."
+        }
+      },
+      "heat": {
+        "label": {
+          "en": "Heating",
+          "de": "Heizung"
+        },
+        "help": {
+          "en": "Hides the heating.",
+          "de": "Blendet die Heizung aus."
+        }
+      },
+      "vehicle": {
+        "label": {
+          "en": "Cars and chargers",
+          "de": "Autos und Ladestationen"
+        },
+        "help": {
+          "en": "Hides cars and chargers.",
+          "de": "Blendet Autos und Ladestationen aus."
+        }
+      }
+    },
+    "default": []
+  },
+  "eosdash/home/hidden_equipment/*": {
+    "label": {
+      "en": "Equipment",
+      "de": "Gerät"
+    },
+    "help": {
+      "en": "A device that is not shown in the picture.",
+      "de": "Ein Gerät, das im Bild nicht gezeigt wird."
+    },
+    "level": "advanced",
+    "input": "select",
+    "options": {
+      "solar": {
+        "label": {
+          "en": "Solar panels",
+          "de": "Solarmodule"
+        },
+        "help": {
+          "en": "Hides the panels.",
+          "de": "Blendet die Module aus."
+        }
+      },
+      "battery": {
+        "label": {
+          "en": "Home battery",
+          "de": "Batteriespeicher"
+        },
+        "help": {
+          "en": "Hides the battery.",
+          "de": "Blendet den Speicher aus."
+        }
+      },
+      "inverter": {
+        "label": {
+          "en": "Inverter",
+          "de": "Wechselrichter"
+        },
+        "help": {
+          "en": "Hides the inverter.",
+          "de": "Blendet den Wechselrichter aus."
+        }
+      },
+      "heat": {
+        "label": {
+          "en": "Heating",
+          "de": "Heizung"
+        },
+        "help": {
+          "en": "Hides the heating.",
+          "de": "Blendet die Heizung aus."
+        }
+      },
+      "vehicle": {
+        "label": {
+          "en": "Cars and chargers",
+          "de": "Autos und Ladestationen"
+        },
+        "help": {
+          "en": "Hides cars and chargers.",
+          "de": "Blendet Autos und Ladestationen aus."
+        }
+      }
+    }
+  },
+  "eosdash/home/cars": {
+    "label": {
+      "en": "Cars",
+      "de": "Autos"
+    },
+    "help": {
+      "en": "Which cars stand in front of your home, two at most. If you choose none, the picture shows your first two cars.",
+      "de": "Welche Autos vor deinem Zuhause stehen, höchstens zwei. Wählst du keins, zeigt das Bild deine ersten beiden."
+    },
+    "level": "basic",
+    "input": "list",
+    "default": []
+  },
+  "eosdash/home/cars/*": {
+    "label": {
+      "en": "Car",
+      "de": "Auto"
+    },
+    "help": {
+      "en": "How this car looks in the picture.",
+      "de": "Wie dieses Auto im Bild aussieht."
+    },
+    "level": "basic"
+  },
+  "eosdash/home/cars/*/vehicle_id": {
+    "label": {
+      "en": "Vehicle",
+      "de": "Fahrzeug"
+    },
+    "help": {
+      "en": "Which of your cars this is, so that the picture shows it charging at the right time.",
+      "de": "Welches deiner Autos das ist, damit das Bild zur richtigen Zeit zeigt, dass es lädt."
+    },
+    "level": "basic",
+    "input": "device"
+  },
+  "eosdash/home/cars/*/body": {
+    "label": {
+      "en": "Body style",
+      "de": "Karosserie"
+    },
+    "help": {
+      "en": "The shape of the car in the picture.",
+      "de": "Die Form des Autos im Bild."
+    },
+    "level": "basic",
+    "input": "select",
+    "options": {
+      "hatchback": {
+        "label": {
+          "en": "Hatchback",
+          "de": "Schrägheck"
+        },
+        "help": {
+          "en": "Compact with a large rear door.",
+          "de": "Kompakt mit großer Heckklappe."
+        }
+      },
+      "sedan": {
+        "label": {
+          "en": "Sedan",
+          "de": "Limousine"
+        },
+        "help": {
+          "en": "With a separate boot.",
+          "de": "Mit abgesetztem Kofferraum."
+        }
+      },
+      "estate": {
+        "label": {
+          "en": "Estate",
+          "de": "Kombi"
+        },
+        "help": {
+          "en": "Long with a large boot.",
+          "de": "Lang mit großem Kofferraum."
+        }
+      },
+      "suv": {
+        "label": {
+          "en": "SUV",
+          "de": "SUV"
+        },
+        "help": {
+          "en": "High and roomy.",
+          "de": "Hoch und geräumig."
+        }
+      }
+    },
+    "default": "hatchback"
+  },
+  "eosdash/home/cars/*/paint": {
+    "label": {
+      "en": "Paint",
+      "de": "Lackfarbe"
+    },
+    "help": {
+      "en": "The color of the car in the picture.",
+      "de": "Die Farbe des Autos im Bild."
+    },
+    "level": "basic",
+    "input": "text",
+    "default": "#347AC8"
+  },
+  "eosdash/plan": {
+    "label": {
+      "en": "Prices and charts",
+      "de": "Preise und Diagramme"
+    },
+    "help": {
+      "en": "Wattwerk uses only the display of prices from this part. Everything else belongs to the older dashboard of the original EOS.",
+      "de": "Wattwerk nutzt aus diesem Teil nur die Anzeige der Preise. Alles andere gehört zum älteren Dashboard des ursprünglichen EOS."
+    },
+    "level": "advanced"
+  },
+  "eosdash/plan/price_minor_unit": {
+    "label": {
+      "en": "Show prices in cents",
+      "de": "Preise in Cent anzeigen"
+    },
+    "help": {
+      "en": "Shows electricity prices as 30 cents instead of 0.30 euros, as on your bill. Other currencies use their own small unit.",
+      "de": "Zeigt Strompreise als 30 Cent statt 0,30 Euro, wie auf deiner Rechnung. Andere Währungen nutzen ihre eigene kleine Einheit."
+    },
+    "level": "advanced",
+    "input": "switch",
+    "default": true,
+    "recommended": {
+      "value": true,
+      "when": null,
+      "why": {
+        "en": "Suppliers usually state prices in cents too.",
+        "de": "Auch Stromanbieter nennen Preise meist in Cent."
+      },
+      "source": "web/src/format.ts:73",
+      "sure": "low"
+    }
+  },
+  "eosdash/plan/visible": {
+    "label": {
+      "en": "Visible lines",
+      "de": "Sichtbare Linien"
+    },
+    "help": {
+      "en": "Which lines the chart of the older dashboard shows. It has no effect in Wattwerk.",
+      "de": "Welche Linien das Diagramm des älteren Dashboards zeigt. In Wattwerk ohne Wirkung."
+    },
+    "level": "expert",
+    "input": "map",
+    "default": {}
+  },
+  "eosdash/plan/visible/*": {
+    "label": {
+      "en": "Visible",
+      "de": "Sichtbar"
+    },
+    "help": {
+      "en": "The choice for one line. It has no effect in Wattwerk.",
+      "de": "Die Auswahl für eine Linie. In Wattwerk ohne Wirkung."
+    },
+    "level": "expert",
+    "input": "switch"
+  },
+  "eosdash/plan/alias": {
+    "label": {
+      "en": "Names of lines",
+      "de": "Namen der Linien"
+    },
+    "help": {
+      "en": "Your own names for the lines in the older dashboard. It has no effect in Wattwerk.",
+      "de": "Eigene Namen für die Linien im älteren Dashboard. In Wattwerk ohne Wirkung."
+    },
+    "level": "expert",
+    "input": "map",
+    "default": {}
+  },
+  "eosdash/plan/alias/*": {
+    "label": {
+      "en": "Name",
+      "de": "Name"
+    },
+    "help": {
+      "en": "The choice for one line. It has no effect in Wattwerk.",
+      "de": "Die Auswahl für eine Linie. In Wattwerk ohne Wirkung."
+    },
+    "level": "expert",
+    "input": "text"
+  },
+  "eosdash/plan/color": {
+    "label": {
+      "en": "Colors of lines",
+      "de": "Farben der Linien"
+    },
+    "help": {
+      "en": "The colors of the lines in the older dashboard. It has no effect in Wattwerk.",
+      "de": "Die Farben der Linien im älteren Dashboard. In Wattwerk ohne Wirkung."
+    },
+    "level": "expert",
+    "input": "map",
+    "default": {}
+  },
+  "eosdash/plan/color/*": {
+    "label": {
+      "en": "Color",
+      "de": "Farbe"
+    },
+    "help": {
+      "en": "The choice for one line. It has no effect in Wattwerk.",
+      "de": "Die Auswahl für eine Linie. In Wattwerk ohne Wirkung."
+    },
+    "level": "expert",
+    "input": "text"
+  },
+  "eosdash/plan/style": {
+    "label": {
+      "en": "Lines or bars",
+      "de": "Linien oder Balken"
+    },
+    "help": {
+      "en": "Whether values appear as lines or bars in the older dashboard. It has no effect in Wattwerk.",
+      "de": "Ob Werte im älteren Dashboard als Linie oder Balken erscheinen. In Wattwerk ohne Wirkung."
+    },
+    "level": "expert",
+    "input": "map",
+    "default": {}
+  },
+  "eosdash/plan/style/*": {
+    "label": {
+      "en": "Kind of display",
+      "de": "Darstellungsart"
+    },
+    "help": {
+      "en": "The choice for one line. It has no effect in Wattwerk.",
+      "de": "Die Auswahl für eine Linie. In Wattwerk ohne Wirkung."
+    },
+    "level": "expert",
+    "input": "select",
+    "options": {
+      "line": {
+        "label": {
+          "en": "Line",
+          "de": "Linie"
+        },
+        "help": {
+          "en": "A line through all values.",
+          "de": "Eine Linie durch alle Werte."
+        }
+      },
+      "bar": {
+        "label": {
+          "en": "Bars",
+          "de": "Balken"
+        },
+        "help": {
+          "en": "One bar for each plan step.",
+          "de": "Ein Balken je Planschritt."
+        }
+      }
+    }
+  },
+  "eosdash/plan/width": {
+    "label": {
+      "en": "Line thickness",
+      "de": "Dicke der Linien"
+    },
+    "help": {
+      "en": "How thick the lines are in the older dashboard, from 1 to 5. It has no effect in Wattwerk.",
+      "de": "Wie dick die Linien im älteren Dashboard sind, von 1 bis 5. In Wattwerk ohne Wirkung."
+    },
+    "level": "expert",
+    "input": "map",
+    "default": {}
+  },
+  "eosdash/plan/width/*": {
+    "label": {
+      "en": "Thickness",
+      "de": "Dicke"
+    },
+    "help": {
+      "en": "The choice for one line. It has no effect in Wattwerk.",
+      "de": "Die Auswahl für eine Linie. In Wattwerk ohne Wirkung."
+    },
+    "level": "expert",
+    "input": "number"
+  },
+  "eosdash/plan/line_dash": {
+    "label": {
+      "en": "Line pattern",
+      "de": "Muster der Linien"
+    },
+    "help": {
+      "en": "How the lines are drawn in the older dashboard. It has no effect in Wattwerk.",
+      "de": "Wie die Linien im älteren Dashboard gezeichnet werden. In Wattwerk ohne Wirkung."
+    },
+    "level": "expert",
+    "input": "map",
+    "default": {}
+  },
+  "eosdash/plan/line_dash/*": {
+    "label": {
+      "en": "Pattern",
+      "de": "Muster"
+    },
+    "help": {
+      "en": "The choice for one line. It has no effect in Wattwerk.",
+      "de": "Die Auswahl für eine Linie. In Wattwerk ohne Wirkung."
+    },
+    "level": "expert",
+    "input": "select",
+    "options": {
+      "solid": {
+        "label": {
+          "en": "Solid",
+          "de": "Durchgezogen"
+        },
+        "help": {
+          "en": "A line without gaps.",
+          "de": "Eine Linie ohne Lücken."
+        }
+      },
+      "dashed": {
+        "label": {
+          "en": "Dashed",
+          "de": "Gestrichelt"
+        },
+        "help": {
+          "en": "Short strokes.",
+          "de": "Kurze Striche."
+        }
+      },
+      "dotted": {
+        "label": {
+          "en": "Dotted",
+          "de": "Gepunktet"
+        },
+        "help": {
+          "en": "Small dots.",
+          "de": "Kleine Punkte."
+        }
+      }
+    }
+  },
+  "eosdash/plan/device_alias": {
+    "label": {
+      "en": "Names of devices",
+      "de": "Namen der Geräte"
+    },
+    "help": {
+      "en": "Your own names for devices in the older dashboard. It has no effect in Wattwerk.",
+      "de": "Eigene Namen für Geräte im älteren Dashboard. In Wattwerk ohne Wirkung."
+    },
+    "level": "expert",
+    "input": "map",
+    "default": {}
+  },
+  "eosdash/plan/device_alias/*": {
+    "label": {
+      "en": "Device name",
+      "de": "Gerätename"
+    },
+    "help": {
+      "en": "The name shown for this device. It has no effect in Wattwerk.",
+      "de": "Der angezeigte Name dieses Geräts. In Wattwerk ohne Wirkung."
+    },
+    "level": "expert",
+    "input": "text"
+  },
+  "eosdash/plan/plan_table_open": {
+    "label": {
+      "en": "Open the table at once",
+      "de": "Tabelle gleich öffnen"
+    },
+    "help": {
+      "en": "Whether the older dashboard opens the table with all plan steps at once. It has no effect in Wattwerk.",
+      "de": "Ob das ältere Dashboard die Tabelle mit allen Planschritten sofort öffnet. In Wattwerk ohne Wirkung."
+    },
+    "level": "expert",
+    "input": "switch",
+    "default": false
+  },
+  "eosdash/plan/energy_kwh": {
+    "label": {
+      "en": "Energy in larger unit",
+      "de": "Energie in größerer Einheit"
+    },
+    "help": {
+      "en": "Shows energy in kWh instead of Wh in the older dashboard. It has no effect in Wattwerk.",
+      "de": "Zeigt Energie im älteren Dashboard in kWh statt Wh. In Wattwerk ohne Wirkung."
+    },
+    "level": "expert",
+    "input": "switch",
+    "default": true
+  },
+  "eosdash/plan/factor_percent": {
+    "label": {
+      "en": "Shares in percent",
+      "de": "Anteile in Prozent"
+    },
+    "help": {
+      "en": "Shows shares as 50 % instead of 0.5 in the older dashboard. It has no effect in Wattwerk.",
+      "de": "Zeigt Anteile im älteren Dashboard als 50 % statt 0,5. In Wattwerk ohne Wirkung."
+    },
+    "level": "expert",
+    "input": "switch",
+    "default": true
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "utils": {
+    "label": {
+      "en": "Tools",
+      "de": "Hilfsfunktionen"
+    },
+    "help": {
+      "en": "There is nothing to set here.",
+      "de": "Hier gibt es nichts einzustellen."
+    },
+    "level": "expert"
+  }
+}

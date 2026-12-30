@@ -1,0 +1,41 @@
+# Format of the settings catalog
+
+One JSON file per area. An object, key = configuration path with `/`,
+`*` for the id of a map entry and for a list index (`devices/batteries/*/min_soc_percentage`). Every leaf setting that
+can be written, and every group (object, list, map) that gets a heading. Read-only (`readOnly`) fields: only
+`{"internal": true}`.
+
+```json
+{
+  "devices/batteries/*/min_soc_percentage": {
+    "label": {"en": "Keep at least", "de": "Mindestladung"},
+    "help": {"en": "...", "de": "..."},
+    "level": "basic",
+    "input": "percent",
+    "options": {"VALUE": {"label": {"en": "", "de": ""}, "help": {"en": "", "de": ""}}},
+    "default": 0,
+    "recommended": {"value": 10, "when": null, "why": {"en": "...", "de": "..."}, "source": "file:line or URL", "sure": "high"},
+    "pitfall": {"en": "...", "de": "..."}
+  }
+}
+```
+
+- `label`: natural language, 1 to 5 words, no internal, camel or Pascal case name, no unit (the control shows it).
+  Brand names keep their own spelling (Tibber, Open-Meteo, Bright Sky, SMARD, Solcast, Forecast.Solar, Victron VRM).
+- `help`: 1 or 2 short sentences for somebody who knows their house but not EOS: what it changes for them, and when to
+  touch it. No other setting by its internal name. Explain an unavoidable technical term. German with "du", as in
+  `web/src/settings/messages.ts`. Say the same in both languages; write each as a native speaker would, do not translate
+  word by word. No em dashes.
+- `level`: `basic` (most homes have to look at it), `advanced` (useful for some homes), `expert` (only with a reason).
+- `input`: the control that fits: `switch`, `select`, `multiselect`, `text`, `secret`, `number`, `percent`, `power`
+  (W, shown as kW), `energy` (Wh, shown as kWh), `price`, `duration` (say the stored unit: `duration:s`, `duration:min`,
+  `duration:h`, `duration:days`), `temperature`, `time`, `date`, `datetime`, `weekdays`, `timewindows`, `compass`, `tilt`,
+  `entity` (Home Assistant), `measurement` (key), `device`, `zone`, `profile`, `file`, `url`, `map`, `list`, `curve`, `json`.
+- `options`: every value of an enum, and the known values of a string that takes only certain values (find them in the
+  code). Name and explain each.
+- `default`: what the code uses when nothing is set.
+- `recommended`: the value that fits most homes best, only with a reason from the code, docs, tests or a cited source.
+  `value: null` with `when` for a rule ("twice the planning interval"). If the default is best, say so: `value` = default.
+  Where it depends on the home and nothing supports a number, leave `recommended` out and say in `help` where the user
+  finds the value (data sheet, bill). `sure`: `high` (code or docs say it), `medium`, `low`. Never invent a number.
+- `pitfall`: only for a known mistake. Leave out otherwise.

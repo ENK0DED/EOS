@@ -1,0 +1,59 @@
+{
+  "cache": {
+    "label": {
+      "en": "Temporary storage",
+      "de": "Zwischenspeicher"
+    },
+    "help": {
+      "en": "Wattwerk keeps downloaded weather and price data for a while, so that it does not ask for them again each time. You do not need to change anything here.",
+      "de": "Wattwerk hebt geladene Wetter- und Preisdaten eine Weile auf, um sie nicht jedes Mal neu abzurufen. Hier musst du nichts ändern."
+    },
+    "level": "expert"
+  },
+  "cache/subpath": {
+    "label": {
+      "en": "Folder for temporary data",
+      "de": "Ordner für Zwischengespeichertes"
+    },
+    "help": {
+      "en": "Name of the folder inside the data folder. In the Home Assistant app it is fixed.",
+      "de": "Name des Ordners innerhalb des Datenordners. In der Home-Assistant-App ist er fest vorgegeben."
+    },
+    "level": "expert",
+    "input": "file",
+    "default": "cache",
+    "recommended": {
+      "value": "cache",
+      "when": null,
+      "why": {
+        "en": "Another name has no benefit.",
+        "de": "Ein anderer Name bringt nichts."
+      },
+      "source": "src/akkudoktoreos/core/cachesettings.py:33",
+      "sure": "medium"
+    }
+  },
+  "cache/cleanup_interval": {
+    "label": {
+      "en": "Remove expired data every",
+      "de": "Abgelaufenes entfernen alle"
+    },
+    "help": {
+      "en": "How often temporary data that is no longer needed is deleted. Has no influence on the plan.",
+      "de": "Wie oft nicht mehr gebrauchte Zwischendaten gelöscht werden. Hat keinen Einfluss auf den Plan."
+    },
+    "level": "expert",
+    "input": "duration:s",
+    "default": 300,
+    "recommended": {
+      "value": 300,
+      "when": null,
+      "why": {
+        "en": "Cleaning up takes hardly any work.",
+        "de": "Das Aufräumen macht kaum Arbeit."
+      },
+      "source": "src/akkudoktoreos/core/cachesettings.py",
+      "sure": "low"
+    }
+  }
+}

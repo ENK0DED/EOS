@@ -1,0 +1,1672 @@
+{
+  "elecfee": {
+    "label": {
+      "en": "Grid fees and taxes",
+      "de": "Netzentgelte und Steuern"
+    },
+    "help": {
+      "en": "What comes on top of the exchange price, and what is deducted from your feed-in payment. Only needed with prices from the power exchange.",
+      "de": "Was zum Börsenpreis hinzukommt und was von deiner Einspeisevergütung abgezogen wird. Nur bei Preisen von der Strombörse nötig."
+    },
+    "level": "basic"
+  },
+  "elecfee/provider": {
+    "label": {
+      "en": "Source of the fees",
+      "de": "Quelle der Entgelte"
+    },
+    "help": {
+      "en": "Choose fixed fees if your price comes from the power exchange. Leave it empty if you entered your full price or use Tibber.",
+      "de": "Wähle feste Entgelte, wenn dein Preis von der Strombörse kommt. Lass es leer, wenn du deinen vollen Preis eingetragen hast oder Tibber nutzt."
+    },
+    "level": "basic",
+    "input": "select",
+    "options": {
+      "ElecFeeFixed": {
+        "label": {
+          "en": "Fixed fees",
+          "de": "Feste Entgelte"
+        },
+        "help": {
+          "en": "You enter grid fees, taxes and VAT once, also by time of day. Right for all prices from the power exchange.",
+          "de": "Du trägst Netzentgelte, Steuern und Mehrwertsteuer einmal ein, auch nach Uhrzeit. Passt für alle Preise von der Strombörse."
+        }
+      },
+      "ElecFeeImport": {
+        "label": {
+          "en": "Own data",
+          "de": "Eigene Daten"
+        },
+        "help": {
+          "en": "For homes whose own system delivers the fees, for example grid fees that change daily.",
+          "de": "Für Haushalte, deren eigenes System die Entgelte liefert, zum Beispiel täglich wechselnde Netzentgelte."
+        }
+      }
+    },
+    "default": null,
+    "recommended": {
+      "value": null,
+      "when": {
+        "en": "Fixed fees with exchange prices, otherwise nothing.",
+        "de": "Feste Entgelte bei Börsenpreisen, sonst nichts."
+      },
+      "why": {
+        "en": "Exchange prices contain no fees, while the full contract price and the Tibber price already do.",
+        "de": "Börsenpreise enthalten keine Entgelte, der volle Vertragspreis und der Preis von Tibber dagegen schon."
+      },
+      "source": "docs/akkudoktoreos/prediction.md:439",
+      "sure": "high"
+    },
+    "pitfall": {
+      "en": "With Tibber or a full fixed price, fees would be counted twice.",
+      "de": "Bei Tibber oder einem vollen Festpreis würden die Entgelte doppelt zählen."
+    }
+  },
+  "elecfee/elecfeefixed": {
+    "label": {
+      "en": "Fixed fees",
+      "de": "Feste Entgelte"
+    },
+    "help": {
+      "en": "The parts of your electricity price that do not follow the power exchange. You find them on your bill or in the price sheet of your supplier.",
+      "de": "Die Teile deines Strompreises, die nicht der Börse folgen. Du findest sie auf deiner Rechnung oder im Preisblatt deines Anbieters."
+    },
+    "level": "basic"
+  },
+  "elecfee/elecfeefixed/consumption_amt_kwh": {
+    "label": {
+      "en": "Surcharge per kilowatt-hour",
+      "de": "Aufschlag pro Kilowattstunde"
+    },
+    "help": {
+      "en": "All fixed parts together that are added to each kilowatt-hour from the grid: grid fee, levies, electricity tax and the margin of your supplier.",
+      "de": "Alle festen Teile zusammen, die auf jede Kilowattstunde aus dem Netz kommen: Netzentgelt, Umlagen, Stromsteuer und der Aufschlag deines Anbieters."
+    },
+    "level": "basic"
+  },
+  "elecfee/elecfeefixed/consumption_amt_kwh/windows": {
+    "label": {
+      "en": "Periods and values",
+      "de": "Zeiträume und Werte"
+    },
+    "help": {
+      "en": "Which value applies at which time of day. One period from 00:00 to 00:00 covers the whole day.",
+      "de": "Welcher Wert zu welcher Uhrzeit gilt. Ein Zeitraum von 00:00 bis 00:00 deckt den ganzen Tag ab."
+    },
+    "level": "basic",
+    "input": "timewindows",
+    "default": null,
+    "pitfall": {
+      "en": "Times without a period get no surcharge. Make sure that the periods cover the whole day.",
+      "de": "Zeiten ohne Zeitraum bekommen keinen Aufschlag. Achte darauf, dass die Zeiträume den ganzen Tag abdecken."
+    }
+  },
+  "elecfee/elecfeefixed/consumption_amt_kwh/windows/*": {
+    "label": {
+      "en": "Period",
+      "de": "Zeitraum"
+    },
+    "help": {
+      "en": "A part of the day with its own value.",
+      "de": "Ein Teil des Tages mit eigenem Wert."
+    },
+    "level": "basic"
+  },
+  "elecfee/elecfeefixed/consumption_amt_kwh/windows/*/start_time": {
+    "label": {
+      "en": "From",
+      "de": "Von"
+    },
+    "help": {
+      "en": "Local time at which the value starts to apply.",
+      "de": "Uhrzeit, ab der der Wert gilt (Ortszeit)."
+    },
+    "level": "basic",
+    "input": "time",
+    "default": null
+  },
+  "elecfee/elecfeefixed/consumption_amt_kwh/windows/*/duration": {
+    "label": {
+      "en": "Length",
+      "de": "Dauer"
+    },
+    "help": {
+      "en": "How long the period lasts, as an alternative to the end time. If both are set, the later end counts.",
+      "de": "Wie lange der Zeitraum dauert, als Alternative zur Endzeit. Ist beides angegeben, zählt das spätere Ende."
+    },
+    "level": "expert",
+    "input": "duration",
+    "default": 0,
+    "pitfall": {
+      "en": "On the day the clocks go back, periods given by their length leave an hour without a value.",
+      "de": "Am Tag der Umstellung auf Winterzeit bleibt bei Zeiträumen mit Dauer eine Stunde ohne Wert."
+    }
+  },
+  "elecfee/elecfeefixed/consumption_amt_kwh/windows/*/end_time": {
+    "label": {
+      "en": "Until",
+      "de": "Bis"
+    },
+    "help": {
+      "en": "Local time at which the value stops to apply. 00:00 means midnight at the end of the day.",
+      "de": "Uhrzeit, bis zu der der Wert gilt (Ortszeit). 00:00 bedeutet Mitternacht am Ende des Tages."
+    },
+    "level": "basic",
+    "input": "time",
+    "default": null,
+    "recommended": {
+      "value": null,
+      "when": {
+        "en": "Always fill in the end time and leave the length empty.",
+        "de": "Immer die Endzeit angeben und die Dauer leer lassen."
+      },
+      "why": {
+        "en": "An end time stays right on the days when the clocks change, a length does not.",
+        "de": "Eine Endzeit stimmt auch an den Tagen der Zeitumstellung, eine Dauer nicht."
+      },
+      "source": "src/akkudoktoreos/prediction/elecpricefixed.py:121",
+      "sure": "high"
+    }
+  },
+  "elecfee/elecfeefixed/consumption_amt_kwh/windows/*/day_of_week": {
+    "label": {
+      "en": "Only on this weekday",
+      "de": "Nur an diesem Wochentag"
+    },
+    "help": {
+      "en": "Limits the period to one weekday, for example for cheaper weekends. Empty means every day. The day on which the period starts counts.",
+      "de": "Beschränkt den Zeitraum auf einen Wochentag, zum Beispiel für günstigere Wochenenden. Leer bedeutet jeden Tag. Es zählt der Tag, an dem der Zeitraum beginnt."
+    },
+    "level": "advanced",
+    "input": "weekdays",
+    "options": {
+      "0": {
+        "label": {
+          "en": "Monday",
+          "de": "Montag"
+        },
+        "help": {
+          "en": "Only periods that start on a Monday.",
+          "de": "Nur Zeiträume, die an einem Montag beginnen."
+        }
+      },
+      "1": {
+        "label": {
+          "en": "Tuesday",
+          "de": "Dienstag"
+        },
+        "help": {
+          "en": "Only periods that start on a Tuesday.",
+          "de": "Nur Zeiträume, die an einem Dienstag beginnen."
+        }
+      },
+      "2": {
+        "label": {
+          "en": "Wednesday",
+          "de": "Mittwoch"
+        },
+        "help": {
+          "en": "Only periods that start on a Wednesday.",
+          "de": "Nur Zeiträume, die an einem Mittwoch beginnen."
+        }
+      },
+      "3": {
+        "label": {
+          "en": "Thursday",
+          "de": "Donnerstag"
+        },
+        "help": {
+          "en": "Only periods that start on a Thursday.",
+          "de": "Nur Zeiträume, die an einem Donnerstag beginnen."
+        }
+      },
+      "4": {
+        "label": {
+          "en": "Friday",
+          "de": "Freitag"
+        },
+        "help": {
+          "en": "Only periods that start on a Friday.",
+          "de": "Nur Zeiträume, die an einem Freitag beginnen."
+        }
+      },
+      "5": {
+        "label": {
+          "en": "Saturday",
+          "de": "Samstag"
+        },
+        "help": {
+          "en": "Only periods that start on a Saturday.",
+          "de": "Nur Zeiträume, die an einem Samstag beginnen."
+        }
+      },
+      "6": {
+        "label": {
+          "en": "Sunday",
+          "de": "Sonntag"
+        },
+        "help": {
+          "en": "Only periods that start on a Sunday.",
+          "de": "Nur Zeiträume, die an einem Sonntag beginnen."
+        }
+      }
+    },
+    "default": null
+  },
+  "elecfee/elecfeefixed/consumption_amt_kwh/windows/*/date": {
+    "label": {
+      "en": "Only on this date",
+      "de": "Nur an diesem Datum"
+    },
+    "help": {
+      "en": "Limits the period to a single day. Usually empty.",
+      "de": "Beschränkt den Zeitraum auf einen einzelnen Tag. Meist leer."
+    },
+    "level": "advanced",
+    "input": "date",
+    "default": null
+  },
+  "elecfee/elecfeefixed/consumption_amt_kwh/windows/*/month": {
+    "label": {
+      "en": "Only in this month",
+      "de": "Nur in diesem Monat"
+    },
+    "help": {
+      "en": "Limits the period to one month, for example for seasonal grid fees. Empty means the whole year.",
+      "de": "Beschränkt den Zeitraum auf einen Monat, zum Beispiel bei Netzentgelten je nach Jahreszeit. Leer bedeutet das ganze Jahr."
+    },
+    "level": "advanced",
+    "input": "select",
+    "options": {
+      "1": {
+        "label": {
+          "en": "January",
+          "de": "Januar"
+        },
+        "help": {
+          "en": "Only periods that start in January.",
+          "de": "Nur Zeiträume, die im Januar beginnen."
+        }
+      },
+      "2": {
+        "label": {
+          "en": "February",
+          "de": "Februar"
+        },
+        "help": {
+          "en": "Only periods that start in February.",
+          "de": "Nur Zeiträume, die im Februar beginnen."
+        }
+      },
+      "3": {
+        "label": {
+          "en": "March",
+          "de": "März"
+        },
+        "help": {
+          "en": "Only periods that start in March.",
+          "de": "Nur Zeiträume, die im März beginnen."
+        }
+      },
+      "4": {
+        "label": {
+          "en": "April",
+          "de": "April"
+        },
+        "help": {
+          "en": "Only periods that start in April.",
+          "de": "Nur Zeiträume, die im April beginnen."
+        }
+      },
+      "5": {
+        "label": {
+          "en": "May",
+          "de": "Mai"
+        },
+        "help": {
+          "en": "Only periods that start in May.",
+          "de": "Nur Zeiträume, die im Mai beginnen."
+        }
+      },
+      "6": {
+        "label": {
+          "en": "June",
+          "de": "Juni"
+        },
+        "help": {
+          "en": "Only periods that start in June.",
+          "de": "Nur Zeiträume, die im Juni beginnen."
+        }
+      },
+      "7": {
+        "label": {
+          "en": "July",
+          "de": "Juli"
+        },
+        "help": {
+          "en": "Only periods that start in July.",
+          "de": "Nur Zeiträume, die im Juli beginnen."
+        }
+      },
+      "8": {
+        "label": {
+          "en": "August",
+          "de": "August"
+        },
+        "help": {
+          "en": "Only periods that start in August.",
+          "de": "Nur Zeiträume, die im August beginnen."
+        }
+      },
+      "9": {
+        "label": {
+          "en": "September",
+          "de": "September"
+        },
+        "help": {
+          "en": "Only periods that start in September.",
+          "de": "Nur Zeiträume, die im September beginnen."
+        }
+      },
+      "10": {
+        "label": {
+          "en": "October",
+          "de": "Oktober"
+        },
+        "help": {
+          "en": "Only periods that start in October.",
+          "de": "Nur Zeiträume, die im Oktober beginnen."
+        }
+      },
+      "11": {
+        "label": {
+          "en": "November",
+          "de": "November"
+        },
+        "help": {
+          "en": "Only periods that start in November.",
+          "de": "Nur Zeiträume, die im November beginnen."
+        }
+      },
+      "12": {
+        "label": {
+          "en": "December",
+          "de": "Dezember"
+        },
+        "help": {
+          "en": "Only periods that start in December.",
+          "de": "Nur Zeiträume, die im Dezember beginnen."
+        }
+      }
+    },
+    "default": null
+  },
+  "elecfee/elecfeefixed/consumption_amt_kwh/windows/*/locale": {
+    "label": {
+      "en": "Language of weekday names",
+      "de": "Sprache der Wochentage"
+    },
+    "help": {
+      "en": "Only needed if a weekday was entered as a word instead of chosen from the list. Leave it empty.",
+      "de": "Nur nötig, wenn ein Wochentag als Wort eingetragen statt ausgewählt wurde. Lass das Feld leer."
+    },
+    "level": "expert",
+    "input": "select",
+    "options": {
+      "en": {
+        "label": {
+          "en": "English",
+          "de": "Englisch"
+        },
+        "help": {
+          "en": "Weekdays are written in English.",
+          "de": "Die Wochentage stehen auf Englisch."
+        }
+      },
+      "de": {
+        "label": {
+          "en": "German",
+          "de": "Deutsch"
+        },
+        "help": {
+          "en": "Weekdays are written in German.",
+          "de": "Die Wochentage stehen auf Deutsch."
+        }
+      },
+      "fr": {
+        "label": {
+          "en": "French",
+          "de": "Französisch"
+        },
+        "help": {
+          "en": "Weekdays are written in French.",
+          "de": "Die Wochentage stehen auf Französisch."
+        }
+      }
+    },
+    "default": null
+  },
+  "elecfee/elecfeefixed/consumption_amt_kwh/windows/*/value": {
+    "label": {
+      "en": "Surcharge",
+      "de": "Aufschlag"
+    },
+    "help": {
+      "en": "The sum per kilowatt-hour without VAT, if you enter VAT separately. With time-dependent grid fees, use one period for each value.",
+      "de": "Die Summe pro Kilowattstunde ohne Mehrwertsteuer, wenn du diese getrennt einträgst. Bei Netzentgelten je nach Uhrzeit legst du für jeden Wert einen Zeitraum an."
+    },
+    "level": "basic",
+    "input": "price",
+    "default": null
+  },
+  "elecfee/elecfeefixed/consumption_percent_amt": {
+    "label": {
+      "en": "Percentage surcharge",
+      "de": "Prozentualer Aufschlag"
+    },
+    "help": {
+      "en": "Mostly the VAT. It is applied to the exchange price together with the surcharge per kilowatt-hour.",
+      "de": "Meist die Mehrwertsteuer. Sie wird auf den Börsenpreis samt Aufschlag pro Kilowattstunde gerechnet."
+    },
+    "level": "basic"
+  },
+  "elecfee/elecfeefixed/consumption_percent_amt/windows": {
+    "label": {
+      "en": "Periods and values",
+      "de": "Zeiträume und Werte"
+    },
+    "help": {
+      "en": "Which value applies at which time of day. One period from 00:00 to 00:00 covers the whole day.",
+      "de": "Welcher Wert zu welcher Uhrzeit gilt. Ein Zeitraum von 00:00 bis 00:00 deckt den ganzen Tag ab."
+    },
+    "level": "basic",
+    "input": "timewindows",
+    "default": null,
+    "pitfall": {
+      "en": "Times without a period get no VAT. Make sure that the periods cover the whole day.",
+      "de": "Zeiten ohne Zeitraum bekommen keine Mehrwertsteuer. Achte darauf, dass die Zeiträume den ganzen Tag abdecken."
+    }
+  },
+  "elecfee/elecfeefixed/consumption_percent_amt/windows/*": {
+    "label": {
+      "en": "Period",
+      "de": "Zeitraum"
+    },
+    "help": {
+      "en": "A part of the day with its own value.",
+      "de": "Ein Teil des Tages mit eigenem Wert."
+    },
+    "level": "basic"
+  },
+  "elecfee/elecfeefixed/consumption_percent_amt/windows/*/start_time": {
+    "label": {
+      "en": "From",
+      "de": "Von"
+    },
+    "help": {
+      "en": "Local time at which the value starts to apply.",
+      "de": "Uhrzeit, ab der der Wert gilt (Ortszeit)."
+    },
+    "level": "basic",
+    "input": "time",
+    "default": null
+  },
+  "elecfee/elecfeefixed/consumption_percent_amt/windows/*/duration": {
+    "label": {
+      "en": "Length",
+      "de": "Dauer"
+    },
+    "help": {
+      "en": "How long the period lasts, as an alternative to the end time. If both are set, the later end counts.",
+      "de": "Wie lange der Zeitraum dauert, als Alternative zur Endzeit. Ist beides angegeben, zählt das spätere Ende."
+    },
+    "level": "expert",
+    "input": "duration",
+    "default": 0,
+    "pitfall": {
+      "en": "On the day the clocks go back, periods given by their length leave an hour without a value.",
+      "de": "Am Tag der Umstellung auf Winterzeit bleibt bei Zeiträumen mit Dauer eine Stunde ohne Wert."
+    }
+  },
+  "elecfee/elecfeefixed/consumption_percent_amt/windows/*/end_time": {
+    "label": {
+      "en": "Until",
+      "de": "Bis"
+    },
+    "help": {
+      "en": "Local time at which the value stops to apply. 00:00 means midnight at the end of the day.",
+      "de": "Uhrzeit, bis zu der der Wert gilt (Ortszeit). 00:00 bedeutet Mitternacht am Ende des Tages."
+    },
+    "level": "basic",
+    "input": "time",
+    "default": null,
+    "recommended": {
+      "value": null,
+      "when": {
+        "en": "Always fill in the end time and leave the length empty.",
+        "de": "Immer die Endzeit angeben und die Dauer leer lassen."
+      },
+      "why": {
+        "en": "An end time stays right on the days when the clocks change, a length does not.",
+        "de": "Eine Endzeit stimmt auch an den Tagen der Zeitumstellung, eine Dauer nicht."
+      },
+      "source": "src/akkudoktoreos/prediction/elecpricefixed.py:121",
+      "sure": "high"
+    }
+  },
+  "elecfee/elecfeefixed/consumption_percent_amt/windows/*/day_of_week": {
+    "label": {
+      "en": "Only on this weekday",
+      "de": "Nur an diesem Wochentag"
+    },
+    "help": {
+      "en": "Limits the period to one weekday, for example for cheaper weekends. Empty means every day. The day on which the period starts counts.",
+      "de": "Beschränkt den Zeitraum auf einen Wochentag, zum Beispiel für günstigere Wochenenden. Leer bedeutet jeden Tag. Es zählt der Tag, an dem der Zeitraum beginnt."
+    },
+    "level": "advanced",
+    "input": "weekdays",
+    "options": {
+      "0": {
+        "label": {
+          "en": "Monday",
+          "de": "Montag"
+        },
+        "help": {
+          "en": "Only periods that start on a Monday.",
+          "de": "Nur Zeiträume, die an einem Montag beginnen."
+        }
+      },
+      "1": {
+        "label": {
+          "en": "Tuesday",
+          "de": "Dienstag"
+        },
+        "help": {
+          "en": "Only periods that start on a Tuesday.",
+          "de": "Nur Zeiträume, die an einem Dienstag beginnen."
+        }
+      },
+      "2": {
+        "label": {
+          "en": "Wednesday",
+          "de": "Mittwoch"
+        },
+        "help": {
+          "en": "Only periods that start on a Wednesday.",
+          "de": "Nur Zeiträume, die an einem Mittwoch beginnen."
+        }
+      },
+      "3": {
+        "label": {
+          "en": "Thursday",
+          "de": "Donnerstag"
+        },
+        "help": {
+          "en": "Only periods that start on a Thursday.",
+          "de": "Nur Zeiträume, die an einem Donnerstag beginnen."
+        }
+      },
+      "4": {
+        "label": {
+          "en": "Friday",
+          "de": "Freitag"
+        },
+        "help": {
+          "en": "Only periods that start on a Friday.",
+          "de": "Nur Zeiträume, die an einem Freitag beginnen."
+        }
+      },
+      "5": {
+        "label": {
+          "en": "Saturday",
+          "de": "Samstag"
+        },
+        "help": {
+          "en": "Only periods that start on a Saturday.",
+          "de": "Nur Zeiträume, die an einem Samstag beginnen."
+        }
+      },
+      "6": {
+        "label": {
+          "en": "Sunday",
+          "de": "Sonntag"
+        },
+        "help": {
+          "en": "Only periods that start on a Sunday.",
+          "de": "Nur Zeiträume, die an einem Sonntag beginnen."
+        }
+      }
+    },
+    "default": null
+  },
+  "elecfee/elecfeefixed/consumption_percent_amt/windows/*/date": {
+    "label": {
+      "en": "Only on this date",
+      "de": "Nur an diesem Datum"
+    },
+    "help": {
+      "en": "Limits the period to a single day. Usually empty.",
+      "de": "Beschränkt den Zeitraum auf einen einzelnen Tag. Meist leer."
+    },
+    "level": "advanced",
+    "input": "date",
+    "default": null
+  },
+  "elecfee/elecfeefixed/consumption_percent_amt/windows/*/month": {
+    "label": {
+      "en": "Only in this month",
+      "de": "Nur in diesem Monat"
+    },
+    "help": {
+      "en": "Limits the period to one month, for example for seasonal grid fees. Empty means the whole year.",
+      "de": "Beschränkt den Zeitraum auf einen Monat, zum Beispiel bei Netzentgelten je nach Jahreszeit. Leer bedeutet das ganze Jahr."
+    },
+    "level": "advanced",
+    "input": "select",
+    "options": {
+      "1": {
+        "label": {
+          "en": "January",
+          "de": "Januar"
+        },
+        "help": {
+          "en": "Only periods that start in January.",
+          "de": "Nur Zeiträume, die im Januar beginnen."
+        }
+      },
+      "2": {
+        "label": {
+          "en": "February",
+          "de": "Februar"
+        },
+        "help": {
+          "en": "Only periods that start in February.",
+          "de": "Nur Zeiträume, die im Februar beginnen."
+        }
+      },
+      "3": {
+        "label": {
+          "en": "March",
+          "de": "März"
+        },
+        "help": {
+          "en": "Only periods that start in March.",
+          "de": "Nur Zeiträume, die im März beginnen."
+        }
+      },
+      "4": {
+        "label": {
+          "en": "April",
+          "de": "April"
+        },
+        "help": {
+          "en": "Only periods that start in April.",
+          "de": "Nur Zeiträume, die im April beginnen."
+        }
+      },
+      "5": {
+        "label": {
+          "en": "May",
+          "de": "Mai"
+        },
+        "help": {
+          "en": "Only periods that start in May.",
+          "de": "Nur Zeiträume, die im Mai beginnen."
+        }
+      },
+      "6": {
+        "label": {
+          "en": "June",
+          "de": "Juni"
+        },
+        "help": {
+          "en": "Only periods that start in June.",
+          "de": "Nur Zeiträume, die im Juni beginnen."
+        }
+      },
+      "7": {
+        "label": {
+          "en": "July",
+          "de": "Juli"
+        },
+        "help": {
+          "en": "Only periods that start in July.",
+          "de": "Nur Zeiträume, die im Juli beginnen."
+        }
+      },
+      "8": {
+        "label": {
+          "en": "August",
+          "de": "August"
+        },
+        "help": {
+          "en": "Only periods that start in August.",
+          "de": "Nur Zeiträume, die im August beginnen."
+        }
+      },
+      "9": {
+        "label": {
+          "en": "September",
+          "de": "September"
+        },
+        "help": {
+          "en": "Only periods that start in September.",
+          "de": "Nur Zeiträume, die im September beginnen."
+        }
+      },
+      "10": {
+        "label": {
+          "en": "October",
+          "de": "Oktober"
+        },
+        "help": {
+          "en": "Only periods that start in October.",
+          "de": "Nur Zeiträume, die im Oktober beginnen."
+        }
+      },
+      "11": {
+        "label": {
+          "en": "November",
+          "de": "November"
+        },
+        "help": {
+          "en": "Only periods that start in November.",
+          "de": "Nur Zeiträume, die im November beginnen."
+        }
+      },
+      "12": {
+        "label": {
+          "en": "December",
+          "de": "Dezember"
+        },
+        "help": {
+          "en": "Only periods that start in December.",
+          "de": "Nur Zeiträume, die im Dezember beginnen."
+        }
+      }
+    },
+    "default": null
+  },
+  "elecfee/elecfeefixed/consumption_percent_amt/windows/*/locale": {
+    "label": {
+      "en": "Language of weekday names",
+      "de": "Sprache der Wochentage"
+    },
+    "help": {
+      "en": "Only needed if a weekday was entered as a word instead of chosen from the list. Leave it empty.",
+      "de": "Nur nötig, wenn ein Wochentag als Wort eingetragen statt ausgewählt wurde. Lass das Feld leer."
+    },
+    "level": "expert",
+    "input": "select",
+    "options": {
+      "en": {
+        "label": {
+          "en": "English",
+          "de": "Englisch"
+        },
+        "help": {
+          "en": "Weekdays are written in English.",
+          "de": "Die Wochentage stehen auf Englisch."
+        }
+      },
+      "de": {
+        "label": {
+          "en": "German",
+          "de": "Deutsch"
+        },
+        "help": {
+          "en": "Weekdays are written in German.",
+          "de": "Die Wochentage stehen auf Deutsch."
+        }
+      },
+      "fr": {
+        "label": {
+          "en": "French",
+          "de": "Französisch"
+        },
+        "help": {
+          "en": "Weekdays are written in French.",
+          "de": "Die Wochentage stehen auf Französisch."
+        }
+      }
+    },
+    "default": null
+  },
+  "elecfee/elecfeefixed/consumption_percent_amt/windows/*/value": {
+    "label": {
+      "en": "Percentage",
+      "de": "Prozentsatz"
+    },
+    "help": {
+      "en": "The VAT rate of your country, for example 19 in Germany.",
+      "de": "Der Mehrwertsteuersatz deines Landes, in Deutschland zum Beispiel 19."
+    },
+    "level": "basic",
+    "input": "percent",
+    "default": null,
+    "pitfall": {
+      "en": "Do not enter VAT here if the surcharge per kilowatt-hour and the exchange price already contain it.",
+      "de": "Trage hier keine Mehrwertsteuer ein, wenn Aufschlag und Börsenpreis sie schon enthalten."
+    }
+  },
+  "elecfee/elecfeefixed/feedin_amt_kwh": {
+    "label": {
+      "en": "Deduction per fed-in kilowatt-hour",
+      "de": "Abzug pro eingespeister Kilowattstunde"
+    },
+    "help": {
+      "en": "A fixed amount that is taken off for each kilowatt-hour you feed in, for example a service fee of the buyer.",
+      "de": "Ein fester Betrag, der für jede eingespeiste Kilowattstunde abgezogen wird, zum Beispiel eine Gebühr des Abnehmers."
+    },
+    "level": "basic"
+  },
+  "elecfee/elecfeefixed/feedin_amt_kwh/windows": {
+    "label": {
+      "en": "Periods and values",
+      "de": "Zeiträume und Werte"
+    },
+    "help": {
+      "en": "Which value applies at which time of day. One period from 00:00 to 00:00 covers the whole day.",
+      "de": "Welcher Wert zu welcher Uhrzeit gilt. Ein Zeitraum von 00:00 bis 00:00 deckt den ganzen Tag ab."
+    },
+    "level": "basic",
+    "input": "timewindows",
+    "default": null,
+    "pitfall": {
+      "en": "Times without a period have no deduction.",
+      "de": "Zeiten ohne Zeitraum haben keinen Abzug."
+    }
+  },
+  "elecfee/elecfeefixed/feedin_amt_kwh/windows/*": {
+    "label": {
+      "en": "Period",
+      "de": "Zeitraum"
+    },
+    "help": {
+      "en": "A part of the day with its own value.",
+      "de": "Ein Teil des Tages mit eigenem Wert."
+    },
+    "level": "basic"
+  },
+  "elecfee/elecfeefixed/feedin_amt_kwh/windows/*/start_time": {
+    "label": {
+      "en": "From",
+      "de": "Von"
+    },
+    "help": {
+      "en": "Local time at which the value starts to apply.",
+      "de": "Uhrzeit, ab der der Wert gilt (Ortszeit)."
+    },
+    "level": "basic",
+    "input": "time",
+    "default": null
+  },
+  "elecfee/elecfeefixed/feedin_amt_kwh/windows/*/duration": {
+    "label": {
+      "en": "Length",
+      "de": "Dauer"
+    },
+    "help": {
+      "en": "How long the period lasts, as an alternative to the end time. If both are set, the later end counts.",
+      "de": "Wie lange der Zeitraum dauert, als Alternative zur Endzeit. Ist beides angegeben, zählt das spätere Ende."
+    },
+    "level": "expert",
+    "input": "duration",
+    "default": 0,
+    "pitfall": {
+      "en": "On the day the clocks go back, periods given by their length leave an hour without a value.",
+      "de": "Am Tag der Umstellung auf Winterzeit bleibt bei Zeiträumen mit Dauer eine Stunde ohne Wert."
+    }
+  },
+  "elecfee/elecfeefixed/feedin_amt_kwh/windows/*/end_time": {
+    "label": {
+      "en": "Until",
+      "de": "Bis"
+    },
+    "help": {
+      "en": "Local time at which the value stops to apply. 00:00 means midnight at the end of the day.",
+      "de": "Uhrzeit, bis zu der der Wert gilt (Ortszeit). 00:00 bedeutet Mitternacht am Ende des Tages."
+    },
+    "level": "basic",
+    "input": "time",
+    "default": null,
+    "recommended": {
+      "value": null,
+      "when": {
+        "en": "Always fill in the end time and leave the length empty.",
+        "de": "Immer die Endzeit angeben und die Dauer leer lassen."
+      },
+      "why": {
+        "en": "An end time stays right on the days when the clocks change, a length does not.",
+        "de": "Eine Endzeit stimmt auch an den Tagen der Zeitumstellung, eine Dauer nicht."
+      },
+      "source": "src/akkudoktoreos/prediction/elecpricefixed.py:121",
+      "sure": "high"
+    }
+  },
+  "elecfee/elecfeefixed/feedin_amt_kwh/windows/*/day_of_week": {
+    "label": {
+      "en": "Only on this weekday",
+      "de": "Nur an diesem Wochentag"
+    },
+    "help": {
+      "en": "Limits the period to one weekday, for example for cheaper weekends. Empty means every day. The day on which the period starts counts.",
+      "de": "Beschränkt den Zeitraum auf einen Wochentag, zum Beispiel für günstigere Wochenenden. Leer bedeutet jeden Tag. Es zählt der Tag, an dem der Zeitraum beginnt."
+    },
+    "level": "advanced",
+    "input": "weekdays",
+    "options": {
+      "0": {
+        "label": {
+          "en": "Monday",
+          "de": "Montag"
+        },
+        "help": {
+          "en": "Only periods that start on a Monday.",
+          "de": "Nur Zeiträume, die an einem Montag beginnen."
+        }
+      },
+      "1": {
+        "label": {
+          "en": "Tuesday",
+          "de": "Dienstag"
+        },
+        "help": {
+          "en": "Only periods that start on a Tuesday.",
+          "de": "Nur Zeiträume, die an einem Dienstag beginnen."
+        }
+      },
+      "2": {
+        "label": {
+          "en": "Wednesday",
+          "de": "Mittwoch"
+        },
+        "help": {
+          "en": "Only periods that start on a Wednesday.",
+          "de": "Nur Zeiträume, die an einem Mittwoch beginnen."
+        }
+      },
+      "3": {
+        "label": {
+          "en": "Thursday",
+          "de": "Donnerstag"
+        },
+        "help": {
+          "en": "Only periods that start on a Thursday.",
+          "de": "Nur Zeiträume, die an einem Donnerstag beginnen."
+        }
+      },
+      "4": {
+        "label": {
+          "en": "Friday",
+          "de": "Freitag"
+        },
+        "help": {
+          "en": "Only periods that start on a Friday.",
+          "de": "Nur Zeiträume, die an einem Freitag beginnen."
+        }
+      },
+      "5": {
+        "label": {
+          "en": "Saturday",
+          "de": "Samstag"
+        },
+        "help": {
+          "en": "Only periods that start on a Saturday.",
+          "de": "Nur Zeiträume, die an einem Samstag beginnen."
+        }
+      },
+      "6": {
+        "label": {
+          "en": "Sunday",
+          "de": "Sonntag"
+        },
+        "help": {
+          "en": "Only periods that start on a Sunday.",
+          "de": "Nur Zeiträume, die an einem Sonntag beginnen."
+        }
+      }
+    },
+    "default": null
+  },
+  "elecfee/elecfeefixed/feedin_amt_kwh/windows/*/date": {
+    "label": {
+      "en": "Only on this date",
+      "de": "Nur an diesem Datum"
+    },
+    "help": {
+      "en": "Limits the period to a single day. Usually empty.",
+      "de": "Beschränkt den Zeitraum auf einen einzelnen Tag. Meist leer."
+    },
+    "level": "advanced",
+    "input": "date",
+    "default": null
+  },
+  "elecfee/elecfeefixed/feedin_amt_kwh/windows/*/month": {
+    "label": {
+      "en": "Only in this month",
+      "de": "Nur in diesem Monat"
+    },
+    "help": {
+      "en": "Limits the period to one month, for example for seasonal grid fees. Empty means the whole year.",
+      "de": "Beschränkt den Zeitraum auf einen Monat, zum Beispiel bei Netzentgelten je nach Jahreszeit. Leer bedeutet das ganze Jahr."
+    },
+    "level": "advanced",
+    "input": "select",
+    "options": {
+      "1": {
+        "label": {
+          "en": "January",
+          "de": "Januar"
+        },
+        "help": {
+          "en": "Only periods that start in January.",
+          "de": "Nur Zeiträume, die im Januar beginnen."
+        }
+      },
+      "2": {
+        "label": {
+          "en": "February",
+          "de": "Februar"
+        },
+        "help": {
+          "en": "Only periods that start in February.",
+          "de": "Nur Zeiträume, die im Februar beginnen."
+        }
+      },
+      "3": {
+        "label": {
+          "en": "March",
+          "de": "März"
+        },
+        "help": {
+          "en": "Only periods that start in March.",
+          "de": "Nur Zeiträume, die im März beginnen."
+        }
+      },
+      "4": {
+        "label": {
+          "en": "April",
+          "de": "April"
+        },
+        "help": {
+          "en": "Only periods that start in April.",
+          "de": "Nur Zeiträume, die im April beginnen."
+        }
+      },
+      "5": {
+        "label": {
+          "en": "May",
+          "de": "Mai"
+        },
+        "help": {
+          "en": "Only periods that start in May.",
+          "de": "Nur Zeiträume, die im Mai beginnen."
+        }
+      },
+      "6": {
+        "label": {
+          "en": "June",
+          "de": "Juni"
+        },
+        "help": {
+          "en": "Only periods that start in June.",
+          "de": "Nur Zeiträume, die im Juni beginnen."
+        }
+      },
+      "7": {
+        "label": {
+          "en": "July",
+          "de": "Juli"
+        },
+        "help": {
+          "en": "Only periods that start in July.",
+          "de": "Nur Zeiträume, die im Juli beginnen."
+        }
+      },
+      "8": {
+        "label": {
+          "en": "August",
+          "de": "August"
+        },
+        "help": {
+          "en": "Only periods that start in August.",
+          "de": "Nur Zeiträume, die im August beginnen."
+        }
+      },
+      "9": {
+        "label": {
+          "en": "September",
+          "de": "September"
+        },
+        "help": {
+          "en": "Only periods that start in September.",
+          "de": "Nur Zeiträume, die im September beginnen."
+        }
+      },
+      "10": {
+        "label": {
+          "en": "October",
+          "de": "Oktober"
+        },
+        "help": {
+          "en": "Only periods that start in October.",
+          "de": "Nur Zeiträume, die im Oktober beginnen."
+        }
+      },
+      "11": {
+        "label": {
+          "en": "November",
+          "de": "November"
+        },
+        "help": {
+          "en": "Only periods that start in November.",
+          "de": "Nur Zeiträume, die im November beginnen."
+        }
+      },
+      "12": {
+        "label": {
+          "en": "December",
+          "de": "Dezember"
+        },
+        "help": {
+          "en": "Only periods that start in December.",
+          "de": "Nur Zeiträume, die im Dezember beginnen."
+        }
+      }
+    },
+    "default": null
+  },
+  "elecfee/elecfeefixed/feedin_amt_kwh/windows/*/locale": {
+    "label": {
+      "en": "Language of weekday names",
+      "de": "Sprache der Wochentage"
+    },
+    "help": {
+      "en": "Only needed if a weekday was entered as a word instead of chosen from the list. Leave it empty.",
+      "de": "Nur nötig, wenn ein Wochentag als Wort eingetragen statt ausgewählt wurde. Lass das Feld leer."
+    },
+    "level": "expert",
+    "input": "select",
+    "options": {
+      "en": {
+        "label": {
+          "en": "English",
+          "de": "Englisch"
+        },
+        "help": {
+          "en": "Weekdays are written in English.",
+          "de": "Die Wochentage stehen auf Englisch."
+        }
+      },
+      "de": {
+        "label": {
+          "en": "German",
+          "de": "Deutsch"
+        },
+        "help": {
+          "en": "Weekdays are written in German.",
+          "de": "Die Wochentage stehen auf Deutsch."
+        }
+      },
+      "fr": {
+        "label": {
+          "en": "French",
+          "de": "Französisch"
+        },
+        "help": {
+          "en": "Weekdays are written in French.",
+          "de": "Die Wochentage stehen auf Französisch."
+        }
+      }
+    },
+    "default": null
+  },
+  "elecfee/elecfeefixed/feedin_amt_kwh/windows/*/value": {
+    "label": {
+      "en": "Deduction",
+      "de": "Abzug"
+    },
+    "help": {
+      "en": "Amount per kilowatt-hour from your direct marketing contract. Leave it out with a fixed payment.",
+      "de": "Betrag pro Kilowattstunde aus deinem Vertrag zur Direktvermarktung. Bei fester Vergütung nicht nötig."
+    },
+    "level": "basic",
+    "input": "price",
+    "default": null
+  },
+  "elecfee/elecfeefixed/feedin_percent_amt": {
+    "label": {
+      "en": "Percentage deducted from feed-in",
+      "de": "Prozentualer Abzug bei Einspeisung"
+    },
+    "help": {
+      "en": "The share of the exchange price that the buyer of your solar power keeps. It is taken off before the fixed deduction.",
+      "de": "Der Anteil am Börsenpreis, den der Abnehmer deines Solarstroms behält. Er wird vor dem festen Abzug abgezogen."
+    },
+    "level": "basic"
+  },
+  "elecfee/elecfeefixed/feedin_percent_amt/windows": {
+    "label": {
+      "en": "Periods and values",
+      "de": "Zeiträume und Werte"
+    },
+    "help": {
+      "en": "Which value applies at which time of day. One period from 00:00 to 00:00 covers the whole day.",
+      "de": "Welcher Wert zu welcher Uhrzeit gilt. Ein Zeitraum von 00:00 bis 00:00 deckt den ganzen Tag ab."
+    },
+    "level": "basic",
+    "input": "timewindows",
+    "default": null,
+    "pitfall": {
+      "en": "Times without a period have no deduction.",
+      "de": "Zeiten ohne Zeitraum haben keinen Abzug."
+    }
+  },
+  "elecfee/elecfeefixed/feedin_percent_amt/windows/*": {
+    "label": {
+      "en": "Period",
+      "de": "Zeitraum"
+    },
+    "help": {
+      "en": "A part of the day with its own value.",
+      "de": "Ein Teil des Tages mit eigenem Wert."
+    },
+    "level": "basic"
+  },
+  "elecfee/elecfeefixed/feedin_percent_amt/windows/*/start_time": {
+    "label": {
+      "en": "From",
+      "de": "Von"
+    },
+    "help": {
+      "en": "Local time at which the value starts to apply.",
+      "de": "Uhrzeit, ab der der Wert gilt (Ortszeit)."
+    },
+    "level": "basic",
+    "input": "time",
+    "default": null
+  },
+  "elecfee/elecfeefixed/feedin_percent_amt/windows/*/duration": {
+    "label": {
+      "en": "Length",
+      "de": "Dauer"
+    },
+    "help": {
+      "en": "How long the period lasts, as an alternative to the end time. If both are set, the later end counts.",
+      "de": "Wie lange der Zeitraum dauert, als Alternative zur Endzeit. Ist beides angegeben, zählt das spätere Ende."
+    },
+    "level": "expert",
+    "input": "duration",
+    "default": 0,
+    "pitfall": {
+      "en": "On the day the clocks go back, periods given by their length leave an hour without a value.",
+      "de": "Am Tag der Umstellung auf Winterzeit bleibt bei Zeiträumen mit Dauer eine Stunde ohne Wert."
+    }
+  },
+  "elecfee/elecfeefixed/feedin_percent_amt/windows/*/end_time": {
+    "label": {
+      "en": "Until",
+      "de": "Bis"
+    },
+    "help": {
+      "en": "Local time at which the value stops to apply. 00:00 means midnight at the end of the day.",
+      "de": "Uhrzeit, bis zu der der Wert gilt (Ortszeit). 00:00 bedeutet Mitternacht am Ende des Tages."
+    },
+    "level": "basic",
+    "input": "time",
+    "default": null,
+    "recommended": {
+      "value": null,
+      "when": {
+        "en": "Always fill in the end time and leave the length empty.",
+        "de": "Immer die Endzeit angeben und die Dauer leer lassen."
+      },
+      "why": {
+        "en": "An end time stays right on the days when the clocks change, a length does not.",
+        "de": "Eine Endzeit stimmt auch an den Tagen der Zeitumstellung, eine Dauer nicht."
+      },
+      "source": "src/akkudoktoreos/prediction/elecpricefixed.py:121",
+      "sure": "high"
+    }
+  },
+  "elecfee/elecfeefixed/feedin_percent_amt/windows/*/day_of_week": {
+    "label": {
+      "en": "Only on this weekday",
+      "de": "Nur an diesem Wochentag"
+    },
+    "help": {
+      "en": "Limits the period to one weekday, for example for cheaper weekends. Empty means every day. The day on which the period starts counts.",
+      "de": "Beschränkt den Zeitraum auf einen Wochentag, zum Beispiel für günstigere Wochenenden. Leer bedeutet jeden Tag. Es zählt der Tag, an dem der Zeitraum beginnt."
+    },
+    "level": "advanced",
+    "input": "weekdays",
+    "options": {
+      "0": {
+        "label": {
+          "en": "Monday",
+          "de": "Montag"
+        },
+        "help": {
+          "en": "Only periods that start on a Monday.",
+          "de": "Nur Zeiträume, die an einem Montag beginnen."
+        }
+      },
+      "1": {
+        "label": {
+          "en": "Tuesday",
+          "de": "Dienstag"
+        },
+        "help": {
+          "en": "Only periods that start on a Tuesday.",
+          "de": "Nur Zeiträume, die an einem Dienstag beginnen."
+        }
+      },
+      "2": {
+        "label": {
+          "en": "Wednesday",
+          "de": "Mittwoch"
+        },
+        "help": {
+          "en": "Only periods that start on a Wednesday.",
+          "de": "Nur Zeiträume, die an einem Mittwoch beginnen."
+        }
+      },
+      "3": {
+        "label": {
+          "en": "Thursday",
+          "de": "Donnerstag"
+        },
+        "help": {
+          "en": "Only periods that start on a Thursday.",
+          "de": "Nur Zeiträume, die an einem Donnerstag beginnen."
+        }
+      },
+      "4": {
+        "label": {
+          "en": "Friday",
+          "de": "Freitag"
+        },
+        "help": {
+          "en": "Only periods that start on a Friday.",
+          "de": "Nur Zeiträume, die an einem Freitag beginnen."
+        }
+      },
+      "5": {
+        "label": {
+          "en": "Saturday",
+          "de": "Samstag"
+        },
+        "help": {
+          "en": "Only periods that start on a Saturday.",
+          "de": "Nur Zeiträume, die an einem Samstag beginnen."
+        }
+      },
+      "6": {
+        "label": {
+          "en": "Sunday",
+          "de": "Sonntag"
+        },
+        "help": {
+          "en": "Only periods that start on a Sunday.",
+          "de": "Nur Zeiträume, die an einem Sonntag beginnen."
+        }
+      }
+    },
+    "default": null
+  },
+  "elecfee/elecfeefixed/feedin_percent_amt/windows/*/date": {
+    "label": {
+      "en": "Only on this date",
+      "de": "Nur an diesem Datum"
+    },
+    "help": {
+      "en": "Limits the period to a single day. Usually empty.",
+      "de": "Beschränkt den Zeitraum auf einen einzelnen Tag. Meist leer."
+    },
+    "level": "advanced",
+    "input": "date",
+    "default": null
+  },
+  "elecfee/elecfeefixed/feedin_percent_amt/windows/*/month": {
+    "label": {
+      "en": "Only in this month",
+      "de": "Nur in diesem Monat"
+    },
+    "help": {
+      "en": "Limits the period to one month, for example for seasonal grid fees. Empty means the whole year.",
+      "de": "Beschränkt den Zeitraum auf einen Monat, zum Beispiel bei Netzentgelten je nach Jahreszeit. Leer bedeutet das ganze Jahr."
+    },
+    "level": "advanced",
+    "input": "select",
+    "options": {
+      "1": {
+        "label": {
+          "en": "January",
+          "de": "Januar"
+        },
+        "help": {
+          "en": "Only periods that start in January.",
+          "de": "Nur Zeiträume, die im Januar beginnen."
+        }
+      },
+      "2": {
+        "label": {
+          "en": "February",
+          "de": "Februar"
+        },
+        "help": {
+          "en": "Only periods that start in February.",
+          "de": "Nur Zeiträume, die im Februar beginnen."
+        }
+      },
+      "3": {
+        "label": {
+          "en": "March",
+          "de": "März"
+        },
+        "help": {
+          "en": "Only periods that start in March.",
+          "de": "Nur Zeiträume, die im März beginnen."
+        }
+      },
+      "4": {
+        "label": {
+          "en": "April",
+          "de": "April"
+        },
+        "help": {
+          "en": "Only periods that start in April.",
+          "de": "Nur Zeiträume, die im April beginnen."
+        }
+      },
+      "5": {
+        "label": {
+          "en": "May",
+          "de": "Mai"
+        },
+        "help": {
+          "en": "Only periods that start in May.",
+          "de": "Nur Zeiträume, die im Mai beginnen."
+        }
+      },
+      "6": {
+        "label": {
+          "en": "June",
+          "de": "Juni"
+        },
+        "help": {
+          "en": "Only periods that start in June.",
+          "de": "Nur Zeiträume, die im Juni beginnen."
+        }
+      },
+      "7": {
+        "label": {
+          "en": "July",
+          "de": "Juli"
+        },
+        "help": {
+          "en": "Only periods that start in July.",
+          "de": "Nur Zeiträume, die im Juli beginnen."
+        }
+      },
+      "8": {
+        "label": {
+          "en": "August",
+          "de": "August"
+        },
+        "help": {
+          "en": "Only periods that start in August.",
+          "de": "Nur Zeiträume, die im August beginnen."
+        }
+      },
+      "9": {
+        "label": {
+          "en": "September",
+          "de": "September"
+        },
+        "help": {
+          "en": "Only periods that start in September.",
+          "de": "Nur Zeiträume, die im September beginnen."
+        }
+      },
+      "10": {
+        "label": {
+          "en": "October",
+          "de": "Oktober"
+        },
+        "help": {
+          "en": "Only periods that start in October.",
+          "de": "Nur Zeiträume, die im Oktober beginnen."
+        }
+      },
+      "11": {
+        "label": {
+          "en": "November",
+          "de": "November"
+        },
+        "help": {
+          "en": "Only periods that start in November.",
+          "de": "Nur Zeiträume, die im November beginnen."
+        }
+      },
+      "12": {
+        "label": {
+          "en": "December",
+          "de": "Dezember"
+        },
+        "help": {
+          "en": "Only periods that start in December.",
+          "de": "Nur Zeiträume, die im Dezember beginnen."
+        }
+      }
+    },
+    "default": null
+  },
+  "elecfee/elecfeefixed/feedin_percent_amt/windows/*/locale": {
+    "label": {
+      "en": "Language of weekday names",
+      "de": "Sprache der Wochentage"
+    },
+    "help": {
+      "en": "Only needed if a weekday was entered as a word instead of chosen from the list. Leave it empty.",
+      "de": "Nur nötig, wenn ein Wochentag als Wort eingetragen statt ausgewählt wurde. Lass das Feld leer."
+    },
+    "level": "expert",
+    "input": "select",
+    "options": {
+      "en": {
+        "label": {
+          "en": "English",
+          "de": "Englisch"
+        },
+        "help": {
+          "en": "Weekdays are written in English.",
+          "de": "Die Wochentage stehen auf Englisch."
+        }
+      },
+      "de": {
+        "label": {
+          "en": "German",
+          "de": "Deutsch"
+        },
+        "help": {
+          "en": "Weekdays are written in German.",
+          "de": "Die Wochentage stehen auf Deutsch."
+        }
+      },
+      "fr": {
+        "label": {
+          "en": "French",
+          "de": "Französisch"
+        },
+        "help": {
+          "en": "Weekdays are written in French.",
+          "de": "Die Wochentage stehen auf Französisch."
+        }
+      }
+    },
+    "default": null
+  },
+  "elecfee/elecfeefixed/feedin_percent_amt/windows/*/value": {
+    "label": {
+      "en": "Percentage",
+      "de": "Prozentsatz"
+    },
+    "help": {
+      "en": "The share from your direct marketing contract. Leave it out with a fixed payment.",
+      "de": "Der Anteil aus deinem Vertrag zur Direktvermarktung. Bei fester Vergütung nicht nötig."
+    },
+    "level": "basic",
+    "input": "percent",
+    "default": null,
+    "pitfall": {
+      "en": "This is a deduction, not VAT. A value of 19 lowers your payment by 19 percent.",
+      "de": "Das ist ein Abzug, keine Mehrwertsteuer. Der Wert 19 senkt deine Vergütung um 19 Prozent."
+    }
+  },
+  "elecfee/elecfeeimport": {
+    "label": {
+      "en": "Own fee data",
+      "de": "Eigene Daten zu Entgelten"
+    },
+    "help": {
+      "en": "For homes whose own system calculates the fees. The values come from a file, from the text below or through the programming interface.",
+      "de": "Für Haushalte, deren eigenes System die Entgelte berechnet. Die Werte kommen aus einer Datei, aus dem Text unten oder über die Programmierschnittstelle."
+    },
+    "level": "expert"
+  },
+  "elecfee/elecfeeimport/import_file_path": {
+    "label": {
+      "en": "File with the values",
+      "de": "Datei mit den Werten"
+    },
+    "help": {
+      "en": "Full path of a file in JSON format on the computer that runs Wattwerk. It has to exist already and is read at every update.",
+      "de": "Vollständiger Pfad einer Datei im JSON-Format auf dem Rechner, auf dem Wattwerk läuft. Sie muss bereits vorhanden sein und wird bei jeder Aktualisierung gelesen."
+    },
+    "level": "expert",
+    "input": "file",
+    "default": null,
+    "pitfall": {
+      "en": "Use either file and text, or the programming interface. The file and the text overwrite values that your own system sends.",
+      "de": "Nutze entweder Datei und Text oder die Programmierschnittstelle. Datei und Text überschreiben Werte, die dein eigenes System sendet."
+    }
+  },
+  "elecfee/elecfeeimport/import_json": {
+    "label": {
+      "en": "Values as text",
+      "de": "Werte als Text"
+    },
+    "help": {
+      "en": "The fees as lists in JSON format, one value per hour, in your currency per watt-hour. 12 cents per kilowatt-hour are 0.00012.",
+      "de": "Die Entgelte als Listen im JSON-Format, ein Wert pro Stunde, in deiner Währung pro Wattstunde. 12 Cent pro Kilowattstunde sind 0.00012."
+    },
+    "level": "expert",
+    "input": "json",
+    "default": null
+  },
+  "elecfee/providers": {
+    "internal": true
+  }
+}

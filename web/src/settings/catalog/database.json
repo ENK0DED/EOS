@@ -1,0 +1,215 @@
+{
+  "database": {
+    "label": {
+      "en": "History",
+      "de": "Verlauf"
+    },
+    "help": {
+      "en": "Whether and how long Wattwerk keeps measurements, prices and forecasts. It needs this history to learn.",
+      "de": "Ob und wie lange Wattwerk Messwerte, Preise und Prognosen aufbewahrt. Diesen Verlauf braucht es zum Lernen."
+    },
+    "level": "basic"
+  },
+  "database/provider": {
+    "label": {
+      "en": "Keep history",
+      "de": "Verlauf aufbewahren"
+    },
+    "help": {
+      "en": "Keeps measurements, prices and forecasts in a database, so that they are still there after a restart. A change takes effect after a restart.",
+      "de": "Bewahrt Messwerte, Preise und Prognosen in einer Datenbank auf, damit sie nach einem Neustart noch da sind. Eine Änderung gilt nach einem Neustart."
+    },
+    "level": "basic",
+    "input": "select",
+    "options": {
+      "SQLite": {
+        "label": {
+          "en": "Yes, in a database",
+          "de": "Ja, in einer Datenbank"
+        },
+        "help": {
+          "en": "Everything is kept in one file in the data folder.",
+          "de": "Alles wird in einer Datei im Datenordner aufbewahrt."
+        }
+      },
+      "NoDB": {
+        "label": {
+          "en": "No",
+          "de": "Nein"
+        },
+        "help": {
+          "en": "Only measurements are saved in a simple file. Past prices and forecasts are lost at a restart.",
+          "de": "Nur Messwerte landen in einer einfachen Datei. Vergangene Preise und Prognosen gehen beim Neustart verloren."
+        }
+      }
+    },
+    "default": null,
+    "recommended": {
+      "value": "SQLite",
+      "when": null,
+      "why": {
+        "en": "Price and consumption forecasts learn from the past. Without a database a restart loses most of it.",
+        "de": "Preis- und Verbrauchsprognosen lernen aus der Vergangenheit. Ohne Datenbank geht bei einem Neustart das meiste davon verloren."
+      },
+      "source": "docs/akkudoktoreos/database.md:56",
+      "sure": "high"
+    },
+    "pitfall": {
+      "en": "Nothing is switched on by default. If you change the choice later, existing history is not copied.",
+      "de": "Voreingestellt ist keine Datenbank. Wenn du die Wahl später änderst, wird vorhandener Verlauf nicht übernommen."
+    }
+  },
+  "database/keep_duration_h": {
+    "label": {
+      "en": "Delete history after",
+      "de": "Verlauf löschen nach"
+    },
+    "help": {
+      "en": "Older data is deleted for good. Leave it empty to keep everything, and set a limit only if storage gets short.",
+      "de": "Ältere Daten werden endgültig gelöscht. Leer heißt, alles bleibt. Setze eine Grenze nur, wenn der Speicherplatz knapp wird."
+    },
+    "level": "advanced",
+    "input": "duration:h",
+    "default": null,
+    "recommended": {
+      "value": null,
+      "when": null,
+      "why": {
+        "en": "Forecasts look back up to 35 days, and deleted data does not come back.",
+        "de": "Prognosen schauen bis zu 35 Tage zurück, und Gelöschtes kommt nicht wieder."
+      },
+      "source": "CHANGELOG.md:660",
+      "sure": "medium"
+    },
+    "pitfall": {
+      "en": "Keep at least 35 days (840 hours), otherwise forecasts lose what they learn from.",
+      "de": "Behalte mindestens 35 Tage (840 Stunden), sonst fehlt den Prognosen, woraus sie lernen."
+    }
+  },
+  "database/autosave_interval_sec": {
+    "label": {
+      "en": "Save history every",
+      "de": "Verlauf sichern alle"
+    },
+    "help": {
+      "en": "A power cut loses at most the data of this time. Longer pauses write less to an SD card.",
+      "de": "Bei einem Stromausfall gehen höchstens die Daten dieser Zeit verloren. Längere Pausen schonen eine SD-Karte."
+    },
+    "level": "expert",
+    "input": "duration:s",
+    "default": 10,
+    "recommended": {
+      "value": 10,
+      "when": null,
+      "why": {
+        "en": "The project's guide advises 10 to 30 seconds where power can fail, and 60 seconds with an SD card.",
+        "de": "Die Anleitung des Projekts rät zu 10 bis 30 Sekunden, wenn der Strom ausfallen kann, und zu 60 Sekunden bei einer SD-Karte."
+      },
+      "source": "docs/akkudoktoreos/database.md:121-134",
+      "sure": "medium"
+    },
+    "pitfall": {
+      "en": "If you leave it empty, data is saved only when Wattwerk is stopped properly.",
+      "de": "Bleibt das Feld leer, wird nur gesichert, wenn Wattwerk ordentlich beendet wird."
+    }
+  },
+  "database/compaction_interval_sec": {
+    "label": {
+      "en": "Tidy up every",
+      "de": "Aufräumen alle"
+    },
+    "help": {
+      "en": "How often old forecasts are summarized and expired data deleted. Measurements and prices are not summarized.",
+      "de": "Wie oft alte Prognosen zusammengefasst und abgelaufene Daten gelöscht werden. Messwerte und Preise werden nicht zusammengefasst."
+    },
+    "level": "expert",
+    "input": "duration:s",
+    "default": 3600,
+    "recommended": {
+      "value": 3600,
+      "when": null,
+      "why": {
+        "en": "Each run has little to do, so it hardly takes computing time.",
+        "de": "Jeder Durchgang hat wenig zu tun und kostet kaum Rechenzeit."
+      },
+      "source": "docs/akkudoktoreos/database.md:141",
+      "sure": "high"
+    },
+    "pitfall": {
+      "en": "If you leave it empty, old data is not deleted either, even if you set a limit.",
+      "de": "Bleibt das Feld leer, werden alte Daten auch dann nicht gelöscht, wenn du eine Grenze gesetzt hast."
+    }
+  },
+  "database/initial_load_window_h": {
+    "label": {
+      "en": "History loaded at start",
+      "de": "Verlauf beim Start laden"
+    },
+    "help": {
+      "en": "How much recent history is loaded into memory when Wattwerk starts. Older data is fetched when needed, so nothing is missing.",
+      "de": "Wie viel vom letzten Verlauf beim Start in den Arbeitsspeicher kommt. Ältere Daten werden bei Bedarf geholt, es fehlt also nichts."
+    },
+    "level": "expert",
+    "input": "duration:h",
+    "default": 48,
+    "recommended": {
+      "value": 48,
+      "when": null,
+      "why": {
+        "en": "Two days start quickly and need little memory.",
+        "de": "Zwei Tage laden schnell und brauchen wenig Arbeitsspeicher."
+      },
+      "source": "docs/akkudoktoreos/database.md:92",
+      "sure": "high"
+    }
+  },
+  "database/compression_level": {
+    "label": {
+      "en": "Compression",
+      "de": "Komprimierung"
+    },
+    "help": {
+      "en": "How tightly data is packed: 0 not at all, 9 as small as possible. Lower it only on a very weak computer.",
+      "de": "Wie stark Daten verkleinert werden: 0 gar nicht, 9 so klein wie möglich. Verringere den Wert nur bei einem sehr schwachen Rechner."
+    },
+    "level": "expert",
+    "input": "number",
+    "default": 9,
+    "recommended": {
+      "value": 9,
+      "when": null,
+      "why": {
+        "en": "Energy data shrinks by about 60 to 80 percent and the extra work is hardly noticeable.",
+        "de": "Energiedaten schrumpfen um etwa 60 bis 80 Prozent, und der Mehraufwand ist kaum spürbar."
+      },
+      "source": "docs/akkudoktoreos/database.md:73-75",
+      "sure": "high"
+    }
+  },
+  "database/batch_size": {
+    "label": {
+      "en": "Records per step",
+      "de": "Datensätze je Schritt"
+    },
+    "help": {
+      "en": "How many entries the database handles at once. A purely technical value, leave it as it is.",
+      "de": "Wie viele Einträge die Datenbank auf einmal verarbeitet. Ein rein technischer Wert, lass ihn, wie er ist."
+    },
+    "level": "expert",
+    "input": "number",
+    "default": 100,
+    "recommended": {
+      "value": 100,
+      "when": null,
+      "why": {
+        "en": "No reason for another value is known. Wattwerk uses at most 128.",
+        "de": "Für einen anderen Wert ist kein Grund bekannt. Wattwerk nutzt höchstens 128."
+      },
+      "source": "rust/crates/eos-data/src/store.rs:17",
+      "sure": "medium"
+    }
+  },
+  "database/providers": {
+    "internal": true
+  }
+}

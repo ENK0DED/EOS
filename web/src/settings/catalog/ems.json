@@ -1,0 +1,148 @@
+{
+  "ems": {
+    "label": {
+      "en": "Automatic planning",
+      "de": "Automatische Planung"
+    },
+    "help": {
+      "en": "Whether and how often Wattwerk reads your devices, updates the forecasts and makes a new plan.",
+      "de": "Ob und wie oft Wattwerk deine Geräte ausliest, die Prognosen erneuert und einen neuen Plan macht."
+    },
+    "level": "basic"
+  },
+  "ems/mode": {
+    "label": {
+      "en": "What runs by itself",
+      "de": "Was von selbst läuft"
+    },
+    "help": {
+      "en": "Decides whether Wattwerk works on its own. Only automatic planning gives your devices a fresh plan all day.",
+      "de": "Legt fest, ob Wattwerk selbstständig arbeitet. Nur mit automatischer Planung bekommen deine Geräte den ganzen Tag einen aktuellen Plan."
+    },
+    "level": "basic",
+    "input": "select",
+    "options": {
+      "DISABLED": {
+        "label": {
+          "en": "Off",
+          "de": "Aus"
+        },
+        "help": {
+          "en": "Nothing runs by itself. Devices are not read, and there is a plan only when another program asks for one.",
+          "de": "Nichts läuft von selbst. Geräte werden nicht ausgelesen, und einen Plan gibt es nur, wenn ein anderes Programm ihn anfordert."
+        }
+      },
+      "PREDICTION": {
+        "label": {
+          "en": "Forecasts only",
+          "de": "Nur Prognosen"
+        },
+        "help": {
+          "en": "Devices are read and forecasts updated, but no plan is made. Good for a first look.",
+          "de": "Geräte werden ausgelesen und Prognosen erneuert, aber es entsteht kein Plan. Gut zum Kennenlernen."
+        }
+      },
+      "OPTIMIZATION": {
+        "label": {
+          "en": "Plan automatically",
+          "de": "Automatisch planen"
+        },
+        "help": {
+          "en": "Devices are read, forecasts updated and a new plan is made again and again.",
+          "de": "Geräte werden ausgelesen, Prognosen erneuert und immer wieder neue Pläne gemacht."
+        }
+      }
+    },
+    "default": "DISABLED",
+    "recommended": {
+      "value": "OPTIMIZATION",
+      "when": null,
+      "why": {
+        "en": "Without it there are no regular plans. The Home Assistant app already starts with it; other installations start switched off.",
+        "de": "Sonst entstehen keine regelmäßigen Pläne. In der Home-Assistant-App ist das schon voreingestellt, andere Installationen starten ausgeschaltet."
+      },
+      "source": "src/akkudoktoreos/core/emsettings.py:32",
+      "sure": "high"
+    }
+  },
+  "ems/interval": {
+    "label": {
+      "en": "New plan every",
+      "de": "Neuer Plan alle"
+    },
+    "help": {
+      "en": "The pause between two plans. Shorter reacts faster to clouds or a car being plugged in, longer gives a slow computer more rest.",
+      "de": "Die Pause zwischen zwei Plänen. Kürzer reagiert schneller auf Wolken oder ein angestecktes Auto, länger entlastet einen langsamen Rechner."
+    },
+    "level": "advanced",
+    "input": "duration:s",
+    "default": 300,
+    "recommended": {
+      "value": 300,
+      "when": null,
+      "why": {
+        "en": "Fits the other presets: a measured charge level still counts if one reading fails.",
+        "de": "Passt zu den übrigen Voreinstellungen: Ein gemessener Ladestand zählt noch, wenn einmal kein neuer gelesen werden kann."
+      },
+      "source": "src/akkudoktoreos/optimization/optimization.py:218",
+      "sure": "medium"
+    },
+    "pitfall": {
+      "en": "If you plan less often, also allow older charge levels, to more than twice this time. With a heat pump, its plan must stay valid longer than this pause.",
+      "de": "Wenn du seltener planst, lass auch ältere Ladestände zu, und zwar mehr als doppelt so alte wie diese Pause. Bei einer Wärmepumpe muss ihr Plan länger gelten als diese Pause."
+    }
+  },
+  "ems/startup_delay": {
+    "label": {
+      "en": "Wait after start",
+      "de": "Wartezeit nach dem Start"
+    },
+    "help": {
+      "en": "How long Wattwerk waits after it starts before it makes the first plan. Increase it only if other systems, such as Home Assistant, are not ready yet at that moment.",
+      "de": "Wie lange Wattwerk nach dem Start bis zum ersten Plan wartet. Erhöhe den Wert nur, wenn andere Systeme wie Home Assistant dann noch nicht bereit sind."
+    },
+    "level": "expert",
+    "input": "duration:s",
+    "default": 5,
+    "recommended": {
+      "value": 5,
+      "when": null,
+      "why": {
+        "en": "A missed first reading is made up for at the next plan.",
+        "de": "Klappt das erste Auslesen nicht, holt der nächste Plan es nach."
+      },
+      "source": "src/akkudoktoreos/core/emsettings.py:46",
+      "sure": "medium"
+    }
+  },
+  "ems/notify_url": {
+    "label": {
+      "en": "Tell this address",
+      "de": "Diese Adresse benachrichtigen"
+    },
+    "help": {
+      "en": "A web address that Wattwerk calls after each new plan, so that another program can fetch it at once. The Home Assistant integration fills this in by itself; otherwise leave it empty.",
+      "de": "Eine Webadresse, die Wattwerk nach jedem neuen Plan aufruft, damit ein anderes Programm ihn sofort abholen kann. Die Home-Assistant-Integration trägt sie selbst ein, sonst lass das Feld leer."
+    },
+    "level": "expert",
+    "input": "url",
+    "default": null,
+    "recommended": {
+      "value": null,
+      "when": null,
+      "why": {
+        "en": "Only needed by programs that ask for it. The integration sets it when needed.",
+        "de": "Das brauchen nur Programme, die es verlangen. Die Integration trägt die Adresse bei Bedarf ein."
+      },
+      "source": "custom_components/wattwerk/__init__.py:176",
+      "sure": "high"
+    },
+    "pitfall": {
+      "en": "If the integration has filled this in, do not overwrite it. The address can contain a secret key, so do not share it.",
+      "de": "Hat die Integration hier etwas eingetragen, überschreibe es nicht. Die Adresse kann einen geheimen Schlüssel enthalten, gib sie also nicht weiter."
+    }
+  },
+  "ems/modes": {
+    "internal": true
+  }
+}
