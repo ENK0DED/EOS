@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { answers } from "../src/api/fixtures/recorded.json";
 import { golden } from "../src/api/fixtures/golden";
 import { forecasts } from "../src/api/fixtures/forecasts";
+import { homeAssistant } from "../src/gallery/sample";
 import type { Model, Models } from "../src/api";
 
 // Model management is native-only, so the Python recordings have no model snapshots.
@@ -166,6 +167,7 @@ function override(route: Route, { name, method }: Call, state: State) {
       },
     });
   if (name === "models" && method === "GET") return route.fulfill({ json: models });
+  if (name === "homeassistant/home") return route.fulfill({ json: homeAssistant });
 
   // The recordings are of a server before these routes.
   if (newer.test(name)) return reply(route, answers.statusMissing);

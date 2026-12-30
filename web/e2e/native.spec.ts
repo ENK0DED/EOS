@@ -6,6 +6,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "no
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { base } from "./ingress";
+import { enter, isSaved, saveButton, visit } from "./settings";
 
 const binary = process.env.WATTWERK_TEST_BINARY;
 test("Home Assistant ingress serves native forecasts, optimization and a dashboard reload", async ({
@@ -108,7 +109,7 @@ test("Home Assistant ingress serves native forecasts, optimization and a dashboa
     await page.getByRole("radio", { name: "Castle" }).click();
     await page.getByRole("combobox", { name: "Front door faces" }).click();
     await page.getByRole("option", { name: "East", exact: true }).click();
-    await page.goto(base + "#/settings/devices");
+    await page.goto(base + "#/settings/car");
     await page.getByRole("button", { name: "Remove ev1" }).click();
     const refreshed = page.waitForResponse(base + "v1/config");
     await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
@@ -123,26 +124,23 @@ test("Home Assistant ingress serves native forecasts, optimization and a dashboa
       beforeSave = async () => {};
       return change("ems/interval", "607");
     };
-    const save = async (name: string) => {
+    const save = async () => {
       const saved = page.waitForResponse(base + "v1/config/file");
-      await page.getByRole("button", { name, exact: true }).click();
+      await saveButton(page).click();
       return (await saved).status();
     };
-    expect(await save("Apply and save")).toBe(412);
+    expect(await save()).toBe(412);
     await expect(page.getByText(/^The settings changed on the server meanwhile/)).toBeVisible();
-    expect(await save("Save")).toBe(200);
-    await expect(page.getByText("Saved", { exact: true })).toBeVisible();
+    expect(await save()).toBe(200);
+    await expect(isSaved(page)).toBeVisible();
     // Nor does it save a hidden secret that was replaced after it read the settings.
-    await page.goto(base + "#/settings/location");
-    const latitude = page.getByLabel("Latitude (°)", { exact: true });
-    await latitude.fill("51.5");
-    await latitude.press("Tab");
+    await enter(await visit(page, "general/latitude"), "51.5");
     await change("load/vrm/token", '"replaced"');
-    await page.getByRole("button", { name: "Apply and save", exact: true }).click();
+    await saveButton(page).click();
     await expect(page.getByText(/^The settings changed on the server meanwhile/)).toBeVisible();
     const file = () => readFileSync(join(home, "EOS.config.json"), "utf8");
     expect(file()).not.toContain("replaced");
-    expect(await save("Apply and save")).toBe(200);
+    expect(await save()).toBe(200);
     expect(file()).toContain("replaced");
     const stored = JSON.parse(readFileSync(join(home, "EOS.config.json"), "utf8"));
     expect(stored.eosdash.home).toMatchObject({ shape: "castle", facing: "E" });
