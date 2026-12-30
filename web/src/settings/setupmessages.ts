@@ -247,7 +247,7 @@ export const setupCopy: Copy = {
     },
     take: [
       "Continue without suggestions | Use {n} suggestion and continue | Use {n} suggestions and continue",
-      "Ohne Vorschläge weiter | {n} Vorschlag übernehmen und weiter | {n} Vorschläge übernehmen und weiter",
+      "Ohne Vorschläge weiter | Mit {n} Vorschlag weiter | Mit {n} Vorschlägen weiter",
     ],
     skip: ["Enter everything myself", "Alles selbst eintragen"],
   },
