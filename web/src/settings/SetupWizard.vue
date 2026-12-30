@@ -21,7 +21,8 @@ import { usePathLabel } from "./labels";
 import LocationFinder from "./LocationFinder.vue";
 import type { ReadinessState } from "./readiness";
 import SettingRow from "./SettingRow.vue";
-import { sectionOf } from "./sections";
+import type { Path } from "./schema";
+import { activeSettings, sectionOf, sections } from "./sections";
 import SettingsBlock from "./SettingsBlock.vue";
 import SetupFound from "./SetupFound.vue";
 import SetupTodo from "./SetupTodo.vue";
@@ -87,6 +88,22 @@ const showsHorizon = computed(
     props.pending.some((change) => horizon.some((path) => touches(change, path))),
 );
 
+/** The page of an edit. Only the list of all settings has those of a source that is not chosen. */
+function placeOf(path: Path) {
+  const [part = ""] = path;
+  const id = sectionOf(path);
+  const blocks = sections.find((section) => section.id === id)?.blocks ?? [];
+  const around = blocks.filter((block) => touches({ path }, block.path));
+  const listed =
+    path.length < 3 ||
+    around.some(({ kind }) => kind !== "provider") ||
+    activeSettings(draft.value, part).some((at) => touches({ path }, at));
+  const query = { path: pathText(path) };
+  return listed
+    ? { name: "settings", params: { section: id }, query }
+    : { name: "settings", params: { section: "advanced" }, query: { part, ...query } };
+}
+
 const all = shallowRef(false);
 const limit = 12;
 const answers = computed(() =>
@@ -97,11 +114,7 @@ const answers = computed(() =>
       change.value === undefined
         ? t("settings.setup.removed")
         : describe(change.path, change.value),
-    to: {
-      name: "settings",
-      params: { section: sectionOf(change.path) },
-      query: { path: pathText(change.path) },
-    },
+    to: placeOf(change.path),
   })),
 );
 const shown = computed(() => (all.value ? answers.value : answers.value.slice(0, limit)));
