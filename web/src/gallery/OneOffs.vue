@@ -87,8 +87,8 @@ const zones = Object.keys(config.thermal?.zones ?? {});
     <div>
       <h3 class="text-lg font-semibold">Written out</h3>
       <p class="muted">
-        These only exist in an open dialog, in a finished setup or in the page frame. The markup is
-        repeated here, the styles are the real ones.
+        These only exist in an open dialog or in the page frame. The markup is repeated here, the
+        styles are the real ones.
       </p>
     </div>
     <div class="grid items-start gap-5 md:grid-cols-2">
