@@ -16,7 +16,7 @@ const part = (block: Block, page: TestPage = {}) =>
 describe("a setting", () => {
   it("is named and explained in the language of the page and says its value in plain words", async () => {
     const german = await row("ems/interval", { locale: "de" });
-    expect(german).toContain("Neuer Plan alle");
+    expect(german).toContain("Zeit zwischen zwei Plänen");
     expect(german).toContain("5 Minuten");
     expect(german).toContain("Empfohlen");
     expect(german).not.toContain("Anders als empfohlen");
