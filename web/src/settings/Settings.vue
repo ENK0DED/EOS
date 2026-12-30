@@ -54,6 +54,7 @@ import { provideSettings } from "./context";
 import { problemsAt, rootNode, type Path } from "./schema";
 import { containsSecret } from "./secrets";
 import { rememberNames } from "./entities";
+import { removal } from "./entries";
 import { usePathLabel } from "./labels";
 import { areaSections, type ReadinessState } from "./readiness";
 import { blockRows, changesOf, hasGap, sectionOfRoute, sections, type SectionId } from "./sections";
@@ -147,6 +148,11 @@ async function settle(conflict: Conflict, useServer: boolean) {
   if (useServer && draft.value) {
     for (const field of invalid.value) if (touches(field, path)) jsonDrafts.change(field.path);
     draft.value = takeOver(draft.value, base.value, path);
+    // An entry that stays also keeps its name and connections, which its removal took along.
+    const taken = conflict.removal ? removal(base.value, base.value, path).slice(0, -1) : [];
+    for (const [at, value] of taken)
+      if (deepEqual(getAt(draft.value, at), value))
+        draft.value = takeOver(draft.value, base.value, at);
   } else beginSecrets(path);
   clearErrors(path);
   raised.value = raised.value.filter((item) => item !== conflict);
