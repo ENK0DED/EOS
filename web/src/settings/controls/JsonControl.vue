@@ -56,6 +56,10 @@ function edit(next: string) {
   padding: 9px 12px;
   resize: vertical;
   font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
-  font-size: 13px;
+}
+@media (min-width: 640px) {
+  .code {
+    font-size: 13px;
+  }
 }
 </style>

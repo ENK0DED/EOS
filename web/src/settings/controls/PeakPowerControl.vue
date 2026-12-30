@@ -28,6 +28,10 @@ const say = (problem: Problem | null) =>
 watch(power, (next) => {
   if (next !== null) set(next);
 });
+/** Somebody else changed the power, so the panels entered before no longer explain it. */
+watch(value, (next) => {
+  if (power.value !== null && next !== power.value) count.value = watts.value = null;
+});
 </script>
 <template>
   <div>

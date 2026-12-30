@@ -1,5 +1,6 @@
 /** Resolve and validate fields of the generated EOS configuration schema. */
 import { Option, Record as Rec } from "effect";
+import { isReadable } from "./controls/importdata";
 import generated from "./schema.json";
 import { isMasked, isSecretKey } from "./secrets";
 
@@ -149,7 +150,8 @@ export type Problem =
   | { code: "maxLength"; limit: number }
   | { code: "minItems" | "maxItems" | "step"; limit: number }
   | { code: "pattern"; pattern: string }
-  | { code: "choice" };
+  | { code: "choice" }
+  | { code: "json" };
 
 function numberProblem(node: SchemaNode, value: number): Problem | null {
   if (node.type === "integer" && !Number.isInteger(value)) return { code: "integer" };
@@ -199,6 +201,9 @@ export function check(
   if (resolved.enum && !resolved.enum.includes(value as string)) return { code: "choice" };
   if (Array.isArray(value)) return listProblem(resolved, value.length);
   if (typeof value === "number") return numberProblem(resolved, value);
+  // The server stores own forecast data unread, and every forecast fails later.
+  if (key === "import_json" && typeof value === "string" && value.trim() && !isReadable(value))
+    return { code: "json" };
   if (typeof value === "string") return stringProblem(resolved, value);
   return null;
 }

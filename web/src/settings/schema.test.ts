@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import fresh from "./fixtures/config-default.json";
 import { getAt } from "./draft";
 import {
+  problemsAt,
   check,
   entryFor,
   keyField,
@@ -212,4 +213,12 @@ it("refuses blank text entries but keeps an empty penalty distinct from null", (
   expect(problemsOf(penalties, { custom: null })).toEqual([
     { path: ["custom"], problem: { code: "required" } },
   ]);
+});
+
+it("refuses own forecast data that nobody can read", () => {
+  const path = ["pvforecast", "pvforecastimport", "import_json"];
+  expect(problemsAt(path, "{ 1,5 }")).toEqual([{ path, problem: { code: "json" } }]);
+  // The server also takes the text in quotes.
+  for (const text of [`'{"pvforecast_ac_power": [1]}'`, '{"data": {}}', "", null])
+    expect(problemsAt(path, text)).toEqual([]);
 });

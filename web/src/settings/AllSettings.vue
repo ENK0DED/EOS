@@ -8,7 +8,7 @@ import { Select } from "@ui-sdk/vue/select";
 import SelectOptions from "@/components/SelectOptions.vue";
 import { Button } from "@/components/ui/button";
 import { useCatalog } from "./catalog";
-import { useSettings } from "./context";
+import { leadsTo, useSettings } from "./context";
 import { changesIn, sectionOf } from "./sections";
 import type { Change } from "./draft";
 import { everyRow, matches } from "./rows";
@@ -19,7 +19,7 @@ const props = defineProps<{ pending: readonly Pick<Change, "path">[]; part: stri
 const emit = defineEmits<{ choose: [part: string | null] }>();
 const { t } = useI18n();
 const { labelOf, language } = useCatalog();
-const { draft } = useSettings();
+const { draft, target } = useSettings();
 const query = shallowRef("");
 const words = useDebounce(query, 150);
 const all = "all";
@@ -43,7 +43,13 @@ const found = computed(() => {
 });
 const step = 40;
 const shown = shallowRef(step);
-watch([words, () => props.part], () => (shown.value = step));
+/** A link can lead to a setting far down in the list. */
+const linked = computed(() =>
+  target.value ? found.value.findLastIndex((row) => leadsTo(target.value, row.path)) + 1 : 0,
+);
+watch([words, () => props.part, target], () => (shown.value = Math.max(step, linked.value)), {
+  immediate: true,
+});
 
 /** Page and, for a device or room, its name. */
 const placeOf = (path: readonly string[]): string => {

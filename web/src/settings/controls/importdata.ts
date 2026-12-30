@@ -66,13 +66,25 @@ export interface Preview {
 }
 export type Reading = { problem: Problem } | { preview: Preview } | { table: true };
 
+/** The importer takes the text in quotes too. */
+function parse(text: string): unknown {
+  const data: unknown = JSON.parse(text.trim().replace(/^'([\s\S]*)'$/, "$1"));
+  return typeof data === "string" ? JSON.parse(data) : data;
+}
+export function isReadable(text: string): boolean {
+  try {
+    parse(text);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /** Say what the text means to the importer, or what is wrong with it. */
 export function readImport(text: string, series: readonly Series[]): Reading {
   let data: unknown;
   try {
-    // The importer takes the text in quotes too.
-    data = JSON.parse(text.trim().replace(/^'([\s\S]*)'$/, "$1"));
-    if (typeof data === "string") data = JSON.parse(data);
+    data = parse(text);
   } catch {
     return { problem: { code: "syntax" } };
   }

@@ -50,7 +50,8 @@ const unitText = (unit: string) =>
       :disabled="disabled"
       @value-change="change"
     />
-    <p v-if="reading" :class="wrong ? 'problem' : 'status'" aria-live="polite">
+    <!-- The row says it when the text cannot be read at all. -->
+    <p v-if="reading && !error" :class="wrong ? 'problem' : 'status'" aria-live="polite">
       {{ describe(path, text) }}
     </p>
     <Button
@@ -83,12 +84,16 @@ const unitText = (unit: string) =>
   </div>
 </template>
 <style scoped>
+@media (min-width: 640px) {
+  .text {
+    font-size: 13px;
+  }
+}
 .text {
   min-height: 96px;
   padding: 9px 12px;
   resize: vertical;
   font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
-  font-size: 13px;
 }
 .explain {
   display: grid;

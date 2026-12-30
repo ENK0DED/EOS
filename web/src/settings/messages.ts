@@ -531,7 +531,10 @@ const settings: Copy = {
     maxLength: ["At most {limit} characters.", "Höchstens {limit} Zeichen."],
     pattern: ["The format is not valid.", "Das Format ist ungültig."],
     choice: ["Choose one of the options.", "Wähle eine der Möglichkeiten."],
-    json: ["This is not valid JSON.", "Das ist kein gültiges JSON."],
+    json: [
+      "The text cannot be read. Check the quotes, commas and brackets. Decimals need a point.",
+      "Der Text ist nicht lesbar. Prüf Anführungszeichen, Kommas und Klammern. Dezimalzahlen brauchen einen Punkt.",
+    ],
   },
   setup: setupCopy,
   file: {
