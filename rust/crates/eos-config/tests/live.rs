@@ -119,6 +119,54 @@ fn sensors_of_zones_and_heat_sources_are_measurement_channels() {
 }
 
 #[test]
+fn heat_distribution_keeps_its_kind_over_a_restart() {
+    let world = World::new("distribution");
+    let bounds = r#"{"min_temperature_c": 5.0, "max_temperature_c": 60.0}"#;
+    let air = format!(
+        r#"{{"kind": "air", "air_capacity_j_per_k": 100000.0, "air_temperature_bounds": {bounds},
+        "fan_levels": [{{"level_id": "low", "conductance_w_per_k": 100.0}}],
+        "default_fan_level_id": "low"}}"#
+    );
+    let water = format!(
+        r#"{{"kind": "water", "emitter_type": "radiator", "water_capacity_j_per_k": 100000.0,
+        "emitter_capacity_j_per_k": 200000.0, "water_to_emitter_conductance_w_per_k": 200.0,
+        "emitter_to_room_conductance_w_per_k": 150.0, "water_temperature_bounds": {bounds},
+        "emitter_temperature_bounds": {bounds}}}"#
+    );
+    for (kind, distribution) in [
+        ("air", air.as_str()),
+        ("water", water.as_str()),
+        ("direct", r#"{"kind": "direct"}"#),
+    ] {
+        let zones = loads(&format!(
+            r#"{{"living": {{"enabled": false, "distribution": {distribution}}}}}"#
+        ))
+        .unwrap();
+        let mut config = ConfigEos::live(inputs(&world), &Dict::new()).unwrap();
+        config.set_nested_value("thermal/zones", &zones).unwrap();
+        config.autosave().unwrap();
+        let file = config.config_file_on_disk().unwrap();
+        // Earlier versions wrote the file without the kind.
+        let text = std::fs::read_to_string(&file).unwrap();
+        let older = text
+            .split_once(&format!("\"kind\": \"{kind}\""))
+            .map(|(before, after)| {
+                let before = before.trim_end().trim_end_matches(',');
+                format!("{before}{after}")
+            });
+        assert!(older.is_some(), "{text}");
+        for text in [Some(text.clone()), older].into_iter().flatten() {
+            std::fs::write(&file, text).unwrap();
+            let again = ConfigEos::live(inputs(&world), &Dict::new()).unwrap();
+            let read = again
+                .get_nested_value("thermal/zones/living/distribution/kind")
+                .unwrap();
+            assert_eq!(read.repr(), format!("'{kind}'"));
+        }
+    }
+}
+
+#[test]
 fn price_history_options_survive_restart_and_can_be_reset() {
     let world = World::new("price-history");
     let mut config = ConfigEos::live(inputs(&world), &Dict::new()).unwrap();

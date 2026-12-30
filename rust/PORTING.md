@@ -13044,3 +13044,11 @@ The native dashboard extends `eosdash` with optional `home` settings. They are
 omitted until configured, use the existing configuration save and restore flow,
 and have no effect on device scheduling. The Python reference class stays
 unchanged. See `shared_house_appearance_is_optional_validated_and_persistent`.
+
+### Kind of a heat distribution in the settings file
+
+A settings file leaves out defaults. The reference leaves out the `kind` of
+`thermal.zones.*.distribution` too, which names the member of the union, and
+cannot read the file again. The port always writes it (`Field::keep_default`)
+and adds it to a file or backup that lacks it (`name_distributions`). See
+`heat_distribution_keeps_its_kind_over_a_restart`.

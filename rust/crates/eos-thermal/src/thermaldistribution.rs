@@ -78,7 +78,11 @@ pub fn direct_distribution_settings() -> &'static Arc<ModelClass> {
         ModelBuilder::new("DirectDistributionSettings")
             .config(thermal_config())
             .subclass_of(thermal_model())
-            .field("kind", literal(&["direct"]), Field::default("direct"))
+            .field(
+                "kind",
+                literal(&["direct"]),
+                Field::default("direct").keep_default(),
+            )
             .build()
     })
 }
@@ -113,7 +117,11 @@ pub fn air_distribution_settings() -> &'static Arc<ModelClass> {
         ModelBuilder::new("AirDistributionSettings")
             .config(thermal_config())
             .subclass_of(thermal_model())
-            .field("kind", literal(&["air"]), Field::default("air"))
+            .field(
+                "kind",
+                literal(&["air"]),
+                Field::default("air").keep_default(),
+            )
             .field("air_capacity_j_per_k", positive(), Field::required())
             .field(
                 "air_temperature_bounds",
@@ -231,7 +239,11 @@ pub fn water_distribution_settings() -> &'static Arc<ModelClass> {
         ModelBuilder::new("WaterDistributionSettings")
             .config(thermal_config())
             .subclass_of(thermal_model())
-            .field("kind", literal(&["water"]), Field::default("water"))
+            .field(
+                "kind",
+                literal(&["water"]),
+                Field::default("water").keep_default(),
+            )
             .field(
                 "emitter_type",
                 literal(&["radiator", "underfloor"]),

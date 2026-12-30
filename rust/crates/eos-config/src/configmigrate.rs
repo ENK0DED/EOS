@@ -1908,7 +1908,43 @@ pub(crate) fn settings_file(text: &str) -> Result<Value, Error> {
         *provider = Value::from("SQLite");
         eos_log::warning!("config.configmigrate", "{}", STORAGE_UPGRADE);
     }
+    name_distributions(&mut data);
     Ok(data)
+}
+
+/// Name the kind of each heat distribution of a room. Earlier versions left it out of the
+/// file, as it is the default of its class, and could not read the file again.
+fn name_distributions(data: &mut Value) {
+    fn child<'a>(value: &'a mut Value, name: &str) -> Option<&'a mut Value> {
+        match value {
+            Value::Dict(dict) => dict.get_mut(&key(name)),
+            _ => None,
+        }
+    }
+    let Some(Value::Dict(zones)) = child(data, "thermal").and_then(|t| child(t, "zones")) else {
+        return;
+    };
+    let names: Vec<Value> = zones.iter().map(|(name, _)| name.clone()).collect();
+    for name in names {
+        let Some(Value::Dict(distribution)) = zones
+            .get_mut(&name)
+            .and_then(|zone| child(zone, "distribution"))
+        else {
+            continue;
+        };
+        let kind = if distribution.get_str("air_capacity_j_per_k").is_some() {
+            "air"
+        } else if distribution.get_str("water_capacity_j_per_k").is_some() {
+            "water"
+        } else if distribution.is_empty() {
+            "direct"
+        } else {
+            continue;
+        };
+        if distribution.get_str("kind").is_none() {
+            distribution.insert(key("kind"), Value::from(kind));
+        }
+    }
 }
 
 /// Bound the bytes read before decoding a configuration or its backup. Even the

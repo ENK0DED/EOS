@@ -864,6 +864,9 @@ pub struct Field {
     pub exclude_if: Option<ExcludeIfFn>,
     /// Omit a native extension's default in full dumps, preserving explicit PATCH values.
     pub omit_default: bool,
+    /// Keep the default in dumps without defaults: it names the member of a tagged union, and
+    /// without it nobody can read the dump again.
+    pub keep_default: bool,
     /// `frozen=True`.
     pub frozen: bool,
     /// `validate_default`.
@@ -901,6 +904,7 @@ impl Field {
             exclude: false,
             exclude_if: None,
             omit_default: false,
+            keep_default: false,
             frozen: false,
             validate_default: None,
             repr: true,
@@ -1014,6 +1018,13 @@ impl Field {
     #[must_use]
     pub fn omit_default(mut self) -> Self {
         self.omit_default = true;
+        self
+    }
+
+    /// Keep the default in dumps without defaults; see [`Field::keep_default`].
+    #[must_use]
+    pub fn keep_default(mut self) -> Self {
+        self.keep_default = true;
         self
     }
 
@@ -1264,6 +1275,7 @@ impl Field {
                 merged.exclude_if.clone_from(&layer.exclude_if);
             }
             merged.omit_default |= layer.omit_default;
+            merged.keep_default |= layer.keep_default;
             merged.frozen |= layer.frozen;
             if layer.validate_default.is_some() {
                 merged.validate_default = layer.validate_default;
