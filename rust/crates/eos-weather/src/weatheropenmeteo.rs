@@ -1,6 +1,6 @@
 //! `prediction/weatheropenmeteo.py:WeatherOpenMeteo`.
 
-use crate::request::{Source, forecast, object, set};
+use crate::request::{Source, forecast, object};
 use crate::weatherabc::{MAX_ROWS, WeatherInputs, add_hours, datetime, water};
 use eos_data::sequence::DataSequence;
 use eos_data::timestamp::{datetime_in, instant_us, to_local};
@@ -169,7 +169,7 @@ pub fn update(
                 };
                 class.set(&mut row, "date_time", value)?;
                 for (key, value) in parse_row(hourly, i)? {
-                    set(&class, &mut row, key, value)?;
+                    class.set(&mut row, key, value)?;
                 }
                 // Optional visual metadata must never invalidate a usable forecast.
                 if class.has_key("weather_condition")

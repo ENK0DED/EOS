@@ -65,7 +65,7 @@ impl Transport for Stoppable {
     }
 }
 
-/// The messages of the MQTT adapter about its connection. They name no login and no host.
+/// The messages of the MQTT adapter about its connection.
 #[must_use]
 pub fn broker_log() -> eos_adapter::Log {
     Arc::new(|severity, text: &str| {
@@ -89,11 +89,14 @@ impl Notifications {
     /// Returns an error if the notification thread cannot be started.
     pub fn start(log: Arc<dyn LogSink>, monitor: crate::monitor::Monitor) -> std::io::Result<Self> {
         Self::with_sender(log, monitor, |request| {
-            urlopen(request, Some(Seconds::Float(5.0))).is_ok()
+            urlopen(request, Some(Seconds::Float(5.0)))
+                .map(drop)
+                .map_err(|error| error.to_string())
         })
     }
 
-    /// Supply the sender explicitly for an offline installation.
+    /// Supply the sender explicitly for an offline installation. Its error is the text of the
+    /// message.
     ///
     /// # Errors
     ///
@@ -101,7 +104,7 @@ impl Notifications {
     pub fn with_sender(
         log: Arc<dyn LogSink>,
         monitor: crate::monitor::Monitor,
-        send: impl Fn(&UrlRequest) -> bool + Send + 'static,
+        send: impl Fn(&UrlRequest) -> std::result::Result<(), String> + Send + 'static,
     ) -> std::io::Result<Self> {
         let (sender, queue) = mpsc::sync_channel(32);
         let observer = monitor.clone();
@@ -110,7 +113,8 @@ impl Notifications {
             .spawn(move || {
                 let mut failing = false;
                 for request in queue {
-                    let success = send(&request);
+                    let sent = send(&request);
+                    let success = sent.is_ok();
                     if success {
                         observer.set(
                             "last_notification_at",
@@ -120,12 +124,12 @@ impl Notifications {
                         observer.increment("missed_notifications");
                     }
                     if success == failing {
-                        let (level, message) = if success {
-                            (Level::Info, "Optimization notification works again.")
-                        } else {
-                            (Level::Warning, "Optimization notification failed.")
+                        let subject = format!("Optimization notification to {}", request.url);
+                        let (level, message) = match sent {
+                            Ok(()) => (Level::Info, format!("{subject} works again.")),
+                            Err(error) => (Level::Warning, format!("{subject} failed: {error}")),
                         };
-                        log.log(LogRecord::loguru(level, message));
+                        log.log(LogRecord::loguru(level, &message));
                     }
                     failing = !success;
                 }

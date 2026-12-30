@@ -183,175 +183,9 @@ fn run(call: &Call, id: &str) -> Result<Golden, Error> {
     ]))
 }
 
-/// The reference quotes the answer, this port names its kind and size.
-const BRIGHTSKY: [(&str, Option<&str>); 14] = [
-    (
-        "BrightSky schema change. `wheather`expected to be part of BrightSky data: {}.",
-        Some(
-            "BrightSky schema change. `wheather`expected to be part of BrightSky data: dict of size 0.",
-        ),
-    ),
-    (
-        "BrightSky schema change. `wheather`expected to be part of BrightSky data: [].",
-        Some(
-            "BrightSky schema change. `wheather`expected to be part of BrightSky data: list of size 0.",
-        ),
-    ),
-    (
-        "Date string bad does not match any known formats.",
-        Some("The time cannot be read (str of size 3)"),
-    ),
-    (
-        "1 validation error for WeatherDataRecord\nweather_precip_amt\n…",
-        Some("`weather_precip_amt` cannot be read (str of size 3)"),
-    ),
-    (
-        "1 validation error for WeatherDataRecord\nweather_pressure\n…",
-        Some("`weather_pressure` cannot be read (str of size 3)"),
-    ),
-    (
-        "1 validation error for WeatherDataRecord\nweather_temp_air\n…",
-        Some("`weather_temp_air` cannot be read (str of size 3)"),
-    ),
-    (
-        "1 validation error for WeatherDataRecord\nweather_wind_direction\n…",
-        Some("`weather_wind_direction` cannot be read (str of size 3)"),
-    ),
-    (
-        "1 validation error for WeatherDataRecord\nweather_wind_speed\n…",
-        Some("`weather_wind_speed` cannot be read (str of size 3)"),
-    ),
-    (
-        "1 validation error for WeatherDataRecord\nweather_total_clouds\n…",
-        Some("`weather_total_clouds` cannot be read (str of size 3)"),
-    ),
-    (
-        "1 validation error for WeatherDataRecord\nweather_dew_point\n…",
-        Some("`weather_dew_point` cannot be read (str of size 3)"),
-    ),
-    (
-        "1 validation error for WeatherDataRecord\nweather_relative_humidity\n…",
-        Some("`weather_relative_humidity` cannot be read (str of size 3)"),
-    ),
-    (
-        "1 validation error for WeatherDataRecord\nweather_visibility\n…",
-        Some("`weather_visibility` cannot be read (str of size 3)"),
-    ),
-    (
-        "1 validation error for WeatherDataRecord\nweather_precip_prob\n…",
-        Some("`weather_precip_prob` cannot be read (str of size 3)"),
-    ),
-    (
-        "1 validation error for WeatherDataRecord\nweather_ghi\n…",
-        Some("`weather_ghi` cannot be read (str of size 3000)"),
-    ),
-];
-
-/// As [`BRIGHTSKY`].
-const OPENMETEO: [(&str, Option<&str>); 14] = [
-    (
-        "Open-Meteo schema change. `hourly` expected to be part of Open-Meteo data: {}.",
-        Some(
-            "Open-Meteo schema change. `hourly` expected to be part of Open-Meteo data: dict of size 0.",
-        ),
-    ),
-    (
-        "Open-Meteo schema change. `hourly` expected to be part of Open-Meteo data: [].",
-        Some(
-            "Open-Meteo schema change. `hourly` expected to be part of Open-Meteo data: list of size 0.",
-        ),
-    ),
-    (
-        "Date string bad does not match any known formats.",
-        Some("The time cannot be read (str of size 3)"),
-    ),
-    (
-        "1 validation error for WeatherDataRecord\nweather_temp_air\n…",
-        Some("`weather_temp_air` cannot be read (str of size 3)"),
-    ),
-    (
-        "1 validation error for WeatherDataRecord\nweather_relative_humidity\n…",
-        Some("`weather_relative_humidity` cannot be read (str of size 3)"),
-    ),
-    (
-        "1 validation error for WeatherDataRecord\nweather_precip_amt\n…",
-        Some("`weather_precip_amt` cannot be read (str of size 3)"),
-    ),
-    (
-        "1 validation error for WeatherDataRecord\nweather_total_clouds\n…",
-        Some("`weather_total_clouds` cannot be read (str of size 3)"),
-    ),
-    (
-        "1 validation error for WeatherDataRecord\nweather_pressure\n…",
-        Some("`weather_pressure` cannot be read (str of size 3)"),
-    ),
-    (
-        "1 validation error for WeatherDataRecord\nweather_wind_speed\n…",
-        Some("`weather_wind_speed` cannot be read (str of size 3)"),
-    ),
-    (
-        "1 validation error for WeatherDataRecord\nweather_wind_direction\n…",
-        Some("`weather_wind_direction` cannot be read (str of size 3)"),
-    ),
-    (
-        "1 validation error for WeatherDataRecord\nweather_dew_point\n…",
-        Some("`weather_dew_point` cannot be read (str of size 3)"),
-    ),
-    (
-        "1 validation error for WeatherDataRecord\nweather_feels_like\n…",
-        Some("`weather_feels_like` cannot be read (str of size 3)"),
-    ),
-    (
-        "1 validation error for WeatherDataRecord\nweather_precip_prob\n…",
-        Some("`weather_precip_prob` cannot be read (str of size 3)"),
-    ),
-    (
-        "1 validation error for WeatherDataRecord\nweather_visibility\n…",
-        Some("`weather_visibility` cannot be read (str of size 3)"),
-    ),
-];
-
-/// As [`BRIGHTSKY`].
-const CLEAROUTSIDE: [(&str, Option<&str>); 8] = [
-    (
-        "Clearoutside schema change. Could not get '<h2>Generated:', got None from b''.",
-        Some("Clearoutside schema change. Could not get '<h2>Generated:', got None from 0 bytes."),
-    ),
-    (
-        "Clearoutside schema change. Could not extract forecast start and end dates from <h2>Generated: 26/10/24 16:27:13. Next: 26/10/24 to 01/11/24. Timezone: UTC+2.00</h2>.",
-        Some(
-            "Clearoutside schema change. Could not extract forecast start and end dates from a heading of 76 characters.",
-        ),
-    ),
-    (
-        "Clearoutside schema change. Unexpected detail name 'Satellite'.",
-        Some("Clearoutside schema change. Unexpected detail name at index 4 (9 characters)."),
-    ),
-    (
-        "Clearoutside schema change. Unexpected detail name 'Clouds'.",
-        Some("Clearoutside schema change. Unexpected detail name at index 0 (6 characters)."),
-    ),
-    (
-        "Clearoutside schema change. Unexpected detail name 'Temp'.",
-        Some("Clearoutside schema change. Unexpected detail name at index 12 (4 characters)."),
-    ),
-    (
-        "Clearoutside schema change. Unexpected detail name 'Humidity'.",
-        Some("Clearoutside schema change. Unexpected detail name at index 15 (8 characters)."),
-    ),
-    (
-        "Clearoutside schema change. Could not get '<h2>Generated:', got None from b'<html>maintenance</html>'.",
-        Some("Clearoutside schema change. Could not get '<h2>Generated:', got None from 24 bytes."),
-    ),
-    (
-        "'Satellite'",
-        Some("'unexpected detail at index 4 (9 characters)'"),
-    ),
-];
-
-fn replay(name: &str, id: &str, own: &[(&str, Option<&str>)]) -> Result<(), Error> {
+fn replay(name: &str, id: &str) -> Result<(), Error> {
     let mut report = Report::new();
-    for call in &Case::load(name)?.own_messages(own)?.calls {
+    for call in &Case::load(name)?.calls {
         assert_eq!(id, call.arg("name")?.as_str()?);
         let ctx = Context::new(
             TzSource::Bundled,
@@ -386,7 +220,6 @@ fn brightsky() -> Result<(), Error> {
     replay(
         "weather/brightsky/update_data",
         weatherbrightsky::PROVIDER_ID,
-        &BRIGHTSKY,
     )
 }
 #[test]
@@ -394,7 +227,6 @@ fn openmeteo() -> Result<(), Error> {
     replay(
         "weather/openmeteo/update_data",
         weatheropenmeteo::PROVIDER_ID,
-        &OPENMETEO,
     )
 }
 #[test]
@@ -402,6 +234,5 @@ fn clearoutside() -> Result<(), Error> {
     replay(
         "weather/clearoutside/update_data",
         weatherclearoutside::PROVIDER_ID,
-        &CLEAROUTSIDE,
     )
 }

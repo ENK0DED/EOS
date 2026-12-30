@@ -100,11 +100,6 @@ impl Response {
                 self.status_code, self.reason, self.url
             ),
         )
-        .telling(format!(
-            "{} {kind} Error for url: {}",
-            self.status_code,
-            eos_log::address(&self.url)
-        ))
         .with_response(self.clone()))
     }
 

@@ -313,45 +313,9 @@ fn replay(call: &Call, config: &G) -> Result<G, Error> {
     ]))
 }
 
-/// The reference quotes the damaged entries, this port names position and kind.
-const DVHUBONLINE: [(&str, Option<&str>); 6] = [
-    (
-        "Skipping malformed dvhub.online price entry None: 'NoneType' object is not subscriptable",
-        Some(
-            "Skipping malformed dvhub.online price entry at index 0 (NoneType): TypeError: 'NoneType' object is not subscriptable",
-        ),
-    ),
-    (
-        "Skipping malformed dvhub.online price entry []: list indices must be integers or slices, not str",
-        Some(
-            "Skipping malformed dvhub.online price entry at index 1 (list of size 0): TypeError: list indices must be integers or slices, not str",
-        ),
-    ),
-    (
-        "Skipping malformed dvhub.online price entry {}: 'ts'",
-        Some(
-            "Skipping malformed dvhub.online price entry at index 2 (dict of size 0): KeyError: 'ts'",
-        ),
-    ),
-    (
-        "Skipping malformed dvhub.online price entry {'ts': 'bad', 'price': 2}: Date string bad does not match any known formats.",
-        Some("Skipping malformed dvhub.online price entry at index 3 (dict of size 2): ValueError"),
-    ),
-    (
-        "Skipping malformed dvhub.online price entry {'ts': 1733785200, 'price': 'bad'}: could not convert string to float: 'bad'",
-        Some("Skipping malformed dvhub.online price entry at index 4 (dict of size 2): ValueError"),
-    ),
-    (
-        "Skipping malformed dvhub.online price entry {'ts': 1733787000, 'price': None}: float() argument must be a string or a real number, not 'NoneType'",
-        Some(
-            "Skipping malformed dvhub.online price entry: 6 in this answer, the first 5 are named above.",
-        ),
-    ),
-];
-
-fn check(path: &str, own: &[(&str, Option<&str>)]) -> Result<(), Error> {
+fn check(path: &str) -> Result<(), Error> {
     let mut report = Report::new();
-    for call in &Case::load(path)?.own_messages(own)?.calls {
+    for call in &Case::load(path)?.calls {
         let setup = call.arg("setup")?;
         let clock = Clock::Frozen(setup.get("now")?.as_i64()? * 1_000_000);
         let ctx = Context::new(TzSource::Bundled, Environ::tz("UTC"), clock);
@@ -370,29 +334,25 @@ fn check(path: &str, own: &[(&str, Option<&str>)]) -> Result<(), Error> {
 
 #[test]
 fn fees() -> Result<(), Error> {
-    check("tarifffeed/fee/update_data", &[])
+    check("tarifffeed/fee/update_data")
 }
 #[test]
 fn fixed() -> Result<(), Error> {
-    check("tarifffeed/fixed/update_data", &[])
+    check("tarifffeed/fixed/update_data")
 }
 #[test]
 fn dvhubonline() -> Result<(), Error> {
-    check("tarifffeed/dvhubonline/update_data", &DVHUBONLINE)
+    check("tarifffeed/dvhubonline/update_data")
 }
 #[test]
 fn akkudoktor() -> Result<(), Error> {
-    let own = [(
-        "Date string bad does not match any known formats.",
-        Some("`start` cannot be read (str of size 3)"),
-    )];
-    check("tarifffeed/akkudoktor/update_data", &own)
+    check("tarifffeed/akkudoktor/update_data")
 }
 #[test]
 fn tibber() -> Result<(), Error> {
-    check("tarifffeed/tibber/update_data", &[])
+    check("tarifffeed/tibber/update_data")
 }
 #[test]
 fn energycharts() -> Result<(), Error> {
-    check("tarifffeed/energycharts/update_data", &[])
+    check("tarifffeed/energycharts/update_data")
 }

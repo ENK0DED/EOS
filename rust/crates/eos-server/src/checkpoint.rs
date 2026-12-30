@@ -41,13 +41,14 @@ pub(crate) enum Part {
 }
 
 /// The result of a save.
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq)]
 pub(crate) enum Saved {
     /// The file holds the offered state, or there was nothing to save.
     Done,
     /// The file was edited and is kept.
     Edited,
-    Failed,
+    /// Why the file does not hold it.
+    Failed(String),
 }
 
 #[derive(Default)]
@@ -310,15 +311,16 @@ impl Checkpoint {
                     Part::Measurements => now.measurements,
                 })
                 .await;
+            let stopped = || Saved::Failed("The service is not running".into());
             let Some(installed) = self.0.installed.get() else {
-                return Saved::Failed;
+                return stopped();
             };
             let checkpoint = self.clone();
             match installed.state.run(move || checkpoint.write(part)).await {
                 Some(Some(saved)) => return saved,
                 // Taken back meanwhile.
                 Some(None) => {}
-                None => return Saved::Failed,
+                None => return stopped(),
             }
         }
     }
@@ -349,7 +351,7 @@ impl Checkpoint {
                         }
                         Ok(Autosaved::Nothing) => Saved::Done,
                         Ok(Autosaved::Edited) => Saved::Edited,
-                        Err(_) => Saved::Failed,
+                        Err(e) => Saved::Failed(e.to_string()),
                     }
                 }
             },
@@ -358,11 +360,12 @@ impl Checkpoint {
                 Offered::Nothing => Saved::Done,
                 Offered::Unsaved(save) => {
                     during_write();
-                    if save.write().is_ok() {
-                        offer.stored = offer.measurements.written();
-                        Saved::Done
-                    } else {
-                        Saved::Failed
+                    match save.write() {
+                        Ok(_) => {
+                            offer.stored = offer.measurements.written();
+                            Saved::Done
+                        }
+                        Err(e) => Saved::Failed(e.to_string()),
                     }
                 }
             },

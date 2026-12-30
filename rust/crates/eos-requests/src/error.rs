@@ -179,7 +179,6 @@ impl Class {
 pub struct Error {
     class: Class,
     message: String,
-    told: Option<String>,
     response: Option<Box<Response>>,
 }
 
@@ -193,16 +192,8 @@ impl Error {
         Self {
             class,
             message: message.into(),
-            told: None,
             response: None,
         }
-    }
-
-    /// The same error with the text of [`Error::told`].
-    #[must_use]
-    pub(crate) fn telling(mut self, told: impl Into<String>) -> Self {
-        self.told = Some(told.into());
-        self
     }
 
     /// The typed refusal of an input whose answer the port does not reproduce.
@@ -228,29 +219,6 @@ impl Error {
     #[must_use]
     pub fn message(&self) -> &str {
         &self.message
-    }
-
-    /// What a log or a report says of the error. `str(error)` quotes the URL, the header it
-    /// refuses and what the server sent. This text names the server by its address only.
-    #[must_use]
-    pub fn told(&self) -> &str {
-        if let Some(told) = &self.told {
-            return told;
-        }
-        match self.class {
-            // The texts of these classes hold hosts, numbers and errors of the system.
-            Class::ConnectionError
-            | Class::SslError
-            | Class::Timeout
-            | Class::ConnectTimeout
-            | Class::ReadTimeout
-            | Class::TimeoutError
-            | Class::TooManyRedirects
-            | Class::JsonDecodeError
-            | Class::UnicodeDecodeError
-            | Class::RemoteDisconnected => &self.message,
-            _ => self.class.name(),
-        }
     }
 
     /// `error.response`: the response of an `HTTPError` or `TooManyRedirects`.

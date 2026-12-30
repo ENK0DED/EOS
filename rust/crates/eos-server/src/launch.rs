@@ -12,7 +12,7 @@ use eos_http::{
     eosredirect::SettingsSource,
     healthcheck,
     lifespan::{self, Lifespan},
-    log::Level,
+    log::{Level, LogRecord, LogSink},
     parity::{self, Pins, SetUp},
     retention::MonotonicClock,
     wire::{self, ServerConfig},
@@ -174,8 +174,13 @@ async fn serve(args: CliArgs, unknown: Vec<String>, offline: bool) -> io::Result
     )
     .await?;
     if !unknown.is_empty() {
-        // Without their text, which can be anything.
-        log.event(Level::Warning, "Unknown command line arguments ignored.");
+        log.log(LogRecord::loguru(
+            Level::Warning,
+            &format!(
+                "Unknown command line arguments ignored: {}",
+                unknown.join(" ")
+            ),
+        ));
     }
     let initial = settings.borrow().clone();
     let host = if offline {
@@ -288,14 +293,11 @@ impl Server {
         app: App,
         listen: impl Future<Output = io::Result<(Vec<TcpListener>, ServerConfig)>>,
     ) -> io::Result<()> {
-        let log = self.log.clone();
         let started = lifespan::startup(&self.life, self.clock, self.log, self.pins.as_ref())
             .await
             .map_err(|e| fail(e.str()))?;
         // Announce the server in the background. A failure is only logged.
-        let announcement = self
-            .announce
-            .and_then(|settings| mdns::start::<eos_mdns::Sockets>(settings, log));
+        let announcement = self.announce.and_then(mdns::start::<eos_mdns::Sockets>);
         let scheduler = Arc::new(started.manager.clone());
         let monitor = &self.owner.monitor;
         monitor.scheduler(&scheduler);

@@ -167,8 +167,7 @@ fn fetch(
         get(transport, &url, &args, inputs.wait, |attempt, error| {
             eos_log::warning!(
                 "prediction.elecpricesmard",
-                "SMARD request attempt {attempt}/3 failed for {}: {error}",
-                eos_log::address(&url)
+                "SMARD request attempt {attempt}/3 failed for {url}: {error}"
             );
         })
     };

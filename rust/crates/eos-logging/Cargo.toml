@@ -13,13 +13,11 @@ workspace = true
 
 [dependencies]
 eos-log.workspace = true
-eos-cache.workspace = true
 eos-commonsettings.workspace = true
 eos-config.workspace = true
 eos-core.workspace = true
 eos-coremodel.workspace = true
 eos-http.workspace = true
-eos-providersettings.workspace = true
 eos-pydantic.workspace = true
 eos-time.workspace = true
 regex.workspace = true

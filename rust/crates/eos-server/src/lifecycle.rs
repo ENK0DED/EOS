@@ -15,7 +15,7 @@ use eos_config::config::ConfigEos;
 use eos_http::{
     eosredirect::{self, ServerSettings},
     lifespan::{LIFESPAN_JOBS, Lifespan},
-    log::Level,
+    log::{Level, LogRecord, LogSink},
     retention::{Condition, JobFn, PyException},
 };
 use eos_logging::Logger;
@@ -223,7 +223,7 @@ impl Saver {
                     );
                     Ok(())
                 }
-                Saved::Failed => Err(failed("The state could not be saved")),
+                Saved::Failed(reason) => Err(failed(reason)),
             }
         }
     }
@@ -301,14 +301,14 @@ impl Saver {
         save: impl Future<Output = Result<(), PyException>>,
         [failure, late]: [&'static str; 2],
     ) {
-        let message = match tokio::time::timeout(limit, save).await {
+        let record = match tokio::time::timeout(limit, save).await {
             Ok(Ok(())) => None,
-            Ok(Err(_)) => Some(failure),
-            Err(_) => Some(late),
+            Ok(Err(e)) => Some(LogRecord::exception_while(failure, &e.class, &e.str())),
+            Err(_) => Some(LogRecord::loguru(Level::Error, late)),
         };
-        self.owner.monitor.saved(part, message.is_none());
-        if let Some(message) = message {
-            self.log.event(Level::Error, message);
+        self.owner.monitor.saved(part, record.is_none());
+        if let Some(record) = record {
+            self.log.log(record);
         }
     }
 

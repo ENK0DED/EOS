@@ -1,6 +1,5 @@
 //! prediction/pvforecastsolcast.py. Solcast rooftop forecasts.
 use super::*;
-use eos_data::foreign::Skipped;
 use eos_numeric::py;
 use eos_requests::{Transport, url::quote};
 use eos_time::{datetime::Units, timedelta::Num};
@@ -48,7 +47,7 @@ pub fn period_minutes(s: &str) -> Result<i64> {
     Ok(if digits { 0 } else { hours })
 }
 /// Extract an interval start and its rounded watts. Skip missing or invalid dates.
-fn parse_row(index: usize, row: &Value, skipped: &mut Skipped) -> Result<Option<(DateTime, f64)>> {
+fn parse_row(row: &Value) -> Result<Option<(DateTime, f64)>> {
     let mut estimate = field(row, "pv_estimate");
     if matches!(estimate, Value::None) {
         estimate = field(row, "pv_estimate_period")
@@ -60,7 +59,12 @@ fn parse_row(index: usize, row: &Value, skipped: &mut Skipped) -> Result<Option<
     let end = match date(stamp, None) {
         Ok(end) => end,
         Err(e) => {
-            skipped.entry(index, stamp, &e);
+            eos_log::warning!(
+                MODULE,
+                "Solcast: skipping unparseable period_end {}: {}",
+                stamp.repr(),
+                e.py_str()
+            );
             return Ok(None);
         }
     };
@@ -78,24 +82,15 @@ fn parse_row(index: usize, row: &Value, skipped: &mut Skipped) -> Result<Option<
     };
     Ok(Some((dt, py::round_digits(power(estimate)? * 1000., 1))))
 }
-/// The damaged entries of one answer.
-fn skipped() -> Skipped {
-    Skipped::new(
-        eos_log::Level::Warning,
-        MODULE,
-        "Solcast: skipping unparseable period_end",
-    )
-}
 /// _extract_values: the start and the mean power of each forecast entry.
-fn extract_values(body: &Value, mut skipped: Skipped) -> Result<Vec<(DateTime, f64)>> {
+fn extract_values(body: &Value) -> Result<Vec<(DateTime, f64)>> {
     let entries = field(body, "forecasts");
     if !truth(entries) {
         return Ok(vec![]);
     }
     rows(entries)?
         .iter()
-        .enumerate()
-        .filter_map(|(index, row)| parse_row(index, row, &mut skipped).transpose())
+        .filter_map(|row| parse_row(row).transpose())
         .collect()
 }
 /// Fetch the site's 72 hour forecast.
@@ -139,7 +134,7 @@ pub fn forecast(i: &SolcastInputs<'_>, t: &dyn Transport) -> Result<Value> {
         },
     )?;
     let answer = response.json().map_err(http_error)?;
-    if extract_values(&answer, skipped())?.is_empty() {
+    if extract_values(&answer)?.is_empty() {
         return Err(DataError::value(
             "The answer of the Solcast API holds no PV forecast values.",
         ));
@@ -149,7 +144,7 @@ pub fn forecast(i: &SolcastInputs<'_>, t: &dyn Transport) -> Result<Value> {
 
 /// Apply a cached or freshly fetched response, whose damaged entries [`forecast`] named. A failed conversion writes nothing.
 pub fn apply(seq: &mut DataSequence, body: &Value) -> Result<()> {
-    for (dt, w) in extract_values(body, skipped().read_before())? {
+    for (dt, w) in extract_values(body)? {
         write(seq, &dt, w, w)?
     }
     Ok(())

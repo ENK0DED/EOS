@@ -1,5 +1,4 @@
 //! Loguru record construction and JSON serialization for core/logging.py.
-//! Reduce untrusted events to known labels before creating *any* record fields.
 
 use std::borrow::Cow;
 use std::panic::Location;
@@ -18,71 +17,16 @@ use eos_time::tz::TzArg;
 use crate::Error;
 use crate::privacy::Known;
 
-pub(crate) fn exception_summary(class: &str) -> &'static str {
-    match class {
-        "RequestValidationError" => "Request validation failed",
-        "ResponseValidationError" => "Response validation failed",
-        "EOSProblem" => "EOS request failed",
-        "HTTPException" => "HTTP request failed",
-        _ => "Unhandled application exception",
-    }
-}
-
-pub(crate) fn http_summary(record: &LogRecord) -> (&'static str, Cow<'static, str>) {
-    let source = match record.logger {
-        "uvicorn.access" => return ("uvicorn.access", access(&record.message)),
-        "uvicorn.error" => "uvicorn.error",
-        "asyncio" => "asyncio",
-        _ => "loguru",
-    };
-    let message = if record.message.starts_with("RetentionManager:") {
-        if record.exception.is_some() {
-            "Retention job failed"
-        } else {
-            "Retention manager activity"
+/// The logger and the text of a message of the HTTP layer. A traceback is not written: its
+/// last line, the class and the text of the exception, follows a message without that text.
+pub(crate) fn http_message(record: &LogRecord) -> (&'static str, Cow<'_, str>) {
+    let message = match &record.exception {
+        Some((class, text)) if !record.message.contains(text.as_str()) => {
+            Cow::Owned(format!("{}\n{class}: {text}", record.message.trim_end()))
         }
-    } else if let Some((class, _)) = &record.exception {
-        exception_summary(class)
-    } else {
-        [
-            "Selected prediction provider failed",
-            "Forced update of disabled prediction provider failed",
-            "Optimization notification failed.",
-            "Optimization notification queue unavailable",
-            "Optimization notification works again.",
-            "Waiting for application startup.",
-            "Application startup complete.",
-            "Application startup failed. Exiting.",
-            "Waiting for application shutdown.",
-            "Application shutdown complete.",
-            "Application shutdown failed. Exiting.",
-            "Invalid HTTP request received.",
-            "Unsupported upgrade request.",
-        ]
-        .into_iter()
-        .find(|&label| label == record.message)
-        .unwrap_or("HTTP server event")
+        _ => Cow::Borrowed(record.message.as_str()),
     };
-    (source, Cow::Borrowed(message))
-}
-
-// wire::access_line includes the forwarded host, path and raw query. Keep only
-// an ordinary HTTP verb and the final numeric response status.
-fn access(line: &str) -> Cow<'static, str> {
-    let method = line
-        .split_once(" - \"")
-        .and_then(|(_, rest)| rest.split_once(' '))
-        .map(|(verb, _)| verb);
-    let status = line
-        .rsplit_once("\" ")
-        .and_then(|(_, s)| s.parse::<u16>().ok());
-    match (method, status) {
-        (
-            Some(verb @ ("GET" | "HEAD" | "POST" | "PUT" | "DELETE" | "OPTIONS" | "PATCH")),
-            Some(code @ 100..=599),
-        ) => Cow::Owned(format!("{verb} request - HTTP {code}")),
-        _ => Cow::Borrowed("HTTP request"),
-    }
+    (record.logger, message)
 }
 
 pub(crate) fn level_name(level: Level) -> &'static str {
@@ -94,7 +38,7 @@ pub(crate) fn level_name(level: Level) -> &'static str {
     }
 }
 
-/// The record as the outputs get it: without what is private, and of a bounded length.
+/// The record as the outputs get it: without secrets, and of a bounded length.
 pub(crate) fn for_outputs(mut record: Record, known: &Known) -> Record {
     record.message = known.clean(&record.message);
     record.template.clone_from(&record.message);

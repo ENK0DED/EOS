@@ -3,7 +3,7 @@ use super::*;
 use eos_data::timestamp::Bound;
 use eos_numeric::py;
 use eos_pydantic::schema::{FieldValidatorFn, ModelBuilder, ModelClass};
-use eos_requests::{Arguments, ParamValue, Params, Transport};
+use eos_requests::{Arguments, ParamValue, Params, Seconds, Timeout, Transport};
 use eos_time::datetimeutil::compare_datetimes;
 use std::sync::Arc;
 /// PVForecastAkkudoktor.provider_id.
@@ -262,18 +262,32 @@ pub fn forecast(i: &AkkudoktorInputs<'_>, t: &dyn Transport) -> Result<Value> {
     let mut combined = vec![];
     let mut row_count = 0;
     for plane in planes {
-        let response = request(
-            t,
-            &plane_url(i, plane)?,
-            &[
-                ("Accept", "application/json"),
-                ("Cache-Control", "no-cache"),
-                ("Pragma", "no-cache"),
-            ],
-            10,
-            None,
-            None,
-        )?;
+        let headers = [
+            ("Accept", "application/json"),
+            ("Cache-Control", "no-cache"),
+            ("Pragma", "no-cache"),
+        ];
+        let arguments = Arguments {
+            headers: Some(
+                headers
+                    .map(|(name, value)| (name.into(), Some(value.into())))
+                    .into(),
+            ),
+            timeout: Timeout::both(Seconds::Int(10)),
+            ..Arguments::default()
+        };
+        let response =
+            eos_requests::get(t, &plane_url(i, plane)?, &arguments).map_err(http_error)?;
+        for (name, value) in [
+            ("URL", response.request.url.clone()),
+            ("Headers", response.request.headers.repr()),
+            ("Status", response.status_code.to_string()),
+            ("Response headers", response.headers.repr()),
+        ] {
+            eos_log::info!(MODULE, "[PVForecastAkkudoktor] {name}: {value}");
+        }
+        response.raise_for_status().map_err(http_error)?;
+        check_body(&response.content)?;
         let Value::Model(mut model) = parse(&response.content)? else {
             return Err(limit());
         };
@@ -340,13 +354,8 @@ pub fn apply(seq: &mut DataSequence, i: &AkkudoktorInputs<'_>, data: &Value) -> 
     let zone = i.site.zone;
     let answer = text(field(data, "meta"), "timezone");
     if zone != Some(answer) {
-        // The name of a zone is told, any other text is not.
-        let answer = match i.start.in_timezone(&TzArg::Name(answer.into())) {
-            Ok(_) => format!("'{answer}'"),
-            Err(_) => format!("({})", kind(&answer.into())),
-        };
         return Err(schema_change(format!(
-            "Configured timezone '{}' does not match Akkudoktor timezone {answer}.",
+            "Configured timezone '{}' does not match Akkudoktor timezone '{answer}'.",
             zone.unwrap_or("None")
         )));
     }
@@ -404,9 +413,10 @@ pub fn apply(seq: &mut DataSequence, i: &AkkudoktorInputs<'_>, data: &Value) -> 
     let hours = seq.db_count_records()?;
     if (hours as i64) < count {
         return Err(DataError::value(format!(
-            "The forecast must cover at least {count} hours, but only {} hours starting from {} were predicted.",
+            "The forecast must cover at least {count} hours, but only {} hours starting from {} were predicted.\n{}",
             hours,
-            i.start.str()?
+            i.start.str()?,
+            data.str()
         )));
     }
     Ok(())

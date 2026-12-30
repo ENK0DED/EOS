@@ -45,8 +45,7 @@ impl Kind {
 pub struct Diagnostic {
     /// Its kind.
     pub kind: Kind,
-    /// The message of the reference. It names entities, and has only the plain words of an
-    /// answer of a service.
+    /// The message of the reference. It names entities and quotes answers.
     pub message: String,
 }
 

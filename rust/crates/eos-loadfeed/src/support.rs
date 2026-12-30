@@ -166,7 +166,7 @@ pub fn request_logged(
         if !e.is_instance("RequestException") {
             return http_error(e);
         }
-        eos_log::error!(failure.module, "{}: {}", failure.message, e.told());
+        eos_log::error!(failure.module, "{}: {}", failure.message, e.message());
         DataError::runtime(failure.error)
     })
 }
@@ -199,9 +199,9 @@ fn send(
     check_body(&response.content)?;
     Ok(response)
 }
-/// The error of a request, including JSONDecodeError, without what the server said.
+/// The error of a request, including JSONDecodeError.
 pub fn http_error(e: eos_requests::Error) -> DataError {
-    DataError::new(e.class().name(), e.told())
+    DataError::new(e.class().name(), e.message())
 }
 /// The schema error format of _validate_data, with a final newline only for Akkudoktor.
 pub fn validate(class: &Arc<ModelClass>, body: &[u8], trailing: bool) -> Result<Value> {
@@ -228,7 +228,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_token_with_a_line_break_is_not_logged() {
+    fn a_header_with_a_line_break_is_refused() {
         let transport = eos_requests::Fixtures::from_json("[]").unwrap();
         let failure = Failure {
             module: "prediction.loadvrm",
@@ -251,7 +251,7 @@ mod tests {
         assert_eq!(
             logged[0].message,
             "Failed to fetch: Invalid leading whitespace, reserved character(s), or return \
-             character(s) in the value of a header"
+             character(s) in header value: 'Bearer first\\nsecond'"
         );
     }
 

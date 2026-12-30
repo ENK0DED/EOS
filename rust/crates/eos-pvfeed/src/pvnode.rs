@@ -1,6 +1,5 @@
 //! prediction/pvforecastpvnode.py. Saved sites and inline geometry.
 use super::*;
-use eos_data::foreign::Skipped;
 use eos_numeric::py;
 use eos_pydantic::value::Dict;
 use eos_requests::{Transport, url::quote};
@@ -47,20 +46,8 @@ pub fn inline_body(i: &PlaneInputs<'_>) -> Result<Value> {
         ("strings".into(), Value::List(strings)),
     ])))
 }
-/// The damaged entries of one answer.
-fn skipped() -> Skipped {
-    Skipped::new(
-        eos_log::Level::Warning,
-        MODULE,
-        "pvnode: skipping unparseable timestamp",
-    )
-}
 /// _extract_values. PVNode converts missing night readings to zero.
-fn extract_values(
-    body: &Value,
-    zone: Option<&str>,
-    mut skipped: Skipped,
-) -> Result<Vec<(DateTime, f64)>> {
+fn extract_values(body: &Value, zone: Option<&str>) -> Result<Vec<(DateTime, f64)>> {
     let tz = text(body, "timezone");
     if tz.len() > 256 {
         return Err(limit());
@@ -86,7 +73,7 @@ fn extract_values(
         v
     };
     let mut values = vec![];
-    for (index, row) in rows(array)?.iter().enumerate() {
+    for row in rows(array)? {
         let stamp = ["timestamp", "time", "ts", "ts_utc"]
             .iter()
             .map(|k| field(row, k))
@@ -102,7 +89,12 @@ fn extract_values(
             .map_or(Ok(0.), power)?;
         match wall_time(stamp, &tz) {
             Ok(dt) => values.push((dt, py::round_digits(watts, 1))),
-            Err(e) => skipped.entry(index, stamp, &e),
+            Err(e) => eos_log::warning!(
+                MODULE,
+                "pvnode: skipping unparseable timestamp {}: {}",
+                stamp.repr(),
+                e.py_str()
+            ),
         }
     }
     Ok(values)
@@ -151,7 +143,7 @@ pub fn forecast(i: &PlaneInputs<'_>, t: &dyn Transport) -> Result<Value> {
         },
     )?;
     let answer = response.json().map_err(http_error)?;
-    if extract_values(&answer, i.zone, skipped())?.is_empty() {
+    if extract_values(&answer, i.zone)?.is_empty() {
         return Err(DataError::value(
             "The answer of the pvnode API holds no PV forecast values.",
         ));
@@ -161,7 +153,7 @@ pub fn forecast(i: &PlaneInputs<'_>, t: &dyn Transport) -> Result<Value> {
 
 /// Apply a cached or freshly fetched site response, whose damaged entries [`forecast`] named.
 pub fn apply(seq: &mut DataSequence, body: &Value, zone: Option<&str>) -> Result<()> {
-    for (dt, w) in extract_values(body, zone, skipped().read_before())? {
+    for (dt, w) in extract_values(body, zone)? {
         write(seq, &dt, w, w)?
     }
     Ok(())

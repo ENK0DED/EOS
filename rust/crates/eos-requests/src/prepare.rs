@@ -244,9 +244,6 @@ fn check_header_validity(name: &str, value: &str) -> Result<()> {
                 eos_time::pystr::repr(part)
             ),
         )
-        .telling(format!(
-            "Invalid leading whitespace, reserved character(s), or return character(s) in the {kind} of a header"
-        ))
     };
     // `^[^:\s][^:\r\n]*\Z`.
     let mut chars = name.chars();

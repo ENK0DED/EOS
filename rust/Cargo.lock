@@ -667,14 +667,12 @@ version = "0.0.0"
 name = "eos-logging"
 version = "0.0.0"
 dependencies = [
- "eos-cache",
  "eos-commonsettings",
  "eos-config",
  "eos-core",
  "eos-coremodel",
  "eos-http",
  "eos-log",
- "eos-providersettings",
  "eos-pydantic",
  "eos-time",
  "regex",
@@ -1071,7 +1069,6 @@ version = "0.0.0"
 dependencies = [
  "base64",
  "eos-coremodel",
- "eos-log",
  "eos-numeric",
  "eos-parity",
  "eos-pydantic",

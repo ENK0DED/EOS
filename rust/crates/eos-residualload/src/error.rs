@@ -73,6 +73,6 @@ impl From<eos_elecprice::error::Error> for Error {
 
 impl From<eos_requests::error::Error> for Error {
     fn from(error: eos_requests::error::Error) -> Self {
-        Self::new(error.class_name(), error.told())
+        Self::new(error.class_name(), error.message())
     }
 }

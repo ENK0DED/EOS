@@ -7,7 +7,7 @@ use eos_adapter::Adapter;
 use eos_cache::coreabc::Registry;
 use eos_data::{measurement::Measurement, timestamp::parse_datetime};
 use eos_ems::{Services, Stage};
-use eos_http::log::{Level, MemoryLog};
+use eos_http::log::{Level, LogRecord, MemoryLog};
 use eos_prediction::Prediction;
 use eos_pydantic::value::{Dict, Value};
 use eos_requests::fixtures::{Fixture, Fixtures};
@@ -51,7 +51,8 @@ fn refresh_and_read_share_the_public_registry() {
         ),
         cache: Arc::new(Registry::new()),
         transport: transport.clone(),
-        notifications: Notifications::with_sender(log.clone(), monitor, |_| false).unwrap(),
+        notifications: Notifications::with_sender(log.clone(), monitor, |_| Err(String::new()))
+            .unwrap(),
         log: log.clone(),
         wait: |_| panic!("unexpected retry"),
     };
@@ -153,7 +154,7 @@ fn refresh_and_read_share_the_public_registry() {
             (
                 eos_log::Level::Error,
                 "adapter.homeassistant",
-                "Failed to read sensor.interval: Entity not found."
+                "Failed to read sensor.interval: {\"message\": \"Entity not found.\"}"
             ),
         ]
     );
@@ -169,7 +170,11 @@ fn notifications_report_each_failure_streak_once() {
         assert_eq!(r.headers[0].1, "application/json");
         let body: serde_json::Value = serde_json::from_slice(r.data.as_ref().unwrap()).unwrap();
         observed.send(body["event"].clone()).unwrap();
-        r.url.ends_with("/ok")
+        if r.url.ends_with("/ok") {
+            Ok(())
+        } else {
+            Err("HTTP Error 500: Oh".to_owned())
+        }
     })
     .unwrap();
     for suffix in ["fail", "fail", "ok", "ok"] {
@@ -188,8 +193,15 @@ fn notifications_report_each_failure_streak_once() {
         );
     }
     let entries = log.take();
+    let subject = "Optimization notification to https://example.invalid";
     assert_eq!(
-        entries.iter().map(|line| line.level).collect::<Vec<_>>(),
-        [Level::Warning, Level::Info]
+        entries,
+        [
+            LogRecord::loguru(
+                Level::Warning,
+                &format!("{subject}/fail failed: HTTP Error 500: Oh")
+            ),
+            LogRecord::loguru(Level::Info, &format!("{subject}/ok works again.")),
+        ]
     );
 }

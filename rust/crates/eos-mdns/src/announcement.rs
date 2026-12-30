@@ -40,10 +40,8 @@ pub enum Severity {
 pub struct Message {
     /// Its level.
     pub severity: Severity,
-    /// The message of the reference. It can name addresses, the host and folders.
+    /// The message of the reference.
     pub text: String,
-    /// The same without them.
-    pub summary: &'static str,
 }
 
 /// Takes the messages.
@@ -133,28 +131,20 @@ impl<N: Network> Announcement<N> {
     #[must_use]
     pub fn new(settings: Settings, log: Log) -> Option<Self> {
         let reason = if !settings.enabled {
-            Some((
-                "mDNS announcement is disabled (server.mdns_enabled).".to_owned(),
-                "mDNS announcement is disabled (server.mdns_enabled).",
-            ))
+            Some("mDNS announcement is disabled (server.mdns_enabled).".to_owned())
         } else if settings.mdns_host.is_none() && is_loopback_host(&settings.host) {
-            Some((
-                format!(
-                    "No mDNS announcement: EOS listens on the loopback address '{}' only, which \
+            Some(format!(
+                "No mDNS announcement: EOS listens on the loopback address '{}' only, which \
                      other hosts can not reach. Set server.mdns_host to announce an address.",
-                    settings.host
-                ),
-                "No mDNS announcement: EOS listens on a loopback address only, which other \
-                 hosts can not reach. Set server.mdns_host to announce an address.",
+                settings.host
             ))
         } else {
             None
         };
-        if let Some((text, summary)) = reason {
+        if let Some(text) = reason {
             log(&Message {
                 severity: Severity::Info,
                 text,
-                summary,
             });
             return None;
         }
@@ -209,24 +199,22 @@ impl<N: Network> Announcement<N> {
         }
     }
 
-    fn info(&self, text: String, summary: &'static str) {
+    fn info(&self, text: String) {
         (self.log)(&Message {
             severity: Severity::Info,
             text,
-            summary,
         });
     }
 
-    fn warn(&self, text: String, summary: &'static str) {
+    fn warn(&self, text: String) {
         (self.log)(&Message {
             severity: Severity::Warning,
             text,
-            summary,
         });
     }
 
     /// `_report`: a problem is a warning once, its repeats are for debugging only.
-    fn report(&mut self, text: String, summary: &'static str) {
+    fn report(&mut self, text: String) {
         let severity = if self.problem.as_ref() == Some(&text) {
             Severity::Debug
         } else {
@@ -235,19 +223,15 @@ impl<N: Network> Announcement<N> {
         (self.log)(&Message {
             severity,
             text: text.clone(),
-            summary,
         });
         self.problem = Some(text);
     }
 
     fn report_failure(&mut self, error: &str) {
-        self.report(
-            format!(
-                "EOS could not be announced via mDNS, EOS runs without it and tries again every \
+        self.report(format!(
+            "EOS could not be announced via mDNS, EOS runs without it and tries again every \
                  30 s: {error}"
-            ),
-            "EOS could not be announced via mDNS, EOS runs without it and tries again every 30 s.",
-        );
+        ));
     }
 
     /// `_refresh`: announce the service or its changed addresses; the time to the next check.
@@ -259,7 +243,7 @@ impl<N: Network> Announcement<N> {
                 "EOS has no network address anymore, it keeps the last mDNS announcement and \
                  checks again every 30 s."
             };
-            self.report(text.to_owned(), text);
+            self.report(text.to_owned());
             return RETRY_INTERVAL;
         }
         let done = match (&self.service, parsed(&addresses)) {
@@ -297,7 +281,7 @@ impl<N: Network> Announcement<N> {
             });
             let (id, messages) = read.await.map_err(io::Error::other)?;
             for text in messages {
-                self.warn(text, "The mDNS instance id can not be read or stored.");
+                self.warn(text);
             }
             id?
         };
@@ -318,15 +302,12 @@ impl<N: Network> Announcement<N> {
             self.network = None;
             return Err(error);
         }
-        self.info(
-            format!(
-                "EOS announced via mDNS as '{}' on {} port {}.",
-                service.name(),
-                joined(&service.addresses),
-                service.port
-            ),
-            "EOS announced via mDNS.",
-        );
+        self.info(format!(
+            "EOS announced via mDNS as '{}' on {} port {}.",
+            service.name(),
+            joined(&service.addresses),
+            service.port
+        ));
         self.service = Some(service);
         Ok(())
     }
@@ -348,10 +329,7 @@ impl<N: Network> Announcement<N> {
         network.update(&changed).await?;
         let text = joined(&changed.addresses);
         *service = changed;
-        self.info(
-            format!("mDNS announcement of EOS updated to {text}."),
-            "mDNS announcement of EOS updated.",
-        );
+        self.info(format!("mDNS announcement of EOS updated to {text}."));
         Ok(())
     }
 
@@ -366,15 +344,13 @@ impl<N: Network> Announcement<N> {
         let withdrawal = tokio::time::timeout(STOP_TIMEOUT, network.unregister(&service));
         let problem = match withdrawal.await {
             Ok(Ok(())) => {
-                let text = "mDNS announcement of EOS withdrawn.";
-                return self.info(text.to_owned(), text);
+                return self.info("mDNS announcement of EOS withdrawn.".to_owned());
             }
             Ok(Err(error)) => error.to_string(),
             Err(late) => late.to_string(),
         };
-        self.warn(
-            format!("mDNS announcement of EOS could not be withdrawn cleanly: {problem}"),
-            "mDNS announcement of EOS could not be withdrawn cleanly.",
-        );
+        self.warn(format!(
+            "mDNS announcement of EOS could not be withdrawn cleanly: {problem}"
+        ));
     }
 }

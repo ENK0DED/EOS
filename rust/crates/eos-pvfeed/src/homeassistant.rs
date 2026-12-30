@@ -1,6 +1,6 @@
 //! prediction/pvforecasthomeassistant.py. Entity state to AC power.
 use super::*;
-use eos_data::{foreign::Skipped, pyjson, timestamp::instant_us};
+use eos_data::{pyjson, timestamp::instant_us};
 use eos_numeric::py;
 use eos_requests::Transport;
 /// PVForecastHomeAssistant.provider_id.
@@ -89,16 +89,16 @@ pub fn parse(data: &Value, settings: &Value, zone: Option<&str>) -> Result<Vec<(
         let watts = pyjson::float(pyjson::item(entry, power_key)?)?;
         Ok((dt, py::round_digits(watts * factor, 2)))
     };
-    let mut skipped = Skipped::new(
-        eos_log::Level::Error,
-        MODULE,
-        "Skipping malformed forecast entry",
-    );
-    let mut read = |(index, entry): (usize, &Value)| {
+    let mut read = |entry: &Value| {
         match row(entry) {
             Ok(values) => parsed.push(values),
             Err(e) if e.is_value_error() || e.is_type_error() || e.is_key_error() => {
-                skipped.entry(index, entry, &e);
+                eos_log::error!(
+                    MODULE,
+                    "Skipping malformed forecast entry {}: {}",
+                    entry.repr(),
+                    e.py_str()
+                );
             }
             Err(e) => return Err(e),
         }
@@ -107,19 +107,13 @@ pub fn parse(data: &Value, settings: &Value, zone: Option<&str>) -> Result<Vec<(
     // Python iterates the keys of an object and the characters of a text. Neither is ever
     // an entry, so their number needs no limit.
     match forecast {
-        Value::Dict(object) => object
-            .iter()
-            .map(|(key, _)| key)
-            .enumerate()
-            .try_for_each(&mut read)?,
+        Value::Dict(object) => object.iter().map(|(key, _)| key).try_for_each(&mut read)?,
         Value::Str(text) => text
             .chars()
             .map(|c| Value::from(c.to_string()))
-            .enumerate()
-            .try_for_each(|(index, c)| read((index, &c)))?,
-        _ => rows(forecast)?.iter().enumerate().try_for_each(&mut read)?,
+            .try_for_each(|c| read(&c))?,
+        _ => rows(forecast)?.iter().try_for_each(&mut read)?,
     }
-    drop(skipped);
     if parsed.is_empty() {
         return Err(unusable(format!(
             "Entity '{entity}' attribute '{attr}' contained no usable forecast entries."

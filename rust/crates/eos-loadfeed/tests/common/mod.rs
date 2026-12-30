@@ -18,12 +18,8 @@ use eos_time::{
 use std::sync::Arc;
 
 pub fn replay(name: &str, run: impl Fn(&Call) -> G) {
-    replay_own(name, &[], run);
-}
-/// [`replay`] with the messages this port words differently on purpose.
-pub fn replay_own(name: &str, own: &[(&str, Option<&str>)], run: impl Fn(&Call) -> G) {
     let mut report = Report::new();
-    let case = Case::load(name).unwrap().own_messages(own).unwrap();
+    let case = Case::load(name).unwrap();
     for call in &case.calls {
         let ctx = call.args().get("ctx");
         let now = ctx.map_or(0, |v| v.get("now").unwrap().as_i64().unwrap());

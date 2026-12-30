@@ -15,11 +15,6 @@ LEFT_OUT: tuple[tuple[str, str], ...] = (
     # The parsers and conversions of times: they raise the same text, and their caller logs or
     # answers it.
     ("utils.datetimeutil", ""),
-    # The request of the remote service with the coordinates, and its headers.
-    ("prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] URL: "),
-    ("prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Headers: "),
-    ("prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Status: "),
-    ("prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Response headers: "),
 )
 
 

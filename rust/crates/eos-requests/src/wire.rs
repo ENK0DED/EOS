@@ -1537,16 +1537,10 @@ pub(crate) fn send(
     let address = &key as *const PoolKey as usize;
     let max_retries = |class: Class, reason: String| {
         let pool = key.describe();
-        // The names a certificate is valid for are those of the server.
-        let known = reason
-            .split("; certificate is only")
-            .next()
-            .unwrap_or_default();
         Error::new(
             class,
             format!("{pool}: Max retries exceeded with url: {target} (Caused by {reason})"),
         )
-        .telling(format!("{pool}: Max retries exceeded (Caused by {known})"))
     };
     let mut stream = match reused {
         Some(stream) => stream,
@@ -1677,8 +1671,7 @@ pub(crate) fn send(
         Err(HeadError::Sock(error)) => return Err(aborted(error.repr()?)),
         // The message is what the server sent instead of a status line.
         Err(HeadError::Http(class, message)) => {
-            return Err(aborted(HeadError::http_repr(class, &message))
-                .telling(format!("('Connection aborted.', {class})")));
+            return Err(aborted(HeadError::http_repr(class, &message)));
         }
     };
     let head_request = request.method == "HEAD";

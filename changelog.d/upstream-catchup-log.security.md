@@ -1,3 +1,2 @@
-**Private values in the log of Wattwerk.** Tokens, passwords, coordinates and the addresses of the
-household's own devices are replaced before a message is written. The names of devices, meters and
-entities stay.
+**Secrets in the log of Wattwerk.** Passwords, tokens and keys are replaced before a message is
+written. Everything else in the log reads as in EOS.

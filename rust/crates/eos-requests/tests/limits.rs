@@ -38,55 +38,6 @@ fn endless(head: &'static [u8], block: Vec<u8>, repeat: bool) -> (u16, JoinHandl
     (port, thread)
 }
 
-/// What the port tells of an error has no path, no phrase and no line of the server.
-#[test]
-fn what_an_error_tells_is_ours() {
-    let told = |head: &'static [u8], header: &str| {
-        let (port, thread) = endless(head, Vec::new(), false);
-        let arguments = Arguments {
-            timeout: Timeout::both(Seconds::Int(10)),
-            headers: Some(vec![("X-Key".into(), Some(header.into()))]),
-            ..Arguments::default()
-        };
-        let url = format!("http://ken:pw@127.0.0.1:{port}/private?key=secret");
-        let network = Network::new();
-        let error = eos_requests::get(&network, &url, &arguments)
-            .and_then(|answer| answer.raise_for_status().map(|()| answer))
-            .expect_err("a failure");
-        if header == "x" {
-            thread.join().expect("the server ends");
-        }
-        (error.told().replace(&port.to_string(), "PORT"), error)
-    };
-    let (text, error) = told(
-        b"HTTP/1.1 404 17 Bright Avenue\r\nContent-Length: 0\r\n\r\n",
-        "x",
-    );
-    assert_eq!(text, "404 Client Error for url: http://127.0.0.1:PORT");
-    assert!(error.message().contains("17 Bright Avenue"), "as requests");
-    assert_eq!(
-        told(b"17 Bright Avenue\r\n\r\n", "x").0,
-        "('Connection aborted.', BadStatusLine)"
-    );
-    assert_eq!(
-        told(b"", "secret\nvalue").0,
-        "Invalid leading whitespace, reserved character(s), or return character(s) in the value \
-         of a header"
-    );
-    let free = TcpListener::bind("127.0.0.1:0").expect("a port of 127.0.0.1");
-    let port = free.local_addr().expect("the bound address").port();
-    drop(free);
-    let error = eos_requests::get(
-        &Network::new(),
-        &format!("http://127.0.0.1:{port}/private?key=secret"),
-        &Arguments::default(),
-    )
-    .expect_err("nobody listens");
-    assert!(error.told().contains("Max retries exceeded (Caused by"));
-    assert!(!error.told().contains("private"), "{}", error.told());
-    assert!(error.message().contains("/private?key=secret"));
-}
-
 fn fails_beyond_the_limit(head: &'static [u8], block: Vec<u8>, repeat: bool) {
     let (port, thread) = endless(head, block, repeat);
     let arguments = Arguments {

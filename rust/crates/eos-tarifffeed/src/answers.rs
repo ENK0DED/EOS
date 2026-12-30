@@ -356,8 +356,8 @@ const TIBBER: &str = "prediction.elecpricetibber";
 /// # Errors
 ///
 /// `ValueError` with the text of the validation errors, or `Tibber GraphQL error: <the
-/// plain words of its messages, without the access `token`>` for an answer with errors.
-pub fn validate_tibber(content: &[u8], token: &str) -> Result<TibberResponse> {
+/// messages joined by "; ">` for an answer with errors.
+pub fn validate_tibber(content: &[u8]) -> Result<TibberResponse> {
     let instance = validate(tibber_class(), content, "Tibber", TIBBER)?;
     let errors = list(field(&instance, "errors"));
     if !errors.is_empty() {
@@ -366,10 +366,7 @@ pub fn validate_tibber(content: &[u8], token: &str) -> Result<TibberResponse> {
             .filter_map(sub_model)
             .map(|error| text(field(error, "message")))
             .collect();
-        let text = format!(
-            "Tibber GraphQL error: {}",
-            foreign::plain(&messages.join("; "), &[token])
-        );
+        let text = format!("Tibber GraphQL error: {}", messages.join("; "));
         eos_log::error!(TIBBER, "{text}");
         return Err(DataError::value(text));
     }

@@ -858,14 +858,13 @@ impl EnergyManagement {
                 "duration_s": eos_numeric::py::round_digits(seconds, 1)
             });
             let result = services.notify(url, &event);
-            let server = eos_log::address(url);
             match &result {
                 Err(e) if !self.notify_failing => self
                     .log
-                    .push(format!("Optimization notification to {server} failed: {e}")),
-                Ok(()) if self.notify_failing => self.log.push(format!(
-                    "Optimization notification to {server} works again."
-                )),
+                    .push(format!("Optimization notification to {url} failed: {e}")),
+                Ok(()) if self.notify_failing => self
+                    .log
+                    .push(format!("Optimization notification to {url} works again.")),
                 _ => {}
             }
             self.notify_failing = result.is_err();

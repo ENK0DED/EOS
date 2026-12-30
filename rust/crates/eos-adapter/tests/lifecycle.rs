@@ -459,7 +459,7 @@ fn dispatch_uses_the_active_row_and_instruction_per_resource() {
              set to unknown. Check the name in adapter.homeassistant.solution_entity_ids, unless \
              the value exists only at times, e.g. a PV charge limit.",
             "EOS parity: no network and no fixture for POST \
-             http://supervisor",
+             http://supervisor/core/api/states/sensor.eos_missing",
             "Failed to update sensor.eos_bat@slot: response"
         ]
     );
@@ -561,7 +561,7 @@ fn entity_conversion_and_reader_errors() {
             .read_measurement_value("b", None)
             .unwrap_err()
             .message,
-        "State of entity 'b' is not a number (str of size 7)."
+        "State 'playing' of entity 'b' is not a number."
     );
     assert_eq!(
         client.get_entity_state("c").unwrap_err().message,
@@ -624,9 +624,7 @@ fn node_failures_do_not_advance_the_timestamp_or_undo_acquisition() {
             failure("not allowed".into()),
         ),
         (500, "upstream", no_detail("upstream")),
-        (500, "{}", no_detail("…")),
-        (500, r#"{"password": "swordfish"}"#, no_detail("…")),
-        (500, "at 17 Bright%20Avenue", no_detail("at … …")),
+        (500, "{}", no_detail("{}")),
         (400, "[]", "'list' object has no attribute 'get'".into()),
     ] {
         let wire = Fixtures::new(vec![Fixture::reply("GET", GET, status, body.as_bytes())]);
@@ -820,8 +818,6 @@ fn excessive_setting_paths_are_rejected_before_io() {
 #[path = "../../eos-loadfeed/tests/common/mod.rs"]
 #[expect(dead_code, reason = "this replay has words of its own")]
 mod feed;
-#[path = "../../eos-pvfeed/tests/own/mod.rs"]
-mod own;
 
 #[test]
 fn recorded_pv_forecasts_through_the_adapter_reader() {
@@ -834,8 +830,7 @@ fn recorded_pv_forecasts_through_the_adapter_reader() {
     seams.prediction_provider_ids = Arc::new(feed::Ids(&[ID]));
     let classes = eos_providersettings::Classes::new(&seams);
     let class = classes.model("PVForecastCommonSettings").unwrap();
-    let own = &own::HOMEASSISTANT;
-    feed::replay_own("pvfeed/homeassistant/update_data", own, |call| {
+    feed::replay("pvfeed/homeassistant/update_data", |call| {
         let wire = feed::fixtures(call);
         let model = feed::settings(class, &feed::value(call.arg("settings").unwrap()));
         let settings = model.get("homeassistant").unwrap();

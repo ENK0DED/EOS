@@ -2,7 +2,6 @@
 //! feed-in tariff.
 
 use eos_data::DataError;
-use eos_data::foreign::Skipped;
 use eos_data::pyjson::{float, item};
 use eos_data::sequence::DataSequence;
 use eos_data::series::{Column, Series};
@@ -90,8 +89,7 @@ pub fn request_forecast(
         };
         if !shaped {
             return Err(DataError::value(format!(
-                "Unexpected dvhub.online price API response shape from {}",
-                eos_log::address(&url)
+                "Unexpected dvhub.online price API response shape from {url}"
             )));
         }
         Ok(data)
@@ -132,12 +130,7 @@ pub fn parse_data(data: &Value, horizon: &Horizon) -> Result<PriceSeries> {
         let start = datetime_of(&ts_input(item(entry, "ts")?), &zone)?;
         Ok((start, float(item(entry, "price")?)?))
     };
-    let mut skipped = Skipped::new(
-        eos_log::Level::Warning,
-        MODULE,
-        "Skipping malformed dvhub.online price entry",
-    );
-    for (index, entry) in entries.iter().enumerate() {
+    for entry in entries {
         match price_of(entry) {
             Ok((start, price_eur_per_mwh)) => {
                 series.set(start, price_eur_per_mwh / 1_000_000.0)?;
@@ -145,7 +138,12 @@ pub fn parse_data(data: &Value, horizon: &Horizon) -> Result<PriceSeries> {
             Err(error)
                 if error.is_value_error() || error.is_type_error() || error.is_key_error() =>
             {
-                skipped.entry(index, entry, &error);
+                eos_log::warning!(
+                    MODULE,
+                    "Skipping malformed dvhub.online price entry {}: {}",
+                    entry.str(),
+                    error.py_str()
+                );
             }
             Err(error) => return Err(error),
         }

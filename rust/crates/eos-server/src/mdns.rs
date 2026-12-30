@@ -5,8 +5,7 @@ use crate::{
     startup::EOS_VERSION,
 };
 use eos_config::config::ConfigEos;
-use eos_http::log::Level;
-use eos_logging::Logger;
+use eos_log::Level;
 use eos_mdns::{Announcement, Network, Settings, Severity};
 use eos_pydantic::value::Value;
 use std::sync::Arc;
@@ -42,16 +41,15 @@ pub(crate) struct Running {
     task: JoinHandle<()>,
 }
 
-/// Start the announcement, unless it is disabled or no other host could connect. The log gets
-/// the messages without addresses, the host name and folders.
-pub(crate) fn start<N: Network + 'static>(settings: Settings, log: Arc<Logger>) -> Option<Running> {
-    let log = move |message: &eos_mdns::Message| {
+/// Start the announcement, unless it is disabled or no other host could connect.
+pub(crate) fn start<N: Network + 'static>(settings: Settings) -> Option<Running> {
+    let log = |message: &eos_mdns::Message| {
         let level = match message.severity {
             Severity::Debug => Level::Debug,
             Severity::Info => Level::Info,
             Severity::Warning => Level::Warning,
         };
-        log.event(level, message.summary);
+        eos_log::log(level, "server.mdns", format_args!("{}", message.text));
     };
     let announcement = Announcement::<N>::new(settings, Arc::new(log))?;
     let (stop, stopped) = oneshot::channel::<()>();

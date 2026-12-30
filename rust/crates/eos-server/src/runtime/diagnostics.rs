@@ -4,7 +4,7 @@ use eos_diagnostics::{handle, output_folder, save_report};
 use eos_http::{
     app::HandlerResult,
     eosroutes::RouteRow,
-    log::Level,
+    log::{Level, LogRecord, LogSink},
     problem::{Exception, Raised},
     request::Request,
 };
@@ -43,9 +43,9 @@ impl Application {
                 self.log.ems_report(id);
                 Some(id.hyphenated())
             }
-            Err(_) => {
-                self.log
-                    .event(Level::Warning, "Could not save EMS diagnostic report");
+            Err(e) => {
+                let message = format!("Could not save EMS diagnostic report\n{e}");
+                self.log.log(LogRecord::loguru(Level::Warning, &message));
                 None
             }
         }

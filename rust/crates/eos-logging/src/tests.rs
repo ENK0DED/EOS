@@ -191,7 +191,7 @@ fn reconfigure_levels_directory_and_reset() {
 }
 
 #[test]
-fn sensitive_details_never_reach_the_sinks_or_readback() {
+fn every_output_and_the_readback_have_the_messages() {
     let world = support::World::new("log-readback");
     let config = config(&world);
     let console = Console::default();
@@ -206,20 +206,24 @@ fn sensitive_details_never_reach_the_sinks_or_readback() {
     }
     let app = App::new(log.clone());
     app.log.log(LogRecord::uvicorn_access(
-        r#"private:1 - "GET /private?token=private HTTP/1.1" 200"#,
+        r#"127.0.0.1:1 - "GET /v1/x?token=private HTTP/1.1" 200"#,
     ));
+    app.log.log(LogRecord::uvicorn_error(
+        "Exception in it\n",
+        "KeyError",
+        "'x'",
+    ));
+    app.log.exception("RequestValidationError", "Bad request");
     app.log
-        .log(LogRecord::uvicorn_error("private", "private", "private"));
-    app.log.exception("RequestValidationError", "private");
-    app.log.log(LogRecord::loguru(Level::Debug, "private"));
+        .log(LogRecord::loguru(Level::Debug, "token=private"));
     log.ems_diagnostics(&[
-        "Prediction update failed - phase test:\nhttps://example.org/private failed".into(),
+        "Prediction update failed - phase test:\nhttps://example.org/api/x failed".into(),
         "Adapter update failed: no answer".into(),
         "No recent state of charge of battery 'bat1'; planned as 0 %.".into(),
         "The thermal plan is valid for 900 s".into(),
         "Optimization notification to http://example.org works again.".into(),
     ]);
-    log.ems_error("private");
+    log.ems_error("OPTIMIZATION");
     app.log.log(LogRecord::loguru(
         Level::Error,
         "Selected prediction provider failed",
@@ -229,8 +233,8 @@ fn sensitive_details_never_reach_the_sinks_or_readback() {
         "Forced update of disabled prediction provider failed",
     ));
     eos_log::with_sink(Some(log.clone()), || {
-        eos_log::debug!("config.config", "private");
-        eos_log::info!("config.config", "private");
+        eos_log::debug!("config.config", "Config file found");
+        eos_log::info!("config.config", "api_key='private'");
         eos_log::warning!(
             "config.configmigrate",
             "The entity ids of 'old' have to be changed"
@@ -247,10 +251,14 @@ fn sensitive_details_never_reach_the_sinks_or_readback() {
     let returned = String::from_utf8(response.body).unwrap();
     for text in [console.text(), file.clone(), returned.clone()] {
         assert!(!text.contains("private"));
-        assert!(text.contains("GET request - HTTP 200"));
-        assert!(text.contains("Request validation failed"));
+        assert!(text.contains("GET /v1/x?token=*** HTTP/1.1"));
+        assert!(
+            text.contains("Exception in it\nKeyError: 'x'") || text.contains("it\\nKeyError: 'x'")
+        );
+        assert!(text.contains("Bad request"));
+        assert!(text.contains("Config file found"));
         assert!(text.contains("Prediction update failed"));
-        assert!(text.contains("https://example.org failed"));
+        assert!(text.contains("https://example.org/api/x failed"));
         assert!(text.contains("The thermal plan is valid for 900 s"));
         assert!(text.contains("Provider ElecPriceFixed fails on update"));
         assert!(text.contains("Selected prediction provider failed"));
@@ -264,7 +272,7 @@ fn sensitive_details_never_reach_the_sinks_or_readback() {
         .lines()
         .map(|line| serde_json::from_str(line).unwrap())
         .collect();
-    assert_eq!(records.len(), 16);
+    assert_eq!(records.len(), 18);
     assert_eq!(
         serde_json::from_str::<Vec<Json>>(&returned).unwrap(),
         records
@@ -301,7 +309,7 @@ fn sensitive_details_never_reach_the_sinks_or_readback() {
 
 /// The messages of the library crates, on the way through the process sink.
 #[test]
-fn no_output_shows_what_the_configuration_holds() {
+fn no_output_shows_a_secret_of_the_configuration() {
     let world = support::World::new("log-private");
     let mut config = config(&world);
     let console = Console::default();
@@ -317,13 +325,6 @@ fn no_output_shows_what_the_configuration_holds() {
         "adapter/homeassistant/token",
         "first-line\nsecond-line",
     );
-    for (key, value) in [("latitude", 48.137_154), ("longitude", 11.576_124)] {
-        config
-            .set_nested_value(&format!("general/{key}"), &Value::from(value))
-            .unwrap();
-    }
-    let base_url = "http://house.example.org:8123";
-    set(&mut config, "pvforecast/homeassistant/base_url", base_url);
     // The settings of the log are the same: the new values count all the same.
     logger.update(&config).unwrap();
     write("one: first-line\nsecond-line, 'first-line\\nsecond-line'");
@@ -332,38 +333,22 @@ fn no_output_shows_what_the_configuration_holds() {
     set(&mut config, "adapter/homeassistant/token", "another-token");
     logger.update(&config).unwrap();
     write("four: first-line\nsecond-line another-token");
-    // What the request for the PV entity logs without a connection.
-    write(
-        "six: HTTPConnectionPool(host='house.example.org', port=8123): Max retries exceeded \
-         (Caused by NameResolutionError(\"Failed to resolve 'house.example.org'\"))",
-    );
     // A long message is cut, and says so.
     write(&format!("five: {}another-token", "x ".repeat(600_000)));
 
     let file = fs::read_to_string(world.root.join("output/eos.log")).unwrap();
     let returned = String::from_utf8(get(&config, "/v1/logging/log").body).unwrap();
     for text in [console.text(), file, returned] {
-        for private in [
-            "first-line",
-            "second-line",
-            "pw@",
-            "/api",
-            "48.13",
-            "11.57",
-            "another-",
-            "house",
-            &world.text,
-        ] {
+        for private in ["first-line", "second-line", "pw@", "key=1", "another-"] {
             assert!(!text.contains(private), "{private}");
         }
         for kept in [
             "one: ***, '***",
-            "two: https://ha.local:8123 at ***, ***",
-            "three: <data>/measurement.json",
+            "two: https://eos:***@ha.local:8123/api?key=*** at 48.1372, 11.5761",
+            &format!("three: {}/measurement.json", world.text),
             "four: *** ***",
             "five: x x",
             "x ... (cut: ",
-            "six: HTTPConnectionPool(host='<host>', port=8123)",
         ] {
             assert!(text.contains(kept), "{kept}");
         }
@@ -376,14 +361,11 @@ fn environment_validation_and_unsafe_files() {
     let mut config = config(&world);
     let console = Console::default();
     assert_eq!(get(&config, "/v1/logging/log").status, 404);
-    console.logger(Some("private")).update(&config).unwrap();
-    assert!(!console.text().contains("private"));
+    console.logger(Some("loud")).update(&config).unwrap();
     for sink in ["console", "file"] {
-        assert!(
-            console
-                .text()
-                .contains(&format!("Invalid {sink} log level - forced to INFO."))
-        );
+        assert!(console.text().contains(&format!(
+            "Invalid {sink} log level 'LOUD' - forced to INFO."
+        )));
     }
     fs::remove_file(world.root.join("output/eos.log")).unwrap();
     let logger = console.logger(Some("none"));
@@ -550,12 +532,12 @@ fn polling_requests_are_debug_and_bounds_use_the_zone_of_the_location() {
         let line = format!(r#"127.0.0.1:1 - "GET {path} HTTP/1.1" 200"#);
         LogSink::log(&logger, LogRecord::uvicorn_access(&line));
     }
-    assert_eq!(console.text().matches("GET request").count(), 1);
+    assert_eq!(console.text().matches("GET /").count(), 1);
     let count = |query: &str| {
         let body = get(&config, &format!("/v1/logging/log?{query}")).body;
         serde_json::from_slice::<Vec<Json>>(&body).unwrap().len()
     };
-    assert_eq!(count("contains=get%20request"), 3);
+    assert_eq!(count("contains=get%20/"), 3);
     assert_eq!(count("contains=GET&level=debug"), 2);
 
     config

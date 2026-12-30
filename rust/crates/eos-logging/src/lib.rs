@@ -194,7 +194,7 @@ impl Logger {
         output.file = None;
         let level_no =
             |name: &str| loguru::sink_levelno(LevelArg::Name(name)).map_err(|_| Error::Settings);
-        let mut errors = Vec::new();
+        let mut errors: Vec<String> = Vec::new();
         for action in actions {
             match action {
                 TrackAction::AddConsole { level } => output.console_level = level_no(&level)?,
@@ -204,18 +204,13 @@ impl Logger {
                 }
                 TrackAction::Info(message) => {
                     for error in errors.drain(..) {
-                        output.write(record::build(self.started, "ERROR", "logging", error)?)?;
+                        output.write(record::build(self.started, "ERROR", "logging", &error)?)?;
                     }
                     output.write(record::build(self.started, "INFO", "logging", &message)?)?;
                 }
                 // Python logs an unknown console level again once the sinks are there
-                // (`effective_console_level` in `run_eos`). The text names the level,
-                // which can only come from the environment, and stays out of the log.
-                TrackAction::Error(message) => errors.push(if message.contains("console") {
-                    "Invalid console log level - forced to INFO."
-                } else {
-                    "Invalid file log level - forced to INFO."
-                }),
+                // (`effective_console_level` in `run_eos`).
+                TrackAction::Error(message) => errors.push(message),
                 // HTTP redirection is permanent through the LogSink impl.
                 TrackAction::RemoveFile(_)
                 | TrackAction::RemoveConsole(_)
@@ -259,7 +254,7 @@ impl Logger {
     }
 
     /// Record the most recent `EnergyManagement.log`. The filter in front of the outputs
-    /// removes private values; errors of providers and adapters name no foreign values.
+    /// removes secrets.
     pub fn ems_diagnostics(&self, messages: &[String]) {
         const FAILURES: [&str; 3] = [
             "Prediction update failed",
@@ -278,7 +273,7 @@ impl Logger {
         }
     }
 
-    /// Report a failed EMS run with the recognized stage, discarding other text.
+    /// Report a failed EMS run with its stage. The report has the error.
     pub fn ems_error(&self, phase: &str) {
         let message = match phase {
             "DATA_AQUISITION" | "FORECAST_RETRIEVAL" | "OPTIMIZATION" | "CONTROL_DISPATCH"
@@ -302,18 +297,13 @@ impl eos_log::Sink for Logger {
     }
 
     fn write(&self, message: &eos_log::Record<'_>) {
-        // The records of the configuration below WARNING are for developers and can hold any
-        // value. The others name settings, devices and entities.
-        if message.module.starts_with("config.") && message.level < eos_log::Level::Warning {
-            return;
-        }
         self.write_record(record::library(self.started, message));
     }
 }
 
 impl LogSink for Logger {
     fn log(&self, record: LogRecord) {
-        let (source, message) = record::http_summary(&record);
+        let (source, message) = record::http_message(&record);
         // The periodic polling is noise at INFO (`InterceptHandler.emit`).
         let level = if record.logger == "uvicorn.access"
             && matches!(record.level, Level::Info)
@@ -326,8 +316,8 @@ impl LogSink for Logger {
         self.emit(record::level_name(level), source, &message);
     }
 
-    fn exception(&self, class: &str, _message: &str) {
-        self.emit("ERROR", "loguru", record::exception_summary(class));
+    fn exception(&self, _class: &str, message: &str) {
+        self.emit("ERROR", "loguru", message);
     }
 }
 

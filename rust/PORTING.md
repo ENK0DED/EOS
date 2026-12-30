@@ -12155,7 +12155,7 @@ Module `location` ports `server/rest/homeassistant.py` and `server/location.py`.
 |---|---|
 | The address and the token of the settings, else the Supervisor with `SUPERVISOR_TOKEN`. An address without a token is no access (503): the Supervisor's token never goes elsewhere. | `a/location_url`, `a/location_url_no_token`, `a/location`, `a/location_no_access` |
 | Coordinates are numbers or texts that `float()` reads, finite and in range; `true` is none. | `server/location/coordinates` |
-| Every other answer, a redirect and no connection give the same 502. Its cause is not logged: address, token and answer are private. | the other `a/location_*`, `reads_one_answer_and_follows_no_redirect` |
+| Every other answer, a redirect and no connection give the same 502. Its cause is not logged, as upstream. | the other `a/location_*`, `reads_one_answer_and_follows_no_redirect` |
 
 An answer over the limits of the feeds (`eos_loadfeed::support::check_body`) is a 502 too;
 the reference has no limit. In an add-on without `/data` both servers put their configuration
@@ -12424,10 +12424,11 @@ a non-adapter for the Home Assistant provider. Entity discovery reads only IDs
 from UTF-8 JSON. Individual reads, PV responses and Node-RED JSON use the feed
 size limits. Configuration permits up to 1,024 mapped entities across fields
 and paths of 64 components. Diagnostics retain 256 messages of 4,096 characters
-per stage. A refused list of entities is not logged: the server also asks for it when it renews its
-copy of the settings, not only when a client reads them. No library-level callback, logger or traceback parity is intended. The server logs
-each message under the module of the reference. It names the entity, and hosts and secrets are
-replaced ("Live logging").
+per stage. A refused list of entities is logged as an error, as upstream. The server also asks for
+it when it renews its copy of the settings, not only when a client reads them, so the error can come
+more often. No library-level callback, logger or traceback parity is intended. The server logs
+each message with the text and under the module of the reference; only secrets are replaced ("Live
+logging").
 
 ## MQTT client (`eos-mqtt`)
 
@@ -12474,7 +12475,6 @@ decisions with a stand-in network (`mdns/run`, `mdns/detect`, `mdns/instance_nam
   there is no EOSdash with a port of its own, so `server.eosdash_port` and
   `server.startup_eosdash` do not count here.
 - `instance_id` has the mode 0600. A file with another content is replaced with a warning.
-- The server logs only the summary of a message, without addresses, host names or folders.
 
 ## Measurement REST (`eos-measurementrest`)
 
@@ -12565,32 +12565,14 @@ class. Do not collect messages in a list or a registry.
 - **Lasting conditions.** Where the reference logs once and then at DEBUG until the
   condition clears, keep that state beside the provider and log the repeat with `debug!`.
   Other DEBUG messages are not ported.
-- **Private values.** The sink of the server replaces those of the configuration (see
-  "Live logging"). It cannot recognise them in what others write, so a foreign text never
-  gets into a message, nor into an error that a provider returns, because its callers log
-  it. The reference quotes all of this:
-
-  | What came from outside | What the message or the error says |
-  |---|---|
-  | a value that cannot be read | place, kind and size (`eos_data::foreign::{unread, kind, reason}`) |
-  | an answer with another schema | field, reason and type of each error (`foreign::places`) |
-  | a sentence of the service (Tibber, Home Assistant, Node-RED) | its plain words, at most 200 characters (`foreign::plain`); every other word is `…`, and so is everything from the first bracket on. Of a JSON answer of Home Assistant only its `message` |
-  | a failed request | `eos_requests::Error::told`: class, status and address, without path, header and the lines of the server. `message()` is still the text of requests |
-  | a URL | scheme, host and port (`eos_log::address`) |
-  | an import file or `import_json` that cannot be used | size, reason and position, or the key (`DataError::untold`); the answer of the REST API keeps its text |
-
-  The request URL, headers and status that `pvforecastakkudoktor.py` logs at INFO are left
-  out. An error about a value that a user sends to the API still quotes it.
-- **Damaged entries.** `foreign::Skipped` names the first five by position, then writes
-  one message with their number, once per answer. The reference writes one message per
-  entry, and Solcast and PVnode read an answer twice there.
+- **Text from outside.** A message quotes what the reference quotes: damaged entries, answers,
+  URLs, hosts and paths, one message per damaged entry. The sink of the server replaces only
+  secrets (see "Live logging"). An answer with another schema becomes field, reason and type of
+  each error (`foreign::places`) where the reference writes it so.
 - **Tests.** In the recorder `parity/logcapture.py` (`messages`), in the replay
-  `eos_log::capture`: both give level, module and text from INFO up. `LEFT_OUT` lists what
-  the port does not write. `Case::own_messages` takes a table of the recorded texts this
-  port words differently, each with its own text or `None`, and fails on a row that fits no
-  message. A row also stands for the text of a recorded error, and a row that ends with `…`
-  for every text with that start. The texts of failed requests are changed by one rule, that
-  of `told`, and need no row. Never copy a recorded message into the observed ones.
+  `eos_log::capture`: both give level, module and text from INFO up, and the texts are compared
+  word for word. `LEFT_OUT` lists what the port does not write. Never copy a recorded message
+  into the observed ones.
 
 State that is a class attribute upstream is kept per provider or registry
 (`_zone_warning_logged`, `_warned_features`). A PV meter that has been silent for longer
@@ -12603,34 +12585,27 @@ one. The messages that name why `eos-solar` passed over a weather source exist o
 `Logger::update` applies `core/logging.py:logging_track_config` to the live
 configuration at startup and after every change of it. A level of the environment
 is used but not written to the settings. An unknown one is `INFO` with an error that
-does not repeat it. `Logger` is a sink of `eos-log`: the messages of the library crates
-keep their text and their module (`record.name`). Requests of the periodic polling are logged at DEBUG. HTTP and EMS
-events use safe summaries. The sinks write synchronously to stderr and UTF-8
-Loguru JSON lines. Record metadata describes the Rust caller. Tracebacks are omitted.
+names it. `Logger` is a sink of `eos-log`: the messages of the library crates
+keep their text and their module (`record.name`), and so do those of the HTTP layer.
+Requests of the periodic polling are logged at DEBUG. The sinks write synchronously to stderr
+and UTF-8 Loguru JSON lines. Record metadata describes the Rust caller. Instead of a traceback,
+the class and the text of the exception follow the message.
 
-Unlike upstream, `privacy::Known` cleans every message once, before any output takes it.
-It is made for our own messages: the values of the configuration as they are written there,
-and the forms below. A message over 16 KiB is cut after a word first, and ends with
-`... (cut: N of M bytes)`; the longest one of the reference has 546 characters.
+Unlike upstream, `privacy::Known` replaces secrets by `***` once, before any output takes a
+message. Everything else is written as upstream: addresses, coordinates, folders, answers.
+A message over 16 KiB is cut after a word first, and ends with `... (cut: N of M bytes)`.
+Replaced are
 
-| In a message | In the log |
-|---|---|
-| a URL, up to the next white space | scheme, host and port; `***` if its host is in doubt |
-| a host of the configuration (Home Assistant, MQTT, Node-RED, the server, mDNS, an own base URL), with and without a scheme, in any form of the same host (percent-encoded, IDNA, long or short IPv6) | `<host>`; hosts of public services stay |
-| the value of a secret setting (`eos_config::secretnames`) from 4 characters on, and what follows `Bearer`, `Token`, `Basic`, an authorization header or a secret name | `***` |
-| the coordinates of the settings, and what follows `latitude=`, `lat=`, `longitude=` or `lon=` | `***` |
-| the data, config, cache and home folders, as configured (also relative) and as absolute paths | `<data>`, `<config>`, `<cache>`, `<home>`; the file name stays |
-| `input_value=` of a validation error, and the value in our own errors about dates and numbers | `***`; place and reason stay |
+- the value of a secret setting (`eos_config::secretnames`) from 4 characters on, also in the
+  environment, and passwords and keys inside the URLs of the settings,
+- what follows `Bearer`, `Token`, `Basic`, an authorization header or a secret name, the password
+  of any URL and its `key=`.
 
-`Logger::update` reads these values from the live configuration, `Logger::learn` during a run
-after each setting that Home Assistant changes. The last 256 former ones of
-each kind stay replaced until a restart, older ones do not. Names of devices, meters and entities stay, because they are
-needed to find a fault. The filter does not know: an address that is not configured (such
-as the one a host name resolves to), a login name that stands alone, one coordinate with
-few digits (`52.5`), folders outside the four above, another encoding of a secret, a private
-name among the plain words a service wrote about its own error, and lines written before. It changes neither the diagnostic reports nor the
-answers of the API. See `eos-logging/src/privacy/tests.rs` and
-`no_output_shows_what_the_configuration_holds`.
+`Logger::update` reads the secrets from the live configuration, `Logger::learn` during a run
+after each setting that Home Assistant changes. The last 256 former ones stay replaced until a
+restart. The filter does not know another encoding of a secret and lines written before. It
+changes neither the diagnostic reports nor the answers of the API. See
+`eos-logging/src/privacy/tests.rs` and `no_output_shows_a_secret_of_the_configuration`.
 
 The file rotates at 100 MB. Archive names use Loguru's Linux mtime fallback.
 Rotation requires hard links and prunes only timestamped EOS archives at least
@@ -12647,7 +12622,7 @@ Lines beyond the last one needed do not count. See `memory_of_a_request_is_bound
 `handle` replays `a/logging`, `a/logging_file` and the two log requests of
 `b/config`. The optional `view=flat` returns the inner record with an ISO timestamp,
 and `component` matches its name. A missing file is a 404 problem.
-See `sensitive_details_never_reach_the_sinks_or_readback`.
+See `every_output_and_the_readback_have_the_messages`.
 
 ## Presence and profile REST (`eos-presencerest`)
 

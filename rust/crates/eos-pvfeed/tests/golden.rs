@@ -1,7 +1,6 @@
 //! Replay of parity/targets/pvfeed.py.
 #[path = "../../eos-loadfeed/tests/common/mod.rs"]
 mod common;
-mod own;
 use common::*;
 use eos_data::sequence::DataSequence;
 use eos_loadfeed::support::{datetime, number};
@@ -10,7 +9,6 @@ use eos_providersettings::{prediction::*, seams::PredictionProviderIds};
 use eos_pvfeed::*;
 use eos_pydantic::schema::ModelClass;
 use eos_time::datetimeutil::Input;
-use own::HOMEASSISTANT;
 use std::cell::Cell;
 use std::sync::Arc;
 
@@ -50,121 +48,10 @@ fn class() -> Arc<ModelClass> {
         },
     )
 }
-/// As [`own::HOMEASSISTANT`].
-const FORECASTSOLAR: [(&str, Option<&str>); 13] = [
-    (
-        "Forecast.Solar: skipping unparseable timestamp 'not a date': Unable to parse string [not a date]",
-        Some(
-            "Forecast.Solar: skipping unparseable timestamp at index 11 (str of size 10): ParserError",
-        ),
-    ),
-    (
-        "Forecast.Solar: skipping unparseable timestamp '2025-13-01 12:00:00': Unable to parse string [2025-13-01 12:00:00]",
-        Some(
-            "Forecast.Solar: skipping unparseable timestamp at index 13 (str of size 19): ParserError",
-        ),
-    ),
-    (
-        "Forecast.Solar: skipping unparseable timestamp '2025-01-01 07:41:12': Mars/Base",
-        Some(
-            "Forecast.Solar: skipping unparseable timestamp at index 0 (str of size 19): InvalidTimezone",
-        ),
-    ),
-    (
-        "Forecast.Solar: skipping unparseable timestamp '2025-01-01 08:00:00': Mars/Base",
-        Some(
-            "Forecast.Solar: skipping unparseable timestamp at index 1 (str of size 19): InvalidTimezone",
-        ),
-    ),
-    (
-        "Forecast.Solar: skipping unparseable timestamp '2025-01-01 09:00:00': Mars/Base",
-        Some(
-            "Forecast.Solar: skipping unparseable timestamp at index 2 (str of size 19): InvalidTimezone",
-        ),
-    ),
-    (
-        "Forecast.Solar: skipping unparseable timestamp '2025-01-01 10:00:00': Mars/Base",
-        Some(
-            "Forecast.Solar: skipping unparseable timestamp at index 3 (str of size 19): InvalidTimezone",
-        ),
-    ),
-    (
-        "Forecast.Solar: skipping unparseable timestamp '2025-01-01 11:00:00': Mars/Base",
-        Some(
-            "Forecast.Solar: skipping unparseable timestamp at index 4 (str of size 19): InvalidTimezone",
-        ),
-    ),
-    (
-        "Forecast.Solar: skipping unparseable timestamp '2025-01-01 12:00:00': Mars/Base",
-        Some(
-            "Forecast.Solar: skipping unparseable timestamp: 11 in this answer, the first 5 are named above.",
-        ),
-    ),
-    (
-        "Forecast.Solar: skipping unparseable timestamp '2025-01-01 13:00:00': Mars/Base",
-        None,
-    ),
-    (
-        "Forecast.Solar: skipping unparseable timestamp '2025-01-01 14:00:00': Mars/Base",
-        None,
-    ),
-    (
-        "Forecast.Solar: skipping unparseable timestamp '2025-01-01 15:00:00': Mars/Base",
-        None,
-    ),
-    (
-        "Forecast.Solar: skipping unparseable timestamp '2025-01-01 16:00:00': Mars/Base",
-        None,
-    ),
-    (
-        "Forecast.Solar: skipping unparseable timestamp '2025-01-01 16:52:40': Mars/Base",
-        None,
-    ),
-];
 
-/// As [`own::HOMEASSISTANT`].
-const PVNODE: [(&str, Option<&str>); 5] = [
-    (
-        "pvnode: skipping unparseable timestamp 'garbage': Unable to parse string [garbage]",
-        Some("pvnode: skipping unparseable timestamp at index 8 (str of size 7): ParserError"),
-    ),
-    (
-        "pvnode: skipping unparseable timestamp 12345: Unable to parse string [12345]",
-        Some("pvnode: skipping unparseable timestamp at index 9 (int): ParserError"),
-    ),
-    (
-        "pvnode: skipping unparseable timestamp 'garbage': Unable to parse string [garbage]",
-        None,
-    ),
-    (
-        "pvnode: skipping unparseable timestamp 12345: Unable to parse string [12345]",
-        None,
-    ),
-    (
-        "could not convert string to float: 'x'",
-        Some("A number cannot be read (str of size 1)"),
-    ),
-];
-
-/// As [`own::HOMEASSISTANT`].
-const SOLCAST: [(&str, Option<&str>); 3] = [
-    (
-        "Solcast: skipping unparseable period_end 'garbage': Date string garbage does not match any known formats.",
-        Some("Solcast: skipping unparseable period_end at index 4 (str of size 7): ValueError"),
-    ),
-    (
-        "Solcast: skipping unparseable period_end 'garbage': Date string garbage does not match any known formats.",
-        None,
-    ),
-    (
-        "could not convert string to float: 'x'",
-        Some("A number cannot be read (str of size 1)"),
-    ),
-];
-
-fn updates(name: &str, own: &[(&str, Option<&str>)]) {
+fn updates(name: &str) {
     let class = class();
-    replay_own(name, own, |c| {
+    replay(name, |c| {
         let id = c.arg("provider").unwrap().as_str().unwrap();
         let model = settings(&class, &value(c.arg("settings").unwrap()));
         assert!(enabled(&model, id));
@@ -265,45 +152,27 @@ fn updates(name: &str, own: &[(&str, Option<&str>)]) {
 }
 #[test]
 fn akkudoktor_updates() {
-    let own = [
-        (
-            "Date string garbage does not match any known formats.",
-            Some("A time cannot be read (str of size 7)"),
-        ),
-        (
-            "The forecast must cover at least 2 hours, but only 0 hours starting from 2024-10-06 00:00:00+02:00 were predicted.\n…",
-            Some(
-                "The forecast must cover at least 2 hours, but only 0 hours starting from 2024-10-06 00:00:00+02:00 were predicted.",
-            ),
-        ),
-        (
-            "The forecast must cover at least 72 hours, but only 69 hours starting from 2024-10-06 00:00:00+02:00 were predicted.\n…",
-            Some(
-                "The forecast must cover at least 72 hours, but only 69 hours starting from 2024-10-06 00:00:00+02:00 were predicted.",
-            ),
-        ),
-    ];
-    updates("pvfeed/akkudoktor/update_data", &own)
+    updates("pvfeed/akkudoktor/update_data")
 }
 #[test]
 fn solar_updates() {
-    updates("pvfeed/forecastsolar/update_data", &FORECASTSOLAR)
+    updates("pvfeed/forecastsolar/update_data")
 }
 #[test]
 fn solcast_updates() {
-    updates("pvfeed/solcast/update_data", &SOLCAST)
+    updates("pvfeed/solcast/update_data")
 }
 #[test]
 fn homeassistant_updates() {
-    updates("pvfeed/homeassistant/update_data", &HOMEASSISTANT)
+    updates("pvfeed/homeassistant/update_data")
 }
 #[test]
 fn pvnode_updates() {
-    updates("pvfeed/pvnode/update_data", &PVNODE)
+    updates("pvfeed/pvnode/update_data")
 }
 #[test]
 fn vrm_updates() {
-    updates("pvfeed/vrm/update_data", &[])
+    updates("pvfeed/vrm/update_data")
 }
 #[test]
 fn period_minutes() {
@@ -421,8 +290,8 @@ fn adapter_state_needs_no_transport_or_token() {
             "Entity 'sensor.pv1_power_now' attribute 'forecast' contained no usable forecast \
              entries."
         );
-        // The first entries, their number and the error.
-        assert_eq!(entries.len(), if count > 5 { 7 } else { 3 }, "{entries:?}");
+        // Each entry and the error.
+        assert_eq!(entries.len(), count + 1);
     }
 }
 

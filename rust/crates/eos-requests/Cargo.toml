@@ -14,7 +14,6 @@ workspace = true
 [dependencies]
 # `json.dumps` and `json.loads` of CPython for request and response bodies.
 eos-coremodel.workspace = true
-eos-log.workspace = true
 eos-numeric.workspace = true
 eos-pydantic.workspace = true
 # `repr(str)`, `str.isspace` and `str.upper` of Python.

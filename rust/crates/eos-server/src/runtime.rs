@@ -317,7 +317,9 @@ impl Application {
             transport,
             log: log.clone(),
             notifications: if offline {
-                Notifications::with_sender(log.clone(), monitor.clone(), |_| false)?
+                Notifications::with_sender(log.clone(), monitor.clone(), |_| {
+                    Err("no network".to_owned())
+                })?
             } else {
                 Notifications::start(log.clone(), monitor.clone())?
             },
@@ -1241,7 +1243,6 @@ mod settings_tests {
                 .count(),
             1
         );
-        assert!(!log.contains(&world.text));
     }
 
     #[test]

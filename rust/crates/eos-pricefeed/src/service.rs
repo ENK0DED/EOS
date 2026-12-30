@@ -10,7 +10,7 @@ use eos_time::datetimeutil::{Formatted, Input, to_datetime};
 use std::sync::Arc;
 
 pub(crate) fn http(e: eos_requests::Error) -> DataError {
-    DataError::new(e.class().name(), e.told())
+    DataError::new(e.class().name(), e.message())
 }
 
 /// Request with three attempts. `failed` logs an attempt the service did not answer.
@@ -113,7 +113,20 @@ pub(crate) enum Service {
 }
 
 pub(crate) fn validate(body: &[u8], class: &Arc<ModelClass>, service: Service) -> Result<Value> {
-    model::model_validate_json(class, bounded(body)?, None).map_err(|e| {
+    model::model_validate_json(class, bounded(body)?, None).map_err(|mut e| {
+        if let Service::Smard(kind) = service {
+            // The provider validates bytes. A JSON syntax error retains its original input.
+            if let Error::Validation(validation) = &mut e {
+                for line in &mut validation.errors {
+                    if line.kind.type_name == "json_invalid" {
+                        line.input = Value::Bytes(body.to_vec());
+                    }
+                }
+            }
+            let text = format!("SMARD {kind} schema change: {e}");
+            eos_log::error!("prediction.elecpricesmard", "{text}");
+            return DataError::value(text);
+        }
         let Error::Validation(validation) = e else {
             return DataError::from_model(e);
         };
@@ -121,12 +134,7 @@ pub(crate) fn validate(body: &[u8], class: &Arc<ModelClass>, service: Service) -
         let (module, name) = match service {
             Service::Tibber => ("prediction.elecpricetibber", "Tibber"),
             Service::Akkudoktor => ("prediction.elecpriceakkudoktor", "Akkudoktor"),
-            Service::Smard(kind) => {
-                let text = format!("SMARD {kind} schema change: {text}");
-                eos_log::error!("prediction.elecpricesmard", "{text}");
-                return DataError::value(text);
-            }
-            Service::EnergyCharts => ("prediction.elecpriceenergycharts", "Energy-Charts"),
+            _ => ("prediction.elecpriceenergycharts", "Energy-Charts"),
         };
         eos_log::error!(module, "{name} schema change: {text}");
         DataError::value(text)
@@ -165,11 +173,9 @@ pub(crate) fn integer(value: &Value) -> Result<i64> {
     Err(DataError::not_supported("integer outside signed 64 bits"))
 }
 
-/// [`date`] of the time stamp `key` in the row at `index` of an answer.
-pub(crate) fn stamp(row: &Value, key: &str, index: usize, zone: &str) -> Result<DateTime> {
-    let value = field(row, key);
-    date(Input::Str(value.str()), zone)
-        .map_err(|e| foreign::unread(format_args!("`{key}` at index {index}"), value, e))
+/// [`date`] of the time stamp `key` in a row of an answer.
+pub(crate) fn stamp(row: &Value, key: &str, zone: &str) -> Result<DateTime> {
+    date(Input::Str(field(row, key).str()), zone)
 }
 
 pub(crate) fn date(input: Input, zone: &str) -> Result<DateTime> {

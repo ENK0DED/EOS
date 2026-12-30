@@ -240,7 +240,7 @@ async fn notified_plans(owner: &Worker<Application>) -> tokio::sync::mpsc::Recei
                 Notifications::with_sender(state.log.clone(), state.monitor.clone(), move |_| {
                     let at_send =
                         render_reply(plan().unwrap(), &ResponseModel::None, "plan").unwrap();
-                    observed.try_send(at_send).is_ok()
+                    observed.try_send(at_send).map_err(|e| e.to_string())
                 })
                 .unwrap();
         })
@@ -1260,7 +1260,6 @@ async fn the_announcement_starts_and_ends_with_the_server() {
     }});
     let changed = app.handle(request("PUT", CONFIG, &body.to_string())).await;
     assert_eq!(changed.status, 200);
-    let log = Arc::new(Logger::new(None));
     let mut settings = read().await.unwrap();
     settings.eosdash_port = Some(settings.port);
     let folder = settings.data_folder.clone();
@@ -1274,8 +1273,8 @@ async fn the_announcement_starts_and_ends_with_the_server() {
         enabled: false,
         ..settings.clone()
     };
-    assert!(crate::mdns::start::<Announced>(disabled, log.clone()).is_none());
-    let running = crate::mdns::start::<Announced>(settings, log).unwrap();
+    assert!(crate::mdns::start::<Announced>(disabled).is_none());
+    let running = crate::mdns::start::<Announced>(settings).unwrap();
     tokio::time::timeout(Duration::from_secs(10), async {
         while CALLS.lock().unwrap().is_empty() {
             tokio::time::sleep(Duration::from_millis(5)).await;

@@ -1,7 +1,6 @@
 //! `adapter/nodered.py:NodeREDAdapter._update_data`.
 
 use eos_config::config::ConfigEos;
-use eos_data::foreign::plain;
 use eos_emplan::emplan::plan::get_active_instructions;
 use eos_loadfeed::support::{check_body, field, http_error};
 use eos_pydantic::value::{Dict, Value};
@@ -61,21 +60,15 @@ pub(crate) fn update(
         timeout: Timeout::both(Seconds::Int(5)),
         ..Arguments::default()
     };
-    let failure = |detail: String| {
-        Error::runtime(format!(
-            "NodeRED `{stage}` fails at `{}`: {detail}",
-            eos_log::address(&server)
-        ))
-    };
+    let failure =
+        |detail: String| Error::runtime(format!("NodeRED `{stage}` fails at `{server}`: {detail}"));
     let response =
         eos_requests::request(transport, method, &format!("{server}/eos/{stage}"), &args)
-            .map_err(|error| failure(error.told().to_owned()))?;
+            .map_err(|error| failure(error.message().to_owned()))?;
     if response.raise_for_status().is_err() {
         check_body(&response.content)?;
         let detail = match response.json() {
-            Ok(Value::Dict(body)) => body
-                .get_str("detail")
-                .map(|detail| plain(&detail.str(), &[])),
+            Ok(Value::Dict(body)) => body.get_str("detail").map(Value::str),
             Ok(other) => {
                 return Err(Error::new(
                     "AttributeError",
@@ -89,7 +82,7 @@ pub(crate) fn update(
             None => format!(
                 "No error details for data '{}' '{}'",
                 args.json.as_ref().map(Value::repr).unwrap_or_default(),
-                plain(&response.text().map_err(http_error)?, &[])
+                response.text().map_err(http_error)?
             ),
         };
         return Err(failure(detail));

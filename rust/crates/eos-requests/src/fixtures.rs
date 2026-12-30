@@ -293,7 +293,6 @@ impl Transport for Fixtures {
     ) -> Result<Reply> {
         let method = pystr::upper(&request.method);
         let shown = format!("{method} {}", request.url);
-        let told = format!("{method} {}", eos_log::address(&request.url));
         self.noted().outgoing.push(shown.clone());
         let key = (method, url_without_query(&request.url)?);
         let Some((_, answer)) = self.table.iter().find(|(k, _)| *k == key) else {
@@ -301,15 +300,13 @@ impl Transport for Fixtures {
             return Err(Error::new(
                 Class::ConnectionError,
                 format!("EOS parity: no network and no fixture for {shown}"),
-            )
-            .telling(format!("EOS parity: no network and no fixture for {told}")));
+            ));
         };
         match answer {
             FixtureAnswer::Error(_) => Err(Error::new(
                 Class::ConnectionError,
                 format!("EOS parity: fixture fails {shown}"),
-            )
-            .telling(format!("EOS parity: fixture fails {told}"))),
+            )),
             FixtureAnswer::Reply {
                 status,
                 headers,

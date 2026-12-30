@@ -6,7 +6,6 @@ use std::sync::{Mutex, PoisonError};
 use std::time::{Duration, Instant};
 
 use eos_config::config::ConfigEos;
-use eos_data::foreign::{kind, plain};
 use eos_data::measurement::Measurement;
 use eos_loadfeed::support::{Failure, check_body, field, http_error, list, request_logged};
 use eos_optimization::solution::OptimizationSolution;
@@ -51,14 +50,8 @@ pub fn convert_to_expected_unit(value: f64, unit: Option<&str>, expected: &str) 
         ("kWh", "Wh") => value * 0.001,
         ("factor", "%") => value * 0.01,
         _ => {
-            // A unit is short: anything else is no unit, and is not quoted.
-            let unit = if unit.chars().count() <= 12 {
-                format!("'{unit}'")
-            } else {
-                format!("({})", kind(&unit.into()))
-            };
             return Err(Error::value(format!(
-                "Unit {unit} cannot be converted to '{expected}'."
+                "Unit '{unit}' cannot be converted to '{expected}'."
             )));
         }
     })
@@ -92,7 +85,7 @@ fn request_error(error: eos_requests::Error) -> Error {
     if cannot_connect(&error) {
         Error::new(
             UNREACHABLE,
-            format!("Home Assistant is not reachable: {}", error.told()),
+            format!("Home Assistant is not reachable: {}", error.message()),
         )
     } else {
         http_error(error)
@@ -152,27 +145,6 @@ impl<'a> HomeAssistant<'a> {
         Ok((api, args))
     }
 
-    /// The plain words of an answer that is an error, without the tokens. Of an answer of
-    /// Home Assistant itself (`{"message": ...}`) only this sentence is told.
-    fn explanation(&self, response: &Response) -> Result<String> {
-        let tokens: Vec<_> = self
-            .token
-            .as_deref()
-            .into_iter()
-            .chain(self.supervisor_token)
-            .collect();
-        let answer = check_body(&response.content)
-            .ok()
-            .and_then(|()| response.json().ok());
-        if let Some(message) = answer
-            .as_ref()
-            .and_then(|a| string_field(a, "message").ok())
-        {
-            return Ok(plain(message, &tokens));
-        }
-        Ok(plain(&response.text().map_err(http_error)?, &tokens))
-    }
-
     fn read(&self, entity: Option<&str>) -> Result<Response> {
         let (api, args) = self.arguments()?;
         let mut url = format!("{api}/states");
@@ -183,10 +155,13 @@ impl<'a> HomeAssistant<'a> {
         let response = eos_requests::get(self.transport, &url, &args).map_err(request_error)?;
         if !response.ok() {
             let name = entity.unwrap_or("entity states");
-            return Err(Error::value(format!(
-                "Failed to read {name}: {}",
-                self.explanation(&response)?
-            )));
+            let text = response.text().map_err(http_error)?;
+            let message = format!("Failed to read {name}: {text}");
+            // The caller notes the error of one entity, but only drops that of the list.
+            if entity.is_none() {
+                eos_log::error!("adapter.homeassistant", "{message}");
+            }
+            return Err(Error::value(message));
         }
         Ok(response)
     }
@@ -286,7 +261,7 @@ impl<'a> HomeAssistant<'a> {
         if !matches!(response.status_code, 200 | 201) {
             return Err(Error::value(format!(
                 "Failed to update {entity_id}: {}",
-                self.explanation(&response)?
+                response.text().map_err(http_error)?
             )));
         }
         Ok(())
@@ -309,8 +284,7 @@ impl<'a> HomeAssistant<'a> {
             Value::Float(value) => value,
             _ => {
                 return Err(Error::value(format!(
-                    "State of entity '{entity_id}' is not a number ({}).",
-                    kind(&state.into())
+                    "State '{state}' of entity '{entity_id}' is not a number."
                 )));
             }
         };

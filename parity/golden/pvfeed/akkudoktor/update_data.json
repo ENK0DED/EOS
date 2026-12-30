@@ -191,7 +191,23 @@
     },
     "outgoing": ["GET https://api.akkudoktor.net/forecast?lat=52.520859&lon=13.405&power=5000.0&azimuth=-10.0&tilt=7.0&timecycle=hourly&cellCoEff=-0.36&albedo=0.25&timezone=Europe%2FBerlin&powerInverter=10000.0&horizont=20%2C27%2C22%2C20&hourly=relativehumidity_2m%2Cwindspeed_10m", "GET https://api.akkudoktor.net/forecast?lat=52.520751&lon=13.405&power=4800.0&azimuth=-90.0&tilt=7.0&timecycle=hourly&cellCoEff=-0.36&albedo=0.25&timezone=Europe%2FBerlin&powerInverter=10000.0&horizont=30%2C30%2C30%2C50&hourly=relativehumidity_2m%2Cwindspeed_10m", "GET https://api.akkudoktor.net/forecast?lat=52.5209&lon=13.405&power=1400.0&azimuth=-40.0&tilt=60.0&timecycle=hourly&cellCoEff=-0.36&albedo=0.25&timezone=Europe%2FBerlin&powerInverter=2000.0&horizont=60%2C30%2C0%2C30&hourly=relativehumidity_2m%2Cwindspeed_10m", "GET https://api.akkudoktor.net/forecast?lat=52.520998&lon=13.405&power=1600.0&azimuth=5.0&tilt=45.0&timecycle=hourly&cellCoEff=-0.36&albedo=0.25&timezone=Europe%2FBerlin&powerInverter=1400.0&horizont=45%2C25%2C30%2C60&hourly=relativehumidity_2m%2Cwindspeed_10m"],
     "messages": [
-     ["WARNING", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Backend 'remote' uses the api.akkudoktor.net forecast service. It is overloaded (HTTP 429/500) and rejects some orientations (HTTP 400). Set `pvforecast.akkudoktor.backend` to 'local' (the default) to compute the forecast inside EOS."]
+     ["WARNING", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Backend 'remote' uses the api.akkudoktor.net forecast service. It is overloaded (HTTP 429/500) and rejects some orientations (HTTP 400). Set `pvforecast.akkudoktor.backend` to 'local' (the default) to compute the forecast inside EOS."],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] URL: https://api.akkudoktor.net/forecast?lat=52.520859&lon=13.405&power=5000.0&azimuth=-10.0&tilt=7.0&timecycle=hourly&cellCoEff=-0.36&albedo=0.25&timezone=Europe%2FBerlin&powerInverter=10000.0&horizont=20%2C27%2C22%2C20&hourly=relativehumidity_2m%2Cwindspeed_10m"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Headers: {'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': 'application/json', 'Connection': 'keep-alive', 'Cache-Control': 'no-cache', 'Pragma': 'no-cache'}"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Status: 200"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Response headers: {'content-type': 'application/json'}"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] URL: https://api.akkudoktor.net/forecast?lat=52.520751&lon=13.405&power=4800.0&azimuth=-90.0&tilt=7.0&timecycle=hourly&cellCoEff=-0.36&albedo=0.25&timezone=Europe%2FBerlin&powerInverter=10000.0&horizont=30%2C30%2C30%2C50&hourly=relativehumidity_2m%2Cwindspeed_10m"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Headers: {'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': 'application/json', 'Connection': 'keep-alive', 'Cache-Control': 'no-cache', 'Pragma': 'no-cache'}"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Status: 200"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Response headers: {'content-type': 'application/json'}"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] URL: https://api.akkudoktor.net/forecast?lat=52.5209&lon=13.405&power=1400.0&azimuth=-40.0&tilt=60.0&timecycle=hourly&cellCoEff=-0.36&albedo=0.25&timezone=Europe%2FBerlin&powerInverter=2000.0&horizont=60%2C30%2C0%2C30&hourly=relativehumidity_2m%2Cwindspeed_10m"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Headers: {'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': 'application/json', 'Connection': 'keep-alive', 'Cache-Control': 'no-cache', 'Pragma': 'no-cache'}"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Status: 200"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Response headers: {'content-type': 'application/json'}"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] URL: https://api.akkudoktor.net/forecast?lat=52.520998&lon=13.405&power=1600.0&azimuth=5.0&tilt=45.0&timecycle=hourly&cellCoEff=-0.36&albedo=0.25&timezone=Europe%2FBerlin&powerInverter=1400.0&horizont=45%2C25%2C30%2C60&hourly=relativehumidity_2m%2Cwindspeed_10m"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Headers: {'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': 'application/json', 'Connection': 'keep-alive', 'Cache-Control': 'no-cache', 'Pragma': 'no-cache'}"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Status: 200"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Response headers: {'content-type': 'application/json'}"]
     ]
    }
   },
@@ -275,7 +291,11 @@
     },
     "outgoing": ["GET https://api.akkudoktor.net/forecast?lat=52.5205&lon=13.405&power=5000.0&azimuth=-10.0&tilt=7.0&timecycle=hourly&cellCoEff=-0.36&albedo=0.25&timezone=Europe%2FBerlin&powerInverter=10000.0&horizont=20%2C27%2C22%2C20&hourly=relativehumidity_2m%2Cwindspeed_10m"],
     "messages": [
-     ["WARNING", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Backend 'remote' uses the api.akkudoktor.net forecast service. It is overloaded (HTTP 429/500) and rejects some orientations (HTTP 400). Set `pvforecast.akkudoktor.backend` to 'local' (the default) to compute the forecast inside EOS."]
+     ["WARNING", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Backend 'remote' uses the api.akkudoktor.net forecast service. It is overloaded (HTTP 429/500) and rejects some orientations (HTTP 400). Set `pvforecast.akkudoktor.backend` to 'local' (the default) to compute the forecast inside EOS."],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] URL: https://api.akkudoktor.net/forecast?lat=52.5205&lon=13.405&power=5000.0&azimuth=-10.0&tilt=7.0&timecycle=hourly&cellCoEff=-0.36&albedo=0.25&timezone=Europe%2FBerlin&powerInverter=10000.0&horizont=20%2C27%2C22%2C20&hourly=relativehumidity_2m%2Cwindspeed_10m"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Headers: {'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': 'application/json', 'Connection': 'keep-alive', 'Cache-Control': 'no-cache', 'Pragma': 'no-cache'}"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Status: 200"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Response headers: {'content-type': 'application/json'}"]
     ]
    }
   },
@@ -359,7 +379,11 @@
     },
     "outgoing": ["GET https://api.akkudoktor.net/forecast?lat=52.5205&lon=13.405&power=5000.0&azimuth=-10.0&tilt=7.0&timecycle=hourly&cellCoEff=-0.36&albedo=0.25&timezone=Europe%2FBerlin&powerInverter=10000.0&horizont=20%2C27%2C22%2C20&hourly=relativehumidity_2m%2Cwindspeed_10m"],
     "messages": [
-     ["WARNING", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Backend 'remote' uses the api.akkudoktor.net forecast service. It is overloaded (HTTP 429/500) and rejects some orientations (HTTP 400). Set `pvforecast.akkudoktor.backend` to 'local' (the default) to compute the forecast inside EOS."]
+     ["WARNING", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Backend 'remote' uses the api.akkudoktor.net forecast service. It is overloaded (HTTP 429/500) and rejects some orientations (HTTP 400). Set `pvforecast.akkudoktor.backend` to 'local' (the default) to compute the forecast inside EOS."],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] URL: https://api.akkudoktor.net/forecast?lat=52.5205&lon=13.405&power=5000.0&azimuth=-10.0&tilt=7.0&timecycle=hourly&cellCoEff=-0.36&albedo=0.25&timezone=Europe%2FBerlin&powerInverter=10000.0&horizont=20%2C27%2C22%2C20&hourly=relativehumidity_2m%2Cwindspeed_10m"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Headers: {'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': 'application/json', 'Connection': 'keep-alive', 'Cache-Control': 'no-cache', 'Pragma': 'no-cache'}"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Status: 200"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Response headers: {'content-type': 'application/json'}"]
     ]
    }
   },
@@ -443,7 +467,11 @@
     },
     "outgoing": ["GET https://api.akkudoktor.net/forecast?lat=52.5205&lon=13.405&power=5000.0&azimuth=-10.0&tilt=7.0&timecycle=hourly&cellCoEff=-0.36&albedo=0.25&timezone=Europe%2FBerlin&powerInverter=10000.0&horizont=20%2C27%2C22%2C20&hourly=relativehumidity_2m%2Cwindspeed_10m"],
     "messages": [
-     ["WARNING", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Backend 'remote' uses the api.akkudoktor.net forecast service. It is overloaded (HTTP 429/500) and rejects some orientations (HTTP 400). Set `pvforecast.akkudoktor.backend` to 'local' (the default) to compute the forecast inside EOS."]
+     ["WARNING", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Backend 'remote' uses the api.akkudoktor.net forecast service. It is overloaded (HTTP 429/500) and rejects some orientations (HTTP 400). Set `pvforecast.akkudoktor.backend` to 'local' (the default) to compute the forecast inside EOS."],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] URL: https://api.akkudoktor.net/forecast?lat=52.5205&lon=13.405&power=5000.0&azimuth=-10.0&tilt=7.0&timecycle=hourly&cellCoEff=-0.36&albedo=0.25&timezone=Europe%2FBerlin&powerInverter=10000.0&horizont=20%2C27%2C22%2C20&hourly=relativehumidity_2m%2Cwindspeed_10m"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Headers: {'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': 'application/json', 'Connection': 'keep-alive', 'Cache-Control': 'no-cache', 'Pragma': 'no-cache'}"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Status: 200"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Response headers: {'content-type': 'application/json'}"]
     ]
    }
   },
@@ -528,6 +556,10 @@
     "outgoing": ["GET https://api.akkudoktor.net/forecast?lat=52.5205&lon=13.405&power=5000.0&azimuth=-10.0&tilt=7.0&timecycle=hourly&cellCoEff=-0.36&albedo=0.25&timezone=Europe%2FBerlin&powerInverter=10000.0&horizont=20%2C27%2C22%2C20&hourly=relativehumidity_2m%2Cwindspeed_10m"],
     "messages": [
      ["WARNING", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Backend 'remote' uses the api.akkudoktor.net forecast service. It is overloaded (HTTP 429/500) and rejects some orientations (HTTP 400). Set `pvforecast.akkudoktor.backend` to 'local' (the default) to compute the forecast inside EOS."],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] URL: https://api.akkudoktor.net/forecast?lat=52.5205&lon=13.405&power=5000.0&azimuth=-10.0&tilt=7.0&timecycle=hourly&cellCoEff=-0.36&albedo=0.25&timezone=Europe%2FBerlin&powerInverter=10000.0&horizont=20%2C27%2C22%2C20&hourly=relativehumidity_2m%2Cwindspeed_10m"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Headers: {'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': 'application/json', 'Connection': 'keep-alive', 'Cache-Control': 'no-cache', 'Pragma': 'no-cache'}"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Status: 200"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Response headers: {'content-type': 'application/json'}"],
      ["ERROR", "prediction.pvforecastakkudoktor", "Akkudoktor schema change: The forecast must cover at least the `2024-10-18 00:00:00+02:00` prediction horizon, but only data up to `2024-10-17 23:00:00+02:00` is given in forecast data for plane `0`."]
     ]
    }
@@ -612,7 +644,11 @@
     },
     "outgoing": ["GET https://api.akkudoktor.net/forecast?lat=52.5205&lon=13.405&power=5000.0&azimuth=-10.0&tilt=7.0&timecycle=hourly&cellCoEff=-0.36&albedo=0.25&timezone=Europe%2FBerlin&powerInverter=10000.0&horizont=20%2C27%2C22%2C20&hourly=relativehumidity_2m%2Cwindspeed_10m"],
     "messages": [
-     ["WARNING", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Backend 'remote' uses the api.akkudoktor.net forecast service. It is overloaded (HTTP 429/500) and rejects some orientations (HTTP 400). Set `pvforecast.akkudoktor.backend` to 'local' (the default) to compute the forecast inside EOS."]
+     ["WARNING", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Backend 'remote' uses the api.akkudoktor.net forecast service. It is overloaded (HTTP 429/500) and rejects some orientations (HTTP 400). Set `pvforecast.akkudoktor.backend` to 'local' (the default) to compute the forecast inside EOS."],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] URL: https://api.akkudoktor.net/forecast?lat=52.5205&lon=13.405&power=5000.0&azimuth=-10.0&tilt=7.0&timecycle=hourly&cellCoEff=-0.36&albedo=0.25&timezone=Europe%2FBerlin&powerInverter=10000.0&horizont=20%2C27%2C22%2C20&hourly=relativehumidity_2m%2Cwindspeed_10m"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Headers: {'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': 'application/json', 'Connection': 'keep-alive', 'Cache-Control': 'no-cache', 'Pragma': 'no-cache'}"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Status: 200"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Response headers: {'content-type': 'application/json'}"]
     ]
    }
   },
@@ -696,7 +732,11 @@
     },
     "outgoing": ["GET https://api.akkudoktor.net/forecast?lat=52.5205&lon=13.405&power=5000.0&azimuth=-10.0&tilt=7.0&timecycle=hourly&cellCoEff=-0.36&albedo=0.25&timezone=Europe%2FBerlin&powerInverter=10000.0&horizont=20%2C27%2C22%2C20&hourly=relativehumidity_2m%2Cwindspeed_10m"],
     "messages": [
-     ["WARNING", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Backend 'remote' uses the api.akkudoktor.net forecast service. It is overloaded (HTTP 429/500) and rejects some orientations (HTTP 400). Set `pvforecast.akkudoktor.backend` to 'local' (the default) to compute the forecast inside EOS."]
+     ["WARNING", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Backend 'remote' uses the api.akkudoktor.net forecast service. It is overloaded (HTTP 429/500) and rejects some orientations (HTTP 400). Set `pvforecast.akkudoktor.backend` to 'local' (the default) to compute the forecast inside EOS."],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] URL: https://api.akkudoktor.net/forecast?lat=52.5205&lon=13.405&power=5000.0&azimuth=-10.0&tilt=7.0&timecycle=hourly&cellCoEff=-0.36&albedo=0.25&timezone=Europe%2FBerlin&powerInverter=10000.0&horizont=20%2C27%2C22%2C20&hourly=relativehumidity_2m%2Cwindspeed_10m"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Headers: {'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': 'application/json', 'Connection': 'keep-alive', 'Cache-Control': 'no-cache', 'Pragma': 'no-cache'}"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Status: 200"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Response headers: {'content-type': 'application/json'}"]
     ]
    }
   },
@@ -781,6 +821,10 @@
     "outgoing": ["GET https://api.akkudoktor.net/forecast?lat=52.5205&lon=13.405&power=5000.0&azimuth=-10.0&tilt=7.0&timecycle=hourly&cellCoEff=-0.36&albedo=0.25&timezone=Europe%2FParis&powerInverter=10000.0&horizont=20%2C27%2C22%2C20&hourly=relativehumidity_2m%2Cwindspeed_10m"],
     "messages": [
      ["WARNING", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Backend 'remote' uses the api.akkudoktor.net forecast service. It is overloaded (HTTP 429/500) and rejects some orientations (HTTP 400). Set `pvforecast.akkudoktor.backend` to 'local' (the default) to compute the forecast inside EOS."],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] URL: https://api.akkudoktor.net/forecast?lat=52.5205&lon=13.405&power=5000.0&azimuth=-10.0&tilt=7.0&timecycle=hourly&cellCoEff=-0.36&albedo=0.25&timezone=Europe%2FParis&powerInverter=10000.0&horizont=20%2C27%2C22%2C20&hourly=relativehumidity_2m%2Cwindspeed_10m"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Headers: {'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': 'application/json', 'Connection': 'keep-alive', 'Cache-Control': 'no-cache', 'Pragma': 'no-cache'}"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Status: 200"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Response headers: {'content-type': 'application/json'}"],
      ["ERROR", "prediction.pvforecastakkudoktor", "Akkudoktor schema change: Configured timezone 'Europe/Paris' does not match Akkudoktor timezone 'Europe/Berlin'."]
     ]
    }
@@ -866,6 +910,10 @@
     "outgoing": ["GET https://api.akkudoktor.net/forecast?lat=52.5205&lon=13.405&power=5000.0&azimuth=-10.0&tilt=7.0&timecycle=hourly&cellCoEff=-0.36&albedo=0.25&powerInverter=10000.0&horizont=20%2C27%2C22%2C20&hourly=relativehumidity_2m%2Cwindspeed_10m"],
     "messages": [
      ["WARNING", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Backend 'remote' uses the api.akkudoktor.net forecast service. It is overloaded (HTTP 429/500) and rejects some orientations (HTTP 400). Set `pvforecast.akkudoktor.backend` to 'local' (the default) to compute the forecast inside EOS."],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] URL: https://api.akkudoktor.net/forecast?lat=52.5205&lon=13.405&power=5000.0&azimuth=-10.0&tilt=7.0&timecycle=hourly&cellCoEff=-0.36&albedo=0.25&powerInverter=10000.0&horizont=20%2C27%2C22%2C20&hourly=relativehumidity_2m%2Cwindspeed_10m"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Headers: {'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': 'application/json', 'Connection': 'keep-alive', 'Cache-Control': 'no-cache', 'Pragma': 'no-cache'}"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Status: 200"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Response headers: {'content-type': 'application/json'}"],
      ["ERROR", "prediction.pvforecastakkudoktor", "Akkudoktor schema change: Configured timezone 'None' does not match Akkudoktor timezone 'Europe/Berlin'."]
     ]
    }
@@ -1034,7 +1082,11 @@
     },
     "outgoing": ["GET https://api.akkudoktor.net/forecast?lat=52.5205&power=5000.0&azimuth=-10.0&tilt=7.0&timecycle=hourly&cellCoEff=-0.36&albedo=0.25&timezone=Europe%2FBerlin&powerInverter=10000.0&horizont=20%2C27%2C22%2C20&hourly=relativehumidity_2m%2Cwindspeed_10m"],
     "messages": [
-     ["WARNING", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Backend 'remote' uses the api.akkudoktor.net forecast service. It is overloaded (HTTP 429/500) and rejects some orientations (HTTP 400). Set `pvforecast.akkudoktor.backend` to 'local' (the default) to compute the forecast inside EOS."]
+     ["WARNING", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Backend 'remote' uses the api.akkudoktor.net forecast service. It is overloaded (HTTP 429/500) and rejects some orientations (HTTP 400). Set `pvforecast.akkudoktor.backend` to 'local' (the default) to compute the forecast inside EOS."],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] URL: https://api.akkudoktor.net/forecast?lat=52.5205&power=5000.0&azimuth=-10.0&tilt=7.0&timecycle=hourly&cellCoEff=-0.36&albedo=0.25&timezone=Europe%2FBerlin&powerInverter=10000.0&horizont=20%2C27%2C22%2C20&hourly=relativehumidity_2m%2Cwindspeed_10m"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Headers: {'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': 'application/json', 'Connection': 'keep-alive', 'Cache-Control': 'no-cache', 'Pragma': 'no-cache'}"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Status: 200"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Response headers: {'content-type': 'application/json'}"]
     ]
    }
   },
@@ -1126,7 +1178,15 @@
     },
     "outgoing": ["GET https://api.akkudoktor.net/forecast?lat=52.520115&lon=13.405&power=5000.0&azimuth=-10.0&tilt=7.0&timecycle=hourly&cellCoEff=-0.36&albedo=0.25&timezone=Europe%2FBerlin&powerInverter=10000.0&horizont=20%2C27%2C22%2C20&hourly=relativehumidity_2m%2Cwindspeed_10m", "GET https://api.akkudoktor.net/forecast?lat=52.520603&lon=13.405&power=4800.0&azimuth=-90.0&tilt=7.0&timecycle=hourly&cellCoEff=-0.36&albedo=0.25&timezone=Europe%2FBerlin&powerInverter=10000.0&horizont=30%2C30%2C30%2C50&hourly=relativehumidity_2m%2Cwindspeed_10m"],
     "messages": [
-     ["WARNING", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Backend 'remote' uses the api.akkudoktor.net forecast service. It is overloaded (HTTP 429/500) and rejects some orientations (HTTP 400). Set `pvforecast.akkudoktor.backend` to 'local' (the default) to compute the forecast inside EOS."]
+     ["WARNING", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Backend 'remote' uses the api.akkudoktor.net forecast service. It is overloaded (HTTP 429/500) and rejects some orientations (HTTP 400). Set `pvforecast.akkudoktor.backend` to 'local' (the default) to compute the forecast inside EOS."],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] URL: https://api.akkudoktor.net/forecast?lat=52.520115&lon=13.405&power=5000.0&azimuth=-10.0&tilt=7.0&timecycle=hourly&cellCoEff=-0.36&albedo=0.25&timezone=Europe%2FBerlin&powerInverter=10000.0&horizont=20%2C27%2C22%2C20&hourly=relativehumidity_2m%2Cwindspeed_10m"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Headers: {'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': 'application/json', 'Connection': 'keep-alive', 'Cache-Control': 'no-cache', 'Pragma': 'no-cache'}"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Status: 200"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Response headers: {'content-type': 'application/json'}"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] URL: https://api.akkudoktor.net/forecast?lat=52.520603&lon=13.405&power=4800.0&azimuth=-90.0&tilt=7.0&timecycle=hourly&cellCoEff=-0.36&albedo=0.25&timezone=Europe%2FBerlin&powerInverter=10000.0&horizont=30%2C30%2C30%2C50&hourly=relativehumidity_2m%2Cwindspeed_10m"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Headers: {'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': 'application/json', 'Connection': 'keep-alive', 'Cache-Control': 'no-cache', 'Pragma': 'no-cache'}"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Status: 200"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Response headers: {'content-type': 'application/json'}"]
     ]
    }
   },
@@ -1623,6 +1683,10 @@
     "outgoing": ["GET https://api.akkudoktor.net/forecast?lat=52.5205&lon=13.405&power=5000.0&azimuth=-10.0&tilt=7.0&timecycle=hourly&cellCoEff=-0.36&albedo=0.25&timezone=Europe%2FBerlin&powerInverter=10000.0&horizont=20%2C27%2C22%2C20&hourly=relativehumidity_2m%2Cwindspeed_10m"],
     "messages": [
      ["WARNING", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Backend 'remote' uses the api.akkudoktor.net forecast service. It is overloaded (HTTP 429/500) and rejects some orientations (HTTP 400). Set `pvforecast.akkudoktor.backend` to 'local' (the default) to compute the forecast inside EOS."],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] URL: https://api.akkudoktor.net/forecast?lat=52.5205&lon=13.405&power=5000.0&azimuth=-10.0&tilt=7.0&timecycle=hourly&cellCoEff=-0.36&albedo=0.25&timezone=Europe%2FBerlin&powerInverter=10000.0&horizont=20%2C27%2C22%2C20&hourly=relativehumidity_2m%2Cwindspeed_10m"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Headers: {'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': 'application/json', 'Connection': 'keep-alive', 'Cache-Control': 'no-cache', 'Pragma': 'no-cache'}"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Status: 200"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Response headers: {'content-type': 'application/json'}"],
      ["ERROR", "prediction.pvforecastakkudoktor", "PVForecastAkkudoktor is missing plane peakpower configuration"]
     ]
    }
@@ -1715,7 +1779,11 @@
     },
     "outgoing": ["GET https://api.akkudoktor.net/forecast?lat=52.5205&lon=13.405&power=5000.0&azimuth=-10.0&tilt=7.0&timecycle=hourly&cellCoEff=-0.36&albedo=0.25&timezone=Europe%2FBerlin&powerInverter=10000.0&horizont=0%2C2%2C2%2C0%2C10%2C11%2C360&hourly=relativehumidity_2m%2Cwindspeed_10m"],
     "messages": [
-     ["WARNING", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Backend 'remote' uses the api.akkudoktor.net forecast service. It is overloaded (HTTP 429/500) and rejects some orientations (HTTP 400). Set `pvforecast.akkudoktor.backend` to 'local' (the default) to compute the forecast inside EOS."]
+     ["WARNING", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Backend 'remote' uses the api.akkudoktor.net forecast service. It is overloaded (HTTP 429/500) and rejects some orientations (HTTP 400). Set `pvforecast.akkudoktor.backend` to 'local' (the default) to compute the forecast inside EOS."],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] URL: https://api.akkudoktor.net/forecast?lat=52.5205&lon=13.405&power=5000.0&azimuth=-10.0&tilt=7.0&timecycle=hourly&cellCoEff=-0.36&albedo=0.25&timezone=Europe%2FBerlin&powerInverter=10000.0&horizont=0%2C2%2C2%2C0%2C10%2C11%2C360&hourly=relativehumidity_2m%2Cwindspeed_10m"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Headers: {'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': 'application/json', 'Connection': 'keep-alive', 'Cache-Control': 'no-cache', 'Pragma': 'no-cache'}"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Status: 200"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Response headers: {'content-type': 'application/json'}"]
     ]
    }
   },
@@ -1799,7 +1867,11 @@
     },
     "outgoing": ["GET https://api.akkudoktor.net/forecast?lat=52.5205&lon=13.405&power=5000.0&azimuth=-10.0&tilt=7.0&timecycle=hourly&cellCoEff=-0.36&albedo=0.25&timezone=Europe%2FBerlin&powerInverter=10000.0&hourly=relativehumidity_2m%2Cwindspeed_10m"],
     "messages": [
-     ["WARNING", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Backend 'remote' uses the api.akkudoktor.net forecast service. It is overloaded (HTTP 429/500) and rejects some orientations (HTTP 400). Set `pvforecast.akkudoktor.backend` to 'local' (the default) to compute the forecast inside EOS."]
+     ["WARNING", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Backend 'remote' uses the api.akkudoktor.net forecast service. It is overloaded (HTTP 429/500) and rejects some orientations (HTTP 400). Set `pvforecast.akkudoktor.backend` to 'local' (the default) to compute the forecast inside EOS."],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] URL: https://api.akkudoktor.net/forecast?lat=52.5205&lon=13.405&power=5000.0&azimuth=-10.0&tilt=7.0&timecycle=hourly&cellCoEff=-0.36&albedo=0.25&timezone=Europe%2FBerlin&powerInverter=10000.0&hourly=relativehumidity_2m%2Cwindspeed_10m"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Headers: {'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': 'application/json', 'Connection': 'keep-alive', 'Cache-Control': 'no-cache', 'Pragma': 'no-cache'}"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Status: 200"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Response headers: {'content-type': 'application/json'}"]
     ]
    }
   },
@@ -1883,7 +1955,11 @@
     },
     "outgoing": ["GET https://api.akkudoktor.net/forecast?lat=52.5205&lon=13.405&power=5000.0&azimuth=-10.0&tilt=7.0&timecycle=hourly&cellCoEff=-0.36&albedo=0.25&timezone=Europe%2FBerlin&powerInverter=10000.0&hourly=relativehumidity_2m%2Cwindspeed_10m"],
     "messages": [
-     ["WARNING", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Backend 'remote' uses the api.akkudoktor.net forecast service. It is overloaded (HTTP 429/500) and rejects some orientations (HTTP 400). Set `pvforecast.akkudoktor.backend` to 'local' (the default) to compute the forecast inside EOS."]
+     ["WARNING", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Backend 'remote' uses the api.akkudoktor.net forecast service. It is overloaded (HTTP 429/500) and rejects some orientations (HTTP 400). Set `pvforecast.akkudoktor.backend` to 'local' (the default) to compute the forecast inside EOS."],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] URL: https://api.akkudoktor.net/forecast?lat=52.5205&lon=13.405&power=5000.0&azimuth=-10.0&tilt=7.0&timecycle=hourly&cellCoEff=-0.36&albedo=0.25&timezone=Europe%2FBerlin&powerInverter=10000.0&hourly=relativehumidity_2m%2Cwindspeed_10m"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Headers: {'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': 'application/json', 'Connection': 'keep-alive', 'Cache-Control': 'no-cache', 'Pragma': 'no-cache'}"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Status: 200"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Response headers: {'content-type': 'application/json'}"]
     ]
    }
   },
@@ -2140,7 +2216,11 @@
     },
     "outgoing": ["GET https://api.akkudoktor.net/forecast?lat=52.5205&lon=13.405&power=20811.8245082815&azimuth=28.099507945944055&tilt=58.6832052896889&timecycle=hourly&cellCoEff=-0.36&albedo=0.25&timezone=Europe%2FBerlin&powerInverter=39241.0&horizont=20%2C27%2C22%2C20&hourly=relativehumidity_2m%2Cwindspeed_10m"],
     "messages": [
-     ["WARNING", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Backend 'remote' uses the api.akkudoktor.net forecast service. It is overloaded (HTTP 429/500) and rejects some orientations (HTTP 400). Set `pvforecast.akkudoktor.backend` to 'local' (the default) to compute the forecast inside EOS."]
+     ["WARNING", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Backend 'remote' uses the api.akkudoktor.net forecast service. It is overloaded (HTTP 429/500) and rejects some orientations (HTTP 400). Set `pvforecast.akkudoktor.backend` to 'local' (the default) to compute the forecast inside EOS."],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] URL: https://api.akkudoktor.net/forecast?lat=52.5205&lon=13.405&power=20811.8245082815&azimuth=28.099507945944055&tilt=58.6832052896889&timecycle=hourly&cellCoEff=-0.36&albedo=0.25&timezone=Europe%2FBerlin&powerInverter=39241.0&horizont=20%2C27%2C22%2C20&hourly=relativehumidity_2m%2Cwindspeed_10m"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Headers: {'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': 'application/json', 'Connection': 'keep-alive', 'Cache-Control': 'no-cache', 'Pragma': 'no-cache'}"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Status: 200"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Response headers: {'content-type': 'application/json'}"]
     ]
    }
   },
@@ -2224,7 +2304,11 @@
     },
     "outgoing": ["GET https://api.akkudoktor.net/forecast?lat=52.5205&lon=13.405&power=5000.0&azimuth=-10.0&tilt=7.0&timecycle=hourly&cellCoEff=-0.36&albedo=0.25&timezone=Europe%2FBerlin&powerInverter=10000.0&horizont=20%2C27%2C22%2C20&hourly=relativehumidity_2m%2Cwindspeed_10m"],
     "messages": [
-     ["WARNING", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Backend 'remote' uses the api.akkudoktor.net forecast service. It is overloaded (HTTP 429/500) and rejects some orientations (HTTP 400). Set `pvforecast.akkudoktor.backend` to 'local' (the default) to compute the forecast inside EOS."]
+     ["WARNING", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Backend 'remote' uses the api.akkudoktor.net forecast service. It is overloaded (HTTP 429/500) and rejects some orientations (HTTP 400). Set `pvforecast.akkudoktor.backend` to 'local' (the default) to compute the forecast inside EOS."],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] URL: https://api.akkudoktor.net/forecast?lat=52.5205&lon=13.405&power=5000.0&azimuth=-10.0&tilt=7.0&timecycle=hourly&cellCoEff=-0.36&albedo=0.25&timezone=Europe%2FBerlin&powerInverter=10000.0&horizont=20%2C27%2C22%2C20&hourly=relativehumidity_2m%2Cwindspeed_10m"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Headers: {'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': 'application/json', 'Connection': 'keep-alive', 'Cache-Control': 'no-cache', 'Pragma': 'no-cache'}"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Status: 500"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Response headers: {'content-type': 'application/json'}"]
     ]
    }
   },
@@ -2308,7 +2392,11 @@
     },
     "outgoing": ["GET https://api.akkudoktor.net/forecast?lat=52.5205&lon=13.405&power=5000.0&azimuth=-10.0&tilt=7.0&timecycle=hourly&cellCoEff=-0.36&albedo=0.25&timezone=Europe%2FBerlin&powerInverter=10000.0&horizont=20%2C27%2C22%2C20&hourly=relativehumidity_2m%2Cwindspeed_10m"],
     "messages": [
-     ["WARNING", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Backend 'remote' uses the api.akkudoktor.net forecast service. It is overloaded (HTTP 429/500) and rejects some orientations (HTTP 400). Set `pvforecast.akkudoktor.backend` to 'local' (the default) to compute the forecast inside EOS."]
+     ["WARNING", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Backend 'remote' uses the api.akkudoktor.net forecast service. It is overloaded (HTTP 429/500) and rejects some orientations (HTTP 400). Set `pvforecast.akkudoktor.backend` to 'local' (the default) to compute the forecast inside EOS."],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] URL: https://api.akkudoktor.net/forecast?lat=52.5205&lon=13.405&power=5000.0&azimuth=-10.0&tilt=7.0&timecycle=hourly&cellCoEff=-0.36&albedo=0.25&timezone=Europe%2FBerlin&powerInverter=10000.0&horizont=20%2C27%2C22%2C20&hourly=relativehumidity_2m%2Cwindspeed_10m"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Headers: {'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': 'application/json', 'Connection': 'keep-alive', 'Cache-Control': 'no-cache', 'Pragma': 'no-cache'}"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Status: 404"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Response headers: {'content-type': 'application/json'}"]
     ]
    }
   },
@@ -2547,6 +2635,10 @@
     "outgoing": ["GET https://api.akkudoktor.net/forecast?lat=52.5205&lon=13.405&power=5000.0&azimuth=-10.0&tilt=7.0&timecycle=hourly&cellCoEff=-0.36&albedo=0.25&timezone=Europe%2FBerlin&powerInverter=10000.0&horizont=20%2C27%2C22%2C20&hourly=relativehumidity_2m%2Cwindspeed_10m"],
     "messages": [
      ["WARNING", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Backend 'remote' uses the api.akkudoktor.net forecast service. It is overloaded (HTTP 429/500) and rejects some orientations (HTTP 400). Set `pvforecast.akkudoktor.backend` to 'local' (the default) to compute the forecast inside EOS."],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] URL: https://api.akkudoktor.net/forecast?lat=52.5205&lon=13.405&power=5000.0&azimuth=-10.0&tilt=7.0&timecycle=hourly&cellCoEff=-0.36&albedo=0.25&timezone=Europe%2FBerlin&powerInverter=10000.0&horizont=20%2C27%2C22%2C20&hourly=relativehumidity_2m%2Cwindspeed_10m"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Headers: {'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': 'application/json', 'Connection': 'keep-alive', 'Cache-Control': 'no-cache', 'Pragma': 'no-cache'}"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Status: 200"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Response headers: {'content-type': 'application/json'}"],
      ["ERROR", "prediction.pvforecastakkudoktor", "Akkudoktor schema change: Field: \nError: Invalid JSON: expected ident at line 1 column 2\nType: json_invalid\n"]
     ]
    }
@@ -2632,6 +2724,10 @@
     "outgoing": ["GET https://api.akkudoktor.net/forecast?lat=52.5205&lon=13.405&power=5000.0&azimuth=-10.0&tilt=7.0&timecycle=hourly&cellCoEff=-0.36&albedo=0.25&timezone=Europe%2FBerlin&powerInverter=10000.0&horizont=20%2C27%2C22%2C20&hourly=relativehumidity_2m%2Cwindspeed_10m"],
     "messages": [
      ["WARNING", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Backend 'remote' uses the api.akkudoktor.net forecast service. It is overloaded (HTTP 429/500) and rejects some orientations (HTTP 400). Set `pvforecast.akkudoktor.backend` to 'local' (the default) to compute the forecast inside EOS."],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] URL: https://api.akkudoktor.net/forecast?lat=52.5205&lon=13.405&power=5000.0&azimuth=-10.0&tilt=7.0&timecycle=hourly&cellCoEff=-0.36&albedo=0.25&timezone=Europe%2FBerlin&powerInverter=10000.0&horizont=20%2C27%2C22%2C20&hourly=relativehumidity_2m%2Cwindspeed_10m"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Headers: {'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': 'application/json', 'Connection': 'keep-alive', 'Cache-Control': 'no-cache', 'Pragma': 'no-cache'}"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Status: 200"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Response headers: {'content-type': 'application/json'}"],
      ["ERROR", "prediction.pvforecastakkudoktor", "Akkudoktor schema change: Field: \nError: Invalid JSON: EOF while parsing a value at line 1 column 0\nType: json_invalid\n"]
     ]
    }
@@ -2717,6 +2813,10 @@
     "outgoing": ["GET https://api.akkudoktor.net/forecast?lat=52.5205&lon=13.405&power=5000.0&azimuth=-10.0&tilt=7.0&timecycle=hourly&cellCoEff=-0.36&albedo=0.25&timezone=Europe%2FBerlin&powerInverter=10000.0&horizont=20%2C27%2C22%2C20&hourly=relativehumidity_2m%2Cwindspeed_10m"],
     "messages": [
      ["WARNING", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Backend 'remote' uses the api.akkudoktor.net forecast service. It is overloaded (HTTP 429/500) and rejects some orientations (HTTP 400). Set `pvforecast.akkudoktor.backend` to 'local' (the default) to compute the forecast inside EOS."],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] URL: https://api.akkudoktor.net/forecast?lat=52.5205&lon=13.405&power=5000.0&azimuth=-10.0&tilt=7.0&timecycle=hourly&cellCoEff=-0.36&albedo=0.25&timezone=Europe%2FBerlin&powerInverter=10000.0&horizont=20%2C27%2C22%2C20&hourly=relativehumidity_2m%2Cwindspeed_10m"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Headers: {'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': 'application/json', 'Connection': 'keep-alive', 'Cache-Control': 'no-cache', 'Pragma': 'no-cache'}"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Status: 200"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Response headers: {'content-type': 'application/json'}"],
      ["ERROR", "prediction.pvforecastakkudoktor", "Akkudoktor schema change: Field: \nError: Input should be an object\nType: model_type\n"]
     ]
    }
@@ -2802,6 +2902,10 @@
     "outgoing": ["GET https://api.akkudoktor.net/forecast?lat=52.5205&lon=13.405&power=5000.0&azimuth=-10.0&tilt=7.0&timecycle=hourly&cellCoEff=-0.36&albedo=0.25&timezone=Europe%2FBerlin&powerInverter=10000.0&horizont=20%2C27%2C22%2C20&hourly=relativehumidity_2m%2Cwindspeed_10m"],
     "messages": [
      ["WARNING", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Backend 'remote' uses the api.akkudoktor.net forecast service. It is overloaded (HTTP 429/500) and rejects some orientations (HTTP 400). Set `pvforecast.akkudoktor.backend` to 'local' (the default) to compute the forecast inside EOS."],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] URL: https://api.akkudoktor.net/forecast?lat=52.5205&lon=13.405&power=5000.0&azimuth=-10.0&tilt=7.0&timecycle=hourly&cellCoEff=-0.36&albedo=0.25&timezone=Europe%2FBerlin&powerInverter=10000.0&horizont=20%2C27%2C22%2C20&hourly=relativehumidity_2m%2Cwindspeed_10m"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Headers: {'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': 'application/json', 'Connection': 'keep-alive', 'Cache-Control': 'no-cache', 'Pragma': 'no-cache'}"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Status: 200"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Response headers: {'content-type': 'application/json'}"],
      ["ERROR", "prediction.pvforecastakkudoktor", "Akkudoktor schema change: Field: \nError: Input should be an object\nType: model_type\n"]
     ]
    }
@@ -2887,6 +2991,10 @@
     "outgoing": ["GET https://api.akkudoktor.net/forecast?lat=52.5205&lon=13.405&power=5000.0&azimuth=-10.0&tilt=7.0&timecycle=hourly&cellCoEff=-0.36&albedo=0.25&timezone=Europe%2FBerlin&powerInverter=10000.0&horizont=20%2C27%2C22%2C20&hourly=relativehumidity_2m%2Cwindspeed_10m"],
     "messages": [
      ["WARNING", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Backend 'remote' uses the api.akkudoktor.net forecast service. It is overloaded (HTTP 429/500) and rejects some orientations (HTTP 400). Set `pvforecast.akkudoktor.backend` to 'local' (the default) to compute the forecast inside EOS."],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] URL: https://api.akkudoktor.net/forecast?lat=52.5205&lon=13.405&power=5000.0&azimuth=-10.0&tilt=7.0&timecycle=hourly&cellCoEff=-0.36&albedo=0.25&timezone=Europe%2FBerlin&powerInverter=10000.0&horizont=20%2C27%2C22%2C20&hourly=relativehumidity_2m%2Cwindspeed_10m"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Headers: {'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': 'application/json', 'Connection': 'keep-alive', 'Cache-Control': 'no-cache', 'Pragma': 'no-cache'}"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Status: 200"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Response headers: {'content-type': 'application/json'}"],
      ["ERROR", "prediction.pvforecastakkudoktor", "Akkudoktor schema change: Field: meta\nError: Field required\nType: missing\n"]
     ]
    }
@@ -2972,6 +3080,10 @@
     "outgoing": ["GET https://api.akkudoktor.net/forecast?lat=52.5205&lon=13.405&power=5000.0&azimuth=-10.0&tilt=7.0&timecycle=hourly&cellCoEff=-0.36&albedo=0.25&timezone=Europe%2FBerlin&powerInverter=10000.0&horizont=20%2C27%2C22%2C20&hourly=relativehumidity_2m%2Cwindspeed_10m"],
     "messages": [
      ["WARNING", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Backend 'remote' uses the api.akkudoktor.net forecast service. It is overloaded (HTTP 429/500) and rejects some orientations (HTTP 400). Set `pvforecast.akkudoktor.backend` to 'local' (the default) to compute the forecast inside EOS."],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] URL: https://api.akkudoktor.net/forecast?lat=52.5205&lon=13.405&power=5000.0&azimuth=-10.0&tilt=7.0&timecycle=hourly&cellCoEff=-0.36&albedo=0.25&timezone=Europe%2FBerlin&powerInverter=10000.0&horizont=20%2C27%2C22%2C20&hourly=relativehumidity_2m%2Cwindspeed_10m"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Headers: {'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': 'application/json', 'Connection': 'keep-alive', 'Cache-Control': 'no-cache', 'Pragma': 'no-cache'}"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Status: 200"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Response headers: {'content-type': 'application/json'}"],
      ["ERROR", "prediction.pvforecastakkudoktor", "Akkudoktor schema change: Field: values -> 0 -> 3 -> dcPower\nError: Input should be a valid number\nType: float_type\nField: values -> 1 -> 5 -> power\nError: Input should be a valid number, unable to parse string as a number\nType: float_parsing\n"]
     ]
    }
@@ -3057,6 +3169,10 @@
     "outgoing": ["GET https://api.akkudoktor.net/forecast?lat=52.5205&lon=13.405&power=5000.0&azimuth=-10.0&tilt=7.0&timecycle=hourly&cellCoEff=-0.36&albedo=0.25&timezone=Europe%2FBerlin&powerInverter=10000.0&horizont=20%2C27%2C22%2C20&hourly=relativehumidity_2m%2Cwindspeed_10m"],
     "messages": [
      ["WARNING", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Backend 'remote' uses the api.akkudoktor.net forecast service. It is overloaded (HTTP 429/500) and rejects some orientations (HTTP 400). Set `pvforecast.akkudoktor.backend` to 'local' (the default) to compute the forecast inside EOS."],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] URL: https://api.akkudoktor.net/forecast?lat=52.5205&lon=13.405&power=5000.0&azimuth=-10.0&tilt=7.0&timecycle=hourly&cellCoEff=-0.36&albedo=0.25&timezone=Europe%2FBerlin&powerInverter=10000.0&horizont=20%2C27%2C22%2C20&hourly=relativehumidity_2m%2Cwindspeed_10m"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Headers: {'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': 'application/json', 'Connection': 'keep-alive', 'Cache-Control': 'no-cache', 'Pragma': 'no-cache'}"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Status: 200"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Response headers: {'content-type': 'application/json'}"],
      ["ERROR", "prediction.pvforecastakkudoktor", "Akkudoktor schema change: Field: meta -> horizontString\nError: Input should be a valid array\nType: list_type\n"]
     ]
    }
@@ -3141,7 +3257,11 @@
     },
     "outgoing": ["GET https://api.akkudoktor.net/forecast?lat=52.5205&lon=13.405&power=5000.0&azimuth=-10.0&tilt=7.0&timecycle=hourly&cellCoEff=-0.36&albedo=0.25&timezone=Europe%2FBerlin&powerInverter=10000.0&horizont=20%2C27%2C22%2C20&hourly=relativehumidity_2m%2Cwindspeed_10m"],
     "messages": [
-     ["WARNING", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Backend 'remote' uses the api.akkudoktor.net forecast service. It is overloaded (HTTP 429/500) and rejects some orientations (HTTP 400). Set `pvforecast.akkudoktor.backend` to 'local' (the default) to compute the forecast inside EOS."]
+     ["WARNING", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Backend 'remote' uses the api.akkudoktor.net forecast service. It is overloaded (HTTP 429/500) and rejects some orientations (HTTP 400). Set `pvforecast.akkudoktor.backend` to 'local' (the default) to compute the forecast inside EOS."],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] URL: https://api.akkudoktor.net/forecast?lat=52.5205&lon=13.405&power=5000.0&azimuth=-10.0&tilt=7.0&timecycle=hourly&cellCoEff=-0.36&albedo=0.25&timezone=Europe%2FBerlin&powerInverter=10000.0&horizont=20%2C27%2C22%2C20&hourly=relativehumidity_2m%2Cwindspeed_10m"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Headers: {'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': 'application/json', 'Connection': 'keep-alive', 'Cache-Control': 'no-cache', 'Pragma': 'no-cache'}"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Status: 200"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Response headers: {'content-type': 'application/json'}"]
     ]
    }
   },
@@ -3225,7 +3345,11 @@
     },
     "outgoing": ["GET https://api.akkudoktor.net/forecast?lat=52.5205&lon=13.405&power=5000.0&azimuth=-10.0&tilt=7.0&timecycle=hourly&cellCoEff=-0.36&albedo=0.25&timezone=Europe%2FBerlin&powerInverter=10000.0&horizont=20%2C27%2C22%2C20&hourly=relativehumidity_2m%2Cwindspeed_10m"],
     "messages": [
-     ["WARNING", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Backend 'remote' uses the api.akkudoktor.net forecast service. It is overloaded (HTTP 429/500) and rejects some orientations (HTTP 400). Set `pvforecast.akkudoktor.backend` to 'local' (the default) to compute the forecast inside EOS."]
+     ["WARNING", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Backend 'remote' uses the api.akkudoktor.net forecast service. It is overloaded (HTTP 429/500) and rejects some orientations (HTTP 400). Set `pvforecast.akkudoktor.backend` to 'local' (the default) to compute the forecast inside EOS."],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] URL: https://api.akkudoktor.net/forecast?lat=52.5205&lon=13.405&power=5000.0&azimuth=-10.0&tilt=7.0&timecycle=hourly&cellCoEff=-0.36&albedo=0.25&timezone=Europe%2FBerlin&powerInverter=10000.0&horizont=20%2C27%2C22%2C20&hourly=relativehumidity_2m%2Cwindspeed_10m"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Headers: {'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': 'application/json', 'Connection': 'keep-alive', 'Cache-Control': 'no-cache', 'Pragma': 'no-cache'}"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Status: 200"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Response headers: {'content-type': 'application/json'}"]
     ]
    }
   },
@@ -3309,7 +3433,11 @@
     },
     "outgoing": ["GET https://api.akkudoktor.net/forecast?lat=52.5205&lon=13.405&power=5000.0&azimuth=-10.0&tilt=7.0&timecycle=hourly&cellCoEff=-0.36&albedo=0.25&timezone=Europe%2FBerlin&powerInverter=10000.0&horizont=20%2C27%2C22%2C20&hourly=relativehumidity_2m%2Cwindspeed_10m"],
     "messages": [
-     ["WARNING", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Backend 'remote' uses the api.akkudoktor.net forecast service. It is overloaded (HTTP 429/500) and rejects some orientations (HTTP 400). Set `pvforecast.akkudoktor.backend` to 'local' (the default) to compute the forecast inside EOS."]
+     ["WARNING", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Backend 'remote' uses the api.akkudoktor.net forecast service. It is overloaded (HTTP 429/500) and rejects some orientations (HTTP 400). Set `pvforecast.akkudoktor.backend` to 'local' (the default) to compute the forecast inside EOS."],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] URL: https://api.akkudoktor.net/forecast?lat=52.5205&lon=13.405&power=5000.0&azimuth=-10.0&tilt=7.0&timecycle=hourly&cellCoEff=-0.36&albedo=0.25&timezone=Europe%2FBerlin&powerInverter=10000.0&horizont=20%2C27%2C22%2C20&hourly=relativehumidity_2m%2Cwindspeed_10m"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Headers: {'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': 'application/json', 'Connection': 'keep-alive', 'Cache-Control': 'no-cache', 'Pragma': 'no-cache'}"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Status: 200"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Response headers: {'content-type': 'application/json'}"]
     ]
    }
   },
@@ -3393,7 +3521,11 @@
     },
     "outgoing": ["GET https://api.akkudoktor.net/forecast?lat=52.5205&lon=13.405&power=5000.0&azimuth=-10.0&tilt=7.0&timecycle=hourly&cellCoEff=-0.36&albedo=0.25&timezone=Europe%2FBerlin&powerInverter=10000.0&horizont=20%2C27%2C22%2C20&hourly=relativehumidity_2m%2Cwindspeed_10m"],
     "messages": [
-     ["WARNING", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Backend 'remote' uses the api.akkudoktor.net forecast service. It is overloaded (HTTP 429/500) and rejects some orientations (HTTP 400). Set `pvforecast.akkudoktor.backend` to 'local' (the default) to compute the forecast inside EOS."]
+     ["WARNING", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Backend 'remote' uses the api.akkudoktor.net forecast service. It is overloaded (HTTP 429/500) and rejects some orientations (HTTP 400). Set `pvforecast.akkudoktor.backend` to 'local' (the default) to compute the forecast inside EOS."],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] URL: https://api.akkudoktor.net/forecast?lat=52.5205&lon=13.405&power=5000.0&azimuth=-10.0&tilt=7.0&timecycle=hourly&cellCoEff=-0.36&albedo=0.25&timezone=Europe%2FBerlin&powerInverter=10000.0&horizont=20%2C27%2C22%2C20&hourly=relativehumidity_2m%2Cwindspeed_10m"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Headers: {'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': 'application/json', 'Connection': 'keep-alive', 'Cache-Control': 'no-cache', 'Pragma': 'no-cache'}"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Status: 200"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Response headers: {'content-type': 'application/json'}"]
     ]
    }
   },
@@ -3477,7 +3609,11 @@
     },
     "outgoing": ["GET https://api.akkudoktor.net/forecast?lat=52.5205&lon=13.405&power=5000.0&azimuth=-10.0&tilt=7.0&timecycle=hourly&cellCoEff=-0.36&albedo=0.25&timezone=Europe%2FBerlin&powerInverter=10000.0&horizont=20%2C27%2C22%2C20&hourly=relativehumidity_2m%2Cwindspeed_10m"],
     "messages": [
-     ["WARNING", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Backend 'remote' uses the api.akkudoktor.net forecast service. It is overloaded (HTTP 429/500) and rejects some orientations (HTTP 400). Set `pvforecast.akkudoktor.backend` to 'local' (the default) to compute the forecast inside EOS."]
+     ["WARNING", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Backend 'remote' uses the api.akkudoktor.net forecast service. It is overloaded (HTTP 429/500) and rejects some orientations (HTTP 400). Set `pvforecast.akkudoktor.backend` to 'local' (the default) to compute the forecast inside EOS."],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] URL: https://api.akkudoktor.net/forecast?lat=52.5205&lon=13.405&power=5000.0&azimuth=-10.0&tilt=7.0&timecycle=hourly&cellCoEff=-0.36&albedo=0.25&timezone=Europe%2FBerlin&powerInverter=10000.0&horizont=20%2C27%2C22%2C20&hourly=relativehumidity_2m%2Cwindspeed_10m"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Headers: {'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': 'application/json', 'Connection': 'keep-alive', 'Cache-Control': 'no-cache', 'Pragma': 'no-cache'}"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Status: 200"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Response headers: {'content-type': 'application/json'}"]
     ]
    }
   },
@@ -3561,7 +3697,11 @@
     },
     "outgoing": ["GET https://api.akkudoktor.net/forecast?lat=52.5205&lon=13.405&power=5000.0&azimuth=-10.0&tilt=7.0&timecycle=hourly&cellCoEff=-0.36&albedo=0.25&timezone=Europe%2FBerlin&powerInverter=10000.0&horizont=20%2C27%2C22%2C20&hourly=relativehumidity_2m%2Cwindspeed_10m"],
     "messages": [
-     ["WARNING", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Backend 'remote' uses the api.akkudoktor.net forecast service. It is overloaded (HTTP 429/500) and rejects some orientations (HTTP 400). Set `pvforecast.akkudoktor.backend` to 'local' (the default) to compute the forecast inside EOS."]
+     ["WARNING", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Backend 'remote' uses the api.akkudoktor.net forecast service. It is overloaded (HTTP 429/500) and rejects some orientations (HTTP 400). Set `pvforecast.akkudoktor.backend` to 'local' (the default) to compute the forecast inside EOS."],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] URL: https://api.akkudoktor.net/forecast?lat=52.5205&lon=13.405&power=5000.0&azimuth=-10.0&tilt=7.0&timecycle=hourly&cellCoEff=-0.36&albedo=0.25&timezone=Europe%2FBerlin&powerInverter=10000.0&horizont=20%2C27%2C22%2C20&hourly=relativehumidity_2m%2Cwindspeed_10m"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Headers: {'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': 'application/json', 'Connection': 'keep-alive', 'Cache-Control': 'no-cache', 'Pragma': 'no-cache'}"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Status: 200"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Response headers: {'content-type': 'application/json'}"]
     ]
    }
   },
@@ -3645,7 +3785,11 @@
     },
     "outgoing": ["GET https://api.akkudoktor.net/forecast?lat=52.5205&lon=13.405&power=5000.0&azimuth=-10.0&tilt=7.0&timecycle=hourly&cellCoEff=-0.36&albedo=0.25&timezone=Europe%2FBerlin&powerInverter=10000.0&horizont=20%2C27%2C22%2C20&hourly=relativehumidity_2m%2Cwindspeed_10m"],
     "messages": [
-     ["WARNING", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Backend 'remote' uses the api.akkudoktor.net forecast service. It is overloaded (HTTP 429/500) and rejects some orientations (HTTP 400). Set `pvforecast.akkudoktor.backend` to 'local' (the default) to compute the forecast inside EOS."]
+     ["WARNING", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Backend 'remote' uses the api.akkudoktor.net forecast service. It is overloaded (HTTP 429/500) and rejects some orientations (HTTP 400). Set `pvforecast.akkudoktor.backend` to 'local' (the default) to compute the forecast inside EOS."],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] URL: https://api.akkudoktor.net/forecast?lat=52.5205&lon=13.405&power=5000.0&azimuth=-10.0&tilt=7.0&timecycle=hourly&cellCoEff=-0.36&albedo=0.25&timezone=Europe%2FBerlin&powerInverter=10000.0&horizont=20%2C27%2C22%2C20&hourly=relativehumidity_2m%2Cwindspeed_10m"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Headers: {'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': 'application/json', 'Connection': 'keep-alive', 'Cache-Control': 'no-cache', 'Pragma': 'no-cache'}"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Status: 200"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Response headers: {'content-type': 'application/json'}"]
     ]
    }
   },
@@ -3729,7 +3873,11 @@
     },
     "outgoing": ["GET https://api.akkudoktor.net/forecast?lat=52.5205&lon=13.405&power=5000.0&azimuth=-10.0&tilt=7.0&timecycle=hourly&cellCoEff=-0.36&albedo=0.25&timezone=Europe%2FBerlin&powerInverter=10000.0&horizont=20%2C27%2C22%2C20&hourly=relativehumidity_2m%2Cwindspeed_10m"],
     "messages": [
-     ["WARNING", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Backend 'remote' uses the api.akkudoktor.net forecast service. It is overloaded (HTTP 429/500) and rejects some orientations (HTTP 400). Set `pvforecast.akkudoktor.backend` to 'local' (the default) to compute the forecast inside EOS."]
+     ["WARNING", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Backend 'remote' uses the api.akkudoktor.net forecast service. It is overloaded (HTTP 429/500) and rejects some orientations (HTTP 400). Set `pvforecast.akkudoktor.backend` to 'local' (the default) to compute the forecast inside EOS."],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] URL: https://api.akkudoktor.net/forecast?lat=52.5205&lon=13.405&power=5000.0&azimuth=-10.0&tilt=7.0&timecycle=hourly&cellCoEff=-0.36&albedo=0.25&timezone=Europe%2FBerlin&powerInverter=10000.0&horizont=20%2C27%2C22%2C20&hourly=relativehumidity_2m%2Cwindspeed_10m"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Headers: {'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': 'application/json', 'Connection': 'keep-alive', 'Cache-Control': 'no-cache', 'Pragma': 'no-cache'}"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Status: 200"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Response headers: {'content-type': 'application/json'}"]
     ]
    }
   },
@@ -3813,7 +3961,11 @@
     },
     "outgoing": ["GET https://api.akkudoktor.net/forecast?lat=52.5205&lon=13.405&power=5000.0&azimuth=-10.0&tilt=7.0&timecycle=hourly&cellCoEff=-0.36&albedo=0.25&timezone=Europe%2FBerlin&powerInverter=10000.0&horizont=20%2C27%2C22%2C20&hourly=relativehumidity_2m%2Cwindspeed_10m"],
     "messages": [
-     ["WARNING", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Backend 'remote' uses the api.akkudoktor.net forecast service. It is overloaded (HTTP 429/500) and rejects some orientations (HTTP 400). Set `pvforecast.akkudoktor.backend` to 'local' (the default) to compute the forecast inside EOS."]
+     ["WARNING", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Backend 'remote' uses the api.akkudoktor.net forecast service. It is overloaded (HTTP 429/500) and rejects some orientations (HTTP 400). Set `pvforecast.akkudoktor.backend` to 'local' (the default) to compute the forecast inside EOS."],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] URL: https://api.akkudoktor.net/forecast?lat=52.5205&lon=13.405&power=5000.0&azimuth=-10.0&tilt=7.0&timecycle=hourly&cellCoEff=-0.36&albedo=0.25&timezone=Europe%2FBerlin&powerInverter=10000.0&horizont=20%2C27%2C22%2C20&hourly=relativehumidity_2m%2Cwindspeed_10m"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Headers: {'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': 'application/json', 'Connection': 'keep-alive', 'Cache-Control': 'no-cache', 'Pragma': 'no-cache'}"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Status: 200"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Response headers: {'content-type': 'application/json'}"]
     ]
    }
   },
@@ -3897,7 +4049,11 @@
     },
     "outgoing": ["GET https://api.akkudoktor.net/forecast?lat=52.5205&lon=13.405&power=5000.0&azimuth=-10.0&tilt=7.0&timecycle=hourly&cellCoEff=-0.36&albedo=0.25&timezone=Europe%2FBerlin&powerInverter=10000.0&horizont=20%2C27%2C22%2C20&hourly=relativehumidity_2m%2Cwindspeed_10m"],
     "messages": [
-     ["WARNING", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Backend 'remote' uses the api.akkudoktor.net forecast service. It is overloaded (HTTP 429/500) and rejects some orientations (HTTP 400). Set `pvforecast.akkudoktor.backend` to 'local' (the default) to compute the forecast inside EOS."]
+     ["WARNING", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Backend 'remote' uses the api.akkudoktor.net forecast service. It is overloaded (HTTP 429/500) and rejects some orientations (HTTP 400). Set `pvforecast.akkudoktor.backend` to 'local' (the default) to compute the forecast inside EOS."],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] URL: https://api.akkudoktor.net/forecast?lat=52.5205&lon=13.405&power=5000.0&azimuth=-10.0&tilt=7.0&timecycle=hourly&cellCoEff=-0.36&albedo=0.25&timezone=Europe%2FBerlin&powerInverter=10000.0&horizont=20%2C27%2C22%2C20&hourly=relativehumidity_2m%2Cwindspeed_10m"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Headers: {'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': 'application/json', 'Connection': 'keep-alive', 'Cache-Control': 'no-cache', 'Pragma': 'no-cache'}"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Status: 200"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Response headers: {'content-type': 'application/json'}"]
     ]
    }
   },
@@ -3982,6 +4138,10 @@
     "outgoing": ["GET https://api.akkudoktor.net/forecast?lat=52.5205&lon=13.405&power=5000.0&azimuth=-10.0&tilt=7.0&timecycle=hourly&cellCoEff=-0.36&albedo=0.25&timezone=Europe%2FBerlin&powerInverter=10000.0&horizont=20%2C27%2C22%2C20&hourly=relativehumidity_2m%2Cwindspeed_10m"],
     "messages": [
      ["WARNING", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Backend 'remote' uses the api.akkudoktor.net forecast service. It is overloaded (HTTP 429/500) and rejects some orientations (HTTP 400). Set `pvforecast.akkudoktor.backend` to 'local' (the default) to compute the forecast inside EOS."],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] URL: https://api.akkudoktor.net/forecast?lat=52.5205&lon=13.405&power=5000.0&azimuth=-10.0&tilt=7.0&timecycle=hourly&cellCoEff=-0.36&albedo=0.25&timezone=Europe%2FBerlin&powerInverter=10000.0&horizont=20%2C27%2C22%2C20&hourly=relativehumidity_2m%2Cwindspeed_10m"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Headers: {'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': 'application/json', 'Connection': 'keep-alive', 'Cache-Control': 'no-cache', 'Pragma': 'no-cache'}"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Status: 200"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Response headers: {'content-type': 'application/json'}"],
      ["ERROR", "prediction.pvforecastakkudoktor", "Akkudoktor schema change: The forecast must cover at least `70` hours, but only `69` data sets are given in forecast data for plane `0`."]
     ]
    }
@@ -4066,7 +4226,11 @@
     },
     "outgoing": ["GET https://api.akkudoktor.net/forecast?lat=52.5205&lon=13.405&power=5000.0&azimuth=-10.0&tilt=7.0&timecycle=hourly&cellCoEff=-0.36&albedo=0.25&timezone=Europe%2FBerlin&powerInverter=10000.0&horizont=20%2C27%2C22%2C20&hourly=relativehumidity_2m%2Cwindspeed_10m"],
     "messages": [
-     ["WARNING", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Backend 'remote' uses the api.akkudoktor.net forecast service. It is overloaded (HTTP 429/500) and rejects some orientations (HTTP 400). Set `pvforecast.akkudoktor.backend` to 'local' (the default) to compute the forecast inside EOS."]
+     ["WARNING", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Backend 'remote' uses the api.akkudoktor.net forecast service. It is overloaded (HTTP 429/500) and rejects some orientations (HTTP 400). Set `pvforecast.akkudoktor.backend` to 'local' (the default) to compute the forecast inside EOS."],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] URL: https://api.akkudoktor.net/forecast?lat=52.5205&lon=13.405&power=5000.0&azimuth=-10.0&tilt=7.0&timecycle=hourly&cellCoEff=-0.36&albedo=0.25&timezone=Europe%2FBerlin&powerInverter=10000.0&horizont=20%2C27%2C22%2C20&hourly=relativehumidity_2m%2Cwindspeed_10m"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Headers: {'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': 'application/json', 'Connection': 'keep-alive', 'Cache-Control': 'no-cache', 'Pragma': 'no-cache'}"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Status: 200"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Response headers: {'content-type': 'application/json'}"]
     ]
    }
   },
@@ -4150,7 +4314,11 @@
     },
     "outgoing": ["GET https://api.akkudoktor.net/forecast?lat=52.5205&lon=13.405&power=5000.0&azimuth=-10.0&tilt=7.0&timecycle=hourly&cellCoEff=-0.36&albedo=0.25&timezone=Europe%2FBerlin&powerInverter=10000.0&horizont=20%2C27%2C22%2C20&hourly=relativehumidity_2m%2Cwindspeed_10m"],
     "messages": [
-     ["WARNING", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Backend 'remote' uses the api.akkudoktor.net forecast service. It is overloaded (HTTP 429/500) and rejects some orientations (HTTP 400). Set `pvforecast.akkudoktor.backend` to 'local' (the default) to compute the forecast inside EOS."]
+     ["WARNING", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Backend 'remote' uses the api.akkudoktor.net forecast service. It is overloaded (HTTP 429/500) and rejects some orientations (HTTP 400). Set `pvforecast.akkudoktor.backend` to 'local' (the default) to compute the forecast inside EOS."],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] URL: https://api.akkudoktor.net/forecast?lat=52.5205&lon=13.405&power=5000.0&azimuth=-10.0&tilt=7.0&timecycle=hourly&cellCoEff=-0.36&albedo=0.25&timezone=Europe%2FBerlin&powerInverter=10000.0&horizont=20%2C27%2C22%2C20&hourly=relativehumidity_2m%2Cwindspeed_10m"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Headers: {'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': 'application/json', 'Connection': 'keep-alive', 'Cache-Control': 'no-cache', 'Pragma': 'no-cache'}"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Status: 200"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Response headers: {'content-type': 'application/json'}"]
     ]
    }
   },
@@ -4235,6 +4403,10 @@
     "outgoing": ["GET https://api.akkudoktor.net/forecast?lat=52.5205&lon=13.405&power=5000.0&azimuth=-10.0&tilt=7.0&timecycle=hourly&cellCoEff=-0.36&albedo=0.25&timezone=Europe%2FBerlin&powerInverter=10000.0&horizont=20%2C27%2C22%2C20&hourly=relativehumidity_2m%2Cwindspeed_10m"],
     "messages": [
      ["WARNING", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Backend 'remote' uses the api.akkudoktor.net forecast service. It is overloaded (HTTP 429/500) and rejects some orientations (HTTP 400). Set `pvforecast.akkudoktor.backend` to 'local' (the default) to compute the forecast inside EOS."],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] URL: https://api.akkudoktor.net/forecast?lat=52.5205&lon=13.405&power=5000.0&azimuth=-10.0&tilt=7.0&timecycle=hourly&cellCoEff=-0.36&albedo=0.25&timezone=Europe%2FBerlin&powerInverter=10000.0&horizont=20%2C27%2C22%2C20&hourly=relativehumidity_2m%2Cwindspeed_10m"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Headers: {'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': 'application/json', 'Connection': 'keep-alive', 'Cache-Control': 'no-cache', 'Pragma': 'no-cache'}"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Status: 200"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Response headers: {'content-type': 'application/json'}"],
      ["ERROR", "prediction.pvforecastakkudoktor", "Akkudoktor schema change: The forecast must cover at least the `2024-10-07 23:00:00+02:00` prediction horizon, but only data up to `2024-10-07 07:00:00+02:00` is given in forecast data for plane `0`."]
     ]
    }
@@ -4319,7 +4491,11 @@
     },
     "outgoing": ["GET https://api.akkudoktor.net/forecast?lat=52.5205&lon=13.405&power=5000.0&azimuth=-10.0&tilt=7.0&timecycle=hourly&cellCoEff=-0.36&albedo=0.25&timezone=Europe%2FBerlin&powerInverter=10000.0&horizont=20%2C27%2C22%2C20&hourly=relativehumidity_2m%2Cwindspeed_10m"],
     "messages": [
-     ["WARNING", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Backend 'remote' uses the api.akkudoktor.net forecast service. It is overloaded (HTTP 429/500) and rejects some orientations (HTTP 400). Set `pvforecast.akkudoktor.backend` to 'local' (the default) to compute the forecast inside EOS."]
+     ["WARNING", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Backend 'remote' uses the api.akkudoktor.net forecast service. It is overloaded (HTTP 429/500) and rejects some orientations (HTTP 400). Set `pvforecast.akkudoktor.backend` to 'local' (the default) to compute the forecast inside EOS."],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] URL: https://api.akkudoktor.net/forecast?lat=52.5205&lon=13.405&power=5000.0&azimuth=-10.0&tilt=7.0&timecycle=hourly&cellCoEff=-0.36&albedo=0.25&timezone=Europe%2FBerlin&powerInverter=10000.0&horizont=20%2C27%2C22%2C20&hourly=relativehumidity_2m%2Cwindspeed_10m"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Headers: {'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': 'application/json', 'Connection': 'keep-alive', 'Cache-Control': 'no-cache', 'Pragma': 'no-cache'}"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Status: 200"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Response headers: {'content-type': 'application/json'}"]
     ]
    }
   },
@@ -4403,7 +4579,11 @@
     },
     "outgoing": ["GET https://api.akkudoktor.net/forecast?lat=52.5205&lon=13.405&power=5000.0&azimuth=-10.0&tilt=7.0&timecycle=hourly&cellCoEff=-0.36&albedo=0.25&timezone=Europe%2FBerlin&powerInverter=10000.0&horizont=20%2C27%2C22%2C20&hourly=relativehumidity_2m%2Cwindspeed_10m"],
     "messages": [
-     ["WARNING", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Backend 'remote' uses the api.akkudoktor.net forecast service. It is overloaded (HTTP 429/500) and rejects some orientations (HTTP 400). Set `pvforecast.akkudoktor.backend` to 'local' (the default) to compute the forecast inside EOS."]
+     ["WARNING", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Backend 'remote' uses the api.akkudoktor.net forecast service. It is overloaded (HTTP 429/500) and rejects some orientations (HTTP 400). Set `pvforecast.akkudoktor.backend` to 'local' (the default) to compute the forecast inside EOS."],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] URL: https://api.akkudoktor.net/forecast?lat=52.5205&lon=13.405&power=5000.0&azimuth=-10.0&tilt=7.0&timecycle=hourly&cellCoEff=-0.36&albedo=0.25&timezone=Europe%2FBerlin&powerInverter=10000.0&horizont=20%2C27%2C22%2C20&hourly=relativehumidity_2m%2Cwindspeed_10m"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Headers: {'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': 'application/json', 'Connection': 'keep-alive', 'Cache-Control': 'no-cache', 'Pragma': 'no-cache'}"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Status: 200"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Response headers: {'content-type': 'application/json'}"]
     ]
    }
   },
@@ -4698,7 +4878,11 @@
     },
     "outgoing": ["GET https://api.akkudoktor.net/forecast?lat=52.5205&lon=13.405&power=5000.0&azimuth=-10.0&tilt=7.0&timecycle=hourly&cellCoEff=-0.36&albedo=0.25&timezone=Europe%2FBerlin&powerInverter=10000.0&horizont=20%2C27%2C22%2C20&hourly=relativehumidity_2m%2Cwindspeed_10m"],
     "messages": [
-     ["WARNING", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Backend 'remote' uses the api.akkudoktor.net forecast service. It is overloaded (HTTP 429/500) and rejects some orientations (HTTP 400). Set `pvforecast.akkudoktor.backend` to 'local' (the default) to compute the forecast inside EOS."]
+     ["WARNING", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Backend 'remote' uses the api.akkudoktor.net forecast service. It is overloaded (HTTP 429/500) and rejects some orientations (HTTP 400). Set `pvforecast.akkudoktor.backend` to 'local' (the default) to compute the forecast inside EOS."],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] URL: https://api.akkudoktor.net/forecast?lat=52.5205&lon=13.405&power=5000.0&azimuth=-10.0&tilt=7.0&timecycle=hourly&cellCoEff=-0.36&albedo=0.25&timezone=Europe%2FBerlin&powerInverter=10000.0&horizont=20%2C27%2C22%2C20&hourly=relativehumidity_2m%2Cwindspeed_10m"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Headers: {'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': 'application/json', 'Connection': 'keep-alive', 'Cache-Control': 'no-cache', 'Pragma': 'no-cache'}"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Status: 200"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Response headers: {'content-type': 'application/json'}"]
     ]
    }
   },
@@ -4843,7 +5027,11 @@
     },
     "outgoing": ["GET https://api.akkudoktor.net/forecast?lat=52.5205&lon=13.405&power=5000.0&azimuth=-10.0&tilt=7.0&timecycle=hourly&cellCoEff=-0.36&albedo=0.25&timezone=Europe%2FBerlin&powerInverter=10000.0&horizont=20%2C27%2C22%2C20&hourly=relativehumidity_2m%2Cwindspeed_10m"],
     "messages": [
-     ["WARNING", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Backend 'remote' uses the api.akkudoktor.net forecast service. It is overloaded (HTTP 429/500) and rejects some orientations (HTTP 400). Set `pvforecast.akkudoktor.backend` to 'local' (the default) to compute the forecast inside EOS."]
+     ["WARNING", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Backend 'remote' uses the api.akkudoktor.net forecast service. It is overloaded (HTTP 429/500) and rejects some orientations (HTTP 400). Set `pvforecast.akkudoktor.backend` to 'local' (the default) to compute the forecast inside EOS."],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] URL: https://api.akkudoktor.net/forecast?lat=52.5205&lon=13.405&power=5000.0&azimuth=-10.0&tilt=7.0&timecycle=hourly&cellCoEff=-0.36&albedo=0.25&timezone=Europe%2FBerlin&powerInverter=10000.0&horizont=20%2C27%2C22%2C20&hourly=relativehumidity_2m%2Cwindspeed_10m"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Headers: {'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': 'application/json', 'Connection': 'keep-alive', 'Cache-Control': 'no-cache', 'Pragma': 'no-cache'}"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Status: 200"],
+     ["INFO", "prediction.pvforecastakkudoktor", "[PVForecastAkkudoktor] Response headers: {'content-type': 'application/json'}"]
     ]
    }
   }

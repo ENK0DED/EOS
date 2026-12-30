@@ -1,6 +1,5 @@
 //! Parser, coverage, forecast and resource bounds independent of the recorded updates.
 
-use eos_data::DataError;
 use eos_data::sequence::DataSequence;
 use eos_data::timestamp::instant_us;
 use eos_pydantic::value::Value;
@@ -102,7 +101,7 @@ fn tibber_normalizes_offsets_and_uses_energy() -> Result<()> {
         home_id: None,
         horizon: horizon()?,
     };
-    let data = answers::validate_tibber(br#"{"data":{"viewer":{"homes":[{"id":"a","currentSubscription":{"priceInfoRange":{"nodes":[{"startsAt":"2024-10-27T02:00:00+01:00","total":1,"energy":0.1}]},"priceInfo":{"today":[{"startsAt":"2024-10-27T02:00:00+02:00","total":1,"energy":0.2},{"startsAt":"2024-10-27T01:00:00Z","total":1,"energy":0.3}]}}}]}}}"#, "")?;
+    let data = answers::validate_tibber(br#"{"data":{"viewer":{"homes":[{"id":"a","currentSubscription":{"priceInfoRange":{"nodes":[{"startsAt":"2024-10-27T02:00:00+01:00","total":1,"energy":0.1}]},"priceInfo":{"today":[{"startsAt":"2024-10-27T02:00:00+02:00","total":1,"energy":0.2},{"startsAt":"2024-10-27T01:00:00Z","total":1,"energy":0.3}]}}}]}}}"#)?;
     let series = tibber::parse_data(&data, &inputs)?;
     assert_eq!(series.index, [1_729_987_200_000_000, 1_729_990_800_000_000]);
     assert_eq!(series.values, [0.0002, 0.0003]);
@@ -123,7 +122,7 @@ fn bounded_json_before_schema_validation() {
         format!("{{\"id\":\"{}\"}}", "x".repeat(8193)),
     ] {
         let error =
-            answers::validate_tibber(input.as_bytes(), "").expect_err("outside response bounds");
+            answers::validate_tibber(input.as_bytes()).expect_err("outside response bounds");
         assert_eq!(error.class, "NotSupported");
     }
     assert!(answers::validate_akkudoktor(&[0xff]).is_err());
@@ -270,52 +269,5 @@ fn tibber_extends_long_quarter_hour_history_with_weekly_seasonality() -> Result<
     for (i, &v) in forecast.iter().enumerate() {
         assert!((v - price(i)).abs() < 1e-12, "{i} {v}");
     }
-    Ok(())
-}
-
-#[test]
-fn a_long_rejection_of_tibber_leaves_our_sentence_whole() -> Result<()> {
-    let refused = |reason: &str| {
-        let body = format!(r#"{{"errors":[{{"message":{reason:?}}}]}}"#);
-        let mut state = ProviderState {
-            highest_orig_datetime: Some(berlin("2024-12-10T00:00:00")?),
-            ..ProviderState::default()
-        };
-        let inputs = tibber::TibberInputs {
-            access_token: Some("example+Private".into()),
-            home_id: None,
-            horizon: horizon()?,
-        };
-        let transport = Fixtures::new(vec![Fixture::reply(
-            "POST",
-            "https://api.tibber.com/v1-beta/gql",
-            200,
-            body.as_bytes(),
-        )]);
-        let mut seq = DataSequence::new(feed_in_tariff_record(), "test");
-        let start = berlin("2024-12-10T00:00:00")?;
-        seq.update_value(&start, vec![(RAW_KEY.into(), Value::Float(0.0001))])?;
-        let (result, logged) = eos_log::capture(eos_log::Level::Warning, || {
-            tibber::update_tibber(&mut seq, &inputs, &mut state, &transport, None)
-        });
-        result?;
-        let mut messages = logged.into_iter().map(|entry| entry.message);
-        Ok::<_, DataError>(messages.find(|text| text.starts_with("Tibber feed-in")))
-    };
-    let message = |said: &str| {
-        Some(format!(
-            "Tibber feed-in tariff update failed (Tibber GraphQL error: {said}); retaining \
-             existing 15-minute data."
-        ))
-    };
-    let long = "word ".repeat(1000);
-    assert_eq!(
-        refused(&long)?,
-        message(&format!("{}…", "word ".repeat(39)))
-    );
-    assert_eq!(
-        refused("Not for example%2BPriva \\u0065xample ToKeN A1B2C3D4 at 4.8137154e1, sorry")?,
-        message("Not for … … ToKeN … at … sorry")
-    );
     Ok(())
 }

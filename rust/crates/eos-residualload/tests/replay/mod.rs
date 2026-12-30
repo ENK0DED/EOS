@@ -299,14 +299,7 @@ fn run_update(now: i64, hours: i64, fixtures: &Fixtures, model: bool, cache: Dat
 fn provider() -> std::result::Result<(), Error> {
     let mut report = Report::new();
     let cache = folder("provider");
-    // The port does not quote the unit of an answer.
-    let own = [(
-        "ElecPriceResidualLoad: Energy-Charts fallback failed (Unexpected Energy-Charts price unit: EUR / kWh)",
-        Some(
-            "ElecPriceResidualLoad: Energy-Charts fallback failed (Unexpected Energy-Charts price unit (9 characters))",
-        ),
-    )];
-    for call in &Case::load("residualload/update")?.own_messages(&own)?.calls {
+    for call in &Case::load("residualload/update")?.calls {
         let fixtures = Fixtures::from_json(call.arg("fixtures")?.as_str()?).unwrap();
         let now = call.arg("now")?.as_i64()? * 1_000_000;
         let hours = call.arg("hours")?.as_i64()?;

@@ -46,8 +46,8 @@ pub fn validate_data(body: &[u8]) -> Result<eos_pydantic::value::Value> {
 pub fn parse_data(response: &eos_pydantic::value::Value, zone: &str) -> Result<(Series, DateTime)> {
     let mut highest: Option<DateTime> = None;
     let mut points = BTreeMap::new();
-    for (index, row) in list(field(response, "values")).iter().enumerate() {
-        let dt = stamp(row, "start", index, zone)?;
+    for row in list(field(response, "values")) {
+        let dt = stamp(row, "start", zone)?;
         if match &highest {
             None => true,
             Some(previous) => dt.py_cmp(previous)?.is_gt(),

@@ -15,7 +15,7 @@ use regex::Regex;
 use std::sync::LazyLock;
 
 use crate::page::{self, Day, schema};
-use crate::request::{Source, forecast, scaled, set};
+use crate::request::{Source, forecast, scaled};
 use crate::weatherabc::{
     FIELDS, WeatherInputs, add_hours, datetime, estimate_irradiance_from_cloud_cover,
     estimate_preciptable_water,
@@ -37,8 +37,7 @@ static ZONE: LazyLock<Regex> = LazyLock::new(|| {
 fn start(header: &str, latitude: f64, longitude: f64, first_hour: Option<u8>) -> Result<DateTime> {
     let dates = DATES.captures(header).ok_or_else(|| {
         schema(format!(
-            "Could not extract forecast start and end dates from a heading of {} characters.",
-            header.chars().count()
+            "Could not extract forecast start and end dates from <h2>{header}</h2>."
         ))
     })?;
     let offset = ZONE.captures(header).and_then(|m| m[1].parse::<f64>().ok());
@@ -94,13 +93,11 @@ const COMPUTED: [&str; 7] = [
 ];
 
 fn parse_day(day: Day, number: usize) -> Result<(usize, Columns)> {
-    for (index, (name, _)) in day.iter().enumerate() {
+    for (name, _) in &day {
         if mapped(name).is_none() {
             eos_log::warning!(
                 MODULE,
-                "Clearoutside schema change. Unexpected detail name at index {index} \
-                 ({} characters).",
-                name.chars().count()
+                "Clearoutside schema change. Unexpected detail name '{name}'."
             );
         }
     }
@@ -121,12 +118,12 @@ fn parse_day(day: Day, number: usize) -> Result<(usize, Columns)> {
     let mut unknown = None;
     let mut known = 0;
     let mut hours = None;
-    for (index, (name, items)) in day.into_iter().enumerate() {
+    for (name, items) in day {
         let Some(field) = mapped(&name) else {
             if FIELDS.iter().any(|(_, description)| *description == name) {
                 return Err(DataError::key(name));
             }
-            unknown.get_or_insert((index, name.chars().count()));
+            unknown.get_or_insert(name);
             continue;
         };
         known += 1;
@@ -162,11 +159,9 @@ fn parse_day(day: Day, number: usize) -> Result<(usize, Columns)> {
         }
     }
     if known < 18
-        && let Some((index, length)) = unknown
+        && let Some(name) = unknown
     {
-        return Err(DataError::key(format!(
-            "unexpected detail at index {index} ({length} characters)"
-        )));
+        return Err(DataError::key(name));
     }
     Ok((hours.unwrap_or(0), columns))
 }
@@ -223,7 +218,7 @@ fn write_day(
     for (i, date) in dates.into_iter().enumerate() {
         let mut row = class.create(vec![])?;
         for (key, values) in &columns {
-            set(class, &mut row, key, values[i].clone())?;
+            class.set(&mut row, key, values[i].clone())?;
         }
         class.set(&mut row, "date_time", from_datetime(date))?;
         // parse_day checked all column lengths. pvlib returns one triple per time.

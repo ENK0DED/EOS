@@ -75,7 +75,7 @@ pub fn parse_data(values: &[AkkudoktorValue], inputs: &Horizon) -> Result<PriceS
     let mut series = PriceSeries::default();
     let zone = inputs.zone_input();
     for point in values {
-        let date = stamp(&point.start, "start", &zone)?;
+        let date = stamp(&point.start, &zone)?;
         series.set(date, point.marketprice / 1_000_000.0)?;
     }
     Ok(series)
