@@ -6,19 +6,15 @@ import {
   createSecretTags,
   guardedWrite,
   hiddenPaths,
-  jsonDraftKey,
   refusal,
 } from "./editor";
-import { computed, nextTick, provide, shallowRef, useTemplateRef, watch } from "vue";
+import { computed, nextTick, shallowRef, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { onBeforeRouteLeave, useRoute, useRouter, type RouteLocationRaw } from "vue-router";
 import { useEventListener } from "@vueuse/core";
 import type { Effect } from "effect";
 import { HugeiconsIcon } from "@hugeicons/vue";
 import { Tick02Icon, AlertCircleIcon } from "@hugeicons/core-free-icons";
-import { Select } from "@ui-sdk/vue/select";
-import SelectOptions from "@/components/SelectOptions.vue";
-import { Field, FieldLabel } from "@ui-sdk/vue/field";
 import {
   api,
   isApiError,
@@ -37,7 +33,8 @@ import ConfirmDialog from "@/components/ConfirmDialog.vue";
 import SettingsNavigation from "./SettingsNavigation.vue";
 import SettingsSaveBar from "./SettingsSaveBar.vue";
 import SettingsBlock from "./SettingsBlock.vue";
-import SettingsField from "./SettingsField.vue";
+import SettingRows from "./SettingRows.vue";
+import AllSettings from "./AllSettings.vue";
 import AppearancePanel from "./AppearancePanel.vue";
 import LocationFinder from "./LocationFinder.vue";
 import SetupWizard from "./SetupWizard.vue";
@@ -52,16 +49,18 @@ import {
   touches,
   type Change,
 } from "./draft";
+import { provideSettings } from "./context";
 import { problemsAt, rootNode, type Path } from "./schema";
 import { containsSecret } from "./secrets";
-import { usePartLabel, usePathLabel } from "./labels";
-import type { ReadinessState } from "./readiness";
+import { usePathLabel } from "./labels";
+import { areaSections, type ReadinessState } from "./readiness";
 import {
+  blockRows,
   changesIn,
-  isSectionId,
-  blockPaths,
+  changesOf,
+  hasGap,
+  sectionOfRoute,
   sections,
-  type Section,
   type SectionId,
 } from "./sections";
 import { needsSetup, openSteps } from "./setup";
@@ -69,10 +68,6 @@ import { needsSetup, openSteps } from "./setup";
 const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
-provide(
-  "initialField",
-  computed(() => (typeof route.query.path === "string" ? route.query.path : "")),
-);
 const {
   config,
   busy,
@@ -104,14 +99,6 @@ watch(config, (next) => next && void checkReadiness(), { immediate: true });
 
 const base = shallowRef<Config | null>(null);
 const draft = shallowRef<Config | null>(null);
-provide(
-  "weatherProvider",
-  computed(() => draft.value?.weather?.provider),
-);
-provide(
-  "solarProvider",
-  computed(() => draft.value?.pvforecast?.provider),
-);
 const errors = shallowRef<Record<string, string>>({});
 const root = rootNode();
 const open = computed<Change[]>(() =>
@@ -119,7 +106,6 @@ const open = computed<Change[]>(() =>
 );
 
 const jsonDrafts = createJsonDrafts();
-provide(jsonDraftKey, jsonDrafts);
 const invalid = computed(jsonDrafts.entries);
 const secretTags = createSecretTags((path) => read(api.configValue(path)));
 const pathLabel = usePathLabel();
@@ -189,25 +175,32 @@ watch(
 
 // Keep the initial step mounted when applying the last missing provider.
 const initialSection = config.value && needsSetup(config.value) ? "setup" : "location";
-const section = computed<SectionId>(() => {
-  const requested = route.params.section;
-  if (isSectionId(requested)) return requested;
-  return initialSection;
-});
-const current = computed(() => sections.find((item) => item.id === section.value)!);
-const setupNeeded = computed(
-  () => !!config.value && openSteps(config.value, readiness.value).length > 0,
+const section = computed<SectionId>(
+  () => sectionOfRoute(route.params.section, route.query.path) ?? initialSection,
 );
-
-const pathsOf = (item: Section): Path[] => {
-  if (item.id === "advanced") return [[]];
-  if (item.id === "setup" || item.id === "backups") return [];
-  return blockPaths(item.blocks, draft.value);
-};
+const current = computed(() => sections.find((item) => item.id === section.value)!);
+/** Sources and devices have a part of their own, all other settings of the page are together. */
+const parts = computed(() => current.value.blocks.filter(({ kind }) => kind !== "settings"));
+const settings = computed(() => {
+  const blocks = current.value.blocks.filter(({ kind }) => kind === "settings");
+  // An older server does not report the settings of a newer part and would refuse them.
+  return blocks
+    .filter(({ path }) => path.length === 1 || getAt(draft.value, path) !== undefined)
+    .flatMap(blockRows);
+});
+const headed = computed(() => new Set(settings.value.map(({ group }) => group[0])).size > 1);
+const missing = computed<ReadonlySet<SectionId>>(() => {
+  if (!config.value) return new Set();
+  const open = openSteps(config.value, readiness.value).length > 0;
+  const areas = typeof readiness.value === "object" ? Object.entries(readiness.value.areas) : [];
+  return new Set([
+    ...(open ? (["setup"] as const) : []),
+    ...areas.flatMap(([area, texts]) => (texts.length && areaSections[area]) || []),
+    ...sections.filter((item) => hasGap(item, draft.value)).map(({ id }) => id),
+  ]);
+});
 const counts = computed(() =>
-  Object.fromEntries(
-    sections.map((item) => [item.id, changesIn(pending.value, pathsOf(item)).length]),
-  ),
+  Object.fromEntries(sections.map(({ id }) => [id, changesOf(pending.value, id).length])),
 );
 
 const problems = computed(() =>
@@ -230,6 +223,16 @@ function update(path: Path, value: unknown) {
   raise([]);
   clearErrors(path);
 }
+
+provideSettings({
+  draft,
+  base,
+  errors,
+  disabled,
+  target: computed(() => (typeof route.query.path === "string" ? route.query.path : "")),
+  jsonDrafts,
+  update,
+});
 
 function clearErrors(path: Path) {
   const prefix = pathText(path);
@@ -403,21 +406,12 @@ watch(
   { immediate: true, flush: "post" },
 );
 
-const parts = computed(() => Object.keys(root.props ?? {}));
 const part = computed(() => {
   const requested = route.query.part;
-  return typeof requested === "string" && parts.value.includes(requested) ? requested : "general";
+  return typeof requested === "string" && root.props?.[requested] ? requested : null;
 });
-const partLabel = usePartLabel();
-const partOptions = computed(() =>
-  parts.value.map((value) => ({
-    value,
-    label: partLabel(value),
-    changed: changesIn(pending.value, [[value]]).length > 0,
-  })),
-);
-function choosePart(next: unknown) {
-  if (typeof next === "string") void router.replace({ query: { ...route.query, part: next } });
+function choosePart(next: string | null) {
+  void router.replace({ query: { ...route.query, part: next ?? undefined } });
 }
 
 const saveMode = computed(() => config.value?.general?.config_save_mode ?? null);
@@ -461,7 +455,7 @@ const status = computed(() => {
     </div>
 
     <div v-else-if="draft && base" class="layout">
-      <SettingsNavigation :section="section" :setup-needed="setupNeeded" :counts="counts" />
+      <SettingsNavigation :section="section" :missing="missing" :counts="counts" />
 
       <div class="content panel">
         <div
@@ -560,38 +554,15 @@ const status = computed(() => {
           @revert="revert"
         />
 
-        <template v-else-if="section === 'advanced'">
-          <Field class="part">
-            <FieldLabel class="part-label">{{ t("settings.partLabel") }}</FieldLabel>
-            <Select :value="part" @value-change="choosePart">
-              <SelectOptions :options="partOptions" />
-            </Select>
-          </Field>
-          <SettingsField
-            v-if="root.props?.[part]"
-            :key="part"
-            :node="root.props[part]!"
-            :path="[part]"
-            :value="getAt(draft, [part])"
-            :base="getAt(base, [part])"
-            :errors="errors"
-            :label="partLabel(part)"
-            :disabled="disabled"
-            @update="update"
-          />
-        </template>
-
+        <AllSettings
+          v-else-if="section === 'advanced'"
+          :pending="pending"
+          :part="part"
+          @choose="choosePart"
+        />
         <template v-else>
-          <SettingsBlock
-            v-for="block in current.blocks"
-            :key="JSON.stringify(block)"
-            :block="block"
-            :draft="draft"
-            :base="base"
-            :errors="errors"
-            :disabled="disabled"
-            @update="update"
-          />
+          <SettingsBlock v-for="block in parts" :key="block.path.join('/')" :block="block" />
+          <SettingRows v-if="settings.length" :rows="settings" :headed="headed" />
         </template>
       </div>
     </div>
@@ -606,7 +577,6 @@ const status = computed(() => {
       :save-interval="saveInterval"
       :disabled="disabled"
       @discard="confirmDiscard = true"
-      @apply="apply()"
       @save="save"
     />
 
@@ -661,15 +631,6 @@ const status = computed(() => {
 }
 .section-title {
   font-size: 24px;
-}
-.part {
-  display: grid;
-  gap: 6px;
-  max-width: 360px;
-}
-.part-label {
-  font-size: 14px;
-  font-weight: 600;
 }
 @media (max-width: 860px) {
   .layout {

@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, inject, type Ref } from "vue";
+/** The weather services to ask in turn when the chosen one fails. */
+import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import { HugeiconsIcon } from "@hugeicons/vue";
 import {
@@ -9,36 +10,41 @@ import {
   Delete02Icon,
 } from "@hugeicons/core-free-icons";
 import { Button } from "@/components/ui/button";
+import { useCatalog } from "./catalog";
+import { useSetting, useSettings } from "./context";
+import { getAt } from "./draft";
+import { resolve, type Path } from "./schema";
 
-const props = defineProps<{
-  providers: readonly string[];
-  options: readonly string[];
-  disabled: boolean;
-}>();
-const emit = defineEmits<{ update: [providers: string[]] }>();
+const props = defineProps<{ path: Path }>();
 const { t } = useI18n();
-const primary = inject<Ref<string | null | undefined>>("weatherProvider");
+const { optionOf } = useCatalog();
+const { draft } = useSettings();
+const { node, value, disabled, set } = useSetting(() => props.path);
+const providers = computed(() => (Array.isArray(value.value) ? value.value.map(String) : []));
+const options = computed(() => resolve(node.value.items ?? {}).enum?.map(String) ?? []);
+const primary = computed(() => getAt(draft.value, ["weather", "provider"]));
 const available = computed(() =>
-  props.options.filter((name) => name !== primary?.value && !props.providers.includes(name)),
+  options.value.filter((id) => id !== primary.value && !providers.value.includes(id)),
 );
+const nameOf = (id: string) => optionOf(props.path, id).label;
 
 function move(name: string, index: number) {
-  const order = props.providers.filter((provider) => provider !== name);
+  const order = providers.value.filter((provider) => provider !== name);
   order.splice(index, 0, name);
-  emit("update", order);
+  set(order);
 }
 </script>
 
 <template>
   <div class="grid gap-3 text-sm">
-    <p v-if="!primary || !options.includes(primary)" class="muted">
+    <p v-if="!primary || !options.includes(String(primary))" class="muted">
       {{ t("settings.weather.inactive") }}
     </p>
     <ol v-if="providers.length" class="divide-y" aria-live="polite">
       <li v-for="(name, index) in providers" :key="name" class="flex items-center gap-1 py-1">
         <span class="muted me-1 tabular-nums">{{ index + 1 }}.</span>
         <span class="grow font-semibold wrap-anywhere"
-          >{{ name }}
+          >{{ nameOf(name) }}
           <span v-if="name === primary" class="hint block font-normal">{{
             t("settings.weather.primary")
           }}</span>
@@ -46,7 +52,7 @@ function move(name: string, index: number) {
         <Button
           variant="ghost"
           size="icon"
-          :aria-label="t('settings.weather.up', { name })"
+          :aria-label="t('settings.weather.up', { name: nameOf(name) })"
           :disabled="disabled || index === 0"
           @click="move(name, index - 1)"
           ><HugeiconsIcon :icon="ArrowUp01Icon" :stroke-width="2" aria-hidden="true"
@@ -54,7 +60,7 @@ function move(name: string, index: number) {
         <Button
           variant="ghost"
           size="icon"
-          :aria-label="t('settings.weather.down', { name })"
+          :aria-label="t('settings.weather.down', { name: nameOf(name) })"
           :disabled="disabled || index === providers.length - 1"
           @click="move(name, index + 1)"
           ><HugeiconsIcon :icon="ArrowDown01Icon" :stroke-width="2" aria-hidden="true"
@@ -62,9 +68,9 @@ function move(name: string, index: number) {
         <Button
           variant="ghost"
           size="icon"
-          :aria-label="t('settings.entry.remove', { name })"
+          :aria-label="t('settings.entry.remove', { name: nameOf(name) })"
           :disabled="disabled"
-          @click="emit('update', providers.toSpliced(index, 1))"
+          @click="set(providers.toSpliced(index, 1))"
           ><HugeiconsIcon :icon="Delete02Icon" :stroke-width="2" aria-hidden="true"
         /></Button>
       </li>
@@ -76,10 +82,10 @@ function move(name: string, index: number) {
         :key="name"
         variant="outline"
         :disabled="disabled"
-        @click="emit('update', [...providers, name])"
+        @click="set([...providers, name])"
       >
         <HugeiconsIcon :icon="Add01Icon" :stroke-width="2" aria-hidden="true" />
-        {{ t("settings.weather.add", { name }) }}
+        {{ t("settings.weather.add", { name: nameOf(name) }) }}
       </Button>
     </div>
   </div>

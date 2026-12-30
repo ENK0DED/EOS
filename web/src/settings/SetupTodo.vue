@@ -3,7 +3,7 @@
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import type { Readiness } from "@/api";
-import { useFieldLabels } from "./labels";
+import { useCatalog } from "./catalog";
 import { areaSections, describeSentence } from "./readiness";
 
 const props = defineProps<{
@@ -13,9 +13,9 @@ const props = defineProps<{
   linked?: boolean;
 }>();
 const { t } = useI18n();
-const labelOf = useFieldLabels();
+const { labelOfName } = useCatalog();
 const describe = (texts: readonly string[] | undefined) =>
-  (texts ?? []).map((text) => describeSentence(text, t, labelOf));
+  (texts ?? []).map((text) => describeSentence(text, t, labelOfName));
 const entries = computed(() =>
   props.areas
     .map((area) => ({

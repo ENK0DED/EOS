@@ -30,7 +30,7 @@ can be written, and every group (object, list, map) that gets a heading. Read-on
 - `input`: the control that fits: `switch`, `select`, `multiselect`, `text`, `secret`, `number`, `percent`, `power`
   (W, shown as kW), `energy` (Wh, shown as kWh), `price`, `duration` (say the stored unit: `duration:s`, `duration:min`,
   `duration:h`, `duration:days`), `temperature`, `time`, `date`, `datetime`, `weekdays`, `timewindows`, `compass`, `tilt`,
-  `entity` (Home Assistant), `measurement` (key), `device`, `zone`, `profile`, `file`, `url`, `map`, `list`, `curve`, `json`.
+  `entity` (Home Assistant), `measurement` (key), `device`, `zone`, `profile`, `file`, `url`, `map`, `list`, `curve`, `ranking`, `json`.
 - `options`: every value of an enum, and the known values of a string that takes only certain values (find them in the
   code). Name and explain each.
 - `default`: what the code uses when nothing is set.
@@ -39,3 +39,5 @@ can be written, and every group (object, list, map) that gets a heading. Read-on
   Where it depends on the home and nothing supports a number, leave `recommended` out and say in `help` where the user
   finds the value (data sheet, bill). `sure`: `high` (code or docs say it), `medium`, `low`. Never invent a number.
 - `pitfall`: only for a known mistake. Leave out otherwise.
+- `needed`: `true` for a setting without which the feature around it cannot work and that nothing fills in. The page
+  marks it and the overview counts it as missing.

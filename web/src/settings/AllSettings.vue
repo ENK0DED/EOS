@@ -1,0 +1,108 @@
+<script setup lang="ts">
+/** Every setting of the configuration in one searchable list. */
+import { computed, shallowRef, watch } from "vue";
+import { useI18n } from "vue-i18n";
+import { useDebounce } from "@vueuse/core";
+import { Input } from "@ui-sdk/vue/input";
+import { Select } from "@ui-sdk/vue/select";
+import SelectOptions from "@/components/SelectOptions.vue";
+import { Button } from "@/components/ui/button";
+import { useCatalog } from "./catalog";
+import { useSettings } from "./context";
+import { changesIn, sectionOf } from "./sections";
+import type { Change } from "./draft";
+import { everyRow, matches } from "./rows";
+import { rootNode } from "./schema";
+import SettingRow from "./SettingRow.vue";
+
+const props = defineProps<{ pending: readonly Pick<Change, "path">[]; part: string | null }>();
+const emit = defineEmits<{ choose: [part: string | null] }>();
+const { t } = useI18n();
+const { labelOf, language } = useCatalog();
+const { draft } = useSettings();
+const query = shallowRef("");
+const words = useDebounce(query, 150);
+const all = "all";
+const parts = Object.keys(rootNode().props ?? {});
+const options = computed(() => [
+  { value: all, label: t("settings.page.allParts") },
+  ...parts.map((part) => ({
+    value: part,
+    label: labelOf([part]),
+    changed: changesIn(props.pending, [[part]]).length > 0,
+  })),
+]);
+const found = computed(() => {
+  const rows = everyRow(draft.value, props.part ? [props.part] : parts);
+  const text = words.value.trim();
+  if (!text) return rows;
+  const named = (label: string) => label.toLocaleLowerCase().includes(text.toLocaleLowerCase());
+  return rows
+    .filter((row) => matches(row, text, language.value))
+    .toSorted((a, b) => Number(named(labelOf(b.path))) - Number(named(labelOf(a.path))));
+});
+const step = 40;
+const shown = shallowRef(step);
+watch([words, () => props.part], () => (shown.value = step));
+
+/** Page and, for a device or room, its name. */
+const placeOf = (path: readonly string[]): string => {
+  const page = t(`settings.section.${sectionOf(path)}`);
+  const around = path.slice(0, -1);
+  const names = around
+    .map((_, index) => around.slice(0, index + 1))
+    .slice(1)
+    .map((at) => labelOf(at));
+  return [page, ...names.slice(-2)].filter((name, i, list) => name !== list[i - 1]).join(", ");
+};
+</script>
+<template>
+  <div class="search">
+    <Input
+      class="control"
+      type="search"
+      :value="query"
+      :aria-label="t('settings.page.find')"
+      :placeholder="t('settings.page.findExample')"
+      @value-change="(next: string) => (query = next)"
+    />
+    <Select
+      :value="part ?? all"
+      @value-change="(next: unknown) => emit('choose', next === all ? null : String(next))"
+    >
+      <SelectOptions :options="options" :label="t('settings.partLabel')" />
+    </Select>
+  </div>
+  <p class="muted" role="status">{{ t("settings.page.found", { n: found.length }) }}</p>
+  <div v-if="found.length" class="lines">
+    <SettingRow
+      v-for="row in found.slice(0, shown)"
+      :key="row.path.join('/')"
+      :path="row.path"
+      :place="placeOf(row.path)"
+    />
+  </div>
+  <p v-else class="muted">{{ t("settings.page.noMatch") }}</p>
+  <Button
+    v-if="found.length > shown"
+    variant="outline"
+    class="justify-self-start"
+    @click="shown += step"
+    >{{ t("settings.page.showMore", { n: Math.min(step, found.length - shown) }) }}</Button
+  >
+</template>
+<style scoped>
+.search {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 10px;
+}
+.lines {
+  border-top: 1px solid var(--border);
+}
+@media (max-width: 520px) {
+  .search {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+</style>

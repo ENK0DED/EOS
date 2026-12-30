@@ -1,0 +1,294 @@
+<script setup lang="ts">
+/**
+ * One setting as a line: its name, the answer in plain words and whether that is what we
+ * recommend. It opens to its control. A switch needs no opening.
+ */
+import { computed, shallowRef, watch } from "vue";
+import { useI18n } from "vue-i18n";
+import { HugeiconsIcon } from "@hugeicons/vue";
+import { ArrowDown01Icon } from "@hugeicons/core-free-icons";
+import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "@ui-sdk/vue/collapsible";
+import { Switch, SwitchThumb } from "@ui-sdk/vue/switch";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { useCatalog } from "./catalog";
+import { leadsTo, useSetting, useSettings } from "./context";
+import { controlFor } from "./controls";
+import { useDescribe } from "./describe";
+import HelpTip from "./HelpTip.vue";
+import type { Path } from "./schema";
+
+const props = defineProps<{
+  path: Path;
+  /** Where the setting belongs, for a list of results from several pages. */
+  place?: string;
+}>();
+const { t } = useI18n();
+const { text } = useCatalog();
+const describe = useDescribe();
+const { target } = useSettings();
+const {
+  id,
+  label,
+  help,
+  entry,
+  node,
+  kind,
+  value,
+  changed,
+  error,
+  errorBelow,
+  missing,
+  fallback,
+  advice,
+  disabled,
+  set,
+} = useSetting(() => props.path);
+
+const isSwitch = computed(() => kind.value === "boolean" && !node.value.nullable);
+const control = computed(() => controlFor(node.value, entry.value));
+const unset = computed(() => value.value === null || value.value === undefined);
+/** What applies now: without a stored value, the default. */
+const answer = computed(() =>
+  missing.value ? t("settings.page.missing") : describe(props.path, value.value ?? fallback.value),
+);
+const note = computed(() => {
+  if (missing.value) return undefined;
+  if (advice.value === "same") return { tone: "good", text: t("settings.page.recommended") };
+  if (advice.value === "other") return { tone: "other", text: t("settings.page.differs") };
+  if (unset.value && fallback.value !== null && typeof fallback.value !== "object")
+    return { tone: "plain", text: t("settings.page.isDefault") };
+  return undefined;
+});
+const recommended = computed(() => entry.value.recommended?.value ?? null);
+
+const open = shallowRef(false);
+watch(
+  target,
+  (path) => {
+    if (leadsTo(path, props.path)) open.value = true;
+  },
+  { immediate: true },
+);
+// A refused value has to be seen, wherever it is.
+watch(
+  () => Boolean(error.value) || errorBelow.value,
+  (wrong) => {
+    if (wrong) open.value = true;
+  },
+  { immediate: true },
+);
+</script>
+<template>
+  <div
+    v-if="isSwitch"
+    :id="'field-' + id"
+    class="setting switch-row"
+    :data-changed="changed || undefined"
+  >
+    <div class="name">
+      <span :id="'label-' + id">{{ label }}</span
+      ><span v-if="changed" class="dot" :title="t('settings.changed')" /><Badge
+        v-if="node.unused"
+        variant="secondary"
+        >{{ t("settings.unused") }}</Badge><HelpTip :path="path" />
+      <span v-if="place" class="hint place">{{ place }}</span>
+    </div>
+    <div class="answer">
+      <span v-if="note" class="note" :data-tone="note.tone">{{ note.text }}</span>
+      <Switch
+        :checked="value === true"
+        :disabled="disabled"
+        :aria-labelledby="'label-' + id"
+        @checked-change="(next: boolean) => set(next)"
+        ><SwitchThumb
+      /></Switch>
+    </div>
+    <p v-if="error" class="problem" role="alert">{{ error }}</p>
+  </div>
+  <Collapsible
+    v-else
+    :id="'field-' + id"
+    class="setting"
+    :open="open"
+    :data-changed="changed || undefined"
+    @update:open="(next: boolean) => (open = next)"
+  >
+    <div class="head">
+      <div class="name">
+        <span :id="'label-' + id">{{ label }}</span
+        ><span v-if="changed" class="dot" :title="t('settings.changed')" /><Badge
+          v-if="node.unused"
+          variant="secondary"
+          >{{ t("settings.unused") }}</Badge><HelpTip :path="path" />
+        <span v-if="place" class="hint place">{{ place }}</span>
+      </div>
+      <CollapsibleTrigger class="toggle" :aria-label="`${label}: ${answer}`">
+        <span class="value" :data-missing="missing || undefined"
+          ><span class="words">{{ answer }}</span
+          ><span v-if="note" class="note" :data-tone="note.tone">{{ note.text }}</span></span
+        >
+        <HugeiconsIcon
+          :icon="ArrowDown01Icon"
+          :stroke-width="2"
+          aria-hidden="true"
+          class="chevron"
+        />
+      </CollapsibleTrigger>
+    </div>
+    <CollapsiblePanel class="open">
+      <p v-if="help" class="hint">{{ help }}</p>
+      <component :is="control" :path="path" />
+      <p v-if="error" class="problem" role="alert">{{ error }}</p>
+      <div v-if="advice === 'other'" class="advised">
+        <p>
+          <b>{{ t("settings.page.recommendedValue", { value: describe(path, recommended) }) }}</b>
+          {{ text(entry.recommended?.why) }}
+        </p>
+        <Button variant="outline" size="sm" :disabled="disabled" @click="set(recommended)">{{
+          t("settings.page.useRecommended")
+        }}</Button>
+      </div>
+      <p v-if="entry.pitfall" class="callout">{{ text(entry.pitfall) }}</p>
+    </CollapsiblePanel>
+  </Collapsible>
+</template>
+<style scoped>
+.setting {
+  min-width: 0;
+  border-bottom: 1px solid var(--border);
+}
+.head,
+.switch-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, auto);
+  align-items: center;
+  gap: 4px 16px;
+  min-height: 56px;
+  padding-block: 8px;
+}
+.name {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px 6px;
+  font-size: 15px;
+  font-weight: 620;
+  overflow-wrap: anywhere;
+}
+.place {
+  flex-basis: 100%;
+  font-weight: 400;
+}
+.dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--sun);
+}
+.toggle {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  text-align: end;
+  font-size: 15px;
+}
+/* The whole line opens the setting. The help button lies above it. */
+.toggle::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 8px;
+}
+.toggle:focus-visible {
+  outline: none;
+}
+.toggle:focus-visible::after {
+  outline: 3px solid var(--ring);
+}
+.head:hover .words {
+  color: var(--primary);
+}
+.value,
+.answer {
+  min-width: 0;
+}
+.answer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.words {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.value[data-missing] .words {
+  color: var(--danger);
+  font-weight: 620;
+}
+.note {
+  display: block;
+  color: var(--quiet);
+  font-size: 13px;
+}
+.note[data-tone="good"] {
+  color: var(--good);
+}
+.note[data-tone="other"]::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-inline-end: 6px;
+  border-radius: 50%;
+  background: var(--sun);
+}
+.chevron {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--quiet);
+  transition: rotate 0.15s;
+}
+.toggle[data-open] .chevron,
+.toggle[aria-expanded="true"] .chevron {
+  rotate: 180deg;
+}
+.open {
+  display: grid;
+  gap: 12px;
+  padding-bottom: 18px;
+}
+.open > .hint {
+  max-width: 68ch;
+}
+.advised {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 12px 14px;
+  border-radius: 11px;
+  background: var(--muted);
+  font-size: 14px;
+}
+.advised p {
+  flex: 1 1 260px;
+}
+.problem {
+  grid-column: 1 / -1;
+}
+@media (max-width: 520px) {
+  .head {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 46%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chevron {
+    transition: none;
+  }
+}
+</style>

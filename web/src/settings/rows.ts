@@ -1,0 +1,109 @@
+/** Turn a part of the configuration into the rows of a settings page. */
+import { catalog, entryAt, patternOf, rank, type Entry, type Level } from "./catalog";
+import { getAt } from "./draft";
+import { kindOf, nodeAt, resolve, type Path, type SchemaNode } from "./schema";
+
+export interface Row {
+  path: Path;
+  node: SchemaNode;
+  entry: Entry;
+  level: Level;
+  /** The object around the setting, for a heading. Empty for the part itself. */
+  group: Path;
+}
+
+/** Whether the setting is an object that can be missing as a whole. */
+export const isOptional = (node: SchemaNode): boolean =>
+  kindOf(node) === "object" && resolve(node).nullable === true;
+
+/**
+ * All writable settings below the path. The fields of a fixed object count as settings of the
+ * part, a list, a map and an optional object are one row that opens to their content.
+ *
+ * @param skip - Leaves out a setting that another page or control shows.
+ */
+export function rowsOf(path: Path, skip: (path: Path) => boolean = () => false): Row[] {
+  const root = nodeAt(path);
+  if (!root) return [];
+  const found: Row[] = [];
+  const visit = (at: Path, node: SchemaNode, group: Path) => {
+    const resolved = resolve(node);
+    if (resolved.readOnly || skip(at)) return;
+    if (at !== path && (kindOf(resolved) !== "object" || isOptional(resolved))) {
+      const entry = entryAt(at);
+      found.push({ path: at, node: resolved, entry, level: entry.level ?? "expert", group });
+      return;
+    }
+    for (const [key, child] of Object.entries(resolved.props ?? {}))
+      visit([...at, key], child, at === path ? [] : at);
+  };
+  if (kindOf(root) === "object") visit(path, root, []);
+  else {
+    const entry = entryAt(path);
+    found.push({ path, node: root, entry, level: entry.level ?? "expert", group: [] });
+  }
+  // The order of the catalog is the order of importance within a level.
+  return found
+    .map((row, index) => ({ row, index }))
+    .toSorted((a, b) => rank(a.row.level) - rank(b.row.level) || a.index - b.index)
+    .map(({ row }) => row);
+}
+
+/** The rows of a level with those of one object together. */
+export function groupsOf(rows: readonly Row[], level: Level): { path: Path; rows: Row[] }[] {
+  const groups = new Map<string, { path: Path; rows: Row[] }>();
+  for (const row of rows) {
+    if (row.level !== level) continue;
+    const key = row.group.join("/");
+    const group = groups.get(key) ?? { path: row.group, rows: [] };
+    group.rows.push(row);
+    groups.set(key, group);
+  }
+  return [...groups.values()];
+}
+
+/** Whether the setting is needed, has no value, and nothing fills it in. */
+export const isMissing = (row: Pick<Row, "path" | "entry">, draft: unknown): boolean => {
+  const value = getAt(draft, row.path);
+  return row.entry.needed === true && (value === null || value === undefined || value === "");
+};
+
+/** The settings inside the present entries of a row: of its devices, time windows or groups. */
+function inside(draft: unknown, row: Row): Row[] {
+  const value = getAt(draft, row.path);
+  if (value === null || typeof value !== "object") return [];
+  const node = resolve(row.node);
+  const item = node.map ?? node.items;
+  const kind = kindOf(node);
+  if (kind === "object") return withInside(draft, rowsOf(row.path));
+  if ((kind !== "map" && kind !== "list") || !item || kindOf(item) !== "object") return [];
+  return Object.keys(value).flatMap((key) => withInside(draft, rowsOf([...row.path, key])));
+}
+
+/** The rows and all settings inside their present entries. */
+export const withInside = (draft: unknown, rows: readonly Row[]): Row[] =>
+  rows.flatMap((row) => [row, ...inside(draft, row)]);
+
+/** Every setting of the parts of a configuration, for the search. */
+export const everyRow = (draft: unknown, parts: readonly string[]): Row[] =>
+  withInside(
+    draft,
+    parts.flatMap((part) => rowsOf([part])),
+  );
+
+/** Whether all words are in the name, the explanation or the technical name. */
+export function matches(row: Row, query: string, language: "en" | "de"): boolean {
+  const { label, help, options } = catalog[patternOf(row.path)] ?? {};
+  const text = [
+    label?.[language],
+    help?.[language],
+    row.path.join("/"),
+    ...Object.values(options ?? {}).map((option) => option.label[language]),
+  ]
+    .join(" ")
+    .toLocaleLowerCase(language);
+  return query
+    .toLocaleLowerCase(language)
+    .split(/\s+/)
+    .every((word) => text.includes(word));
+}

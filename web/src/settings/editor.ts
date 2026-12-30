@@ -1,5 +1,5 @@
 /** Settings transactions. Each successful path is already live until explicitly saved. */
-import { shallowReactive, type InjectionKey } from "vue";
+import { shallowReactive } from "vue";
 import { Effect, Result } from "effect";
 import {
   isMissingValue,
@@ -27,7 +27,6 @@ import { nodeAt, problemsAt, type Path } from "./schema";
 import { isMasked, isSecretKey } from "./secrets";
 
 type InvalidJson = { path: Path; text: string };
-export const jsonDraftKey: InjectionKey<ReturnType<typeof createJsonDrafts>> = Symbol("jsonDrafts");
 
 /** Keep incomplete text outside the parsed configuration and its server writes. */
 export function createJsonDrafts() {

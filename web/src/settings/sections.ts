@@ -1,43 +1,62 @@
-/** Map common settings and their pending changes to navigation sections. */
+/** The settings pages: every setting of the configuration belongs to exactly one of them. */
 import {
   Archive02Icon,
   BatteryCharging01Icon,
   BracesIcon,
   CalendarClockIcon,
-  SunCloud01Icon,
+  Car01Icon,
+  DashboardSpeed01Icon,
   EuroIcon,
   FireIcon,
   Home01Icon,
   Location01Icon,
-  Plug01Icon,
-  SolarPanel01Icon,
   MagicWand01Icon,
+  PaintBoardIcon,
+  Plug01Icon,
+  ServerStack01Icon,
+  SolarPanel01Icon,
+  SunCloud01Icon,
+  TransactionIcon,
+  UserIcon,
+  WashingMachineIcon,
 } from "@hugeicons/core-free-icons";
 import type { Change } from "./draft";
 import { getAt, touches } from "./draft";
-import { providerSettings, type Path } from "./schema";
-
-/** One part of a settings page. Paths are configuration paths, field paths are relative. */
-export type Block =
-  | { kind: "fields"; path: Path; fields: readonly string[] }
-  | { kind: "provider"; section: string }
-  | { kind: "entries"; path: Path; fields: readonly string[] }
-  | { kind: "planes" };
+import { nodeAt, providerSettings, usesPlanes, type Path } from "./schema";
+import { isMissing, rowsOf, withInside, type Row } from "./rows";
 
 export type SectionId =
   | "setup"
-  | "appearance"
   | "location"
   | "solar"
-  | "consumption"
-  | "prices"
-  | "weather"
-  | "devices"
+  | "battery"
+  | "car"
+  | "appliances"
+  | "inverter"
   | "heating"
+  | "presence"
+  | "prices"
+  | "consumption"
+  | "weather"
   | "planning"
   | "adapters"
+  | "sensors"
+  | "appearance"
+  | "system"
   | "advanced"
   | "backups";
+
+/**
+ * One part of a page, named by its configuration path.
+ * - `settings`: the settings below the path
+ * - `provider`: the choice of a source and the settings of the chosen one
+ * - `entries`: devices, rooms or areas by name
+ * - `planes`: the sides of the roof
+ */
+export interface Block {
+  kind: "settings" | "provider" | "entries" | "planes";
+  path: Path;
+}
 
 export interface Section {
   id: SectionId;
@@ -45,170 +64,178 @@ export interface Section {
   blocks: readonly Block[];
 }
 
-export const planeFields = [
-  "name",
-  "peakpower",
-  "surface_azimuth",
-  "surface_tilt",
-  "loss",
-  "inverter_paco",
-  "measurement_key",
-] as const;
+const settings = (path: string): Block => ({ kind: "settings", path: path.split("/") });
+const provider = (path: string): Block => ({ kind: "provider", path: [path] });
+const entries = (path: string): Block => ({ kind: "entries", path: path.split("/") });
 
-const batteryFields = [
-  "battery_profile",
-  "profile_adjustment/nominal_capacity_wh",
-  "profile_adjustment/max_charge_power_w",
-  "profile_adjustment/max_discharge_power_w",
-  "min_soc_percentage",
-  "max_soc_percentage",
-  "levelized_cost_of_storage_amt_kwh",
+/** The pages by the question they answer. */
+export const sectionGroups: readonly {
+  id: "start" | "home" | "electricity" | "wattwerk";
+  sections: readonly Section[];
+}[] = [
+  { id: "start", sections: [{ id: "setup", icon: MagicWand01Icon, blocks: [] }] },
+  {
+    id: "home",
+    sections: [
+      { id: "location", icon: Location01Icon, blocks: [settings("general")] },
+      {
+        id: "solar",
+        icon: SolarPanel01Icon,
+        blocks: [{ kind: "planes", path: ["pvforecast", "planes"] }, provider("pvforecast")],
+      },
+      {
+        id: "battery",
+        icon: BatteryCharging01Icon,
+        blocks: [entries("devices/batteries"), settings("devices/max_batteries")],
+      },
+      {
+        id: "car",
+        icon: Car01Icon,
+        blocks: [entries("devices/electric_vehicles"), settings("devices/max_electric_vehicles")],
+      },
+      {
+        id: "appliances",
+        icon: WashingMachineIcon,
+        blocks: [entries("devices/home_appliances"), settings("devices/max_home_appliances")],
+      },
+      {
+        id: "inverter",
+        icon: TransactionIcon,
+        blocks: [
+          entries("devices/inverters"),
+          settings("devices/grid_connection"),
+          settings("devices/max_inverters"),
+        ],
+      },
+      {
+        id: "heating",
+        icon: FireIcon,
+        blocks: [entries("devices/heat_sources"), entries("thermal/zones"), settings("thermal")],
+      },
+      {
+        id: "presence",
+        icon: UserIcon,
+        blocks: [entries("presence/zones"), provider("presence")],
+      },
+    ],
+  },
+  {
+    id: "electricity",
+    sections: [
+      {
+        id: "prices",
+        icon: EuroIcon,
+        blocks: [
+          provider("elecprice"),
+          provider("elecfee"),
+          provider("feedintariff"),
+          settings("prediction/price_lookback_days"),
+          settings("prediction/keep_price_history"),
+        ],
+      },
+      { id: "consumption", icon: Home01Icon, blocks: [provider("load")] },
+    ],
+  },
+  {
+    id: "wattwerk",
+    sections: [
+      {
+        id: "planning",
+        icon: CalendarClockIcon,
+        blocks: [settings("ems"), settings("optimization"), settings("prediction")],
+      },
+      {
+        id: "weather",
+        icon: SunCloud01Icon,
+        blocks: [
+          provider("weather"),
+          settings("prediction/weather_fallback_providers"),
+          settings("prediction/weather_max_age_hours"),
+        ],
+      },
+      {
+        id: "adapters",
+        icon: Plug01Icon,
+        blocks: [provider("adapter")],
+      },
+      {
+        id: "sensors",
+        icon: DashboardSpeed01Icon,
+        blocks: [
+          settings("adapter/homeassistant/load_emr_entity_ids"),
+          settings("adapter/homeassistant/pv_production_emr_entity_ids"),
+          settings("adapter/homeassistant/grid_import_emr_entity_ids"),
+          settings("adapter/homeassistant/grid_export_emr_entity_ids"),
+          settings("adapter/homeassistant/device_measurement_entity_ids"),
+          settings("measurement"),
+        ],
+      },
+      { id: "appearance", icon: PaintBoardIcon, blocks: [settings("eosdash/home")] },
+      {
+        id: "system",
+        icon: ServerStack01Icon,
+        blocks: [
+          settings("general/config_save_mode"),
+          settings("general/config_save_interval_sec"),
+          settings("general/data_folder_path"),
+          settings("general/data_output_subpath"),
+          settings("general/version"),
+          settings("database"),
+          settings("logging"),
+          settings("cache"),
+          settings("server"),
+          settings("eosdash"),
+          settings("utils"),
+        ],
+      },
+      { id: "advanced", icon: BracesIcon, blocks: [] },
+      { id: "backups", icon: Archive02Icon, blocks: [] },
+    ],
+  },
 ];
+export const sections: readonly Section[] = sectionGroups.flatMap((group) => group.sections);
 
-export const sections: readonly Section[] = [
-  { id: "setup", icon: MagicWand01Icon, blocks: [] },
-  {
-    id: "location",
-    icon: Location01Icon,
-    blocks: [
-      {
-        kind: "fields",
-        path: ["general"],
-        fields: [
-          "latitude",
-          "longitude",
-          "timezone_override",
-          "config_save_mode",
-          "config_save_interval_sec",
-        ],
-      },
-    ],
-  },
-  {
-    id: "appearance",
-    icon: Home01Icon,
-    blocks: [{ kind: "fields", path: ["eosdash"], fields: ["home"] }],
-  },
-  {
-    id: "solar",
-    icon: SolarPanel01Icon,
-    blocks: [{ kind: "provider", section: "pvforecast" }, { kind: "planes" }],
-  },
-  { id: "consumption", icon: Home01Icon, blocks: [{ kind: "provider", section: "load" }] },
-  {
-    id: "prices",
-    icon: EuroIcon,
-    blocks: [
-      { kind: "provider", section: "elecprice" },
-      {
-        kind: "fields",
-        path: ["prediction"],
-        fields: ["price_lookback_days", "keep_price_history"],
-      },
-      { kind: "provider", section: "feedintariff" },
-      { kind: "provider", section: "elecfee" },
-    ],
-  },
-  {
-    id: "weather",
-    icon: SunCloud01Icon,
-    blocks: [
-      { kind: "provider", section: "weather" },
-      {
-        kind: "fields",
-        path: ["prediction"],
-        fields: ["weather_fallback_providers", "weather_max_age_hours"],
-      },
-    ],
-  },
-  {
-    id: "devices",
-    icon: BatteryCharging01Icon,
-    blocks: [
-      { kind: "entries", path: ["devices", "batteries"], fields: batteryFields },
-      {
-        kind: "entries",
-        path: ["devices", "electric_vehicles"],
-        fields: batteryFields.filter((field) => !field.endsWith("discharge_power_w")),
-      },
-      {
-        kind: "entries",
-        path: ["devices", "inverters"],
-        fields: [
-          "inverter_profile",
-          "battery_id",
-          "profile_adjustment/nominal_power_w",
-          "profile_adjustment/max_power_w",
-          "profile_adjustment/max_ac_charge_power_w",
-        ],
-      },
-      {
-        kind: "entries",
-        path: ["devices", "home_appliances"],
-        fields: [
-          "consumption_wh",
-          "duration_h",
-          "num_cycles",
-          "schedule_mode",
-          "time_windows",
-          "cycle_time_windows",
-          "earliest_start_datetime",
-          "deadline_datetime",
-        ],
-      },
-      {
-        kind: "fields",
-        path: ["devices", "grid_connection"],
-        fields: ["import_limit_w", "export_limit_w"],
-      },
-    ],
-  },
-  {
-    id: "heating",
-    icon: FireIcon,
-    blocks: [
-      {
-        kind: "entries",
-        path: ["devices", "heat_sources"],
-        fields: ["kind", "enabled", "max_electric_power_w", "min_electric_power_w", "zone_ids"],
-      },
-      {
-        kind: "entries",
-        path: ["thermal", "zones"],
-        fields: [
-          "enabled",
-          "room_temperature_measurement_key",
-          "presence_measurement_key",
-          "comfort",
-        ],
-      },
-    ],
-  },
-  {
-    id: "planning",
-    icon: CalendarClockIcon,
-    blocks: [
-      { kind: "fields", path: ["ems"], fields: ["mode", "interval", "startup_delay"] },
-      { kind: "fields", path: ["optimization"], fields: ["horizon_hours", "interval_sec"] },
-      { kind: "fields", path: ["prediction"], fields: ["hours", "historic_hours"] },
-    ],
-  },
-  {
-    id: "adapters",
-    icon: Plug01Icon,
-    blocks: [
-      { kind: "provider", section: "adapter" },
-      { kind: "fields", path: ["adapter", "nodered"], fields: ["host", "port"] },
-      {
-        kind: "fields",
-        path: ["adapter", "mqtt"],
-        fields: ["host", "port", "username", "password", "homeassistant_discovery"],
-      },
-    ],
-  },
-  { id: "advanced", icon: BracesIcon, blocks: [] },
-  { id: "backups", icon: Archive02Icon, blocks: [] },
-];
+const isBelow = (path: Path, prefix: Path): boolean =>
+  prefix.length <= path.length && prefix.every((key, index) => key === path[index]);
+
+const owners = sections
+  .flatMap(({ id, blocks }) => blocks.map((block) => ({ id, block })))
+  .toSorted((a, b) => b.block.path.length - a.block.path.length);
+
+/** The part of a page that shows the setting: the one with the longest path. */
+const ownerOf = (path: Path) => owners.find(({ block }) => isBelow(path, block.path));
+
+/** The page a setting belongs to. */
+export const sectionOf = (path: Path): SectionId => ownerOf(path)?.id ?? "advanced";
+
+/** The rows of a part, without those that another part shows. */
+export const blockRows = (block: Block): Row[] =>
+  rowsOf(block.path, (path) => {
+    const owner = ownerOf(path)?.block;
+    return owner !== undefined && owner !== block && owner.path.length > block.path.length;
+  }).map((row) =>
+    // On a page with several parts, the part is the heading of its own settings.
+    row.group.length === 0 && row.path.length > block.path.length
+      ? { ...row, group: block.path }
+      : row,
+  );
+
+/** Pages of earlier versions, which other pages and bookmarks may still link to. */
+const formerSections: Readonly<Record<string, SectionId>> = { devices: "battery" };
+
+/** Check a route parameter against the known settings sections. */
+export const isSectionId = (value: unknown): value is SectionId =>
+  sections.some((section) => section.id === value);
+
+/** The page of a route: the one of its setting first, because settings can move to another page. */
+export function sectionOfRoute(section: unknown, path: unknown): SectionId | null {
+  if (typeof path === "string" && path !== "" && section !== "advanced" && section !== "setup") {
+    const keys = path.split("/");
+    if (nodeAt(keys)) return sectionOf(keys);
+  }
+  if (isSectionId(section)) return section;
+  return typeof section === "string" ? (formerSections[section] ?? null) : null;
+}
 
 /** Sections whose settings a provider may read and that a settings page shows. */
 const providerSections = [
@@ -221,36 +248,46 @@ const providerSections = [
   "measurement",
 ] as const;
 
-const sectionIds = sections.map((section) => section.id);
+/** The adapters by the value of `adapter/provider` with their settings. */
+const adapterSettings: Readonly<Record<string, string>> = {
+  HomeAssistant: "homeassistant",
+  NodeRED: "nodered",
+  MQTT: "mqtt",
+};
 
-/** Check a route parameter against the known settings sections. */
-export const isSectionId = (value: unknown): value is SectionId =>
-  typeof value === "string" && (sectionIds as readonly string[]).includes(value);
-
-/** Use the same provider paths for rendering, step writes and navigation counts. */
+/** The paths with the settings of the chosen source or sources. */
 export function activeSettings(draft: unknown, section: string): Path[] {
-  // Several adapters can be chosen at once. Home Assistant reads its access settings without one.
-  if (section === "adapter") return [["adapter", "homeassistant"]];
   const selected = getAt(draft, [section, "provider"]);
+  if (section === "adapter") {
+    const chosen = Array.isArray(selected) ? selected.map(String) : [];
+    return Object.entries(adapterSettings)
+      .filter(([id, key]) => chosen.includes(id) && getAt(draft, [section, key]) !== undefined)
+      .map(([, key]) => [section, key]);
+  }
   return providerSettings(typeof selected === "string" ? selected : null, providerSections);
 }
 
-/** The configuration paths shown by a set of settings blocks. */
-export function blockPaths(blocks: readonly Block[], draft: unknown): Path[] {
-  return blocks.flatMap((block): Path[] => {
-    switch (block.kind) {
-      case "fields":
-        return block.fields.map((field) => [...block.path, ...field.split("/")]);
-      case "entries":
-        return [block.path];
-      case "planes":
-        return [["pvforecast", "planes"]];
-      case "provider":
-        return [[block.section, "provider"], ...activeSettings(draft, block.section)];
-    }
-  });
-}
+/** Whether the chosen solar forecast needs the sides of the roof. */
+export const planesUsed = (draft: unknown): boolean =>
+  usesPlanes(getAt(draft, ["pvforecast", "provider"]) as string | null | undefined);
 
-/** The open changes that belong to one of the paths. */
+/** The open changes at or below one of the paths, or above it. */
 export const changesIn = (open: readonly Pick<Change, "path">[], paths: readonly Path[]) =>
   open.filter((change) => paths.some((path) => touches(change, path)));
+
+/** The open changes of a page. */
+export const changesOf = (open: readonly Pick<Change, "path">[], section: SectionId) =>
+  open.filter((change) => sectionOf(change.path) === section);
+
+/** Whether a page has a setting that is needed and has no value. Sources not chosen do not count. */
+export function hasGap({ blocks }: Section, draft: unknown): boolean {
+  return blocks.some((block) => {
+    const rows =
+      block.kind === "provider"
+        ? activeSettings(draft, block.path[0]!).flatMap((path) => rowsOf(path))
+        : block.kind === "planes" && !planesUsed(draft)
+          ? []
+          : withInside(draft, blockRows(block));
+    return rows.some((row) => isMissing(row, draft));
+  });
+}

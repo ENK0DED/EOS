@@ -12,47 +12,28 @@ export type ForecastSection = (typeof forecastSections)[number];
 
 export type SetupStep = "location" | "solar" | "weather" | "load" | "prices" | "planning";
 
+const settings = (path: string): Block => ({ kind: "settings", path: path.split("/") });
+const provider = (path: string): Block => ({ kind: "provider", path: [path] });
+
 /** The steps with the area of the server's readiness that each one completes. */
 export const steps: readonly { id: SetupStep; area: string; blocks: readonly Block[] }[] = [
-  {
-    id: "location",
-    area: "location",
-    blocks: [
-      { kind: "fields", path: ["general"], fields: ["latitude", "longitude", "timezone_override"] },
-    ],
-  },
+  { id: "location", area: "location", blocks: [settings("general")] },
   {
     id: "solar",
     area: "pv",
-    blocks: [{ kind: "provider", section: "pvforecast" }, { kind: "planes" }],
+    blocks: [provider("pvforecast"), { kind: "planes", path: ["pvforecast", "planes"] }],
   },
-  {
-    id: "weather",
-    area: "weather",
-    blocks: [{ kind: "provider", section: "weather" }],
-  },
-  {
-    id: "load",
-    area: "load",
-    blocks: [{ kind: "provider", section: "load" }],
-  },
+  { id: "weather", area: "weather", blocks: [provider("weather")] },
+  { id: "load", area: "load", blocks: [provider("load")] },
   {
     id: "prices",
     area: "prices",
-    blocks: [
-      { kind: "provider", section: "elecprice" },
-      { kind: "provider", section: "feedintariff" },
-      { kind: "provider", section: "elecfee" },
-    ],
+    blocks: [provider("elecprice"), provider("feedintariff"), provider("elecfee")],
   },
   {
     id: "planning",
     area: "horizon",
-    blocks: [
-      { kind: "fields", path: ["ems"], fields: ["mode", "interval"] },
-      { kind: "fields", path: ["prediction"], fields: ["hours"] },
-      { kind: "fields", path: ["optimization"], fields: ["horizon_hours"] },
-    ],
+    blocks: [settings("ems"), settings("prediction"), settings("optimization")],
   },
 ];
 
@@ -70,18 +51,15 @@ const horizonTooLong = (config: unknown): boolean => {
  * with an edit stays, so that the edit can be seen and changed until it is applied.
  */
 export function setupBlocks(step: (typeof steps)[number], draft: unknown, config: unknown = draft) {
-  const provider = getAt(draft, ["pvforecast", "provider"]);
+  const forecast = getAt(draft, ["pvforecast", "provider"]);
   const edited = (path: Path) =>
     !deepEqual(getAt(draft, path) ?? null, getAt(config, path) ?? null);
-  return step.blocks.filter((block) => {
-    if (block.kind === "planes")
-      return (
-        (typeof provider === "string" && usesPlanes(provider)) || edited(["pvforecast", "planes"])
-      );
-    if (block.kind === "provider" && block.section === "elecfee")
-      return !!getAt(draft, ["elecfee", "provider"]) || edited(["elecfee", "provider"]);
-    if (block.kind === "fields" && block.path[0] !== "ems" && block.path[0] !== "general")
-      return horizonTooLong(config) || block.fields.some((field) => edited([...block.path, field]));
+  return step.blocks.filter(({ kind, path }) => {
+    if (kind === "planes")
+      return (typeof forecast === "string" && usesPlanes(forecast)) || edited(path);
+    if (path[0] === "elecfee") return !!getAt(draft, ["elecfee", "provider"]) || edited(path);
+    if (path[0] === "prediction" || path[0] === "optimization")
+      return horizonTooLong(config) || edited(path);
     return true;
   });
 }

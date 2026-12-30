@@ -1,46 +1,34 @@
 // Copy of the settings pages, nested under `settings` by the root messages.
 
-const sectionIds = [
-  "setup",
-  "appearance",
-  "location",
-  "solar",
-  "consumption",
-  "prices",
-  "weather",
-  "devices",
-  "heating",
-  "planning",
-  "adapters",
-  "advanced",
-  "backups",
-] as const;
-type Pair = readonly [en: string, de: string];
-type Copy = { [key: string]: Pair | Copy };
+import { pick, type Copy, type Pair } from "./copy";
+import { page } from "./pagemessages";
+import type { SectionId } from "./sections";
 
-const section: Record<(typeof sectionIds)[number], Pair> = {
+const section: Record<SectionId, Pair> = {
   setup: ["Set-up", "Einrichtung"],
-  appearance: ["Appearance", "Darstellung"],
-  location: ["Home & location", "Zuhause & Standort"],
-  solar: ["Solar", "Solar"],
-  consumption: ["Consumption", "Verbrauch"],
-  prices: ["Prices & tariffs", "Preise & Tarife"],
-  weather: ["Weather", "Wetter"],
-  devices: ["Battery, car & appliances", "Speicher, Auto & Geräte"],
+  location: ["Location", "Standort"],
+  solar: ["Solar panels", "Solaranlage"],
+  battery: ["Battery", "Speicher"],
+  car: ["Car", "Auto"],
+  appliances: ["Appliances", "Haushaltsgeräte"],
+  inverter: ["Inverter and grid", "Wechselrichter und Netz"],
   heating: ["Heating", "Heizung"],
+  presence: ["Presence", "Anwesenheit"],
+  prices: ["Prices", "Preise"],
+  consumption: ["Consumption", "Verbrauch"],
   planning: ["Planning", "Planung"],
-  adapters: ["Connections", "Anbindungen"],
+  weather: ["Weather", "Wetter"],
+  adapters: ["Connections", "Verbindungen"],
+  sensors: ["Meters and sensors", "Zähler und Sensoren"],
+  appearance: ["Appearance", "Darstellung"],
+  system: ["System", "System"],
   advanced: ["All settings", "Alle Einstellungen"],
-  backups: ["Save & backups", "Speichern & Sicherungen"],
+  backups: ["Backups", "Sicherungen"],
 };
 
-const sectionHint: Record<(typeof sectionIds)[number], Pair> = {
-  appearance: [
-    "Choose how your home appears in the energy flow. These settings never change your energy plan.",
-    "So erscheint dein Zuhause im Energiefluss. Diese Einstellungen ändern deine Energieplanung nicht.",
-  ],
+const sectionHint: Record<SectionId, Pair> = {
   setup: [
-    "The few settings Wattwerk needs before it can plan for your home.",
+    "The few answers Wattwerk needs before it can plan for your home.",
     "Die wenigen Angaben, die Wattwerk für die erste Planung braucht.",
   ],
   location: [
@@ -48,41 +36,72 @@ const sectionHint: Record<(typeof sectionIds)[number], Pair> = {
     "Wo dein Zuhause liegt. Solar- und Wetterprognosen nutzen diesen Standort.",
   ],
   solar: [
-    "Where the solar forecast comes from and which panels you have.",
-    "Woher die Solarprognose kommt und welche Module du hast.",
+    "Which sides of the roof have panels and where the solar forecast comes from.",
+    "Welche Dachseiten Module haben und woher die Solarprognose kommt.",
+  ],
+  battery: [
+    "How large your battery is and how far Wattwerk may use it.",
+    "Wie groß dein Speicher ist und wie weit Wattwerk ihn nutzen darf.",
+  ],
+  car: [
+    "How much your car takes and when it has to be charged.",
+    "Wie viel dein Auto lädt und wann es voll sein soll.",
+  ],
+  appliances: [
+    "Appliances whose start Wattwerk may shift, like a dishwasher or a washing machine.",
+    "Geräte, deren Start Wattwerk verschieben darf, etwa Spül- oder Waschmaschine.",
+  ],
+  inverter: [
+    "The device between panels, battery and house, and the limits of your grid connection.",
+    "Das Gerät zwischen Modulen, Speicher und Haus und die Grenzen deines Netzanschlusses.",
+  ],
+  heating: [
+    "Electric heating and the rooms it warms.",
+    "Heizungen, die mit Strom laufen, und die Räume, die sie wärmen.",
+  ],
+  presence: [
+    "When somebody is at home, so that the heating can go down in time.",
+    "Wann jemand zu Hause ist, damit die Heizung rechtzeitig weniger heizt.",
+  ],
+  prices: [
+    "What electricity costs you and what you get for feeding it in.",
+    "Was dich Strom kostet und was du für eingespeisten Strom bekommst.",
   ],
   consumption: [
     "How Wattwerk estimates what your home consumes.",
     "Wie Wattwerk den Verbrauch deines Haushalts schätzt.",
   ],
-  prices: [
-    "Grid prices, the feed-in tariff and fees the plan pays or earns.",
-    "Strompreise, Einspeisetarif und Gebühren, mit denen der Plan rechnet.",
-  ],
-  weather: ["The weather forecast for your location.", "Die Wetterprognose für deinen Standort."],
-  devices: [
-    "Devices Wattwerk schedules. Leave a list empty if you do not have the device.",
-    "Geräte, die Wattwerk einplant. Lass eine Liste leer, wenn du das Gerät nicht hast.",
-  ],
-  heating: [
-    "Heat sources and rooms for the thermal planning.",
-    "Wärmequellen und Räume für die Wärmeplanung.",
-  ],
   planning: [
     "When Wattwerk plans and how far ahead it looks.",
     "Wann Wattwerk plant und wie weit es vorausschaut.",
+  ],
+  weather: [
+    "Where the weather forecast comes from. Only some forecasts and the heating need it.",
+    "Woher die Wettervorhersage kommt. Nur manche Prognosen und die Heizung brauchen sie.",
   ],
   adapters: [
     "Systems that send readings to Wattwerk and receive its plan.",
     "Systeme, die Messwerte an Wattwerk senden und den Plan erhalten.",
   ],
+  sensors: [
+    "Which sensors tell Wattwerk what happens in your home.",
+    "Welche Sensoren Wattwerk sagen, was in deinem Zuhause passiert.",
+  ],
+  appearance: [
+    "How your home looks in the energy flow. This never changes your plan.",
+    "Wie dein Zuhause im Energiefluss aussieht. Am Plan ändert das nichts.",
+  ],
+  system: [
+    "How the program itself runs: history, log and network. Leave it alone unless you know why.",
+    "Wie das Programm selbst läuft: Verlauf, Protokoll und Netzwerk. Ändere hier nur etwas, wenn du weißt, warum.",
+  ],
   advanced: [
-    "Every setting of the configuration, generated from its schema.",
-    "Jede Einstellung der Konfiguration, erzeugt aus ihrem Schema.",
+    "Search for what you want to change. Everything here is also on one of the other pages.",
+    "Such nach dem, was du ändern willst. Alles hier steht auch auf einer der anderen Seiten.",
   ],
   backups: [
-    "Save changes before restarting. Database selection and storage paths take effect on restart.",
-    "Speichere Änderungen vor dem Neustart. Datenbankauswahl und Speicherpfade gelten ab dem Neustart.",
+    "Earlier versions of your settings to go back to.",
+    "Frühere Stände deiner Einstellungen, zu denen du zurückkehren kannst.",
   ],
 };
 
@@ -286,6 +305,7 @@ const settings: Copy = {
     "Set up your home and how Wattwerk plans for it.",
     "Richte dein Zuhause ein und wie Wattwerk dafür plant.",
   ],
+  page,
   sections: ["Settings sections", "Bereiche der Einstellungen"],
   section,
   sectionHint,
@@ -944,16 +964,5 @@ const settings: Copy = {
     ],
   },
 };
-
-type Messages = { [key: string]: string | Messages };
-
-function pick(copy: Copy, index: 0 | 1): Messages {
-  return Object.fromEntries(
-    Object.entries(copy).map(([key, value]) => [
-      key,
-      Array.isArray(value) ? (value as Pair)[index] : pick(value as Copy, index),
-    ]),
-  );
-}
 
 export const settingsMessages = { en: pick(settings, 0), de: pick(settings, 1) };

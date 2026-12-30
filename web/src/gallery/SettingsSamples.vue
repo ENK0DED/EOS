@@ -1,80 +1,57 @@
 <script setup lang="ts">
-/** Settings fields, blocks and bars. */
-import { computed, onMounted, provide, shallowRef, useTemplateRef } from "vue";
+/** Settings rows, controls, parts and bars. */
+import { onMounted, shallowRef, useTemplateRef } from "vue";
 import AppearancePanel from "@/settings/AppearancePanel.vue";
 import BackupsPanel from "@/settings/BackupsPanel.vue";
+import AllSettings from "@/settings/AllSettings.vue";
+import SettingRow from "@/settings/SettingRow.vue";
 import SettingsBlock from "@/settings/SettingsBlock.vue";
-import SettingsField from "@/settings/SettingsField.vue";
 import SettingsNavigation from "@/settings/SettingsNavigation.vue";
 import SettingsSaveBar from "@/settings/SettingsSaveBar.vue";
 import LocationFinder from "@/settings/LocationFinder.vue";
 import SetupTodo from "@/settings/SetupTodo.vue";
-import WeatherFallbacks from "@/settings/WeatherFallbacks.vue";
 import SetupWizard from "@/settings/SetupWizard.vue";
-import { createJsonDrafts, jsonDraftKey } from "@/settings/editor";
-import { getAt, setAt } from "@/settings/draft";
-import { nodeAt, type Path } from "@/settings/schema";
+import { setAt } from "@/settings/draft";
+import type { Path } from "@/settings/schema";
 import { sections, type SectionId } from "@/settings/sections";
 import type { HomeStore } from "@/state";
 import HomeState from "./HomeState.vue";
+import SettingsPage from "./SettingsPage.vue";
 import Specimen from "./Specimen.vue";
 import { clickAll, fill } from "./act";
 import { config, readiness } from "./sample";
 
-const windows = ["devices", "home_appliances", "dishwasher", "time_windows"];
-const jsonDrafts = createJsonDrafts();
-provide(jsonDraftKey, jsonDrafts);
-provide(
-  "weatherProvider",
-  computed(() => "OpenMeteo"),
-);
-
-const draft = shallowRef(config);
 const household = shallowRef(
   setAt(config, ["devices", "electric_vehicles", "ev2"], { device_id: "ev2", name: "Second car" }),
 );
 const updateHome = (path: Path, value: unknown) => {
   household.value = setAt(household.value, path, value);
 };
-const update = (path: Path, value: unknown) => (draft.value = setAt(draft.value, path, value));
-const at = (path: Path) => ({
-  path,
-  node: nodeAt(path)!,
-  value: getAt(draft.value, path),
-  base: getAt(config, path),
-});
 
-interface Sample {
-  path: Path;
-  options?: readonly string[];
-  changed: unknown;
-}
-/** One setting of every kind. */
-const kinds: Record<string, Sample> = {
-  boolean: { path: ["prediction", "keep_price_history"], changed: false },
-  enum: { path: ["general", "config_save_mode"], changed: "MANUAL" },
-  choices: {
-    path: ["adapter", "provider"],
-    options: ["HomeAssistant", "NodeRED"],
-    changed: ["HomeAssistant", "NodeRED"],
-  },
-  integer: { path: ["prediction", "hours"], changed: 72 },
-  number: { path: ["general", "latitude"], changed: 48.1 },
-  string: { path: ["general", "timezone_override"], changed: "Europe/Vienna" },
-  "date and time": {
-    path: ["devices", "home_appliances", "dishwasher", "earliest_start_datetime"],
-    changed: "2026-09-16T18:00:00+02:00",
-  },
-  secret: { path: ["load", "vrm", "token"], changed: "new-token" },
-  json: { path: windows, changed: { windows: [] } },
+/** One setting for every control, with an edit. */
+const controls: Readonly<Record<string, readonly [path: string, edit: unknown]>> = {
+  switch: ["prediction/keep_price_history", false],
+  choice: ["general/config_save_mode", "MANUAL"],
+  "several choices": ["adapter/provider", ["HomeAssistant", "NodeRED"]],
+  "long choice": ["elecprice/provider", "ElecPriceTibber"],
+  duration: ["ems/interval", 900],
+  number: ["general/latitude", 48.1],
+  power: ["devices/grid_connection/export_limit_w", 7000],
+  text: ["general/timezone_override", "Europe/Vienna"],
+  secret: ["load/vrm/token", "new-token"],
+  ranking: ["prediction/weather_fallback_providers", ["BrightSky", "ClearOutside"]],
+  "plain list": ["measurement/load_emr_keys", ["house", "garage"]],
+  "text as JSON": [
+    "devices/inverters/inverter1/profile_adjustment/dc_to_ac_efficiency_curve",
+    [[0.1, 0.9]],
+  ],
 };
-
 const blocks = (id: SectionId) => sections.find((section) => section.id === id)!.blocks;
-const battery = ["devices", "batteries"];
 const groups = [
-  { title: "provider with its settings, list of entries", blocks: blocks("solar") },
-  { title: "fields with a ranked list", blocks: blocks("weather").slice(1) },
-  { title: "entries by name", blocks: blocks("devices").slice(0, 1) },
+  { title: "source with its settings", blocks: blocks("prices").slice(0, 1) },
+  { title: "devices by name", blocks: blocks("battery").slice(0, 1) },
+  { title: "sides of the roof", blocks: blocks("solar").slice(0, 1) },
+  { title: "settings by level", blocks: blocks("planning").slice(0, 1) },
 ];
 const bars = {
   "open changes": { pending: 3, problems: 0, refused: null },
@@ -99,13 +76,10 @@ const accept = async () => true;
 const short = { ...config, prediction: { ...config.prediction, hours: 12 } };
 const lastStep = useTemplateRef("lastStep");
 const result = useTemplateRef("result");
-const peakPower = ["pvforecast", "planes", "0", "peakpower"];
 const finder = useTemplateRef("finder");
-const modules = useTemplateRef("modules");
 onMounted(() => {
   void clickAll(lastStep.value, ".steps li:last-child button");
   void clickAll(result.value, ".steps li:last-child button", ".actions button:last-child");
-  void clickAll(modules.value, "button[aria-expanded]");
   void fill(finder.value, "input", "Muster").then(() => clickAll(finder.value, '[type="submit"]'));
 });
 
@@ -123,25 +97,33 @@ const backups: Record<string, Partial<HomeStore>> = {
     ><AppearancePanel :draft="household" sample @update="updateHome"
   /></Specimen>
   <Specimen
-    component="SettingsField"
-    title="every kind: unchanged, changed, refused, disabled"
+    component="SettingRow"
+    title="closed: saved, changed, refused, disabled"
+    source="rows"
     panel
   >
+    <div class="grid grid-cols-1 gap-x-8 md:grid-cols-2">
+      <SettingsPage v-for="[path] in controls" :key="path"
+        ><SettingRow :path="path.split('/')"
+      /></SettingsPage>
+    </div>
+  </Specimen>
+  <Specimen component="SettingRow" title="every control: saved, changed, refused, disabled" panel>
     <div class="grid grid-cols-1 gap-8">
       <div
-        v-for="({ path, options, changed }, kind) in kinds"
+        v-for="([path, edit], kind) in controls"
         :key="kind"
         class="grid grid-cols-1 items-start gap-5 md:grid-cols-2 xl:grid-cols-4"
-        :data-source="'field ' + kind"
+        :data-source="'control ' + kind"
       >
-        <SettingsField v-bind="at(path)" :options="options" @update="update" />
-        <SettingsField v-bind="{ ...at(path), value: changed }" :options="options" />
-        <SettingsField
-          v-bind="at(path)"
-          :options="options"
-          :errors="{ [path.join('/')]: 'Refused by the server.' }"
-        />
-        <SettingsField v-bind="at(path)" :options="options" disabled />
+        <SettingsPage :target="path"><SettingRow :path="path.split('/')" /></SettingsPage>
+        <SettingsPage :target="path" :edits="[[path, edit]]"
+          ><SettingRow :path="path.split('/')"
+        /></SettingsPage>
+        <SettingsPage :errors="{ [path]: 'Refused by the server.' }"
+          ><SettingRow :path="path.split('/')"
+        /></SettingsPage>
+        <SettingsPage :target="path" disabled><SettingRow :path="path.split('/')" /></SettingsPage>
       </div>
     </div>
   </Specimen>
@@ -154,21 +136,19 @@ const backups: Record<string, Partial<HomeStore>> = {
       :source="'block ' + group.title.split(' ')[0]"
       panel
     >
-      <SettingsBlock
-        v-for="block in group.blocks"
-        :key="JSON.stringify(block)"
-        :block="block"
-        :draft="draft"
-        :base="config"
-        :errors="{}"
-        @update="update"
-      />
+      <SettingsPage
+        ><SettingsBlock v-for="block in group.blocks" :key="block.path.join('/')" :block="block"
+      /></SettingsPage>
     </Specimen>
-    <Specimen component="SettingsField" title="empty entries" source="empty entries" panel>
-      <SettingsField :node="nodeAt(battery)!" :path="battery" :value="{}" :base="{}" />
+    <Specimen component="SettingsBlock" title="no devices yet" source="block empty" panel>
+      <SettingsPage :base="setAt(config, ['devices', 'batteries'], {})"
+        ><SettingsBlock :block="blocks('battery')[0]!"
+      /></SettingsPage>
     </Specimen>
-    <Specimen component="SettingsField" title="object with computed values" source="object" panel>
-      <SettingsField v-bind="at(['optimization'])" @update="update" />
+    <Specimen component="AllSettings" source="all settings" panel>
+      <SettingsPage
+        ><div class="grid gap-4"><AllSettings :pending="[]" part="ems" /></div
+      ></SettingsPage>
     </Specimen>
     <Specimen component="BackupsPanel" source="backups" panel
       ><BackupsPanel :pending="0"
@@ -185,18 +165,12 @@ const backups: Record<string, Partial<HomeStore>> = {
     >
       <HomeState :changes="changes"><BackupsPanel :pending="0" /></HomeState>
     </Specimen>
-    <Specimen component="SettingsField" title="list of plain values" source="plain list" panel>
-      <SettingsField v-bind="at(['measurement', 'load_emr_keys'])" @update="update" />
-    </Specimen>
-    <Specimen component="WeatherFallbacks" title="nothing chosen" panel>
-      <WeatherFallbacks
-        :providers="[]"
-        :options="['OpenMeteo', 'BrightSky', 'ClearOutside']"
-        :disabled="false"
-      />
-    </Specimen>
     <Specimen component="SettingsNavigation" title="with open changes" source="navigation">
-      <SettingsNavigation section="solar" setup-needed :counts="{ solar: 2, prices: 1 }" />
+      <SettingsNavigation
+        section="solar"
+        :missing="new Set(['setup', 'battery'])"
+        :counts="{ solar: 2, prices: 1 }"
+      />
     </Specimen>
   </div>
   <Specimen
@@ -212,37 +186,40 @@ const backups: Record<string, Partial<HomeStore>> = {
     </div>
   </Specimen>
   <Specimen component="SetupWizard" title="providers missing" source="wizard" panel>
-    <SetupWizard
-      :config="fresh"
-      :draft="fresh"
-      :base="fresh"
-      :errors="{}"
-      :apply="accept"
-      :finish="accept"
-    />
+    <SettingsPage :base="fresh"
+      ><SetupWizard
+        :config="fresh"
+        :draft="fresh"
+        :base="fresh"
+        :errors="{}"
+        :apply="accept"
+        :finish="accept"
+    /></SettingsPage>
   </Specimen>
   <Specimen component="SetupWizard" title="with the readiness of the server" panel>
-    <SetupWizard
-      :config="fresh"
-      :draft="fresh"
-      :base="fresh"
-      :errors="{}"
-      :readiness="readiness"
-      :apply="accept"
-      :finish="accept"
-    />
+    <SettingsPage :base="fresh"
+      ><SetupWizard
+        :config="fresh"
+        :draft="fresh"
+        :base="fresh"
+        :errors="{}"
+        :readiness="readiness"
+        :apply="accept"
+        :finish="accept"
+    /></SettingsPage>
   </Specimen>
   <Specimen component="SetupWizard" title="readiness not known, edits open elsewhere" panel>
-    <SetupWizard
-      :config="config"
-      :draft="config"
-      :base="config"
-      :pending="[{ path: ['load', 'vrm', 'token'] }]"
-      :errors="{}"
-      readiness="failed"
-      :apply="accept"
-      :finish="accept"
-    />
+    <SettingsPage :base="config"
+      ><SetupWizard
+        :config="config"
+        :draft="config"
+        :base="config"
+        :pending="[{ path: ['load', 'vrm', 'token'] }]"
+        :errors="{}"
+        readiness="failed"
+        :apply="accept"
+        :finish="accept"
+    /></SettingsPage>
   </Specimen>
   <div class="grid items-start gap-6 lg:grid-cols-2">
     <Specimen component="LocationFinder" source="finder" panel>
@@ -256,35 +233,32 @@ const backups: Record<string, Partial<HomeStore>> = {
         <SetupTodo :readiness="readiness" :areas="Object.keys(readiness.areas)" linked />
       </div>
     </Specimen>
-    <Specimen component="PeakPower" title="below its field" source="modules" panel>
-      <div ref="modules">
-        <SettingsField :path="peakPower" :node="nodeAt(peakPower)!" :value="5" :base="5" />
-      </div>
-    </Specimen>
   </div>
   <Specimen component="SetupWizard" title="result after a failed check" panel>
     <div ref="result">
-      <SetupWizard
-        :config="short"
-        :draft="short"
-        :base="short"
-        :errors="{}"
-        readiness="failed"
-        :apply="accept"
-        :finish="accept"
-      />
+      <SettingsPage :base="short"
+        ><SetupWizard
+          :config="short"
+          :draft="short"
+          :base="short"
+          :errors="{}"
+          readiness="failed"
+          :apply="accept"
+          :finish="accept"
+      /></SettingsPage>
     </div>
   </Specimen>
   <Specimen component="SetupWizard" title="last step, nothing missing" panel>
     <div ref="lastStep">
-      <SetupWizard
-        :config="config"
-        :draft="config"
-        :base="config"
-        :errors="{}"
-        :apply="accept"
-        :finish="accept"
-      />
+      <SettingsPage :base="config"
+        ><SetupWizard
+          :config="config"
+          :draft="config"
+          :base="config"
+          :errors="{}"
+          :apply="accept"
+          :finish="accept"
+      /></SettingsPage>
     </div>
   </Specimen>
 </template>

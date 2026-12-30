@@ -119,7 +119,7 @@
       "de": "Fällt dein Wetterdienst aus, werden diese der Reihe nach gefragt. Jeder gefragte Dienst bekommt den Standort deines Hauses."
     },
     "level": "advanced",
-    "input": "multiselect",
+    "input": "ranking",
     "options": {
       "OpenMeteo": {
         "label": {

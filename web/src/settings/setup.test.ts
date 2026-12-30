@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import { Config } from "@/api";
 import configured from "./fixtures/config-configured.json";
 import fresh from "./fixtures/config-default.json";
-import { blockPaths } from "./sections";
 import { needsSetup, openSteps, plansAutomatically, setupBlocks, setupGaps, steps } from "./setup";
 
 const decode = (value: unknown): Config => Schema.decodeUnknownSync(Config)(value);
@@ -78,89 +77,29 @@ describe("needsSetup", () => {
   });
 });
 
-describe("wizard write scope", () => {
-  const paths = (id: string, draft: unknown) =>
-    blockPaths(
-      setupBlocks(
-        steps.find((step) => step.id === id)!,
-        draft,
-      ),
+describe("parts of a step", () => {
+  const parts = (id: string, draft: unknown, config: unknown = draft) =>
+    setupBlocks(
+      steps.find((step) => step.id === id)!,
       draft,
-    ).map((path) => path.join("/"));
-  it("limits location and planning to their named fields", () => {
-    expect(paths("location", configured)).toEqual([
-      "general/latitude",
-      "general/longitude",
-      "general/timezone_override",
-    ]);
-    expect(paths("planning", configured)).toEqual(["ems/mode", "ems/interval"]);
-    const short = { prediction: { hours: 24 }, optimization: { horizon_hours: 48 } };
-    expect(paths("planning", short)).toEqual([
-      "ems/mode",
-      "ems/interval",
-      "prediction/hours",
-      "optimization/horizon_hours",
-    ]);
-  });
-  it("keeps the parts with an edit, and leaves the settings of a deselected provider", () => {
-    const step = (id: string) => steps.find((step) => step.id === id)!;
-    const kinds = (id: string, draft: unknown, config: unknown) =>
-      setupBlocks(step(id), draft, config).map((block) =>
-        "section" in block ? block.section : block.kind,
-      );
-    const fees = { elecfee: { provider: "ElecFeeFixed", elecfeefixed: { fee: 1 } } };
-    const cleared = { elecfee: { provider: null, elecfeefixed: { fee: 2 } } };
-    expect(kinds("prices", cleared, fees)).toContain("elecfee");
-    expect(kinds("prices", cleared, cleared)).not.toContain("elecfee");
-    const fields = setupBlocks(step("prices"), cleared, fees);
-    expect(blockPaths(fields, cleared)).toContainEqual(["elecfee", "provider"]);
-    expect(blockPaths(fields, cleared)).not.toContainEqual(["elecfee", "elecfeefixed"]);
+      config,
+    ).map(({ path }) => path.join("/"));
+  it("leaves what only some homes need to the settings pages, but keeps parts with an edit", () => {
+    const fees = { elecfee: { provider: "ElecFeeFixed" } };
+    const none = { elecfee: { provider: null } };
+    expect(parts("prices", none, fees)).toContain("elecfee");
+    expect(parts("prices", none)).toEqual(["elecprice", "feedintariff"]);
     const hours = (value: number) => ({
       prediction: { hours: value },
       optimization: { horizon_hours: 24 },
     });
-    expect(kinds("planning", hours(24), hours(48))).toHaveLength(2);
-    expect(kinds("planning", hours(48), hours(48))).toHaveLength(1);
+    expect(parts("planning", hours(48))).toEqual(["ems"]);
+    expect(parts("planning", hours(24), hours(48))).toEqual(["ems", "prediction"]);
+    expect(parts("planning", hours(12))).toEqual(["ems", "prediction", "optimization"]);
     const planes = (list: unknown[]) => ({
       pvforecast: { provider: "PVForecastImport", planes: list },
     });
-    expect(kinds("solar", planes([]), planes([{}]))).toContain("planes");
-  });
-  it("updates solar and load measurements only for providers that use them", () => {
-    expect(paths("solar", { pvforecast: { provider: "PVForecastAkkudoktor" } })).toEqual([
-      "pvforecast/provider",
-      "measurement/pv_production_emr_keys",
-      "pvforecast/akkudoktor",
-      "pvforecast/planes",
-    ]);
-    expect(paths("solar", { pvforecast: { provider: "PVForecastImport", planes: [{}] } })).toEqual([
-      "pvforecast/provider",
-      "pvforecast/pvforecastimport",
-    ]);
-    expect(paths("load", { load: { provider: "LoadAkkudoktorAdjusted" } })).toEqual([
-      "load/provider",
-      "load/loadakkudoktor",
-      "measurement/load_emr_keys",
-    ]);
-    expect(paths("load", { load: { provider: "LoadImport" } })).toEqual([
-      "load/provider",
-      "load/loadimport",
-    ]);
-  });
-  it("includes the selected price providers and their shared settings", () => {
-    expect(
-      paths("prices", {
-        elecprice: { provider: "ElecPriceFixed" },
-        feedintariff: { provider: "FeedInTariffTibber" },
-        elecfee: { provider: "ElecFeeFixed" },
-      }),
-    ).toEqual([
-      "elecprice/provider",
-      "elecprice/elecpricefixed",
-      "feedintariff/provider",
-      "elecprice/tibber",
-      "elecfee/provider",
-      "elecfee/elecfeefixed",
-    ]);
+    expect(parts("solar", planes([]), planes([{}]))).toContain("pvforecast/planes");
+    expect(parts("solar", planes([]))).toEqual(["pvforecast"]);
   });
 });

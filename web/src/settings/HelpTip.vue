@@ -1,0 +1,144 @@
+<script setup lang="ts">
+/** The pop-up beside a setting: what it does, what fits and why, and its technical name. */
+import { computed } from "vue";
+import { useI18n } from "vue-i18n";
+import { HugeiconsIcon } from "@hugeicons/vue";
+import { InformationCircleIcon } from "@hugeicons/core-free-icons";
+import {
+  Popover,
+  PopoverClose,
+  PopoverContent,
+  PopoverDescription,
+  PopoverTitle,
+  PopoverTrigger,
+} from "@ui-sdk/vue/popover";
+import { Button } from "@/components/ui/button";
+import { useCatalog } from "./catalog";
+import { useSetting } from "./context";
+import { useDescribe } from "./describe";
+import type { Path } from "./schema";
+
+const props = defineProps<{ path: Path }>();
+const { t } = useI18n();
+const { text } = useCatalog();
+const describe = useDescribe();
+const { id, label, help, entry, node, advice, disabled, fallback, set } = useSetting(
+  () => props.path,
+);
+const recommended = computed(() => {
+  const advised = entry.value.recommended;
+  if (!advised) return null;
+  const value = advised.value ?? null;
+  return {
+    value,
+    shown: value === null ? undefined : describe(props.path, value),
+    when: text(advised.when),
+    why: text(advised.why),
+  };
+});
+const initial = computed(() =>
+  fallback.value === null || typeof fallback.value === "object"
+    ? undefined
+    : describe(props.path, fallback.value),
+);
+</script>
+<template>
+  <Popover>
+    <PopoverTrigger
+      ><template #render="{ props: trigger }"
+        ><Button
+          v-bind="trigger"
+          variant="ghost"
+          size="icon-sm"
+          class="relative z-1"
+          :aria-label="t('settings.page.explain', { name: label })"
+          ><HugeiconsIcon
+            :icon="InformationCircleIcon"
+            :stroke-width="2"
+            aria-hidden="true" /></Button></template
+    ></PopoverTrigger>
+    <PopoverContent class="tip">
+      <PopoverTitle class="title">{{ label }}</PopoverTitle>
+      <PopoverDescription v-if="help" class="text">{{ help }}</PopoverDescription>
+      <p v-if="node.unused" class="text">{{ t("settings.page.unused") }}</p>
+      <div v-if="recommended && (recommended.shown || recommended.why)" class="advised">
+        <p v-if="recommended.shown" class="value">
+          {{ t("settings.page.recommendedValue", { value: recommended.shown })
+          }}<template v-if="recommended.when"> ({{ recommended.when }})</template>
+        </p>
+        <p v-else-if="recommended.when" class="value">{{ recommended.when }}</p>
+        <p v-if="recommended.why" class="text">{{ recommended.why }}</p>
+        <PopoverClose v-if="recommended.shown && advice !== 'same'"
+          ><template #render="{ props: close }"
+            ><Button
+              v-bind="close"
+              variant="outline"
+              size="sm"
+              class="justify-self-start"
+              :disabled="disabled"
+              @click="set(recommended.value)"
+              >{{ t("settings.page.useRecommended") }}</Button
+            ></template
+          ></PopoverClose
+        >
+      </div>
+      <p v-if="entry.pitfall" class="callout">{{ text(entry.pitfall) }}</p>
+      <dl class="facts">
+        <div v-if="initial && initial !== recommended?.shown">
+          <dt>{{ t("settings.page.default") }}</dt>
+          <dd>{{ initial }}</dd>
+        </div>
+        <div>
+          <dt>{{ t("settings.page.technicalName") }}</dt>
+          <dd class="technical">{{ id }}</dd>
+        </div>
+      </dl>
+    </PopoverContent>
+  </Popover>
+</template>
+<style scoped>
+.tip {
+  z-index: 50;
+  display: grid;
+  gap: 12px;
+  width: min(360px, 92vw);
+  max-height: min(480px, var(--available-height, 480px));
+  overflow-y: auto;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--card);
+  color: var(--foreground);
+  box-shadow: 0 8px 28px #0e1b3426;
+}
+.title {
+  font-size: 15px;
+  font-weight: 670;
+}
+.text {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.advised {
+  display: grid;
+  gap: 6px;
+  padding: 12px;
+  border-radius: 11px;
+  background: var(--muted);
+}
+.value {
+  font-size: 14px;
+  font-weight: 650;
+}
+.facts {
+  display: grid;
+  gap: 8px;
+}
+.facts .technical {
+  font:
+    12px/1.5 ui-monospace,
+    "SFMono-Regular",
+    Menlo,
+    monospace;
+}
+</style>

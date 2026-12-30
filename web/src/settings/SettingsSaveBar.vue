@@ -14,7 +14,7 @@ defineProps<{
   saveInterval: number | null;
   disabled: boolean;
 }>();
-const emit = defineEmits<{ discard: []; apply: []; save: [] }>();
+const emit = defineEmits<{ discard: []; save: [] }>();
 const { t } = useI18n();
 </script>
 <template>
@@ -43,17 +43,10 @@ const { t } = useI18n();
               t("settings.discard")
             }}</Button
           >
-          <Button
-            variant="outline"
-            size="lg"
-            :disabled="disabled || problems > 0"
-            @click="emit('apply')"
-            >{{ t("settings.apply") }}</Button
-          >
         </template>
         <Button size="lg" :disabled="disabled || problems > 0" @click="emit('save')"
           ><HugeiconsIcon :icon="FloppyDiskIcon" :stroke-width="2" aria-hidden="true" />{{
-            pending > 0 ? t("settings.applySave") : t("settings.save")
+            t("settings.save")
           }}</Button
         >
       </div>

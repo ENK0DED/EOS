@@ -16,8 +16,8 @@ export const areaSections: Readonly<Record<string, SectionId>> = {
   weather: "weather",
   prices: "prices",
   load: "consumption",
-  devices: "devices",
-  measurements: "adapters",
+  devices: "battery",
+  measurements: "sensors",
   homeassistant: "adapters",
 };
 

@@ -11,13 +11,12 @@ import {
 import type { Config } from "@/api";
 import { Button } from "@/components/ui/button";
 import SettingsBlock from "./SettingsBlock.vue";
-import SettingsField from "./SettingsField.vue";
 import LocationFinder from "./LocationFinder.vue";
 import SetupTodo from "./SetupTodo.vue";
 import { getAt, pathText, touches, type Change } from "./draft";
-import { usePartLabel, usePathLabel } from "./labels";
-import { nodeAt, type Path } from "./schema";
-import { blockPaths } from "./sections";
+import { useCatalog } from "./catalog";
+import { usePathLabel } from "./labels";
+import type { Path } from "./schema";
 import type { ReadinessState } from "./readiness";
 import {
   openSteps,
@@ -50,7 +49,7 @@ const props = withDefaults(
 );
 const emit = defineEmits<{ update: [path: Path, value: unknown]; recheck: [] }>();
 const { t } = useI18n();
-const partLabel = usePartLabel();
+const { labelOf } = useCatalog();
 const pathLabel = usePathLabel();
 
 const answer = computed(() => (typeof props.readiness === "object" ? props.readiness : null));
@@ -60,14 +59,14 @@ const firstGap = steps.findIndex((step) => missing.value.has(step.id));
 const index = shallowRef(firstGap < 0 ? 0 : firstGap);
 const current = computed(() => steps[index.value]!);
 const blocks = computed(() => setupBlocks(current.value, props.draft, props.config));
-const paths = computed(() => blockPaths(blocks.value, props.draft));
+const paths = computed(() => blocks.value.map(({ path }) => path));
 /** Open edits this step does not show and does not write, with the way to them. */
 const hidden = computed(() =>
   props.pending
     .filter((change) => !paths.value.some((path) => touches(change, path)))
     .map(({ path }) => ({
       key: pathText(path),
-      label: `${partLabel(String(path[0]))}: ${pathLabel(path)}`,
+      label: `${labelOf(path.slice(0, 1))}: ${pathLabel(path)}`,
       to: {
         name: "settings",
         params: { section: "advanced" },
@@ -198,30 +197,7 @@ async function complete() {
         :disabled="disabled"
         @update="edit"
       />
-      <template v-for="block in blocks" :key="JSON.stringify(block)">
-        <div v-if="block.kind === 'fields'" class="grid gap-4.5">
-          <SettingsField
-            v-for="path in blockPaths([block], draft)"
-            :key="path.join('/')"
-            :path="path"
-            :node="nodeAt(path)!"
-            :value="getAt(draft, path)"
-            :base="getAt(base, path)"
-            :errors="errors"
-            :disabled="disabled"
-            @update="edit"
-          />
-        </div>
-        <SettingsBlock
-          v-else
-          :block="block"
-          :draft="draft"
-          :base="base"
-          :errors="errors"
-          :disabled="disabled"
-          @update="edit"
-        />
-      </template>
+      <SettingsBlock v-for="block in blocks" :key="block.path.join('/')" :block="block" />
       <section v-if="last && answer && elsewhere.length" class="grid gap-3">
         <h3 class="text-base font-semibold">{{ t("settings.setup.elsewhere") }}</h3>
         <SetupTodo :readiness="answer" :areas="elsewhere" linked />

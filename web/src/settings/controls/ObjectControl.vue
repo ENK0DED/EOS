@@ -1,0 +1,49 @@
+<script setup lang="ts">
+/** A group of settings that can be missing as a whole, such as the data of a heat pump. */
+import { computed, defineAsyncComponent } from "vue";
+import { useI18n } from "vue-i18n";
+import { Button } from "@/components/ui/button";
+import { useSetting } from "../context";
+import { rowsOf } from "../rows";
+import { template, type Path } from "../schema";
+
+// The rows contain this control again.
+const SettingRows = defineAsyncComponent(() => import("../SettingRows.vue"));
+const props = defineProps<{ path: Path }>();
+const { t } = useI18n();
+const { node, value, label, disabled, set } = useSetting(() => props.path);
+const rows = computed(() => rowsOf(props.path));
+const present = computed(() => value.value !== null && value.value !== undefined);
+const start = () => set(template({ ...node.value, default: undefined, nullable: false }) ?? {});
+</script>
+<template>
+  <Button
+    v-if="!present"
+    variant="outline"
+    class="justify-self-start"
+    :disabled="disabled"
+    @click="start"
+    >{{ t("settings.page.create", { name: label }) }}</Button
+  >
+  <div v-else class="nested">
+    <SettingRows :rows="rows" />
+    <Button
+      v-if="node.nullable"
+      variant="ghost"
+      size="sm"
+      class="justify-self-start"
+      :disabled="disabled"
+      @click="set(null)"
+      >{{ t("settings.page.removeGroup", { name: label }) }}</Button
+    >
+  </div>
+</template>
+<style scoped>
+.nested {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  padding-inline-start: 16px;
+  border-inline-start: 2px solid var(--border);
+}
+</style>

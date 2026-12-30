@@ -95,6 +95,25 @@ summary:hover {
   width: 14px;
   height: 14px;
 }
+[data-slot="radio"] {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1.5px solid var(--quiet);
+  background: var(--card);
+}
+[data-slot="radio"][data-checked] {
+  border-color: var(--primary);
+}
+[data-slot="radio-indicator"] {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--primary);
+}
 .choice {
   display: flex;
   align-items: center;
