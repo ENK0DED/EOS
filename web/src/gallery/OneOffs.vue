@@ -8,7 +8,6 @@ import {
   CloudOffIcon,
   LoaderCircleIcon,
   Settings01Icon,
-  Tick02Icon,
 } from "@hugeicons/core-free-icons";
 import ForecastPage from "@/components/ForecastPage.vue";
 import Overview from "@/components/Overview.vue";
@@ -20,7 +19,6 @@ import Models from "@/models/Models.vue";
 import { Button } from "@/components/ui/button";
 import { useHome } from "@/state";
 import Settings from "@/settings/Settings.vue";
-import SetupWizard from "@/settings/SetupWizard.vue";
 import Excerpt from "./Excerpt.vue";
 import HomeState from "./HomeState.vue";
 import { groups } from "./oneoffs";
@@ -29,7 +27,6 @@ import { config } from "./sample";
 /** Attribute that makes the scoped styles of a component apply to markup written here. */
 const scope = (component: Component) => (component as { __scopeId?: string }).__scopeId ?? "";
 const run = scope(RunDialog);
-const setup = scope(SetupWizard);
 
 const { model } = useHome();
 const only = (keep: (kind: string) => boolean) =>
@@ -175,21 +172,6 @@ const zones = Object.keys(config.thermal?.zones ?? {});
           </div>
           <div class="main-nav">
             <a class="active">Settings<i /></a><a>System</a>
-          </div>
-        </div>
-      </div>
-      <div class="grid min-w-0 gap-2">
-        <p class="text-caption text-muted-foreground">
-          <b class="text-foreground">Finished setup</b> · settings/SetupWizard.vue
-        </p>
-        <div class="rounded-lg border border-dashed p-3">
-          <div :[setup]="''" class="done">
-            <HugeiconsIcon :[setup]="''" :icon="Tick02Icon" :stroke-width="2" aria-hidden="true" />
-            <div :[setup]="''">
-              <h2 :[setup]="''">Setup complete</h2>
-              <p class="muted">Wattwerk plans with your data from now on.</p>
-            </div>
-            <a :[setup]="''" class="link">To the overview</a>
           </div>
         </div>
       </div>

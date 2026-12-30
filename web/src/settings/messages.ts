@@ -330,10 +330,6 @@ const settings: Copy = {
     "Du hast {n} nicht gespeicherte Änderung. Beim Verlassen geht sie verloren. | Du hast {n} nicht gespeicherte Änderungen. Beim Verlassen gehen sie verloren.",
   ],
   leave: ["Discard and leave", "Verwerfen und verlassen"],
-  noProviderSettings: [
-    "This provider needs no further settings.",
-    "Dieser Anbieter braucht keine weiteren Angaben.",
-  ],
   unset: ["Not set", "Nicht gesetzt"],
   none: ["None", "Keine"],
   unused: ["Not used", "Nicht genutzt"],
@@ -407,13 +403,6 @@ const settings: Copy = {
       "Home Assistant liefert keinen brauchbaren Standort. Versuch es noch einmal oder gib die Koordinaten selbst ein.",
     ],
     credit: ["Location data: {0} via {1} (CC BY 4.0)", "Standortdaten: {0} über {1} (CC BY 4.0)"],
-  },
-  modules: {
-    open: ["Calculate from the modules", "Aus den Modulen berechnen"],
-    count: ["Number of modules", "Anzahl der Module"],
-    watts: ["Power of one module (Wp)", "Leistung eines Moduls (Wp)"],
-    use: ["Use", "Übernehmen"],
-    usePower: ["Use {power} kWp", "{power} kWp übernehmen"],
   },
   readiness: {
     addonAccess: [
