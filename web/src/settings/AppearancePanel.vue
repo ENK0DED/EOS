@@ -40,6 +40,8 @@ import {
   type RenderMode,
 } from "@/domain/appearance";
 import { useHome } from "@/state";
+import { useCatalog } from "./catalog";
+import HelpTip from "./HelpTip.vue";
 import type { Path } from "./schema";
 
 const props = defineProps<{
@@ -50,7 +52,9 @@ const props = defineProps<{
 }>();
 const emit = defineEmits<{ update: [path: Path, value: unknown] }>();
 const { t } = useI18n();
+const { optionOf } = useCatalog();
 const { model } = useHome();
+const at = (key: string): Path => ["eosdash", "home", ...key.split("/")];
 const mode = props.sample ? ref<RenderMode>("svg") : useRendering();
 const preview = useIllustration(() => props.draft);
 const saved = computed(() => appearance(props.draft));
@@ -64,6 +68,9 @@ const errors = computed(() =>
 );
 const options = (items: readonly string[], key: string) =>
   items.map((value) => ({ value, label: t("settings.appearance." + key + "." + value) }));
+/** The same with what each choice means. */
+const explained = (items: readonly string[], key: string, setting: string) =>
+  options(items, key).map((item) => ({ ...item, help: optionOf(at(setting), item.value).help }));
 function update(change: Partial<Appearance>) {
   if (!props.disabled) emit("update", ["eosdash", "home"], { ...saved.value, ...change });
 }
@@ -112,6 +119,7 @@ function editCar(index: number, change: Partial<Car>) {
       <h3>{{ t("settings.appearance.shared") }}</h3>
       <p class="hint">{{ t("settings.appearance.note") }}</p>
     </div>
+    <p class="named">{{ t("settings.field.shape") }}<HelpTip :path="at('shape')" /></p>
     <RadioGroup
       class="styles"
       :aria-label="t('settings.field.shape')"
@@ -143,7 +151,7 @@ function editCar(index: number, change: Partial<Car>) {
     </RadioGroup>
     <div class="pair">
       <div class="field-row">
-        <span>{{ t("settings.field.facing") }}</span>
+        <span class="named">{{ t("settings.field.facing") }}<HelpTip :path="at('facing')" /></span>
         <Select
           :value="saved.facing"
           :disabled="disabled"
@@ -158,16 +166,20 @@ function editCar(index: number, change: Partial<Car>) {
             :label="t('settings.field.facing')"
         /></Select>
       </div>
-      <label class="choice"
-        ><CheckBox
-          :checked="saved.garage"
-          :disabled="disabled"
-          @update:checked="(garage) => update({ garage })"
-        />{{ t("settings.field.garage") }}</label
-      >
+      <div class="named">
+        <label class="choice"
+          ><CheckBox
+            :checked="saved.garage"
+            :disabled="disabled"
+            @update:checked="(garage) => update({ garage })"
+          />{{ t("settings.field.garage") }}</label
+        ><HelpTip :path="at('garage')" />
+      </div>
     </div>
     <section class="grid gap-3">
-      <h3>{{ t("settings.appearance.equipment") }}</h3>
+      <h3 class="named">
+        {{ t("settings.appearance.equipment") }}<HelpTip :path="at('hidden_equipment')" />
+      </h3>
       <p class="hint">{{ t("settings.appearance.hint") }}</p>
       <div class="switches">
         <label v-for="key in equipment" :key="key" class="choice">
@@ -181,7 +193,9 @@ function editCar(index: number, change: Partial<Car>) {
       </div>
       <div v-if="available.shown('solar')" class="pair">
         <div class="field-row">
-          <span>{{ t("settings.field.solar_layout") }}</span>
+          <span class="named"
+            >{{ t("settings.field.solar_layout") }}<HelpTip :path="at('solar_layout')"
+          /></span>
           <Select
             :value="saved.solar_layout"
             :disabled="disabled"
@@ -192,12 +206,14 @@ function editCar(index: number, change: Partial<Car>) {
               }
             "
             ><SelectOptions
-              :options="options(layouts, 'layouts')"
+              :options="explained(layouts, 'layouts', 'solar_layout')"
               :label="t('settings.field.solar_layout')"
           /></Select>
         </div>
         <div v-if="saved.solar_layout !== 'roof'" class="field-row">
-          <span>{{ t("settings.field.balcony_panels") }}</span>
+          <span class="named"
+            >{{ t("settings.field.balcony_panels") }}<HelpTip :path="at('balcony_panels')"
+          /></span>
           <RadioGroup
             class="modes"
             :aria-label="t('settings.field.balcony_panels')"
@@ -212,7 +228,7 @@ function editCar(index: number, change: Partial<Car>) {
     </section>
     <section v-if="available.shown('vehicle')" class="grid gap-4">
       <div class="grid gap-1">
-        <h3>{{ t("settings.appearance.driveway") }}</h3>
+        <h3 class="named">{{ t("settings.appearance.driveway") }}<HelpTip :path="at('cars')" /></h3>
         <p class="hint">{{ t("settings.appearance.carHint") }}</p>
       </div>
       <div v-for="n in Math.min(available.vehicles.length, 2)" :key="n" class="grid gap-3">
@@ -229,7 +245,9 @@ function editCar(index: number, change: Partial<Car>) {
             /></Select>
           </div>
           <div v-if="cars[n - 1]" class="field-row">
-            <span>{{ t("settings.field.body") }}</span>
+            <span class="named"
+              >{{ t("settings.field.body") }}<HelpTip :path="at(`cars/${n - 1}/body`)"
+            /></span>
             <Select
               :value="cars[n - 1].body"
               :disabled="disabled"
@@ -240,11 +258,14 @@ function editCar(index: number, change: Partial<Car>) {
                 }
               "
               ><SelectOptions
-                :options="options(bodies, 'bodies')"
+                :options="explained(bodies, 'bodies', 'cars/0/body')"
                 :label="t('settings.field.body') + ' · ' + nameOf(cars[n - 1].vehicle_id)"
             /></Select>
           </div>
         </div>
+        <p v-if="cars[n - 1]" class="named">
+          {{ t("settings.field.paint") }}<HelpTip :path="at(`cars/${n - 1}/paint`)" />
+        </p>
         <ColorPicker
           v-if="cars[n - 1]"
           :value="cars[n - 1].paint"
@@ -386,6 +407,15 @@ h3 {
 }
 .styles :deep(.tick svg) {
   max-width: 15px;
+}
+.named {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+p.named {
+  font-size: var(--text-sm);
+  font-weight: 600;
 }
 .field-row {
   min-width: 0;

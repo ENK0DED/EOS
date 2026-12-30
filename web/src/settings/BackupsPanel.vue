@@ -66,7 +66,7 @@ defineExpose({ load });
         {{ t(`settings.status.${saved === null ? "unknown" : saved ? "saved" : "unsaved"}`) }}
       </p>
       <div class="actions">
-        <Button size="lg" :disabled="disabled || props.pending > 0" @click="emit('save')"
+        <Button v-if="props.pending === 0" size="lg" :disabled="disabled" @click="emit('save')"
           ><HugeiconsIcon :icon="FloppyDiskIcon" :stroke-width="2" aria-hidden="true" />{{
             t("settings.save")
           }}</Button

@@ -9,7 +9,7 @@ import {
   SelectValue,
 } from "@ui-sdk/vue/select";
 defineProps<{
-  options: readonly { value: string; label: string; changed?: boolean }[];
+  options: readonly { value: string; label: string; help?: string; changed?: boolean }[];
   label?: string;
 }>();
 </script>
@@ -21,9 +21,17 @@ defineProps<{
     }}</SelectValue><HugeiconsIcon :icon="ArrowDown01Icon" :stroke-width="2" aria-hidden="true"
   /></SelectTrigger>
   <SelectContent class="popup"
-    ><SelectItem v-for="choice in options" :key="choice.value" :value="choice.value" class="option"
-      ><span>{{ choice.label }}</span><span v-if="choice.changed" class="dot" /><SelectItemIndicator
-        class="check"
+    ><SelectItem
+      v-for="choice in options"
+      :key="choice.value"
+      :value="choice.value"
+      class="option"
+      :aria-label="choice.help && choice.label"
+      :aria-description="choice.help"
+      ><span
+        >{{ choice.label
+        }}<small v-if="choice.help" class="hint block">{{ choice.help }}</small></span
+      ><span v-if="choice.changed" class="dot" /><SelectItemIndicator class="check"
         ><HugeiconsIcon
           :icon="Tick02Icon"
           :stroke-width="2"

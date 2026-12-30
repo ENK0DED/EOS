@@ -46,16 +46,16 @@ const remove = (level: number) => set(levels.value.filter((item) => item !== lev
   <p v-if="levels.length === 0" class="muted">{{ t("settings.control.levels.none") }}</p>
   <ul v-else class="chips">
     <li v-for="level in levels" :key="level">
-      <button
-        type="button"
-        class="chip"
+      <Button
+        variant="outline"
+        size="sm"
         :disabled="disabled || (zero && levels.length === 1)"
         :aria-label="t('settings.control.remove', { name: amount(level, unit) })"
         @click="remove(level)"
       >
         {{ amount(level, unit)
         }}<HugeiconsIcon :icon="Cancel01Icon" :stroke-width="2" aria-hidden="true" />
-      </button>
+      </Button>
     </li>
   </ul>
   <form class="add" @submit.prevent="add">
@@ -106,31 +106,5 @@ const remove = (level: number) => set(levels.value.filter((item) => item !== lev
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
-}
-.chip {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 36px;
-  padding-inline: 12px 8px;
-  border: 1px solid var(--control-edge);
-  border-radius: 18px;
-  font-size: 14px;
-}
-.chip:hover:enabled {
-  border-color: var(--primary);
-}
-.chip:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-.chip svg {
-  width: 14px;
-  color: var(--quiet);
-}
-@media (pointer: coarse) {
-  .chip {
-    min-height: 44px;
-  }
 }
 </style>

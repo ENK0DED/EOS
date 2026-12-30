@@ -12081,12 +12081,12 @@ wait for their turn, so they never use up the threads for blocking work.
 Our own addition, without a counterpart in the reference: `GET /v1/homeassistant/home` lists
 the entities of Home Assistant with name, room, device and integration, and the settings of
 its energy dashboard (`eos_server::home`). It runs like the location, with the same access,
-and only reads. The entities come from `GET <api>/states`, the country and the currency from
+but has two places of its own, and only reads. The entities come from `GET <api>/states`, the country and the currency from
 `GET <api>/config`, the rest from four commands over the WebSocket of Home Assistant,
 because the REST API does not have it. If the WebSocket fails, that rest is null. If the
 entities fail, the answer is 502. The WebSocket gets at most 8 s and ends 12 s after the
 start. Once it is its turn, a client waits at most 15 s (`home::LIMIT`). A server that sends
-slowly can keep the thread longer, it then still counts among the four. An answer of Home
+slowly can keep the thread longer, it then still counts among the two. An answer of Home
 Assistant can have 32 MiB, more than `eos_loadfeed::support::check_body` allows, because the
 attributes of all entities are in it. They are dropped while it is parsed.
 

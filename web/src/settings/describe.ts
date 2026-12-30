@@ -1,7 +1,7 @@
 /** Say the value of a setting in a few plain words. */
 import { useI18n } from "vue-i18n";
 import { entryAt, useCatalog } from "./catalog";
-import { useCurrency } from "./context";
+import { useCurrency, useHomeZone } from "./context";
 import { useWords } from "./controls/words";
 import { usePickerWords } from "./pickers/words";
 import { isMasked, isSecretKey } from "./secrets";
@@ -16,6 +16,7 @@ export function useDescribe() {
   const words = useWords();
   const picked = usePickerWords();
   const currency = useCurrency();
+  const zone = useHomeZone();
   const number = (value: number, digits = 4) =>
     value.toLocaleString(locale.value, { maximumFractionDigits: digits });
 
@@ -42,6 +43,7 @@ export function useDescribe() {
       return new Date(text).toLocaleString(locale.value, {
         dateStyle: "medium",
         timeStyle: "short",
+        timeZone: zone.value,
       });
     return text;
   }

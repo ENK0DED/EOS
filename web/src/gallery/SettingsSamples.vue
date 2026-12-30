@@ -115,8 +115,8 @@ const backups: Record<string, Partial<HomeStore>> = {
 
 <template>
   <Specimen component="AppearancePanel" source="house preferences" title="home appearance" panel
-    ><AppearancePanel :draft="household" sample @update="updateHome"
-  /></Specimen>
+    ><SettingsPage><AppearancePanel :draft="household" sample @update="updateHome" /></SettingsPage
+  ></Specimen>
   <Specimen
     component="SettingRow"
     title="closed: saved, changed, refused, disabled"

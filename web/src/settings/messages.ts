@@ -100,8 +100,8 @@ const sectionHint: Record<SectionId, Pair> = {
     "Wie das Programm selbst läuft: Verlauf, Protokoll und Netzwerk. Ändere hier nur etwas, wenn du weißt, warum.",
   ],
   advanced: [
-    "Search for what you want to change. Everything here is also on one of the other pages.",
-    "Such nach dem, was du ändern willst. Alles hier steht auch auf einer der anderen Seiten.",
+    "Search for what you want to change. Everything here is also on one of the other pages, the settings of a source as soon as you choose it.",
+    "Such nach dem, was du ändern willst. Alles hier steht auch auf einer der anderen Seiten, die Einstellungen einer Quelle, sobald du sie auswählst.",
   ],
   backups: [
     "Earlier versions of your settings to go back to.",
@@ -267,12 +267,12 @@ const settings: Copy = {
   ],
   applyFirst: [
     "Save or discard the {n} open change first. | Save or discard the {n} open changes first.",
-    "Übernimm oder verwirf zuerst die {n} offene Änderung. | Übernimm oder verwirf zuerst die {n} offenen Änderungen.",
+    "Speichere oder verwirf zuerst die {n} offene Änderung. | Speichere oder verwirf zuerst die {n} offenen Änderungen.",
   ],
   discard: ["Discard", "Verwerfen"],
   removalConflict: [
-    "{path} changed on the server after you marked it for removal. Review this change before applying.",
-    "{path} wurde auf dem Server geändert, nachdem du den Eintrag zum Entfernen vorgemerkt hast. Prüfe die Änderung vor dem Übernehmen.",
+    "{path} changed on the server after you marked it for removal. Check it before you save.",
+    "{path} wurde auf dem Server geändert, nachdem du den Eintrag zum Entfernen vorgemerkt hast. Prüfe das vor dem Speichern.",
   ],
   editConflict: [
     "{path} changed on the server after you edited it. Choose which value to use.",
@@ -386,8 +386,8 @@ const settings: Copy = {
     use: ["Use", "Verwenden"],
     useNamed: ["Use {name}", "{name} verwenden"],
     used: [
-      "Coordinates filled in below. They count once you apply them.",
-      "Koordinaten unten eingetragen. Sie gelten, sobald du sie übernimmst.",
+      "Coordinates filled in below. They count once you save.",
+      "Koordinaten unten eingetragen. Sie gelten, sobald du speicherst.",
     ],
     found: [
       "No places found. Try another name. | {n} place found. | {n} places found.",

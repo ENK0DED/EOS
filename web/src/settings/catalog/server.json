@@ -20,7 +20,7 @@
       "de": "Ob nur der Rechner, auf dem Wattwerk läuft, das Dashboard öffnen kann oder jedes Gerät in deinem Heimnetz. Wähle das Heimnetz, wenn du es am Handy oder an einem anderen Rechner nutzen willst."
     },
     "level": "advanced",
-    "input": "text",
+    "input": "select:text",
     "options": {
       "127.0.0.1": {
         "label": {

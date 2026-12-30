@@ -38,7 +38,7 @@ can be written, and every group (object, list, map) that gets a heading. Read-on
   `duration:h`, `duration:days`), `temperature`, `time`, `date`, `datetime`, `weekdays`, `timewindows`, `peakpower`, `compass`, `tilt`,
   `entity` (Home Assistant), `measurement` (key), `meters` and `meterkeys` (meters and their keys), `sensors` (sensor of
   each measured value), `channels`, `own` (sensors Wattwerk creates), `sent` (what goes to MQTT, everything or a choice), `linked` (settings Home Assistant decides), `device`, `zone`, `profile`, `file`, `url`, `map`, `list`, `curve`, `ranking`, `json`.
-  Special ones: `percent:share` (stored as 0 to 1), `levels` (a list of shares, one chip each), `sections` (power in
+  Special ones: `select:zones` (every time zone), `select:text` (the named values, or any other text), `percent:share` (stored as 0 to 1), `levels` (a list of shares, one chip each), `sections` (power in
   sections of equal length), `horizon` (shade by direction), `weights` (numbers by name, named in the `options` of
   `*`), `union` (one of several kinds, each with its own settings), `import` and `import:file` (own values as text or
   file), `lines` (one value for each line of a chart), `color`, `fanlevel` (one of the fan speeds beside it), `run`

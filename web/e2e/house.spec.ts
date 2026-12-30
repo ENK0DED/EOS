@@ -276,6 +276,11 @@ test("SVG previews every style and only configured accessories without loading T
   const scene = panel.locator(".villa");
   const styles = panel.getByRole("radiogroup", { name: "House style" }).getByRole("radio");
   await expect(styles).toHaveCount(7);
+  // Each is a card with a picture of the house, not a dot before a text.
+  for (const drawing of await styles.locator("svg[data-shape]").all())
+    expect((await drawing.boundingBox())!.width).toBeGreaterThan(90);
+  const pill = panel.getByRole("radio", { name: "SVG" });
+  expect(await pill.evaluate((radio) => radio.scrollHeight - radio.clientHeight)).toBe(0);
   for (const style of await styles.all()) {
     await style.click();
     await expect(style).toBeChecked();

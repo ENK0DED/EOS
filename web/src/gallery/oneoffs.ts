@@ -339,6 +339,30 @@ export const groups: readonly Group[] = [
     look: "Native controls and controls with a local layout.",
     items: [
       {
+        name: "Compass dial",
+        file: "settings/controls/CompassControl.vue",
+        from: "compass",
+        select: ".dial",
+      },
+      {
+        name: "Steps in percent",
+        file: "settings/controls/LevelsControl.vue",
+        from: "levels",
+        select: ".chips",
+      },
+      {
+        name: "Found entry of a picker",
+        file: "settings/pickers/PickList.vue",
+        from: "picker meters",
+        select: ".pick",
+      },
+      {
+        name: "Roof side",
+        file: "settings/RoofSide.vue",
+        from: "part roof with two sides",
+        select: ".side",
+      },
+      {
         name: "Front door and garage",
         file: "settings/AppearancePanel.vue",
         from: "house preferences",

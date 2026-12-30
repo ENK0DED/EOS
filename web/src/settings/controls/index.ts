@@ -94,7 +94,8 @@ export function controlFor(node: SchemaNode, entry: Entry): Component {
       if (input === "select" && entry.options) return ChoiceControl;
       return input === "duration" && stored ? DurationControl : NumberControl;
     case "string":
-      return entry.options && Object.keys(entry.options).length > 0 && input === "select"
+      return input === "select" &&
+        (stored === "zones" || Object.keys(entry.options ?? {}).length > 0)
         ? ChoiceControl
         : TextControl;
     case "list":

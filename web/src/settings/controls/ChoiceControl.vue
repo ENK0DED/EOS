@@ -7,6 +7,7 @@ import { useCatalog } from "../catalog";
 import { useSetting } from "../context";
 import { resolve, type Path } from "../schema";
 import ChoiceCards from "./ChoiceCards.vue";
+import TextControl from "./TextControl.vue";
 import SearchSelect, { type Choice } from "./SearchSelect.vue";
 
 const props = defineProps<{ path: Path }>();
@@ -14,6 +15,8 @@ const { t } = useI18n();
 const { optionOf } = useCatalog();
 const { node, entry, kind, value, label, disabled, fallback, set } = useSetting(() => props.path);
 
+/** What else can be chosen: any text, or a time zone. */
+const more = computed(() => entry.value.input?.split(":")[1]);
 /** Stands for "nothing stored". No option has this name. */
 const unset = " unset";
 const several = computed(() => kind.value === "list");
@@ -22,7 +25,10 @@ const values = computed<readonly unknown[]>(() => {
   const source = several.value ? resolve(node.value.items ?? {}) : node.value;
   const known = source.enum?.filter((item) => item !== null) ?? [];
   if (known.length) return known;
-  const named = Object.keys(entry.value.options ?? {});
+  const named =
+    more.value === "zones"
+      ? ["UTC", ...Intl.supportedValuesOf("timeZone")]
+      : Object.keys(entry.value.options ?? {});
   const numeric = node.value.type === "integer" || node.value.type === "number";
   const listed = numeric ? named.map(Number) : named;
   const chosen = several.value ? (Array.isArray(value.value) ? value.value : []) : [value.value];
@@ -110,8 +116,16 @@ function toggle(item: string, on: boolean) {
     :disabled="disabled"
     @choose="choose"
   />
+  <div v-if="more === 'text'" class="other">
+    <p class="hint">{{ t("settings.control.other") }}</p>
+    <TextControl :path="path" />
+  </div>
 </template>
 <style scoped>
+.other {
+  display: grid;
+  gap: 5px;
+}
 .choices {
   display: grid;
   gap: 8px;

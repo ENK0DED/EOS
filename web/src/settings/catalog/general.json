@@ -58,7 +58,7 @@
       "de": "Normalerweise ergibt sich die Zeitzone aus deinem Standort. Gib nur dann eine an, wenn die angezeigten Uhrzeiten nicht stimmen, zum Beispiel nahe einer Grenze."
     },
     "level": "expert",
-    "input": "select",
+    "input": "select:zones",
     "default": null,
     "recommended": {
       "value": null,

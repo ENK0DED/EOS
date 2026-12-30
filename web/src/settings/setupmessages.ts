@@ -169,12 +169,12 @@ export const setupCopy: Copy = {
         "Er muss zählen, was das ganze Haus verbraucht, ohne den Speicher. Wir sind nur nach dem Namen gegangen.",
       ],
       battery: [
-        "Your energy dashboard has a battery. Compare the size with the data sheet.",
-        "In deinem Energie-Dashboard gibt es einen Speicher. Vergleiche die Größe mit dem Datenblatt.",
+        "Your energy dashboard has a battery. Compare the size with the data sheet. At least 10 % of the charge stays in it. Without an inverter in the settings, one is added for it. You can change both on their pages.",
+        "In deinem Energie-Dashboard gibt es einen Speicher. Vergleiche die Größe mit dem Datenblatt. Mindestens 10 % der Ladung bleiben darin. Fehlt in den Einstellungen noch ein Wechselrichter, kommt einer dazu. Beides kannst du auf den Seiten der Geräte ändern.",
       ],
       batteryGuess: [
-        "One of your devices looks like a home battery.",
-        "Eines deiner Geräte sieht nach einem Speicher aus.",
+        "One of your devices looks like a home battery. At least 10 % of the charge stays in it. Without an inverter in the settings, one is added for it. You can change both on their pages.",
+        "Eines deiner Geräte sieht nach einem Speicher aus. Mindestens 10 % der Ladung bleiben darin. Fehlt in den Einstellungen noch ein Wechselrichter, kommt einer dazu. Beides kannst du auf den Seiten der Geräte ändern.",
       ],
       feedIn: [
         "This is what your energy dashboard says. Compare it with your last statement.",

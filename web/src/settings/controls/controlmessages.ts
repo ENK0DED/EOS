@@ -243,6 +243,7 @@ export const control: Copy = {
     code: ["Color code: {name}", "Farbcode: {name}"],
   },
 
+  other: ["Or enter something else:", "Oder gib etwas anderes ein:"],
   union: {
     unset: ["Not set", "Nicht festgelegt"],
     heat: ["Warming from heat", "Erwärmung durch Wärme"],
