@@ -75,7 +75,7 @@ async function show(next: number) {
 }
 
 /** Devices have pages of their own. */
-const pages = ["car", "appliances", "heating", "inverter"] as const;
+const pages = ["car", "appliances", "heating"] as const;
 const horizon = [
   ["prediction", "hours"],
   ["optimization", "horizon_hours"],

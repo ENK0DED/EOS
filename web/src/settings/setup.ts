@@ -8,6 +8,7 @@ import { hasGap, panels, sections, type Block, type SectionId } from "./sections
 export type SetupStep = "found" | "location" | "solar" | "devices" | "prices" | "load" | "finish";
 
 const settings = (path: string): Block => ({ kind: "settings", path: path.split("/") });
+const entries = (group: string): Block => ({ kind: "entries", path: ["devices", group] });
 const provider = (path: string): Block => ({ kind: "provider", path: [path] });
 
 /** The steps with the areas of the server's readiness that each one completes. */
@@ -35,7 +36,8 @@ export const steps: readonly {
     id: "devices",
     areas: ["devices"],
     page: "battery",
-    blocks: [{ kind: "entries", path: ["devices", "batteries"] }],
+    // The plan needs an inverter for each battery.
+    blocks: [entries("batteries"), entries("inverters")],
   },
   {
     id: "prices",

@@ -35,7 +35,7 @@ const props = defineProps<{
 }>();
 const emit = defineEmits<{ next: []; retry: [] }>();
 const { t, locale } = useI18n();
-const { draft, disabled, update } = useSettings();
+const { draft, base, disabled, update } = useSettings();
 
 // The list stays while its edits are made, and starts anew with another answer of Home Assistant.
 const items = shallowRef<Suggestion[]>([]);
@@ -167,7 +167,8 @@ function confirm() {
     .map(({ kind }) => [kind, answerOf(kind)] as const);
   for (const [path, value] of take(confirmed, draft.value)) update(path, value);
   if (sides.value !== null)
-    for (const [path, value] of roofOf(Number(sides.value), draft.value)) update(path, value);
+    for (const [path, value] of roofOf(Number(sides.value), draft.value, base.value))
+      update(path, value);
   emit("next");
 }
 const count = computed(() => ticked.size + (sides.value === null ? 0 : 1));

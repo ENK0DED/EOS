@@ -6,7 +6,9 @@
  */
 import type { HomeAssistantEntity as Entity, HomeAssistantHome } from "@/api";
 import { deepEqual, getAt, setAt } from "./draft";
-import { entryFor, nodeAt, template, type Path } from "./schema";
+import { idFor, newEntry, takenIds } from "./entries";
+import type { Path } from "./schema";
+import { newSide, withoutPanels, type Edit } from "./sources";
 
 export type Kind =
   | "connection"
@@ -44,7 +46,6 @@ export interface Answer {
   entities: readonly string[];
   amount: number | null;
 }
-export type Edit = readonly [path: Path, value: unknown];
 
 /** An input of the inverter that Home Assistant measures. */
 export interface SolarInput {
@@ -270,14 +271,8 @@ const allDay = (value: number) => ({
  * The edits for a confirmed suggestion.
  *
  * @param draft - The settings with the edits of the other suggestions, because some add to a list.
- * @param ids - The IDs for a new battery and its inverter.
  */
-export function editsFor(
-  kind: Kind,
-  { entities, amount }: Answer,
-  draft: unknown,
-  ids = { battery: "battery1", inverter: "inverter1" },
-): Edit[] {
+export function editsFor(kind: Kind, { entities, amount }: Answer, draft: unknown): Edit[] {
   const meters = (setting: string): Edit[] => [
     [path(`${adapter}/${setting}`), entities.length ? entities : null],
   ];
@@ -300,13 +295,18 @@ export function editsFor(
     case "loadMeter":
       return meters("load_emr_entity_ids");
     case "battery": {
+      // Home Assistant names its entities after the ids. The pages show them as “Battery 1”.
+      const ids = {
+        battery: idFor("battery1", "battery", takenIds(draft)),
+        inverter: idFor("inverter1", "inverter", takenIds(draft)),
+      };
       const battery = setAt(
-        entryFor(nodeAt(["devices", "batteries"])!, ids.battery),
+        newEntry(["devices", "batteries"], ids.battery),
         ["profile_adjustment", "nominal_capacity_wh"],
         amount,
       );
       const inverter = setAt(
-        entryFor(nodeAt(["devices", "inverters"])!, ids.inverter),
+        newEntry(["devices", "inverters"], ids.inverter),
         ["battery_id"],
         ids.battery,
       );
@@ -361,12 +361,11 @@ export function editsFor(
 export function take(
   confirmed: readonly (readonly [kind: Kind, answer: Answer])[],
   draft: unknown,
-  ids?: { battery: string; inverter: string },
 ): Edit[] {
   let next = draft;
   const edits: Edit[] = [];
   for (const [kind, answer] of confirmed)
-    for (const edit of editsFor(kind, answer, next, ids)) {
+    for (const edit of editsFor(kind, answer, next)) {
       if (deepEqual(getAt(next, edit[0]), edit[1])) continue;
       next = setAt(next, edit[0], edit[1]);
       edits.push(edit);
@@ -374,13 +373,11 @@ export function take(
   return edits;
 }
 
-/** The empty sides of a roof, with a forecast that computes from them. */
-export const roofOf = (sides: number, draft: unknown): Edit[] => [
-  ...(isSet(getAt(draft, ["pvforecast", "provider"]))
-    ? []
-    : [[["pvforecast", "provider"], "PVForecastAkkudoktor"] as Edit]),
-  [
-    ["pvforecast", "planes"],
-    Array.from({ length: sides }, () => template(nodeAt(["pvforecast", "planes", "0"])!)),
-  ],
-];
+/** The sides of the roof, still without direction and tilt. None means a forecast of zeros. */
+export const roofOf = (sides: number, draft: unknown, base: unknown): Edit[] =>
+  sides === 0
+    ? withoutPanels(draft, base)
+    : [
+        [["pvforecast", "provider"], "PVForecastAkkudoktor"],
+        [["pvforecast", "planes"], Array.from({ length: sides }, newSide)],
+      ];
