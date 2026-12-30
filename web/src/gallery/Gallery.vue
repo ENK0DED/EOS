@@ -11,6 +11,7 @@ import OneOffs from "./OneOffs.vue";
 import SettingsSamples from "./SettingsSamples.vue";
 import SharedSamples from "./SharedSamples.vue";
 import SystemSamples from "./SystemSamples.vue";
+import ValueControlSamples from "./ValueControlSamples.vue";
 import "@/devices/form.css";
 
 const { t } = useI18n();
@@ -21,6 +22,7 @@ const parts = [
   { id: "devices", title: "Devices", samples: DeviceSamples },
   { id: "models", title: "Models", samples: ModelSamples },
   { id: "settings", title: "Settings", samples: SettingsSamples },
+  { id: "values", title: "Times, directions and tables", samples: ValueControlSamples },
   { id: "system", title: "System", samples: SystemSamples },
 ];
 const show = (id: string) => document.getElementById("part-" + id)?.scrollIntoView();

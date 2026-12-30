@@ -41,9 +41,12 @@ const controls: Readonly<Record<string, readonly [path: string, edit: unknown]>>
   secret: ["load/vrm/token", "new-token"],
   ranking: ["prediction/weather_fallback_providers", ["BrightSky", "ClearOutside"]],
   "plain list": ["measurement/load_emr_keys", ["house", "garage"]],
-  "text as JSON": [
-    "devices/inverters/inverter1/profile_adjustment/dc_to_ac_efficiency_curve",
-    [[0.1, 0.9]],
+  table: [
+    "devices/inverters/inv1/profile_adjustment/dc_to_ac_efficiency_curve",
+    [
+      [0.1, 0.9],
+      [1, 0.96],
+    ],
   ],
 };
 const blocks = (id: SectionId) => sections.find((section) => section.id === id)!.blocks;
