@@ -17,8 +17,8 @@
       "de": "Heizungssteuerung"
     },
     "help": {
-      "en": "Meant for a later version that controls the heating directly. It has no effect at the moment.",
-      "de": "Gedacht für eine spätere Version, die die Heizung direkt steuert. Die Einstellung wirkt zurzeit nicht."
+      "en": "Meant for a later version that controls the heating directly. It has no effect at the moment, so leave it off.",
+      "de": "Gedacht für eine spätere Version, die die Heizung direkt steuert. Das hat zurzeit keine Wirkung, lass es also aus."
     },
     "level": "expert",
     "input": "select",
@@ -39,8 +39,8 @@
           "de": "Nur berechnen"
         },
         "help": {
-          "en": "Heating is calculated but not controlled.",
-          "de": "Die Heizung wird berechnet, aber nicht gesteuert."
+          "en": "The heating would be calculated but not controlled.",
+          "de": "Die Heizung würde berechnet, aber nicht gesteuert."
         }
       },
       "control": {
@@ -49,8 +49,8 @@
           "de": "Steuern"
         },
         "help": {
-          "en": "Not available yet. The choice is rejected.",
-          "de": "Noch nicht verfügbar. Die Auswahl wird abgelehnt."
+          "en": "Not available yet. Do not choose this.",
+          "de": "Noch nicht verfügbar. Wähle das nicht."
         }
       }
     },
@@ -58,8 +58,8 @@
   },
   "thermal/zones": {
     "label": {
-      "en": "Rooms",
-      "de": "Räume"
+      "en": "Rooms with a heat pump",
+      "de": "Räume mit Wärmepumpe"
     },
     "help": {
       "en": "The rooms whose temperature the plan watches when heating. Add one entry for each heat pump, because each one heats exactly one room.",
@@ -70,12 +70,12 @@
   },
   "thermal/zones/*": {
     "label": {
-      "en": "Room",
-      "de": "Raum"
+      "en": "Room with a heat pump",
+      "de": "Raum mit Wärmepumpe"
     },
     "help": {
       "en": "One room, or the whole home if it is heated as one: its sensors, the temperatures you want and how fast it cools down.",
-      "de": "Ein Raum oder die ganze Wohnung, wenn sie als Einheit geheizt wird: ihre Sensoren, deine Wunschtemperaturen und wie schnell sie auskühlt."
+      "de": "Ein Raum oder die ganze Wohnung, wenn sie als Einheit geheizt wird: Sensoren, Wunschtemperaturen und wie schnell es dort auskühlt."
     },
     "level": "advanced",
     "input": "json"
@@ -86,20 +86,20 @@
       "de": "Kurzname"
     },
     "help": {
-      "en": "The name by which the heat pump refers to this room. Choose it once and keep it.",
-      "de": "Unter diesem Namen findet die Wärmepumpe den Raum. Wähle ihn einmal und behalte ihn."
+      "en": "The heat pump is assigned to the room by this name. Do not change it later.",
+      "de": "Über diesen Namen wird dem Raum die Wärmepumpe zugeordnet. Ändere ihn später nicht mehr."
     },
     "level": "basic",
     "input": "text"
   },
   "thermal/zones/*/enabled": {
     "label": {
-      "en": "Include in the plan",
-      "de": "Im Plan berücksichtigen"
+      "en": "Include room in plan",
+      "de": "Raum einplanen"
     },
     "help": {
-      "en": "Turn this on once the sensors, the temperatures and the building values are filled in. Before that the heat pump of this room is not planned.",
-      "de": "Schalte das ein, sobald Sensoren, Temperaturen und Gebäudewerte eingetragen sind. Vorher wird die Wärmepumpe dieses Raums nicht eingeplant."
+      "en": "Turn this on once the sensors, the temperatures and the building values are filled in. Before that the plan leaves out the heat pump of this room.",
+      "de": "Schalte das ein, sobald Sensoren, Temperaturen und Gebäudewerte eingetragen sind. Vorher lässt der Plan die Wärmepumpe dieses Raums aus."
     },
     "level": "basic",
     "input": "switch",
@@ -124,21 +124,22 @@
       "de": "Sensor für die Raumtemperatur"
     },
     "help": {
-      "en": "The reading for the temperature in this room. The plan needs it, so choose a sensor away from sun, windows and radiators.",
-      "de": "Der Messwert für die Temperatur in diesem Raum, ohne den nicht geplant wird. Nimm einen Sensor, der nicht an Sonne, Fenster oder Heizkörper liegt."
+      "en": "Measures the temperature in this room; without it the plan leaves the heat pump out. Choose a sensor away from sun, windows and radiators.",
+      "de": "Misst die Temperatur in diesem Raum; ohne sie lässt der Plan die Wärmepumpe aus. Nimm einen Sensor, der nicht an Sonne, Fenster oder Heizkörper liegt."
     },
     "level": "basic",
     "input": "measurement",
-    "default": null
+    "default": null,
+    "needed": true
   },
   "thermal/zones/*/presence_measurement_key": {
     "label": {
-      "en": "Presence sensor",
-      "de": "Anwesenheitssensor"
+      "en": "Presence sensor of the room",
+      "de": "Anwesenheitssensor des Raums"
     },
     "help": {
-      "en": "The reading is stored but does not change the plan. To save heating while you are out, choose a presence area instead.",
-      "de": "Der Messwert wird gespeichert, ändert den Plan aber nicht. Willst du beim Heizen sparen, wenn niemand da ist, wähle stattdessen einen Anwesenheitsbereich."
+      "en": "This reading is stored but does not change the plan. If you want to heat less while you are out, choose a presence area instead.",
+      "de": "Der Messwert wird gespeichert, ändert den Plan aber nicht. Willst du weniger heizen, wenn niemand da ist, wähle stattdessen einen Anwesenheitsbereich."
     },
     "level": "expert",
     "input": "measurement",
@@ -150,12 +151,12 @@
   },
   "thermal/zones/*/presence_area_id": {
     "label": {
-      "en": "Presence area",
-      "de": "Anwesenheitsbereich"
+      "en": "Presence area of the room",
+      "de": "Anwesenheitsbereich des Raums"
     },
     "help": {
-      "en": "The area whose learned presence applies to this room. The plan then heats less at times when nobody is likely to be there; leave it empty to always keep it warm.",
-      "de": "Der Bereich, dessen gelernte Anwesenheit für diesen Raum gilt. Der Plan heizt dann weniger, wenn wohl niemand da ist; ohne Angabe bleibt es immer warm."
+      "en": "The area whose presence counts for this room. The plan then heats less when nobody is likely to be there; leave it empty to keep the room always warm.",
+      "de": "Der Bereich, dessen Anwesenheit für diesen Raum zählt. Der Plan heizt dann weniger, wenn wohl niemand da ist; ohne Angabe bleibt der Raum immer warm."
     },
     "level": "advanced",
     "input": "zone",
@@ -167,12 +168,13 @@
       "de": "Name der Gebäudewerte"
     },
     "help": {
-      "en": "Any name that tells you where the building values come from, for example \"check in January\". It has to be filled in but changes nothing.",
-      "de": "Ein beliebiger Name, der dir sagt, woher die Gebäudewerte stammen, zum Beispiel „Prüfung im Januar“. Er muss ausgefüllt sein, ändert aber nichts."
+      "en": "A name of your choice that tells you where the building values come from, for example \"check in January\". You have to fill it in, but it does not change the plan.",
+      "de": "Ein Name deiner Wahl, der dir sagt, woher die Gebäudewerte stammen, zum Beispiel „Prüfung im Januar“. Du musst ihn ausfüllen, er ändert den Plan aber nicht."
     },
     "level": "advanced",
     "input": "text",
-    "default": null
+    "default": null,
+    "needed": true
   },
   "thermal/zones/*/model_parameters": {
     "label": {
@@ -180,40 +182,42 @@
       "de": "Gebäudewerte"
     },
     "help": {
-      "en": "Four numbers that describe how fast this room warms up and cools down. The heating check on the Models page estimates them from your readings.",
-      "de": "Vier Zahlen, die beschreiben, wie schnell dieser Raum warm wird und auskühlt. Die Heizungsprüfung auf der Seite „Modelle“ schätzt sie aus deinen Messwerten."
+      "en": "Four numbers that describe how fast this room warms up and cools down. The heating check on the \"Models\" page works them out from your readings.",
+      "de": "Vier Zahlen, die beschreiben, wie schnell dieser Raum warm wird und auskühlt. Die Heizungsprüfung auf der Seite „Modelle“ berechnet sie aus deinen Messwerten."
     },
     "level": "advanced",
     "input": "json",
     "default": null,
     "pitfall": {
-      "en": "Without these values the heat pump is left out. The values found by the check are not taken over by themselves, you have to enter them.",
-      "de": "Ohne diese Werte wird die Wärmepumpe ausgelassen. Die Prüfung übernimmt ihre Ergebnisse nicht von selbst, du musst sie eintragen."
+      "en": "Without these values the plan leaves the heat pump out. The heating check needs a heat meter that only measures this room, and you have to enter its results here yourself.",
+      "de": "Ohne diese Werte lässt der Plan die Wärmepumpe aus. Die Heizungsprüfung braucht einen Wärmemengenzähler nur für diesen Raum, und ihre Ergebnisse musst du hier selbst eintragen."
     }
   },
   "thermal/zones/*/model_parameters/room_loss_per_hour": {
     "label": {
-      "en": "Heat loss",
-      "de": "Wärmeverlust"
+      "en": "Heat loss of the room",
+      "de": "Wärmeverlust des Raums"
     },
     "help": {
-      "en": "How much of the difference between inside and outside the room loses each hour, so a small number for a well insulated house. You get the value from the heating check on the Models page.",
-      "de": "Welchen Teil des Unterschieds zwischen innen und außen der Raum je Stunde verliert, bei guter Dämmung also wenig. Den Wert liefert dir die Heizungsprüfung auf der Seite „Modelle“."
+      "en": "What share of the difference between inside and outside the room loses each hour: 0.01 means one percent. The heating check on the \"Models\" page gives you the value.",
+      "de": "Welchen Teil des Unterschieds zwischen innen und außen der Raum je Stunde verliert: 0,01 heißt ein Prozent. Den Wert liefert die Heizungsprüfung auf der Seite „Modelle“."
     },
     "level": "advanced",
-    "input": "number"
+    "input": "number",
+    "needed": true
   },
   "thermal/zones/*/model_parameters/room_mass_exchange_per_hour": {
     "label": {
-      "en": "Exchange with the walls",
-      "de": "Austausch mit den Wänden"
+      "en": "Heat exchange with the walls",
+      "de": "Wärmeaustausch mit den Wänden"
     },
     "help": {
-      "en": "How fast heat moves between the room air and the walls and floors. You get the value from the heating check on the Models page.",
-      "de": "Wie schnell Wärme zwischen Raumluft, Wänden und Böden wandert. Den Wert liefert dir die Heizungsprüfung auf der Seite „Modelle“."
+      "en": "How fast heat moves between the room air and the walls and floors. The heating check on the \"Models\" page gives you the value.",
+      "de": "Wie schnell Wärme zwischen Raumluft, Wänden und Böden wandert. Den Wert liefert die Heizungsprüfung auf der Seite „Modelle“."
     },
     "level": "advanced",
-    "input": "number"
+    "input": "number",
+    "needed": true
   },
   "thermal/zones/*/model_parameters/mass_capacity_ratio": {
     "label": {
@@ -221,36 +225,38 @@
       "de": "Wärmespeicher der Wände"
     },
     "help": {
-      "en": "How many times more heat walls and floors store than air and furniture, more in solid buildings than in timber houses. You get the value from the heating check on the Models page.",
-      "de": "Wie viel mehr Wärme Wände und Böden speichern als Luft und Möbel, in massiven Häusern mehr als in Holzhäusern. Den Wert liefert dir die Heizungsprüfung auf der Seite „Modelle“."
+      "en": "How many times as much heat walls and floors store as air and furniture; more in solid buildings than in timber houses. The heating check on the \"Models\" page gives you the value.",
+      "de": "Wievielmal so viel Wärme Wände und Böden speichern wie Luft und Möbel; in massiven Häusern mehr als in Holzhäusern. Den Wert liefert die Heizungsprüfung auf der Seite „Modelle“."
     },
     "level": "advanced",
-    "input": "number"
+    "input": "number",
+    "needed": true
   },
   "thermal/zones/*/model_parameters/heat_gain_kelvin_per_kwh": {
     "label": {
-      "en": "Warming per kWh of heat",
-      "de": "Erwärmung je Kilowattstunde Wärme"
+      "en": "Warming from heat",
+      "de": "Erwärmung durch Wärme"
     },
     "help": {
-      "en": "By how many degrees one kilowatt-hour of heat warms the room. You get the value from the heating check on the Models page.",
-      "de": "Um wie viel Grad eine Kilowattstunde Wärme den Raum erwärmt. Den Wert liefert dir die Heizungsprüfung auf der Seite „Modelle“."
+      "en": "By how many degrees one kilowatt-hour of heat warms the room. The heating check on the \"Models\" page gives you the value.",
+      "de": "Um wie viel Grad eine Kilowattstunde Wärme den Raum erwärmt. Den Wert liefert die Heizungsprüfung auf der Seite „Modelle“."
     },
     "level": "advanced",
     "input": "number",
     "pitfall": {
       "en": "This means heat, not electricity. A heat pump turns one kilowatt-hour of electricity into several of heat.",
       "de": "Gemeint ist Wärme, nicht Strom. Eine Wärmepumpe macht aus einer Kilowattstunde Strom mehrere Kilowattstunden Wärme."
-    }
+    },
+    "needed": true
   },
   "thermal/zones/*/model_parameters/electric_gain_kelvin_per_kwh": {
     "label": {
-      "en": "Warming per kWh of electricity",
-      "de": "Erwärmung je Kilowattstunde Strom"
+      "en": "Warming from electricity",
+      "de": "Erwärmung durch Strom"
     },
     "help": {
-      "en": "By how many degrees one kilowatt-hour of electricity warms the room. Heat pumps cannot be planned with it, so use the value per kilowatt-hour of heat instead.",
-      "de": "Um wie viel Grad eine Kilowattstunde Strom den Raum erwärmt. Wärmepumpen lassen sich damit nicht planen, nimm stattdessen den Wert je Kilowattstunde Wärme."
+      "en": "By how many degrees one kilowatt-hour of electricity warms the room. The plan cannot use this for heat pumps, so enter the warming from heat instead.",
+      "de": "Um wie viel Grad eine Kilowattstunde Strom den Raum erwärmt. Für Wärmepumpen kann der Plan das nicht nutzen, trag stattdessen die Erwärmung durch Wärme ein."
     },
     "level": "expert",
     "input": "number"
@@ -261,21 +267,22 @@
       "de": "Sensor für die Außentemperatur"
     },
     "help": {
-      "en": "The reading for the outside temperature at your home, for example from the heat pump. The plan needs it to work out how fast the room cools down.",
-      "de": "Der Messwert für die Außentemperatur bei dir, zum Beispiel aus der Wärmepumpe. Der Plan braucht ihn, um zu berechnen, wie schnell der Raum auskühlt."
+      "en": "Measures the outside temperature at your home, for example at the heat pump. The plan needs it to work out how fast the room cools down.",
+      "de": "Misst die Außentemperatur bei dir, zum Beispiel an der Wärmepumpe. Der Plan braucht sie, um zu berechnen, wie schnell der Raum auskühlt."
     },
     "level": "basic",
     "input": "measurement",
-    "default": null
+    "default": null,
+    "needed": true
   },
   "thermal/zones/*/state_history_hours": {
     "label": {
-      "en": "Look back over",
-      "de": "Rückblick über"
+      "en": "Period of the room readings",
+      "de": "Zeitraum der Raummesswerte"
     },
     "help": {
-      "en": "How many hours of readings the plan uses to estimate how warm the walls are at the start.",
-      "de": "Aus wie vielen Stunden Messwerten der Plan schätzt, wie warm die Wände zu Beginn sind."
+      "en": "From how many hours of readings the plan estimates how warm the walls are right now.",
+      "de": "Aus wie vielen Stunden Messwerten der Plan schätzt, wie warm die Wände gerade sind."
     },
     "level": "expert",
     "input": "duration:h",
@@ -284,8 +291,8 @@
       "value": 48,
       "when": null,
       "why": {
-        "en": "Two days are the standard and cover the slow change of the walls.",
-        "de": "Zwei Tage sind üblich und erfassen, wie träge sich die Wände ändern."
+        "en": "Two days are the default and long enough, because walls warm up and cool down slowly.",
+        "de": "Zwei Tage sind voreingestellt und lang genug, denn Wände werden nur langsam warm und kalt."
       },
       "source": "src/akkudoktoreos/thermal/thermalsettings.py:85",
       "sure": "medium"
@@ -293,12 +300,12 @@
   },
   "thermal/zones/*/minimum_state_history_hours": {
     "label": {
-      "en": "Look back at least",
-      "de": "Rückblick mindestens"
+      "en": "Room readings needed at least",
+      "de": "Mindestens nötige Raummesswerte"
     },
     "help": {
-      "en": "The plan needs at least this many hours of readings without larger gaps. After installing new sensors it takes that long until the heating is planned.",
-      "de": "So viele Stunden Messwerte ohne größere Lücken braucht der Plan mindestens. Nach dem Einbau neuer Sensoren dauert es so lange, bis die Heizung eingeplant wird."
+      "en": "How many hours of readings without larger gaps the plan needs. With new sensors it takes that long until the heat pump is planned.",
+      "de": "Wie viele Stunden Messwerte ohne größere Lücken der Plan braucht. Bei neuen Sensoren dauert es so lange, bis die Wärmepumpe eingeplant wird."
     },
     "level": "expert",
     "input": "duration:h",
@@ -307,8 +314,8 @@
       "value": 12,
       "when": null,
       "why": {
-        "en": "Half a day is the standard.",
-        "de": "Ein halber Tag ist üblich."
+        "en": "Half a day is the default.",
+        "de": "Ein halber Tag ist voreingestellt."
       },
       "source": "src/akkudoktoreos/thermal/thermalsettings.py:86",
       "sure": "medium"
@@ -320,8 +327,8 @@
       "de": "Raumtemperatur mitteln über"
     },
     "help": {
-      "en": "Uses the average of this period instead of the latest reading. Helps with sensors that jump in coarse steps; leave it empty for all others.",
-      "de": "Nimmt den Mittelwert dieses Zeitraums statt des letzten Messwerts. Das hilft nur bei Sensoren, die in groben Stufen springen; lass das Feld sonst leer."
+      "en": "Uses the average of this period instead of the latest reading. This only helps with sensors that show coarse steps; leave it empty for all others.",
+      "de": "Nimmt den Mittelwert dieses Zeitraums statt des letzten Messwerts. Das hilft nur bei Sensoren, die grobe Stufen anzeigen; lass das Feld sonst leer."
     },
     "level": "expert",
     "input": "duration:s",
@@ -346,8 +353,8 @@
       "de": "Schnellstes Aufheizen"
     },
     "help": {
-      "en": "Meant to limit how fast a cold room is warmed up again. It has no effect at the moment.",
-      "de": "Soll begrenzen, wie schnell ein kalter Raum wieder warm wird. Die Einstellung wirkt zurzeit nicht."
+      "en": "Meant to limit by how many degrees per hour a cold room warms up again. It has no effect at the moment.",
+      "de": "Soll begrenzen, um wie viel Grad je Stunde ein kalter Raum wieder warm wird. Das hat zurzeit keine Wirkung."
     },
     "level": "expert",
     "input": "number",
@@ -356,11 +363,11 @@
   "thermal/zones/*/comfort": {
     "label": {
       "en": "Temperatures at home",
-      "de": "Temperaturen, wenn jemand da ist"
+      "de": "Temperaturen zu Hause"
     },
     "help": {
-      "en": "How warm the room should be while somebody is at home. The larger the range, the more the plan can heat when electricity is cheap.",
-      "de": "Wie warm der Raum sein soll, wenn jemand zu Hause ist. Je größer die Spanne, desto eher kann der Plan heizen, wenn Strom günstig ist."
+      "en": "How warm the room should be while somebody is at home. The larger the range, the better the plan can use hours with cheap electricity.",
+      "de": "Wie warm der Raum sein soll, wenn jemand zu Hause ist. Je größer die Spanne, desto besser kann der Plan Stunden mit günstigem Strom nutzen."
     },
     "level": "basic",
     "input": "json",
@@ -368,55 +375,58 @@
   },
   "thermal/zones/*/comfort/min_temperature_c": {
     "label": {
-      "en": "At least",
-      "de": "Mindestens"
+      "en": "Lowest temperature at home",
+      "de": "Niedrigste Temperatur zu Hause"
     },
     "help": {
-      "en": "Colder than this the room should not get while you are at home.",
+      "en": "The room should not get colder than this while you are at home.",
       "de": "Kälter soll der Raum nicht werden, wenn du zu Hause bist."
     },
     "level": "basic",
-    "input": "temperature"
+    "input": "temperature",
+    "needed": true
   },
   "thermal/zones/*/comfort/target_temperature_c": {
     "label": {
-      "en": "Ideal",
-      "de": "Am liebsten"
+      "en": "Ideal temperature at home",
+      "de": "Wunschtemperatur zu Hause"
     },
     "help": {
       "en": "The temperature you like best. It must lie between the lowest and the highest one.",
       "de": "Die Temperatur, die dir am liebsten ist. Sie muss zwischen der niedrigsten und der höchsten liegen."
     },
     "level": "basic",
-    "input": "temperature"
+    "input": "temperature",
+    "needed": true
   },
   "thermal/zones/*/comfort/max_temperature_c": {
     "label": {
-      "en": "At most",
-      "de": "Höchstens"
+      "en": "Highest temperature at home",
+      "de": "Höchste Temperatur zu Hause"
     },
     "help": {
       "en": "Up to this temperature the plan may heat in advance when electricity is cheap or the sun is shining.",
       "de": "Bis zu dieser Temperatur darf der Plan auf Vorrat heizen, wenn Strom günstig ist oder die Sonne scheint."
     },
     "level": "basic",
-    "input": "temperature"
+    "input": "temperature",
+    "needed": true
   },
   "thermal/zones/*/target_measurement_key": {
     "label": {
-      "en": "Thermostat setting",
-      "de": "Einstellung am Thermostat"
+      "en": "Temperature set on the thermostat",
+      "de": "Am Thermostat eingestellte Temperatur"
     },
     "help": {
-      "en": "The reading for the temperature you set on the thermostat. If you turn it up or down, your temperatures at home move by the same amount.",
-      "de": "Der Messwert für die Temperatur, die du am Thermostat einstellst. Drehst du ihn höher oder niedriger, verschieben sich deine Temperaturen für zu Hause mit."
+      "en": "The reading for the temperature you set on the thermostat. It then replaces the ideal temperature at home, and the lowest one moves by the same amount.",
+      "de": "Der Messwert für die Temperatur, die du am Thermostat einstellst. Sie ersetzt dann die Wunschtemperatur zu Hause, und die niedrigste verschiebt sich um genauso viel."
     },
     "level": "advanced",
     "input": "measurement",
     "default": null,
     "pitfall": {
-      "en": "Settings above 24 °C are ignored.",
-      "de": "Einstellungen über 24 °C werden nicht beachtet."
+      "en": "Settings above 24 °C or below the lowest temperature for absences are ignored.",
+      "de": "Einstellungen über 24 °C oder unter der Mindesttemperatur für Abwesenheit werden nicht beachtet."
     }
   },
   "thermal/zones/*/target_max_age_seconds": {
@@ -425,8 +435,8 @@
       "de": "Thermostatwert gilt für"
     },
     "help": {
-      "en": "How long the last value from the thermostat counts. After that your entered temperatures apply again.",
-      "de": "Wie lange der letzte Wert vom Thermostat zählt. Danach gelten wieder deine eingetragenen Temperaturen."
+      "en": "How long the last setting of the thermostat counts if no new reading arrives. After that the temperatures you entered apply again.",
+      "de": "Wie lange die letzte Einstellung des Thermostats zählt, wenn kein neuer Messwert kommt. Danach gelten wieder die eingetragenen Temperaturen."
     },
     "level": "expert",
     "input": "duration:s",
@@ -435,8 +445,8 @@
       "value": 14400,
       "when": null,
       "why": {
-        "en": "Four hours are the standard, so a value stays valid even if the thermostat rarely reports.",
-        "de": "Vier Stunden sind üblich. So gilt der Wert auch, wenn sich das Thermostat selten meldet."
+        "en": "Four hours are the default, so the setting stays valid even if the thermostat rarely reports.",
+        "de": "Vier Stunden sind voreingestellt. So gilt die Einstellung auch dann, wenn sich das Thermostat selten meldet."
       },
       "source": "src/akkudoktoreos/thermal/thermalsettings.py:125",
       "sure": "medium"
@@ -445,11 +455,11 @@
   "thermal/zones/*/unoccupied_comfort": {
     "label": {
       "en": "Temperatures while away",
-      "de": "Temperaturen, wenn niemand da ist"
+      "de": "Temperaturen bei Abwesenheit"
     },
     "help": {
-      "en": "How warm the room should be while nobody is at home. Leave it empty to let it cool down to 14 °C during a reported absence.",
-      "de": "Wie warm der Raum sein soll, wenn niemand zu Hause ist. Leer heißt: Bei gemeldeter Abwesenheit darf er bis auf 14 °C abkühlen."
+      "en": "How warm the room should be during an absence you have entered, for example on holiday. If you leave it empty, it may cool down to 14 °C.",
+      "de": "Wie warm der Raum sein soll, während du laut Eintrag weg bist, zum Beispiel im Urlaub. Ohne Angabe darf er bis auf 14 °C abkühlen."
     },
     "level": "advanced",
     "input": "json",
@@ -457,35 +467,35 @@
   },
   "thermal/zones/*/unoccupied_comfort/min_temperature_c": {
     "label": {
-      "en": "At least",
-      "de": "Mindestens"
+      "en": "Lowest temperature while away",
+      "de": "Niedrigste Temperatur bei Abwesenheit"
     },
     "help": {
-      "en": "Colder than this the room should not get while you are away.",
-      "de": "Kälter soll der Raum nicht werden, während du weg bist."
+      "en": "The room should not get colder than this while you are away. If you have also set a minimum for absences, that one counts.",
+      "de": "Kälter soll der Raum nicht werden, während du weg bist. Hast du auch eine Mindesttemperatur für Abwesenheit eingetragen, zählt diese."
     },
     "level": "advanced",
     "input": "temperature"
   },
   "thermal/zones/*/unoccupied_comfort/target_temperature_c": {
     "label": {
-      "en": "Ideal",
-      "de": "Am liebsten"
+      "en": "Ideal temperature while away",
+      "de": "Wunschtemperatur bei Abwesenheit"
     },
     "help": {
-      "en": "The temperature aimed for while you are away. It must lie between the lowest and the highest one.",
-      "de": "Die angestrebte Temperatur, während du weg bist. Sie muss zwischen der niedrigsten und der höchsten liegen."
+      "en": "The temperature the plan aims for while you are away. It must lie between the lowest and the highest one.",
+      "de": "Die Temperatur, die der Plan anstrebt, während du weg bist. Sie muss zwischen der niedrigsten und der höchsten liegen."
     },
     "level": "advanced",
     "input": "temperature"
   },
   "thermal/zones/*/unoccupied_comfort/max_temperature_c": {
     "label": {
-      "en": "At most",
-      "de": "Höchstens"
+      "en": "Highest temperature while away",
+      "de": "Höchste Temperatur bei Abwesenheit"
     },
     "help": {
-      "en": "Warmer than this the room should not get while you are away.",
+      "en": "The room should not get warmer than this while you are away.",
       "de": "Wärmer soll der Raum nicht werden, während du weg bist."
     },
     "level": "advanced",
@@ -493,12 +503,12 @@
   },
   "thermal/zones/*/absence_minimum_temperature_c": {
     "label": {
-      "en": "Never colder than",
-      "de": "Nie kälter als"
+      "en": "Minimum temperature for absences",
+      "de": "Mindesttemperatur für Abwesenheit"
     },
     "help": {
-      "en": "The temperature below which the room should not fall during a reported absence. It also protects against frost and damp all the time; without a value 14 °C apply.",
-      "de": "Unter diese Temperatur soll der Raum bei gemeldeter Abwesenheit nicht fallen, ohne Angabe sind es 14 °C. Sie schützt auch sonst vor Frost und Feuchte."
+      "en": "The room should not get colder than this during an absence. The value also protects against frost and damp at all other times.",
+      "de": "Kälter soll der Raum bei Abwesenheit nicht werden. Der Wert schützt auch sonst immer vor Frost und Feuchte."
     },
     "level": "advanced",
     "input": "temperature",
@@ -506,12 +516,12 @@
     "recommended": {
       "value": null,
       "when": {
-        "en": "Leave it empty if 14 °C are fine. Take more in a house that tends to get damp.",
+        "en": "Leave it empty if 14 °C is enough. Enter more if your house tends to get damp.",
         "de": "Leer lassen, wenn 14 °C reichen. Nimm mehr, wenn dein Haus zu Feuchte neigt."
       },
       "why": {
-        "en": "Without a value 14 °C apply, or your lowest temperature while away.",
-        "de": "Ohne Angabe gelten 14 °C oder deine Mindesttemperatur für Abwesenheit."
+        "en": "Without a value 14 °C applies, or your lowest temperature while away during an absence you have entered.",
+        "de": "Ohne Angabe gelten 14 °C, bei eingetragener Abwesenheit deine niedrigste Temperatur dafür."
       },
       "source": "docs/akkudoktoreos/adapter/adapterhomeassistant.md:345",
       "sure": "high"
@@ -519,12 +529,12 @@
   },
   "thermal/zones/*/allow_warm_coasting": {
     "label": {
-      "en": "May stay warm while away",
-      "de": "Darf bei Abwesenheit warm bleiben"
+      "en": "Room may stay warm while away",
+      "de": "Raum darf bei Abwesenheit warm bleiben"
     },
     "help": {
-      "en": "Allows the room to stay as warm during an absence as when you are at home. The plan can then store heat when electricity is cheap, for example shortly before you leave.",
-      "de": "Der Raum darf bei Abwesenheit so warm bleiben, wie wenn du da bist. Der Plan kann dann Wärme speichern, wenn Strom günstig ist, etwa kurz bevor du gehst."
+      "en": "Lets the plan store heat in the room when electricity is cheap, even if nobody is likely to be there. It does not apply to absences you have entered.",
+      "de": "Lässt den Plan bei günstigem Strom auch dann Wärme im Raum speichern, wenn wohl niemand da ist. Für eingetragene Abwesenheiten gilt das nicht."
     },
     "level": "expert",
     "input": "switch",
@@ -533,8 +543,8 @@
       "value": false,
       "when": null,
       "why": {
-        "en": "It only matters if you have set a highest temperature for absences.",
-        "de": "Das ist nur wichtig, wenn du eine Höchsttemperatur für Abwesenheit gesetzt hast."
+        "en": "It only matters if you have set a highest temperature while away.",
+        "de": "Das ist nur wichtig, wenn du eine höchste Temperatur bei Abwesenheit eingetragen hast."
       },
       "source": "src/akkudoktoreos/thermal/thermalsettings.py:145",
       "sure": "medium"
@@ -542,12 +552,12 @@
   },
   "thermal/zones/*/distribution_measurements": {
     "label": {
-      "en": "Sensors in the heating",
-      "de": "Sensoren in der Heizung"
+      "en": "Sensors in the heating system",
+      "de": "Sensoren im Heizsystem"
     },
     "help": {
-      "en": "Extra temperature sensors inside the heating system. Only the one for warm air is used at the moment.",
-      "de": "Zusätzliche Temperatursensoren im Heizsystem. Zurzeit wird nur der für die Warmluft verwendet."
+      "en": "Extra temperature sensors in the heating system. At the moment the plan only uses the one for warm air.",
+      "de": "Zusätzliche Temperatursensoren im Heizsystem. Zurzeit nutzt der Plan nur den für die Warmluft."
     },
     "level": "expert",
     "input": "json"
@@ -558,8 +568,8 @@
       "de": "Sensor für die Warmluft"
     },
     "help": {
-      "en": "The reading for the air right at the indoor unit. Needed if you choose warm air as the way heat reaches the room.",
-      "de": "Der Messwert für die Luft direkt am Innengerät. Er ist nötig, wenn die Wärme bei dir über Warmluft in den Raum kommt."
+      "en": "Measures the air right at the indoor unit. You only need it if you have chosen warm air as the way heat reaches the room.",
+      "de": "Misst die Luft direkt am Innengerät. Du brauchst ihn nur, wenn die Wärme bei dir als Warmluft in den Raum kommt."
     },
     "level": "expert",
     "input": "measurement",
@@ -571,8 +581,8 @@
       "de": "Sensor für das Heizungswasser"
     },
     "help": {
-      "en": "The reading for the temperature of the heating water. It is stored but not used yet.",
-      "de": "Der Messwert für die Temperatur des Heizungswassers. Er wird gespeichert, aber noch nicht verwendet."
+      "en": "Measures the temperature of the heating water. The reading is stored but not used yet.",
+      "de": "Misst die Temperatur des Heizungswassers. Der Messwert wird gespeichert, aber noch nicht verwendet."
     },
     "level": "expert",
     "input": "measurement",
@@ -584,8 +594,8 @@
       "de": "Sensor für Heizkörper oder Boden"
     },
     "help": {
-      "en": "The reading for the temperature of the radiator or the floor. It is stored but not used yet.",
-      "de": "Der Messwert für die Temperatur von Heizkörper oder Fußboden. Er wird gespeichert, aber noch nicht verwendet."
+      "en": "Measures the temperature of the radiators or the floor. The reading is stored but not used yet.",
+      "de": "Misst die Temperatur von Heizkörpern oder Fußboden. Der Messwert wird gespeichert, aber noch nicht verwendet."
     },
     "level": "expert",
     "input": "measurement",
@@ -597,8 +607,8 @@
       "de": "Sensor für den Pufferspeicher"
     },
     "help": {
-      "en": "The reading for the temperature of the buffer tank. It is stored but not used yet.",
-      "de": "Der Messwert für die Temperatur des Pufferspeichers. Er wird gespeichert, aber noch nicht verwendet."
+      "en": "Measures the temperature of the buffer tank. The reading is stored but not used yet.",
+      "de": "Misst die Temperatur des Pufferspeichers. Der Messwert wird gespeichert, aber noch nicht verwendet."
     },
     "level": "expert",
     "input": "measurement",
@@ -606,12 +616,12 @@
   },
   "thermal/zones/*/distribution_observer": {
     "label": {
-      "en": "Estimate of the heating temperature",
-      "de": "Schätzung der Heiztemperatur"
+      "en": "Estimate for radiators or floor",
+      "de": "Schätzung für Heizkörper oder Boden"
     },
     "help": {
-      "en": "Meant to estimate how warm radiators or floors are without a sensor. It has no effect at the moment.",
-      "de": "Soll ohne Sensor schätzen, wie warm Heizkörper oder Böden sind. Die Einstellung wirkt zurzeit nicht."
+      "en": "Meant to estimate without a sensor how warm radiators or floors are. It has no effect at the moment.",
+      "de": "Soll ohne Sensor schätzen, wie warm Heizkörper oder Böden sind. Das hat zurzeit keine Wirkung."
     },
     "level": "expert",
     "input": "json",
@@ -619,24 +629,24 @@
   },
   "thermal/zones/*/distribution_observer/maximum_emitter_uncertainty_c": {
     "label": {
-      "en": "Largest error allowed",
-      "de": "Größter erlaubter Fehler"
+      "en": "Largest error of the estimate",
+      "de": "Größter Fehler der Schätzung"
     },
     "help": {
-      "en": "How far off the estimate may be. It has no effect at the moment.",
-      "de": "Wie weit die Schätzung danebenliegen darf. Die Einstellung wirkt zurzeit nicht."
+      "en": "By how many degrees the estimate may be off. It has no effect at the moment.",
+      "de": "Um wie viel Grad die Schätzung danebenliegen darf. Das hat zurzeit keine Wirkung."
     },
     "level": "expert",
     "input": "number"
   },
   "thermal/zones/*/distribution_observer/maximum_steps": {
     "label": {
-      "en": "Most calculation steps",
-      "de": "Höchstzahl der Rechenschritte"
+      "en": "Calculation steps of the estimate",
+      "de": "Rechenschritte der Schätzung"
     },
     "help": {
       "en": "Limits the effort for the estimate. It has no effect at the moment.",
-      "de": "Begrenzt den Aufwand für die Schätzung. Die Einstellung wirkt zurzeit nicht."
+      "de": "Begrenzt den Aufwand für die Schätzung. Das hat zurzeit keine Wirkung."
     },
     "level": "expert",
     "input": "number",
@@ -645,11 +655,11 @@
   "thermal/zones/*/distribution": {
     "label": {
       "en": "How heat reaches the room",
-      "de": "Wie die Wärme ankommt"
+      "de": "Wie die Wärme in den Raum kommt"
     },
     "help": {
-      "en": "Describes the way from the heat pump into the room. Leave it empty: then heat counts as reaching the room at once, which also works for radiators and underfloor heating.",
-      "de": "Beschreibt den Weg von der Wärmepumpe in den Raum. Lass das leer, dann zählt die Wärme, als käme sie sofort an, auch bei Heizkörpern und Fußbodenheizung."
+      "en": "Describes the way from the heat pump into the room. Leave it empty, even with radiators or underfloor heating: the plan then assumes that the heat reaches the room at once.",
+      "de": "Beschreibt den Weg von der Wärmepumpe in den Raum. Lass das leer, auch bei Heizkörpern oder Fußbodenheizung: Der Plan nimmt dann an, dass die Wärme sofort im Raum ankommt."
     },
     "level": "expert",
     "input": "json",
@@ -661,8 +671,8 @@
         "de": "Leer lassen."
       },
       "why": {
-        "en": "Heating with water in detail is not supported yet, and the heat pump would be left out.",
-        "de": "Wasserheizungen im Detail gehen noch nicht, und die Wärmepumpe würde ausgelassen."
+        "en": "If you enter radiators or underfloor heating here, the plan leaves the heat pump out, because it cannot use these details yet.",
+        "de": "Trägst du hier Heizkörper oder Fußbodenheizung ein, lässt der Plan die Wärmepumpe aus, denn er kann diese Angaben noch nicht nutzen."
       },
       "source": "docs/akkudoktoreos/optimohmrakel42.md:245",
       "sure": "high"
@@ -670,12 +680,12 @@
   },
   "thermal/zones/*/distribution/kind": {
     "label": {
-      "en": "Way of heating",
-      "de": "Art der Verteilung"
+      "en": "Type of heat distribution",
+      "de": "Art der Wärmeverteilung"
     },
     "help": {
-      "en": "How the heat gets into the room. Heating with water in detail does not work yet.",
-      "de": "Wie die Wärme in den Raum kommt. Wasserheizungen im Detail gehen noch nicht."
+      "en": "Choose how the heat gets into the room. The plan cannot use heating water yet.",
+      "de": "Wähle, wie die Wärme in den Raum kommt. Mit Heizungswasser kann der Plan noch nicht rechnen."
     },
     "level": "expert",
     "input": "select",
@@ -686,8 +696,8 @@
           "de": "Direkt in den Raum"
         },
         "help": {
-          "en": "The heat counts as reaching the room at once. This is the simplest way.",
-          "de": "Die Wärme zählt, als käme sie sofort im Raum an. Das ist der einfachste Weg."
+          "en": "The plan assumes that the heat reaches the room at once. This is the simplest way.",
+          "de": "Der Plan nimmt an, dass die Wärme sofort im Raum ankommt. Das ist der einfachste Weg."
         }
       },
       "air": {
@@ -706,8 +716,8 @@
           "de": "Heizungswasser"
         },
         "help": {
-          "en": "Radiators or underfloor heating with their own storage of heat. Not supported yet: the heat pump is left out.",
-          "de": "Heizkörper oder Fußbodenheizung mit eigenem Wärmespeicher. Das geht noch nicht: Die Wärmepumpe wird ausgelassen."
+          "en": "Radiators or underfloor heating that store heat themselves. This does not work yet: the plan leaves the heat pump out.",
+          "de": "Heizkörper oder Fußbodenheizung, die selbst Wärme speichern. Das geht noch nicht: Der Plan lässt die Wärmepumpe aus."
         }
       }
     },
@@ -715,8 +725,8 @@
       "value": "direct",
       "when": null,
       "why": {
-        "en": "It is used when nothing is chosen and needs no further data.",
-        "de": "Das gilt ohne Auswahl und braucht keine weiteren Angaben."
+        "en": "This applies even without a choice and needs no further details.",
+        "de": "Das gilt auch ohne Auswahl und braucht keine weiteren Angaben."
       },
       "source": "src/akkudoktoreos/optimization/request/thermal.py:367",
       "sure": "high"
@@ -724,12 +734,12 @@
   },
   "thermal/zones/*/distribution/air_capacity_j_per_k": {
     "label": {
-      "en": "Heat stored in the air",
+      "en": "Heat stored in warm air",
       "de": "Wärmespeicher der Warmluft"
     },
     "help": {
-      "en": "How much heat the air around the indoor unit stores for each degree. The value has to come from a measurement.",
-      "de": "Wie viel Wärme die Luft um das Innengerät je Grad speichert. Der Wert muss aus einer Messung stammen."
+      "en": "How much heat the air around the indoor unit stores, in joules per degree. The value has to come from a measurement.",
+      "de": "Wie viel Wärme die Luft um das Innengerät speichert, in Joule je Grad. Der Wert muss aus einer Messung stammen."
     },
     "level": "expert",
     "input": "number"
@@ -740,32 +750,32 @@
       "de": "Grenzen der Warmluft"
     },
     "help": {
-      "en": "The lowest and highest temperature the warm air may have. The plan does not enforce it yet.",
-      "de": "Die niedrigste und die höchste Temperatur, die die Warmluft haben darf. Der Plan achtet noch nicht darauf."
+      "en": "The lowest and the highest temperature the warm air may have. The plan ignores these limits so far.",
+      "de": "Die niedrigste und die höchste Temperatur, die die Warmluft haben darf. Der Plan beachtet diese Grenzen bisher nicht."
     },
     "level": "expert",
     "input": "json"
   },
   "thermal/zones/*/distribution/air_temperature_bounds/min_temperature_c": {
     "label": {
-      "en": "Lowest temperature",
-      "de": "Tiefste Temperatur"
+      "en": "Lowest warm air temperature",
+      "de": "Niedrigste Temperatur der Warmluft"
     },
     "help": {
-      "en": "The lowest temperature the warm air may have. The plan does not enforce it yet.",
-      "de": "Die niedrigste Temperatur, die die Warmluft haben darf. Der Plan achtet noch nicht darauf."
+      "en": "The warm air should not get colder than this. The plan ignores this limit so far.",
+      "de": "Kälter soll die Warmluft nicht werden. Der Plan beachtet diese Grenze bisher nicht."
     },
     "level": "expert",
     "input": "temperature"
   },
   "thermal/zones/*/distribution/air_temperature_bounds/max_temperature_c": {
     "label": {
-      "en": "Highest temperature",
-      "de": "Höchste Temperatur"
+      "en": "Highest warm air temperature",
+      "de": "Höchste Temperatur der Warmluft"
     },
     "help": {
-      "en": "The highest temperature the warm air may have. The plan does not enforce it yet.",
-      "de": "Die höchste Temperatur, die die Warmluft haben darf. Der Plan achtet noch nicht darauf."
+      "en": "The warm air should not get warmer than this. The plan ignores this limit so far.",
+      "de": "Wärmer soll die Warmluft nicht werden. Der Plan beachtet diese Grenze bisher nicht."
     },
     "level": "expert",
     "input": "temperature"
@@ -776,8 +786,8 @@
       "de": "Lüfterstufen"
     },
     "help": {
-      "en": "The speeds of the indoor unit, with their power and how well they mix the air.",
-      "de": "Die Stufen des Innengeräts mit ihrer Leistung und damit, wie gut sie die Luft verteilen."
+      "en": "The speeds of the indoor unit, with the electricity they need and how much heat they bring into the room.",
+      "de": "Die Stufen des Innengeräts, mit ihrem Strombedarf und der Wärme, die sie in den Raum bringen."
     },
     "level": "expert",
     "input": "list"
@@ -796,8 +806,8 @@
   },
   "thermal/zones/*/distribution/fan_levels/*/level_id": {
     "label": {
-      "en": "Name of the speed",
-      "de": "Name der Stufe"
+      "en": "Name of the fan speed",
+      "de": "Name der Lüfterstufe"
     },
     "help": {
       "en": "A name of your choice, for example \"low\".",
@@ -808,24 +818,24 @@
   },
   "thermal/zones/*/distribution/fan_levels/*/conductance_w_per_k": {
     "label": {
-      "en": "Heat passed on",
-      "de": "Übertragene Wärme"
+      "en": "Heat brought by the fan",
+      "de": "Wärme durch den Lüfter"
     },
     "help": {
-      "en": "How much heat gets into the room at this speed for each degree of difference. The value has to come from a measurement.",
-      "de": "Wie viel Wärme bei dieser Stufe je Grad Unterschied in den Raum gelangt. Der Wert muss aus einer Messung stammen."
+      "en": "How much heat gets into the room at this speed, in watts per degree of difference between warm air and room. The value has to come from a measurement.",
+      "de": "Wie viel Wärme bei dieser Stufe in den Raum gelangt, in Watt je Grad Unterschied zwischen Warmluft und Raum. Der Wert muss aus einer Messung stammen."
     },
     "level": "expert",
     "input": "number"
   },
   "thermal/zones/*/distribution/fan_levels/*/electric_power_w": {
     "label": {
-      "en": "Fan power",
+      "en": "Power of the fan",
       "de": "Leistung des Lüfters"
     },
     "help": {
-      "en": "The electricity the fan draws at this speed.",
-      "de": "Der Strom, den der Lüfter auf dieser Stufe zieht."
+      "en": "How much electricity the fan draws at this speed.",
+      "de": "Wie viel Strom der Lüfter auf dieser Stufe zieht."
     },
     "level": "expert",
     "input": "power",
@@ -833,12 +843,12 @@
   },
   "thermal/zones/*/distribution/fan_levels/*/electricity_included_in_cop": {
     "label": {
-      "en": "Fan already in the data",
-      "de": "Lüfter schon enthalten"
+      "en": "Fan included in performance data",
+      "de": "Lüfter in Leistungsdaten enthalten"
     },
     "help": {
-      "en": "Turn this on if the performance data of the heat pump already contain the electricity of the fan.",
-      "de": "Schalte das ein, wenn die Leistungsdaten der Wärmepumpe den Strom des Lüfters schon enthalten."
+      "en": "Turn this on if the performance data of the heat pump already contain the electricity of the fan. Otherwise it is added.",
+      "de": "Schalte das ein, wenn die Leistungsdaten der Wärmepumpe den Strom des Lüfters schon enthalten. Sonst kommt er dazu."
     },
     "level": "expert",
     "input": "switch",
@@ -858,12 +868,12 @@
   },
   "thermal/zones/*/distribution/circulation_operation": {
     "label": {
-      "en": "When fan or pump run",
-      "de": "Wann Lüfter oder Pumpe laufen"
+      "en": "Fan or pump always on",
+      "de": "Lüfter oder Pumpe läuft ständig"
     },
     "help": {
-      "en": "Tells whether fan or pump run all the time. Only then does the plan count their electricity.",
-      "de": "Sagt, ob Lüfter oder Pumpe ständig laufen. Nur dann rechnet der Plan ihren Strom mit."
+      "en": "Choose this if the fan or the pump runs all the time. Only then does the plan count its electricity.",
+      "de": "Wähle das aus, wenn Lüfter oder Pumpe ständig laufen. Nur dann rechnet der Plan ihren Strom mit."
     },
     "level": "expert",
     "input": "select",
@@ -887,8 +897,8 @@
       "de": "Heizkörper oder Boden"
     },
     "help": {
-      "en": "What gives off the heat in the room. Heating with water in detail is not planned yet.",
-      "de": "Was die Wärme im Raum abgibt. Wasserheizungen im Detail werden noch nicht eingeplant."
+      "en": "What gives off the heat in the room. The plan cannot use this yet.",
+      "de": "Was die Wärme im Raum abgibt. Der Plan kann das noch nicht nutzen."
     },
     "level": "expert",
     "input": "select",
@@ -917,120 +927,120 @@
   },
   "thermal/zones/*/distribution/water_capacity_j_per_k": {
     "label": {
-      "en": "Heat stored in the water",
-      "de": "Wärmespeicher des Wassers"
+      "en": "Heat stored in heating water",
+      "de": "Wärmespeicher des Heizungswassers"
     },
     "help": {
-      "en": "How much heat the heating water stores for each degree. Heating with water in detail is not planned yet.",
-      "de": "Wie viel Wärme das Heizungswasser je Grad speichert. Wasserheizungen im Detail werden noch nicht eingeplant."
+      "en": "How much heat the heating water stores, in joules per degree. The plan cannot use this yet.",
+      "de": "Wie viel Wärme das Heizungswasser speichert, in Joule je Grad. Der Plan kann das noch nicht nutzen."
     },
     "level": "expert",
     "input": "number"
   },
   "thermal/zones/*/distribution/emitter_capacity_j_per_k": {
     "label": {
-      "en": "Heat stored in radiators",
-      "de": "Wärmespeicher der Heizkörper"
+      "en": "Heat stored in radiators or floor",
+      "de": "Wärmespeicher von Heizkörpern oder Boden"
     },
     "help": {
-      "en": "How much heat radiators or the floor store for each degree. Heating with water in detail is not planned yet.",
-      "de": "Wie viel Wärme Heizkörper oder Boden je Grad speichern. Wasserheizungen im Detail werden noch nicht eingeplant."
+      "en": "How much heat the radiators or the floor store, in joules per degree. The plan cannot use this yet.",
+      "de": "Wie viel Wärme Heizkörper oder Boden speichern, in Joule je Grad. Der Plan kann das noch nicht nutzen."
     },
     "level": "expert",
     "input": "number"
   },
   "thermal/zones/*/distribution/water_to_emitter_conductance_w_per_k": {
     "label": {
-      "en": "From water to radiator",
-      "de": "Vom Wasser zum Heizkörper"
+      "en": "Heat from water to radiators",
+      "de": "Wärme vom Wasser zum Heizkörper"
     },
     "help": {
-      "en": "How much heat passes from the water into radiators or the floor for each degree of difference. Heating with water in detail is not planned yet.",
-      "de": "Wie viel Wärme je Grad Unterschied vom Wasser in Heizkörper oder Boden übergeht. Wasserheizungen im Detail werden noch nicht eingeplant."
+      "en": "How much heat passes from the water into the radiators or the floor, in watts per degree of difference. The plan cannot use this yet.",
+      "de": "Wie viel Wärme vom Wasser in Heizkörper oder Boden übergeht, in Watt je Grad Unterschied. Der Plan kann das noch nicht nutzen."
     },
     "level": "expert",
     "input": "number"
   },
   "thermal/zones/*/distribution/emitter_to_room_conductance_w_per_k": {
     "label": {
-      "en": "From radiator to room",
-      "de": "Vom Heizkörper in den Raum"
+      "en": "Heat from radiators to room",
+      "de": "Wärme vom Heizkörper in den Raum"
     },
     "help": {
-      "en": "How much heat passes from radiators or the floor into the room for each degree of difference. Heating with water in detail is not planned yet.",
-      "de": "Wie viel Wärme je Grad Unterschied von Heizkörper oder Boden in den Raum übergeht. Wasserheizungen im Detail werden noch nicht eingeplant."
+      "en": "How much heat passes from the radiators or the floor into the room, in watts per degree of difference. The plan cannot use this yet.",
+      "de": "Wie viel Wärme von Heizkörpern oder Boden in den Raum übergeht, in Watt je Grad Unterschied. Der Plan kann das noch nicht nutzen."
     },
     "level": "expert",
     "input": "number"
   },
   "thermal/zones/*/distribution/water_temperature_bounds": {
     "label": {
-      "en": "Heating water limits",
-      "de": "Grenzen des Heizungswassers"
+      "en": "Limits for the heating water",
+      "de": "Grenzen für das Heizungswasser"
     },
     "help": {
-      "en": "The lowest and highest temperature the heating water may have. Heating with water in detail is not planned yet.",
-      "de": "Die niedrigste und die höchste Temperatur, die das Heizungswasser haben darf. Wasserheizungen im Detail werden noch nicht eingeplant."
+      "en": "The lowest and highest temperature the heating water may have. The plan cannot use this yet.",
+      "de": "Die niedrigste und die höchste Temperatur, die das Heizungswasser haben darf. Der Plan kann das noch nicht nutzen."
     },
     "level": "expert",
     "input": "json"
   },
   "thermal/zones/*/distribution/water_temperature_bounds/min_temperature_c": {
     "label": {
-      "en": "Lowest temperature",
-      "de": "Tiefste Temperatur"
+      "en": "Lowest heating water temperature",
+      "de": "Niedrigste Temperatur des Heizungswassers"
     },
     "help": {
-      "en": "The lowest temperature the heating water may have. Heating with water in detail is not planned yet.",
-      "de": "Die niedrigste Temperatur, die das Heizungswasser haben darf. Wasserheizungen im Detail werden noch nicht eingeplant."
+      "en": "The lowest temperature the heating water may have. The plan cannot use this yet.",
+      "de": "Die niedrigste Temperatur, die das Heizungswasser haben darf. Der Plan kann das noch nicht nutzen."
     },
     "level": "expert",
     "input": "temperature"
   },
   "thermal/zones/*/distribution/water_temperature_bounds/max_temperature_c": {
     "label": {
-      "en": "Highest temperature",
-      "de": "Höchste Temperatur"
+      "en": "Highest heating water temperature",
+      "de": "Höchste Temperatur des Heizungswassers"
     },
     "help": {
-      "en": "The highest temperature the heating water may have. Heating with water in detail is not planned yet.",
-      "de": "Die höchste Temperatur, die das Heizungswasser haben darf. Wasserheizungen im Detail werden noch nicht eingeplant."
+      "en": "The highest temperature the heating water may have. The plan cannot use this yet.",
+      "de": "Die höchste Temperatur, die das Heizungswasser haben darf. Der Plan kann das noch nicht nutzen."
     },
     "level": "expert",
     "input": "temperature"
   },
   "thermal/zones/*/distribution/emitter_temperature_bounds": {
     "label": {
-      "en": "Radiator or floor limits",
-      "de": "Grenzen von Heizkörper oder Boden"
+      "en": "Limits for radiators or floor",
+      "de": "Grenzen für Heizkörper oder Boden"
     },
     "help": {
-      "en": "The lowest and highest temperature radiators or the floor may have. Heating with water in detail is not planned yet.",
-      "de": "Die niedrigste und die höchste Temperatur, die Heizkörper oder Boden haben dürfen. Wasserheizungen im Detail werden noch nicht eingeplant."
+      "en": "The lowest and highest temperature radiators or the floor may have. The plan cannot use this yet.",
+      "de": "Die niedrigste und die höchste Temperatur, die Heizkörper oder Boden haben dürfen. Der Plan kann das noch nicht nutzen."
     },
     "level": "expert",
     "input": "json"
   },
   "thermal/zones/*/distribution/emitter_temperature_bounds/min_temperature_c": {
     "label": {
-      "en": "Lowest temperature",
-      "de": "Tiefste Temperatur"
+      "en": "Lowest radiator or floor temperature",
+      "de": "Niedrigste Temperatur von Heizkörper oder Boden"
     },
     "help": {
-      "en": "The lowest temperature radiators or the floor may have. Heating with water in detail is not planned yet.",
-      "de": "Die niedrigste Temperatur, die Heizkörper oder Boden haben dürfen. Wasserheizungen im Detail werden noch nicht eingeplant."
+      "en": "The lowest temperature radiators or the floor may have. The plan cannot use this yet.",
+      "de": "Die niedrigste Temperatur, die Heizkörper oder Boden haben dürfen. Der Plan kann das noch nicht nutzen."
     },
     "level": "expert",
     "input": "temperature"
   },
   "thermal/zones/*/distribution/emitter_temperature_bounds/max_temperature_c": {
     "label": {
-      "en": "Highest temperature",
-      "de": "Höchste Temperatur"
+      "en": "Highest radiator or floor temperature",
+      "de": "Höchste Temperatur von Heizkörper oder Boden"
     },
     "help": {
-      "en": "The highest temperature radiators or the floor may have. Heating with water in detail is not planned yet.",
-      "de": "Die höchste Temperatur, die Heizkörper oder Boden haben dürfen. Wasserheizungen im Detail werden noch nicht eingeplant."
+      "en": "The highest temperature radiators or the floor may have. The plan cannot use this yet.",
+      "de": "Die höchste Temperatur, die Heizkörper oder Boden haben dürfen. Der Plan kann das noch nicht nutzen."
     },
     "level": "expert",
     "input": "temperature"
@@ -1041,8 +1051,8 @@
       "de": "Pufferspeicher"
     },
     "help": {
-      "en": "A tank that stores heating water between the heat pump and the room. Heating with water in detail is not planned yet.",
-      "de": "Ein Tank, der Heizungswasser zwischen Wärmepumpe und Raum speichert. Wasserheizungen im Detail werden noch nicht eingeplant."
+      "en": "A tank that stores heating water between the heat pump and the room. The plan cannot use this yet.",
+      "de": "Ein Tank, der Heizungswasser zwischen Wärmepumpe und Raum speichert. Der Plan kann das noch nicht nutzen."
     },
     "level": "expert",
     "input": "json",
@@ -1050,60 +1060,60 @@
   },
   "thermal/zones/*/distribution/buffer/capacity_j_per_k": {
     "label": {
-      "en": "Heat stored in the tank",
-      "de": "Wärmespeicher des Tanks"
+      "en": "Heat stored in the buffer tank",
+      "de": "Wärmespeicher des Pufferspeichers"
     },
     "help": {
-      "en": "How much heat the tank stores for each degree, worked out from the litres of water. Heating with water in detail is not planned yet.",
-      "de": "Wie viel Wärme der Tank je Grad speichert, berechnet aus den Litern Wasser. Wasserheizungen im Detail werden noch nicht eingeplant."
+      "en": "How much heat the tank stores, in joules per degree; about 4,190 for each litre of water. The plan cannot use this yet.",
+      "de": "Wie viel Wärme der Tank speichert, in Joule je Grad; je Liter Wasser etwa 4190. Der Plan kann das noch nicht nutzen."
     },
     "level": "expert",
     "input": "number"
   },
   "thermal/zones/*/distribution/buffer/temperature_bounds": {
     "label": {
-      "en": "Tank limits",
-      "de": "Grenzen des Tanks"
+      "en": "Limits for the buffer tank",
+      "de": "Grenzen für den Pufferspeicher"
     },
     "help": {
-      "en": "The lowest and highest temperature the water in the tank may have. Heating with water in detail is not planned yet.",
-      "de": "Die niedrigste und die höchste Temperatur, die das Wasser im Tank haben darf. Wasserheizungen im Detail werden noch nicht eingeplant."
+      "en": "The lowest and highest temperature the water in the tank may have. The plan cannot use this yet.",
+      "de": "Die niedrigste und die höchste Temperatur, die das Wasser im Tank haben darf. Der Plan kann das noch nicht nutzen."
     },
     "level": "expert",
     "input": "json"
   },
   "thermal/zones/*/distribution/buffer/temperature_bounds/min_temperature_c": {
     "label": {
-      "en": "Lowest temperature",
-      "de": "Tiefste Temperatur"
+      "en": "Lowest buffer tank temperature",
+      "de": "Niedrigste Temperatur im Pufferspeicher"
     },
     "help": {
-      "en": "The lowest temperature the water in the tank may have. Heating with water in detail is not planned yet.",
-      "de": "Die niedrigste Temperatur, die das Wasser im Tank haben darf. Wasserheizungen im Detail werden noch nicht eingeplant."
+      "en": "The lowest temperature the water in the tank may have. The plan cannot use this yet.",
+      "de": "Die niedrigste Temperatur, die das Wasser im Tank haben darf. Der Plan kann das noch nicht nutzen."
     },
     "level": "expert",
     "input": "temperature"
   },
   "thermal/zones/*/distribution/buffer/temperature_bounds/max_temperature_c": {
     "label": {
-      "en": "Highest temperature",
-      "de": "Höchste Temperatur"
+      "en": "Highest buffer tank temperature",
+      "de": "Höchste Temperatur im Pufferspeicher"
     },
     "help": {
-      "en": "The highest temperature the water in the tank may have. Heating with water in detail is not planned yet.",
-      "de": "Die höchste Temperatur, die das Wasser im Tank haben darf. Wasserheizungen im Detail werden noch nicht eingeplant."
+      "en": "The highest temperature the water in the tank may have. The plan cannot use this yet.",
+      "de": "Die höchste Temperatur, die das Wasser im Tank haben darf. Der Plan kann das noch nicht nutzen."
     },
     "level": "expert",
     "input": "temperature"
   },
   "thermal/zones/*/distribution/buffer/transfer_conductance_w_per_k": {
     "label": {
-      "en": "Heat passed on",
-      "de": "Übertragene Wärme"
+      "en": "Heat from the buffer tank",
+      "de": "Wärme aus dem Pufferspeicher"
     },
     "help": {
-      "en": "How much heat passes from the tank into the heating water for each degree of difference. Heating with water in detail is not planned yet.",
-      "de": "Wie viel Wärme je Grad Unterschied vom Tank in das Heizungswasser übergeht. Wasserheizungen im Detail werden noch nicht eingeplant."
+      "en": "How much heat passes from the tank into the heating water, in watts per degree of difference. The plan cannot use this yet.",
+      "de": "Wie viel Wärme vom Tank in das Heizungswasser übergeht, in Watt je Grad Unterschied. Der Plan kann das noch nicht nutzen."
     },
     "level": "expert",
     "input": "number",
@@ -1111,12 +1121,12 @@
   },
   "thermal/zones/*/distribution/buffer/transfer_mass_flow_kg_per_s": {
     "label": {
-      "en": "Water flow from the tank",
-      "de": "Durchfluss aus dem Tank"
+      "en": "Water flow from the buffer tank",
+      "de": "Durchfluss aus dem Pufferspeicher"
     },
     "help": {
-      "en": "How much water flows out of the tank each second. Heating with water in detail is not planned yet.",
-      "de": "Wie viel Wasser je Sekunde aus dem Tank fließt. Wasserheizungen im Detail werden noch nicht eingeplant."
+      "en": "How many kilograms (about litres) of water flow out of the tank each second. The plan cannot use this yet.",
+      "de": "Wie viel Kilogramm Wasser (etwa Liter) je Sekunde aus dem Tank fließen. Der Plan kann das noch nicht nutzen."
     },
     "level": "expert",
     "input": "number",
@@ -1124,12 +1134,12 @@
   },
   "thermal/zones/*/distribution/buffer/fluid_specific_heat_j_per_kg_k": {
     "label": {
-      "en": "Heat capacity of the liquid",
-      "de": "Wärmekapazität der Flüssigkeit"
+      "en": "Heat capacity of the tank liquid",
+      "de": "Wärmekapazität der Flüssigkeit im Tank"
     },
     "help": {
-      "en": "How much heat one kilogram of the liquid stores for each degree. Heating with water in detail is not planned yet.",
-      "de": "Wie viel Wärme ein Kilogramm der Flüssigkeit je Grad speichert. Wasserheizungen im Detail werden noch nicht eingeplant."
+      "en": "How much heat one kilogram of the liquid stores, in joules per degree; about 4,190 for water. The plan cannot use this yet.",
+      "de": "Wie viel Wärme ein Kilogramm der Flüssigkeit speichert, in Joule je Grad; bei Wasser etwa 4190. Der Plan kann das noch nicht nutzen."
     },
     "level": "expert",
     "input": "number",
@@ -1137,12 +1147,12 @@
   },
   "thermal/zones/*/distribution/source_mass_flow_kg_per_s": {
     "label": {
-      "en": "Water flow of the pump",
-      "de": "Durchfluss der Pumpe"
+      "en": "Water flow of the heating pump",
+      "de": "Durchfluss der Heizungspumpe"
     },
     "help": {
-      "en": "How much heating water the pump moves each second. Heating with water in detail is not planned yet.",
-      "de": "Wie viel Heizungswasser die Pumpe je Sekunde bewegt. Wasserheizungen im Detail werden noch nicht eingeplant."
+      "en": "How many kilograms (about litres) of heating water the pump moves each second. The plan cannot use this yet.",
+      "de": "Wie viel Kilogramm Heizungswasser (etwa Liter) die Pumpe je Sekunde bewegt. Der Plan kann das noch nicht nutzen."
     },
     "level": "expert",
     "input": "number",
@@ -1150,12 +1160,12 @@
   },
   "thermal/zones/*/distribution/fluid_specific_heat_j_per_kg_k": {
     "label": {
-      "en": "Heat capacity of the water",
-      "de": "Wärmekapazität des Wassers"
+      "en": "Heat capacity of the heating water",
+      "de": "Wärmekapazität des Heizungswassers"
     },
     "help": {
-      "en": "How much heat one kilogram of the heating water stores for each degree. Heating with water in detail is not planned yet.",
-      "de": "Wie viel Wärme ein Kilogramm des Heizungswassers je Grad speichert. Wasserheizungen im Detail werden noch nicht eingeplant."
+      "en": "How much heat one kilogram of the heating water stores, in joules per degree; about 4,190 for pure water. The plan cannot use this yet.",
+      "de": "Wie viel Wärme ein Kilogramm Heizungswasser speichert, in Joule je Grad; bei reinem Wasser etwa 4190. Der Plan kann das noch nicht nutzen."
     },
     "level": "expert",
     "input": "number",
@@ -1163,12 +1173,12 @@
   },
   "thermal/zones/*/distribution/pump_electric_power_w": {
     "label": {
-      "en": "Pump power",
-      "de": "Leistung der Pumpe"
+      "en": "Power of the heating pump",
+      "de": "Leistung der Heizungspumpe"
     },
     "help": {
-      "en": "The electricity the circulation pump draws. Heating with water in detail is not planned yet.",
-      "de": "Der Strom, den die Umwälzpumpe zieht. Wasserheizungen im Detail werden noch nicht eingeplant."
+      "en": "How much electricity the pump for the heating water draws. The plan cannot use this yet.",
+      "de": "Wie viel Strom die Pumpe für das Heizungswasser zieht. Der Plan kann das noch nicht nutzen."
     },
     "level": "expert",
     "input": "power",
@@ -1176,12 +1186,12 @@
   },
   "thermal/zones/*/distribution/pump_electricity_included_in_cop": {
     "label": {
-      "en": "Pump already in the data",
-      "de": "Pumpe schon enthalten"
+      "en": "Pump included in performance data",
+      "de": "Pumpe in Leistungsdaten enthalten"
     },
     "help": {
-      "en": "Says whether the performance data of the heat pump already contain the electricity of the pump. Heating with water in detail is not planned yet.",
-      "de": "Sagt, ob die Leistungsdaten der Wärmepumpe den Strom der Pumpe schon enthalten. Wasserheizungen im Detail werden noch nicht eingeplant."
+      "en": "Whether the performance data of the heat pump already contain the electricity of the pump. The plan cannot use this yet.",
+      "de": "Ob die Leistungsdaten der Wärmepumpe den Strom der Pumpe schon enthalten. Der Plan kann das noch nicht nutzen."
     },
     "level": "expert",
     "input": "switch",
@@ -1194,19 +1204,19 @@
     },
     "help": {
       "en": "Meant for a later trial in which the target temperature of one room is adjusted. It has no effect at the moment.",
-      "de": "Gedacht für einen späteren Probebetrieb, bei dem die Solltemperatur eines Raums angepasst wird. Die Einstellung wirkt zurzeit nicht."
+      "de": "Gedacht für einen späteren Probebetrieb, bei dem die Solltemperatur eines Raums angepasst wird. Das hat zurzeit keine Wirkung."
     },
     "level": "expert",
     "input": "json"
   },
   "thermal/tracking/enabled": {
     "label": {
-      "en": "Trial on",
-      "de": "Probebetrieb an"
+      "en": "Room control trial on",
+      "de": "Probebetrieb einschalten"
     },
     "help": {
       "en": "Would turn the trial on. It has no effect at the moment.",
-      "de": "Würde den Probebetrieb einschalten. Die Einstellung wirkt zurzeit nicht."
+      "de": "Würde den Probebetrieb einschalten. Das hat zurzeit keine Wirkung."
     },
     "level": "expert",
     "input": "switch",
@@ -1214,12 +1224,12 @@
   },
   "thermal/tracking/operation": {
     "label": {
-      "en": "Kind of trial",
+      "en": "Type of trial",
       "de": "Art des Probebetriebs"
     },
     "help": {
       "en": "Would set whether the trial ends or continues. It has no effect at the moment.",
-      "de": "Würde festlegen, ob der Probebetrieb endet oder weiterläuft. Die Einstellung wirkt zurzeit nicht."
+      "de": "Würde festlegen, ob der Probebetrieb endet oder weiterläuft. Das hat zurzeit keine Wirkung."
     },
     "level": "expert",
     "input": "select",
@@ -1254,7 +1264,7 @@
     },
     "help": {
       "en": "The room in which the trial would take place. It has no effect at the moment.",
-      "de": "Der Raum, in dem der Probebetrieb stattfände. Die Einstellung wirkt zurzeit nicht."
+      "de": "Der Raum, in dem der Probebetrieb stattfände. Das hat zurzeit keine Wirkung."
     },
     "level": "expert",
     "input": "zone",
@@ -1262,12 +1272,12 @@
   },
   "thermal/tracking/minimum_temperature_c": {
     "label": {
-      "en": "Lowest temperature",
-      "de": "Tiefste Temperatur"
+      "en": "Trial: lowest temperature",
+      "de": "Probebetrieb: niedrigste Temperatur"
     },
     "help": {
       "en": "The lowest target temperature during the trial. It has no effect at the moment.",
-      "de": "Die niedrigste Solltemperatur im Probebetrieb. Die Einstellung wirkt zurzeit nicht."
+      "de": "Die niedrigste Solltemperatur im Probebetrieb. Das hat zurzeit keine Wirkung."
     },
     "level": "expert",
     "input": "temperature",
@@ -1275,12 +1285,12 @@
   },
   "thermal/tracking/occupied_tolerance_c": {
     "label": {
-      "en": "Allowed deviation",
-      "de": "Erlaubte Abweichung"
+      "en": "Trial: allowed deviation",
+      "de": "Probebetrieb: erlaubte Abweichung"
     },
     "help": {
-      "en": "How far the room may differ from the target while you are at home. It has no effect at the moment.",
-      "de": "Wie weit der Raum vom Sollwert abweichen darf, wenn jemand da ist. Die Einstellung wirkt zurzeit nicht."
+      "en": "By how many degrees the room may differ from the target while somebody is at home. It has no effect at the moment.",
+      "de": "Um wie viel Grad der Raum vom Sollwert abweichen darf, wenn jemand da ist. Das hat zurzeit keine Wirkung."
     },
     "level": "expert",
     "input": "number",
@@ -1288,12 +1298,12 @@
   },
   "thermal/tracking/max_increase_c": {
     "label": {
-      "en": "Largest increase",
-      "de": "Größte Anhebung"
+      "en": "Trial: largest increase",
+      "de": "Probebetrieb: größte Anhebung"
     },
     "help": {
       "en": "By how many degrees the target may be raised. It has no effect at the moment.",
-      "de": "Um wie viel Grad der Sollwert höchstens steigen darf. Die Einstellung wirkt zurzeit nicht."
+      "de": "Um wie viel Grad der Sollwert höchstens steigen darf. Das hat zurzeit keine Wirkung."
     },
     "level": "expert",
     "input": "number",
@@ -1301,12 +1311,12 @@
   },
   "thermal/tracking/maximum_preheat_temperature_c": {
     "label": {
-      "en": "Highest heating in advance",
-      "de": "Höchstes Vorheizen"
+      "en": "Trial: highest temperature when preheating",
+      "de": "Probebetrieb: höchste Temperatur beim Vorheizen"
     },
     "help": {
       "en": "The highest temperature for heating in advance. It has no effect at the moment.",
-      "de": "Die höchste Temperatur beim Heizen auf Vorrat. Die Einstellung wirkt zurzeit nicht."
+      "de": "Die höchste Temperatur beim Heizen auf Vorrat. Das hat zurzeit keine Wirkung."
     },
     "level": "expert",
     "input": "temperature",
@@ -1314,12 +1324,12 @@
   },
   "thermal/tracking/max_decrease_c": {
     "label": {
-      "en": "Largest decrease",
-      "de": "Größte Absenkung"
+      "en": "Trial: largest decrease",
+      "de": "Probebetrieb: größte Absenkung"
     },
     "help": {
       "en": "By how many degrees the target may be lowered. It has no effect at the moment.",
-      "de": "Um wie viel Grad der Sollwert höchstens sinken darf. Die Einstellung wirkt zurzeit nicht."
+      "de": "Um wie viel Grad der Sollwert höchstens sinken darf. Das hat zurzeit keine Wirkung."
     },
     "level": "expert",
     "input": "number",
@@ -1327,12 +1337,12 @@
   },
   "thermal/tracking/cold_guard_below_manual_c": {
     "label": {
-      "en": "Protection against cooling down",
-      "de": "Schutz vor Auskühlen"
+      "en": "Trial: protection against cooling down",
+      "de": "Probebetrieb: Schutz vor Auskühlen"
     },
     "help": {
-      "en": "How far the room may fall below your setting before the trial steps back. It has no effect at the moment.",
-      "de": "Wie weit der Raum unter deine Einstellung fallen darf, bevor der Probebetrieb zurücktritt. Die Einstellung wirkt zurzeit nicht."
+      "en": "By how many degrees the room may fall below your setting before the trial steps back. It has no effect at the moment.",
+      "de": "Um wie viel Grad der Raum unter deine Einstellung fallen darf, bevor der Probebetrieb aussetzt. Das hat zurzeit keine Wirkung."
     },
     "level": "expert",
     "input": "number",
@@ -1340,12 +1350,12 @@
   },
   "thermal/tracking/measured_room_ceiling_above_manual_c": {
     "label": {
-      "en": "Protection against overheating",
-      "de": "Schutz vor Überheizen"
+      "en": "Trial: protection against overheating",
+      "de": "Probebetrieb: Schutz vor Überheizen"
     },
     "help": {
-      "en": "How far the room may rise above your setting. It has no effect at the moment.",
-      "de": "Wie weit der Raum über deine Einstellung steigen darf. Die Einstellung wirkt zurzeit nicht."
+      "en": "By how many degrees the room may rise above your setting. It has no effect at the moment.",
+      "de": "Um wie viel Grad der Raum über deine Einstellung steigen darf. Das hat zurzeit keine Wirkung."
     },
     "level": "expert",
     "input": "number",
@@ -1353,12 +1363,12 @@
   },
   "thermal/tracking/lease_seconds": {
     "label": {
-      "en": "Each instruction is valid for",
-      "de": "Jede Anweisung gilt für"
+      "en": "Trial: instructions valid for",
+      "de": "Probebetrieb: Anweisung gilt für"
     },
     "help": {
       "en": "How long one instruction would count without a new one. It has no effect at the moment.",
-      "de": "Wie lange eine Anweisung ohne neue Meldung gelten würde. Die Einstellung wirkt zurzeit nicht."
+      "de": "Wie lange eine Anweisung ohne neue Meldung gelten würde. Das hat zurzeit keine Wirkung."
     },
     "level": "expert",
     "input": "duration:s",
@@ -1366,12 +1376,12 @@
   },
   "thermal/tracking/operator_max_age_seconds": {
     "label": {
-      "en": "Oldest manual setting",
-      "de": "Älteste Bedienung"
+      "en": "Trial: age of manual setting",
+      "de": "Probebetrieb: Alter der Handeinstellung"
     },
     "help": {
-      "en": "How old your last manual setting may be. It has no effect at the moment.",
-      "de": "Wie alt deine letzte Einstellung von Hand sein darf. Die Einstellung wirkt zurzeit nicht."
+      "en": "How old your last manual setting may be at most. It has no effect at the moment.",
+      "de": "Wie alt deine letzte Einstellung von Hand höchstens sein darf. Das hat zurzeit keine Wirkung."
     },
     "level": "expert",
     "input": "duration:s",
@@ -1379,12 +1389,12 @@
   },
   "thermal/tracking/room_max_age_seconds": {
     "label": {
-      "en": "Oldest room temperature",
-      "de": "Älteste Raumtemperatur"
+      "en": "Trial: age of room temperature",
+      "de": "Probebetrieb: Alter der Raumtemperatur"
     },
     "help": {
-      "en": "How old the room temperature may be. It has no effect at the moment.",
-      "de": "Wie alt die Raumtemperatur sein darf. Die Einstellung wirkt zurzeit nicht."
+      "en": "How old the reading of the room temperature may be at most. It has no effect at the moment.",
+      "de": "Wie alt der Messwert der Raumtemperatur höchstens sein darf. Das hat zurzeit keine Wirkung."
     },
     "level": "expert",
     "input": "duration:s",
@@ -1392,12 +1402,12 @@
   },
   "thermal/tracking/presence_max_age_seconds": {
     "label": {
-      "en": "Oldest presence reading",
-      "de": "Älteste Anwesenheit"
+      "en": "Trial: age of presence reading",
+      "de": "Probebetrieb: Alter des Anwesenheitswerts"
     },
     "help": {
-      "en": "How old the presence reading may be. It has no effect at the moment.",
-      "de": "Wie alt der Anwesenheitswert sein darf. Die Einstellung wirkt zurzeit nicht."
+      "en": "How old the presence reading may be at most. It has no effect at the moment.",
+      "de": "Wie alt der Messwert zur Anwesenheit höchstens sein darf. Das hat zurzeit keine Wirkung."
     },
     "level": "expert",
     "input": "duration:s",
@@ -1405,12 +1415,12 @@
   },
   "thermal/tracking/source_max_age_seconds": {
     "label": {
-      "en": "Oldest plan",
-      "de": "Ältester Plan"
+      "en": "Trial: age of the plan",
+      "de": "Probebetrieb: Alter des Plans"
     },
     "help": {
-      "en": "How old the plan may be. It has no effect at the moment.",
-      "de": "Wie alt der Plan sein darf. Die Einstellung wirkt zurzeit nicht."
+      "en": "How old the plan may be at most. It has no effect at the moment.",
+      "de": "Wie alt der Plan höchstens sein darf. Das hat zurzeit keine Wirkung."
     },
     "level": "expert",
     "input": "duration:s",
@@ -1418,12 +1428,12 @@
   },
   "thermal/tracking/absence_delay_seconds": {
     "label": {
-      "en": "Away after",
-      "de": "Abwesend nach"
+      "en": "Trial: count as away after",
+      "de": "Probebetrieb: abwesend nach"
     },
     "help": {
-      "en": "How long nobody must be there before the heating is lowered. It has no effect at the moment.",
-      "de": "Wie lange niemand da sein muss, bis weniger geheizt wird. Die Einstellung wirkt zurzeit nicht."
+      "en": "How long nobody must have been there before the heating is lowered. It has no effect at the moment.",
+      "de": "Wie lange niemand da gewesen sein muss, bis weniger geheizt wird. Das hat zurzeit keine Wirkung."
     },
     "level": "expert",
     "input": "duration:s",
@@ -1435,8 +1445,8 @@
       "de": "Rechenzeit für die Heizung"
     },
     "help": {
-      "en": "Meant to limit how long the heating is calculated. It has no effect at the moment.",
-      "de": "Soll begrenzen, wie lange an der Heizung gerechnet wird. Die Einstellung wirkt zurzeit nicht."
+      "en": "Meant to limit how long the plan spends calculating the heating. It has no effect at the moment.",
+      "de": "Soll begrenzen, wie lange der Plan an der Heizung rechnet. Das hat zurzeit keine Wirkung."
     },
     "level": "expert",
     "input": "duration:s",
@@ -1444,12 +1454,12 @@
   },
   "thermal/electric_power_block_seconds": {
     "label": {
-      "en": "Shortest steady running",
-      "de": "Kürzester gleichmäßiger Betrieb"
+      "en": "Steady heat pump power for",
+      "de": "Gleiche Leistung der Wärmepumpe für"
     },
     "help": {
       "en": "Meant to keep the power of the heat pump constant for at least this long. It has no effect at the moment.",
-      "de": "Soll die Leistung der Wärmepumpe mindestens so lange gleich halten. Die Einstellung wirkt zurzeit nicht."
+      "de": "Soll die Leistung der Wärmepumpe mindestens so lange gleich halten. Das hat zurzeit keine Wirkung."
     },
     "level": "expert",
     "input": "duration:s",
@@ -1461,8 +1471,8 @@
       "de": "Arbeitsspeicher für die Heizung"
     },
     "help": {
-      "en": "Meant to limit the memory for calculating the heating. It has no effect at the moment.",
-      "de": "Soll den Arbeitsspeicher für die Berechnung der Heizung begrenzen. Die Einstellung wirkt zurzeit nicht."
+      "en": "Meant to limit the memory for calculating the heating, in megabytes. It has no effect at the moment.",
+      "de": "Soll den Arbeitsspeicher für die Berechnung der Heizung begrenzen, in Megabyte. Das hat zurzeit keine Wirkung."
     },
     "level": "expert",
     "input": "number",
@@ -1470,12 +1480,12 @@
   },
   "thermal/solver_process_grace_seconds": {
     "label": {
-      "en": "Extra time to start",
-      "de": "Zusätzliche Startzeit"
+      "en": "Extra time for heating calculation",
+      "de": "Zusatzzeit für die Heizungsberechnung"
     },
     "help": {
       "en": "Meant to give the calculation some extra time to start. It has no effect at the moment.",
-      "de": "Soll der Berechnung etwas mehr Zeit zum Starten geben. Die Einstellung wirkt zurzeit nicht."
+      "de": "Soll der Berechnung etwas mehr Zeit zum Starten geben. Das hat zurzeit keine Wirkung."
     },
     "level": "expert",
     "input": "duration:s",
@@ -1488,7 +1498,7 @@
     },
     "help": {
       "en": "Meant to give extra time for improving when the heat pump switches on and off. It has no effect at the moment.",
-      "de": "Soll zusätzliche Zeit geben, um das Ein- und Ausschalten zu verbessern. Die Einstellung wirkt zurzeit nicht."
+      "de": "Soll zusätzliche Zeit geben, um die Ein- und Ausschaltzeiten der Wärmepumpe zu verbessern. Das hat zurzeit keine Wirkung."
     },
     "level": "expert",
     "input": "duration:s",
@@ -1500,8 +1510,8 @@
       "de": "Heizplan gilt für"
     },
     "help": {
-      "en": "How long a heating plan may be used if no new one arrives. After that it no longer counts, and your heating should run on its own settings.",
-      "de": "Wie lange ein Heizplan gilt, wenn kein neuer kommt. Danach zählt er nicht mehr, und deine Heizung sollte nach ihren eigenen Einstellungen laufen."
+      "en": "How long a heating plan counts if no new one arrives. After that your heating should run on its own settings.",
+      "de": "Wie lange ein Heizplan gilt, wenn kein neuer kommt. Danach sollte deine Heizung nach ihren eigenen Einstellungen laufen."
     },
     "level": "expert",
     "input": "duration:s",
@@ -1510,25 +1520,25 @@
       "value": 1800,
       "when": null,
       "why": {
-        "en": "Half an hour is enough for a new plan every five minutes. If you plan less often, enter more than the time between two plans plus two calculations.",
-        "de": "Eine halbe Stunde reicht bei einem neuen Plan alle fünf Minuten. Planst du seltener, trag mehr ein als die Zeit zwischen zwei Plänen plus zwei Berechnungen."
+        "en": "Half an hour is enough if there is a new plan every five minutes. If you plan less often, enter more than the time between two plans plus the time for two calculations.",
+        "de": "Eine halbe Stunde reicht, wenn alle fünf Minuten ein neuer Plan entsteht. Planst du seltener, trag mehr ein als den Abstand zwischen zwei Plänen plus die Zeit für zwei Berechnungen."
       },
       "source": "src/akkudoktoreos/thermal/thermalsettings.py:335",
       "sure": "high"
     },
     "pitfall": {
-      "en": "If it is shorter than the time between two plans, the heating is without a plan for part of the time.",
-      "de": "Ist die Zeit kürzer als der Abstand zwischen zwei Plänen, ist die Heizung zeitweise ohne Plan."
+      "en": "If this time is shorter than the time between two plans, there is no valid heating plan for part of the time.",
+      "de": "Ist diese Zeit kürzer als der Abstand zwischen zwei Plänen, gibt es zeitweise keinen gültigen Heizplan."
     }
   },
   "thermal/absence_delay_seconds": {
     "label": {
-      "en": "Count as away after",
-      "de": "Als abwesend zählen nach"
+      "en": "Counts as away after",
+      "de": "Gilt als abwesend nach"
     },
     "help": {
-      "en": "How long the sensor must report nobody before the plan heats less. If the presence settings contain a longer time, that one counts.",
-      "de": "Wie lange der Sensor niemanden melden muss, bis der Plan weniger heizt. Steht bei der Anwesenheit eine längere Zeit, zählt diese."
+      "en": "How long the presence sensor must have noticed nobody before the plan heats less. If the presence settings contain a longer time, that one counts.",
+      "de": "Wie lange der Anwesenheitssensor niemanden bemerkt haben muss, bis der Plan weniger heizt. Steht in den Einstellungen zur Anwesenheit eine längere Zeit, zählt diese."
     },
     "level": "expert",
     "input": "duration:s",
@@ -1546,12 +1556,12 @@
   },
   "thermal/measurement_max_age_seconds": {
     "label": {
-      "en": "Oldest reading allowed",
-      "de": "Ältester erlaubter Messwert"
+      "en": "Highest age of heating readings",
+      "de": "Höchstalter der Heizungsmesswerte"
     },
     "help": {
-      "en": "How old the readings of rooms and heat pump may be. If they are older, for example after a sensor failed, the heat pump is left out of the plan.",
-      "de": "Wie alt die Messwerte von Räumen und Wärmepumpe sein dürfen. Sind sie älter, etwa weil ein Sensor ausfällt, wird die Wärmepumpe nicht eingeplant."
+      "en": "How old the readings of rooms and heat pump may be. If they are older, for example because a sensor has failed, the plan leaves the heat pump out.",
+      "de": "Wie alt die Messwerte von Räumen und Wärmepumpe sein dürfen. Sind sie älter, etwa weil ein Sensor ausgefallen ist, lässt der Plan die Wärmepumpe aus."
     },
     "level": "expert",
     "input": "duration:s",
@@ -1560,25 +1570,25 @@
       "value": 600,
       "when": null,
       "why": {
-        "en": "Ten minutes fit readings every five minutes. If readings come less often, enter more than the time between two readings.",
-        "de": "Zehn Minuten passen zu Messwerten alle fünf Minuten. Kommen sie seltener, trag mehr als den Abstand zwischen zwei Messwerten ein."
+        "en": "Ten minutes suit readings every five minutes. If readings come less often, enter more than the time between two of them.",
+        "de": "Zehn Minuten passen zu Messwerten alle fünf Minuten. Kommen sie seltener, trag mehr ein als den Abstand zwischen zwei Messwerten."
       },
       "source": "src/akkudoktoreos/thermal/thermalsettings.py:349",
       "sure": "high"
     },
     "pitfall": {
-      "en": "It must be longer than the time between two readings, otherwise the heating is not planned.",
-      "de": "Der Wert muss länger sein als der Abstand zwischen zwei Messwerten, sonst wird die Heizung nicht eingeplant."
+      "en": "The value must be longer than the time between two readings, otherwise the plan leaves the heat pump out.",
+      "de": "Der Wert muss größer sein als der Abstand zwischen zwei Messwerten, sonst lässt der Plan die Wärmepumpe aus."
     }
   },
   "thermal/presence_max_age_seconds": {
     "label": {
-      "en": "Oldest presence reading allowed",
-      "de": "Älteste erlaubte Anwesenheit"
+      "en": "Highest age of presence reading",
+      "de": "Höchstalter des Anwesenheitswerts"
     },
     "help": {
       "en": "How old the last presence reading may be. If it is older, the plan assumes that somebody is at home and heats normally.",
-      "de": "Wie alt der letzte Wert zur Anwesenheit sein darf. Ist er älter, geht der Plan davon aus, dass jemand da ist, und heizt normal."
+      "de": "Wie alt der letzte Messwert zur Anwesenheit sein darf. Ist er älter, geht der Plan davon aus, dass jemand da ist, und heizt normal."
     },
     "level": "advanced",
     "input": "duration:s",
@@ -1586,19 +1596,19 @@
     "recommended": {
       "value": 600,
       "when": {
-        "en": "If a new plan is made every five minutes. Otherwise more than the time between two plans.",
-        "de": "Wenn alle fünf Minuten geplant wird. Sonst mehr als der Abstand zwischen zwei Plänen."
+        "en": "If there is a new plan every five minutes. Otherwise enter more than the time between two plans.",
+        "de": "Wenn alle fünf Minuten ein neuer Plan entsteht. Sonst mehr als den Abstand zwischen zwei Plänen."
       },
       "why": {
-        "en": "The instructions for Home Assistant use ten minutes when a plan is made every five minutes. Enter the same value here and in the other setting for presence, the lower one counts.",
-        "de": "Die Anleitung für Home Assistant nimmt zehn Minuten, wenn alle fünf Minuten geplant wird. Trag diesen Wert auch in der anderen Einstellung zur Anwesenheit ein, denn der kleinere zählt."
+        "en": "The instructions for Home Assistant use ten minutes. Also enter this value under \"Presence reading is valid for\", because the lower of the two counts.",
+        "de": "Die Anleitung für Home Assistant verwendet zehn Minuten. Trag den Wert auch bei „Anwesenheitswert gilt für“ ein, denn der kleinere von beiden zählt."
       },
       "source": "docs/akkudoktoreos/adapter/adapterhomeassistant.md:338",
       "sure": "high"
     },
     "pitfall": {
-      "en": "With the standard value of 90 seconds readings that arrive every five minutes are always too old, so an absence is never noticed.",
-      "de": "Beim üblichen Wert von 90 Sekunden sind Messwerte, die alle fünf Minuten kommen, immer zu alt. Eine Abwesenheit wird dann nie erkannt."
+      "en": "The default is one and a half minutes. If readings only arrive every five minutes, they are then always too old, and an absence is never noticed.",
+      "de": "Voreingestellt sind eineinhalb Minuten. Kommen Messwerte nur alle fünf Minuten, sind sie dann immer zu alt, und eine Abwesenheit wird nie erkannt."
     }
   }
 }

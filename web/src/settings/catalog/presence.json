@@ -17,8 +17,8 @@
       "de": "Anwesenheit lernen"
     },
     "help": {
-      "en": "Turns the forecast of your presence on. You need at least one presence sensor for it.",
-      "de": "Schaltet die Vorhersage deiner Anwesenheit ein. Dafür brauchst du mindestens einen Anwesenheitssensor."
+      "en": "Lets the plan forecast when somebody is at home. You need at least one presence sensor for it.",
+      "de": "Lässt den Plan vorhersagen, wann jemand zu Hause ist. Dafür brauchst du mindestens einen Anwesenheitssensor."
     },
     "level": "advanced",
     "input": "select",
@@ -38,8 +38,8 @@
     "recommended": {
       "value": null,
       "when": {
-        "en": "Turn it on if you have a heat pump in the plan and a presence sensor, otherwise leave it empty.",
-        "de": "Einschalten, wenn eine Wärmepumpe im Plan ist und du einen Anwesenheitssensor hast. Sonst leer lassen."
+        "en": "Turn it on if a heat pump is in the plan and you have a presence sensor. Otherwise leave it empty.",
+        "de": "Einschalten, wenn eine Wärmepumpe eingeplant ist und du einen Anwesenheitssensor hast. Sonst leer lassen."
       },
       "why": {
         "en": "Without a forecast the rooms are always kept warm.",
@@ -61,7 +61,7 @@
     "level": "advanced",
     "input": "map",
     "pitfall": {
-      "en": "The name of an area may only contain letters, digits, hyphens and underscores.",
+      "en": "The name of an area may only contain letters without accents, digits, hyphens and underscores.",
       "de": "Der Name eines Bereichs darf nur Buchstaben ohne Umlaute, Ziffern, Binde- und Unterstriche enthalten."
     }
   },
@@ -89,30 +89,31 @@
     "level": "basic",
     "input": "measurement",
     "pitfall": {
-      "en": "A motion sensor that is only on for seconds looks as if nobody were there. Let Home Assistant keep a detection for ten minutes.",
-      "de": "Ein Bewegungsmelder, der nur Sekunden an ist, wirkt, als wäre niemand da. Lass Home Assistant eine Erkennung zehn Minuten halten."
-    }
+      "en": "Many motion sensors only report somebody for a few seconds and may be missed. Let Home Assistant keep each detection for ten minutes.",
+      "de": "Viele Bewegungsmelder melden nur für wenige Sekunden jemanden und werden dann leicht verpasst. Lass Home Assistant jede Erkennung zehn Minuten halten."
+    },
+    "needed": true
   },
   "presence/zones/*/ignore_windows": {
     "label": {
-      "en": "Ignore detections during",
-      "de": "Erkennungen nicht zählen"
+      "en": "Ignore presence sensor during",
+      "de": "Anwesenheitssensor nicht beachten"
     },
     "help": {
-      "en": "Times each day when detections do not count, for example because a robot vacuum is running at night.",
-      "de": "Zeiten an jedem Tag, in denen Erkennungen nicht zählen, zum Beispiel weil nachts ein Saugroboter fährt."
+      "en": "Times each day when the sensor does not count, for example because a robot vacuum runs at night.",
+      "de": "Tägliche Zeiten, in denen der Sensor nicht zählt, zum Beispiel weil nachts ein Saugroboter fährt."
     },
     "level": "advanced",
     "input": "timewindows"
   },
   "presence/zones/*/ignore_windows/*": {
     "label": {
-      "en": "Time window",
-      "de": "Zeitfenster"
+      "en": "Period",
+      "de": "Zeitraum"
     },
     "help": {
-      "en": "One period with a start and an end, every day.",
-      "de": "Ein Zeitraum mit Beginn und Ende, jeden Tag."
+      "en": "A part of the day with a start and an end. It applies every day.",
+      "de": "Ein Teil des Tages mit Beginn und Ende. Er gilt jeden Tag."
     },
     "level": "advanced",
     "input": "timewindows"
@@ -123,8 +124,8 @@
       "de": "Von"
     },
     "help": {
-      "en": "The local time at which detections stop counting.",
-      "de": "Die Uhrzeit, ab der Erkennungen nicht mehr zählen."
+      "en": "The time of day from which the sensor does not count.",
+      "de": "Die Uhrzeit, ab der der Sensor nicht zählt."
     },
     "level": "advanced",
     "input": "time"
@@ -135,20 +136,20 @@
       "de": "Bis"
     },
     "help": {
-      "en": "The local time from which detections count again.",
-      "de": "Die Uhrzeit, ab der Erkennungen wieder zählen."
+      "en": "The time of day from which the sensor counts again.",
+      "de": "Die Uhrzeit, ab der der Sensor wieder zählt."
     },
     "level": "advanced",
     "input": "time"
   },
   "presence/history_days": {
     "label": {
-      "en": "Learn from the last",
-      "de": "Lernen aus den letzten"
+      "en": "Days used for learning",
+      "de": "Tage zum Lernen"
     },
     "help": {
-      "en": "How many days of the past are used for learning. More days give a calmer picture, fewer adapt faster to a new routine.",
-      "de": "Wie viele Tage der Vergangenheit zum Lernen dienen. Mehr Tage geben ein ruhigeres Bild, weniger passen sich schneller an einen neuen Alltag an."
+      "en": "From how many past days the plan learns when you are at home. More days give a steadier picture, fewer adapt faster to a new routine.",
+      "de": "Aus wie vielen vergangenen Tagen der Plan lernt, wann du zu Hause bist. Mehr Tage geben ein ruhigeres Bild, weniger passen sich schneller an einen neuen Alltag an."
     },
     "level": "expert",
     "input": "duration:days",
@@ -157,8 +158,8 @@
       "value": 56,
       "when": null,
       "why": {
-        "en": "Eight weeks are the standard and contain every weekday eight times.",
-        "de": "Acht Wochen sind üblich und enthalten jeden Wochentag achtmal."
+        "en": "Eight weeks are the default and contain every weekday eight times.",
+        "de": "Acht Wochen sind voreingestellt und enthalten jeden Wochentag achtmal."
       },
       "source": "src/akkudoktoreos/prediction/presence.py:121",
       "sure": "medium"
@@ -166,12 +167,12 @@
   },
   "presence/minimum_support_days": {
     "label": {
-      "en": "Start saving after",
-      "de": "Sparen beginnt nach"
+      "en": "Learn your routine for",
+      "de": "Alltag kennenlernen für"
     },
     "help": {
-      "en": "How many days have to be recorded before the plan heats less because of the learned routine.",
-      "de": "Wie viele Tage aufgezeichnet sein müssen, bevor der Plan nach dem gelernten Alltag weniger heizt."
+      "en": "How many days have to be recorded before the plan heats less at times when you are usually away.",
+      "de": "Wie viele Tage aufgezeichnet sein müssen, bevor der Plan weniger heizt, wenn du meistens weg bist."
     },
     "level": "expert",
     "input": "duration:days",
@@ -189,11 +190,11 @@
   },
   "presence/allow_provisional_setback": {
     "label": {
-      "en": "Save from the first day",
-      "de": "Ab dem ersten Tag sparen"
+      "en": "Heat less from the start",
+      "de": "Von Anfang an weniger heizen"
     },
     "help": {
-      "en": "Lets the plan heat less although it hardly knows your routine yet. It can then be too cold when you come home.",
+      "en": "The plan heats less even though it hardly knows your routine yet. It may then be too cold when you come home.",
       "de": "Der Plan heizt schon weniger, obwohl er deinen Alltag noch kaum kennt. Dann kann es zu kalt sein, wenn du nach Hause kommst."
     },
     "level": "expert",
@@ -203,8 +204,8 @@
       "value": false,
       "when": null,
       "why": {
-        "en": "The plan should know your routine before it saves heating.",
-        "de": "Der Plan soll deinen Alltag kennen, bevor er an der Heizung spart."
+        "en": "The plan should know your routine before it heats less.",
+        "de": "Der Plan soll deinen Alltag kennen, bevor er weniger heizt."
       },
       "source": "src/akkudoktoreos/prediction/presence.py:129",
       "sure": "medium"
@@ -216,8 +217,8 @@
       "de": "Anwesenheitswert gilt für"
     },
     "help": {
-      "en": "How long a presence reading counts. If the next one takes longer, the plan assumes that somebody is at home.",
-      "de": "Wie lange ein Wert zur Anwesenheit zählt. Kommt der nächste später, geht der Plan davon aus, dass jemand da ist."
+      "en": "How long a presence reading counts. If the next one arrives later, the plan assumes that somebody is at home and heats normally.",
+      "de": "Wie lange ein Messwert zur Anwesenheit zählt. Kommt der nächste später, geht der Plan davon aus, dass jemand da ist, und heizt normal."
     },
     "level": "advanced",
     "input": "duration:s",
@@ -225,29 +226,29 @@
     "recommended": {
       "value": 600,
       "when": {
-        "en": "If a new plan is made every five minutes. Otherwise more than the time between two plans.",
-        "de": "Wenn alle fünf Minuten geplant wird. Sonst mehr als der Abstand zwischen zwei Plänen."
+        "en": "If there is a new plan every five minutes. Otherwise enter more than the time between two plans.",
+        "de": "Wenn alle fünf Minuten ein neuer Plan entsteht. Sonst mehr als den Abstand zwischen zwei Plänen."
       },
       "why": {
-        "en": "The instructions for Home Assistant use ten minutes when a plan is made every five minutes. Enter the same value here and in the other setting for presence, the lower one counts.",
-        "de": "Die Anleitung für Home Assistant nimmt zehn Minuten, wenn alle fünf Minuten geplant wird. Trag diesen Wert auch in der anderen Einstellung zur Anwesenheit ein, denn der kleinere zählt."
+        "en": "The instructions for Home Assistant use ten minutes. Also enter this value under \"Highest age of presence reading\" for the heated rooms, because the lower of the two counts.",
+        "de": "Die Anleitung für Home Assistant verwendet zehn Minuten. Trag den Wert auch bei den beheizten Räumen unter „Höchstalter des Anwesenheitswerts“ ein, denn der kleinere von beiden zählt."
       },
       "source": "docs/akkudoktoreos/adapter/adapterhomeassistant.md:334",
       "sure": "high"
     },
     "pitfall": {
-      "en": "With the standard value of 90 seconds readings that arrive every five minutes are always too old, so an absence is never noticed.",
-      "de": "Beim üblichen Wert von 90 Sekunden sind Messwerte, die alle fünf Minuten kommen, immer zu alt. Eine Abwesenheit wird dann nie erkannt."
+      "en": "The default is one and a half minutes. If readings only arrive every five minutes, they are then always too old, and an absence is never noticed.",
+      "de": "Voreingestellt sind eineinhalb Minuten. Kommen Messwerte nur alle fünf Minuten, sind sie dann immer zu alt, und eine Abwesenheit wird nie erkannt."
     }
   },
   "presence/occupancy_hold_seconds": {
     "label": {
-      "en": "A detection lasts for",
-      "de": "Eine Erkennung hält"
+      "en": "Detected presence lasts for",
+      "de": "Erkannte Anwesenheit gilt für"
     },
     "help": {
-      "en": "How long somebody counts as present after the sensor noticed them. This bridges sensors that only react for a few seconds.",
-      "de": "Wie lange jemand als anwesend zählt, nachdem der Sensor ihn bemerkt hat. Das überbrückt Sensoren, die nur kurz anschlagen."
+      "en": "How long somebody counts as present after the sensor has noticed them. This helps with sensors that only react for a few seconds.",
+      "de": "Wie lange jemand als anwesend gilt, nachdem der Sensor reagiert hat. Das hilft bei Sensoren, die nur wenige Sekunden anschlagen."
     },
     "level": "expert",
     "input": "duration:s",
@@ -256,8 +257,8 @@
       "value": 600,
       "when": null,
       "why": {
-        "en": "Ten minutes bridge sensors that report presence only for seconds.",
-        "de": "Zehn Minuten überbrücken Sensoren, die Anwesenheit nur sekundenlang melden."
+        "en": "Ten minutes are the default and bridge sensors that only report presence for seconds.",
+        "de": "Zehn Minuten sind voreingestellt und überbrücken Sensoren, die Anwesenheit nur sekundenlang melden."
       },
       "source": "src/akkudoktoreos/prediction/presence.py:141",
       "sure": "medium"
@@ -265,12 +266,12 @@
   },
   "presence/absence_delay_seconds": {
     "label": {
-      "en": "Count as away after",
-      "de": "Als abwesend zählen nach"
+      "en": "Counts as away after",
+      "de": "Gilt als abwesend nach"
     },
     "help": {
-      "en": "How long nobody must have been noticed before the area counts as empty. If the settings of the heated rooms contain a longer time, that one counts.",
-      "de": "Wie lange niemand bemerkt worden sein darf, bis der Bereich als leer gilt. Steht bei den beheizten Räumen eine längere Zeit, zählt diese."
+      "en": "How long the presence sensor must have noticed nobody before the area counts as empty. If the settings for the heated rooms contain a longer time, that one counts.",
+      "de": "Wie lange der Anwesenheitssensor niemanden bemerkt haben muss, bis der Bereich als leer gilt. Steht in den Einstellungen der beheizten Räume eine längere Zeit, zählt diese."
     },
     "level": "expert",
     "input": "duration:s",
@@ -288,12 +289,12 @@
   },
   "presence/local_correction_seconds": {
     "label": {
-      "en": "The present counts for",
-      "de": "Der aktuelle Stand zählt für"
+      "en": "Current sensor reading counts for",
+      "de": "Aktueller Sensorwert zählt für"
     },
     "help": {
-      "en": "How long the plan trusts what the sensor shows right now more than your usual routine.",
-      "de": "Wie lange der Plan dem, was der Sensor gerade zeigt, mehr vertraut als deinem üblichen Alltag."
+      "en": "How far ahead the plan keeps to what the sensor shows right now. If somebody is there despite an entered absence, or if the sensor has failed, it heats normally for this time.",
+      "de": "Wie weit voraus sich der Plan nach dem richtet, was der Sensor gerade zeigt. Ist trotz eingetragener Abwesenheit jemand da oder ist der Sensor ausgefallen, heizt er so lange normal."
     },
     "level": "expert",
     "input": "duration:s",
@@ -302,8 +303,8 @@
       "value": 3600,
       "when": null,
       "why": {
-        "en": "One hour is the standard.",
-        "de": "Eine Stunde ist üblich."
+        "en": "One hour is the default.",
+        "de": "Eine Stunde ist voreingestellt."
       },
       "source": "src/akkudoktoreos/prediction/presence.py:150",
       "sure": "low"
@@ -315,8 +316,8 @@
       "de": "Ältere Tage zählen halb nach"
     },
     "help": {
-      "en": "After this time a past day only counts half as much as today. A smaller value adapts faster to a new routine.",
-      "de": "Nach dieser Zeit zählt ein vergangener Tag nur noch halb so viel wie heute. Ein kleinerer Wert passt sich schneller an einen neuen Alltag an."
+      "en": "After this time a past day only counts half as much for learning as today. A smaller value adapts faster to a new routine.",
+      "de": "Nach dieser Zeit zählt ein vergangener Tag beim Lernen nur noch halb so viel wie heute. Ein kleinerer Wert passt sich schneller an einen neuen Alltag an."
     },
     "level": "expert",
     "input": "duration:days",
@@ -325,8 +326,8 @@
       "value": 21,
       "when": null,
       "why": {
-        "en": "Three weeks are the standard, a balance between calm and quick.",
-        "de": "Drei Wochen sind üblich, ein Mittelweg zwischen ruhig und schnell."
+        "en": "Three weeks are the default, a balance between steady and quick.",
+        "de": "Drei Wochen sind voreingestellt, ein Mittelweg zwischen ruhig und schnell."
       },
       "source": "src/akkudoktoreos/prediction/presence.py:151",
       "sure": "low"
@@ -338,8 +339,8 @@
       "de": "Messwerte je Viertelstunde"
     },
     "help": {
-      "en": "What share of a quarter of an hour must have readings for it to be used for learning. Leave it as it is unless your sensor often drops out.",
-      "de": "Welcher Anteil einer Viertelstunde Messwerte haben muss, damit sie zum Lernen zählt. Lass das so, außer dein Sensor fällt oft aus."
+      "en": "For how much of a quarter of an hour there must be readings so that the plan learns from it. Leave it as it is unless your sensor often drops out.",
+      "de": "Für welchen Teil einer Viertelstunde es Messwerte geben muss, damit der Plan daraus lernt. Lass den Wert, wie er ist, außer dein Sensor fällt oft aus."
     },
     "level": "expert",
     "input": "percent",
@@ -357,12 +358,12 @@
   },
   "presence/absence_probability_threshold": {
     "label": {
-      "en": "Counts as probably away below",
-      "de": "Gilt als wohl abwesend unter"
+      "en": "Shown as away below",
+      "de": "Als abwesend angezeigt unter"
     },
     "help": {
-      "en": "Below this chance of presence the forecast shows the area as empty. It only affects the displayed forecast, not the heating.",
-      "de": "Unter dieser Wahrscheinlichkeit zeigt die Vorhersage den Bereich als leer an. Das betrifft nur die Anzeige, nicht die Heizung."
+      "en": "If presence is less likely than this, the forecast shows the area as empty. This only changes the display, not the heating.",
+      "de": "Ist Anwesenheit unwahrscheinlicher als dieser Wert, zeigt die Vorhersage den Bereich als leer an. Das ändert nur die Anzeige, nicht die Heizung."
     },
     "level": "expert",
     "input": "percent",
@@ -371,8 +372,8 @@
       "value": 0.2,
       "when": null,
       "why": {
-        "en": "It is the standard and does not change the plan.",
-        "de": "Das ist üblich und ändert den Plan nicht."
+        "en": "It is the default and does not change the plan.",
+        "de": "Der Wert ist voreingestellt und ändert den Plan nicht."
       },
       "source": "src/akkudoktoreos/prediction/presence.py:153",
       "sure": "low"
@@ -396,8 +397,8 @@
   },
   "presence/absences/*": {
     "label": {
-      "en": "Absence",
-      "de": "Abwesenheit"
+      "en": "Planned absence",
+      "de": "Geplante Abwesenheit"
     },
     "help": {
       "en": "One absence with its start and end.",
@@ -409,23 +410,23 @@
   "presence/absences/*/start": {
     "label": {
       "en": "Away from",
-      "de": "Weg ab"
+      "de": "Abwesend ab"
     },
     "help": {
-      "en": "When you leave.",
-      "de": "Wann du gehst."
+      "en": "When you leave home.",
+      "de": "Wann du das Haus verlässt."
     },
     "level": "basic",
     "input": "datetime"
   },
   "presence/absences/*/end": {
     "label": {
-      "en": "Back on",
-      "de": "Zurück am"
+      "en": "Back home from",
+      "de": "Zurück ab"
     },
     "help": {
-      "en": "When you return. Leave it empty if you do not know yet; the plan then expects nobody until you enter it.",
-      "de": "Wann du zurückkommst. Weißt du es noch nicht, lass das Feld leer; der Plan rechnet dann mit niemandem, bis du es einträgst."
+      "en": "When you return. If you do not know yet, leave it empty: the plan then expects nobody until you enter an end.",
+      "de": "Wann du zurückkommst. Weißt du es noch nicht, lass das Feld leer: Der Plan rechnet dann mit niemandem, bis du ein Ende einträgst."
     },
     "level": "basic",
     "input": "datetime",
@@ -433,12 +434,12 @@
   },
   "presence/absences/*/zone_ids": {
     "label": {
-      "en": "Applies to",
-      "de": "Gilt für"
+      "en": "Areas of the absence",
+      "de": "Bereiche der Abwesenheit"
     },
     "help": {
-      "en": "The areas that are empty. Leave it empty if the whole home is.",
-      "de": "Die Bereiche, die leer sind. Lass das Feld leer, wenn die ganze Wohnung leer ist."
+      "en": "Which areas are empty during this time. Leave this empty if it applies to the whole home.",
+      "de": "Welche Bereiche in dieser Zeit leer sind. Lass das Feld leer, wenn das für die ganze Wohnung gilt."
     },
     "level": "advanced",
     "input": "multiselect"
@@ -449,7 +450,7 @@
       "de": "Anwesenheitsbereich"
     },
     "help": {
-      "en": "An area in which nobody is during this time.",
+      "en": "An area where nobody is during this time.",
       "de": "Ein Bereich, in dem in dieser Zeit niemand ist."
     },
     "level": "advanced",
@@ -457,8 +458,8 @@
   },
   "presence/absences/*/label": {
     "label": {
-      "en": "Note",
-      "de": "Notiz"
+      "en": "Note on the absence",
+      "de": "Notiz zur Abwesenheit"
     },
     "help": {
       "en": "A note for yourself, for example \"summer holiday\".",
@@ -474,8 +475,8 @@
       "de": "Nach der Rückkehr warm halten"
     },
     "help": {
-      "en": "How long the home is certainly kept warm after a planned absence has ended, even if you come a little later.",
-      "de": "Wie lange die Wohnung nach einer geplanten Abwesenheit auf jeden Fall warm bleibt, auch wenn du etwas später kommst."
+      "en": "How long the home is kept warm after a planned absence ends, even if you arrive a little later.",
+      "de": "Wie lange die Wohnung nach dem Ende einer geplanten Abwesenheit warm bleibt, auch wenn du etwas später kommst."
     },
     "level": "advanced",
     "input": "duration:min",
