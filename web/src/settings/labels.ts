@@ -1,6 +1,6 @@
 /** The name of a setting with the entry it belongs to. */
 import { useI18n } from "vue-i18n";
-import { useCatalog } from "./catalog";
+import { entryAt, useCatalog } from "./catalog";
 import { getAt } from "./draft";
 import { kindOfGroup, useNames } from "./entries";
 import { nodeAt, type Path } from "./schema";
@@ -21,6 +21,9 @@ export function useStepName(draft: () => unknown) {
     if (kindOfGroup(path.slice(0, -1))) return { name: nameOf(path), field: false };
     if (path[1] === "planes")
       return { name: sideName(getAt(draft(), path), Number(key)), field: false };
+    // The settings of a value of several kinds.
+    if (parent && !parent.items && !parent.map && !parent.tuple && entryAt(path).label)
+      return { name: labelOf(path), field: true };
     return {
       name: parent?.items ? t("settings.entry.item", { n: Number(key) + 1 }) : key,
       field: false,
@@ -29,19 +32,23 @@ export function useStepName(draft: () => unknown) {
 }
 
 /**
- * Return the label of a configuration path: its field, after the entry the field belongs to.
+ * Return the label of a configuration path: its field, after the entry the field belongs to. An
+ * entry without a name of its own follows the setting that lists it.
  *
  * @param draft - The settings that name the devices, rooms and roof sides.
  */
 export function usePathLabel(draft: () => unknown) {
   const stepName = useStepName(draft);
   return (path: Path): string => {
-    let [entry, field] = ["", ""];
+    let [entries, field] = [[] as string[], ""];
     path.forEach((_, index) => {
-      const step = stepName(path.slice(0, index + 1));
+      const at = path.slice(0, index + 1);
+      const step = stepName(at);
       if (step.field) field = step.name;
-      else [entry, field] = [step.name, ""];
+      else if (kindOfGroup(at.slice(0, -1)) || at.at(-2) === "planes")
+        [entries, field] = [[step.name], ""];
+      else [entries, field] = [[...entries, field, step.name], ""];
     });
-    return [entry, field].filter(Boolean).join(": ");
+    return [...entries, field].filter(Boolean).join(": ");
   };
 }

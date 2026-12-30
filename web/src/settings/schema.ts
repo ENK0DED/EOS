@@ -268,13 +268,15 @@ export const usesPlanes = (
   from: CompactSchema = schema,
 ): boolean => provider != null && (from.providers[provider] ?? []).includes("pvforecast/planes");
 
-/** Apply object constraints only when a discriminator identifies one schema. */
+/** Apply object constraints only when the kind or the required fields identify one schema. */
 function submittedNode(node: SchemaNode, value: unknown, from: CompactSchema) {
   const resolved = resolve(node, from);
-  if (!resolved.anyOf || !value || typeof value !== "object" || !("kind" in value)) return resolved;
+  if (!resolved.anyOf || !value || typeof value !== "object") return resolved;
   const variants = resolved.anyOf.map((candidate) => resolve(candidate, from));
   const matches = variants.filter((candidate) =>
-    candidate.props?.kind?.enum?.some((kind) => kind === value.kind),
+    "kind" in value
+      ? candidate.props?.kind?.enum?.some((kind) => kind === value.kind)
+      : candidate.required?.every((key) => Object.hasOwn(value, key)),
   );
   return matches.length === 1 ? matches[0]! : resolved;
 }

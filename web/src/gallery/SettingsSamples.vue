@@ -30,6 +30,8 @@ const updateHome = (path: Path, value: unknown) => {
   household.value = setAt(household.value, path, value);
 };
 
+const pump = "devices/heat_sources/heatpump/heat_pump";
+const run = "devices/home_appliances/dishwasher";
 /** One setting for every control, with an edit. */
 const controls: Readonly<Record<string, readonly [path: string, edit: unknown]>> = {
   switch: ["prediction/keep_price_history", false],
@@ -124,6 +126,26 @@ const backups: Record<string, Partial<HomeStore>> = {
     <div class="grid grid-cols-1 gap-x-8 md:grid-cols-2">
       <SettingsPage v-for="[path] in controls" :key="path"
         ><SettingRow :path="path.split('/')"
+      /></SettingsPage>
+    </div>
+  </Specimen>
+  <Specimen
+    component="SettingRow"
+    title="something missing inside, and decided by another setting"
+    source="rows decided"
+    panel
+  >
+    <div class="grid grid-cols-1 items-start gap-8 md:grid-cols-2">
+      <SettingsPage :edits="[[pump, { preset: 'aira_12' }]]" :target="pump"
+        ><SettingRow :path="pump.split('/')"
+      /></SettingsPage>
+      <SettingsPage
+        :edits="[
+          [`${run}/consumption_wh`, null],
+          [`${run}/load_profile_power_w`, [2000, 200]],
+        ]"
+        :target="`${run}/consumption_wh`"
+        ><SettingRow :path="`${run}/consumption_wh`.split('/')"
       /></SettingsPage>
     </div>
   </Specimen>

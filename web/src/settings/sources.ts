@@ -403,6 +403,12 @@ export function followUps(draft: unknown, base: unknown, path: Path, value: unkn
       return [editOf(data, at(base, data) ?? { preset: null })];
     if (value !== "heat_pump" && pump !== null) return [editOf(data, null)];
   }
+  // The server takes either a model or own data.
+  const pump = /^(devices\/heat_sources\/[^/]+\/heat_pump)\/(preset|custom_profile)$/.exec(text);
+  if (pump && value != null) {
+    const other = `${pump[1]}/${pump[2] === "preset" ? "custom_profile" : "preset"}`;
+    return changing(draft, [editOf(other, null)]);
+  }
   // The server refuses a unit or a detail that belongs to another kind of reading.
   const sensor = /^(measurement\/channels\/[^/]+)\/quantity$/.exec(text)?.[1];
   if (sensor) {

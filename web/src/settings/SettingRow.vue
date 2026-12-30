@@ -18,7 +18,6 @@ import { useDescribe } from "./describe";
 import { deepEqual, getAt } from "./draft";
 import HelpTip from "./HelpTip.vue";
 import { companionOf } from "./measurements";
-import { isReplaced } from "./rows";
 import type { Path } from "./schema";
 import { useRemark } from "./summaries";
 
@@ -47,6 +46,8 @@ const {
   error,
   errorBelow,
   missing,
+  missingBelow,
+  replaced,
   fallback,
   fromProfile,
   advice,
@@ -68,17 +69,18 @@ const leadsHere = (text: string) => leadsToRow(text, props.path);
 const isSwitch = computed(() => kind.value === "boolean" && !node.value.nullable);
 const control = computed(() => controlFor(node.value, entry.value));
 const unset = computed(() => value.value === null || value.value === undefined);
-const replaced = computed(() => unset.value && isReplaced(draft.value, props.path));
 /** What applies now: without a stored value, the default. */
 const answer = computed(() =>
   missing.value
     ? t("settings.page.missing")
-    : replaced.value
-      ? t("settings.page.fromSections")
-      : describe(props.path, value.value ?? fallback.value),
+    : missingBelow.value
+      ? t("settings.setup.missing")
+      : replaced.value
+        ? t("settings.page.fromSections")
+        : describe(props.path, value.value ?? fallback.value),
 );
 const note = computed(() => {
-  if (missing.value || replaced.value) return undefined;
+  if (missing.value || missingBelow.value || replaced.value) return undefined;
   if (advice.value === "same") return { tone: "good", text: t("settings.page.recommended") };
   if (advice.value === "other") return { tone: "other", text: t("settings.page.differs") };
   if (fromProfile.value !== null)
@@ -154,7 +156,7 @@ watch(
         class="toggle"
         :aria-label="`${[label, place].filter(Boolean).join(', ')}: ${answer}`"
       >
-        <span class="value" :data-missing="missing || undefined"
+        <span class="value" :data-missing="missing || missingBelow || undefined"
           ><span class="words">{{ answer }}</span
           ><span v-if="note" class="note" :data-tone="note.tone">{{ note.text }}</span></span
         >
@@ -168,6 +170,7 @@ watch(
     </div>
     <CollapsiblePanel class="open">
       <p v-if="help" class="hint">{{ help }}</p>
+      <p v-if="replaced" class="callout">{{ t("settings.page.sectionsDecide") }}</p>
       <component :is="control" :path="path" />
       <p v-if="remark" class="callout">{{ remark }}</p>
       <p v-if="error" class="problem" role="alert">{{ error }}</p>
@@ -180,7 +183,7 @@ watch(
           t("settings.page.useRecommended")
         }}</Button>
       </div>
-      <p v-if="entry.pitfall" class="callout">{{ text(entry.pitfall) }}</p>
+      <p v-if="entry.pitfall && !replaced" class="callout">{{ text(entry.pitfall) }}</p>
     </CollapsiblePanel>
   </Collapsible>
 </template>

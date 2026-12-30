@@ -6,7 +6,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "no
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { base } from "./ingress";
-import { enter, isSaved, removeEntry, saveButton, visit } from "./settings";
+import { enter, isSaved, removeEntry, row, saveButton, visit } from "./settings";
 
 const binary = process.env.WATTWERK_TEST_BINARY;
 /** Start the server and send every ingress request of the page to it. */
@@ -188,7 +188,20 @@ test("Home Assistant ingress serves native forecasts, optimization and a dashboa
 test("the server takes what the settings pages save together", async ({ page }) => {
   test.setTimeout(60_000);
   test.skip(!binary, "Set WATTWERK_TEST_BINARY to the local native executable");
-  const app = await serve(page, withPresence);
+  const app = await serve(page, (config) => {
+    withPresence(config);
+    config.devices.heat_sources = {
+      hp: {
+        device_id: "hp",
+        kind: "heat_pump",
+        zone_ids: ["living"],
+        max_electric_power_w: 3000,
+        electric_power_measurement_key: "hp-power",
+        heat_pump: { preset: "aira_12" },
+      },
+    };
+    config.thermal = { zones: { living: { zone_id: "living" } } };
+  });
   const save = async () => {
     await saveButton(page).click();
     await expect(isSaved(page)).toBeVisible();
@@ -211,6 +224,28 @@ test("the server takes what the settings pages save together", async ({ page }) 
     const { presence, measurement } = await save();
     expect([presence?.provider ?? null, presence?.zones ?? {}]).toEqual([null, {}]);
     expect(measurement?.channels ?? {}).toEqual({});
+    // A heat pump needs the temperature of its water, and a heating curve starts without numbers.
+    const pump = "devices/heat_sources/hp/heat_pump";
+    await page.goto(`${base}#/settings/heating?path=${pump}/heating_curve`);
+    await expect(row(page, pump)).toContainText("Something is missing here");
+    const curve = row(page, `${pump}/heating_curve`);
+    await curve.getByRole("button", { name: /^Set up/ }).click();
+    await expect(page.getByText(/^5 values are missing/)).toBeVisible();
+    await expect(saveButton(page)).toBeDisabled();
+    const temperatures = {
+      design_outdoor_temperature_c: -10,
+      heating_limit_outdoor_temperature_c: 15,
+      min_flow_temperature_c: 25,
+      max_flow_temperature_c: 40,
+      reference_room_temperature_c: 21,
+    };
+    for (const [key, value] of Object.entries(temperatures))
+      await enter(await visit(page, `${pump}/heating_curve/${key}`, "heating"), String(value));
+    expect((await save()).devices.heat_sources.hp.heat_pump.heating_curve).toEqual({
+      ...temperatures,
+      room_target_correction_gain: 0,
+    });
+    await expect(row(page, pump)).not.toContainText("Something is missing here");
     // Somebody changes a battery while its removal is being saved: it stays with its connections.
     await page.goto(base + "#/settings/battery");
     await removeEntry(page, battery);

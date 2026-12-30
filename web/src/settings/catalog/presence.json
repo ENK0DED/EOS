@@ -413,7 +413,8 @@
       "de": "Wann du das Haus verlässt."
     },
     "level": "basic",
-    "input": "datetime"
+    "input": "datetime",
+    "needed": true
   },
   "presence/absences/*/end": {
     "label": {

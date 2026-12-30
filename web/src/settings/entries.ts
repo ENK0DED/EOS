@@ -5,7 +5,7 @@ import { entryAt } from "./catalog";
 import { deepEqual, getAt, isObject, setAt } from "./draft";
 import { channelsPath, keysOnlyOf, linkOf, linksPath, settingLinksPath } from "./measurements";
 import { withRecommended } from "./rows";
-import { entryFor, nodeAt, type Path } from "./schema";
+import { entryFor, nodeAt, resolve, type Path } from "./schema";
 import type { Edit } from "./sources";
 
 export type EntryKind = "battery" | "car" | "appliance" | "inverter" | "heater" | "room" | "area";
@@ -92,13 +92,15 @@ export function idFor(name: string, kind: EntryKind, taken: readonly string[]): 
   return id;
 }
 
-/** Leave a needed number open where the schema would start with 0. */
+/** Leave open what the schema only fills with a 0 or an example. */
 export function withoutGuesses(path: Path, value: unknown): unknown {
   if (!isObject(value)) return value;
   return Object.fromEntries(
     Object.entries(value).map(([key, item]) => {
       const at = [...path, key];
-      if (typeof item === "number" && entryAt(at).needed) return [key, null];
+      if (typeof item === "number" && resolve(nodeAt(at) ?? {}).default === undefined)
+        return [key, null];
+      if (item !== "" && !isObject(item) && entryAt(at).needed) return [key, null];
       return [key, withoutGuesses(at, item)];
     }),
   );

@@ -65,6 +65,17 @@ describe("a home without solar panels", () => {
     expect(followUps(fresh, fresh, path, 72)).toEqual([]);
   });
 
+  it("takes either a model of a heat pump or own data", () => {
+    const pump = "devices/heat_sources/hp/heat_pump";
+    const own = set(set(fresh, `${pump}/preset`, null), `${pump}/custom_profile`, {});
+    const other = (draft: unknown, key: string, value: unknown) =>
+      followUps(draft, fresh, `${pump}/${key}`.split("/"), value).map(([path]) => path.at(-1));
+    expect(other(own, "preset", "aira_12")).toEqual(["custom_profile"]);
+    const model = set(fresh, `${pump}/preset`, "aira_12");
+    expect(other(model, "custom_profile", {})).toEqual(["preset"]);
+    expect(other(model, "custom_profile", null)).toEqual([]);
+  });
+
   it("drops what another kind of reading does not have", () => {
     const sensor = "measurement/channels/meter";
     const power = {

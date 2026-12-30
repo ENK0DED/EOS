@@ -117,6 +117,9 @@ describe("check", () => {
       "max_gap_seconds",
     ]);
     expect(missing("thermal/zones/living", { enabled: true })).toContain("model_reference");
+    const gains = { room_loss_per_hour: null, heat_gain_kelvin_per_kwh: null };
+    const building = { ...gains, room_mass_exchange_per_hour: 0.4, mass_capacity_ratio: 8 };
+    expect(missing("thermal/zones/living/model_parameters", building)).toEqual(Object.keys(gains));
     const found = problemsOf(nodeAt(["general"]), { latitude: 200 }, ["general"]);
     expect(found).toEqual([{ path: ["general", "latitude"], problem: { code: "max", limit: 90 } }]);
   });

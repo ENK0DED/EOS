@@ -5,7 +5,7 @@ import { advice, defaultOf, entryAt, useCatalog } from "./catalog";
 import type { createJsonDrafts } from "./editor";
 import { followUps } from "./sources";
 import { deepEqual, getAt, pathText, touches } from "./draft";
-import { isMissing, profiled, profileOf } from "./rows";
+import { hasMissing, isMissing, isReplaced, profiled, profileOf } from "./rows";
 import { check, kindOf, nodeAt, problemsOf, resolve, schema, type Path } from "./schema";
 import { knownZone } from "./controls/moments";
 import { useHomeAssistant } from "./home";
@@ -96,6 +96,24 @@ export function useSetting(path: () => Path) {
   const missing = computed(() =>
     isMissing({ path: path(), entry: entry.value }, context.draft.value),
   );
+  /** Whether something inside this setting is needed and has no value. */
+  const missingBelow = computed(
+    () =>
+      nested.value &&
+      !missing.value &&
+      hasMissing(
+        {
+          path: path(),
+          node: node.value,
+          entry: entry.value,
+          level: entry.value.level ?? "expert",
+          group: [],
+        },
+        context.draft.value,
+      ),
+  );
+  /** Another setting stands for this one, and the server takes only one of them. */
+  const replaced = computed(() => value.value == null && isReplaced(context.draft.value, path()));
   const error = computed(() => {
     const refused = context.errors.value[pathText(path())];
     if (refused) return refused;
@@ -133,10 +151,16 @@ export function useSetting(path: () => Path) {
     id: computed(() => pathText(path())),
     label: computed(() => labelOf(path())),
     help: computed(() => text(entry.value.help)),
-    disabled: computed(() => context.disabled.value || entry.value.fixed === true),
+    disabled: computed(
+      () => context.disabled.value || entry.value.fixed === true || replaced.value,
+    ),
     missing,
+    missingBelow,
+    replaced,
     /** What applies without a value. A needed setting has nothing to fall back on. */
-    fallback: computed(() => (missing.value ? null : (fromProfile.value ?? defaultOf(path())))),
+    fallback: computed(() =>
+      missing.value || replaced.value ? null : (fromProfile.value ?? defaultOf(path())),
+    ),
     fromProfile,
     unit: computed(() =>
       unitOf(

@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { advice, useCatalog, type Level } from "./catalog";
 import { leadsToRow, useSettings } from "./context";
 import { getAt } from "./draft";
-import { groupsOf, isMissing, type Row } from "./rows";
+import { groupsOf, hasMissing, type Row } from "./rows";
 import SettingRow from "./SettingRow.vue";
 
 const props = defineProps<{
@@ -41,7 +41,7 @@ const folds = computed(() =>
         level,
         rows,
         groups: groupsOf(rows, level),
-        missing: rows.some((row) => isMissing(row, draft.value)),
+        missing: rows.some((row) => hasMissing(row, draft.value)),
         others: rows.filter((row) => advice(row.path, getAt(draft.value, row.path)) === "other")
           .length,
       };

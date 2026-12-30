@@ -96,9 +96,20 @@ export const isReplaced = (settings: unknown, path: Path): boolean => {
   return Array.isArray(sections) && sections.length > 0;
 };
 
+/** What can stand for a setting of a heat pump. */
+const standIns: Readonly<Record<string, string>> = {
+  preset: "custom_profile",
+  delivery_temperature_c: "heating_curve",
+};
+const hasStandIn = (settings: unknown, path: Path): boolean => {
+  const other = path.at(-2) === "heat_pump" ? standIns[path.at(-1)!] : undefined;
+  return other !== undefined && getAt(settings, [...path.slice(0, -1), other]) != null;
+};
+
 /** Whether the setting is needed, has no value, and nothing fills it in. */
 export const isMissing = (row: Pick<Row, "path" | "entry">, draft: unknown): boolean => {
-  if (row.entry.needed !== true || isReplaced(draft, row.path)) return false;
+  if (row.entry.needed !== true) return false;
+  if (isReplaced(draft, row.path) || hasStandIn(draft, row.path)) return false;
   const value = getAt(draft, row.path);
   const empty = value === null || value === undefined || value === "";
   return (empty && profiled(draft, row.path) === null) || (Array.isArray(value) && !value.length);
@@ -128,6 +139,10 @@ function inside(draft: unknown, row: Row): Row[] {
 /** The rows and all settings inside their present entries. */
 export const withInside = (draft: unknown, rows: readonly Row[]): Row[] =>
   rows.flatMap((row) => [row, ...inside(draft, row)]);
+
+/** Whether the setting or one inside its present entries is needed and has no value. */
+export const hasMissing = (row: Row, draft: unknown): boolean =>
+  withInside(draft, [row]).some((item) => isMissing(item, draft));
 
 /** Every setting of the parts of a configuration, for the search. */
 export const everyRow = (draft: unknown, parts: readonly string[]): Row[] =>

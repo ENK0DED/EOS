@@ -5113,7 +5113,8 @@
     "pitfall": {
       "en": "Choose either a model or your own data. Both together are rejected.",
       "de": "Wähle entweder ein Modell oder eigene Daten. Beides zusammen wird abgelehnt."
-    }
+    },
+    "needed": true
   },
   "devices/heat_sources/*/heat_pump/custom_profile": {
     "label": {
@@ -5797,13 +5798,14 @@
       "en": "How warm the heating water is if it always has the same temperature. If the heat pump heats the room air directly, enter the room temperature.",
       "de": "Wie warm das Heizungswasser ist, wenn es immer dieselbe Temperatur hat. Erwärmt die Wärmepumpe direkt die Raumluft, trägst du die Raumtemperatur ein."
     },
-    "level": "advanced",
+    "level": "basic",
     "input": "temperature",
     "default": null,
     "pitfall": {
       "en": "You need either this value or a heating curve. If you enter both, the heating curve counts.",
       "de": "Du brauchst entweder diesen Wert oder eine Heizkurve. Trägst du beides ein, zählt die Heizkurve."
-    }
+    },
+    "needed": true
   },
   "devices/heat_sources/*/heat_pump/delivery_temperature_measurement_key": {
     "label": {
@@ -6181,7 +6183,7 @@
       "en": "How warm the heating water gets on cold and on mild days. Copy the values from the settings of your heat pump.",
       "de": "Wie warm das Heizungswasser an kalten und an milden Tagen wird. Übernimm die Werte aus den Einstellungen deiner Wärmepumpe."
     },
-    "level": "advanced",
+    "level": "basic",
     "input": "json",
     "default": null
   },
@@ -6194,8 +6196,9 @@
       "en": "The outside temperature for which your heating was designed. You find it in the heat load calculation by your heating installer.",
       "de": "Die Außentemperatur, für die deine Heizung ausgelegt ist. Sie steht in der Heizlastberechnung deines Heizungsbauers."
     },
-    "level": "advanced",
-    "input": "temperature"
+    "level": "basic",
+    "input": "temperature",
+    "needed": true
   },
   "devices/heat_sources/*/heat_pump/heating_curve/heating_limit_outdoor_temperature_c": {
     "label": {
@@ -6206,8 +6209,9 @@
       "en": "Above this outside temperature your house needs no heating. You find the value in the settings of your heat pump.",
       "de": "Über dieser Außentemperatur braucht dein Haus keine Heizung mehr. Du findest den Wert in den Einstellungen deiner Wärmepumpe."
     },
-    "level": "advanced",
-    "input": "temperature"
+    "level": "basic",
+    "input": "temperature",
+    "needed": true
   },
   "devices/heat_sources/*/heat_pump/heating_curve/min_flow_temperature_c": {
     "label": {
@@ -6218,8 +6222,9 @@
       "en": "How warm the heating water is when hardly any heating is needed.",
       "de": "Wie warm das Heizungswasser ist, wenn kaum geheizt werden muss."
     },
-    "level": "advanced",
-    "input": "temperature"
+    "level": "basic",
+    "input": "temperature",
+    "needed": true
   },
   "devices/heat_sources/*/heat_pump/heating_curve/max_flow_temperature_c": {
     "label": {
@@ -6230,8 +6235,9 @@
       "en": "How warm the heating water is on the coldest day. Underfloor heating needs less than radiators.",
       "de": "Wie warm das Heizungswasser am kältesten Tag ist. Eine Fußbodenheizung braucht weniger als Heizkörper."
     },
-    "level": "advanced",
-    "input": "temperature"
+    "level": "basic",
+    "input": "temperature",
+    "needed": true
   },
   "devices/heat_sources/*/heat_pump/heating_curve/reference_room_temperature_c": {
     "label": {
@@ -6242,8 +6248,9 @@
       "en": "The room temperature for which the heating curve was set.",
       "de": "Die Raumtemperatur, für die die Heizkurve eingestellt wurde."
     },
-    "level": "advanced",
-    "input": "temperature"
+    "level": "basic",
+    "input": "temperature",
+    "needed": true
   },
   "devices/heat_sources/*/heat_pump/heating_curve/room_target_correction_gain": {
     "label": {
@@ -6255,7 +6262,14 @@
       "de": "Um wie viel Grad das Heizungswasser wärmer wird, wenn du den Raum ein Grad wärmer haben willst. Bei 0 bleibt es gleich."
     },
     "level": "expert",
-    "input": "number"
+    "input": "number",
+    "recommended": {
+      "value": 0,
+      "why": {
+        "en": "The heating curve then stays as you entered it, whatever room temperature is planned.",
+        "de": "Die Heizkurve bleibt dann, wie du sie eingetragen hast, egal welche Raumtemperatur geplant ist."
+      }
+    }
   },
   "devices/heat_sources/*/enabled": {
     "label": {

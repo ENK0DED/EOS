@@ -14,6 +14,7 @@ import {
   storedName,
   takenIds,
   usesOf,
+  withoutGuesses,
 } from "./entries";
 
 const home = {
@@ -63,6 +64,12 @@ describe("a new entry", () => {
     expect(heater).toMatchObject({ device_id: "pump2", kind: "heat_pump", heat_pump: {} });
     expect(heater.max_electric_power_w).toBe(null);
     expect(newEntry(["thermal", "zones"], "office2")).toEqual({ zone_id: "office2" });
+    const absence = { start: "2026-12-24T08:00:00+01:00" };
+    expect(withoutGuesses(["presence", "absences", "0"], absence)).toEqual({ start: null });
+    const curve = ["devices", "heat_sources", "pump", "heat_pump", "heating_curve"];
+    expect(withoutGuesses(curve, { min_flow_temperature_c: 0 })).toEqual({
+      min_flow_temperature_c: null,
+    });
   });
 });
 

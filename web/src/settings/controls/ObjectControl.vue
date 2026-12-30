@@ -5,7 +5,7 @@ import { useI18n } from "vue-i18n";
 import { Button } from "@/components/ui/button";
 import { useSetting } from "../context";
 import { withoutGuesses } from "../entries";
-import { rowsOf } from "../rows";
+import { rowsOf, withRecommended } from "../rows";
 import { template, type Path } from "../schema";
 
 // The rows contain this control again.
@@ -17,7 +17,7 @@ const rows = computed(() => rowsOf(props.path));
 const present = computed(() => value.value !== null && value.value !== undefined);
 const start = () => {
   const empty = template({ ...node.value, default: undefined, nullable: false }) ?? {};
-  set(withoutGuesses(props.path, empty));
+  set(withRecommended(props.path, withoutGuesses(props.path, empty)));
 };
 </script>
 <template>

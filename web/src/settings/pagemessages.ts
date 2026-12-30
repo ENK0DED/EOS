@@ -15,6 +15,10 @@ export const page: Copy = {
   useRecommended: ["Use recommendation", "Empfehlung nehmen"],
   differs: ["Differs from the recommendation", "Anders als empfohlen"],
   fromSections: ["From the power during a run", "Aus der Leistung während eines Laufs"],
+  sectionsDecide: [
+    "The power you entered in sections decides here. Remove the sections to enter a value of your own.",
+    "Hier zählt die Leistung, die du in Abschnitten eingetragen hast. Entferne die Abschnitte, um selbst einen Wert einzutragen.",
+  ],
   isDefault: ["Preset", "Voreingestellt"],
   default: ["Preset", "Voreinstellung"],
   technicalName: ["Technical name", "Technischer Name"],
