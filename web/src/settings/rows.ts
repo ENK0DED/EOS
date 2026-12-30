@@ -1,6 +1,6 @@
 /** Turn a part of the configuration into the rows of a settings page. */
-import { catalog, entryAt, patternOf, rank, type Entry, type Level } from "./catalog";
-import { getAt } from "./draft";
+import { advice, catalog, entryAt, patternOf, rank, type Entry, type Level } from "./catalog";
+import { getAt, setAt } from "./draft";
 import { kindOf, nodeAt, resolve, type Path, type SchemaNode } from "./schema";
 
 export interface Row {
@@ -65,8 +65,18 @@ export function groupsOf(rows: readonly Row[], level: Level): { path: Path; rows
 /** Whether the setting is needed, has no value, and nothing fills it in. */
 export const isMissing = (row: Pick<Row, "path" | "entry">, draft: unknown): boolean => {
   const value = getAt(draft, row.path);
-  return row.entry.needed === true && (value === null || value === undefined || value === "");
+  const empty = value === null || value === undefined || value === "";
+  return row.entry.needed === true && (empty || (Array.isArray(value) && value.length === 0));
 };
+
+/** A new entry starts with the recommended values, except where they depend on the home. */
+export const withRecommended = <T>(path: Path, entry: T): T =>
+  rowsOf(path).reduce((next, row) => {
+    const own = row.path.slice(path.length);
+    return advice(row.path, getAt(next, own)) === "other"
+      ? (setAt(next, own, row.entry.recommended!.value) as T)
+      : next;
+  }, entry);
 
 /** The settings inside the present entries of a row: of its devices, time windows or groups. */
 function inside(draft: unknown, row: Row): Row[] {

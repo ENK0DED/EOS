@@ -35,7 +35,7 @@ can be written, and every group (object, list, map) that gets a heading. Read-on
 - `level`: `basic` (most homes have to look at it), `advanced` (useful for some homes), `expert` (only with a reason).
 - `input`: the control that fits: `switch`, `select`, `multiselect`, `text`, `secret`, `number`, `percent`, `power`
   (W, shown as kW), `energy` (Wh, shown as kWh), `price`, `duration` (say the stored unit: `duration:s`, `duration:min`,
-  `duration:h`, `duration:days`), `temperature`, `time`, `date`, `datetime`, `weekdays`, `timewindows`, `compass`, `tilt`,
+  `duration:h`, `duration:days`), `temperature`, `time`, `date`, `datetime`, `weekdays`, `timewindows`, `tariff` (a price all day or by time), `peakpower`, `compass`, `tilt`,
   `entity` (Home Assistant), `measurement` (key), `device`, `zone`, `profile`, `file`, `url`, `map`, `list`, `curve`, `ranking`, `json`.
 - `options`: every value of an enum, and the known values of a string that takes only certain values (find them in the
   code). Name and explain each.

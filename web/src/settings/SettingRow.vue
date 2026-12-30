@@ -17,6 +17,7 @@ import { controlFor } from "./controls";
 import { useDescribe } from "./describe";
 import HelpTip from "./HelpTip.vue";
 import type { Path } from "./schema";
+import { useRemark } from "./summaries";
 
 const props = defineProps<{
   path: Path;
@@ -28,6 +29,7 @@ const props = defineProps<{
 const { t } = useI18n();
 const { text } = useCatalog();
 const describe = useDescribe();
+const remark = useRemark(() => props.path);
 const { target } = useSettings();
 const {
   id,
@@ -141,6 +143,7 @@ watch(
     <CollapsiblePanel class="open">
       <p v-if="help" class="hint">{{ help }}</p>
       <component :is="control" :path="path" />
+      <p v-if="remark" class="callout">{{ remark }}</p>
       <p v-if="error" class="problem" role="alert">{{ error }}</p>
       <div v-if="advice === 'other'" class="advised">
         <p>

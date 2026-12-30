@@ -104,6 +104,14 @@ describe("deriveHome on the configured run (two batteries, vehicle, dishwasher, 
     expect(home.solarConfigured).toBe(true);
   });
 
+  it("calls a device by the name of the settings page", () => {
+    const plan = { device_alias: { bat1: "Basement" } };
+    const config = { ...(fixture("configured/config.json") as object), eosdash: { plan } };
+    const named = configured({ config } as Partial<DeriveInput>);
+    expect(device(named, "bat1").name).toBe("Basement");
+    expect(device(named, "bat2").name).toBe("bat2");
+  });
+
   it("gives every device its modes per slot with stable codes", () => {
     const bat1 = device(home, "bat1");
     expect(bat1.origin).toBe("solution");

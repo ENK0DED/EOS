@@ -50,7 +50,7 @@ const emit = defineEmits<{ recheck: []; askHome: [] }>();
 const { t } = useI18n();
 const { draft, disabled, update } = useSettings();
 const describe = useDescribe();
-const pathLabel = usePathLabel();
+const pathLabel = usePathLabel(() => draft.value);
 
 const edited = computed(() => props.pending.length > 0);
 const answer = computed(() =>
@@ -76,7 +76,7 @@ async function show(next: number) {
 }
 
 /** Devices have pages of their own. */
-const pages = ["car", "appliances", "heating", "inverter"] as const;
+const pages = ["car", "appliances", "heating"] as const;
 const horizon = [
   ["prediction", "hours"],
   ["optimization", "horizon_hours"],

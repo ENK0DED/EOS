@@ -4,6 +4,7 @@ import { homeAssistant } from "@/gallery/sample";
 import { getAt, setAt } from "./draft";
 import fresh from "./fixtures/config-default.json";
 import { problemsAt } from "./schema";
+import { hasNoPanels } from "./sources";
 import { asSuggested, readEnergy, roofOf, solarInputs, suggest, take, type Kind } from "./suggest";
 
 const of = (kind: Kind, home: HomeAssistantHome | null = homeAssistant, draft: unknown = fresh) =>
@@ -94,7 +95,7 @@ describe("suggestions from Home Assistant", () => {
     const all = suggest(homeAssistant, fresh).map(
       (item) => [item.kind, asSuggested(item)] as const,
     );
-    const edits = [...take(all, fresh), ...roofOf(2, fresh)];
+    const edits = [...take(all, fresh), ...roofOf(2, fresh, fresh)];
     const next = edits.reduce<unknown>((draft, [path, value]) => setAt(draft, path, value), fresh);
     expect(edits.flatMap(([path, value]) => problemsAt(path, value))).toEqual([]);
     expect(getAt(next, ["adapter", "provider"])).toEqual(["HomeAssistant"]);
@@ -104,7 +105,16 @@ describe("suggestions from Home Assistant", () => {
       "battery1-soc-factor": "sensor.battery_soc",
     });
     expect(getAt(next, ["pvforecast", "planes"])).toHaveLength(2);
+    expect(getAt(next, ["pvforecast", "planes", "0", "surface_azimuth"])).toBeNull();
     // The way the plan is used stays the choice of the user.
     expect(edits.map(([path]) => path[0])).not.toContain("ems");
+  });
+
+  it("plans without solar power when there are no panels", () => {
+    const next = roofOf(0, fresh, fresh).reduce<unknown>(
+      (draft, [path, value]) => setAt(draft, path, value),
+      fresh,
+    );
+    expect(hasNoPanels(next)).toBe(true);
   });
 });

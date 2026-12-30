@@ -3112,6 +3112,7 @@
     },
     "level": "basic",
     "input": "tilt",
+    "needed": true,
     "default": 30
   },
   "pvforecast/planes/*/surface_azimuth": {
@@ -3125,6 +3126,7 @@
     },
     "level": "basic",
     "input": "compass",
+    "needed": true,
     "default": 180,
     "pitfall": {
       "en": "Some programs count south as 0. Add 180 to such values.",
@@ -3180,7 +3182,8 @@
       "de": "Die Leistung dieser Module zusammen in Kilowatt-Peak: Anzahl mal Watt pro Modul, geteilt durch 1000. Sie steht im Angebot oder auf der Rechnung."
     },
     "level": "basic",
-    "input": "number",
+    "input": "peakpower",
+    "unit": "kWp",
     "default": null,
     "pitfall": {
       "en": "Without this value the panels are left out of the calculated forecast. Enter only the panels of this roof side, not the whole system.",
