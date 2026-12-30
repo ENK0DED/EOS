@@ -348,15 +348,9 @@
         }
       }
     },
-    "default": [
-      "best_match"
-    ],
+    "default": ["best_match"],
     "recommended": {
-      "value": [
-        "icon_seamless",
-        "ecmwf_ifs025",
-        "gfs_seamless"
-      ],
+      "value": ["icon_seamless", "ecmwf_ifs025", "gfs_seamless"],
       "when": {
         "en": "In Europe. Elsewhere keep the automatic choice.",
         "de": "In Europa. Sonst bei der automatischen Auswahl bleiben."
@@ -1295,14 +1289,9 @@
         }
       }
     },
-    "default": [
-      "best_match"
-    ],
+    "default": ["best_match"],
     "recommended": {
-      "value": [
-        "icon_seamless",
-        "icon_d2"
-      ],
+      "value": ["icon_seamless", "icon_d2"],
       "when": {
         "en": "In Central Europe. Elsewhere keep the automatic choice.",
         "de": "In Mitteleuropa. Sonst bei der automatischen Auswahl bleiben."

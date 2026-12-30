@@ -55,9 +55,7 @@
     },
     "default": null,
     "recommended": {
-      "value": [
-        "HomeAssistant"
-      ],
+      "value": ["HomeAssistant"],
       "when": {
         "en": "If you use Home Assistant.",
         "de": "Wenn du Home Assistant nutzt."

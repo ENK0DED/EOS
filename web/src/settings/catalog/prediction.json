@@ -154,10 +154,7 @@
     },
     "default": [],
     "recommended": {
-      "value": [
-        "BrightSky",
-        "ClearOutside"
-      ],
+      "value": ["BrightSky", "ClearOutside"],
       "when": {
         "en": "If Open-Meteo is your weather service. Outside Germany and its surroundings, choose only Clear Outside.",
         "de": "Wenn Open-Meteo dein Wetterdienst ist. Außerhalb von Deutschland und Umgebung nur Clear Outside wählen."

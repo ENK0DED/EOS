@@ -8,14 +8,20 @@ can be written, and every group (object, list, map) that gets a heading. Read-on
 ```json
 {
   "devices/batteries/*/min_soc_percentage": {
-    "label": {"en": "Keep at least", "de": "Mindestladung"},
-    "help": {"en": "...", "de": "..."},
+    "label": { "en": "Keep at least", "de": "Mindestladung" },
+    "help": { "en": "...", "de": "..." },
     "level": "basic",
     "input": "percent",
-    "options": {"VALUE": {"label": {"en": "", "de": ""}, "help": {"en": "", "de": ""}}},
+    "options": { "VALUE": { "label": { "en": "", "de": "" }, "help": { "en": "", "de": "" } } },
     "default": 0,
-    "recommended": {"value": 10, "when": null, "why": {"en": "...", "de": "..."}, "source": "file:line or URL", "sure": "high"},
-    "pitfall": {"en": "...", "de": "..."}
+    "recommended": {
+      "value": 10,
+      "when": null,
+      "why": { "en": "...", "de": "..." },
+      "source": "file:line or URL",
+      "sure": "high"
+    },
+    "pitfall": { "en": "...", "de": "..." }
   }
 }
 ```

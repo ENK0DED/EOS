@@ -796,33 +796,9 @@
     },
     "level": "expert",
     "input": "list",
-    "default": [
-      0,
-      0.1,
-      0.2,
-      0.3,
-      0.4,
-      0.5,
-      0.6,
-      0.7,
-      0.8,
-      0.9,
-      1
-    ],
+    "default": [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1],
     "recommended": {
-      "value": [
-        0,
-        0.1,
-        0.2,
-        0.3,
-        0.4,
-        0.5,
-        0.6,
-        0.7,
-        0.8,
-        0.9,
-        1
-      ],
+      "value": [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1],
       "when": null,
       "why": {
         "en": "Steps of 10 % suit devices whose power can be set freely.",
@@ -952,31 +928,9 @@
     },
     "level": "expert",
     "input": "list",
-    "default": [
-      0.1,
-      0.2,
-      0.3,
-      0.4,
-      0.5,
-      0.6,
-      0.7,
-      0.8,
-      0.9,
-      1.0
-    ],
+    "default": [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0],
     "recommended": {
-      "value": [
-        0.1,
-        0.2,
-        0.3,
-        0.4,
-        0.5,
-        0.6,
-        0.7,
-        0.8,
-        0.9,
-        1.0
-      ],
+      "value": [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0],
       "when": null,
       "why": {
         "en": "Steps of 10 % suit devices whose power can be set freely. Only change them if your battery knows just a few fixed levels.",
@@ -1085,19 +1039,9 @@
     },
     "level": "expert",
     "input": "list",
-    "default": [
-      0.25,
-      0.5,
-      0.75,
-      1
-    ],
+    "default": [0.25, 0.5, 0.75, 1],
     "recommended": {
-      "value": [
-        0.25,
-        0.5,
-        0.75,
-        1
-      ],
+      "value": [0.25, 0.5, 0.75, 1],
       "when": null,
       "why": {
         "en": "Four levels are the default and only matter if you sell on the market.",
@@ -2538,33 +2482,9 @@
     },
     "level": "expert",
     "input": "list",
-    "default": [
-      0,
-      0.1,
-      0.2,
-      0.3,
-      0.4,
-      0.5,
-      0.6,
-      0.7,
-      0.8,
-      0.9,
-      1
-    ],
+    "default": [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1],
     "recommended": {
-      "value": [
-        0,
-        0.1,
-        0.2,
-        0.3,
-        0.4,
-        0.5,
-        0.6,
-        0.7,
-        0.8,
-        0.9,
-        1
-      ],
+      "value": [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1],
       "when": null,
       "why": {
         "en": "Steps of 10 % suit devices whose power can be set freely.",
@@ -2739,12 +2659,7 @@
     },
     "level": "expert",
     "input": "list",
-    "default": [
-      0.25,
-      0.5,
-      0.75,
-      1
-    ]
+    "default": [0.25, 0.5, 0.75, 1]
   },
   "devices/electric_vehicles/*/grid_export_rates/*": {
     "label": {

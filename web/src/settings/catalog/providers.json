@@ -23,9 +23,7 @@
         ]
       },
       "countries": {
-        "codes": [
-          "*"
-        ],
+        "codes": ["*"],
         "en": "Worldwide, best in Central Europe and North America with weather every 15 minutes",
         "de": "Weltweit, am besten in Mitteleuropa und Nordamerika mit Wetter alle 15 Minuten"
       },
@@ -70,9 +68,7 @@
         ]
       },
       "countries": {
-        "codes": [
-          "*"
-        ],
+        "codes": ["*"],
         "en": "Worldwide, best in Central Europe with its regional weather model",
         "de": "Weltweit, am besten in Mitteleuropa mit dem regionalen Wettermodell"
       },
@@ -115,9 +111,7 @@
         ]
       },
       "countries": {
-        "codes": [
-          "*"
-        ],
+        "codes": ["*"],
         "en": "Worldwide",
         "de": "Weltweit"
       },
@@ -160,9 +154,7 @@
         ]
       },
       "countries": {
-        "codes": [
-          "*"
-        ],
+        "codes": ["*"],
         "en": "Worldwide",
         "de": "Weltweit"
       },
@@ -205,9 +197,7 @@
         ]
       },
       "countries": {
-        "codes": [
-          "unknown"
-        ],
+        "codes": ["unknown"],
         "en": "Not stated, check with the service",
         "de": "Nicht angegeben, bitte beim Dienst prüfen"
       },
@@ -250,9 +240,7 @@
         ]
       },
       "countries": {
-        "codes": [
-          "*"
-        ],
+        "codes": ["*"],
         "en": "Worldwide",
         "de": "Weltweit"
       },
@@ -285,17 +273,11 @@
         "de": "Ein kostenloser Prognosedienst, der ohne Konto funktioniert. Eine einfache Alternative, wenn die berechnete Prognose nicht passt."
       },
       "needs": {
-        "en": [
-          "Direction, tilt and peak power of every group of panels"
-        ],
-        "de": [
-          "Ausrichtung, Neigung und Spitzenleistung jeder Modulfläche"
-        ]
+        "en": ["Direction, tilt and peak power of every group of panels"],
+        "de": ["Ausrichtung, Neigung und Spitzenleistung jeder Modulfläche"]
       },
       "countries": {
-        "codes": [
-          "*"
-        ],
+        "codes": ["*"],
         "en": "Worldwide",
         "de": "Weltweit"
       },
@@ -340,9 +322,7 @@
         ]
       },
       "countries": {
-        "codes": [
-          "*"
-        ],
+        "codes": ["*"],
         "en": "As far as the chosen weather service reaches",
         "de": "So weit, wie der gewählte Wetterdienst reicht"
       },
@@ -385,9 +365,7 @@
         ]
       },
       "countries": {
-        "codes": [
-          "*"
-        ],
+        "codes": ["*"],
         "en": "Everywhere, no service involved",
         "de": "Überall, ohne Dienst"
       },
@@ -430,9 +408,7 @@
         ]
       },
       "countries": {
-        "codes": [
-          "*"
-        ],
+        "codes": ["*"],
         "en": "Everywhere, no service involved",
         "de": "Überall, ohne Dienst"
       },
@@ -465,17 +441,11 @@
         "de": "Ein eingebauter durchschnittlicher Verbrauchsverlauf, umgerechnet auf deinen Jahresverbrauch. Passt für den Anfang und ohne Zähler."
       },
       "needs": {
-        "en": [
-          "Electricity consumption per year"
-        ],
-        "de": [
-          "Stromverbrauch pro Jahr"
-        ]
+        "en": ["Electricity consumption per year"],
+        "de": ["Stromverbrauch pro Jahr"]
       },
       "countries": {
-        "codes": [
-          "*"
-        ],
+        "codes": ["*"],
         "en": "Everywhere, no service involved",
         "de": "Überall, ohne Dienst"
       },
@@ -518,9 +488,7 @@
         ]
       },
       "countries": {
-        "codes": [
-          "*"
-        ],
+        "codes": ["*"],
         "en": "Worldwide",
         "de": "Weltweit"
       },
@@ -553,17 +521,11 @@
         "de": "Für Haushalte, deren eigenes System die Verbrauchsprognose berechnet."
       },
       "needs": {
-        "en": [
-          "A file, a text or a system of your own that delivers the values regularly"
-        ],
-        "de": [
-          "Eine Datei, einen Text oder ein eigenes System, das die Werte regelmäßig liefert"
-        ]
+        "en": ["A file, a text or a system of your own that delivers the values regularly"],
+        "de": ["Eine Datei, einen Text oder ein eigenes System, das die Werte regelmäßig liefert"]
       },
       "countries": {
-        "codes": [
-          "*"
-        ],
+        "codes": ["*"],
         "en": "Everywhere, no service involved",
         "de": "Überall, ohne Dienst"
       },
@@ -596,17 +558,11 @@
         "de": "Dein Preis aus dem Vertrag, auch mit Tag- und Nachtpreis. Passt für jeden normalen Tarif."
       },
       "needs": {
-        "en": [
-          "Price per kilowatt-hour from your contract"
-        ],
-        "de": [
-          "Preis pro Kilowattstunde aus deinem Vertrag"
-        ]
+        "en": ["Price per kilowatt-hour from your contract"],
+        "de": ["Preis pro Kilowattstunde aus deinem Vertrag"]
       },
       "countries": {
-        "codes": [
-          "*"
-        ],
+        "codes": ["*"],
         "en": "Everywhere, no service involved",
         "de": "Überall, ohne Dienst"
       },
@@ -651,12 +607,7 @@
         ]
       },
       "countries": {
-        "codes": [
-          "DE",
-          "NL",
-          "NO",
-          "SE"
-        ],
+        "codes": ["DE", "NL", "NO", "SE"],
         "en": "Where Tibber sells electricity: Germany, Netherlands, Norway, Sweden",
         "de": "Wo Tibber Strom verkauft: Deutschland, Niederlande, Norwegen, Schweden"
       },
@@ -700,10 +651,7 @@
         ]
       },
       "countries": {
-        "codes": [
-          "DE",
-          "LU"
-        ],
+        "codes": ["DE", "LU"],
         "en": "Germany and Luxembourg",
         "de": "Deutschland und Luxemburg"
       },
@@ -796,18 +744,11 @@
         "de": "Börsenpreise der Bundesnetzagentur. Passt für dynamische Tarife in Deutschland und Luxemburg, wenn du eine einfache, amtliche Quelle möchtest."
       },
       "needs": {
-        "en": [
-          "Your grid fees and taxes, because exchange prices do not contain them"
-        ],
-        "de": [
-          "Deine Netzentgelte und Steuern, weil Börsenpreise sie nicht enthalten"
-        ]
+        "en": ["Your grid fees and taxes, because exchange prices do not contain them"],
+        "de": ["Deine Netzentgelte und Steuern, weil Börsenpreise sie nicht enthalten"]
       },
       "countries": {
-        "codes": [
-          "DE",
-          "LU"
-        ],
+        "codes": ["DE", "LU"],
         "en": "Germany and Luxembourg",
         "de": "Deutschland und Luxemburg"
       },
@@ -840,18 +781,11 @@
         "de": "Stündliche Börsenpreise für Deutschland vom Server von Akkudoktor. Nur sinnvoll, wenn die anderen Dienste ausfallen."
       },
       "needs": {
-        "en": [
-          "Your grid fees and taxes, because exchange prices do not contain them"
-        ],
-        "de": [
-          "Deine Netzentgelte und Steuern, weil Börsenpreise sie nicht enthalten"
-        ]
+        "en": ["Your grid fees and taxes, because exchange prices do not contain them"],
+        "de": ["Deine Netzentgelte und Steuern, weil Börsenpreise sie nicht enthalten"]
       },
       "countries": {
-        "codes": [
-          "DE",
-          "LU"
-        ],
+        "codes": ["DE", "LU"],
         "en": "Germany and Luxembourg",
         "de": "Deutschland und Luxemburg"
       },
@@ -884,17 +818,11 @@
         "de": "Für Haushalte, deren eigenes System die Preise liefert, zum Beispiel bei einem anderen Anbieter mit dynamischem Tarif."
       },
       "needs": {
-        "en": [
-          "A file, a text or a system of your own that delivers the values regularly"
-        ],
-        "de": [
-          "Eine Datei, einen Text oder ein eigenes System, das die Werte regelmäßig liefert"
-        ]
+        "en": ["A file, a text or a system of your own that delivers the values regularly"],
+        "de": ["Eine Datei, einen Text oder ein eigenes System, das die Werte regelmäßig liefert"]
       },
       "countries": {
-        "codes": [
-          "*"
-        ],
+        "codes": ["*"],
         "en": "Everywhere, no service involved",
         "de": "Überall, ohne Dienst"
       },
@@ -927,17 +855,11 @@
         "de": "Du trägst Netzentgelte, Steuern und Mehrwertsteuer einmal ein, auch nach Uhrzeit. Passt für alle Preise von der Strombörse."
       },
       "needs": {
-        "en": [
-          "Fees from your bill or the price sheet of your supplier"
-        ],
-        "de": [
-          "Entgelte von deiner Rechnung oder aus dem Preisblatt deines Anbieters"
-        ]
+        "en": ["Fees from your bill or the price sheet of your supplier"],
+        "de": ["Entgelte von deiner Rechnung oder aus dem Preisblatt deines Anbieters"]
       },
       "countries": {
-        "codes": [
-          "*"
-        ],
+        "codes": ["*"],
         "en": "Everywhere, no service involved",
         "de": "Überall, ohne Dienst"
       },
@@ -970,17 +892,11 @@
         "de": "Für Haushalte, deren eigenes System die Entgelte liefert, zum Beispiel täglich wechselnde Netzentgelte."
       },
       "needs": {
-        "en": [
-          "A file, a text or a system of your own that delivers the values regularly"
-        ],
-        "de": [
-          "Eine Datei, einen Text oder ein eigenes System, das die Werte regelmäßig liefert"
-        ]
+        "en": ["A file, a text or a system of your own that delivers the values regularly"],
+        "de": ["Eine Datei, einen Text oder ein eigenes System, das die Werte regelmäßig liefert"]
       },
       "countries": {
-        "codes": [
-          "*"
-        ],
+        "codes": ["*"],
         "en": "Everywhere, no service involved",
         "de": "Überall, ohne Dienst"
       },
@@ -1013,17 +929,11 @@
         "de": "Der feste Betrag pro Kilowattstunde von deinem Netzbetreiber. Passt für die meisten Haushalte mit Solaranlage."
       },
       "needs": {
-        "en": [
-          "Amount per kilowatt-hour from your statement"
-        ],
-        "de": [
-          "Betrag pro Kilowattstunde aus deiner Abrechnung"
-        ]
+        "en": ["Amount per kilowatt-hour from your statement"],
+        "de": ["Betrag pro Kilowattstunde aus deiner Abrechnung"]
       },
       "countries": {
-        "codes": [
-          "*"
-        ],
+        "codes": ["*"],
         "en": "Everywhere, no service involved",
         "de": "Überall, ohne Dienst"
       },
@@ -1056,18 +966,11 @@
         "de": "Börsenpreise der Bundesnetzagentur. Passt, wenn du deinen Solarstrom in Deutschland oder Luxemburg zu Börsenpreisen verkaufst."
       },
       "needs": {
-        "en": [
-          "A contract that pays you exchange prices (direct marketing)"
-        ],
-        "de": [
-          "Einen Vertrag, der dir Börsenpreise zahlt (Direktvermarktung)"
-        ]
+        "en": ["A contract that pays you exchange prices (direct marketing)"],
+        "de": ["Einen Vertrag, der dir Börsenpreise zahlt (Direktvermarktung)"]
       },
       "countries": {
-        "codes": [
-          "DE",
-          "LU"
-        ],
+        "codes": ["DE", "LU"],
         "en": "Germany and Luxembourg",
         "de": "Deutschland und Luxemburg"
       },
@@ -1100,14 +1003,8 @@
         "de": "Börsenpreise für viele europäische Länder. Passt, wenn du deinen Solarstrom außerhalb von Deutschland zu Börsenpreisen verkaufst."
       },
       "needs": {
-        "en": [
-          "A contract that pays you exchange prices (direct marketing)",
-          "Your price region"
-        ],
-        "de": [
-          "Einen Vertrag, der dir Börsenpreise zahlt (Direktvermarktung)",
-          "Deine Preisregion"
-        ]
+        "en": ["A contract that pays you exchange prices (direct marketing)", "Your price region"],
+        "de": ["Einen Vertrag, der dir Börsenpreise zahlt (Direktvermarktung)", "Deine Preisregion"]
       },
       "countries": {
         "codes": [
@@ -1170,12 +1067,7 @@
         ]
       },
       "countries": {
-        "codes": [
-          "DE",
-          "NL",
-          "NO",
-          "SE"
-        ],
+        "codes": ["DE", "NL", "NO", "SE"],
         "en": "Where Tibber sells electricity: Germany, Netherlands, Norway, Sweden",
         "de": "Wo Tibber Strom verkauft: Deutschland, Niederlande, Norwegen, Schweden"
       },
@@ -1209,18 +1101,11 @@
         "de": "Stündliche Börsenpreise für Deutschland vom Server von Akkudoktor. Nur sinnvoll, wenn die anderen Dienste ausfallen."
       },
       "needs": {
-        "en": [
-          "A contract that pays you exchange prices (direct marketing)"
-        ],
-        "de": [
-          "Einen Vertrag, der dir Börsenpreise zahlt (Direktvermarktung)"
-        ]
+        "en": ["A contract that pays you exchange prices (direct marketing)"],
+        "de": ["Einen Vertrag, der dir Börsenpreise zahlt (Direktvermarktung)"]
       },
       "countries": {
-        "codes": [
-          "DE",
-          "LU"
-        ],
+        "codes": ["DE", "LU"],
         "en": "Germany and Luxembourg",
         "de": "Deutschland und Luxemburg"
       },
@@ -1263,10 +1148,7 @@
         ]
       },
       "countries": {
-        "codes": [
-          "DE",
-          "LU"
-        ],
+        "codes": ["DE", "LU"],
         "en": "Germany and Luxembourg, other countries unknown",
         "de": "Deutschland und Luxemburg, andere Länder unbekannt"
       },
@@ -1299,17 +1181,11 @@
         "de": "Für Haushalte, deren eigenes System die Einspeisevergütung liefert."
       },
       "needs": {
-        "en": [
-          "A file, a text or a system of your own that delivers the values regularly"
-        ],
-        "de": [
-          "Eine Datei, einen Text oder ein eigenes System, das die Werte regelmäßig liefert"
-        ]
+        "en": ["A file, a text or a system of your own that delivers the values regularly"],
+        "de": ["Eine Datei, einen Text oder ein eigenes System, das die Werte regelmäßig liefert"]
       },
       "countries": {
-        "codes": [
-          "*"
-        ],
+        "codes": ["*"],
         "en": "Everywhere, no service involved",
         "de": "Überall, ohne Dienst"
       },
@@ -1346,9 +1222,7 @@
         "de": []
       },
       "countries": {
-        "codes": [
-          "*"
-        ],
+        "codes": ["*"],
         "en": "Worldwide",
         "de": "Weltweit"
       },
@@ -1385,9 +1259,7 @@
         "de": []
       },
       "countries": {
-        "codes": [
-          "DE"
-        ],
+        "codes": ["DE"],
         "en": "Germany and close to its borders",
         "de": "Deutschland und grenznahe Gebiete"
       },
@@ -1424,9 +1296,7 @@
         "de": []
       },
       "countries": {
-        "codes": [
-          "*"
-        ],
+        "codes": ["*"],
         "en": "Worldwide",
         "de": "Weltweit"
       },
@@ -1459,17 +1329,11 @@
         "de": "Für Haushalte, deren eigenes System das Wetter liefert. Ersatzdienste springen dann nicht ein."
       },
       "needs": {
-        "en": [
-          "A file, a text or a system of your own that delivers the values regularly"
-        ],
-        "de": [
-          "Eine Datei, einen Text oder ein eigenes System, das die Werte regelmäßig liefert"
-        ]
+        "en": ["A file, a text or a system of your own that delivers the values regularly"],
+        "de": ["Eine Datei, einen Text oder ein eigenes System, das die Werte regelmäßig liefert"]
       },
       "countries": {
-        "codes": [
-          "*"
-        ],
+        "codes": ["*"],
         "en": "Everywhere, no service involved",
         "de": "Überall, ohne Dienst"
       },
@@ -1512,9 +1376,7 @@
         ]
       },
       "countries": {
-        "codes": [
-          "*"
-        ],
+        "codes": ["*"],
         "en": "Everywhere, no service involved",
         "de": "Überall, ohne Dienst"
       },
@@ -1965,28 +1827,17 @@
   "importForm": {
     "note": "Import providers read a file, a text or PUT /v1/prediction/import/{provider_id} (recommended for regular updates). Without start_datetime the values start at the current run, one value per hour unless interval says otherwise.",
     "keys": {
-      "PVForecastImport": [
-        "pvforecast_ac_power [W]",
-        "pvforecast_dc_power [W]"
-      ],
-      "LoadImport": [
-        "loadforecast_power_w [W]"
-      ],
-      "ElecPriceImport": [
-        "elecprice_marketprice_wh [amount/Wh]"
-      ],
-      "FeedInTariffImport": [
-        "feed_in_tariff_wh [amount/Wh]"
-      ],
+      "PVForecastImport": ["pvforecast_ac_power [W]", "pvforecast_dc_power [W]"],
+      "LoadImport": ["loadforecast_power_w [W]"],
+      "ElecPriceImport": ["elecprice_marketprice_wh [amount/Wh]"],
+      "FeedInTariffImport": ["feed_in_tariff_wh [amount/Wh]"],
       "ElecFeeImport": [
         "elecfee_consumption_amt_wh [amount/Wh]",
         "elecfee_consumption_percent_amt [%]",
         "elecfee_feedin_amt_wh [amount/Wh]",
         "elecfee_feedin_percent_amt [%]"
       ],
-      "WeatherImport": [
-        "weather_temp_air [°C]"
-      ]
+      "WeatherImport": ["weather_temp_air [°C]"]
     }
   }
 }
