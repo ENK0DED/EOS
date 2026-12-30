@@ -1,6 +1,7 @@
 <script setup lang="ts">
 /** Settings rows, controls, parts and bars. */
 import { onMounted, shallowRef, useTemplateRef } from "vue";
+import type { Config } from "@/api";
 import AppearancePanel from "@/settings/AppearancePanel.vue";
 import BackupsPanel from "@/settings/BackupsPanel.vue";
 import AllSettings from "@/settings/AllSettings.vue";
@@ -12,6 +13,7 @@ import LocationFinder from "@/settings/LocationFinder.vue";
 import SetupTodo from "@/settings/SetupTodo.vue";
 import SetupWizard from "@/settings/SetupWizard.vue";
 import { setAt } from "@/settings/draft";
+import defaults from "@/settings/fixtures/config-default.json";
 import type { Path } from "@/settings/schema";
 import { sections, type SectionId } from "@/settings/sections";
 import type { HomeStore } from "@/state";
@@ -19,7 +21,7 @@ import HomeState from "./HomeState.vue";
 import SettingsPage from "./SettingsPage.vue";
 import Specimen from "./Specimen.vue";
 import { clickAll, fill } from "./act";
-import { config, readiness } from "./sample";
+import { config, homeAssistant, readiness } from "./sample";
 
 const household = shallowRef(
   setAt(config, ["devices", "electric_vehicles", "ev2"], { device_id: "ev2", name: "Second car" }),
@@ -71,15 +73,19 @@ const bars = {
   },
   "not saved": { pending: 0, problems: 0, refused: null },
 };
-const fresh = { ...config, pvforecast: {}, load: {}, elecprice: {} };
-const accept = async () => true;
-const short = { ...config, prediction: { ...config.prediction, hours: 12 } };
-const lastStep = useTemplateRef("lastStep");
-const result = useTemplateRef("result");
+const fresh = defaults as unknown as Config;
+const planning = {
+  ...config,
+  ems: { ...config.ems, mode: "OPTIMIZATION" },
+  weather: { ...config.weather, provider: "OpenMeteo" },
+};
+const edits = [
+  { path: ["general", "latitude"], value: 51.2 },
+  { path: ["elecprice", "provider"], value: "ElecPriceTibber" },
+  { path: ["elecprice", "tibber", "access_token"], value: "new-token" },
+];
 const finder = useTemplateRef("finder");
 onMounted(() => {
-  void clickAll(lastStep.value, ".steps li:last-child button");
-  void clickAll(result.value, ".steps li:last-child button", ".actions button:last-child");
   void fill(finder.value, "input", "Muster").then(() => clickAll(finder.value, '[type="submit"]'));
 });
 
@@ -185,40 +191,20 @@ const backups: Record<string, Partial<HomeStore>> = {
       <SettingsSaveBar :automatic="false" :save-interval="60" :disabled="false" v-bind="bar" />
     </div>
   </Specimen>
-  <Specimen component="SetupWizard" title="providers missing" source="wizard" panel>
+  <Specimen component="SetupWizard" title="suggestions of Home Assistant" source="wizard" panel>
     <SettingsPage :base="fresh"
-      ><SetupWizard
-        :config="fresh"
-        :draft="fresh"
-        :base="fresh"
-        :errors="{}"
-        :apply="accept"
-        :finish="accept"
+      ><SetupWizard :config="fresh" :home="homeAssistant" home-state="ready"
     /></SettingsPage>
   </Specimen>
-  <Specimen component="SetupWizard" title="with the readiness of the server" panel>
-    <SettingsPage :base="fresh"
-      ><SetupWizard
-        :config="fresh"
-        :draft="fresh"
-        :base="fresh"
-        :errors="{}"
-        :readiness="readiness"
-        :apply="accept"
-        :finish="accept"
-    /></SettingsPage>
+  <Specimen component="SetupWizard" title="asking Home Assistant" panel>
+    <SettingsPage :base="fresh"><SetupWizard :config="fresh" home-state="loading" /></SettingsPage>
   </Specimen>
-  <Specimen component="SetupWizard" title="readiness not known, edits open elsewhere" panel>
-    <SettingsPage :base="config"
-      ><SetupWizard
-        :config="config"
-        :draft="config"
-        :base="config"
-        :pending="[{ path: ['load', 'vrm', 'token'] }]"
-        :errors="{}"
-        readiness="failed"
-        :apply="accept"
-        :finish="accept"
+  <Specimen component="SetupWizard" title="Home Assistant does not answer" panel>
+    <SettingsPage :base="fresh"><SetupWizard :config="fresh" home-state="failed" /></SettingsPage>
+  </Specimen>
+  <Specimen component="SetupWizard" title="a step with the readiness of the server" panel>
+    <SettingsPage :base="fresh"
+      ><SetupWizard :config="fresh" :readiness="readiness" start="location"
     /></SettingsPage>
   </Specimen>
   <div class="grid items-start gap-6 lg:grid-cols-2">
@@ -234,31 +220,19 @@ const backups: Record<string, Partial<HomeStore>> = {
       </div>
     </Specimen>
   </div>
-  <Specimen component="SetupWizard" title="result after a failed check" panel>
-    <div ref="result">
-      <SettingsPage :base="short"
-        ><SetupWizard
-          :config="short"
-          :draft="short"
-          :base="short"
-          :errors="{}"
-          readiness="failed"
-          :apply="accept"
-          :finish="accept"
-      /></SettingsPage>
-    </div>
+  <Specimen component="SetupWizard" title="last step, edits to save" panel>
+    <SettingsPage :base="fresh"
+      ><SetupWizard :config="fresh" :pending="edits" start="finish"
+    /></SettingsPage>
   </Specimen>
-  <Specimen component="SetupWizard" title="last step, nothing missing" panel>
-    <div ref="lastStep">
-      <SettingsPage :base="config"
-        ><SetupWizard
-          :config="config"
-          :draft="config"
-          :base="config"
-          :errors="{}"
-          :apply="accept"
-          :finish="accept"
-      /></SettingsPage>
-    </div>
+  <Specimen component="SetupWizard" title="last step after a failed check" panel>
+    <SettingsPage :base="config"
+      ><SetupWizard :config="config" readiness="failed" saved start="finish"
+    /></SettingsPage>
+  </Specimen>
+  <Specimen component="SetupWizard" title="last step, all saved" panel>
+    <SettingsPage :base="planning"
+      ><SetupWizard :config="planning" saved start="finish"
+    /></SettingsPage>
   </Specimen>
 </template>

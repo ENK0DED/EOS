@@ -22,6 +22,8 @@ const props = defineProps<{
   path: Path;
   /** Where the setting belongs, for a list of results from several pages. */
   place?: string;
+  /** Show the control at once, for a question that wants an answer now. */
+  opened?: boolean;
 }>();
 const { t } = useI18n();
 const { text } = useCatalog();
@@ -62,7 +64,7 @@ const note = computed(() => {
 });
 const recommended = computed(() => entry.value.recommended?.value ?? null);
 
-const open = shallowRef(false);
+const open = shallowRef(props.opened);
 watch(
   target,
   (path) => {

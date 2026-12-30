@@ -19,7 +19,6 @@ import {
   pathText,
   rebase,
   setAt,
-  touches,
   writable,
   type Change,
 } from "./draft";
@@ -188,38 +187,22 @@ export function refusal(error: ApiError): "stale" | "unsent" | "unchecked" | "un
 }
 
 /**
- * Validate the selected paths together. Stop on the first unconfirmed write, and before an edit
- * whose value is no longer the one of `shown` in the answer to an earlier write.
+ * Validate all edits, then write them one after another. Stop on the first unconfirmed write, and
+ * before an edit whose value is no longer the one of `shown` in the answer to an earlier write.
  */
 export function applyEdits(
   open: readonly Change[],
-  paths: readonly Path[],
   write: Write,
   invalid: readonly InvalidJson[] = [],
   shown: Config | null = null,
 ) {
-  const selected = open.filter((change) => paths.some((path) => touches(change, path)));
-  // An atomic parent write could include edits outside this step.
-  if (
-    selected.some(
-      (change) => !paths.some((path) => path.length <= change.path.length && touches(change, path)),
-    )
-  )
-    return null;
-  if (
-    invalid.some(
-      (field) =>
-        paths.some((path) => touches(field, path)) ||
-        selected.some((write) => touches(field, write.path)),
-    )
-  )
-    return null;
-  if (selected.some((change) => problemsAt(change.path, change.value).length)) return null;
+  if (invalid.length > 0) return null;
+  if (open.some((change) => problemsAt(change.path, change.value).length)) return null;
   return Effect.gen(function* () {
     let last: Config | null = null;
     const accepted = new Set<string>();
     let failed: { path: string; error: ApiError } | null = null;
-    for (const change of selected) {
+    for (const change of open) {
       const path = pathText(change.path);
       let value = change.value;
       if (last) {

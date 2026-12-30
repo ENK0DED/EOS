@@ -1,175 +1,239 @@
 <script setup lang="ts">
-import { computed, shallowRef } from "vue";
+/**
+ * The way to the first plan. Each step only edits, like the settings pages. Nothing is written
+ * before the one save button of the page, so that every answer can still be changed at the end.
+ */
+import { computed, nextTick, shallowRef, useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
 import { HugeiconsIcon } from "@hugeicons/vue";
 import {
+  AlertCircleIcon,
   ArrowLeftIcon,
   ArrowRightIcon,
   Tick02Icon,
-  AlertCircleIcon,
 } from "@hugeicons/core-free-icons";
-import type { Config } from "@/api";
+import type { Config, HomeAssistantHome } from "@/api";
 import { Button } from "@/components/ui/button";
-import SettingsBlock from "./SettingsBlock.vue";
-import LocationFinder from "./LocationFinder.vue";
-import SetupTodo from "./SetupTodo.vue";
-import { getAt, pathText, touches, type Change } from "./draft";
-import { useCatalog } from "./catalog";
+import { useSettings } from "./context";
+import { useDescribe } from "./describe";
+import { pathText, touches, type Change } from "./draft";
 import { usePathLabel } from "./labels";
-import type { Path } from "./schema";
+import LocationFinder from "./LocationFinder.vue";
 import type { ReadinessState } from "./readiness";
-import {
-  openSteps,
-  plansAutomatically,
-  setupBlocks,
-  setupGaps,
-  steps,
-  type SetupGap,
-} from "./setup";
+import SettingRow from "./SettingRow.vue";
+import { sectionOf } from "./sections";
+import SettingsBlock from "./SettingsBlock.vue";
+import SetupFound from "./SetupFound.vue";
+import SetupTodo from "./SetupTodo.vue";
+import { openSteps, plansAutomatically, setupGaps, steps, type SetupStep } from "./setup";
 
 const props = withDefaults(
   defineProps<{
+    /** The settings in effect. */
     config: Config;
-    draft: unknown;
-    base: unknown;
-    errors: Readonly<Record<string, string>>;
-    disabled?: boolean;
-    /** All edits that are not applied yet. */
-    pending?: readonly Pick<Change, "path">[];
+    /** All edits that are not saved yet. */
+    pending?: readonly Change[];
     /** What the server still needs. Its answer counts, the rules of this page only without one. */
     readiness?: ReadinessState;
     /** The file is known to hold the settings in effect now. */
     saved?: boolean;
-    /** Writes the open changes below the paths; false when one was refused. */
-    apply: (paths: readonly Path[]) => Promise<boolean>;
-    /** Writes everything and saves the file; false when that failed or left edits open. */
-    finish: () => Promise<boolean>;
+    /** What Home Assistant knows about the home. */
+    home?: HomeAssistantHome | null;
+    homeState?: "loading" | "failed" | "absent" | "ready";
+    /** The step to begin with, else the first one with something missing. */
+    start?: SetupStep;
   }>(),
-  { readiness: "absent", pending: () => [] },
+  { readiness: "absent", pending: () => [], home: null, homeState: "absent" },
 );
-const emit = defineEmits<{ update: [path: Path, value: unknown]; recheck: [] }>();
+const emit = defineEmits<{ recheck: []; askHome: [] }>();
 const { t } = useI18n();
-const { labelOf } = useCatalog();
+const { draft, disabled, update } = useSettings();
+const describe = useDescribe();
 const pathLabel = usePathLabel();
 
-const answer = computed(() => (typeof props.readiness === "object" ? props.readiness : null));
-const gaps = computed(() => (answer.value ? [] : setupGaps(props.config)));
-const missing = computed(() => new Set(openSteps(props.config, props.readiness)));
-const firstGap = steps.findIndex((step) => missing.value.has(step.id));
-const index = shallowRef(firstGap < 0 ? 0 : firstGap);
-const current = computed(() => steps[index.value]!);
-const blocks = computed(() => setupBlocks(current.value, props.draft, props.config));
-const paths = computed(() => blocks.value.map(({ path }) => path));
-/** Open edits this step does not show and does not write, with the way to them. */
-const hidden = computed(() =>
-  props.pending
-    .filter((change) => !paths.value.some((path) => touches(change, path)))
-    .map(({ path }) => ({
-      key: pathText(path),
-      label: `${labelOf(path.slice(0, 1))}: ${pathLabel(path)}`,
-      to: {
-        name: "settings",
-        params: { section: "advanced" },
-        query: { part: path[0], path: pathText(path) },
-      },
-    })),
+const edited = computed(() => props.pending.length > 0);
+const answer = computed(() =>
+  typeof props.readiness === "object" && !edited.value ? props.readiness : null,
 );
+const gaps = computed(() => (answer.value ? [] : setupGaps(draft.value)));
+const missing = computed(() => new Set(openSteps(draft.value, props.readiness, edited.value)));
+const position = (id: SetupStep | undefined) => steps.findIndex((step) => step.id === id);
+// A home without any answer begins with the suggestions, else with what is missing.
+const first = [...missing.value];
+const index = shallowRef(
+  Math.max(0, position(props.start ?? (first.length >= 3 ? "found" : (first[0] ?? "finish")))),
+);
+const current = computed(() => steps[index.value]!);
 const last = computed(() => index.value === steps.length - 1);
+const heading = useTemplateRef("heading");
+const bar = useTemplateRef("bar");
+async function show(next: number) {
+  index.value = next;
+  await nextTick();
+  bar.value?.children[next]?.scrollIntoView({ block: "nearest", inline: "center" });
+  heading.value?.focus();
+}
+
+/** Devices have pages of their own. */
+const pages = ["car", "appliances", "heating", "inverter"] as const;
+const horizon = [
+  ["prediction", "hours"],
+  ["optimization", "horizon_hours"],
+];
+/** The two times that have to fit, only while they do not or have an edit. */
+const showsHorizon = computed(
+  () =>
+    setupGaps(draft.value).some(({ reason }) => reason === "horizon") ||
+    props.pending.some((change) => horizon.some((path) => touches(change, path))),
+);
+
+const all = shallowRef(false);
+const limit = 12;
+const answers = computed(() =>
+  props.pending.map((change) => ({
+    key: pathText(change.path),
+    label: pathLabel(change.path),
+    value:
+      change.value === undefined
+        ? t("settings.setup.removed")
+        : describe(change.path, change.value),
+    to: {
+      name: "settings",
+      params: { section: sectionOf(change.path) },
+      query: { path: pathText(change.path) },
+    },
+  })),
+);
+const shown = computed(() => (all.value ? answers.value : answers.value.slice(0, limit)));
+
 const open = computed(() =>
   Object.entries(answer.value?.areas ?? {}).flatMap(([area, texts]) =>
     texts.length > 0 ? [area] : [],
   ),
 );
 /** What the last step does not complete, with links to the settings that do. */
-const elsewhere = computed(() => open.value.filter((area) => area !== current.value.area));
-/** What the result says. It names a failed check, whatever the rules of this page find. */
+const elsewhere = computed(() => open.value.filter((area) => !steps.at(-1)!.areas.includes(area)));
 const outcome = computed(() => {
-  const unknown = !answer.value && props.readiness !== "absent";
-  const missing = gaps.value.length + open.value.length > 0;
-  if (missing) return unknown ? "unknownMissing" : "stillMissing";
-  if (unknown) return "doneUnknown";
+  if (missing.value.size + open.value.length > 0) return "stillMissing";
+  if (!answer.value && props.readiness !== "absent") return "doneUnknown";
   return plansAutomatically(props.config) ? "doneText" : "doneManual";
 });
-const done = shallowRef(false);
-const gapText = ({ reason, section }: SetupGap) =>
-  reason === "horizon"
-    ? t("settings.readiness.horizon", {
-        hours: props.config.prediction?.hours ?? 0,
-        horizon: props.config.optimization?.horizon_hours ?? 0,
-      })
-    : t(`settings.setup.gap.${reason}`, { section: t(`settings.group.${section}`) });
-
-/** Counts what the user does, so that the result of an earlier Finish does not cover it. */
-let action = 0;
-function show(position: number) {
-  action += 1;
-  index.value = position;
-  done.value = false;
-}
-function edit(path: Path, value: unknown) {
-  action += 1;
-  emit("update", path, value);
-}
-
-async function next() {
-  if (!(await props.apply(paths.value))) return;
-  if (!last.value) show(index.value + 1);
-}
-async function complete() {
-  const own = ++action;
-  if ((await props.finish()) && own === action) done.value = true;
-}
 </script>
 
 <template>
   <div class="wizard">
-    <ol class="steps" :aria-label="t('settings.setup.progress')">
+    <ol ref="bar" class="steps" :aria-label="t('settings.setup.progress')">
       <li
-        v-for="(step, position) in steps"
+        v-for="(step, number) in steps"
         :key="step.id"
-        :aria-current="position === index ? 'step' : undefined"
+        :aria-current="number === index ? 'step' : undefined"
         :data-missing="missing.has(step.id) || undefined"
       >
-        <Button variant="ghost" size="pill" :disabled="disabled" @click="show(position)">
+        <Button
+          variant="ghost"
+          size="pill"
+          class="gap-1.5 px-2"
+          :disabled="disabled"
+          @click="show(number)"
+        >
           <span class="number">
             <HugeiconsIcon
+              v-if="missing.has(step.id)"
               :icon="AlertCircleIcon"
               :stroke-width="2"
               aria-hidden="true"
-              v-if="missing.has(step.id)"
             />
-            <template v-else>{{ position + 1 }}</template>
+            <template v-else>{{ number + 1 }}</template>
           </span>
-          <span>{{ t(`settings.setup.${step.id}`) }}</span>
+          <span>{{ t(`settings.setup.short.${step.id}`) }}</span>
           <span v-if="missing.has(step.id)" class="sr-only">{{ t("settings.setup.missing") }}</span>
         </Button>
       </li>
     </ol>
 
-    <div v-if="done" class="done" role="status">
-      <HugeiconsIcon :icon="Tick02Icon" :stroke-width="2" aria-hidden="true" />
-      <div>
-        <h2>{{ t(`settings.setup.${saved ? "doneTitle" : "doneOnly"}`) }}</h2>
-        <p class="muted">{{ t(`settings.setup.${outcome}`) }}</p>
-      </div>
-      <Button
-        v-if="readiness === 'failed'"
-        variant="outline"
-        class="col-start-2 justify-self-start"
-        :disabled="disabled"
-        @click="emit('recheck')"
-        >{{ t("ui.retry") }}</Button
-      >
-      <RouterLink :to="{ name: 'overview' }" class="link">{{
-        t("settings.setup.toOverview")
-      }}</RouterLink>
-      <SetupTodo v-if="answer && open.length" :readiness="answer" :areas="open" linked />
-    </div>
+    <SetupFound
+      v-if="current.id === 'found'"
+      :home="home"
+      :state="homeState"
+      @next="show(index + 1)"
+      @retry="emit('askHome')"
+    />
 
     <template v-else>
       <div class="intro">
-        <h2>{{ t(`settings.setup.${current.id}`) }}</h2>
-        <p class="muted">{{ t(`settings.setup.${current.id}Hint`) }}</p>
+        <h2 ref="heading" tabindex="-1">{{ t(`settings.setup.step.${current.id}`) }}</h2>
+        <p class="muted">{{ t(`settings.setup.hint.${current.id}`) }}</p>
+        <SetupTodo v-if="answer" :readiness="answer" :areas="current.areas" />
+        <div v-else-if="gaps.some((gap) => gap.step === current.id)" class="callout mt-1">
+          <p class="font-semibold">{{ t("settings.setup.gaps") }}</p>
+          <ul>
+            <template v-for="gap in gaps" :key="gap.reason"
+              ><li v-if="gap.step === current.id">
+                {{ t(`settings.setup.gap.${gap.reason}`) }}
+              </li></template
+            >
+          </ul>
+        </div>
+      </div>
+
+      <LocationFinder
+        v-if="current.id === 'location'"
+        :home-assistant="readiness !== 'loading' && readiness !== 'absent'"
+        :disabled="disabled"
+        @update="update"
+      />
+      <SettingsBlock v-for="block in current.blocks" :key="block.path.join('/')" :block="block" />
+      <p v-if="current.id === 'devices'" class="pages">
+        {{ t("settings.setup.more") }}
+        <RouterLink
+          v-for="page in pages"
+          :key="page"
+          :to="{ name: 'settings', params: { section: page } }"
+          class="link"
+          >{{ t(`settings.section.${page}`) }}</RouterLink
+        >
+      </p>
+
+      <template v-if="last">
+        <SettingRow :path="['ems', 'mode']" opened />
+        <div v-if="showsHorizon">
+          <SettingRow v-for="path in horizon" :key="path[0]" :path="path" />
+        </div>
+        <p class="notice">{{ t("settings.setup.plansOnly") }}</p>
+
+        <section v-if="edited" class="grid gap-2">
+          <h3>{{ t("settings.setup.changes") }}</h3>
+          <dl class="answers">
+            <div v-for="item in shown" :key="item.key">
+              <dt>
+                <RouterLink :to="item.to" class="underline">{{ item.label }}</RouterLink>
+              </dt>
+              <dd>{{ item.value }}</dd>
+            </div>
+          </dl>
+          <Button
+            v-if="answers.length > shown.length"
+            variant="ghost"
+            class="justify-self-start"
+            @click="all = true"
+            >{{ t("settings.setup.moreChanges", { n: answers.length - shown.length }) }}</Button
+          >
+          <p class="muted">{{ t("settings.setup.saveBelow") }}</p>
+        </section>
+        <div v-else class="done" role="status" :data-open="outcome === 'stillMissing' || undefined">
+          <HugeiconsIcon
+            :icon="outcome === 'stillMissing' ? AlertCircleIcon : Tick02Icon"
+            :stroke-width="2"
+            aria-hidden="true"
+          />
+          <div class="grid gap-1.5">
+            <h3 v-if="saved">{{ t("settings.setup.nothingOpen") }}</h3>
+            <p class="muted">{{ t(`settings.setup.${outcome}`) }}</p>
+            <RouterLink v-if="outcome !== 'stillMissing'" :to="{ name: 'overview' }" class="link">{{
+              t("settings.setup.toOverview")
+            }}</RouterLink>
+          </div>
+        </div>
         <div v-if="readiness === 'failed'" class="line flex-wrap gap-3">
           <p class="muted min-w-0 flex-1 basis-64" role="status">
             {{ t("settings.setup.unknown") }}
@@ -178,58 +242,22 @@ async function complete() {
             t("ui.retry")
           }}</Button>
         </div>
-        <SetupTodo v-if="answer" :readiness="answer" :areas="[current.area]" />
-        <ul v-else-if="gaps.some((gap) => gap.step === current.id)" class="callout mt-1">
-          <li
-            v-for="gap in gaps.filter((item) => item.step === current.id)"
-            :key="gap.section + gap.reason"
-          >
-            {{ gapText(gap) }}
-          </li>
-        </ul>
-        <p v-if="!answer && current.id === 'planning' && !plansAutomatically(config)" class="muted">
-          {{ t("settings.setup.manual") }}
-        </p>
-      </div>
-      <LocationFinder
-        v-if="current.id === 'location'"
-        :home-assistant="readiness !== 'loading' && readiness !== 'absent'"
-        :disabled="disabled"
-        @update="edit"
-      />
-      <SettingsBlock v-for="block in blocks" :key="block.path.join('/')" :block="block" />
-      <section v-if="last && answer && elsewhere.length" class="grid gap-3">
-        <h3 class="text-base font-semibold">{{ t("settings.setup.elsewhere") }}</h3>
-        <SetupTodo :readiness="answer" :areas="elsewhere" linked />
-      </section>
-      <p v-if="hidden.length" class="muted">
-        {{ t("settings.setup.openElsewhere") }}
-        <template v-for="({ key, label, to }, position) in hidden" :key="key"
-          >{{ position ? ", " : ""
-          }}<RouterLink :to="to" class="underline">{{ label }}</RouterLink></template
-        >
-      </p>
-      <p v-if="last" class="muted">{{ t("settings.setup.finishHint") }}</p>
+        <section v-if="answer && elsewhere.length" class="grid gap-3">
+          <h3>{{ t("settings.setup.elsewhere") }}</h3>
+          <SetupTodo :readiness="answer" :areas="elsewhere" linked />
+        </section>
+      </template>
+
       <div class="actions">
-        <Button
-          v-if="index > 0"
-          variant="ghost"
-          size="lg"
-          :disabled="disabled"
-          @click="show(index - 1)"
+        <Button variant="ghost" size="lg" :disabled="disabled" @click="show(index - 1)"
           ><HugeiconsIcon :icon="ArrowLeftIcon" :stroke-width="2" aria-hidden="true" />{{
             t("settings.setup.back")
           }}</Button
         >
-        <Button v-if="!last" size="lg" :disabled="disabled" @click="next"
+        <Button v-if="!last" size="lg" :disabled="disabled" @click="show(index + 1)"
           >{{ t("settings.setup.next")
           }}<HugeiconsIcon :icon="ArrowRightIcon" :stroke-width="2" aria-hidden="true"
         /></Button>
-        <Button v-else size="lg" :disabled="disabled" @click="complete"
-          ><HugeiconsIcon :icon="Tick02Icon" :stroke-width="2" aria-hidden="true" />{{
-            t("settings.setup.finish")
-          }}</Button
-        >
       </div>
     </template>
   </div>
@@ -245,7 +273,8 @@ async function complete() {
   /* Holds the hidden text of the steps, which would otherwise widen the page. */
   position: relative;
   display: flex;
-  gap: 6px;
+  justify-content: space-between;
+  gap: 2px;
   list-style: none;
   padding: 0;
   margin: 0;
@@ -286,7 +315,7 @@ async function complete() {
 }
 .actions {
   display: flex;
-  justify-content: flex-end;
+  justify-content: space-between;
   flex-wrap: wrap;
   gap: 8px;
 }
@@ -296,6 +325,31 @@ async function complete() {
   gap: 12px 16px;
   align-items: start;
 }
+h3 {
+  font-size: 16px;
+  font-weight: 650;
+}
+.pages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+.answers {
+  display: grid;
+  margin: 0;
+}
+.answers > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 4px 16px;
+  padding: 10px 0;
+  border-top: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+.answers dd {
+  margin: 0;
+  font-weight: 620;
+}
 .done > svg {
   width: 32px;
   height: 32px;
@@ -304,8 +358,11 @@ async function complete() {
   color: var(--good);
   background: color-mix(in srgb, var(--good) 14%, var(--card));
 }
+.done[data-open] > svg {
+  color: var(--sun);
+  background: color-mix(in srgb, var(--sun) 16%, var(--card));
+}
 .link {
-  grid-column: 2;
   color: var(--primary);
   font-weight: 620;
 }

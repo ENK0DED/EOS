@@ -1,40 +1,50 @@
-/** Identify the providers and solar planes required for first-run planning. */
-import { Array as Arr } from "effect";
+/** Find out what a first plan needs, and lead through it in steps. */
 import type { Config } from "@/api";
-import { deepEqual, getAt } from "./draft";
+import { getAt } from "./draft";
 import type { ReadinessState } from "./readiness";
-import type { Block } from "./sections";
-import { usesPlanes, type Path } from "./schema";
+import { usesPlanes } from "./schema";
+import { hasGap, sections, type Block, type SectionId } from "./sections";
 
-/** The forecasts without which a planning run fails. A missing feed-in tariff counts as 0. */
-const forecastSections = ["pvforecast", "load", "elecprice"] as const;
-export type ForecastSection = (typeof forecastSections)[number];
-
-export type SetupStep = "location" | "solar" | "weather" | "load" | "prices" | "planning";
+export type SetupStep = "found" | "location" | "solar" | "devices" | "prices" | "load" | "finish";
 
 const settings = (path: string): Block => ({ kind: "settings", path: path.split("/") });
 const provider = (path: string): Block => ({ kind: "provider", path: [path] });
 
-/** The steps with the area of the server's readiness that each one completes. */
-export const steps: readonly { id: SetupStep; area: string; blocks: readonly Block[] }[] = [
-  { id: "location", area: "location", blocks: [settings("general")] },
+/** The steps with the areas of the server's readiness that each one completes. */
+export const steps: readonly {
+  id: SetupStep;
+  areas: readonly string[];
+  /** The page whose missing answers count for the step. */
+  page?: SectionId;
+  blocks: readonly Block[];
+}[] = [
+  { id: "found", areas: [], blocks: [] },
+  {
+    id: "location",
+    areas: ["location", "weather"],
+    page: "location",
+    blocks: [settings("general"), provider("weather")],
+  },
   {
     id: "solar",
-    area: "pv",
-    blocks: [provider("pvforecast"), { kind: "planes", path: ["pvforecast", "planes"] }],
+    areas: ["pv"],
+    page: "solar",
+    blocks: [{ kind: "planes", path: ["pvforecast", "planes"] }, provider("pvforecast")],
   },
-  { id: "weather", area: "weather", blocks: [provider("weather")] },
-  { id: "load", area: "load", blocks: [provider("load")] },
+  {
+    id: "devices",
+    areas: ["devices"],
+    page: "battery",
+    blocks: [{ kind: "entries", path: ["devices", "batteries"] }],
+  },
   {
     id: "prices",
-    area: "prices",
-    blocks: [provider("elecprice"), provider("feedintariff"), provider("elecfee")],
+    areas: ["prices"],
+    page: "prices",
+    blocks: [provider("elecprice"), provider("elecfee"), provider("feedintariff")],
   },
-  {
-    id: "planning",
-    area: "horizon",
-    blocks: [settings("ems"), settings("prediction"), settings("optimization")],
-  },
+  { id: "load", areas: ["load"], page: "consumption", blocks: [provider("load")] },
+  { id: "finish", areas: ["horizon"], blocks: [] },
 ];
 
 /** Whether the forecasts end before the plan does, so that every run fails. */
@@ -45,77 +55,69 @@ const horizonTooLong = (config: unknown): boolean => {
   );
 };
 
-/**
- * The parts of a step. What only some homes have to complete is left to the full settings page
- * otherwise: the planes of an inactive provider, fees nobody chose and horizons that fit. A part
- * with an edit stays, so that the edit can be seen and changed until it is applied.
- */
-export function setupBlocks(step: (typeof steps)[number], draft: unknown, config: unknown = draft) {
-  const forecast = getAt(draft, ["pvforecast", "provider"]);
-  const edited = (path: Path) =>
-    !deepEqual(getAt(draft, path) ?? null, getAt(config, path) ?? null);
-  return step.blocks.filter(({ kind, path }) => {
-    if (kind === "planes")
-      return (typeof forecast === "string" && usesPlanes(forecast)) || edited(path);
-    if (path[0] === "elecfee") return !!getAt(draft, ["elecfee", "provider"]) || edited(path);
-    if (path[0] === "prediction" || path[0] === "optimization")
-      return horizonTooLong(config) || edited(path);
-    return true;
-  });
+export interface SetupGap {
+  step: SetupStep;
+  /** The key of the text and, for a source, the part of the configuration. */
+  reason: "location" | "weather" | "pvforecast" | "planes" | "load" | "elecprice" | "horizon";
 }
 
-export type SetupGap =
-  | { step: "solar" | "load" | "prices"; reason: "provider"; section: ForecastSection }
-  | { step: "solar"; reason: "planes"; section: "pvforecast" }
-  | { step: "planning"; reason: "horizon"; section: "optimization" };
-
-type Section = { provider?: unknown; planes?: unknown } | null | undefined;
-
-const sectionOf = (config: Config, key: ForecastSection): Section =>
-  (config as Record<string, unknown>)[key] as Section;
-
-const stepOf: Record<ForecastSection, "solar" | "load" | "prices"> = {
-  pvforecast: "solar",
-  load: "load",
-  elecprice: "prices",
-};
-
-/** What keeps EOS from planning, in the order of the set-up. */
-export function setupGaps(config: Config): SetupGap[] {
-  const sources = Arr.flatMap(forecastSections, (key): SetupGap[] => {
-    const section = sectionOf(config, key);
-    const provider = section?.provider;
-    if (typeof provider !== "string" || provider === "") {
-      return [{ step: stepOf[key], reason: "provider", section: key }];
-    }
-    const planes = section?.planes;
-    if (
-      key === "pvforecast" &&
-      usesPlanes(provider) &&
-      // The site at PVNode can describe the panels.
-      !(provider === "PVForecastPVNode" && getAt(section, ["pvnode", "site_id"])) &&
-      !(Array.isArray(planes) && planes.length > 0)
-    ) {
-      return [{ step: "solar", reason: "planes", section: "pvforecast" }];
-    }
-    return [];
-  });
-  return horizonTooLong(config)
-    ? [...sources, { step: "planning", reason: "horizon", section: "optimization" }]
-    : sources;
+/** What keeps Wattwerk from planning, in the order of the set-up. */
+export function setupGaps(config: unknown): SetupGap[] {
+  const source = (section: string) => {
+    const chosen = getAt(config, [section, "provider"]);
+    return typeof chosen === "string" && chosen !== "" ? chosen : null;
+  };
+  const gaps: SetupGap[] = [];
+  const located = ["latitude", "longitude"].every(
+    (key) => typeof getAt(config, ["general", key]) === "number",
+  );
+  if (!located) gaps.push({ step: "location", reason: "location" });
+  if (!source("weather")) gaps.push({ step: "location", reason: "weather" });
+  const solar = source("pvforecast");
+  const planes = getAt(config, ["pvforecast", "planes"]);
+  if (!solar) gaps.push({ step: "solar", reason: "pvforecast" });
+  else if (
+    usesPlanes(solar) &&
+    // The site at PVNode can describe the panels.
+    !(solar === "PVForecastPVNode" && getAt(config, ["pvforecast", "pvnode", "site_id"])) &&
+    !(Array.isArray(planes) && planes.length > 0)
+  )
+    gaps.push({ step: "solar", reason: "planes" });
+  if (!source("elecprice")) gaps.push({ step: "prices", reason: "elecprice" });
+  if (!source("load")) gaps.push({ step: "load", reason: "load" });
+  if (horizonTooLong(config)) gaps.push({ step: "finish", reason: "horizon" });
+  return gaps;
 }
 
 /** Whether the first-run set-up has to be shown: a forecast every run needs has no source. */
 export const needsSetup = (config: Config): boolean =>
-  setupGaps(config).some(({ reason }) => reason !== "horizon");
+  setupGaps(config).some(
+    ({ reason }) => reason !== "horizon" && reason !== "weather" && reason !== "location",
+  );
 
-/** The steps with something missing: as the server says, else as far as this page can tell. */
-export function openSteps(config: Config, readiness: ReadinessState): SetupStep[] {
-  if (typeof readiness === "object")
-    return steps.filter(({ area }) => readiness.areas[area]?.length).map(({ id }) => id);
-  const gaps = setupGaps(config);
-  return steps.filter(({ id }) => gaps.some(({ step }) => step === id)).map(({ id }) => id);
+/**
+ * The steps with something missing.
+ *
+ * @param draft - The settings with the open edits. The server's answer is about those in effect,
+ *   so it counts only while nothing is edited.
+ */
+export function openSteps(
+  draft: unknown,
+  readiness: ReadinessState,
+  edited: boolean = false,
+): SetupStep[] {
+  const gaps = setupGaps(draft);
+  const server = typeof readiness === "object" && !edited ? readiness.areas : null;
+  return steps
+    .filter(
+      ({ id, areas, page }) =>
+        (server
+          ? areas.some((area) => server[area]?.length)
+          : gaps.some(({ step }) => step === id)) ||
+        sections.some((section) => section.id === page && hasGap(section, draft)),
+    )
+    .map(({ id }) => id);
 }
 
-/** Whether EOS plans by itself; `PREDICTION` only updates forecasts, `DISABLED` does nothing. */
+/** Whether Wattwerk plans by itself; `PREDICTION` only updates forecasts, `DISABLED` does nothing. */
 export const plansAutomatically = (config: Config): boolean => config.ems?.mode === "OPTIMIZATION";

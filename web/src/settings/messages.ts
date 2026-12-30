@@ -3,6 +3,7 @@
 import { pick, type Copy, type Pair } from "./copy";
 import { page } from "./pagemessages";
 import type { SectionId } from "./sections";
+import { setupCopy } from "./setupmessages";
 
 const section: Record<SectionId, Pair> = {
   setup: ["Set-up", "Einrichtung"],
@@ -509,8 +510,8 @@ const settings: Copy = {
   group,
   status: {
     pending: [
-      "{n} change not applied | {n} changes not applied",
-      "{n} Änderung nicht übernommen | {n} Änderungen nicht übernommen",
+      "{n} change not saved | {n} changes not saved",
+      "{n} Änderung nicht gespeichert | {n} Änderungen nicht gespeichert",
     ],
     automatic: ["In effect, saved automatically", "Aktiv, wird automatisch gespeichert"],
     unsaved: ["In effect, not saved", "Aktiv, nicht gespeichert"],
@@ -521,10 +522,10 @@ const settings: Copy = {
   changesRegion: ["Changes", "Änderungen"],
   changed: ["Changed", "Geändert"],
   pending: [
-    "{n} change not applied yet. | {n} changes not applied yet.",
-    "{n} Änderung noch nicht übernommen. | {n} Änderungen noch nicht übernommen.",
+    "{n} change not saved yet. | {n} changes not saved yet.",
+    "{n} Änderung noch nicht gespeichert. | {n} Änderungen noch nicht gespeichert.",
   ],
-  refused: ["Not applied: {path}: {message}", "Nicht übernommen: {path}: {message}"],
+  refused: ["Not saved: {path}: {message}", "Nicht gespeichert: {path}: {message}"],
   fixFirst: [
     "Correct {n} value first. | Correct {n} values first.",
     "Korrigiere zuerst {n} Wert. | Korrigiere zuerst {n} Werte.",
@@ -554,7 +555,7 @@ const settings: Copy = {
     "Änderungen sind nicht gespeichert. Ein Neustart verwirft sie.",
   ],
   applyFirst: [
-    "Apply or discard the {n} open change first. | Apply or discard the {n} open changes first.",
+    "Save or discard the {n} open change first. | Save or discard the {n} open changes first.",
     "Übernimm oder verwirf zuerst die {n} offene Änderung. | Übernimm oder verwirf zuerst die {n} offenen Änderungen.",
   ],
   discard: ["Discard", "Verwerfen"],
@@ -615,13 +616,13 @@ const settings: Copy = {
   save: ["Save", "Speichern"],
   discardTitle: ["Discard changes?", "Änderungen verwerfen?"],
   discardText: [
-    "The {n} change you have not applied is lost. | The {n} changes you have not applied are lost.",
-    "Die {n} nicht übernommene Änderung geht verloren. | Die {n} nicht übernommenen Änderungen gehen verloren.",
+    "The {n} change you have not saved is lost. | The {n} changes you have not saved are lost.",
+    "Die {n} nicht gespeicherte Änderung geht verloren. | Die {n} nicht gespeicherten Änderungen gehen verloren.",
   ],
   leaveTitle: ["Leave the settings?", "Einstellungen verlassen?"],
   leaveText: [
-    "You have {n} change that is not applied. Leaving discards it. | You have {n} changes that are not applied. Leaving discards them.",
-    "Du hast {n} nicht übernommene Änderung. Beim Verlassen geht sie verloren. | Du hast {n} nicht übernommene Änderungen. Beim Verlassen gehen sie verloren.",
+    "You have {n} change that is not saved. Leaving discards it. | You have {n} changes that are not saved. Leaving discards them.",
+    "Du hast {n} nicht gespeicherte Änderung. Beim Verlassen geht sie verloren. | Du hast {n} nicht gespeicherte Änderungen. Beim Verlassen gehen sie verloren.",
   ],
   leave: ["Discard and leave", "Verwerfen und verlassen"],
   provider: ["Provider", "Anbieter"],
@@ -652,8 +653,8 @@ const settings: Copy = {
       "Der gespeicherte Wert bleibt verborgen und unverändert. Gib einen neuen Wert ein, um ihn zu ersetzen.",
     ],
     pending: [
-      "Your change is not applied yet. Until then the stored value counts.",
-      "Deine Änderung ist noch nicht übernommen. Bis dahin gilt der gespeicherte Wert.",
+      "Your change is not saved yet. Until then the stored value counts.",
+      "Deine Änderung ist noch nicht gespeichert. Bis dahin gilt der gespeicherte Wert.",
     ],
   },
   entry: {
@@ -851,87 +852,7 @@ const settings: Copy = {
     choice: ["Choose one of the options.", "Wähle eine der Möglichkeiten."],
     json: ["This is not valid JSON.", "Das ist kein gültiges JSON."],
   },
-  setup: {
-    progress: ["Set-up steps", "Schritte der Einrichtung"],
-    location: ["Location", "Standort"],
-    locationHint: [
-      "Enter the position of your home. Solar and weather forecasts are computed for it.",
-      "Gib die Lage deines Zuhauses ein. Solar- und Wetterprognosen werden dafür berechnet.",
-    ],
-    weather: ["Weather", "Wetter"],
-    weatherHint: [
-      "Choose where the weather forecast comes from. Solar and heating forecasts can use it.",
-      "Wähle die Quelle der Wetterprognose. Solar- und Heizprognosen können sie nutzen.",
-    ],
-    solar: ["Solar", "Solar"],
-    solarHint: [
-      "Choose where the solar forecast comes from. Most providers need your panels.",
-      "Wähle die Quelle der Solarprognose. Die meisten Anbieter brauchen deine Module.",
-    ],
-    load: ["Consumption", "Verbrauch"],
-    loadHint: [
-      "Choose how Wattwerk estimates the consumption of your home.",
-      "Wähle, wie Wattwerk den Verbrauch deines Haushalts schätzt.",
-    ],
-    prices: ["Prices", "Preise"],
-    pricesHint: [
-      "Choose the source of the grid price and of the feed-in tariff.",
-      "Wähle die Quelle für Strompreis und Einspeisetarif.",
-    ],
-    planning: ["Planning", "Planung"],
-    planningHint: [
-      "Let Wattwerk plan by itself at a fixed interval, or only when you ask.",
-      "Lass Wattwerk in festen Abständen selbst planen oder nur auf Anforderung.",
-    ],
-    missing: ["Needed for planning", "Für die Planung nötig"],
-    elsewhere: ["Also still open", "Außerdem noch offen"],
-    gap: {
-      provider: ["Choose a provider for the {section}.", "Wähle einen Anbieter für {section}."],
-      planes: ["Add at least one solar panel surface.", "Füge mindestens eine Modulfläche hinzu."],
-    },
-    manual: [
-      "Without automatic planning, Wattwerk plans only when you start a run.",
-      "Ohne automatische Planung plant Wattwerk nur, wenn du eine Planung startest.",
-    ],
-    back: ["Back", "Zurück"],
-    next: ["Apply and continue", "Übernehmen und weiter"],
-    finishHint: [
-      "The final save includes all pending edits, even those made outside setup.",
-      "Beim letzten Schritt werden auch ausstehende Änderungen außerhalb der Einrichtung gespeichert.",
-    ],
-    finish: ["Apply and save all changes", "Alles übernehmen und speichern"],
-    doneTitle: ["Settings saved", "Einstellungen gespeichert"],
-    doneOnly: ["Set-up completed", "Einrichtung abgeschlossen"],
-    doneText: [
-      "Wattwerk has what it needs to plan. The first plan appears on the overview.",
-      "Wattwerk hat alles für die Planung. Der erste Plan erscheint in der Übersicht.",
-    ],
-    doneManual: [
-      "Wattwerk has what it needs. It plans only when you start a run.",
-      "Wattwerk hat alles Nötige. Es plant nur, wenn du eine Planung startest.",
-    ],
-    doneUnknown: [
-      "Wattwerk could not check whether settings needed for planning are missing.",
-      "Wattwerk konnte nicht prüfen, ob für die Planung nötige Angaben fehlen.",
-    ],
-    openElsewhere: [
-      "Not part of this step and not applied yet:",
-      "Nicht Teil dieses Schritts und noch nicht übernommen:",
-    ],
-    unknownMissing: [
-      "Wattwerk could not check everything, but some settings needed for planning are still missing.",
-      "Wattwerk konnte nicht alles prüfen, aber einige für die Planung nötige Angaben fehlen noch.",
-    ],
-    unknown: [
-      "Wattwerk could not check what is still missing.",
-      "Wattwerk konnte nicht prüfen, was noch fehlt.",
-    ],
-    stillMissing: [
-      "Some settings needed for planning are still missing.",
-      "Einige für die Planung nötige Angaben fehlen noch.",
-    ],
-    toOverview: ["Go to the overview", "Zur Übersicht"],
-  },
+  setup: setupCopy,
   file: {
     title: ["Configuration file", "Konfigurationsdatei"],
     hint: [

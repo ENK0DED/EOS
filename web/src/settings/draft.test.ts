@@ -128,10 +128,10 @@ describe("rebase", () => {
   });
 });
 
-it("keeps all edits when the first selected write fails", async () => {
+it("keeps all edits when the first write fails", async () => {
   const changes = ["latitude", "longitude"].map((key) => ({ path: ["general", key], value: 11 }));
   const result = await Effect.runPromise(
-    applyEdits(changes, [["general", "longitude"]], (path) =>
+    applyEdits(changes, (path) =>
       Effect.fail(new NetworkError({ method: "PUT", url: path, status: 0, message: "lost reply" })),
     )!,
   );
@@ -140,7 +140,7 @@ it("keeps all edits when the first selected write fails", async () => {
     accepted: new Set(),
     remaining: changes,
     failed: {
-      path: "general/longitude",
+      path: "general/latitude",
       error: expect.objectContaining({ message: "lost reply" }),
     },
   });
@@ -159,7 +159,7 @@ it("retries only unconfirmed paths after a partial settings apply", async () => 
       );
     return Effect.succeed(server);
   };
-  const partial = await Effect.runPromise(applyEdits(changes, [[]], send)!);
+  const partial = await Effect.runPromise(applyEdits(changes, send)!);
   expect(partial.last).toBe(server);
   expect(partial.accepted).toEqual(new Set(["general/latitude"]));
   expect(partial.failed?.path).toBe("general/longitude");
@@ -167,7 +167,7 @@ it("retries only unconfirmed paths after a partial settings apply", async () => 
   const { base, draft } = acceptServer(server, partial.remaining);
   expect(base.prediction.price_lookback_days).toBe(35);
   expect(draft.prediction?.price_lookback_days).toBe(45);
-  const retry = await Effect.runPromise(applyEdits(partial.remaining, [[]], send)!);
+  const retry = await Effect.runPromise(applyEdits(partial.remaining, send)!);
   expect(retry.failed).toBeNull();
   expect(retry.remaining).toEqual([]);
   expect(calls).toEqual([
@@ -178,13 +178,13 @@ it("retries only unconfirmed paths after a partial settings apply", async () => 
   ]);
 });
 
-it("validates the whole selection before constructing any write", () => {
+it("validates all edits before constructing any write", () => {
   const edits = [
     { path: ["general", "latitude"], value: 51 },
     { path: ["prediction", "price_lookback_days"], value: 366 },
   ];
   expect(
-    applyEdits(edits, [[]], () => {
+    applyEdits(edits, () => {
       throw new Error("unexpected write");
     }),
   ).toBeNull();
@@ -203,7 +203,6 @@ it.each([
       { path: ["general", "latitude"], value: 51 },
       { path: path.split("/"), value },
     ],
-    [[]],
     (key) => {
       calls.push(key);
       return Effect.succeed(Schema.decodeUnknownSync(Config)(fresh));
@@ -228,7 +227,6 @@ it("checks the selected heating distribution before sending unrelated changes", 
         { path: ["general", "latitude"], value: 51 },
         { path: ["thermal", "zones", "living", "distribution"], value },
       ],
-      [[]],
       () => {
         throw new Error("unexpected write");
       },
@@ -249,7 +247,6 @@ it("distinguishes a nullable list from nullable list members in JSON fields", ()
         { path: ["general", "latitude"], value: 51 },
         { path: path.split("/"), value },
       ],
-      [[]],
       () => {
         throw new Error("unexpected write");
       },
@@ -262,22 +259,12 @@ it("distinguishes a nullable list from nullable list members in JSON fields", ()
   expect(prepare(windows, [])).not.toBeNull();
 });
 
-it("never expands a step selection into an atomic parent write", () => {
-  const edits = [{ path: ["general"], value: { latitude: 51, config_save_interval_sec: 900 } }];
-  expect(
-    applyEdits(edits, [["general", "latitude"]], () => {
-      throw new Error("unexpected write");
-    }),
-  ).toBeNull();
-});
-
-it("blocks malformed JSON through parent writes and permits unrelated selections", () => {
+it("writes nothing while a text is no valid JSON", () => {
   const invalid = [{ path: ["devices", "items", "0", "options"], text: "{" }];
   const write = () => Effect.succeed(Schema.decodeUnknownSync(Config)(configured));
-  const edits = [{ path: ["devices", "items"], value: [] }];
-  expect(applyEdits([], [["devices"]], write, invalid)).toBeNull();
-  expect(applyEdits(edits, [["devices", "items", "1"]], write, invalid)).toBeNull();
-  expect(applyEdits(edits, [["general"]], write, invalid)).not.toBeNull();
+  const edits = [{ path: ["general", "latitude"], value: 51 }];
+  expect(applyEdits(edits, write, invalid)).toBeNull();
+  expect(applyEdits(edits, write)).not.toBeNull();
 });
 
 describe("pending map removals", () => {
@@ -304,7 +291,7 @@ describe("pending map removals", () => {
     const server = edit(configured, "general/latitude", 49) as Config;
     const writes = changes(root, configured, edit(draft, "general/latitude", 49));
     const result = await Effect.runPromise(
-      applyEdits(writes, [[]], (key) =>
+      applyEdits(writes, (key) =>
         key === "general/latitude"
           ? Effect.succeed(server)
           : Effect.fail(
@@ -327,7 +314,7 @@ describe("pending map removals", () => {
   it("stops before deleting an entry changed in the previous write's reply", async () => {
     const server = edit(configured, "devices/batteries/bat2/max_soc_percentage", 81) as Config;
     const edits = changes(root, configured, edit(draft, "general/latitude", 49));
-    const result = await Effect.runPromise(applyEdits(edits, [[]], () => Effect.succeed(server))!);
+    const result = await Effect.runPromise(applyEdits(edits, () => Effect.succeed(server))!);
     expect([...result.accepted]).toEqual(["general/latitude"]);
     expect(acceptServer(server, result.remaining).conflicts).toEqual([[...path, "bat2"]]);
   });
@@ -511,7 +498,7 @@ describe("values that changed on the server", () => {
       sent.push(path);
       return Effect.succeed(server);
     };
-    const result = await Effect.runPromise(applyEdits(edits, [[]], write, [], shown.base)!);
+    const result = await Effect.runPromise(applyEdits(edits, write, [], shown.base)!);
     expect(sent).toEqual(["general/latitude"]);
     const next = acceptServer(server, result.remaining, { ...shown, draft: draft as Config });
     expect(next.changed).toEqual([["devices", "batteries", "bat1", "max_soc_percentage"]]);

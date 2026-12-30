@@ -24,6 +24,7 @@ import {
   sameSettings,
   type ApiError,
   type Config,
+  type HomeAssistantHome,
 } from "@/api";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -52,17 +53,10 @@ import {
 import { provideSettings } from "./context";
 import { problemsAt, rootNode, type Path } from "./schema";
 import { containsSecret } from "./secrets";
+import { rememberNames } from "./entities";
 import { usePathLabel } from "./labels";
 import { areaSections, type ReadinessState } from "./readiness";
-import {
-  blockRows,
-  changesIn,
-  changesOf,
-  hasGap,
-  sectionOfRoute,
-  sections,
-  type SectionId,
-} from "./sections";
+import { blockRows, changesOf, hasGap, sectionOfRoute, sections, type SectionId } from "./sections";
 import { needsSetup, openSteps } from "./setup";
 
 const { t } = useI18n();
@@ -104,6 +98,22 @@ const root = rootNode();
 const open = computed<Change[]>(() =>
   base.value && draft.value ? changes(root, base.value, draft.value) : [],
 );
+
+/** What Home Assistant knows, for the suggestions of the set-up. */
+const home = shallowRef<HomeAssistantHome | null>(null);
+const homeState = shallowRef<"loading" | "failed" | "absent" | "ready">("loading");
+async function askHome() {
+  homeState.value = "loading";
+  try {
+    home.value = await read(api.homeAssistantHome());
+    rememberNames(home.value.entities);
+    homeState.value = "ready";
+  } catch (error) {
+    // Without Home Assistant or with an older server there is nothing to try again.
+    const none = isApiError(error) && (isNotFound(error) || error.status === 503);
+    homeState.value = none ? "absent" : "failed";
+  }
+}
 
 const jsonDrafts = createJsonDrafts();
 const invalid = computed(jsonDrafts.entries);
@@ -178,6 +188,13 @@ const initialSection = config.value && needsSetup(config.value) ? "setup" : "loc
 const section = computed<SectionId>(
   () => sectionOfRoute(route.params.section, route.query.path) ?? initialSection,
 );
+watch(
+  section,
+  (id) => {
+    if (id === "setup" && homeState.value !== "ready") void askHome();
+  },
+  { immediate: true },
+);
 const current = computed(() => sections.find((item) => item.id === section.value)!);
 /** Sources and devices have a part of their own, all other settings of the page are together. */
 const parts = computed(() => current.value.blocks.filter(({ kind }) => kind !== "settings"));
@@ -191,7 +208,7 @@ const settings = computed(() => {
 const headed = computed(() => new Set(settings.value.map(({ group }) => group[0])).size > 1);
 const missing = computed<ReadonlySet<SectionId>>(() => {
   if (!config.value) return new Set();
-  const open = openSteps(config.value, readiness.value).length > 0;
+  const open = openSteps(draft.value, readiness.value, pending.value.length > 0).length > 0;
   const areas = typeof readiness.value === "object" ? Object.entries(readiness.value.areas) : [];
   return new Set([
     ...(open ? (["setup"] as const) : []),
@@ -252,24 +269,24 @@ const same = (left: Config | null, right: Config | null) =>
   sameSettings(left, right) ?? deepEqual(left, right);
 
 /**
- * Write the open changes below the paths one after another; stop at the first refusal. Part of a
- * held operation. Only what the server has afterwards counts. The settings then in effect if that
- * is what was written, else null. Before a save of the file they must also be what the page showed
- * and nothing else may change between the writes, since the file gets all of it.
+ * Write all open changes one after another; stop at the first refusal. Part of a held operation.
+ * Only what the server has afterwards counts. The settings then in effect if that is what was
+ * written, else null. Since the file gets all of it, the settings must be what the page showed
+ * before, and nothing else may change between the writes.
  */
-async function write(paths: readonly Path[] = [[]], forFile = false): Promise<Config | null> {
+async function write(): Promise<Config | null> {
   // Not behind a change that waits in the server, and against the values of now.
   const seen = config.value;
   if (!(await readSettings())) return null;
   await nextTick();
-  if (conflicts.value.some((item) => paths.some((scope) => touches(item, scope)))) return null;
-  if (forFile && !same(seen, config.value)) return changedMeanwhile();
+  if (conflicts.value.length > 0) return null;
+  if (!same(seen, config.value)) return changedMeanwhile();
   const edits = open.value;
   const before = config.value;
-  const send = guardedWrite(api, base.value, secretTags, forFile ? before : null);
-  const program = applyEdits(edits, paths, send, invalid.value, base.value);
+  const send = guardedWrite(api, base.value, secretTags, before);
+  const program = applyEdits(edits, send, invalid.value, base.value);
   if (!program) return null;
-  if (changesIn(edits, paths).length === 0) return before;
+  if (edits.length === 0) return before;
   doubtSettings();
   const { accepted, remaining, last, failed } = await read(program);
   accepted.forEach(secretTags.forget);
@@ -288,13 +305,10 @@ async function write(paths: readonly Path[] = [[]], forFile = false): Promise<Co
       const others = changes(root, last ?? before, config.value).some(
         (change) => !touches(change, edit.path),
       );
-      if (others || (forFile && isOutdated(error))) return changedMeanwhile();
+      if (others || isOutdated(error)) return changedMeanwhile();
       // Nobody knows what else happened until the answer got lost, e.g. to a hidden secret.
-      if (forFile) {
-        notice.value = t("settings.unconfirmed");
-        return null;
-      }
-      return changesIn(pending.value, paths).length === 0 ? config.value : null;
+      notice.value = t("settings.unconfirmed");
+      return null;
     }
     // The edit itself was not refused. It stays open.
     if (isOutdated(error)) return changedMeanwhile();
@@ -307,14 +321,12 @@ async function write(paths: readonly Path[] = [[]], forFile = false): Promise<Co
     return null;
   }
   if (known && last && !same(last, config.value)) return changedMeanwhile();
-  return known && changesIn(remaining, paths).length === 0 ? last : null;
+  return known && remaining.length === 0 ? last : null;
 }
 function changedMeanwhile() {
   notice.value = t("settings.changedMeanwhile");
   return null;
 }
-const apply = async (paths?: readonly Path[]) => !!(await hold("settings", () => write(paths)));
-
 function discard() {
   raised.value = [];
   secretTags.clear();
@@ -326,7 +338,7 @@ function discard() {
 /** Write everything and the file. False too if nobody knows what the file holds afterwards. */
 const save = async () =>
   !!(await hold("save", async () => {
-    const applied = await write([[]], true);
+    const applied = await write();
     if (!applied) return false;
     doubtSettings();
     let written: Config | null = null;
@@ -345,13 +357,6 @@ const save = async () =>
     }
     return saved.value !== null;
   }));
-
-/** Save everything, then tell with a fresh answer whether something is missing. */
-async function finish(): Promise<boolean> {
-  if (!(await save())) return false;
-  await checkReadiness();
-  return pending.value.length === 0;
-}
 
 /**
  * Replace all settings. The confirmed discard holds unless nothing was replaced for certain: the
@@ -525,17 +530,13 @@ const status = computed(() => {
         <SetupWizard
           v-if="section === 'setup'"
           :config="config"
-          :draft="draft"
-          :base="base"
-          :pending="pending"
-          :errors="errors"
-          :disabled="disabled"
+          :pending="open"
           :readiness="readiness"
           :saved="saved === true"
-          :apply="apply"
-          :finish="finish"
+          :home="home"
+          :home-state="homeState"
           @recheck="checkReadiness"
-          @update="update"
+          @ask-home="askHome"
         />
 
         <AppearancePanel

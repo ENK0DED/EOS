@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { Config } from "@/api";
 import configured from "./fixtures/config-configured.json";
 import fresh from "./fixtures/config-default.json";
-import { needsSetup, openSteps, plansAutomatically, setupBlocks, setupGaps, steps } from "./setup";
+import { needsSetup, openSteps, plansAutomatically, setupGaps } from "./setup";
 
 const decode = (value: unknown): Config => Schema.decodeUnknownSync(Config)(value);
 const withSection = (base: Config, section: string, patch: Record<string, unknown>): Config =>
@@ -16,17 +16,18 @@ describe("needsSetup", () => {
   it("asks for every forecast a plan needs on a fresh server (recorded a/config)", () => {
     const config = decode(fresh);
     expect(needsSetup(config)).toBe(true);
-    expect(setupGaps(config).map((gap) => gap.section)).toEqual([
+    expect(setupGaps(config).map((gap) => gap.reason)).toEqual([
+      "weather",
       "pvforecast",
-      "load",
       "elecprice",
+      "load",
     ]);
   });
 
   it("is done when the forecasts have providers (recorded e/configured)", () => {
     const config = decode(configured);
     expect(needsSetup(config)).toBe(false);
-    expect(setupGaps(config)).toEqual([]);
+    expect(setupGaps(config)).toEqual([{ step: "location", reason: "weather" }]);
     expect(needsSetup(withSection(config, "feedintariff", { provider: null }))).toBe(false);
   });
 
@@ -35,7 +36,7 @@ describe("needsSetup", () => {
       provider: "PVForecastAkkudoktor",
       planes: [],
     });
-    expect(setupGaps(config)).toEqual([{ step: "solar", reason: "planes", section: "pvforecast" }]);
+    expect(setupGaps(config)).toContainEqual({ step: "solar", reason: "planes" });
     const withPlane = withSection(config, "pvforecast", { planes: [{ peakpower: 5 }] });
     expect(needsSetup(withPlane)).toBe(false);
   });
@@ -55,13 +56,15 @@ describe("needsSetup", () => {
     expect(needsSetup(withSection(decode(configured), "pvforecast", nothing))).toBe(true);
   });
 
-  it("follows the answer of the server, and its own rules only without one", () => {
-    const areas = { pv: [], weather: ["No weather provider is selected."], devices: ["x"] };
-    expect(openSteps(decode(fresh), { ready: false, areas, hints: {} })).toEqual(["weather"]);
-    expect(openSteps(decode(fresh), "failed")).toEqual(["solar", "load", "prices"]);
-    expect(openSteps(decode(configured), "absent")).toEqual([]);
+  it("follows the answer of the server, but its own rules without one or with open edits", () => {
+    const areas = { pv: [], weather: ["No weather provider is selected."], measurements: ["x"] };
+    const readiness = { ready: false, areas, hints: {} };
+    const rules = ["location", "solar", "prices", "load"];
+    expect(openSteps(fresh, readiness)).toEqual(["location"]);
+    expect(openSteps(fresh, readiness, true)).toEqual(rules);
+    expect(openSteps(fresh, "failed")).toEqual(rules);
     const short = withSection(decode(configured), "prediction", { hours: 1 });
-    expect(openSteps(short, "absent")).toEqual(["planning"]);
+    expect(openSteps(short, "absent")).toEqual(["location", "finish"]);
     expect(needsSetup(short)).toBe(false);
   });
 
@@ -74,32 +77,5 @@ describe("needsSetup", () => {
     expect(plansAutomatically(config)).toBe(false);
     expect(plansAutomatically(withSection(config, "ems", { mode: "PREDICTION" }))).toBe(false);
     expect(plansAutomatically(withSection(config, "ems", { mode: "OPTIMIZATION" }))).toBe(true);
-  });
-});
-
-describe("parts of a step", () => {
-  const parts = (id: string, draft: unknown, config: unknown = draft) =>
-    setupBlocks(
-      steps.find((step) => step.id === id)!,
-      draft,
-      config,
-    ).map(({ path }) => path.join("/"));
-  it("leaves what only some homes need to the settings pages, but keeps parts with an edit", () => {
-    const fees = { elecfee: { provider: "ElecFeeFixed" } };
-    const none = { elecfee: { provider: null } };
-    expect(parts("prices", none, fees)).toContain("elecfee");
-    expect(parts("prices", none)).toEqual(["elecprice", "feedintariff"]);
-    const hours = (value: number) => ({
-      prediction: { hours: value },
-      optimization: { horizon_hours: 24 },
-    });
-    expect(parts("planning", hours(48))).toEqual(["ems"]);
-    expect(parts("planning", hours(24), hours(48))).toEqual(["ems", "prediction"]);
-    expect(parts("planning", hours(12))).toEqual(["ems", "prediction", "optimization"]);
-    const planes = (list: unknown[]) => ({
-      pvforecast: { provider: "PVForecastImport", planes: list },
-    });
-    expect(parts("solar", planes([]), planes([{}]))).toContain("pvforecast/planes");
-    expect(parts("solar", planes([]))).toEqual(["pvforecast"]);
   });
 });
