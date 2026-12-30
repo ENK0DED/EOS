@@ -96,7 +96,7 @@ onMounted(async () => {
           files named here.
         </p>
       </div>
-      <dl class="grid gap-x-6 gap-y-2 text-caption sm:grid-cols-2 lg:grid-cols-3">
+      <dl class="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2 lg:grid-cols-3">
         <div v-for="{ tag, files } in nested" :key="tag" class="min-w-0 wrap-anywhere">
           <dt class="font-semibold">{{ tag }}</dt>
           <dd class="text-muted-foreground">{{ files }}</dd>

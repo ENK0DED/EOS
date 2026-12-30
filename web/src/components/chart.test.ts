@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { chart, origin, value } from "./chart";
+import { chart, niceScale, origin, value } from "./chart";
 import type { Slot } from "@/domain";
 
 const slot = (i: number, price: number | null): Slot => ({
@@ -34,6 +34,19 @@ describe("forecast scales", () => {
       expect(p.y(0)).toBeLessThanOrEqual(100);
       expect(p.empty).toBe(price === null);
     }
+  });
+  it.each([
+    [0, 100, 20],
+    [0, 41.5, 10],
+    [0, 7.3, 2],
+    [-0.1, 0.2, 0.1],
+    [0, 0, 0.2],
+  ])("holds %d to %d in a few round steps", (bottom, top, step) => {
+    const scale = niceScale(bottom, top);
+    expect(scale.step).toBeCloseTo(step);
+    expect(scale.low).toBeLessThanOrEqual(bottom);
+    expect(scale.high).toBeGreaterThanOrEqual(top);
+    expect(scale.high - scale.low).toBeLessThanOrEqual(Math.max(5 * step, 2 * (top - bottom)));
   });
   it("splits import from export without losing the source", () => {
     const s = slot(0, null);

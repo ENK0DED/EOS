@@ -57,7 +57,7 @@ export function pages(input: unknown): Row[][] {
       groups.at(-1)!.push([new Date(at).toISOString(), row[1]]);
       previous = at;
     } catch (error) {
-      throw new Error("Row " + (i + 1) + " · " + String(error));
+      throw new Error("Row " + (i + 1) + ": " + String(error));
     }
   }
   return groups;

@@ -19,6 +19,7 @@ describe("needsSetup", () => {
     expect(setupGaps(config).map((gap) => gap.reason)).toEqual([
       "weather",
       "pvforecast",
+      "inverter",
       "elecprice",
       "load",
     ]);
@@ -59,9 +60,13 @@ describe("needsSetup", () => {
   it("follows the answer of the server, but its own rules without one or with open edits", () => {
     const areas = { pv: [], weather: ["No weather provider is selected."], measurements: ["x"] };
     const readiness = { ready: false, areas, hints: {} };
-    const rules = ["location", "solar", "prices", "load"];
+    const rules = ["location", "solar", "devices", "prices", "load"];
     expect(openSteps(fresh, readiness)).toEqual(["location"]);
-    expect(openSteps(fresh, readiness, true)).toEqual(rules);
+    const edit = (path: string) => [{ path: path.split("/"), value: null }];
+    // An edit replaces the answer only for its own step.
+    expect(openSteps(fresh, readiness, edit("pvforecast/provider"))).toEqual(["location", "solar"]);
+    const devices = { ...readiness, areas: { devices: ["No inverter is configured."] } };
+    expect(openSteps(fresh, devices, edit("general/latitude"))).toEqual(["location", "devices"]);
     expect(openSteps(fresh, "failed")).toEqual(rules);
     const short = withSection(decode(configured), "prediction", { hours: 1 });
     expect(openSteps(short, "absent")).toEqual(["location", "finish"]);
@@ -72,7 +77,7 @@ describe("needsSetup", () => {
     const battery = (own: object) =>
       withSection(decode(configured), "devices", {
         batteries: { bat1: { device_id: "bat1", profile_adjustment: {}, ...own } },
-        inverters: { inv1: { device_id: "inv1", inverter_profile: "x", battery_id: null } },
+        inverters: { inv1: { device_id: "inv1", inverter_profile: "x", battery_id: "bat1" } },
       });
     const ready = { ready: true, areas: {}, hints: {} };
     const given = { effective_nominal_capacity_wh: 8000, effective_max_charge_power_w: 5000 };

@@ -3,6 +3,7 @@ import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import { useFormat } from "@/format";
 import { useHome } from "@/state";
+import { useRoomNames } from "./rooms";
 import { HugeiconsIcon } from "@hugeicons/vue";
 import { RouterLink } from "vue-router";
 import { SlidersHorizontalIcon } from "@hugeicons/core-free-icons";
@@ -19,7 +20,9 @@ import {
 const props = defineProps<{ id: string; kind: DeviceKind }>();
 const { t, te, locale } = useI18n();
 const { num, money, stamp } = useFormat();
-const { config } = useHome();
+const { config, model } = useHome();
+const roomOf = useRoomNames();
+const deviceOf = (id: string) => model.value.devices.find((item) => item.id === id)?.name ?? id;
 const facts = computed(() => deviceFacts(config.value, props.kind, props.id));
 const settingsSection = computed(() => (props.kind === "heat" ? "heating" : "devices"));
 
@@ -72,6 +75,8 @@ function factValue(fact: Fact): string {
   const value = fact.value;
   if (value === null) return "–";
   if (fact.unit === "windows") return windowLines(value as readonly WindowGroup[]).join("\n");
+  if (fact.key === "zones" && Array.isArray(value)) return value.map(roomOf).join(", ");
+  if (fact.key === "battery" && typeof value === "string") return deviceOf(value);
   if (Array.isArray(value)) return value.join(", ");
   if (typeof value === "string") {
     if (fact.unit === "datetime") {
@@ -103,7 +108,7 @@ function settingsLink(path: string) {
 </script>
 <template>
   <section class="panel" aria-labelledby="facts-title">
-    <div class="line">
+    <div class="line flex-wrap">
       <h2 id="facts-title">{{ t("devices.settings.title") }}</h2>
       <RouterLink class="edit" :to="settingsLink(configPath(kind, deviceKey(config, kind, id)))">
         <HugeiconsIcon :icon="SlidersHorizontalIcon" :stroke-width="2" aria-hidden="true" />{{
@@ -113,7 +118,7 @@ function settingsLink(path: string) {
     </div>
     <p class="muted mt-1 mb-4">{{ t("devices.settings.hint") }}</p>
     <p v-if="facts.length === 0" class="muted">{{ t("devices.settings.none") }}</p>
-    <dl v-else class="facts rows columns">
+    <dl class="facts rows columns">
       <div v-for="fact in facts" :key="fact.key">
         <dt>{{ t(`devices.fact.${fact.key}`) }}</dt>
         <dd>
@@ -125,6 +130,10 @@ function settingsLink(path: string) {
             ><HugeiconsIcon :icon="SlidersHorizontalIcon" :stroke-width="2" aria-hidden="true"
           /></RouterLink>
         </dd>
+      </div>
+      <div>
+        <dt>{{ t("settings.page.technicalName") }}</dt>
+        <dd class="font-mono">{{ id }}</dd>
       </div>
     </dl>
   </section>

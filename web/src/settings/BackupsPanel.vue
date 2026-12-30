@@ -57,39 +57,9 @@ defineExpose({ load });
 <template>
   <div class="backups">
     <section class="block">
-      <h2>{{ t("settings.file.title") }}</h2>
-      <p class="muted">{{ t("settings.file.hint") }}</p>
-      <p v-if="file" class="muted">
-        {{ t("settings.file.path") }} <span class="wrap-anywhere text-foreground">{{ file }}</span>
-      </p>
-      <p :class="saved ? 'hint' : 'callout'" role="status">
-        {{ t(`settings.status.${saved === null ? "unknown" : saved ? "saved" : "unsaved"}`) }}
-      </p>
-      <div class="actions">
-        <Button v-if="props.pending === 0" size="lg" :disabled="disabled" @click="emit('save')"
-          ><HugeiconsIcon :icon="FloppyDiskIcon" :stroke-width="2" aria-hidden="true" />{{
-            t("settings.save")
-          }}</Button
-        >
-        <Button variant="outline" size="lg" :disabled="disabled" @click="resetting = true"
-          ><HugeiconsIcon :icon="RotateCcwIcon" :stroke-width="2" aria-hidden="true" />{{
-            t("settings.reset.action")
-          }}</Button
-        >
-      </div>
-      <p v-if="props.pending > 0" class="muted">
-        {{ t("settings.applyFirst", { n: props.pending }) }}
-      </p>
-    </section>
-
-    <section class="block">
-      <div class="line">
-        <h2>{{ t("settings.backups.title") }}</h2>
-        <Button variant="ghost" size="sm" :disabled="loading" @click="load">{{
-          t("ui.refresh")
-        }}</Button>
-      </div>
-      <p class="muted">{{ t("settings.backups.hint") }}</p>
+      <Button variant="outline" class="justify-self-start" :disabled="loading" @click="load">{{
+        t("ui.refresh")
+      }}</Button>
       <p v-if="failed" class="problem" role="alert">{{ failed }}</p>
       <p v-else-if="loading && !backups" class="muted">{{ t("ui.loading") }}</p>
       <p v-else-if="list.length === 0" class="muted">{{ t("settings.backups.none") }}</p>
@@ -113,6 +83,33 @@ defineExpose({ load });
           >
         </li>
       </ul>
+    </section>
+
+    <section class="block">
+      <h3>{{ t("settings.file.title") }}</h3>
+      <p class="muted">{{ t("settings.file.hint") }}</p>
+      <p v-if="file" class="muted">
+        {{ t("settings.file.path") }} <span class="wrap-anywhere text-foreground">{{ file }}</span>
+      </p>
+      <div class="actions">
+        <Button
+          v-if="saved === null && props.pending === 0"
+          size="lg"
+          :disabled="disabled"
+          @click="emit('save')"
+          ><HugeiconsIcon :icon="FloppyDiskIcon" :stroke-width="2" aria-hidden="true" />{{
+            t("settings.save")
+          }}</Button
+        >
+        <Button variant="outline" size="lg" :disabled="disabled" @click="resetting = true"
+          ><HugeiconsIcon :icon="RotateCcwIcon" :stroke-width="2" aria-hidden="true" />{{
+            t("settings.reset.action")
+          }}</Button
+        >
+      </div>
+      <p v-if="props.pending > 0" class="muted">
+        {{ t("settings.applyFirst", { n: props.pending }) }}
+      </p>
     </section>
 
     <ConfirmDialog
@@ -148,6 +145,10 @@ defineExpose({ load });
   border-top: 1px solid var(--border);
   padding-top: 24px;
 }
+h3 {
+  font-size: 16px;
+  font-weight: 600;
+}
 .actions {
   display: flex;
   flex-wrap: wrap;
@@ -165,7 +166,7 @@ defineExpose({ load });
   align-items: center;
   gap: 12px;
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: 12px;
   padding: 12px 14px;
 }
 .list svg {

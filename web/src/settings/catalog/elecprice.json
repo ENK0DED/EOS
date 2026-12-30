@@ -761,6 +761,7 @@
       }
     },
     "default": "DE-LU",
+    "pitfallFor": "default",
     "pitfall": {
       "en": "Outside Germany and Luxembourg you get wrong prices if you leave the default.",
       "de": "Außerhalb von Deutschland und Luxemburg bekommst du falsche Preise, wenn du die Voreinstellung lässt."

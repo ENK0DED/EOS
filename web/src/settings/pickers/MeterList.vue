@@ -49,6 +49,6 @@ const choose = (ids: readonly string[]) =>
 <style scoped>
 h5 {
   font-size: 14px;
-  font-weight: 650;
+  font-weight: 600;
 }
 </style>

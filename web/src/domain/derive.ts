@@ -31,6 +31,7 @@ import {
   type Configured,
 } from "./devices";
 
+import { distinctNames } from "./names";
 import { homeTimeline, type Observations } from "./timeline";
 import type { Device, DeviceKind, Home, Notice } from "./types";
 import {
@@ -58,6 +59,8 @@ export interface DeriveInput extends Observations {
   readonly thermal: unknown;
   /** `GET /v1/energy-management/optimization/solution/OHMRAKEL42`: warnings, limits, slots. */
   readonly report?: unknown;
+  /** A readable name for a device without one of its own. Without it, the id stands for it. */
+  readonly nameOf?: (device: Pick<Configured, "id" | "kind" | "settings">) => string;
 }
 
 const HOUR = 3_600_000;
@@ -212,12 +215,17 @@ export function deriveHome(input: DeriveInput): Home {
   const allNotices = notices(report);
   /** The names of the settings page. */
   const names = record(at(config, "eosdash", "plan", "device_alias"));
+  const byId = new Map(all.map((device) => [device.id, device]));
+  const nameOf = distinctNames([...byId.keys()], (id) => {
+    const device = byId.get(id)!;
+    return text(names?.[id]) ?? text(device.settings["name"]) ?? input.nameOf?.(device) ?? id;
+  });
   const devices: Device[] = all.map((device) => {
     const own = allNotices.filter((notice) => notice.devices.includes(device.id));
     const storage = device.kind === "battery" || device.kind === "vehicle";
     return {
       id: device.id,
-      name: text(names?.[device.id]) ?? text(device.settings["name"]) ?? device.id,
+      name: nameOf.get(device.id)!,
       kind: device.kind,
       configured: isConfigured.has(device.id),
       ...entriesOf(device, device.kind === "battery" ? capacityWh(device) : null),

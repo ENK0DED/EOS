@@ -92,8 +92,8 @@ const choose = (next: string | null) => {
   place-self: center;
   border: 1px solid var(--control-edge);
   border-radius: 50%;
-  font-size: 15px;
-  font-weight: 620;
+  font-size: 16px;
+  font-weight: 600;
   color: var(--foreground);
   cursor: pointer;
 }

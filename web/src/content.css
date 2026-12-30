@@ -9,19 +9,19 @@
 .hint,
 [data-slot="field-description"] {
   color: var(--quiet);
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.45;
   overflow-wrap: anywhere;
 }
 .problem,
 [data-slot="field-error"] {
   color: var(--danger);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
 }
 .status {
   color: var(--good);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
 }
 
@@ -32,7 +32,7 @@
   gap: 14px;
   flex-wrap: wrap;
   border: 1px solid var(--border);
-  border-radius: 16px;
+  border-radius: 12px;
   background: var(--card);
   padding: 16px;
   margin-bottom: 20px;
@@ -66,7 +66,7 @@
 /* Names and values: stacked, as .rows with the value on the right, or as large .figures. */
 .facts dt {
   color: var(--quiet);
-  font-size: 13px;
+  font-size: 14px;
 }
 .facts dd {
   font-size: 14px;
@@ -81,19 +81,18 @@
   border-top: 1px solid var(--border);
 }
 .facts.rows dd {
-  font-size: 13px;
+  font-size: 14px;
   text-align: end;
 }
 .facts.figures dd {
   font-size: 20px;
-  letter-spacing: -0.03em;
 }
 
 /* Add .num to columns of numbers. */
 .data-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 13px;
+  font-size: 14px;
 }
 .data-table :is(th, td) {
   padding: 7px 8px;

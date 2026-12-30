@@ -59,7 +59,7 @@ function edit(next: string) {
 }
 @media (min-width: 640px) {
   .code {
-    font-size: 13px;
+    font-size: 14px;
   }
 }
 </style>

@@ -1,7 +1,10 @@
 <script setup lang="ts">
 /** The cheapest and dearest hour of each day, and the range of a price that is not set yet. */
-import { computed, shallowRef } from "vue";
+import { computed } from "vue";
 import { useI18n } from "vue-i18n";
+import { HugeiconsIcon } from "@hugeicons/vue";
+import { ArrowDown01Icon } from "@hugeicons/core-free-icons";
+import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "@ui-sdk/vue/collapsible";
 import type { Overview } from "@/api";
 import { useFormat } from "@/format";
 import { Button } from "./ui/button";
@@ -10,7 +13,7 @@ import { dayRange, outlookChart } from "./outlook";
 
 const props = defineProps<{ price: NonNullable<Overview["price"]> }>();
 const { t } = useI18n();
-const { day, num, shortDate, stamp, exactTime } = useFormat();
+const { day, num, tick: mark, shortDate, stamp, exactTime } = useFormat();
 const chart = computed(() =>
   outlookChart(
     props.price,
@@ -30,7 +33,6 @@ const legend = [
   { key: "narrow", look: "h-3 border border-tariff bg-tariff/35" },
   { key: "wide", look: "h-3 border border-tariff bg-tariff/10" },
 ] as const;
-const byHour = shallowRef(false);
 </script>
 
 <template>
@@ -52,7 +54,7 @@ const byHour = shallowRef(false);
             :style="{ bottom: tick.at + '%' }"
           >
             <span class="absolute end-full -translate-y-1/2 pe-2 tabular-nums">{{
-              num(tick.value, 0)
+              mark(tick.value, chart.step)
             }}</span>
           </div>
           <svg
@@ -96,7 +98,7 @@ const byHour = shallowRef(false);
       <figcaption class="grid gap-2">
         <ul class="flex flex-wrap gap-x-4 gap-y-1">
           <li v-for="{ key, look } in legend" :key="key" class="hint flex items-center gap-1.5">
-            <i aria-hidden="true" class="w-4 rounded-sm" :class="look" />{{
+            <i aria-hidden="true" class="w-4 rounded-md" :class="look" />{{
               t(`ui.outlook_${key}`)
             }}
           </li>
@@ -146,11 +148,17 @@ const byHour = shallowRef(false);
         </tbody>
       </table>
     </div>
-    <div v-if="price.band?.length">
-      <Button variant="outline" :aria-expanded="byHour" @click="byHour = !byHour">{{
-        t("ui.outlookByHour")
-      }}</Button>
-      <div v-if="byHour" class="mt-4 max-h-110 overflow-auto" tabindex="0">
+    <Collapsible v-if="price.band?.length">
+      <Button as-child variant="outline"
+        ><CollapsibleTrigger
+          >{{ t("ui.outlookByHour")
+          }}<HugeiconsIcon
+            :icon="ArrowDown01Icon"
+            :stroke-width="2"
+            aria-hidden="true"
+            class="transition-transform in-aria-expanded:rotate-180" /></CollapsibleTrigger
+      ></Button>
+      <CollapsiblePanel class="mt-4 max-h-110 overflow-auto" tabindex="0">
         <table class="data-table">
           <caption class="sr-only">
             {{ t("ui.outlookByHour") }}
@@ -170,7 +178,7 @@ const byHour = shallowRef(false);
             </tr>
           </tbody>
         </table>
-      </div>
-    </div>
+      </CollapsiblePanel>
+    </Collapsible>
   </section>
 </template>

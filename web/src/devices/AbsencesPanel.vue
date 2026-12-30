@@ -12,12 +12,14 @@ import { useHome } from "@/state";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { absencesOf, type Absence } from "./model";
+import { useRoomNames } from "./rooms";
 import { fromLocalInput, toIso, toLocalInput } from "./zoned";
 
 const props = defineProps<{ zones: readonly string[] }>();
 const { t } = useI18n();
 const { stamp } = useFormat();
 const { execute, read, timezone, busy } = useHome();
+const nameOf = useRoomNames();
 
 const list = shallowRef<Absence[]>([]);
 const active = shallowRef<string | null>(null);
@@ -126,9 +128,11 @@ async function revoke(item: Absence) {
               : t("devices.absences.until", { time: stamp(item.end) })
           }}
           <small class="hint block">
-            {{ item.label ?? "" }}{{ item.label ? " · " : ""
-            }}{{ item.zones.length ? item.zones.join(", ") : t("devices.absences.allZones") }}
+            {{
+              item.zones.length ? item.zones.map(nameOf).join(", ") : t("devices.absences.allZones")
+            }}
           </small>
+          <small v-if="item.label" class="hint block">{{ item.label }}</small>
         </span>
         <Badge v-if="item.id === active" variant="secondary">{{
           t("devices.absences.active")
@@ -150,7 +154,7 @@ async function revoke(item: Absence) {
     <Button
       v-if="active"
       variant="secondary"
-      size="pill"
+      size="xl"
       class="mb-4.5"
       :disabled="busy !== null"
       @click="backHome"
@@ -187,15 +191,15 @@ async function revoke(item: Absence) {
             :checked="chosen.includes(zone)"
             @update:checked="(on) => toggleZone(zone, on)"
           />
-          {{ zone }}
+          {{ nameOf(zone) }}
         </label>
         <p class="hint">{{ t("devices.absences.zonesHint") }}</p>
       </fieldset>
       <div v-if="unavailable.length" class="actions">
         <p role="alert" class="problem">
-          {{ t("devices.absences.removed", { zones: unavailable.join(", ") }) }}
+          {{ t("devices.absences.removed", { zones: unavailable.map(nameOf).join(", ") }) }}
         </p>
-        <Button variant="secondary" size="pill" @click="confirmZones">
+        <Button variant="secondary" size="xl" @click="confirmZones">
           {{
             t(
               chosen.length === unavailable.length
@@ -209,12 +213,12 @@ async function revoke(item: Absence) {
         <p role="alert" class="problem">
           {{ t("devices.absences.zoneChanged", { zone: timeZoneOfDraft }) }}
         </p>
-        <Button variant="secondary" size="pill" @click="timeZoneOfDraft = timezone">
+        <Button variant="secondary" size="xl" @click="timeZoneOfDraft = timezone">
           {{ t("devices.absences.useTimes", { zone: timezone }) }}
         </Button>
       </div>
       <div class="actions">
-        <Button type="submit" size="pill" :disabled="busy !== null || needsReview">{{
+        <Button type="submit" size="xl" :disabled="busy !== null || needsReview">{{
           t("devices.absences.add")
         }}</Button>
         <p class="status" role="status">{{ status }}</p>

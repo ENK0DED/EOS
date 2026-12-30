@@ -47,13 +47,16 @@ const entries = computed(() =>
     <RouterLink
       v-if="linked && section"
       :to="{ name: 'settings', params: { section } }"
-      class="justify-self-start text-sm font-semibold underline"
+      class="justify-self-start text-sm font-semibold underline pointer-coarse:inline-flex pointer-coarse:min-h-11 pointer-coarse:items-center"
       >{{ t(`settings.section.${section}`) }}</RouterLink
     >
     <ul v-if="todo.length" class="callout grid gap-1">
       <li v-for="{ text, to } in todo" :key="text">
-        <RouterLink v-if="linked && to" :to="to" class="underline">{{ text }}</RouterLink
-        ><template v-else>{{ text }}</template>
+        <RouterLink
+          v-if="linked && to"
+          :to="to"
+          class="underline pointer-coarse:inline-flex pointer-coarse:min-h-11 pointer-coarse:items-center"
+          >{{ text }}</RouterLink><template v-else>{{ text }}</template>
       </li>
     </ul>
     <p v-for="{ text } in hints" :key="text" class="muted">{{ text }}</p>

@@ -45,8 +45,8 @@ const emit = defineEmits<{ choose: [value: string] }>();
   min-width: 0;
 }
 .title {
-  font-size: 15px;
-  font-weight: 650;
+  font-size: 16px;
+  font-weight: 600;
 }
 .answers {
   display: grid;
@@ -74,9 +74,9 @@ const emit = defineEmits<{ choose: [value: string] }>();
 .text {
   display: grid;
   gap: 2px;
-  font-size: 15px;
+  font-size: 16px;
 }
 .text b {
-  font-weight: 620;
+  font-weight: 600;
 }
 </style>

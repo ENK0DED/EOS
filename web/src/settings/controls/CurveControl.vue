@@ -195,7 +195,7 @@ const empty = (point: Point, key: string, index: number) => {
 }
 .name {
   color: var(--quiet);
-  font-size: 13px;
+  font-size: 14px;
 }
 .actions {
   display: flex;

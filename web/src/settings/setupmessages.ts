@@ -63,6 +63,10 @@ export const setupCopy: Copy = {
     weather: ["The weather service", "Der Wetterdienst"],
     location: ["The location of your home", "Der Standort deines Zuhauses"],
     planes: ["At least one side of the roof with panels", "Mindestens eine Dachseite mit Modulen"],
+    inverter: [
+      "An inverter, connected to each battery",
+      "Ein Wechselrichter, der mit jedem Speicher verbunden ist",
+    ],
     horizon: [
       "The forecasts end before the plan does. Look further ahead or plan a shorter time.",
       "Die Prognosen enden vor dem Plan. Schau weiter voraus oder plane einen kürzeren Zeitraum.",

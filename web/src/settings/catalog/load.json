@@ -95,16 +95,17 @@
       "de": "Stromverbrauch pro Jahr"
     },
     "help": {
-      "en": "The electricity your home uses in a year. You find it on your annual bill. Add the solar power you use yourself, and leave out the car and heat pump if you enter them separately.",
-      "de": "Der Strom, den dein Haushalt im Jahr braucht. Er steht auf der Jahresabrechnung. Rechne selbst genutzten Solarstrom dazu und lass Auto und Wärmepumpe weg, wenn du sie getrennt einträgst."
+      "en": "The electricity your home uses in a year: the amount on your annual bill plus the solar power you use yourself. Leave out the car and heat pump if you enter them separately.",
+      "de": "Der Strom, den dein Haushalt im Jahr braucht: der Wert der Jahresabrechnung und dazu der selbst genutzte Solarstrom. Lass Auto und Wärmepumpe weg, wenn du sie getrennt einträgst."
     },
     "level": "basic",
     "input": "number",
     "unit": "kWh/a",
     "default": null,
+    "pitfallFor": "empty",
     "pitfall": {
-      "en": "Without this value there is no consumption forecast and no plan. With solar panels, the bill shows only what came from the grid, which is too little.",
-      "de": "Ohne diesen Wert gibt es keine Verbrauchsprognose und keinen Plan. Mit Solaranlage zeigt die Rechnung nur den Strom aus dem Netz, das ist zu wenig."
+      "en": "Without this value there is no consumption forecast and no plan.",
+      "de": "Ohne diesen Wert gibt es keine Verbrauchsprognose und keinen Plan."
     },
     "needed": true
   },
@@ -172,6 +173,7 @@
     "level": "basic",
     "input": "secret",
     "default": "your-token",
+    "pitfallFor": "default",
     "pitfall": {
       "en": "The default is only an example and does not work.",
       "de": "Die Voreinstellung ist nur ein Beispiel und funktioniert nicht."
@@ -190,6 +192,7 @@
     "level": "basic",
     "input": "number",
     "default": 12345,
+    "pitfallFor": "default",
     "pitfall": {
       "en": "The default is only an example and does not work.",
       "de": "Die Voreinstellung ist nur ein Beispiel und funktioniert nicht."

@@ -81,13 +81,13 @@ function change(name: string, next: number | null) {
   grid-template-columns: minmax(0, 1fr) 130px;
   align-items: center;
   gap: 4px 16px;
-  font-size: 15px;
+  font-size: 16px;
 }
 .problem {
   grid-column: 1 / -1;
 }
 code {
-  font-size: 13px;
+  font-size: 14px;
   overflow-wrap: anywhere;
 }
 @media (max-width: 520px) {

@@ -89,7 +89,7 @@ const items = computed(() =>
       label: name,
       help: [...place, silent ? null : reading.age(entity, now.value.getTime())]
         .filter(Boolean)
-        .join(" · "),
+        .join(", "),
       detail: silent ? undefined : reading.value(entity),
       warning: warningOf(entity),
       note: wish.known?.includes(id) ? t("settings.picker.dashboard") : undefined,

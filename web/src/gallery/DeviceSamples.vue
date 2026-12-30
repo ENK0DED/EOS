@@ -5,10 +5,12 @@ import { Button } from "@/components/ui/button";
 import AbsencesPanel from "@/devices/AbsencesPanel.vue";
 import DeviceDetail from "@/devices/DeviceDetail.vue";
 import DeviceGlyph from "@/devices/DeviceGlyph.vue";
+import PlanNotice from "@/devices/PlanNotice.vue";
 import ReadingForm from "@/devices/ReadingForm.vue";
 import RunCharge from "@/devices/RunCharge.vue";
 import RunDialog from "@/devices/RunDialog.vue";
 import RunPeriod from "@/devices/RunPeriod.vue";
+import WorkloadText from "@/devices/WorkloadText.vue";
 import { kindOrder, readingKeys } from "@/devices/model";
 import type { HomeStore } from "@/state";
 import { useHome } from "@/state";
@@ -26,6 +28,20 @@ const expired = { expired: computed(() => true) };
 const noPlan = { plan: shallowRef(null) };
 
 const readings = readingKeys(config, "battery", "bat1");
+const notices = [
+  {
+    code: "battery_soc_missing",
+    message: "No usable fresh state of charge for bat1. It is planned as 35 %.",
+    devices: ["bat1"],
+  },
+  { code: "future_note", message: "A sentence of a newer server.", devices: ["bat1"] },
+];
+const workloads = [
+  "Each live forecast needs 1500 slots. Reduce prediction.hours to limit memory use.",
+  "Heat source boiler will be omitted. Set its maximum power.",
+  "A sentence of a newer server.",
+];
+const nameOf = (id: string) => (id === "boiler" ? "Boiler" : id);
 const noAbsences = { absences: [], active: null, next: null };
 const panels: Record<string, Partial<HomeStore>> = {
   "nothing reported": { read: async () => noAbsences as never },
@@ -81,11 +97,7 @@ const periods = ref([
 <template>
   <Specimen component="DeviceGlyph" title="every kind" panel>
     <div class="flex flex-wrap gap-4">
-      <span
-        v-for="kind in kindOrder"
-        :key="kind"
-        class="grid justify-items-center gap-1 text-caption"
-      >
+      <span v-for="kind in kindOrder" :key="kind" class="grid justify-items-center gap-1 text-sm">
         <DeviceGlyph :kind="kind" />{{ kind }}
       </span>
     </div>
@@ -182,6 +194,16 @@ const periods = ref([
           :end-hint="period.endHint"
           :problem="period.problem"
         />
+      </div>
+    </Specimen>
+    <Specimen component="PlanNotice" title="known, new to this page" panel>
+      <div class="grid gap-4">
+        <PlanNotice v-for="notice in notices" :key="notice.code" :notice="notice" named />
+      </div>
+    </Specimen>
+    <Specimen component="WorkloadText" title="known, with a reason, new to this page" panel>
+      <div class="callout grid gap-3">
+        <WorkloadText v-for="text in workloads" :key="text" :text="text" :name-of="nameOf" />
       </div>
     </Specimen>
     <Specimen component="RunDialog" title="opens on click" panel>

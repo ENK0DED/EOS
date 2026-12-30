@@ -37,6 +37,8 @@ describe("a setting", () => {
     expect(html).not.toContain("***");
     expect(html).toContain("Stored, hidden");
     expect(html).toContain('type="password"');
+    // Behind the mask can still be the default, which does not work.
+    expect(html).toContain("only an example");
   });
 
   it("reports a broken bound and a refusal of the server", async () => {

@@ -76,11 +76,11 @@ function remove(key: string) {
   min-width: 0;
   padding: 14px 16px;
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: 12px;
 }
 h4 {
-  font-size: 15px;
-  font-weight: 650;
+  font-size: 16px;
+  font-weight: 600;
   overflow-wrap: anywhere;
 }
 code {
@@ -88,10 +88,5 @@ code {
   font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
   font-size: 12px;
   overflow-wrap: anywhere;
-}
-summary {
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
 }
 </style>

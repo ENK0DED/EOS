@@ -74,7 +74,7 @@ function create() {
   min-width: 0;
   padding: 14px 16px;
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: 12px;
 }
 .naming {
   display: grid;
@@ -82,8 +82,8 @@ function create() {
   max-width: 420px;
 }
 .title {
-  font-size: 15px;
-  font-weight: 650;
+  font-size: 16px;
+  font-weight: 600;
 }
 .actions {
   display: flex;

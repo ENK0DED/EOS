@@ -59,7 +59,7 @@ const facts = computed(() => {
   min-width: 0;
   padding: 14px 16px;
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: 12px;
 }
 .source-card[data-chosen] {
   border-color: var(--primary);
@@ -73,7 +73,7 @@ const facts = computed(() => {
 }
 h4 {
   font-size: 16px;
-  font-weight: 660;
+  font-weight: 600;
   overflow-wrap: anywhere;
 }
 .text {
@@ -85,9 +85,6 @@ code {
     "SFMono-Regular",
     Menlo,
     monospace;
-}
-summary {
-  font-size: 14px;
 }
 dt {
   flex: none;

@@ -16,12 +16,12 @@
   min-width: 0;
   min-height: 40px;
   padding: 0 12px;
-  border-radius: 11px;
+  border-radius: 8px;
   border: 1px solid var(--control-edge);
   background: var(--card);
   color: var(--foreground);
   font: inherit;
-  font-size: 15px;
+  font-size: 16px;
 }
 .control:has(input:focus-visible),
 .control:focus-visible,
@@ -40,22 +40,52 @@
     font-size: 16px;
   }
 }
+/* Every disclosure looks the same, like the folded settings: an arrow that turns, then the text. */
 summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
   cursor: pointer;
-  font-weight: 600;
-  color: var(--foreground);
+  list-style: none;
+  color: var(--primary);
+  font-size: 14px;
+  font-weight: 500;
   padding-block: 6px;
   overflow-wrap: anywhere;
 }
+summary::-webkit-details-marker {
+  display: none;
+}
+summary::before {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin: 0 4px 4px;
+  border: solid currentcolor;
+  border-width: 0 2px 2px 0;
+  rotate: 45deg;
+  transition: rotate 0.15s;
+}
+details[open] > summary::before {
+  margin-block: 4px 0;
+  rotate: 225deg;
+}
 summary:hover {
-  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+::placeholder {
+  color: var(--quiet);
+  opacity: 1;
 }
 [data-slot="switch"] {
   position: relative;
   flex: none;
   width: 44px;
   height: 26px;
-  border-radius: 13px;
+  border-radius: 12px;
   background: var(--quiet);
   transition: background 0.15s;
 }
@@ -143,8 +173,10 @@ label:has(> input[type="file"]:disabled),
 }
 /* Fingers need more room than a mouse. */
 @media (pointer: coarse) {
-  :is(.settings, .setting) :is(.control, [data-slot="input"]) {
+  :is(.control, [data-slot="input"]) {
     min-width: 44px;
+  }
+  :is(.control, [data-slot="input"], .choice, summary) {
     min-height: 44px;
   }
 }

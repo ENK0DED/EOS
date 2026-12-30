@@ -111,15 +111,15 @@ const initial = computed(() =>
   max-height: min(480px, var(--available-height, 480px));
   overflow-y: auto;
   padding: 16px;
-  border: 1px solid var(--border);
-  border-radius: 14px;
+  border: 1px solid var(--control-edge);
+  border-radius: 12px;
+  box-shadow: 0 8px 28px #0e1b3426;
   background: var(--card);
   color: var(--foreground);
-  box-shadow: 0 8px 28px #0e1b3426;
 }
 .title {
-  font-size: 15px;
-  font-weight: 670;
+  font-size: 16px;
+  font-weight: 600;
 }
 .text {
   font-size: 14px;
@@ -129,12 +129,12 @@ const initial = computed(() =>
   display: grid;
   gap: 6px;
   padding: 12px;
-  border-radius: 11px;
+  border-radius: 8px;
   background: var(--muted);
 }
 .value {
   font-size: 14px;
-  font-weight: 650;
+  font-weight: 600;
 }
 .facts {
   display: grid;

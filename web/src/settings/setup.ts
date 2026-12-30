@@ -1,6 +1,7 @@
 /** Find out what a first plan needs, and lead through it in steps. */
 import type { Config } from "@/api";
-import { getAt } from "./draft";
+import { getAt, type Change } from "./draft";
+import { idsAt, looseBatteries } from "./entries";
 import type { ReadinessState } from "./readiness";
 import { usesPlanes } from "./schema";
 import { hasGap, panels, sections, type Block, type SectionId } from "./sections";
@@ -49,6 +50,23 @@ export const steps: readonly {
   { id: "finish", areas: ["horizon"], blocks: [] },
 ];
 
+/** The parts of the settings that decide about an area of the server's readiness. */
+const areaRoots: Readonly<Record<string, readonly string[]>> = {
+  location: ["general"],
+  weather: ["weather"],
+  pv: ["pvforecast"],
+  devices: ["devices"],
+  prices: ["elecprice", "elecfee", "feedintariff"],
+  load: ["load"],
+  horizon: ["prediction", "optimization"],
+};
+/** Whether the server's answer still holds for these areas. An edit elsewhere does not matter. */
+export const holdsFor = (
+  areas: readonly string[],
+  pending: readonly Pick<Change, "path">[],
+): boolean =>
+  !pending.some(({ path }) => areas.some((area) => areaRoots[area]?.includes(path[0]!)));
+
 /** Whether the forecasts end before the plan does, so that every run fails. */
 const horizonTooLong = (config: unknown): boolean => {
   const horizon = getAt(config, ["optimization", "horizon_hours"]);
@@ -60,7 +78,15 @@ const horizonTooLong = (config: unknown): boolean => {
 export interface SetupGap {
   step: SetupStep;
   /** The key of the text and, for a source, the part of the configuration. */
-  reason: "location" | "weather" | "pvforecast" | "planes" | "load" | "elecprice" | "horizon";
+  reason:
+    | "location"
+    | "weather"
+    | "pvforecast"
+    | "planes"
+    | "inverter"
+    | "load"
+    | "elecprice"
+    | "horizon";
 }
 
 /** What keeps Wattwerk from planning, in the order of the set-up. */
@@ -85,6 +111,8 @@ export function setupGaps(config: unknown): SetupGap[] {
     !(Array.isArray(planes) && planes.length > 0)
   )
     gaps.push({ step: "solar", reason: "planes" });
+  if (!idsAt(config, ["devices", "inverters"]).length || looseBatteries(config).length)
+    gaps.push({ step: "devices", reason: "inverter" });
   if (!source("elecprice")) gaps.push({ step: "prices", reason: "elecprice" });
   if (!source("load")) gaps.push({ step: "load", reason: "load" });
   if (horizonTooLong(config)) gaps.push({ step: "finish", reason: "horizon" });
@@ -94,25 +122,26 @@ export function setupGaps(config: unknown): SetupGap[] {
 /** Whether the first-run set-up has to be shown: a forecast every run needs has no source. */
 export const needsSetup = (config: Config): boolean =>
   setupGaps(config).some(
-    ({ reason }) => reason !== "horizon" && reason !== "weather" && reason !== "location",
+    ({ reason }) => !["horizon", "weather", "location", "inverter"].includes(reason),
   );
 
 /**
  * The steps with something missing.
  *
- * @param draft - The settings with the open edits. The server's answer is about those in effect,
- *   so it counts only while nothing is edited.
+ * @param draft - The settings with the open edits.
+ * @param pending - The open edits. The server's answer is about the settings in effect, so it
+ *   counts only for steps without one.
  */
 export function openSteps(
   draft: unknown,
   readiness: ReadinessState,
-  edited: boolean = false,
+  pending: readonly Pick<Change, "path">[] = [],
 ): SetupStep[] {
   const gaps = setupGaps(draft);
-  const server = typeof readiness === "object" && !edited ? readiness.areas : null;
+  const server = typeof readiness === "object" ? readiness.areas : null;
   return steps
     .filter(({ id, areas, page }) =>
-      server
+      server && holdsFor(areas, pending)
         ? areas.some((area) => server[area]?.length)
         : gaps.some(({ step }) => step === id) ||
           sections.some((section) => section.id === page && hasGap(section, draft)),

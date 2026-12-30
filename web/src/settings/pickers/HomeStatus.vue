@@ -16,7 +16,7 @@ const { state, load } = useHomeAssistant();
     <RouterLink
       v-if="state === 'none'"
       :to="{ name: 'settings', params: { section: 'adapters' } }"
-      class="justify-self-start text-sm font-semibold underline"
+      class="justify-self-start text-sm font-semibold underline pointer-coarse:inline-flex pointer-coarse:min-h-11 pointer-coarse:items-center"
       >{{ t("settings.picker.source.connect") }}</RouterLink
     >
     <Button

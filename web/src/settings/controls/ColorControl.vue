@@ -47,7 +47,7 @@ const known = computed(() => /^#[0-9a-f]{6}$/i.test(text.value));
   height: 40px;
   padding: 3px;
   border: 1px solid var(--control-edge);
-  border-radius: 11px;
+  border-radius: 8px;
   background: var(--card);
   cursor: pointer;
 }

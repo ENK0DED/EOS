@@ -649,8 +649,8 @@ describe("service and layer", () => {
 
 it("renders native plant metrics independently of server wording", () => {
   const metric = { ...plantMetric, label: "renamed" };
-  expect(diagnosticLabel(metric, "de")).toBe("Anlagen-MAE · 15 min (10 Paare)");
-  expect(diagnosticLabel(metric, "en")).toBe(plantMetric.label);
+  expect(diagnosticLabel(metric, "de")).toBe("15 min voraus (10 Paare)");
+  expect(diagnosticLabel(metric, "en")).toBe("15 min ahead (10 pairs)");
   expect(diagnosticLabel({ ...metric, code: "new" }, "de")).toBe("renamed");
 });
 

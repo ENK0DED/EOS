@@ -1,10 +1,14 @@
 <script setup lang="ts">
 import { Badge } from "@/components/ui/badge";
+import { computed, shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
+import { useMediaQuery } from "@vueuse/core";
 import { HugeiconsIcon } from "@hugeicons/vue";
+import { AlertCircleIcon, ArrowDown01Icon } from "@hugeicons/core-free-icons";
+import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "@ui-sdk/vue/collapsible";
 import { sectionGroups, type SectionId } from "./sections";
 
-defineProps<{
+const props = defineProps<{
   section: SectionId;
   /** The pages on which something is missing. */
   missing: ReadonlySet<SectionId>;
@@ -12,43 +16,92 @@ defineProps<{
   counts: Readonly<Partial<Record<SectionId, number>>>;
 }>();
 const { t } = useI18n();
+const current = computed(() =>
+  sectionGroups.flatMap((group) => [...group.sections]).find(({ id }) => id === props.section),
+);
+const small = useMediaQuery("(max-width: 860px)");
+/** On small screens the list opens only to choose another page. */
+const open = shallowRef(false);
+watch(
+  () => props.section,
+  () => (open.value = false),
+);
+/** The marks of the pages that are not in view while the list is closed. */
+const elsewhere = computed(() => ({
+  changes: Object.values(props.counts).reduce((sum, n) => sum + n, 0),
+  missing: props.missing.size > 0,
+}));
 </script>
 <template>
   <nav class="sections panel" :aria-label="t('settings.sections')">
-    <div v-for="group in sectionGroups" :key="group.id" class="group" role="group">
-      <p class="hint">{{ t(`settings.page.groups.${group.id}`) }}</p>
-      <RouterLink
-        v-for="item in group.sections"
-        :key="item.id"
-        :to="{ name: 'settings', params: { section: item.id } }"
-        :aria-current="item.id === section ? 'page' : undefined"
-        class="section-link"
+    <Collapsible :open="open || !small" @update:open="(next: boolean) => (open = next)">
+      <CollapsibleTrigger
+        class="section-link chooser"
+        :aria-label="`${t('settings.choosePage')}: ${t(`settings.section.${section}`)}`"
       >
-        <HugeiconsIcon :icon="item.icon" :stroke-width="2" aria-hidden="true" />
-        <span class="name">{{ t(`settings.section.${item.id}`) }}</span>
-        <Badge
-          v-if="counts[item.id]"
-          variant="count"
-          :aria-label="t('settings.changes', { n: counts[item.id] })"
-          >{{ counts[item.id] }}</Badge
-        >
-        <span v-else-if="missing.has(item.id)" class="missing"
-          ><span class="sr-only">{{ t("settings.setup.missing") }}</span></span
-        >
-      </RouterLink>
-    </div>
+        <HugeiconsIcon v-if="current" :icon="current.icon" :stroke-width="2" aria-hidden="true" />
+        <span class="name">{{ t(`settings.section.${section}`) }}</span>
+        <Badge v-if="elsewhere.changes" variant="count" aria-hidden="true">{{
+          elsewhere.changes
+        }}</Badge>
+        <HugeiconsIcon
+          v-else-if="elsewhere.missing"
+          :icon="AlertCircleIcon"
+          :stroke-width="2"
+          aria-hidden="true"
+          class="missing"
+        />
+        <HugeiconsIcon
+          :icon="ArrowDown01Icon"
+          :stroke-width="2"
+          aria-hidden="true"
+          class="chevron"
+        />
+      </CollapsibleTrigger>
+      <CollapsiblePanel class="groups">
+        <div v-for="group in sectionGroups" :key="group.id" class="group" role="group">
+          <p class="hint">{{ t(`settings.page.groups.${group.id}`) }}</p>
+          <RouterLink
+            v-for="item in group.sections"
+            :key="item.id"
+            :to="{ name: 'settings', params: { section: item.id } }"
+            :aria-current="item.id === section ? 'page' : undefined"
+            class="section-link"
+          >
+            <HugeiconsIcon :icon="item.icon" :stroke-width="2" aria-hidden="true" />
+            <span class="name">{{ t(`settings.section.${item.id}`) }}</span>
+            <Badge
+              v-if="counts[item.id]"
+              variant="count"
+              :aria-label="t('settings.changes', { n: counts[item.id] })"
+              >{{ counts[item.id] }}</Badge
+            >
+            <template v-else-if="missing.has(item.id)">
+              <HugeiconsIcon
+                :icon="AlertCircleIcon"
+                :stroke-width="2"
+                aria-hidden="true"
+                class="missing"
+              /><span class="sr-only">{{ t("settings.setup.missing") }}</span>
+            </template>
+          </RouterLink>
+        </div>
+      </CollapsiblePanel>
+    </Collapsible>
   </nav>
 </template>
 <style scoped>
 .sections {
   position: sticky;
   top: 16px;
-  display: grid;
-  gap: 14px;
   /* The last links must not lie behind the fixed save bar. */
   max-height: calc(100dvh - 32px - var(--save-bar, 0px));
   overflow-y: auto;
   padding: 14px 10px;
+}
+.groups {
+  display: grid;
+  gap: 14px;
 }
 .group {
   display: grid;
@@ -62,10 +115,10 @@ const { t } = useI18n();
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 8px 12px;
-  border-radius: 11px;
+  padding: 7px 12px;
+  border-radius: 8px;
   font-size: 14px;
-  font-weight: 580;
+  font-weight: 500;
   color: var(--foreground);
   text-decoration: none;
 }
@@ -80,40 +133,48 @@ const { t } = useI18n();
   background: var(--muted);
 }
 .section-link[aria-current],
-.section-link[aria-current] svg {
+.section-link[aria-current] svg:not(.missing) {
   color: var(--primary);
 }
 .name {
   flex: 1;
   min-width: 0;
 }
-.missing {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--sun);
+.section-link .missing {
+  color: var(--mode-discharge);
+}
+.chooser {
+  display: none;
 }
 
+@media (pointer: coarse) {
+  .section-link {
+    min-height: 44px;
+  }
+}
 @media (max-width: 860px) {
   .sections {
     position: static;
     max-height: none;
-    display: flex;
-    gap: 4px;
-    overflow-x: auto;
-    scrollbar-width: none;
     padding: 6px;
-    border-radius: 14px;
   }
-  .group {
+  .chooser {
     display: flex;
+    width: 100%;
+    text-align: start;
+    font-weight: 600;
   }
-  .group .hint {
-    display: none;
+  .chooser:hover {
+    background: none;
   }
-  .section-link {
-    flex: none;
-    padding: 8px 10px;
+  .chevron {
+    transition: rotate 0.15s;
+  }
+  .chooser[aria-expanded="true"] .chevron {
+    rotate: 180deg;
+  }
+  .groups {
+    padding-top: 14px;
   }
 }
 </style>

@@ -94,8 +94,8 @@ watch(
           ></CollapsibleTrigger
         >
         <span v-if="missing" class="missing">{{ t("settings.setup.missing") }}</span>
-        <span v-else class="hint">{{
-          others > 0 ? t("settings.page.others", { n: others }) : t(`settings.page.${level}Hint`)
+        <span v-else-if="others > 0" class="hint">{{
+          t("settings.page.others", { n: others })
         }}</span>
       </div>
       <CollapsiblePanel class="folded">
@@ -127,7 +127,7 @@ watch(
   gap: 2px 12px;
 }
 .missing {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--danger);
 }
@@ -138,12 +138,12 @@ watch(
 }
 h3 {
   margin-bottom: 10px;
-  font-size: 17px;
-  font-weight: 680;
+  font-size: 16px;
+  font-weight: 600;
 }
 h4 {
   margin-bottom: 8px;
   font-size: 14px;
-  font-weight: 650;
+  font-weight: 600;
 }
 </style>

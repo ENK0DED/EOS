@@ -222,7 +222,7 @@ const settings = computed(() => {
 const headed = computed(() => new Set(settings.value.map(({ group }) => group[0])).size > 1);
 const missing = computed<ReadonlySet<SectionId>>(() => {
   if (!config.value) return new Set();
-  const open = openSteps(draft.value, readiness.value, pending.value.length > 0).length > 0;
+  const open = openSteps(draft.value, readiness.value, pending.value).length > 0;
   const areas = typeof readiness.value === "object" ? Object.entries(readiness.value.areas) : [];
   return new Set([
     ...(open ? (["setup"] as const) : []),
@@ -497,11 +497,8 @@ const status = computed(() => {
 <template>
   <div class="settings">
     <div class="page-title line flex-wrap">
-      <div>
-        <h1>{{ t("settings.title") }}</h1>
-        <p class="muted">{{ t("settings.subtitle") }}</p>
-      </div>
-      <Badge v-if="config" :variant="status === 'saved' ? 'secondary' : 'default'" role="status">
+      <h1>{{ t("settings.title") }}</h1>
+      <Badge v-if="config" :variant="status === 'saved' ? 'outline' : 'default'" role="status">
         <HugeiconsIcon
           :icon="status !== 'saved' ? AlertCircleIcon : Tick02Icon"
           :stroke-width="2"
@@ -631,7 +628,7 @@ const status = computed(() => {
     </div>
 
     <SettingsSaveBar
-      v-if="config && (pending.length > 0 || (saved === false && section !== 'backups'))"
+      v-if="config && (pending.length > 0 || saved === false)"
       :pending="pending.length"
       :problems="problems.length + invalid.length + conflicts.length"
       :first="firstProblem"

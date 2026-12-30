@@ -86,7 +86,7 @@ const unitText = (unit: string) =>
 <style scoped>
 @media (min-width: 640px) {
   .text {
-    font-size: 13px;
+    font-size: 14px;
   }
 }
 .text {
@@ -109,14 +109,14 @@ const unitText = (unit: string) =>
 }
 code,
 pre {
-  font-size: 13px;
+  font-size: 14px;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
 }
 pre {
   margin: 0;
   padding: 10px 12px;
-  border-radius: 10px;
+  border-radius: 8px;
   background: var(--muted);
 }
 </style>

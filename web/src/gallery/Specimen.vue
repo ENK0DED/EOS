@@ -24,9 +24,9 @@ const files = computed(() => {
 
 <template>
   <div class="grid min-w-0 content-start gap-2" :data-specimen="component">
-    <p class="text-caption text-muted-foreground wrap-anywhere">
+    <p class="text-sm text-muted-foreground wrap-anywhere">
       <b class="text-foreground">{{ component }}</b>
-      {{ [title, files || "not used"].filter(Boolean).join(" · ") }}
+      {{ [title, files || "not used"].filter(Boolean).join(", ") }}
     </p>
     <div :data-source="source" :class="panel ? 'panel' : 'min-w-0'"><slot /></div>
   </div>

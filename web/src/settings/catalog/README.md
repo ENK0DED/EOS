@@ -53,6 +53,9 @@ can be written, and every group (object, list, map) that gets a heading. Read-on
   Where it depends on the home and nothing supports a number, leave `recommended` out and say in `help` where the user
   finds the value (data sheet, bill). `sure`: `high` (code or docs say it), `medium`, `low`. Never invent a number.
 - `pitfall`: only for a known mistake. Leave out otherwise.
+- `pitfallFor`: `empty` if the pitfall is only about a missing value, `default` if it is also about the default value. The
+  page then hides the warning as soon as the setting has another value. The help beside the name keeps it.
+  Leave it out for a map or a list where single entries can still be missing.
 - `needed`: `true` for a setting without which the feature around it cannot work and that nothing fills in. The page
   marks it and the overview counts it as missing.
 - `fixed`: `true` for a setting of which the server takes only the default. The page shows it but does not change it.

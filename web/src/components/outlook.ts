@@ -39,7 +39,7 @@ export function outlookChart(
   const bandEnds = hourEnds(band.map(({ time }) => time));
   const end = Math.max(priceEnds.at(-1)!, bandEnds.at(-1)!);
   const values = [...price.map(([, value]) => value), ...band.flatMap((row) => [row.p10, row.p90])];
-  const { low, high, ticks } = niceScale(Math.min(0, ...values), Math.max(...values));
+  const { low, high, step, ticks } = niceScale(Math.min(0, ...values), Math.max(...values));
   const x = (at: number) => (100 * (at - start)) / (end - start);
   const y = (value: number) => (100 * (high - value)) / (high - low);
   const estimated = from ?? planned.at(-1)![0] + 1;
@@ -71,6 +71,7 @@ export function outlookChart(
     wide: area("p90", "p10"),
     narrow: area("p75", "p25"),
     ticks: ticks.map((value) => ({ value, at: 100 - y(value) })),
+    step,
     days: days.filter((day) => day >= start && day < end).map((day) => ({ day, at: x(day) })),
   };
 }

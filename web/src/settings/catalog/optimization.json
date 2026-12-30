@@ -199,6 +199,7 @@
     "level": "expert",
     "input": "price",
     "default": 0,
+    "pitfallFor": "default",
     "pitfall": {
       "en": "With a fixed price of 0 the battery is emptied towards the end of every plan.",
       "de": "Bei einem festen Preis von 0 wird der Speicher zum Ende jedes Plans hin geleert."

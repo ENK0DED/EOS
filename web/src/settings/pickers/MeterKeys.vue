@@ -79,10 +79,10 @@ li {
   min-height: 48px;
   padding-block: 6px;
   border-bottom: 1px solid var(--border);
-  font-size: 15px;
+  font-size: 16px;
 }
 b {
-  font-weight: 620;
+  font-weight: 600;
   overflow-wrap: anywhere;
 }
 code {

@@ -65,7 +65,7 @@ export const models: Models = {
       ...disabled,
       id: "residual-load",
       state: "learning",
-      reason: "More price history needed.",
+      reason: "The monthly model is incomplete. Each fit needs at least 1,500 eligible hours.",
       fallback: "Base price extrapolation",
       progress: { completed: 12, total: 30, unit: "fits for 2026-09" },
       coverage: [{ code: "market_history", label: "Market history", value: 288, unit: "hours" }],
@@ -73,9 +73,11 @@ export const models: Models = {
     {
       ...disabled,
       id: "presence",
-      state: "unavailable",
-      reason: "No occupancy measurements.",
-      coverage: [{ code: "samples", label: "Samples", value: 0, unit: "" }],
+      state: "learning",
+      reason: "Historical occupancy estimates need more observed quarter hours.",
+      coverage: [
+        { code: "least_supported_area", label: "Least supported area", value: 0, unit: "days" },
+      ],
     },
     disabled,
   ],

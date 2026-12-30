@@ -23,6 +23,7 @@
     "input": "number",
     "unit": "°",
     "default": 52.52,
+    "pitfallFor": "default",
     "pitfall": {
       "en": "The preset location is Berlin. Until you change it, weather and solar forecast are made for Berlin.",
       "de": "Voreingestellt ist Berlin. Solange du das nicht änderst, gelten Wetter und Solarprognose für Berlin."

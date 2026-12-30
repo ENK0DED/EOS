@@ -236,7 +236,7 @@ const amountLabel = computed(() =>
   flex-wrap: wrap;
   gap: 0 12px;
   min-width: 0;
-  font-size: 15px;
+  font-size: 16px;
   overflow-wrap: anywhere;
 }
 .body {

@@ -26,7 +26,7 @@ const tracks = computed(() =>
       :key="device.id"
       :to="{ name: 'device', params: { id: device.id } }"
     >
-      <span>{{ device.name || device.id }}</span>
+      <span>{{ device.name }}</span>
       <template v-for="entry in device.entries" :key="entry.start">
         <small class="hint" v-if="entry.start <= selected.start && entry.end > selected.start">{{
           modeLabel(device.kind, entry.mode, t, te)
@@ -41,7 +41,7 @@ const tracks = computed(() =>
             width: x(e.end) - x(e.start) + '%',
           }"
           :class="bandClass(e.mode)"
-          :title="stamp(e.start) + ' · ' + modeLabel(device.kind, e.mode, t, te)"
+          :title="stamp(e.start) + ', ' + modeLabel(device.kind, e.mode, t, te)"
         />
         <i class="cursor" />
       </div>
@@ -53,8 +53,8 @@ const tracks = computed(() =>
   font-size: 14px;
 }
 .schedule h3 {
-  font-size: 17px;
-  font-weight: 650;
+  font-size: 16px;
+  font-weight: 600;
   margin-bottom: 12px;
 }
 .schedule a {
@@ -66,6 +66,11 @@ const tracks = computed(() =>
   margin-bottom: 12px;
   overflow-wrap: anywhere;
 }
+@media (pointer: coarse) {
+  .schedule a {
+    min-height: 44px;
+  }
+}
 .schedule a:hover {
   color: var(--primary);
 }
@@ -75,7 +80,7 @@ const tracks = computed(() =>
   height: 17px;
   background: var(--muted);
   overflow: hidden;
-  border-radius: 5px;
+  border-radius: 6px;
 }
 .track b {
   position: absolute;

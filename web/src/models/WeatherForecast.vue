@@ -7,11 +7,14 @@ import type { Models } from "@/api";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useFormat } from "@/format";
+import { useProviders } from "@/settings/providernames";
+import ReasonText from "./ReasonText.vue";
 import { reasonClass, stateVariants } from "./states";
 
 const props = defineProps<{ weather: Models["weather"] }>();
 const { t, locale } = useI18n();
 const { fullStamp } = useFormat();
+const { nameOf } = useProviders();
 const settings = computed(() => t("models.settings", { section: t("settings.section.weather") }));
 const remaining = computed(() => {
   const hours = props.weather.remaining_hours;
@@ -45,15 +48,15 @@ const remaining = computed(() => {
         </RouterLink>
       </Button>
     </header>
-    <p v-if="weather.reason" lang="en" :class="reasonClass(weather.state)">{{ weather.reason }}</p>
+    <ReasonText v-if="weather.reason" :text="weather.reason" :class="reasonClass(weather.state)" />
     <dl class="facts grid gap-3 border-t pt-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
       <div>
         <dt>{{ t("models.weather.active") }}</dt>
-        <dd>{{ weather.active_provider ?? "–" }}</dd>
+        <dd>{{ weather.active_provider ? nameOf(weather.active_provider) : "–" }}</dd>
       </div>
       <div>
         <dt>{{ t("models.weather.primary") }}</dt>
-        <dd>{{ weather.provider ?? t("settings.unset") }}</dd>
+        <dd>{{ weather.provider ? nameOf(weather.provider) : t("settings.unset") }}</dd>
       </div>
       <div>
         <dt>{{ t("models.weather.success") }}</dt>

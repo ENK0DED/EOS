@@ -1,6 +1,7 @@
 /** Names, ids and connections of the devices, rooms and areas a home has. */
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
+import { nameFromId } from "@/domain/names";
 import { entryAt } from "./catalog";
 import { deepEqual, getAt, isObject, setAt } from "./draft";
 import { channelsPath, keysOnlyOf, linkOf, linksPath, settingLinksPath } from "./measurements";
@@ -63,7 +64,7 @@ export const kindOfGroup = (path: Path): EntryKind | null =>
 export const firstQuestions = (group: Path): readonly string[] =>
   groups[group.join("/")]?.first ?? [];
 
-const idsAt = (draft: unknown, path: Path): string[] => {
+export const idsAt = (draft: unknown, path: Path): string[] => {
   const found = getAt(draft, path);
   return isObject(found) ? Object.keys(found) : [];
 };
@@ -143,17 +144,6 @@ export function storedName(draft: unknown, entry: Path): string | null {
 /** The name for the store: not longer than the server takes, null for an empty one. */
 export const nameValue = (name: string): string | null =>
   Array.from(name.trim()).slice(0, longestName).join("").trim() || null;
-
-/** Usual short ids, which say less than the kind and a number. */
-const short =
-  /^(?:bat|battery|batterie|speicher|ev|car|auto|inv|inverter|wr|heat_?pump|waermepumpe|wp)[_-]?(\d*)$/i;
-/** A readable name from an id: `bat1` is the first battery, `guest_room` is “Guest room”. */
-export function nameFromId(id: string, general: string): string {
-  const known = short.exec(id);
-  if (known) return [general, known[1]].filter(Boolean).join(" ");
-  const words = id.replace(/[_-]+/g, " ").trim();
-  return words ? words.charAt(0).toUpperCase() + words.slice(1) : id;
-}
 
 // --- Connections ---
 

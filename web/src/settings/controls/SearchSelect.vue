@@ -108,11 +108,11 @@ const { t } = useI18n();
   max-height: min(400px, var(--available-height, 400px));
   overflow-y: auto;
   padding: 4px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-edge);
   border-radius: 12px;
+  box-shadow: 0 8px 28px #0e1b3426;
   background: var(--card);
   color: var(--foreground);
-  box-shadow: 0 8px 28px #0e1b3426;
 }
 .none {
   padding: 10px;

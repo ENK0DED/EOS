@@ -93,7 +93,7 @@ const nameOf = (index: number) => {
   min-width: 0;
   padding: 14px 16px;
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: 12px;
 }
 .entry-head {
   display: flex;
@@ -102,8 +102,8 @@ const nameOf = (index: number) => {
   gap: 8px;
 }
 h4 {
-  font-size: 15px;
-  font-weight: 650;
+  font-size: 16px;
+  font-weight: 600;
 }
 .item {
   display: grid;

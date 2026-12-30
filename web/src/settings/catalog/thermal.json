@@ -188,6 +188,7 @@
     "level": "advanced",
     "input": "union",
     "default": null,
+    "pitfallFor": "empty",
     "pitfall": {
       "en": "Without these values the plan leaves the heat pump out. The heating check needs a heat meter that only measures this room, and you have to enter its results here yourself.",
       "de": "Ohne diese Werte lässt der Plan die Wärmepumpe aus. Die Heizungsprüfung braucht einen Wärmemengenzähler nur für diesen Raum, und ihre Ergebnisse musst du hier selbst eintragen."
@@ -1635,6 +1636,7 @@
       "source": "docs/akkudoktoreos/adapter/adapterhomeassistant.md:338",
       "sure": "high"
     },
+    "pitfallFor": "default",
     "pitfall": {
       "en": "The default is one and a half minutes. If readings only arrive every five minutes, they are then always too old, and an absence is never noticed.",
       "de": "Voreingestellt sind eineinhalb Minuten. Kommen Messwerte nur alle fünf Minuten, sind sie dann immer zu alt, und eine Abwesenheit wird nie erkannt."

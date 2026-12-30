@@ -9,8 +9,10 @@ import { Button } from "@/components/ui/button";
 import { SlidersHorizontalIcon } from "@hugeicons/core-free-icons";
 
 import { roomBands } from "./model";
+import { useRoomNames } from "./rooms";
 const props = defineProps<{ id: string; zones: readonly string[] }>();
 const { t } = useI18n();
+const nameOf = useRoomNames();
 const { num, stamp, time } = useFormat();
 const { thermal, now } = useHome();
 const roomPlans = computed(() =>
@@ -20,6 +22,7 @@ const roomPlans = computed(() =>
       const bands = roomBands(item.intervals);
       return {
         zone: item.zone_id,
+        name: nameOf(item.zone_id),
         validUntil: Date.parse(item.valid_until),
         bands,
         current: bands.find((band) => band.start <= now.value && now.value < band.end) ?? null,
@@ -36,7 +39,7 @@ const bandLimit = 8;
     <p v-if="roomPlans.length === 0" class="muted">{{ t("devices.thermal.none") }}</p>
     <div v-for="room in roomPlans" :key="room.zone" class="room">
       <div class="line">
-        <h3>{{ t("devices.thermal.zone", { zone: room.zone }) }}</h3>
+        <h3>{{ room.name }}</h3>
         <small v-if="Number.isFinite(room.validUntil)" class="hint">{{
           t("devices.thermal.validUntil", { time: stamp(room.validUntil) })
         }}</small>
@@ -53,7 +56,7 @@ const bandLimit = 8;
       <div class="overflow-x-auto">
         <table class="data-table whitespace-nowrap">
           <caption class="sr-only">
-            {{ t("devices.thermal.caption", { zone: room.zone }) }}
+            {{ t("devices.thermal.caption", { zone: room.name }) }}
           </caption>
           <thead>
             <tr>
@@ -114,11 +117,11 @@ const bandLimit = 8;
   border-top: 1px solid var(--border);
 }
 .room h3 {
-  font-size: 15px;
-  font-weight: 650;
+  font-size: 16px;
+  font-weight: 600;
 }
 .room-now {
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 600;
   margin: 6px 0 10px;
 }

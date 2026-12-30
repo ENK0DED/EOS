@@ -42,7 +42,7 @@ const buttonSizes = names<NonNullable<ButtonVariants["size"]>>({
   xs: true,
   sm: true,
   lg: true,
-  pill: true,
+  xl: true,
   inline: true,
   wrap: true,
   "icon-xs": true,
@@ -93,7 +93,7 @@ const selected = shallowRef("a");
   <Specimen component="Button" title="every variant and size, with the number of uses" panel>
     <!-- Positioned, so that the hidden text of the buttons scrolls along. -->
     <div class="relative overflow-x-auto">
-      <table class="text-left text-caption">
+      <table class="text-left text-sm">
         <thead class="text-muted-foreground">
           <tr>
             <th scope="col" />
@@ -171,10 +171,10 @@ const selected = shallowRef("a");
         <Badge v-if="variant !== 'count'" :variant="variant">
           <HugeiconsIcon :icon="Alert02Icon" :stroke-width="2" aria-hidden="true" />{{ variant }}
         </Badge>
-        <span class="text-caption text-muted-foreground">{{ count("Badge", { variant }) }}</span>
+        <span class="text-sm text-muted-foreground">{{ count("Badge", { variant }) }}</span>
       </div>
     </div>
-    <p class="mt-3 text-caption text-muted-foreground">
+    <p class="mt-3 text-sm text-muted-foreground">
       ModelPanel and WeatherForecast also pick a variant from the model state. These uses are not in
       the numbers.
     </p>

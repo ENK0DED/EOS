@@ -8,6 +8,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@ui-sdk/vue/select";
+import { useI18n } from "vue-i18n";
+import { Badge } from "@/components/ui/badge";
+
+const { t } = useI18n();
 defineProps<{
   options: readonly { value: string; label: string; help?: string; changed?: boolean }[];
   label?: string;
@@ -31,7 +35,8 @@ defineProps<{
       ><span
         >{{ choice.label
         }}<small v-if="choice.help" class="hint block">{{ choice.help }}</small></span
-      ><span v-if="choice.changed" class="dot" /><SelectItemIndicator class="check"
+      ><Badge v-if="choice.changed" variant="secondary">{{ t("settings.changed") }}</Badge
+      ><SelectItemIndicator class="check"
         ><HugeiconsIcon
           :icon="Tick02Icon"
           :stroke-width="2"
@@ -60,7 +65,7 @@ defineProps<{
   max-height: min(320px, var(--available-height, 320px));
   overflow-y: auto;
   background: var(--card);
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-edge);
   border-radius: 12px;
   box-shadow: 0 8px 28px #0e1b3426;
   padding: 4px;
@@ -86,11 +91,5 @@ defineProps<{
 }
 .check svg {
   width: 16px;
-}
-.dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--sun);
 }
 </style>

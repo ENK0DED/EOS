@@ -56,10 +56,10 @@ const emit = defineEmits<{ choose: [value: string] }>();
   flex-wrap: wrap;
   gap: 1px 8px;
   align-items: baseline;
-  font-size: 15px;
+  font-size: 16px;
 }
 .text b {
-  font-weight: 620;
+  font-weight: 600;
 }
 .text .hint {
   flex-basis: 100%;

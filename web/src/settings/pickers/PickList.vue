@@ -108,8 +108,8 @@ const change = (next: string | string[] | null) =>
   min-height: 44px;
   padding: 7px 10px;
   border: 1px solid transparent;
-  border-radius: 10px;
-  font-size: 15px;
+  border-radius: 8px;
+  font-size: 16px;
   cursor: pointer;
 }
 .pick:hover,
@@ -134,7 +134,7 @@ const change = (next: string | string[] | null) =>
   height: 18px;
   margin-top: 2px;
   border: 1.5px solid var(--quiet);
-  border-radius: 5px;
+  border-radius: 6px;
   background: var(--card);
   color: var(--primary-foreground);
 }

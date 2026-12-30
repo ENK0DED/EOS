@@ -1525,6 +1525,7 @@
     "level": "advanced",
     "input": "text",
     "default": "127.0.0.1",
+    "pitfallFor": "default",
     "pitfall": {
       "en": "If Wattwerk runs in a container or as an app, the preset means that container itself. Then enter the real address of the computer.",
       "de": "Läuft Wattwerk in einem Container oder als App, meint die Voreinstellung den Container selbst. Trage dann die echte Adresse des Rechners ein."

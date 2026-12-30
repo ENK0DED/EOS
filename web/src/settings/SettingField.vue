@@ -2,6 +2,7 @@
 /** A setting with its control always open, where a few answers belong together. */
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
+import { Badge } from "@/components/ui/badge";
 import { useSetting } from "./context";
 import { controlFor } from "./controls";
 import HelpTip from "./HelpTip.vue";
@@ -15,11 +16,9 @@ const control = computed(() => controlFor(node.value, entry.value));
 <template>
   <div :id="'field-' + id" class="setting-field" :data-changed="changed || undefined">
     <div class="name">
-      <span>{{ label }}</span
-      ><span v-if="changed" class="dot" :title="t('settings.changed')" /><span
-        v-if="missing"
-        class="missing"
-        >{{ t("settings.page.missing") }}</span><HelpTip :path="path" />
+      <span class="label"><span>{{ label }}</span><HelpTip :path="path" /></span>
+      <span v-if="missing" class="missing">{{ t("settings.page.missing") }}</span>
+      <Badge v-if="changed" variant="secondary">{{ t("settings.changed") }}</Badge>
     </div>
     <p v-if="help" class="hint">{{ help }}</p>
     <component :is="control" :path="path" />
@@ -41,18 +40,17 @@ const control = computed(() => controlFor(node.value, entry.value));
   flex-wrap: wrap;
   align-items: center;
   gap: 2px 6px;
-  font-size: 15px;
-  font-weight: 620;
+  font-size: 16px;
+  font-weight: 600;
+}
+.label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
 }
 .missing {
   color: var(--danger);
-  font-size: 13px;
-}
-.dot {
-  flex: none;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--sun);
+  font-size: 14px;
 }
 </style>

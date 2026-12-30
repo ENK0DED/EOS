@@ -26,7 +26,7 @@ test("the built app loads through HA ingress and shares a home-zone cursor with 
   await page.goto(base);
   await expect(page.getByRole("heading", { name: "Home overview" })).toBeVisible();
   await expect(page.locator(".origin")).toContainText("10:15");
-  await expect(page.locator(".plans")).toContainText("dishwasher");
+  await expect(page.locator(".plans")).toContainText("Dishwasher");
   await expect(page.locator(".totals")).toContainText("€");
   await expect(page.locator(".reading")).toHaveCount(5);
   await expect(page.locator(".main-nav a > svg[aria-hidden=true]:not(:empty)")).toHaveCount(6);
@@ -40,11 +40,13 @@ test("the built app loads through HA ingress and shares a home-zone cursor with 
   await expect(range).toHaveAttribute("aria-valuetext", /10:30/);
   await expect(page.locator(".track").first()).toBeVisible();
   await expect(page.locator(".axis-unit")).toHaveText("kW");
-  await expect(page.getByText(/No forecast data from PVForecastImport/)).toBeVisible();
+  await expect(page.getByText(/^Forecasts are missing for .*solar/)).toBeVisible();
   const chart = page.locator('[data-slot="chart"]');
   await expect(chart).toHaveCSS("--color-solar", /\S/);
+  await page.evaluate(() => scrollTo(0, 120));
   await page.getByText("Prices", { exact: true }).click();
   await expect(chart).toHaveCSS("--color-price", /\S/);
+  expect(await page.evaluate(() => scrollY)).toBe(120);
   await expect(chart).toHaveCSS("--color-solar", "");
   await expect(page.locator(".legend")).toContainText("Feed-in tariff");
   await expect(page.locator(".axis-unit")).toHaveText("ct/kWh");
@@ -137,8 +139,13 @@ test("reported actuator mode and planned mode stay visible together", async ({ p
       },
     }),
   );
+  await keepSettings(page, (config) => {
+    config.eosdash.plan = { device_alias: { bat1: "Basement" } };
+  });
   await page.goto(base + "#/devices/bat1");
   const detail = page.locator('[aria-labelledby="device-title"]');
+  // A name of one's own does not say what the device is.
+  await expect(detail.getByRole("paragraph").first()).toHaveText("Battery");
   await expect(detail.getByRole("status")).toContainText("Reported mode differs from the plan");
   await expect(detail).toContainText("Charge from grid");
   await expect(detail).toContainText("Hold");
@@ -167,6 +174,7 @@ test("scheduled runs report the active stage in both languages", async ({ page }
         },
         operations: [],
         jobs: [],
+        providers: [{ id: "OpenMeteo", failure: "connection", updated_at: null }],
       },
     });
   });
@@ -174,6 +182,11 @@ test("scheduled runs report the active stage in both languages", async ({ page }
   await expect(page.getByRole("status")).toContainText("Updating forecasts");
   await page.getByRole("button", { name: "Switch to German" }).click();
   await expect(page.getByRole("status")).toContainText("Prognosen werden aktualisiert");
+  // A failure of a source shows also while the list of the sources is not available.
+  await page.route("**/v1/prediction/providers*", (route) => route.fulfill({ status: 503 }));
+  await page.getByRole("link", { name: "System", exact: true }).click();
+  await expect(page.locator("main")).toContainText("Verbindung prüfen");
+  await expect(page.locator("main")).not.toContainText("Inaktiv");
   app.check();
 });
 
@@ -182,7 +195,9 @@ const workload = {
   tail_slots: 24,
   forecast_slots: 192,
   cycle_slots: 19200,
-  warnings: ["Many appliance cycles can slow down planning."],
+  warnings: [
+    "Home appliances require 19200 cycle-slot combinations. Reduce num_cycles or shorten optimization.horizon_hours to speed up scheduling.",
+  ],
   errors: [],
 };
 
@@ -202,7 +217,7 @@ test("Plan now shows the estimated work and allows a heavy run", async ({ page }
     "Appliance cycles × control intervals",
   ]);
   await expect(dialog.getByRole("definition")).toHaveText(["96", "24", "192", "19,200"]);
-  await expect(dialog.getByText(workload.warnings[0]!)).toBeVisible();
+  await expect(dialog.getByText(/19,200 combinations of runs and times/)).toBeVisible();
   // Layout widths ignore the opening animation.
   const [footer, content] = await dialog.evaluate((box) => [
     box.querySelector<HTMLElement>('[data-slot="dialog-footer"]')!.offsetWidth,
@@ -245,7 +260,7 @@ test("German setting errors prevent submission until a new preview clears them",
   await expect(start).toBeEnabled();
   await expect(start).toHaveAccessibleDescription("");
   await expect(dialog.getByText(error)).toHaveCount(0);
-  await expect(dialog.getByText("19.200")).toBeVisible();
+  await expect(dialog.getByText("19.200", { exact: true })).toBeVisible();
   expect(app.calls).not.toContain("POST energy-management/run");
   app.check();
 });
@@ -344,7 +359,7 @@ test("system status, provider refresh and confirmed restart", async ({ page }) =
   const app = await ingress(page);
   await newerServer(page);
   await page.goto(base + "#/system?report=" + failedRun);
-  const report = page.getByRole("dialog", { name: /^Report · Sep 16/ });
+  const report = page.getByRole("dialog", { name: /^Report \(/ });
   await expect(report).toContainText('"error": "KeyError"');
   const file = page.waitForEvent("download");
   await report.getByRole("button", { name: "Download" }).click();
@@ -353,9 +368,9 @@ test("system status, provider refresh and confirmed restart", async ({ page }) =
   await expect(page.getByRole("button", { name: /^View the report of/ })).toHaveCount(3);
   await expect(page.getByText("plan 1 ready")).toBeVisible();
   await expect(page.getByText("Active storage")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Refresh PVForecastImport" })).toBeEnabled();
+  await expect(page.getByRole("button", { name: /^Refresh .+\(solar\)$/ })).toBeEnabled();
   const before = app.calls.length;
-  await page.getByRole("combobox", { name: "All levels" }).click();
+  await page.getByRole("combobox", { name: "Level" }).click();
   await page.getByRole("option", { name: "WARNING", exact: true }).click();
   await page.getByRole("searchbox", { name: "Message or provider" }).fill("market");
   await page.getByRole("button", { name: "Filter", exact: true }).click();
@@ -372,14 +387,14 @@ test("system status, provider refresh and confirmed restart", async ({ page }) =
   await expect
     .poll(() => app.calls.filter((call) => call === "GET admin/database/stats").length)
     .toBe(2);
-  await page.getByRole("button", { name: "Refresh PVForecastImport" }).click();
+  await page.getByRole("button", { name: /^Refresh .+\(solar\)$/ }).click();
   await expect(page.getByText("Forecasts refreshed")).toBeVisible();
   const reads = () => app.calls.filter((call) => call === "GET admin/database/stats").length;
   const seen = reads();
   await page.route("**/v1/prediction/update/PVForecastImport*", (route) =>
     route.fulfill(problem(503, "Update failed", "One source did not answer")),
   );
-  await page.getByRole("button", { name: "Refresh PVForecastImport" }).click();
+  await page.getByRole("button", { name: /^Refresh .+\(solar\)$/ }).click();
   await expect(page.getByText("One source did not answer")).toBeVisible();
   await expect.poll(reads).toBeGreaterThan(seen);
   await expect(page.getByText("One source did not answer")).toBeVisible();
@@ -1025,7 +1040,7 @@ test("a slow log request leaves diagnostics available and cannot overwrite a ref
   );
   await page.goto(base + "#/system");
   await expect(page.locator(".logs")).toContainText("Loading log");
-  await expect(page.getByRole("button", { name: "Refresh PVForecastImport" })).toBeEnabled();
+  await expect(page.getByRole("button", { name: /^Refresh .+\(solar\)$/ })).toBeEnabled();
   await page.getByRole("button", { name: "Refresh", exact: true }).click();
   await expect(page.locator(".logs")).toContainText("plan 1 ready");
   const failed = page.waitForResponse(
@@ -1048,7 +1063,7 @@ test("a missing server log does not block the rest of the system page", async ({
   );
   await page.goto(base + "#/system");
   await expect(page.locator(".logs")).toContainText("Unavailable");
-  await expect(page.getByRole("button", { name: "Refresh PVForecastImport" })).toBeEnabled();
+  await expect(page.getByRole("button", { name: /^Refresh .+\(solar\)$/ })).toBeEnabled();
   await expect(page.getByRole("button", { name: "Restart server" })).toBeEnabled();
   app.check();
 });
@@ -1103,12 +1118,12 @@ test("a six-node home can submit heat blocks, plug-in slots and a temporary abse
   await expect(page.locator(".reading")).toHaveCount(6);
   await fits(page);
   await page.goto(base + "#/devices/hp1");
-  await expect(page.getByRole("heading", { name: "Zone living" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Living" })).toBeVisible();
   await expect(page.getByText(/Now 21.0 °C/)).toBeVisible();
   await fits(page);
   await page.getByRole("button", { name: "Plan again with changes" }).click();
   const dialog = page.getByRole("dialog");
-  for (const name of ["Plug-in time of ev1", "Block of hp1", "Absence for this run"]) {
+  for (const name of ["Plug-in time of Car 1", "Block of Heat pump 1", "Absence for this run"]) {
     await dialog.getByRole("switch", { name }).click();
   }
   await fits(page);
@@ -1279,8 +1294,8 @@ test("the overview names skipped heat sources and preserves the planning reason"
     .locator(".notice")
     .filter({ hasText: "No recent room temperature for the hall." });
   await expect(notice).toContainText("Heating not planned");
-  await expect(notice).toContainText("hp1, hp2");
-  await expect(page.locator(".notice.warning").filter({ hasText: "hp1" })).toContainText([
+  await expect(notice).toContainText("Heat pump 1, hp2");
+  await expect(page.locator(".notice.warning").filter({ hasText: "Heat pump 1" })).toContainText([
     "Heating not planned",
     "No presence readings for heating",
     "Outdated presence readings for heating",
@@ -1599,6 +1614,10 @@ test("Save retries only the refused coordinate before writing the file", async (
   await expect(isSaved(page)).toBeVisible();
   config.general.latitude = 49;
   await section(page, "Backups").click();
+  await expect(save).toHaveCount(0);
+  await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+  await expect(save).toBeVisible();
+  config.general.latitude = 48;
   await save.click();
   await expect(page.getByText(/^The settings changed on the server meanwhile/)).toBeVisible();
   await expect(isSaved(page)).toHaveCount(0);
@@ -1632,7 +1651,7 @@ test("numeric export preserves zero and negative readings across UTC pages", asy
     [instants[0], 0],
     [instants[1], -2],
   ]);
-  await expect(panel.getByRole("status")).toContainText("Exported values · 2");
+  await expect(panel.getByRole("status")).toContainText("Exported values: 2");
   app.check();
 });
 
@@ -1670,8 +1689,8 @@ test("a changed key invalidates the preview and an uncertain import stops later 
   expect(writes).toHaveLength(0);
   await preview(rows);
   await confirm.click();
-  await expect(panel.getByRole("status")).toContainText("Confirmed pages · 1 / 3");
-  await expect(panel.getByRole("status")).toContainText("Unsent pages 1");
+  await expect(panel.getByRole("status")).toContainText("Confirmed pages: 1 / 3");
+  await expect(panel.getByRole("status")).toContainText("Unsent pages: 1");
   await expect(confirm).toHaveCount(0);
   expect(writes).toEqual([
     { "2026-09-01T00:00:00.000Z": { load1_emr: 1 } },
@@ -1694,7 +1713,7 @@ test("a confirmed forecast import writes to the selected provider and refreshes 
   await page.getByText("Transfer numeric readings").click();
   const panel = page.locator("details").filter({ hasText: "Transfer numeric readings" });
   await panel.getByRole("combobox", { name: "Destination" }).click();
-  await page.getByRole("option", { name: "PVForecastImport" }).click();
+  await page.getByRole("option", { name: "No solar panels or own data" }).click();
   await panel.getByLabel("Column key").fill("pvforecast_ac_power");
   await panel.getByLabel("Check JSON file").setInputFiles({
     name: "pv.json",
@@ -1707,7 +1726,7 @@ test("a confirmed forecast import writes to the selected provider and refreshes 
   const refreshed = page.waitForResponse("**/v1/health");
   await button.click();
   await refreshed;
-  await expect(panel.getByRole("status")).toContainText("Imported · 1 / 1");
+  await expect(panel.getByRole("status")).toContainText("Imported: 1 / 1");
   expect(writes).toEqual([{ "2026-09-16T06:30:00.000Z": { pvforecast_ac_power: 0 } }]);
   app.check();
 });
@@ -1744,7 +1763,7 @@ test("the heat source rejects a reversed absence and reports an open end in home
   await hall.press("Space");
   await panel.getByLabel("Note").fill("  Trip  ");
   await submit.click();
-  await expect(panel.getByRole("listitem")).toContainText("Trip · hall");
+  await expect(panel.getByRole("listitem")).toContainText("HallTrip");
   expect(reports).toEqual([
     { id: "away", start: "2026-09-16T10:15:00.000Z", end: null, zone_ids: ["hall"], label: "Trip" },
   ]);
@@ -1762,7 +1781,7 @@ test("provider failures explain the recovery action for each reason", async ({ p
     ["invalid", "Check values, units and coverage."],
     ["other", "Check provider settings and logs."],
   ])
-    await expect(page.getByText(reason + " · " + advice, { exact: true })).toBeVisible();
+    await expect(page.getByText(advice + " " + reason, { exact: true })).toBeVisible();
   app.check();
 });
 
@@ -1913,8 +1932,9 @@ test("an open planning draft follows device additions and removals", async ({ pa
   await page.goto(base);
   await page.getByRole("button", { name: "Plan now" }).click();
   const dialog = page.getByRole("dialog");
-  const battery = (id: string) => dialog.getByRole("switch", { name: "State of charge of " + id });
-  await battery("bat1").click();
+  const battery = (name: string) =>
+    dialog.getByRole("switch", { name: "State of charge of " + name });
+  await battery("Battery 1").click();
   const input = dialog.locator('input[inputmode="decimal"]');
   await input.fill("67");
   const batteries = config.devices.batteries;
@@ -1924,13 +1944,13 @@ test("an open planning draft follows device additions and removals", async ({ pa
     measurement_key_soc_factor: "bat3-soc-factor",
   };
   await refresh();
-  await expect(battery("bat3")).not.toBeChecked();
+  await expect(battery("Battery 3")).not.toBeChecked();
   await expect(input).toHaveValue("67");
-  await battery("bat3").click();
+  await battery("Battery 3").click();
   await input.last().fill("43");
   delete batteries.bat1;
   await refresh();
-  await expect(battery("bat1")).toHaveCount(0);
+  await expect(battery("Battery 1")).toHaveCount(0);
   await expect(dialog.getByRole("alert")).toContainText("bat1");
   await expect(input).toHaveValue("43");
   const post = page.waitForRequest("**/v1/energy-management/run");
@@ -1959,10 +1979,21 @@ test("a stored absence needs review when rooms disappear or home time changes", 
     reports.push(body);
     return route.fulfill({ json: { id: "away", ...body } });
   });
-  await page.goto(base + "#/devices/hp1");
+  // The list of the devices has the form for all rooms. A smaller window keeps what is in it.
+  config.thermal = { zones: { hall: {}, study: {}, kitchen: {} } };
+  config.eosdash.plan = { device_alias: { hall: "Upstairs", study: "Upstairs" } };
+  await page.goto(base + "#/devices");
   const panel = page.getByRole("region", { name: "Absences", exact: true });
   const submit = panel.getByRole("button", { name: "Report absence" });
   const zone = (name: string) => panel.getByRole("checkbox", { name });
+  await expect(zone("Upstairs (hall)")).toBeVisible();
+  await expect(zone("Kitchen")).toBeVisible();
+  await panel.getByLabel("Note").fill("All rooms");
+  await page.setViewportSize({ width: 720, height: 820 });
+  await expect(page.locator(".equipment")).toHaveCSS("gap", "6px");
+  await expect(panel.getByLabel("Note")).toHaveValue("All rooms");
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto(base + "#/devices/hp1");
   await zone("hall").press("Space");
   await zone("study").press("Space");
   await panel.getByLabel("Note").fill("Trip");
@@ -2234,6 +2265,9 @@ test("nothing but the page itself moves while a refused write is checked", async
   await page.goto(base + "#/settings/setup");
   const steps = page.getByRole("list", { name: "Set-up steps" });
   await steps.getByRole("button", { name: /Location/ }).click();
+  // A step warns only after it was left with something missing.
+  const warnings = steps.locator("[data-mark=missing]");
+  await expect(warnings).toHaveCount(0);
   const latitude = await open(page, "general/latitude");
   await enter(latitude, "51.5");
   config.general.latitude = 48;
@@ -2249,7 +2283,8 @@ test("nothing but the page itself moves while a refused write is checked", async
   await discard.click();
   await page.getByRole("alertdialog").getByRole("button", { name: "Discard", exact: true }).click();
   await expect(latitude).toHaveValue("48");
-  await expect(step).toBeEnabled();
+  await step.click();
+  await expect(warnings).toHaveText(/Location/);
   expect(writes).toEqual([]);
   app.check();
 });

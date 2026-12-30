@@ -7,19 +7,21 @@ import {
   ArrowRight01Icon,
   CalendarDaysIcon,
   EnergyIcon,
-  CalendarAdd01Icon,
+  PlayIcon,
 } from "@hugeicons/core-free-icons";
 import { Button } from "./ui/button";
 import Flow from "./Flow.vue";
 import Forecast from "./Forecast.vue";
 import DeviceGlyph from "@/devices/DeviceGlyph.vue";
+import PlanNotice from "@/devices/PlanNotice.vue";
 import RunDialog from "@/devices/RunDialog.vue";
 import { useHome } from "@/state";
 import { useFormat } from "@/format";
 import { segments } from "@/domain";
+import type { DeviceKind, Entry } from "@/domain/types";
 const { t, te } = useI18n();
 const { model, now, busy, plan, offline } = useHome();
-const { price, money, num, time, date, day, shortDate } = useFormat();
+const { price, money, num, time, date, day, datedStamp } = useFormat();
 const open = shallowRef(false);
 const rows = computed(() =>
   model.value.devices
@@ -32,6 +34,13 @@ const rows = computed(() =>
       return { device, entry };
     }),
 );
+/** What the plan does and when. Within a day, the end needs no date. */
+const planOf = (kind: DeviceKind, { mode, start, end }: Pick<Entry, "mode" | "start" | "end">) =>
+  t("ui.modeSpan", {
+    mode: modeLabel(kind, mode, t, te),
+    start: time(start),
+    end: end - start < 86_400_000 ? time(end) : datedStamp(end),
+  });
 const today = computed(() => {
   const slots = model.value.slots.filter(
     (s) => day(s.start) === day(now.value) && s.cost != null && s.revenue != null,
@@ -52,27 +61,21 @@ const today = computed(() => {
     >
   </div>
   <div v-for="notice in model.warnings" :key="JSON.stringify(notice)" class="notice warning">
-    <strong v-if="te('devices.warning.' + notice.code)">{{
-      t("devices.warning." + notice.code)
-    }}</strong>
-    <span
-      ><b v-if="notice.devices.length">{{ notice.devices.join(", ") }} · </b
-      >{{ notice.message }}</span
-    >
+    <PlanNotice :notice="notice" named />
   </div>
   <div class="overview">
     <Flow />
     <section class="panel agenda">
       <div class="line">
         <h2>{{ t("ui.today") }}</h2>
-        <Button variant="link" :disabled="!!busy || offline" @click="open = true"
-          >{{ t("ui.start")
-          }}<HugeiconsIcon
-            :icon="CalendarAdd01Icon"
+        <Button size="lg" :disabled="!!busy || offline" @click="open = true"
+          ><HugeiconsIcon
+            :icon="PlayIcon"
             :stroke-width="2"
             aria-hidden="true"
-            data-icon="inline-end"
-        /></Button>
+            data-icon="inline-start"
+          />{{ t("ui.start") }}</Button
+        >
       </div>
       <p v-if="!plan" class="muted mt-1 mb-3">{{ t("ui.noPlan") }}</p>
       <p v-else-if="!rows.some((r) => r.entry)" class="muted mt-1 mb-3">
@@ -86,13 +89,9 @@ const today = computed(() => {
           class="device-row"
         >
           <DeviceGlyph :kind="device.kind" />
-          <span
-            >{{ device.name || device.id }}
-            <small v-if="entry"
-              >{{ modeLabel(device.kind, entry.mode, t, te) }} · {{ time(entry.start) }} –
-              {{ time(entry.end) }}
-              {{ day(entry.start) === day(entry.end) ? "" : shortDate(entry.end) }}</small
-            >
+          <span class="row-text"
+            >{{ device.name }}
+            <small v-if="entry">{{ planOf(device.kind, entry) }}</small>
             <small v-else>{{ t(plan ? "ui.emptyAgenda" : "ui.noPlan") }}</small>
           </span>
           <HugeiconsIcon :icon="ArrowRight01Icon" :stroke-width="2" aria-hidden="true" />
@@ -154,8 +153,9 @@ const today = computed(() => {
   flex-direction: column;
 }
 .agenda .device-row {
-  flex: 1;
+  flex: 1 0 auto;
   min-height: 77px;
+  padding-block: 8px;
   border-bottom: 1px solid var(--border);
 }
 .agenda .device-row:last-of-type {
@@ -166,6 +166,7 @@ const today = computed(() => {
   padding: 15px 13px;
   border-radius: 12px;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 7px;
   font-size: 14px;
@@ -173,7 +174,6 @@ const today = computed(() => {
 }
 .tariff b {
   margin-left: auto;
-  font-size: 14px;
 }
 .tariff svg {
   width: 16px;
@@ -215,15 +215,6 @@ const today = computed(() => {
   max-height: 355px;
   overflow: auto;
 }
-.device-row span {
-  overflow-wrap: anywhere;
-}
-.device-row > svg {
-  flex: none;
-}
-.tariff {
-  flex-wrap: wrap;
-}
 .totals {
   grid-column: 1/-1;
 }
@@ -246,13 +237,6 @@ dl + h2 {
 @media (max-width: 390px) {
   .agenda .line {
     flex-wrap: wrap;
-  }
-  .tariff {
-    font-size: 12px;
-    padding: 10px;
-  }
-  .tariff b {
-    font-size: 12px;
   }
 }
 </style>

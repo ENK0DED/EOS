@@ -4,6 +4,7 @@ import { onMounted, useTemplateRef } from "vue";
 import HeatingReport from "@/models/HeatingReport.vue";
 import ModelPanel from "@/models/ModelPanel.vue";
 import PriceForecast from "@/models/PriceForecast.vue";
+import ReasonText from "@/models/ReasonText.vue";
 import WeatherForecast from "@/models/WeatherForecast.vue";
 import HomeState from "./HomeState.vue";
 import Specimen from "./Specimen.vue";
@@ -18,6 +19,9 @@ const archive = {
   ],
 };
 const broken = { read: () => Promise.reject(new Error("The server did not answer.")) };
+
+/** Only German has other words than the server, so only there the second one differs. */
+const reasons = ["Fitting price models from local history.", "A sentence of a newer server."];
 
 const evaluated = useTemplateRef("evaluated");
 const failed = useTemplateRef("failed");
@@ -46,6 +50,11 @@ onMounted(() => {
   </Specimen>
   <Specimen component="ModelPanel" title="action finished" source="model done">
     <ModelPanel :model="models.ready" :disabled="false" completed="reset" />
+  </Specimen>
+  <Specimen component="ReasonText" title="known, new to this page" panel>
+    <div class="grid gap-3">
+      <ReasonText v-for="text in reasons" :key="text" :text="text" />
+    </div>
   </Specimen>
   <Specimen component="PriceForecast" source="prices"
     ><PriceForecast :forecast="prices"

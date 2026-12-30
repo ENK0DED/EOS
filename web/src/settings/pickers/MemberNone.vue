@@ -11,7 +11,7 @@ const { t } = useI18n();
     {{ t(`settings.picker.nothing.${group}`) }}
     <RouterLink
       :to="{ name: 'settings', params: { section: pageOf[group] } }"
-      class="font-semibold underline"
+      class="font-semibold underline pointer-coarse:inline-flex pointer-coarse:min-h-11 pointer-coarse:items-center"
       >{{
         t("settings.picker.goThere", { name: t(`settings.section.${pageOf[group]}`) })
       }}</RouterLink

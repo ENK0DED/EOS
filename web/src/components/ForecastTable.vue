@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { useI18n } from "vue-i18n";
-import { shallowRef } from "vue";
+import { HugeiconsIcon } from "@hugeicons/vue";
+import { ArrowDown01Icon } from "@hugeicons/core-free-icons";
+import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "@ui-sdk/vue/collapsible";
 import type { Slot } from "@/domain";
 import { Button } from "./ui/button";
 import { metrics, origin, value } from "./chart";
@@ -9,15 +11,23 @@ import { useForecastFormat } from "./forecastformat";
 defineProps<{ slots: readonly Slot[]; selected: Slot }>();
 const { t } = useI18n();
 const { text, channelLabel, stamp } = useForecastFormat();
-const table = shallowRef(false);
 const tableKeys = Object.values(metrics).flat();
 </script>
 <template>
-  <div class="table-wrap">
-    <Button variant="outline" :aria-expanded="table" @click="table = !table">{{
-      t("ui.table")
-    }}</Button>
-    <div v-if="table" class="mt-4 max-h-110 overflow-auto" tabindex="0">
+  <Collapsible class="table-wrap">
+    <div class="flex flex-wrap gap-2">
+      <slot />
+      <Button as-child variant="outline"
+        ><CollapsibleTrigger
+          >{{ t("ui.table")
+          }}<HugeiconsIcon
+            :icon="ArrowDown01Icon"
+            :stroke-width="2"
+            aria-hidden="true"
+            class="transition-transform in-aria-expanded:rotate-180" /></CollapsibleTrigger
+      ></Button>
+    </div>
+    <CollapsiblePanel class="mt-4 max-h-110 overflow-auto" tabindex="0">
       <table class="data-table whitespace-nowrap">
         <caption class="sr-only">
           {{ t("ui.table") }}
@@ -44,6 +54,6 @@ const tableKeys = Object.values(metrics).flat();
           </tr>
         </tbody>
       </table>
-    </div>
-  </div>
+    </CollapsiblePanel>
+  </Collapsible>
 </template>

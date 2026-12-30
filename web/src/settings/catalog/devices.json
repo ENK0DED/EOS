@@ -583,6 +583,7 @@
     "level": "basic",
     "input": "energy",
     "default": null,
+    "pitfallFor": "empty",
     "pitfall": {
       "en": "Without this value the plan assumes 8 kWh, which is wrong for most batteries.",
       "de": "Ohne diesen Wert rechnet der Plan mit 8 kWh. Das stimmt für die meisten Speicher nicht."
@@ -595,15 +596,16 @@
       "de": "Höchste Ladeleistung"
     },
     "help": {
-      "en": "The fastest your battery can charge. Take the lower value from the data sheets of the battery and the inverter.",
-      "de": "So schnell kann dein Speicher höchstens laden. Nimm den kleineren Wert aus den Datenblättern von Speicher und Wechselrichter."
+      "en": "The fastest your battery can charge, at most what the chosen type of battery allows. Take the lower value from the data sheets of the battery and the inverter.",
+      "de": "So schnell kann dein Speicher höchstens laden, begrenzt durch die gewählte Speicherart. Nimm den kleineren Wert aus den Datenblättern von Speicher und Wechselrichter."
     },
     "level": "basic",
     "input": "power",
     "default": null,
+    "pitfallFor": "empty",
     "pitfall": {
-      "en": "Without this value the plan assumes 5 kW. If you enter more than the chosen type of battery allows, the lower value counts.",
-      "de": "Ohne diesen Wert rechnet der Plan mit 5 kW. Trägst du mehr ein, als die gewählte Speicherart erlaubt, zählt der kleinere Wert."
+      "en": "Without this value the plan assumes 5 kW.",
+      "de": "Ohne diesen Wert rechnet der Plan mit 5 kW."
     },
     "needed": true
   },
@@ -613,15 +615,16 @@
       "de": "Höchste Entladeleistung"
     },
     "help": {
-      "en": "The most power your battery can deliver to the house. Take the lower value from the data sheets of the battery and the inverter.",
-      "de": "So viel Leistung gibt dein Speicher höchstens an das Haus ab. Nimm den kleineren Wert aus den Datenblättern von Speicher und Wechselrichter."
+      "en": "Take the lower value from the data sheets of the battery and the inverter. For the typical LFP battery the plan uses at most half the size, so 5 kW for 10 kWh.",
+      "de": "Nimm den kleineren Wert aus den Datenblättern von Speicher und Wechselrichter. Beim üblichen LFP-Speicher nutzt der Plan höchstens die halbe Größe, also 5 kW bei 10 kWh."
     },
     "level": "basic",
     "input": "power",
     "default": null,
+    "pitfallFor": "empty",
     "pitfall": {
-      "en": "Without this value the plan assumes 5 kW. For the typical LFP battery it also never uses more than half the size: a 10 kWh battery is planned with at most 5 kW.",
-      "de": "Ohne diesen Wert rechnet der Plan mit 5 kW. Beim üblichen LFP-Speicher nutzt er außerdem nie mehr als die halbe Größe: Ein Speicher mit 10 kWh wird mit höchstens 5 kW geplant."
+      "en": "Without this value the plan assumes 5 kW.",
+      "de": "Ohne diesen Wert rechnet der Plan mit 5 kW."
     }
   },
   "devices/batteries/*/profile_adjustment/full_charge_interval_days": {
@@ -1385,6 +1388,7 @@
     },
     "level": "advanced",
     "input": "duration",
+    "pitfallFor": "empty",
     "pitfall": {
       "en": "With neither a length nor an end time the period is empty and has no effect.",
       "de": "Ohne Dauer und ohne Endzeit ist der Zeitraum leer und wirkt nicht."
@@ -2328,6 +2332,7 @@
     "level": "basic",
     "input": "energy",
     "default": null,
+    "pitfallFor": "empty",
     "pitfall": {
       "en": "Without this value the plan assumes 8 kWh, far too little for a car.",
       "de": "Ohne diesen Wert rechnet der Plan mit 8 kWh. Für ein Auto ist das viel zu wenig."
@@ -2346,6 +2351,7 @@
     "level": "basic",
     "input": "power",
     "default": null,
+    "pitfallFor": "empty",
     "pitfall": {
       "en": "Without this value the plan assumes 5 kW. At an 11 kW wallbox it then plans charging times that are too long.",
       "de": "Ohne diesen Wert rechnet der Plan mit 5 kW. An einer Wallbox mit 11 kW plant er dann zu lange Ladezeiten."
@@ -2468,6 +2474,7 @@
       "source": "tests/test_kernelstorage.py:278",
       "sure": "medium"
     },
+    "pitfallFor": "default",
     "pitfall": {
       "en": "With the default value the plan may choose a power at which the wallbox does not charge at all.",
       "de": "Mit der Voreinstellung kann der Plan eine Leistung wählen, bei der die Wallbox gar nicht lädt."
@@ -2627,6 +2634,7 @@
       "source": "src/akkudoktoreos/devices/settings/batterysettings.py:444",
       "sure": "high"
     },
+    "pitfallFor": "default",
     "pitfall": {
       "en": "At 0 % the plan does not charge the car, unless you have entered a value for extra charge.",
       "de": "Bei 0 % lädt der Plan das Auto nicht, außer du hast für zusätzliche Ladung einen Wert eingetragen."
@@ -3462,6 +3470,7 @@
     "level": "basic",
     "input": "power",
     "default": null,
+    "pitfallFor": "empty",
     "pitfall": {
       "en": "Without this value the plan assumes 10 kW.",
       "de": "Ohne diesen Wert rechnet der Plan mit 10 kW."
@@ -3493,6 +3502,7 @@
     "level": "advanced",
     "input": "power",
     "default": null,
+    "pitfallFor": "empty",
     "pitfall": {
       "en": "If you leave this empty, the plan also charges the battery from the grid.",
       "de": "Lässt du das Feld leer, lädt der Plan den Speicher auch aus dem Netz."
@@ -3757,6 +3767,7 @@
     "level": "basic",
     "input": "energy",
     "default": 3000,
+    "pitfallFor": "default",
     "pitfall": {
       "en": "Without your own value the plan assumes 3 kWh, much more than most modern dishwashers need.",
       "de": "Ohne eigenen Wert rechnet der Plan mit 3 kWh. Das ist weit mehr, als die meisten modernen Spülmaschinen brauchen."
@@ -3859,6 +3870,7 @@
     },
     "level": "advanced",
     "input": "duration",
+    "pitfallFor": "empty",
     "pitfall": {
       "en": "With neither a length nor an end time the period is empty and has no effect.",
       "de": "Ohne Dauer und ohne Endzeit ist der Zeitraum leer und wirkt nicht."
@@ -4135,6 +4147,7 @@
     "level": "advanced",
     "input": "run",
     "default": null,
+    "pitfallFor": "empty",
     "pitfall": {
       "en": "A period without a number is ignored.",
       "de": "Ein Zeitraum ohne Nummer wird nicht beachtet."
@@ -4175,6 +4188,7 @@
     "level": "expert",
     "input": "measurement",
     "default": null,
+    "pitfallFor": "empty",
     "pitfall": {
       "en": "Without this reading the plan does not know that the appliance has already run.",
       "de": "Ohne diesen Messwert weiß der Plan nicht, dass das Gerät schon gelaufen ist."
@@ -4347,6 +4361,7 @@
     },
     "level": "advanced",
     "input": "duration",
+    "pitfallFor": "empty",
     "pitfall": {
       "en": "With neither a length nor an end time the period is empty and has no effect.",
       "de": "Ohne Dauer und ohne Endzeit ist der Zeitraum leer und wirkt nicht."
@@ -4794,6 +4809,7 @@
       "source": "src/akkudoktoreos/optimization/request/thermal.py:283",
       "sure": "high"
     },
+    "pitfallFor": "default",
     "pitfall": {
       "en": "An electric heater is preselected, and the plan never uses it. Choose the heat pump here.",
       "de": "Voreingestellt ist die Elektroheizung, und die plant Wattwerk nie ein. Wähle hier die Wärmepumpe."
@@ -5758,6 +5774,7 @@
       "source": "docs/akkudoktoreos/optimohmrakel42.md:255",
       "sure": "medium"
     },
+    "pitfallFor": "default",
     "pitfall": {
       "en": "If only exact points are used, the heat pump is missing from the plan at every other temperature.",
       "de": "Werden nur genaue Punkte genutzt, fehlt die Wärmepumpe bei jeder anderen Temperatur im Plan."

@@ -3,7 +3,7 @@
 import { computed, shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { HugeiconsIcon } from "@hugeicons/vue";
-import { Download04Icon } from "@hugeicons/core-free-icons";
+import { ArrowRight01Icon, Download04Icon } from "@hugeicons/core-free-icons";
 import { api, type FailureReports } from "@/api";
 import { useFormat } from "@/format";
 import { downloadJson } from "@/download";
@@ -33,7 +33,7 @@ const selected = shallowRef<string | null>(null);
 const text = shallowRef<string | null>();
 const title = computed(() => {
   const at = props.reports?.find((report) => report.report_id === selected.value)?.timestamp;
-  return at ? `${t("ui.report")} · ${stamp(Date.parse(at))}` : t("ui.report");
+  return at ? t("ui.reportAt", { time: stamp(Date.parse(at)) }) : t("ui.report");
 });
 
 async function show(id: string) {
@@ -50,27 +50,27 @@ watch(
 </script>
 
 <template>
-  <section class="panel grid gap-3">
-    <h2>{{ t("ui.reports") }}</h2>
+  <section class="grid gap-3">
+    <h3 class="text-sm font-semibold">{{ t("ui.reports") }}</h3>
     <p v-if="!reports" class="muted">{{ t("ui.unavailable") }}</p>
     <p v-else-if="!reports.length" class="muted">{{ t("ui.noReports") }}</p>
     <template v-else>
       <ul class="max-h-75 divide-y overflow-auto">
-        <li
-          v-for="{ report_id: id, timestamp } in reports"
-          :key="id"
-          class="flex items-center gap-3 py-2"
-        >
-          <time class="grow text-sm font-semibold" :datetime="timestamp">{{
-            stamp(Date.parse(timestamp))
-          }}</time>
-          <Button
-            variant="outline"
-            size="sm"
+        <li v-for="{ report_id: id, timestamp } in reports" :key="id">
+          <button
+            type="button"
+            class="flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 text-start text-sm font-semibold hover:text-primary"
             :aria-label="t('ui.viewReport', { time: stamp(Date.parse(timestamp)) })"
             @click="show(id)"
-            >{{ t("ui.view") }}</Button
           >
+            <time :datetime="timestamp">{{ stamp(Date.parse(timestamp)) }}</time>
+            <HugeiconsIcon
+              :icon="ArrowRight01Icon"
+              :stroke-width="2"
+              aria-hidden="true"
+              class="size-4 flex-none"
+            />
+          </button>
         </li>
       </ul>
       <p class="muted">{{ t("ui.reportsHint") }}</p>
@@ -88,7 +88,7 @@ watch(
         <pre
           v-else
           tabindex="0"
-          class="max-h-96 min-w-0 overflow-auto rounded-lg bg-muted p-3 text-xs"
+          class="max-h-96 min-w-0 overflow-auto rounded-lg bg-muted p-3 text-sm"
           >{{ text }}</pre>
         <DialogFooter v-if="text">
           <Button size="lg" @click="downloadJson(selected!, text)">

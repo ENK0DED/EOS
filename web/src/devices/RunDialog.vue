@@ -10,6 +10,7 @@ import { Field, FieldError, FieldLabel } from "@ui-sdk/vue/field";
 import { Input } from "@ui-sdk/vue/input";
 import RunCharge from "./RunCharge.vue";
 import RunPeriod from "./RunPeriod.vue";
+import WorkloadText from "./WorkloadText.vue";
 import { useHome } from "@/state";
 import { api, type Workload } from "@/api";
 import { useFormat } from "@/format";
@@ -32,6 +33,7 @@ import {
   type RunProblem,
 } from "./run";
 import { runTargets, type RunTargets } from "./model";
+import { useRoomNames } from "./rooms";
 import { toLocalInput } from "./zoned";
 
 const props = withDefaults(defineProps<{ changed?: readonly string[] }>(), { changed: () => [] });
@@ -85,6 +87,7 @@ const devicesById = computed(
   () => new Map(model.value.devices.map((device) => [device.id, device])),
 );
 const nameOf = (id: string) => devicesById.value.get(id)?.name ?? id;
+const roomOf = useRoomNames();
 
 function enableCharge(item: RunTargets["batteries"][number], enabled: boolean) {
   const entry = form.value.soc[item.id]!;
@@ -216,13 +219,27 @@ async function submit() {
                   </dd>
                 </div>
               </dl>
-              <div v-if="workload.warnings.length" class="callout">
+              <div v-if="workload.warnings.length" class="callout grid gap-1">
                 <strong>{{ t("devices.run.warning") }}</strong>
-                <p v-for="warning in workload.warnings" :key="warning">{{ warning }}</p>
+                <WorkloadText
+                  v-for="warning in workload.warnings"
+                  :key="warning"
+                  :text="warning"
+                  :name-of="nameOf"
+                />
               </div>
-              <div v-if="workload.errors.length" id="run-settings-errors" class="problem">
+              <div
+                v-if="workload.errors.length"
+                id="run-settings-errors"
+                class="problem grid gap-1"
+              >
                 <strong>{{ t("devices.run.settingsErrors") }}</strong>
-                <p v-for="message in workload.errors" :key="message">{{ message }}</p>
+                <WorkloadText
+                  v-for="message in workload.errors"
+                  :key="message"
+                  :text="message"
+                  :name-of="nameOf"
+                />
               </div>
             </template>
           </div>
@@ -314,7 +331,7 @@ async function submit() {
                       (on) => (form.absence.zones = toggle(form.absence.zones, zone, on))
                     "
                   />
-                  {{ zone }}
+                  {{ roomOf(zone) }}
                 </label>
               </fieldset>
             </RunPeriod>
@@ -387,7 +404,7 @@ async function submit() {
 .preview {
   display: grid;
   gap: 6px;
-  font-size: 13px;
+  font-size: 14px;
 }
 section {
   display: grid;
@@ -396,9 +413,8 @@ section {
   border-top: 1px solid var(--border);
 }
 h3 {
-  font-size: 15px;
-  font-weight: 650;
-  letter-spacing: -0.02em;
+  font-size: 16px;
+  font-weight: 600;
 }
 .override {
   display: grid;

@@ -4,8 +4,19 @@ import { useI18n } from "vue-i18n";
 import { useHome } from "@/state";
 import currencies from "./currencies.json";
 
-/** Build reusable formatters for one locale and installation time zone. */
-export function formats(locale: string, timeZone: string, minor = false) {
+/** The fewest decimals that write every multiple of a step in full, at most four. */
+function decimals(step: number): number {
+  const digits = [0, 1, 2, 3].find(
+    (n) => Math.abs(step * 10 ** n - Math.round(step * 10 ** n)) < 1e-6,
+  );
+  return digits ?? 4;
+}
+
+/**
+ * Build reusable formatters for one locale and installation time zone. `ownZone` is the zone of
+ * the browser, unless given.
+ */
+export function formats(locale: string, timeZone: string, minor = false, ownZone?: string) {
   const currency: string | undefined = currencies[timeZone as keyof typeof currencies];
   // Match EOSdash's plan setting, including currencies without a minor unit.
   const digits = currency
@@ -39,11 +50,32 @@ export function formats(locale: string, timeZone: string, minor = false) {
   };
   const clock = { hour: "2-digit", minute: "2-digit", hourCycle: "h23" } as const;
   const time = dateTime(clock);
-  const zonedTime = dateTime({ ...clock, timeZoneName: "shortOffset" });
+  const withOffset = { ...clock, timeZoneName: "shortOffset" } as const;
+  const zonedTime = dateTime(withOffset);
+  const ownTime = new Intl.DateTimeFormat(locale, { timeZone: ownZone, ...withOffset });
+  /** Clocks go back by an hour, on Lord Howe Island by half of one, at Troll by two. */
+  const repeated = (ms: number) =>
+    [-4, -2, -1, 1, 2, 4].some((step) => time(ms) === time(ms + step * 1_800_000));
+  /** The offset of the home helps only where the time alone could be read wrongly. */
+  const ambiguous = (ms: number) =>
+    Number.isFinite(ms) && (repeated(ms) || zonedTime(ms) !== ownTime.format(ms));
+  /** Formats with these options, and with the offset where the time needs it. */
+  const clear = (options: Intl.DateTimeFormatOptions) => {
+    const plain = dateTime({ ...options, ...clock });
+    const zoned = dateTime({ ...options, ...withOffset });
+    return (ms: number) => (ambiguous(ms) ? zoned(ms) : plain(ms));
+  };
+  const day = dateTime({ year: "numeric", month: "numeric", day: "numeric" });
+  const clearTime = clear({});
+  const clearDate = clear({ day: "numeric", month: "short" });
+  /** A mark of an axis whose marks are `step` apart. */
+  const tick = (n: number, step: number) =>
+    Math.abs(n) < step / 1e6 ? "0" : number(n, decimals(step));
   return {
     currency,
     priceUnit,
-    priceTick: (n: number) => number(n * factor, factor > 1 ? 2 : 3),
+    tick,
+    priceTick: (n: number, step: number) => tick(n * factor, step * factor),
     price: (n: number | null | undefined) =>
       n == null ? "–" : number(n * factor, factor > 1 ? 2 : 4) + " " + priceUnit,
     num: (value: number | null | undefined, digits = 2) => number(value, digits),
@@ -52,29 +84,26 @@ export function formats(locale: string, timeZone: string, minor = false) {
     date: dateTime({ weekday: "long", day: "numeric", month: "long" }),
     time,
     /** The time, with its offset in the hour that repeats at the end of summer time. */
-    exactTime: (ms: number) =>
-      [-1, 1].some((step) => time(ms) === time(ms + step * 3_600_000)) ? zonedTime(ms) : time(ms),
-    stamp: dateTime({ ...clock, day: "numeric", month: "short", timeZoneName: "shortOffset" }),
-    fullStamp: dateTime({
-      ...clock,
-      day: "numeric",
-      month: "short",
-      year: "numeric",
-      timeZoneName: "shortOffset",
-    }),
-    day: dateTime({ year: "numeric", month: "numeric", day: "numeric" }),
+    exactTime: (ms: number) => (repeated(ms) ? zonedTime(ms) : time(ms)),
+    /** The time, with its date unless that is `today`, a result of `day`. */
+    stamp: (ms: number, today?: string) =>
+      today !== undefined && day(ms) === today ? clearTime(ms) : clearDate(ms),
+    fullStamp: clear({ day: "numeric", month: "short", year: "numeric" }),
+    day,
   };
 }
 /** Keep formatters in sync with language and home configuration changes. */
 export function useFormat() {
   const { locale } = useI18n();
-  const { timezone, config } = useHome();
+  const { timezone, config, now } = useHome();
   const f = computed(() =>
     formats(locale.value, timezone.value, config.value?.eosdash?.plan?.price_minor_unit ?? false),
   );
+  const today = computed(() => f.value.day(now.value));
   return {
     price: (n: number | null | undefined) => f.value.price(n),
-    priceTick: (n: number) => f.value.priceTick(n),
+    tick: (n: number, step: number) => f.value.tick(n, step),
+    priceTick: (n: number, step: number) => f.value.priceTick(n, step),
     priceUnit: computed(() => f.value.priceUnit),
     currency: computed(() => f.value.currency),
     num: (n: number | null | undefined, digits?: number) => f.value.num(n, digits),
@@ -85,7 +114,9 @@ export function useFormat() {
     date: (ms: number) => f.value.date(ms),
     time: (ms: number) => f.value.time(ms),
     exactTime: (ms: number) => f.value.exactTime(ms),
-    stamp: (ms: number) => f.value.stamp(ms),
+    stamp: (ms: number) => f.value.stamp(ms, today.value),
+    /** The time with its date also for today, where a time alone could mean another day. */
+    datedStamp: (ms: number) => f.value.stamp(ms),
     fullStamp: (ms: number) => f.value.fullStamp(ms),
     day: (ms: number) => f.value.day(ms),
   };

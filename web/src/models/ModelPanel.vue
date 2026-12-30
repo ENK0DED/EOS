@@ -14,6 +14,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import ModelActions from "./ModelActions.vue";
 import ModelEvidence from "./ModelEvidence.vue";
+import ReasonText from "./ReasonText.vue";
 import { reasonClass, stateVariants } from "./states";
 const props = defineProps<{
   model: Model;
@@ -74,9 +75,7 @@ const settingsLabel = computed(() =>
         </RouterLink>
       </Button>
     </ModelActions>
-    <p v-if="model.reason" lang="en" :class="reasonClass(model.state)">
-      {{ model.reason }}
-    </p>
+    <ReasonText v-if="model.reason" :text="model.reason" :class="reasonClass(model.state)" />
     <ModelEvidence :model="model" />
   </section>
 </template>

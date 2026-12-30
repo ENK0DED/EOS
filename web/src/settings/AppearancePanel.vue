@@ -259,7 +259,7 @@ function editCar(index: number, change: Partial<Car>) {
               "
               ><SelectOptions
                 :options="explained(bodies, 'bodies', 'cars/0/body')"
-                :label="t('settings.field.body') + ' · ' + nameOf(cars[n - 1].vehicle_id)"
+                :label="t('settings.field.body') + ': ' + nameOf(cars[n - 1].vehicle_id)"
             /></Select>
           </div>
         </div>
@@ -270,7 +270,7 @@ function editCar(index: number, change: Partial<Car>) {
           v-if="cars[n - 1]"
           :value="cars[n - 1].paint"
           :disabled="disabled"
-          :aria-label="t('settings.field.paint') + ' · ' + nameOf(cars[n - 1].vehicle_id)"
+          :aria-label="t('settings.field.paint') + ': ' + nameOf(cars[n - 1].vehicle_id)"
           format="hex"
           @value-change="(paint) => editCar(n - 1, { paint })"
         >
@@ -296,7 +296,7 @@ function editCar(index: number, change: Partial<Car>) {
             />
           </div>
           <details>
-            <summary class="text-sm">
+            <summary>
               {{ t("settings.appearance.custom", { name: nameOf(cars[n - 1].vehicle_id) }) }}
             </summary>
             <ColorPickerArea class="colors"><ColorPickerAreaThumb class="thumb" /></ColorPickerArea>
@@ -327,7 +327,7 @@ function editCar(index: number, change: Partial<Car>) {
 .preview {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
   padding: 16px;
-  border-radius: 16px;
+  border-radius: 12px;
   background: var(--muted);
 }
 .preview :deep(.villa) {
@@ -336,26 +336,31 @@ function editCar(index: number, change: Partial<Car>) {
   margin: auto;
 }
 h3 {
-  font-weight: 650;
-  font-size: var(--text-lg);
+  font-weight: 600;
+  font-size: 20px;
 }
 .modes {
   display: flex;
   gap: 4px;
   padding: 4px;
   border: 1px solid var(--control-edge);
-  border-radius: 13px;
+  border-radius: 12px;
   background: var(--card);
 }
 .modes :deep([role="radio"]) {
   flex: 1;
   min-width: 0;
-  border-radius: 9px;
-  font-size: var(--text-sm);
+  border-radius: 8px;
+  font-size: 14px;
   font-weight: 600;
   line-height: 1.2;
   padding: 8px 4px;
   overflow-wrap: anywhere;
+}
+@media (pointer: coarse) {
+  .modes :deep([role="radio"]) {
+    min-height: 44px;
+  }
 }
 .modes :deep([data-checked]) {
   background: var(--primary);
@@ -375,10 +380,10 @@ h3 {
   position: relative;
   padding: 6px 6px 12px;
   border: 1px solid var(--control-edge);
-  border-radius: 15px;
+  border-radius: 12px;
   line-height: 1.28;
-  font-size: var(--text-sm);
-  font-weight: 580;
+  font-size: 14px;
+  font-weight: 500;
 }
 .styles :deep(.style-tile > svg) {
   width: 100%;
@@ -414,14 +419,14 @@ h3 {
   gap: 4px;
 }
 p.named {
-  font-size: var(--text-sm);
+  font-size: 14px;
   font-weight: 600;
 }
 .field-row {
   min-width: 0;
   display: grid;
   gap: 6px;
-  font-size: var(--text-sm);
+  font-size: 14px;
   font-weight: 600;
 }
 section {
@@ -447,6 +452,15 @@ section {
   height: 26px;
   width: 26px;
 }
+@media (pointer: coarse) {
+  .swatches {
+    gap: 6px;
+  }
+  .swatch {
+    width: 44px;
+    height: 44px;
+  }
+}
 .swatch[data-selected] {
   outline: 2px solid var(--primary);
   outline-offset: 2px;
@@ -464,7 +478,7 @@ details {
   width: 100%;
   max-width: 420px;
   touch-action: none;
-  border-radius: 10px;
+  border-radius: 8px;
 }
 .colors {
   height: 140px;
@@ -503,7 +517,7 @@ details {
     gap: 8px;
   }
   .styles :deep(.style-tile) {
-    font-size: var(--text-caption);
+    font-size: 14px;
     overflow-wrap: anywhere;
   }
   .styles :deep(.tick) {

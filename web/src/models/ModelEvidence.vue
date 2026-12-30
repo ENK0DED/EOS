@@ -3,6 +3,7 @@ import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
 import type { Model } from "@/api";
+import { useAreaNames } from "@/devices/rooms";
 import { useFormat } from "@/format";
 import { diagnosticLabel, modelLabel, modelUnit } from "./messages";
 import PvAccuracy from "./PvAccuracy.vue";
@@ -10,6 +11,7 @@ import PvAccuracy from "./PvAccuracy.vue";
 const props = defineProps<{ model: Model }>();
 const { t, locale } = useI18n();
 const { fullStamp } = useFormat();
+const areaName = useAreaNames();
 const gaps = computed(() => {
   const { id, diagnostics } = props.model;
   return id === "presence" && diagnostics
@@ -62,7 +64,8 @@ const progress = computed(() => {
 <template>
   <ul v-if="gaps.length" class="callout">
     <li v-for="[key, areas] in gaps" :key="key">
-      <strong class="me-2">{{ t("models.gaps." + key) }}</strong> {{ areas.join(", ") }}
+      <strong class="me-2">{{ t("models.gaps." + key) }}</strong>
+      {{ areas.map(areaName).join(", ") }}
     </li>
   </ul>
   <p v-if="model.fallback" class="callout">
@@ -148,7 +151,7 @@ const progress = computed(() => {
 }
 h3 {
   color: var(--quiet);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   padding-block: 7px;
 }
@@ -162,7 +165,7 @@ progress {
   margin-top: 5px;
   appearance: none;
   border: none;
-  border-radius: 4px;
+  border-radius: 6px;
   overflow: hidden;
   background: var(--muted);
 }
@@ -196,11 +199,8 @@ progress::-moz-progress-bar {
   .details {
     grid-template-columns: minmax(0, 1fr);
   }
-  table {
-    table-layout: fixed;
-  }
-  thead th:first-child {
-    width: 40%;
-  }
+}
+.details .num {
+  white-space: nowrap;
 }
 </style>

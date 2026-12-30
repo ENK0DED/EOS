@@ -86,7 +86,7 @@ const paths = computed(() =>
   max-width: 480px;
   margin: 0;
   color: var(--quiet);
-  font-size: 13px;
+  font-size: 14px;
 }
 .scale {
   display: flex;

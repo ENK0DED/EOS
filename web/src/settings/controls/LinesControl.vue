@@ -86,12 +86,12 @@ function remove(name: string) {
 }
 .name {
   display: grid;
-  font-size: 15px;
+  font-size: 16px;
   overflow-wrap: anywhere;
 }
 .name code {
   color: var(--quiet);
-  font-size: 13px;
+  font-size: 14px;
 }
 @media (max-width: 640px) {
   .lines li {

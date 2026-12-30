@@ -67,7 +67,7 @@ export const groups: readonly Group[] = [
         name: "Device name",
         file: "devices/DeviceNow.vue",
         from: "battery",
-        select: ".head h2",
+        select: ".name h2",
         onFeature: true,
       },
       {
@@ -126,7 +126,14 @@ export const groups: readonly Group[] = [
         name: "Settings section",
         file: "settings/SettingsNavigation.vue",
         from: "navigation",
-        select: ".section-link",
+        select: ".section-link:not(.chooser)",
+      },
+      {
+        name: "Another settings page",
+        file: "settings/SettingsNavigation.vue",
+        from: "navigation",
+        select: ".chooser",
+        note: "Only visible below 860 px.",
       },
       {
         name: "Device track",
@@ -162,23 +169,19 @@ export const groups: readonly Group[] = [
         from: "control ranking",
         select: "ol li",
       },
-      { name: "Log entries", file: system, from: "system", select: ".logs ol" },
       {
-        name: "Failed source",
-        file: "components/RuntimePanel.vue",
-        from: "runtime",
-        select: "strong",
-        note: "Plain text in a div, the failure is a paragraph below.",
+        name: "Failed run",
+        file: "components/ReportsPanel.vue",
+        from: "reports",
+        select: "button:has(time)",
       },
+      { name: "Log entries", file: system, from: "system", select: ".logs ol" },
     ],
   },
   {
     title: "Empty states",
     look: "Places without data yet.",
-    items: [
-      { name: "Empty page", file: devices, from: "devices empty", select: ".state" },
-      { name: "Nothing chosen", file: devices, from: "devices without heat", select: ".pick" },
-    ],
+    items: [{ name: "Empty page", file: devices, from: "devices empty", select: ".state" }],
   },
   {
     title: "Text with its own size",
@@ -241,12 +244,6 @@ export const groups: readonly Group[] = [
         file: "components/Forecast.vue",
         from: "forecast",
         select: ".legend",
-      },
-      {
-        name: "Changed setting",
-        file: "settings/SettingRow.vue",
-        from: "control number",
-        select: '[data-changed="true"] .name',
       },
       {
         name: "Adaptive PV",
@@ -325,7 +322,7 @@ export const groups: readonly Group[] = [
         select: ".bar-inner",
       },
       { name: "Setup steps", file: wizard, from: "wizard", select: ".steps" },
-      { name: "JSON output", file: system, from: "system", select: "details" },
+      { name: "JSON output", file: system, from: "system", select: "details:has(pre)" },
       {
         name: "More settings",
         file: "settings/SettingRows.vue",

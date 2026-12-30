@@ -126,7 +126,7 @@ function choose(id: string | null) {
   padding: 11px 14px;
   border: 1px solid var(--border);
   border-radius: 12px;
-  font-size: 15px;
+  font-size: 16px;
   cursor: pointer;
 }
 .card:has([data-checked]) {

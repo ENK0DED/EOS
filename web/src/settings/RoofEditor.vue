@@ -102,6 +102,6 @@ function remove(index: number) {
   display: none;
 }
 .total {
-  font-weight: 620;
+  font-weight: 600;
 }
 </style>

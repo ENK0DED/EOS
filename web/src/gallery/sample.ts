@@ -395,7 +395,7 @@ export const models: Record<Model["state"], Model> = {
     ...noModel,
     id: "residual-load",
     state: "learning",
-    reason: "More price history needed.",
+    reason: "The monthly model is incomplete. Each fit needs at least 1,500 eligible hours.",
     fallback: "Base price extrapolation",
     progress: { completed: 12, total: 30, unit: "fits for 2026-09" },
     coverage: [{ code: "market_history", label: "Market history", value: 288, unit: "hours" }],
@@ -411,8 +411,7 @@ export const models: Record<Model["state"], Model> = {
     ...noModel,
     id: "presence",
     state: "unavailable",
-    reason: "No occupancy measurements.",
-    coverage: [{ code: "samples", label: "Samples", value: 0, unit: "" }],
+    reason: "A configured presence area has no matching measurement channel.",
     diagnostics: {
       missing_areas: ["living"],
       insufficient_areas: [],
@@ -545,8 +544,8 @@ export const runtime: Runtime = {
     { id: "ElecPriceImport", failure: null, updated_at: iso(NOW - 1_200_000) },
   ],
   jobs: [
-    { ...job, name: "save_config", runs: 22, interval_s: 60, due_in_s: 18 },
-    { ...job, name: "plan", runs: 144, failed: true, interval_s: 300, due_in_s: 120 },
+    { ...job, name: "autosave_config", runs: 22, interval_s: 60, due_in_s: 18 },
+    { ...job, name: "manage_energy", runs: 144, failed: true, interval_s: 300, due_in_s: 120 },
   ],
   operations: [
     {
@@ -605,7 +604,9 @@ const workload: Workload = {
   tail_slots: 48,
   forecast_slots: 144,
   cycle_slots: null,
-  warnings: ["The tail adds about 20 s to each run."],
+  warnings: [
+    "Planning 96 control slots and 48 tail slots may be slow. Shorten optimization.horizon_hours or optimization.tail_horizon_hours.",
+  ],
   errors: [],
 };
 

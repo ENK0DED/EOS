@@ -244,7 +244,7 @@ const empty = { model: computed(() => ({ ...model.value, slots: [] })) };
     </Specimen>
     <Specimen component="Forecast" title="overview, power"><Forecast class="panel" /></Specimen>
     <Specimen component="Forecast" title="overview, prices">
-      <Forecast class="panel" initial="prices" />
+      <Forecast class="panel" metric="prices" />
     </Specimen>
     <Specimen component="Forecast" title="no data" source="forecast empty">
       <HomeState :changes="empty"><Forecast class="panel" /></HomeState>

@@ -8,17 +8,17 @@ const en = {
   openSettings: "Open device settings",
   notFound: "There is no device “{id}” in the configuration.",
   back: "All devices",
-  pick: "Choose a device to see its plan, its settings and its readings.",
   noPlan: "No plan yet. Plan now to get a schedule for your devices.",
   expired: "This plan has expired. Plan again for a current schedule.",
   notPlanned: "Not in the current plan",
-  plannedNow: "Planned for this interval",
-  nextChange: "Next: {mode} at {time}",
+  currentMode: "Now: {mode}",
+  nextChange: "From {time}: {mode}",
   noChange: "No further change in the plan",
   warnings: "Planning notes",
   warningCount: "{count} planning note | {count} planning notes",
   warning: {
     thermal_not_planned: "Heating not planned",
+    prediction_update_failed: "Forecasts not updated",
     presence_missing: "No presence readings for heating",
     presence_stale: "Outdated presence readings for heating",
     presence_insufficient_history: "Too little presence history for heating",
@@ -33,6 +33,45 @@ const en = {
     appliance_count_invalid: "Invalid count of runs",
     appliance_rule_strict: "Too many runs for the exact rule",
     inverter_no_power: "Inverter planned without power",
+  },
+  warningOther: "Planning note",
+  warningText: {
+    thermal_not_planned:
+      "The plan leaves this heating out, because a value is missing or does not fit. The technical detail names it.",
+    prediction_update_failed:
+      "The plan uses the forecasts from before, because updating them failed. The technical detail says why.",
+    presence_missing:
+      "There are no usable readings in the evaluated time. Check the sensor and what it reports.",
+    presence_stale:
+      "The latest reading is too old or not valid. Check the sensor and how often it reports.",
+    presence_insufficient_history:
+      "Too few days are recorded for a reliable pattern, or the readings have gaps.",
+    thermal_heat_plan_failed:
+      "Wattwerk could not compute the heat plan completely and keeps the last valid one. Without one, the plan does not heat.",
+    thermal_heat_plan_search:
+      "Some attempts at the heat plan failed while Wattwerk looked for the best plan. The other results count.",
+    thermal_protection_violated:
+      "In the plan, the room falls below the temperature you set as its protection. Heating blocks stay in force.",
+    vehicle_target_unreachable:
+      "The plan charges as much as possible, but does not reach the target in time.",
+    vehicle_target_reached:
+      "The plan charges as much as possible and reaches {reached} % in time, not {target} %.",
+    vehicle_deadline_adjusted:
+      "The times of the charging target do not fit, so the plan uses others. Check the departure and the earliest start.",
+    battery_soc_missing:
+      "The plan counts with 0 % until a new reading arrives. Check the sensor of the state of charge.",
+    vehicle_soc_missing:
+      "The plan counts with 0 % until a new reading arrives. Check the sensor of the state of charge.",
+    appliance_not_planned:
+      "No run fits the allowed times. Check the time windows, the deadline and the minimum gap.",
+    appliance_cycles_reduced:
+      "Not every run fits the allowed times. Check the time windows, the deadline and the minimum gap.",
+    appliance_count_invalid:
+      "The reported count of finished runs cannot be used. Check its sensor.",
+    appliance_rule_strict:
+      "With this many runs or appliances, the plan counts in a simpler way. It leaves out a run that an earlier one may have covered.",
+    inverter_no_power:
+      "The profile allows no power at this ambient temperature. The plan neither charges its battery from the grid nor discharges it.",
   },
   kind: {
     battery: "Battery",
@@ -61,7 +100,7 @@ const en = {
     unconfirmed: "The transition time cannot confirm the current mode.",
     measuredAt: "Measured at",
     socPlanned: "Planned state of charge",
-    modePlanned: "Mode planned for this interval",
+    modePlanned: "Planned now",
     powerMeasured: "Measured power",
     powerPlanned: "Planned power",
     solarLimit:
@@ -84,7 +123,6 @@ const en = {
     title: "Rooms",
     hint: "Room temperature the plan aims for, with the allowed range.",
     none: "No room plan. Room plans exist after a run that planned this heat source.",
-    zone: "Zone {zone}",
     current: "Now {target} °C, allowed {min}–{max} °C",
     from: "From",
     until: "Until",
@@ -93,7 +131,7 @@ const en = {
     heating: "Heating",
     allowed: "Allowed",
     blocked: "Not allowed",
-    caption: "Room plan of zone {zone}",
+    caption: "Room plan of {zone}",
     validUntil: "Plan valid until {time}",
     showAll: "Show all {count} intervals",
     showLess: "Show fewer intervals",
@@ -269,7 +307,7 @@ const en = {
     },
     interval:
       "Time of the home ({zone}). The plan has {count} interval of {minutes} min. | Time of the home ({zone}). The plan has {count} intervals of {minutes} min.",
-    timing: "Home time ({zone}) · {minutes} minutes per interval",
+    timing: "Home time ({zone}), {minutes} minutes per interval",
     checking: "Checking planning settings…",
     workload: "Estimated workload",
     control_slots: "Control intervals",
@@ -278,6 +316,21 @@ const en = {
     cycle_slots: "Appliance cycles × control intervals",
     warning: "Planning warning",
     settingsErrors: "Correct these settings before planning",
+    work: {
+      slots:
+        "The plan has {control} intervals and {tail} more for the outlook. That can take long. A shorter planning period or outlook helps.",
+      forecast:
+        "Each forecast needs {count} intervals and with that a lot of memory. A shorter look-ahead of the forecasts helps.",
+      cycles:
+        "For the household appliances {count} combinations of runs and times have to be compared. Fewer runs or a shorter planning period make that faster.",
+      omitted: "The plan leaves out {name}.",
+      horizon:
+        "The forecasts look {hours} h ahead, but the plan needs {horizon} h. Set the look-ahead of the forecasts to at least the planning period.",
+      count:
+        "{name} has {count} runs. 1 to 4096 are possible. Change the number of runs or their times.",
+      work: "{name} has {cycles} runs in a plan of {slots} intervals. That is too much to compare. Choose fewer runs or a shorter planning period.",
+      other: "The server reports a problem with the settings of the plan.",
+    },
   },
 } as const;
 
@@ -293,17 +346,17 @@ const de: Shape<typeof en> = {
   openSettings: "Geräteeinstellungen öffnen",
   notFound: "Die Konfiguration enthält kein Gerät „{id}“.",
   back: "Alle Geräte",
-  pick: "Wähle ein Gerät, um seinen Plan, seine Einstellungen und Messwerte zu sehen.",
   noPlan: "Noch kein Plan. Plane jetzt, um einen Ablauf für deine Geräte zu erhalten.",
   expired: "Dieser Plan ist abgelaufen. Plane erneut für einen aktuellen Ablauf.",
   notPlanned: "Nicht im aktuellen Plan",
-  plannedNow: "Geplant für dieses Intervall",
-  nextChange: "Danach: {mode} um {time}",
+  currentMode: "Jetzt: {mode}",
+  nextChange: "Ab {time}: {mode}",
   noChange: "Keine weitere Änderung im Plan",
   warnings: "Hinweise der Planung",
   warningCount: "{count} Hinweis der Planung | {count} Hinweise der Planung",
   warning: {
     thermal_not_planned: "Heizung nicht eingeplant",
+    prediction_update_failed: "Prognosen nicht aktualisiert",
     presence_missing: "Keine Anwesenheitsdaten für die Heizung",
     presence_stale: "Veraltete Anwesenheitsdaten für die Heizung",
     presence_insufficient_history: "Zu wenige Anwesenheitsdaten für die Heizung",
@@ -318,6 +371,45 @@ const de: Shape<typeof en> = {
     appliance_count_invalid: "Ungültige Zahl der Läufe",
     appliance_rule_strict: "Zu viele Läufe für die exakte Regel",
     inverter_no_power: "Wechselrichter ohne Leistung geplant",
+  },
+  warningOther: "Hinweis der Planung",
+  warningText: {
+    thermal_not_planned:
+      "Der Plan lässt diese Heizung aus, weil eine Angabe fehlt oder nicht passt. Welche, steht in der technischen Angabe.",
+    prediction_update_failed:
+      "Der Plan nutzt die bisherigen Prognosen, weil sie sich nicht aktualisieren ließen. Den Grund nennt die technische Angabe.",
+    presence_missing:
+      "In der ausgewerteten Zeit gibt es keine brauchbaren Messwerte. Prüfe den Sensor und was er meldet.",
+    presence_stale:
+      "Der letzte Messwert ist zu alt oder ungültig. Prüfe den Sensor und wie oft er meldet.",
+    presence_insufficient_history:
+      "Für ein verlässliches Muster sind noch zu wenige Tage aufgezeichnet, oder die Messwerte haben Lücken.",
+    thermal_heat_plan_failed:
+      "Wattwerk konnte den Wärmeplan nicht ganz berechnen und behält den letzten gültigen. Gibt es keinen, heizt der Plan nicht.",
+    thermal_heat_plan_search:
+      "Bei der Suche nach dem besten Plan sind einzelne Versuche für den Wärmeplan gescheitert. Es zählen die übrigen Ergebnisse.",
+    thermal_protection_violated:
+      "Im Plan wird der Raum kälter als die Temperatur, die du als Schutz eingestellt hast. Heizsperren gelten weiter.",
+    vehicle_target_unreachable:
+      "Der Plan lädt so viel wie möglich, erreicht das Ziel aber nicht rechtzeitig.",
+    vehicle_target_reached:
+      "Der Plan lädt so viel wie möglich und erreicht rechtzeitig {reached} %, nicht {target} %.",
+    vehicle_deadline_adjusted:
+      "Die Zeiten für das Ladeziel passen nicht, deshalb nutzt der Plan andere. Prüfe Abfahrt und frühesten Ladebeginn.",
+    battery_soc_missing:
+      "Der Plan rechnet mit 0 %, bis ein neuer Messwert kommt. Prüfe den Sensor für den Ladestand.",
+    vehicle_soc_missing:
+      "Der Plan rechnet mit 0 %, bis ein neuer Messwert kommt. Prüfe den Sensor für den Ladestand.",
+    appliance_not_planned:
+      "In die erlaubten Zeiten passt kein Lauf. Prüfe Zeitfenster, Frist und Mindestabstand.",
+    appliance_cycles_reduced:
+      "Nicht alle Läufe passen in die erlaubten Zeiten. Prüfe Zeitfenster, Frist und Mindestabstand.",
+    appliance_count_invalid:
+      "Die gemeldete Zahl der fertigen Läufe ist unbrauchbar. Prüfe ihren Sensor.",
+    appliance_rule_strict:
+      "Bei so vielen Läufen oder Geräten rechnet der Plan einfacher. Einen Lauf, den ein früherer schon abgedeckt haben könnte, lässt er weg.",
+    inverter_no_power:
+      "Bei dieser Umgebungstemperatur erlaubt das Profil keine Leistung. Der Plan lädt den Speicher daran nicht aus dem Netz und entlädt ihn nicht.",
   },
   kind: {
     battery: "Speicher",
@@ -346,7 +438,7 @@ const de: Shape<typeof en> = {
     unconfirmed: "Der aktuelle Modus lässt sich anhand der Wechselzeit nicht bestätigen.",
     measuredAt: "Gemessen um",
     socPlanned: "Geplanter Ladestand",
-    modePlanned: "Geplanter Modus für dieses Intervall",
+    modePlanned: "Jetzt geplant",
     powerMeasured: "Gemessene Leistung",
     powerPlanned: "Geplante Leistung",
     solarLimit:
@@ -369,7 +461,6 @@ const de: Shape<typeof en> = {
     title: "Räume",
     hint: "Raumtemperatur, die der Plan anstrebt, mit dem erlaubten Bereich.",
     none: "Kein Raumplan. Raumpläne gibt es nach einer Planung, die diese Wärmequelle eingeplant hat.",
-    zone: "Zone {zone}",
     current: "Jetzt {target} °C, erlaubt {min}–{max} °C",
     from: "Von",
     until: "Bis",
@@ -378,7 +469,7 @@ const de: Shape<typeof en> = {
     heating: "Heizen",
     allowed: "Erlaubt",
     blocked: "Nicht erlaubt",
-    caption: "Raumplan der Zone {zone}",
+    caption: "Raumplan von {zone}",
     validUntil: "Plan gültig bis {time}",
     showAll: "Alle {count} Intervalle zeigen",
     showLess: "Weniger Intervalle zeigen",
@@ -556,7 +647,7 @@ const de: Shape<typeof en> = {
     },
     interval:
       "Zeit des Zuhauses ({zone}). Der Plan hat {count} Intervall zu {minutes} min. | Zeit des Zuhauses ({zone}). Der Plan hat {count} Intervalle zu {minutes} min.",
-    timing: "Zeit des Zuhauses ({zone}) · {minutes} Minuten pro Intervall",
+    timing: "Zeit des Zuhauses ({zone}), {minutes} Minuten pro Intervall",
     checking: "Planungseinstellungen werden geprüft…",
     workload: "Geschätzter Rechenaufwand",
     control_slots: "Steuerintervalle",
@@ -565,6 +656,21 @@ const de: Shape<typeof en> = {
     cycle_slots: "Gerätezyklen × Steuerintervalle",
     warning: "Warnung zur Planung",
     settingsErrors: "Korrigiere vor der Planung diese Einstellungen",
+    work: {
+      slots:
+        "Der Plan hat {control} Intervalle und {tail} weitere für den Ausblick. Das kann lange dauern. Ein kürzerer Planungszeitraum oder Ausblick hilft.",
+      forecast:
+        "Jede Prognose braucht {count} Intervalle und damit viel Arbeitsspeicher. Eine kürzere Vorausschau der Prognosen hilft.",
+      cycles:
+        "Für die Haushaltsgeräte sind {count} Kombinationen aus Läufen und Zeiten zu vergleichen. Mit weniger Läufen oder einem kürzeren Planungszeitraum geht es schneller.",
+      omitted: "Der Plan lässt {name} aus.",
+      horizon:
+        "Die Prognosen reichen {hours} h voraus, der Plan braucht aber {horizon} h. Stelle die Vorausschau der Prognosen mindestens so lang ein wie den Planungszeitraum.",
+      count:
+        "{name} hat {count} Läufe. Möglich sind 1 bis 4096. Ändere die Anzahl der Läufe oder ihre Zeiten.",
+      work: "{name} hat {cycles} Läufe in einem Plan mit {slots} Intervallen. Das ist zu viel zum Vergleichen. Wähle weniger Läufe oder einen kürzeren Planungszeitraum.",
+      other: "Der Server meldet ein Problem mit den Einstellungen für den Plan.",
+    },
   },
 };
 

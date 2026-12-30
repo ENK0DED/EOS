@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { shallowRef, watch } from "vue";
+import { computed, shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { api } from "@/api";
 import type { Identification } from "@/api/runtime";
@@ -7,8 +7,11 @@ import { useHome } from "@/state";
 import { useFormat } from "@/format";
 import CheckBox from "@/components/CheckBox.vue";
 import { Button } from "@/components/ui/button";
+import { useRoomNames } from "@/devices/rooms";
+import ReasonText from "./ReasonText.vue";
 const { zone } = defineProps<{ zone: string }>();
-const { read, offline, busy, config } = useHome();
+const { read, offline, busy, config, model } = useHome();
+const nameOf = useRoomNames();
 const { stamp } = useFormat();
 const { locale, t } = useI18n();
 const show = (n?: number | null) =>
@@ -17,6 +20,25 @@ const result = shallowRef<typeof Identification.Type>();
 const confirmed = shallowRef(false),
   working = shallowRef(false),
   failed = shallowRef(false);
+/** What the check read, without what the server did not send. */
+const facts = computed(() => {
+  const { source, channels, start, end, usable, examined, negative, training, validation } =
+    result.value ?? {};
+  const device = model.value.devices.find(({ id }) => id === source);
+  const list: [key: string, value: string | number | null | undefined][] = [
+    ["heatingSource", device?.name ?? source],
+    ["heatingChannels", channels?.join(", ")],
+    [
+      "heatingPeriod",
+      start && end ? `${stamp(Date.parse(start))} – ${stamp(Date.parse(end))}` : null,
+    ],
+    ["heatingUsable", examined ? `${usable} / ${examined}` : null],
+    ["heatingExcluded", examined ? negative : null],
+    ["heatingTraining", validation ? training : null],
+    ["heatingValidation", validation || null],
+  ];
+  return list.flatMap(([key, value]) => (value == null || value === "" ? [] : [{ key, value }]));
+});
 let generation = 0;
 watch(
   () =>
@@ -49,7 +71,7 @@ async function evaluate() {
 </script>
 <template>
   <section class="panel grid gap-3 text-sm">
-    <h2>{{ t("ui.heatingTitle") }} · {{ zone }}</h2>
+    <h2>{{ t("ui.heatingTitle", { zone: nameOf(zone) }) }}</h2>
     <p class="muted">
       {{ t("ui.heatingDescription") }}
     </p>
@@ -67,21 +89,14 @@ async function evaluate() {
       {{ t("ui.heatingFailed") }}
     </p>
     <div v-if="result" role="status" class="grid gap-2">
-      <strong v-if="result.reason">{{ result.reason }}</strong>
-      <p v-if="result.source">{{ result.source }} · {{ result.channels?.join(" · ") }}</p>
-      <p v-if="result.start && result.end">
-        {{ stamp(Date.parse(result.start)) }} – {{ stamp(Date.parse(result.end)) }}
-      </p>
-      <p v-if="result.examined">
-        {{ t("ui.heatingUsable") }} · {{ result.usable }} / {{ result.examined }} ·
-        {{ t("ui.heatingExcluded") }} ·
-        {{ result.negative }}
-      </p>
+      <ReasonText v-if="result.reason" :text="result.reason" class="font-semibold" />
+      <dl v-if="facts.length" class="facts rows">
+        <div v-for="{ key, value } in facts" :key="key">
+          <dt>{{ t("ui." + key) }}</dt>
+          <dd :class="{ 'font-mono': key === 'heatingChannels' }">{{ value }}</dd>
+        </div>
+      </dl>
       <template v-if="result.validation">
-        <p>
-          {{ t("ui.heatingTraining") }} · {{ result.training }} · {{ t("ui.heatingValidation") }} ·
-          {{ result.validation }}
-        </p>
         <p class="hint">
           {{ t("ui.heatingMetric") }}
         </p>

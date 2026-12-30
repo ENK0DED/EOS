@@ -65,11 +65,6 @@ const groups = computed(() => {
 <style scoped>
 h5 {
   font-size: 14px;
-  font-weight: 650;
-}
-summary {
-  font-size: 14px;
   font-weight: 600;
-  cursor: pointer;
 }
 </style>

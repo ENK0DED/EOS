@@ -5,6 +5,7 @@ import { useI18n } from "vue-i18n";
 import { HugeiconsIcon } from "@hugeicons/vue";
 import { ArrowDown01Icon, Copy01Icon, Delete02Icon } from "@hugeicons/core-free-icons";
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "@ui-sdk/vue/collapsible";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { leadsTo, useSetting, useSettings } from "./context";
 import { useDescribe } from "./describe";
@@ -73,7 +74,10 @@ watch(
   >
     <div class="head">
       <div>
-        <h4>{{ name }}<span v-if="changed" class="dot" :title="t('settings.changed')" /></h4>
+        <div class="named">
+          <h4>{{ name }}</h4>
+          <Badge v-if="changed" variant="secondary">{{ t("settings.changed") }}</Badge>
+        </div>
         <p v-if="summary" class="hint">{{ summary }}</p>
         <p v-if="missing" class="problem">{{ t("settings.source.roof.incomplete") }}</p>
       </div>
@@ -121,7 +125,7 @@ watch(
 .side {
   min-width: 0;
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: 12px;
 }
 .head {
   position: relative;
@@ -133,23 +137,21 @@ watch(
 }
 h4 {
   font-size: 16px;
-  font-weight: 660;
+  font-weight: 600;
   overflow-wrap: anywhere;
 }
-.dot {
-  display: inline-block;
-  width: 7px;
-  height: 7px;
-  margin-inline-start: 7px;
-  border-radius: 50%;
-  background: var(--sun);
+.named {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
 }
 /* The whole head opens the side. */
 .toggle::after {
   content: "";
   position: absolute;
   inset: 0;
-  border-radius: 14px;
+  border-radius: 12px;
 }
 .toggle:focus-visible {
   outline: none;

@@ -119,7 +119,7 @@ const source = computed(() => {
 </script>
 <template>
   <section class="panel flow">
-    <div class="line">
+    <div class="line min-h-9 pointer-coarse:min-h-11">
       <h2>{{ t("ui.flow") }}</h2>
       <span class="flow-note" :class="(grid ?? 0) > 0 ? 'hint' : 'status'">
         <i v-if="grid != null" />{{ t("ui." + gridState) }}
@@ -181,8 +181,15 @@ const source = computed(() => {
       }}</small>
     </div>
     <p class="hint origin">
-      {{ t("ui." + source) }} ·
-      {{ current ? time(current.start) + " – " + time(current.end) : time(now) }}
+      {{
+        current
+          ? t("ui.modeSpan", {
+              mode: t("ui." + source),
+              start: time(current.start),
+              end: time(current.end),
+            })
+          : [t("ui." + source), time(now)].join(", ")
+      }}
     </p>
   </section>
 </template>
@@ -200,7 +207,7 @@ const source = computed(() => {
   gap: 8px;
 }
 .charge-level {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
 }
 .flow-note i {
@@ -300,15 +307,14 @@ const source = computed(() => {
   flex-direction: column;
   justify-content: center;
   gap: 3px;
-  font-size: 13px;
-  font-weight: 550;
+  font-size: 14px;
+  font-weight: 500;
   color: var(--quiet);
   width: 119px;
   padding: 10px 12px;
   background: var(--card);
-  box-shadow: 0 4px 14px #14305b0a;
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: 12px;
 }
 .reading span {
   display: flex;
@@ -320,8 +326,7 @@ const source = computed(() => {
   height: 17px;
 }
 .reading b {
-  font-size: 21px;
-  letter-spacing: -0.04em;
+  font-size: 20px;
   color: var(--foreground);
   line-height: 1.15;
   overflow-wrap: anywhere;
@@ -329,12 +334,11 @@ const source = computed(() => {
 .reading small {
   font-size: 12px;
   font-weight: 500;
-  letter-spacing: 0;
 }
 .compact .reading {
   width: min(42%, 110px);
   padding: 8px 4px;
-  font-size: 11px;
+  font-size: 12px;
   text-align: center;
 }
 .compact.many .reading {
@@ -348,7 +352,7 @@ const source = computed(() => {
   font-size: 16px;
 }
 .compact .reading small {
-  font-size: 10px;
+  font-size: 12px;
 }
 .compact .reading svg {
   width: 13px;
@@ -374,7 +378,7 @@ const source = computed(() => {
   flex: 1;
   background: var(--muted);
   height: 7px;
-  border-radius: 4px;
+  border-radius: 6px;
 }
 .charge-level div i {
   display: block;
@@ -385,12 +389,6 @@ const source = computed(() => {
 @media (max-width: 375px) {
   .compact .reading svg {
     display: none;
-  }
-  .compact .reading {
-    font-size: 10px;
-  }
-  .compact .reading b {
-    font-size: 14px;
   }
 }
 </style>

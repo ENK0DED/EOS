@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed, shallowRef } from "vue";
+import { computed, shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { RouterLink, useRoute } from "vue-router";
+import { useMediaQuery } from "@vueuse/core";
 import { HugeiconsIcon } from "@hugeicons/vue";
 import {
   ArrowRight01Icon,
@@ -10,6 +11,7 @@ import {
   Alert02Icon,
 } from "@hugeicons/core-free-icons";
 import type { Device } from "@/domain";
+import type { Notice } from "@/domain/types";
 import { useFormat } from "@/format";
 import { useHome } from "@/state";
 import { Badge } from "@/components/ui/badge";
@@ -19,14 +21,14 @@ import DeviceDetail from "./DeviceDetail.vue";
 import DeviceGlyph from "./DeviceGlyph.vue";
 import RunDialog from "./RunDialog.vue";
 import { kindOrder, segments, thermalZones, type DeviceKind } from "./model";
-import { modeLabel, type Warning } from "./modes";
+import { modeLabel } from "./modes";
 
 interface Item {
   id: string;
   kind: DeviceKind;
   name: string;
   device: Device | null;
-  warnings: Warning[];
+  warnings: Notice[];
 }
 
 const { t, te } = useI18n();
@@ -54,7 +56,18 @@ const groups = computed(() =>
     .map((kind) => ({ kind, items: items.value.filter((item) => item.kind === kind) }))
     .filter((group) => group.items.length > 0),
 );
-const selected = computed(() => items.value.find((item) => item.id === selectedId.value) ?? null);
+/** Beside the list there is room for a device, so the first one is open until another is chosen. */
+const wide = useMediaQuery("(min-width: 791px)");
+/** A narrower window does not close it again, since a form in it can have entries. */
+const beside = shallowRef(wide.value);
+watch([wide, selectedId], ([now, id], [, before]) => {
+  beside.value = now || (id === before && beside.value);
+});
+const selected = computed(() =>
+  selectedId.value === null && beside.value
+    ? (groups.value[0]?.items[0] ?? null)
+    : (items.value.find((item) => item.id === selectedId.value) ?? null),
+);
 const zones = computed(() => thermalZones(config.value));
 const hasHeat = computed(() => items.value.some((item) => item.kind === "heat"));
 
@@ -63,9 +76,9 @@ function summary(item: Item): string {
   const current = parts.find((part) => part.start <= now.value && now.value < part.end);
   if (!current) return t("devices.notPlanned");
   const next = parts.find((part) => part.start >= current.end && part.mode !== current.mode);
-  const label = modeLabel(item.kind, current.mode, t, te);
+  const label = t("devices.currentMode", { mode: modeLabel(item.kind, current.mode, t, te) });
   return next
-    ? `${label} · ${t("devices.nextChange", { mode: modeLabel(item.kind, next.mode, t, te), time: stamp(next.start) })}`
+    ? `${label}\n${t("devices.nextChange", { mode: modeLabel(item.kind, next.mode, t, te), time: stamp(next.start) })}`
     : label;
 }
 
@@ -81,15 +94,9 @@ function openRun(ids: string[] = []) {
     <div class="line top">
       <div>
         <h1 class="page-title">{{ t("devices.title") }}</h1>
-        <p class="muted mb-5">{{ t("devices.intro") }}</p>
+        <p class="muted">{{ t("devices.intro") }}</p>
       </div>
-      <Button
-        v-if="items.length"
-        size="pill"
-        class="max-[381px]:w-full"
-        :disabled="busy !== null"
-        @click="openRun()"
-      >
+      <Button v-if="items.length" size="lg" :disabled="busy !== null" @click="openRun()">
         <HugeiconsIcon
           :icon="PlayIcon"
           :stroke-width="2"
@@ -127,12 +134,12 @@ function openRun(ids: string[] = []) {
               :key="item.id"
               :to="{ name: 'device', params: { id: item.id } }"
               class="device-row"
-              :aria-current="item.id === selectedId ? 'page' : undefined"
+              :aria-current="item.id === selected?.id ? 'page' : undefined"
             >
               <DeviceGlyph :kind="item.kind" />
               <span class="row-text">
                 {{ item.name }}
-                <small>{{ summary(item) }}</small>
+                <small class="whitespace-pre-line">{{ summary(item) }}</small>
               </span>
               <Badge v-if="item.warnings.length" variant="warning">
                 <HugeiconsIcon :icon="Alert02Icon" :stroke-width="2" aria-hidden="true" /><span
@@ -153,14 +160,14 @@ function openRun(ids: string[] = []) {
             :name="selected.name"
             :device="selected.device"
             :warnings="selected.warnings"
+            :shares-absences="selectedId === null"
             @plan="openRun"
           />
           <section v-else-if="selectedId" class="panel state" role="status">
             <p class="muted">{{ t("devices.notFound", { id: selectedId }) }}</p>
             <RouterLink class="edit" :to="{ name: 'devices' }">{{ t("devices.back") }}</RouterLink>
           </section>
-          <AbsencesPanel v-else-if="hasHeat && zones.length" :zones="zones" />
-          <p v-else class="panel muted pick">{{ t("devices.pick") }}</p>
+          <AbsencesPanel v-if="selectedId === null && hasHeat && zones.length" :zones="zones" />
         </div>
       </div>
     </template>
@@ -171,6 +178,7 @@ function openRun(ids: string[] = []) {
 .top {
   align-items: flex-start;
   flex-wrap: wrap;
+  margin-bottom: 24px;
 }
 .page-title {
   margin-bottom: 4px;
@@ -190,29 +198,27 @@ function openRun(ids: string[] = []) {
   margin-top: 18px;
 }
 .list h2 {
-  font-size: 13px;
-  font-weight: 650;
-  letter-spacing: 0;
+  font-size: 14px;
+  font-weight: 600;
   color: var(--quiet);
-  text-transform: uppercase;
   margin: 0 0 4px 14px;
 }
 .device-row {
   padding: 14px;
-  border-radius: 16px;
+  border: 1px solid transparent;
+  border-radius: 12px;
   margin-bottom: 4px;
   color: inherit;
   text-decoration: none;
 }
 .device-row[aria-current="page"] {
   background: var(--card);
-  box-shadow: 0 3px 12px #16372b09;
-}
-.row-text {
-  min-width: 0;
-  overflow-wrap: anywhere;
+  border-color: var(--border);
 }
 .main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
   min-width: 0;
 }
 .edit {
@@ -240,8 +246,7 @@ function openRun(ids: string[] = []) {
     padding: 10px;
     margin-bottom: 0;
   }
-  .main:empty,
-  .pick {
+  .main:empty {
     display: none;
   }
 }

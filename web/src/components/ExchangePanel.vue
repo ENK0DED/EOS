@@ -8,10 +8,12 @@ import { Field, FieldLabel } from "@ui-sdk/vue/field";
 import { api } from "@/api";
 import { fileLimit, transfer, pages, ranges, rowLimit, type Row } from "@/api/exchange";
 import { downloadJson } from "@/download";
+import { useProviders } from "@/settings/providernames";
 import { useHome } from "@/state";
 import { Button } from "./ui/button";
 const { read, execute, refresh, busy, offline, runtime } = useHome();
 const { t } = useI18n();
+const { fullName } = useProviders();
 const column = ref(""),
   target = ref(""),
   start = ref(""),
@@ -28,7 +30,7 @@ const destinations = computed(
 );
 const options = computed(() => [
   { value: "", label: t("ui.transferMeasurement") },
-  ...destinations.value.map((value) => ({ value, label: value })),
+  ...destinations.value.map((value) => ({ value, label: fullName(value) })),
 ]);
 const disabled = computed(() => working.value || !!busy.value || offline.value);
 watch(destinations, (available) => {
@@ -72,7 +74,7 @@ async function upload() {
   ready.value = [];
   working.value = true;
   failed.value = false;
-  status.value = "0 / " + batches.length;
+  status.value = `0 / ${batches.length}`;
   try {
     const { confirmed, uncertain, unsent } = await transfer(
       batches,
@@ -84,17 +86,17 @@ async function upload() {
     );
     const count = confirmed + " / " + batches.length;
     if (confirmed === batches.length) {
-      status.value = t("ui.transferImported") + " · " + count;
+      status.value = `${t("ui.transferImported")}: ${count}`;
       await refresh();
     } else {
       failed.value = true;
       status.value = [
-        t("ui.transferConfirmed") + " · " + count,
-        uncertain && t("ui.transferVerify") + " " + uncertain.join(" – "),
-        t("ui.transferUnsent") + " " + unsent,
+        `${t("ui.transferConfirmed")}: ${count}`,
+        uncertain && `${t("ui.transferVerify")}: ${uncertain.join(" – ")}`,
+        `${t("ui.transferUnsent")}: ${unsent}`,
       ]
         .filter(Boolean)
-        .join(" · ");
+        .join("\n");
     }
   } finally {
     working.value = false;
@@ -122,7 +124,7 @@ async function download() {
     if (new Blob([text]).size > fileLimit) throw new Error(t("ui.transferSizeLimit"));
     downloadJson(name, text);
     failed.value = false;
-    status.value = t("ui.transferExported") + " · " + data.length;
+    status.value = `${t("ui.transferExported")}: ${data.length}`;
   } catch (error) {
     status.value = String(error);
     failed.value = true;
@@ -132,49 +134,53 @@ async function download() {
 }
 </script>
 <template>
-  <section class="panel">
-    <details>
-      <summary>{{ t("ui.transferTitle") }}</summary>
-      <fieldset :disabled="disabled">
-        <p class="muted">
-          {{ t("ui.transferInstructions") }}
-        </p>
-        <Field :disabled="disabled"
-          ><FieldLabel>{{ t("ui.transferDestination") }}</FieldLabel
-          ><Select v-model="target"><SelectOptions :options="options" /></Select
-        ></Field>
-        <Field :disabled="disabled"
-          ><FieldLabel>{{ t("ui.transferColumn") }}</FieldLabel
-          ><Input class="control" v-model="column" placeholder="load0_emr"
-        /></Field>
-        <p v-if="runtime?.utc_fallback" class="callout">
-          {{ t("ui.transferUtc") }}
-        </p>
-        <Field :disabled="disabled"
-          ><FieldLabel>{{ t("ui.transferStart") }}</FieldLabel
-          ><Input class="control" v-model="start" placeholder="2026-03-01T00:00:00Z"
-        /></Field>
-        <Field :disabled="disabled"
-          ><FieldLabel>{{ t("ui.transferEnd") }}</FieldLabel
-          ><Input class="control" v-model="end" placeholder="2026-04-01T00:00:00Z"
-        /></Field>
-        <Button variant="outline" @click="download">{{ t("ui.transferDownload") }}</Button>
-        <label
-          >{{ t("ui.transferFile") }} · 16 MiB ·
-          {{ t("ui.transferRows") }}
-          <code>[["2026-03-01T00:00:00Z", 120]]</code>
-          <input :key="column + target" type="file" accept=".json" @change="preview"
-        /></label>
-        <template v-if="ready.length">
-          <p>{{ ready[0]?.[0]?.[0] }} – {{ ready.at(-1)?.at(-1)?.[0] }}</p>
-          <Button @click="upload">{{ t("ui.transferUpload") }} ({{ ready.length }})</Button>
-        </template>
-      </fieldset>
-      <p role="status" v-if="status" class="mt-3" :class="failed ? 'problem' : 'status'">
-        {{ status }}
+  <details>
+    <summary>{{ t("ui.transferTitle") }}</summary>
+    <fieldset :disabled="disabled">
+      <p class="muted">
+        {{ t("ui.transferInstructions") }}
       </p>
-    </details>
-  </section>
+      <Field :disabled="disabled"
+        ><FieldLabel>{{ t("ui.transferDestination") }}</FieldLabel
+        ><Select v-model="target"><SelectOptions :options="options" /></Select
+      ></Field>
+      <Field :disabled="disabled"
+        ><FieldLabel>{{ t("ui.transferColumn") }}</FieldLabel
+        ><Input class="control" v-model="column" placeholder="load0_emr"
+      /></Field>
+      <p v-if="runtime?.utc_fallback" class="callout">
+        {{ t("ui.transferUtc") }}
+      </p>
+      <Field :disabled="disabled"
+        ><FieldLabel>{{ t("ui.transferStart") }}</FieldLabel
+        ><Input class="control" v-model="start" placeholder="2026-03-01T00:00:00Z"
+      /></Field>
+      <Field :disabled="disabled"
+        ><FieldLabel>{{ t("ui.transferEnd") }}</FieldLabel
+        ><Input class="control" v-model="end" placeholder="2026-04-01T00:00:00Z"
+      /></Field>
+      <Button variant="outline" @click="download">{{ t("ui.transferDownload") }}</Button>
+      <label
+        ><span class="font-semibold">{{ t("ui.transferFile") }}</span>
+        <span class="hint"
+          >{{ t("ui.transferLimits") }} <code>[["2026-03-01T00:00:00Z", 120]]</code></span
+        >
+        <input :key="column + target" type="file" accept=".json" @change="preview"
+      /></label>
+      <template v-if="ready.length">
+        <p>{{ ready[0]?.[0]?.[0] }} – {{ ready.at(-1)?.at(-1)?.[0] }}</p>
+        <Button @click="upload">{{ t("ui.transferUpload") }} ({{ ready.length }})</Button>
+      </template>
+    </fieldset>
+    <p
+      role="status"
+      v-if="status"
+      class="mt-3 whitespace-pre-line"
+      :class="failed ? 'problem' : 'status'"
+    >
+      {{ status }}
+    </p>
+  </details>
 </template>
 <style scoped>
 fieldset,

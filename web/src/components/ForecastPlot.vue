@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useI18n } from "vue-i18n";
-import { computed, useId } from "vue";
+import { computed } from "vue";
 import type { Slot } from "@/domain";
 import { useFormat } from "@/format";
 import { ChartContainer } from "./ui/chart";
@@ -16,9 +16,8 @@ const props = defineProps<{
 }>();
 const emit = defineEmits<{ select: [position: number] }>();
 const { t } = useI18n();
-const { priceTick, priceUnit, currency, num, time, shortDate } = useFormat();
+const { priceTick, priceUnit, currency, tick, time, shortDate } = useFormat();
 const { text, channelLabel, stamp } = useForecastFormat();
-const id = useId();
 const unit = computed(() => {
   switch (props.plot.metric) {
     case "power":
@@ -67,21 +66,18 @@ function inspect(e: PointerEvent) {
   <div class="plot" :class="{ large }">
     <ChartContainer :config="config" class="aspect-auto">
       <span class="axis-unit">{{ unit }}</span>
-      <div v-for="(n, i) in plot.ticks" :key="i" class="rule" :style="{ bottom: i * 25 + '%' }">
-        <span>{{
-          plot.metric === "prices" ? priceTick(n) : num(n, Math.abs(n) < 1 && n !== 0 ? 3 : 1)
-        }}</span>
+      <div
+        v-for="(n, i) in plot.ticks"
+        :key="i"
+        class="rule"
+        :style="{ bottom: 100 - plot.y(n) + '%' }"
+      >
+        <span>{{ (plot.metric === "prices" ? priceTick : tick)(n, plot.step) }}</span>
       </div>
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
         <g v-for="s in plot.series" :key="s.key">
-          <defs>
-            <linearGradient :id="id + s.key" x2="0" y2="1">
-              <stop :stop-color="colors[s.key]" stop-opacity=".36" />
-              <stop offset="1" :stop-color="colors[s.key]" stop-opacity=".03" />
-            </linearGradient>
-          </defs>
           <g v-for="(seg, index) in s.segments" :key="index">
-            <path :d="seg.area" :fill="'url(#' + id + s.key + ')'" />
+            <path v-if="s.key === 'solar'" :d="seg.area" :fill="colors.solar" fill-opacity=".14" />
             <path
               :d="seg.line"
               :stroke="colors[s.key]"
@@ -161,7 +157,7 @@ function inspect(e: PointerEvent) {
   position: absolute;
   bottom: calc(100% + 13px);
   left: -36px;
-  font-weight: 650;
+  font-weight: 600;
   white-space: nowrap;
 }
 .rule {
@@ -192,6 +188,7 @@ function inspect(e: PointerEvent) {
 }
 .hour small {
   display: block;
+  font-size: 12px;
   color: var(--quiet);
 }
 

@@ -18,8 +18,10 @@ import {
   CloudOffIcon,
   AlertCircleIcon,
   Cancel01Icon,
+  FloppyDiskIcon,
 } from "@hugeicons/core-free-icons";
 import Brand from "./components/Brand.vue";
+import { Badge } from "./components/ui/badge";
 import { Button } from "./components/ui/button";
 import {
   Dialog,
@@ -55,7 +57,8 @@ const {
   timezone,
   expired,
 } = provideHome();
-const currency = computed(() => formats(locale.value, timezone.value).currency);
+const format = computed(() => formats(locale.value, timezone.value));
+const currency = computed(() => format.value.currency);
 const route = useRoute();
 const language = useStorage("wattwerk-language", locale.value);
 const theme = useStorage("wattwerk-theme", "auto");
@@ -76,7 +79,7 @@ watchEffect(() => {
   document.documentElement.lang = locale.value;
   document.documentElement.classList.toggle("dark", dark.value);
   document.title =
-    "Wattwerk · " + t("ui." + (route.name === "device" ? "devices" : String(route.name)));
+    t("ui." + (route.name === "device" ? "devices" : String(route.name))) + " | Wattwerk";
 });
 </script>
 <template>
@@ -93,7 +96,14 @@ watchEffect(() => {
           }"
         >
           <HugeiconsIcon :icon="icon" :stroke-width="2" aria-hidden="true" />{{ t("ui." + name)
-          }}<i v-if="name === 'settings' && saved === false" :aria-label="t('ui.dirty')" />
+          }}<span v-if="name === 'settings' && saved === false" class="unsaved"
+            ><Badge variant="secondary"
+              ><HugeiconsIcon :icon="FloppyDiskIcon" :stroke-width="2" aria-hidden="true" /><span
+                class="word"
+                >{{ t("ui.dirty") }}</span
+              ></Badge
+            ></span
+          >
         </RouterLink>
       </nav>
       <div class="tools">
@@ -126,13 +136,9 @@ watchEffect(() => {
     </div>
   </header>
   <main class="wrap" :data-page="route.path">
-    <div v-if="loading" role="status" class="notice">
-      <HugeiconsIcon
-        :icon="LoaderCircleIcon"
-        :stroke-width="2"
-        aria-hidden="true"
-        class="animate-spin"
-      />{{ t("ui.loading") }}
+    <div v-if="loading" role="status">
+      <span class="sr-only">{{ t("ui.loading") }}</span>
+      <div v-if="!config" class="page-skeleton" aria-hidden="true"><i /><i /><i /></div>
     </div>
     <div
       v-if="pendingRun || runtime?.running || recovery === 'completed'"
@@ -171,10 +177,7 @@ watchEffect(() => {
       />
       <span
         >{{ loadError || t("ui.partial") }}
-        <b v-if="lastCharts"
-          >{{ t("ui.cached") }} ·
-          {{ new Date(lastCharts).toLocaleString(locale, { timeZone: timezone }) }}</b
-        >
+        <b v-if="lastCharts">{{ t("ui.cached") }} ({{ format.fullStamp(lastCharts) }})</b>
         <b v-else-if="loadError && config">{{ t("ui.cached") }}</b></span
       >
       <Button variant="outline" :disabled="!!busy" @click="refresh()">{{ t("ui.retry") }}</Button>

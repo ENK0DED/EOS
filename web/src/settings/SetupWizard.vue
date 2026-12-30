@@ -27,7 +27,7 @@ import SettingsBlock from "./SettingsBlock.vue";
 import { ownerOf } from "./measurements";
 import SetupFound from "./SetupFound.vue";
 import SetupTodo from "./SetupTodo.vue";
-import { openSteps, plansAutomatically, setupGaps, steps, type SetupStep } from "./setup";
+import { holdsFor, openSteps, plansAutomatically, setupGaps, steps, type SetupStep } from "./setup";
 
 const props = withDefaults(
   defineProps<{
@@ -58,7 +58,7 @@ const answer = computed(() =>
   typeof props.readiness === "object" && !edited.value ? props.readiness : null,
 );
 const gaps = computed(() => (answer.value ? [] : setupGaps(draft.value)));
-const missing = computed(() => new Set(openSteps(draft.value, props.readiness, edited.value)));
+const missing = computed(() => new Set(openSteps(draft.value, props.readiness, props.pending)));
 const position = (id: SetupStep | undefined) => steps.findIndex((step) => step.id === id);
 // A home without any answer begins with the suggestions, else with what is missing.
 const first = [...missing.value];
@@ -66,10 +66,28 @@ const index = shallowRef(
   Math.max(0, position(props.start ?? (first.length >= 3 ? "found" : (first[0] ?? "finish")))),
 );
 const current = computed(() => steps[index.value]!);
+/** The server's answer for this step, also while something else is edited. */
+const answerHere = computed(() =>
+  typeof props.readiness === "object" && holdsFor(current.value.areas, props.pending)
+    ? props.readiness
+    : null,
+);
 const last = computed(() => index.value === steps.length - 1);
 const heading = useTemplateRef("heading");
 const bar = useTemplateRef("bar");
+/** The steps that were left on this visit. */
+const seen = shallowRef(new Set<SetupStep>());
+/**
+ * A complete step has a tick. What is missing counts only once the step was left: on a new home,
+ * open steps are normal.
+ */
+const markOf = ({ id, page }: (typeof steps)[number]) => {
+  if (id === current.value.id) return null;
+  if (missing.value.has(id)) return seen.value.has(id) ? "missing" : null;
+  return page || seen.value.has(id) ? "done" : null;
+};
 async function show(next: number) {
+  seen.value = new Set([...seen.value, current.value.id]);
   index.value = next;
   await nextTick();
   bar.value?.children[next]?.scrollIntoView({ block: "nearest", inline: "center" });
@@ -130,20 +148,22 @@ const outcome = computed(() => {
         v-for="(step, number) in steps"
         :key="step.id"
         :aria-current="number === index ? 'step' : undefined"
-        :data-missing="missing.has(step.id) || undefined"
+        :data-mark="markOf(step)"
       >
-        <Button variant="ghost" size="pill" :disabled="disabled" @click="show(number)">
+        <Button variant="ghost" size="xl" :disabled="disabled" @click="show(number)">
           <span class="number">
             <HugeiconsIcon
-              v-if="missing.has(step.id)"
-              :icon="AlertCircleIcon"
+              v-if="markOf(step)"
+              :icon="markOf(step) === 'missing' ? AlertCircleIcon : Tick02Icon"
               :stroke-width="2"
               aria-hidden="true"
             />
-            <template v-else>{{ number + 1 }}</template>
+            <span :class="{ 'sr-only': markOf(step) }">{{ number + 1 }}</span>
           </span>
           <span>{{ t(`settings.setup.short.${step.id}`) }}</span>
-          <span v-if="missing.has(step.id)" class="sr-only">{{ t("settings.setup.missing") }}</span>
+          <span v-if="markOf(step) === 'missing'" class="sr-only">{{
+            t("settings.setup.missing")
+          }}</span>
         </Button>
       </li>
     </ol>
@@ -160,7 +180,7 @@ const outcome = computed(() => {
       <div class="intro">
         <h2 ref="heading" tabindex="-1">{{ t(`settings.setup.step.${current.id}`) }}</h2>
         <p class="muted">{{ t(`settings.setup.hint.${current.id}`) }}</p>
-        <SetupTodo v-if="answer" :readiness="answer" :areas="current.areas" />
+        <SetupTodo v-if="answerHere" :readiness="answerHere" :areas="current.areas" />
         <div v-else-if="gaps.some((gap) => gap.step === current.id)" class="callout mt-1">
           <p class="font-semibold">{{ t("settings.setup.gaps") }}</p>
           <ul>
@@ -203,7 +223,11 @@ const outcome = computed(() => {
           <dl class="answers">
             <div v-for="item in shown" :key="item.key">
               <dt>
-                <RouterLink :to="item.to" class="underline">{{ item.label }}</RouterLink>
+                <RouterLink
+                  :to="item.to"
+                  class="underline pointer-coarse:inline-flex pointer-coarse:min-h-11 pointer-coarse:items-center"
+                  >{{ item.label }}</RouterLink
+                >
               </dt>
               <dd>{{ item.value }}</dd>
             </div>
@@ -285,7 +309,7 @@ const outcome = computed(() => {
   }
 }
 .steps li {
-  border-radius: 24px;
+  border-radius: 8px;
   color: var(--quiet);
 }
 .steps [aria-current] {
@@ -305,7 +329,11 @@ const outcome = computed(() => {
   background: var(--primary);
   color: var(--primary-foreground);
 }
-.steps [data-missing] .number {
+.steps [data-mark="done"] .number {
+  color: var(--good);
+  background: color-mix(in srgb, var(--good) 14%, var(--card));
+}
+.steps [data-mark="missing"] .number {
   color: var(--sun);
   background: color-mix(in srgb, var(--sun) 16%, var(--card));
 }
@@ -330,7 +358,7 @@ const outcome = computed(() => {
 }
 h3 {
   font-size: 16px;
-  font-weight: 650;
+  font-weight: 600;
 }
 .pages {
   display: flex;
@@ -351,7 +379,7 @@ h3 {
 }
 .answers dd {
   margin: 0;
-  font-weight: 620;
+  font-weight: 600;
 }
 .done > svg {
   width: 32px;
@@ -366,7 +394,9 @@ h3 {
   background: color-mix(in srgb, var(--sun) 16%, var(--card));
 }
 .link {
+  display: inline-flex;
+  align-items: center;
   color: var(--primary);
-  font-weight: 620;
+  font-weight: 600;
 }
 </style>

@@ -184,8 +184,8 @@ const common = computed(() =>
   min-width: 0;
 }
 h4 {
-  font-size: 15px;
-  font-weight: 650;
+  font-size: 16px;
+  font-weight: 600;
 }
 .check {
   display: grid;
@@ -206,11 +206,11 @@ h4 {
 .empty {
   display: grid;
   gap: 2px;
-  font-size: 15px;
+  font-size: 16px;
 }
 .text b,
 .empty b {
-  font-weight: 620;
+  font-weight: 600;
 }
 .empty b[data-missing] {
   color: var(--danger);

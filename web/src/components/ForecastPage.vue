@@ -2,18 +2,33 @@
 import { HugeiconsIcon } from "@hugeicons/vue";
 import { RefreshCwIcon } from "@hugeicons/core-free-icons";
 import { useI18n } from "vue-i18n";
-import { useRoute } from "vue-router";
-import { shallowRef, watch } from "vue";
+import { RouterLink, useRoute, useRouter } from "vue-router";
+import { computed, shallowRef, watch } from "vue";
 import { api, type Overview } from "@/api";
 import { useHome } from "@/state";
 import Forecast from "./Forecast.vue";
 import ForecastReview from "./ForecastReview.vue";
 import PriceOutlook from "./PriceOutlook.vue";
+import { metrics, type Metric } from "./chart";
 import { Button } from "./ui/button";
 const { t } = useI18n();
 const route = useRoute();
-const { busy, config, plan, pendingRun, read, updateForecast, refresh, offline, missingProviders } =
+const router = useRouter();
+const { busy, config, plan, pendingRun, read, updateForecast, refresh, offline, missingForecasts } =
   useHome();
+/** The shown values are part of the address, so that a link or a reload shows the same. */
+const metric = computed<Metric>({
+  get: () =>
+    (Object.keys(metrics) as Metric[]).find((key) => key === route.query.metric) ?? "power",
+  set: (key) =>
+    void router.replace({ query: { ...route.query, metric: key === "power" ? undefined : key } }),
+});
+/** The settings page of each kind of forecast. */
+const sections: Record<string, string> = {
+  pvforecast: "solar",
+  load: "consumption",
+  weather: "weather",
+};
 /** Extra panels: a server that cannot answer leaves them out. */
 const overview = shallowRef<Overview | null>(null);
 let request = 0;
@@ -47,10 +62,21 @@ async function update() {
     >
   </div>
   <p v-if="done" role="status" class="notice">{{ t("ui.updated") }}</p>
-  <p v-if="missingProviders.length" class="notice warning">
-    {{ t("ui.noSeries", { names: missingProviders.join(", ") }) }}
+  <p v-if="missingForecasts.length" class="notice warning">
+    <i18n-t keypath="ui.missingForecasts" tag="span" scope="global">
+      <template #areas>
+        <template v-for="({ area }, index) in missingForecasts" :key="area"
+          >{{ index ? ", " : ""
+          }}<RouterLink
+            class="underline"
+            :to="{ name: 'settings', params: { section: sections[area] ?? 'prices' } }"
+            >{{ t("ui.area_" + area) }}</RouterLink
+          ></template
+        >
+      </template>
+    </i18n-t>
   </p>
-  <Forecast class="panel" large :initial="String(route.query.metric ?? '')" />
+  <Forecast v-model:metric="metric" class="panel" large />
   <div
     v-if="overview?.price?.daily.length || overview?.days.length"
     class="mt-5 grid items-start gap-5 lg:grid-cols-2"

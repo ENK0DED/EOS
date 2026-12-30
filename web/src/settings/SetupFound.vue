@@ -380,7 +380,7 @@ const count = computed(
   overflow-wrap: anywhere;
 }
 .what b {
-  font-weight: 650;
+  font-weight: 600;
 }
 [data-off] .what {
   color: var(--quiet);

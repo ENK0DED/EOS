@@ -2,7 +2,10 @@
 /** Server status and data exchange. */
 import ExchangePanel from "@/components/ExchangePanel.vue";
 import ReportsPanel from "@/components/ReportsPanel.vue";
-import RuntimePanel from "@/components/RuntimePanel.vue";
+import DeliveryFacts from "@/components/DeliveryFacts.vue";
+import RuntimeNotes from "@/components/RuntimeNotes.vue";
+import RuntimeTasks from "@/components/RuntimeTasks.vue";
+import TechnicalDetail from "@/components/TechnicalDetail.vue";
 import type { Runtime } from "@/api/runtime";
 import Specimen from "./Specimen.vue";
 import { reports, runtime } from "./sample";
@@ -24,21 +27,30 @@ const troubled: Runtime = {
 
 <template>
   <div class="grid items-start gap-6 lg:grid-cols-2">
-    <Specimen component="RuntimePanel" source="runtime">
-      <div class="grid gap-4"><RuntimePanel :info="runtime" /></div>
+    <Specimen component="RuntimeNotes" title="every problem">
+      <div class="panel grid gap-4"><RuntimeNotes :info="troubled" /></div>
     </Specimen>
-    <Specimen component="RuntimePanel" title="every problem">
-      <div class="grid gap-4"><RuntimePanel :info="troubled" /></div>
+    <Specimen component="RuntimeTasks" source="runtime">
+      <div class="panel grid gap-4"><RuntimeTasks :info="runtime" /></div>
     </Specimen>
-    <Specimen component="ExchangePanel" source="exchange"><ExchangePanel /></Specimen>
-    <Specimen component="ReportsPanel" source="reports"
-      ><ReportsPanel :reports="reports"
-    /></Specimen>
+    <Specimen component="DeliveryFacts">
+      <div class="panel"><DeliveryFacts :info="runtime" /></div>
+    </Specimen>
+    <Specimen component="TechnicalDetail" title="closed, open" panel>
+      <TechnicalDetail text="The sentence of the server." />
+      <TechnicalDetail text="The sentence of the server." open />
+    </Specimen>
+    <Specimen component="ExchangePanel" source="exchange">
+      <div class="panel"><ExchangePanel /></div>
+    </Specimen>
+    <Specimen component="ReportsPanel" source="reports">
+      <div class="panel"><ReportsPanel :reports="reports" /></div>
+    </Specimen>
     <Specimen component="ReportsPanel" title="no failed run">
-      <ReportsPanel :reports="[]" />
+      <div class="panel"><ReportsPanel :reports="[]" /></div>
     </Specimen>
     <Specimen component="ReportsPanel" title="list not loaded">
-      <ReportsPanel :reports="null" />
+      <div class="panel"><ReportsPanel :reports="null" /></div>
     </Specimen>
   </div>
 </template>

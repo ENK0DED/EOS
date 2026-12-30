@@ -46,7 +46,7 @@ function change({ raw_mae_w: raw, adaptive_mae_w: model }: History[number]) {
           <th scope="row">
             {{ row.horizon_minutes }} min
             <span class="hint block">
-              {{ count(row.n, "pairs") }} · {{ count(row.days, "days") }}
+              {{ count(row.n, "pairs") }}, {{ count(row.days, "days") }}
             </span>
           </th>
           <td class="num">

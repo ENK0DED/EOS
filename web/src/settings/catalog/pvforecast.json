@@ -127,6 +127,7 @@
       "source": "src/akkudoktoreos/prediction/pvforecastakkudoktorlocal.py:227",
       "sure": "high"
     },
+    "pitfallFor": "empty",
     "pitfall": {
       "en": "Leaving it empty stops every plan, also without solar panels.",
       "de": "Bleibt das Feld leer, gibt es keinen Plan, auch nicht ohne Solaranlage."
@@ -2550,6 +2551,7 @@
     "level": "basic",
     "input": "secret",
     "default": "your-token",
+    "pitfallFor": "default",
     "pitfall": {
       "en": "The default is only an example and does not work.",
       "de": "Die Voreinstellung ist nur ein Beispiel und funktioniert nicht."
@@ -2568,6 +2570,7 @@
     "level": "basic",
     "input": "number",
     "default": 12345,
+    "pitfallFor": "default",
     "pitfall": {
       "en": "The default is only an example and does not work.",
       "de": "Die Voreinstellung ist nur ein Beispiel und funktioniert nicht."
@@ -2627,6 +2630,7 @@
     "level": "basic",
     "input": "entity",
     "default": "sensor.pv_forecast",
+    "pitfallFor": "default",
     "pitfall": {
       "en": "The default is only an example name. Choose your own sensor.",
       "de": "Die Voreinstellung ist nur ein Beispielname. Wähle deinen eigenen Sensor."
@@ -3194,16 +3198,17 @@
       "de": "Spitzenleistung der Module"
     },
     "help": {
-      "en": "The power of these panels together in kilowatts peak: number of panels times watts per panel, divided by 1000. It is on the offer or invoice.",
-      "de": "Die Leistung dieser Module zusammen in Kilowatt-Peak: Anzahl mal Watt pro Modul, geteilt durch 1000. Sie steht im Angebot oder auf der Rechnung."
+      "en": "The panels of this roof side together in kilowatts peak, not the whole system: number of panels times watts per panel, divided by 1000. It is on the offer or invoice.",
+      "de": "Die Module dieser Dachseite zusammen in Kilowatt-Peak, nicht die ganze Anlage: Anzahl mal Watt pro Modul, geteilt durch 1000. Der Wert steht im Angebot oder auf der Rechnung."
     },
     "level": "basic",
     "input": "peakpower",
     "unit": "kWp",
     "default": null,
+    "pitfallFor": "empty",
     "pitfall": {
-      "en": "Without this value the panels are left out of the calculated forecast. Enter only the panels of this roof side, not the whole system.",
-      "de": "Ohne diesen Wert fehlen die Module in der berechneten Prognose. Trage nur die Module dieser Dachseite ein, nicht die ganze Anlage."
+      "en": "Without this value the panels are left out of the calculated forecast.",
+      "de": "Ohne diesen Wert fehlen die Module in der berechneten Prognose."
     },
     "needed": true
   },

@@ -24,10 +24,10 @@ const lists = [
       <p class="muted mb-3">
         Device modes, from <code>bandClass()</code>. On the right the steps for the green card.
       </p>
-      <div v-for="mode in modes" :key="mode" class="flex items-center gap-3 text-caption">
-        <span class="h-5 w-12 rounded-sm" :class="bandClass(mode)" />
+      <div v-for="mode in modes" :key="mode" class="flex items-center gap-3 text-sm">
+        <span class="h-5 w-12 rounded-md" :class="bandClass(mode)" />
         <span class="feature green p-1"
-          ><span class="block h-5 w-12 rounded-sm" :class="bandClass(mode)"
+          ><span class="block h-5 w-12 rounded-md" :class="bandClass(mode)"
         /></span>
         {{ mode }}
       </div>

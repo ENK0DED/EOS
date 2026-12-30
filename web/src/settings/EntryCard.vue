@@ -7,6 +7,7 @@ import { Delete02Icon, PencilEdit02Icon } from "@hugeicons/core-free-icons";
 import { Field, FieldLabel } from "@ui-sdk/vue/field";
 import { Input } from "@ui-sdk/vue/input";
 import ConfirmDialog from "@/components/ConfirmDialog.vue";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useSetting, useSettings } from "./context";
 import { getAt } from "./draft";
@@ -131,11 +132,13 @@ function remove() {
   >
     <div class="head">
       <div class="title">
-        <h4>{{ name }}<span v-if="changed" class="dot" :title="t('settings.changed')" /></h4>
-        <p class="hint">
-          <template v-if="fresh">{{ t("settings.source.entry.fresh") }} · </template
-          >{{ t("settings.source.entry.id") }} <code>{{ id }}</code>
-        </p>
+        <div class="named">
+          <h4>{{ name }}</h4>
+          <Badge v-if="changed" variant="secondary">{{
+            t(fresh ? "settings.source.entry.fresh" : "settings.changed")
+          }}</Badge>
+        </div>
+        <p class="hint">{{ t("settings.source.entry.id") }} <code>{{ id }}</code></p>
       </div>
       <div class="actions">
         <Button
@@ -226,7 +229,7 @@ function remove() {
   min-width: 0;
   padding: 14px 16px;
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: 12px;
 }
 .head {
   display: flex;
@@ -240,20 +243,18 @@ function remove() {
 }
 h4 {
   font-size: 16px;
-  font-weight: 660;
+  font-weight: 600;
   overflow-wrap: anywhere;
 }
 h5 {
   font-size: 14px;
-  font-weight: 650;
+  font-weight: 600;
 }
-.dot {
-  display: inline-block;
-  width: 7px;
-  height: 7px;
-  margin-inline-start: 7px;
-  border-radius: 50%;
-  background: var(--sun);
+.named {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
 }
 .actions {
   display: flex;
@@ -267,7 +268,7 @@ h5 {
 }
 .label {
   font-size: 14px;
-  font-weight: 620;
+  font-weight: 600;
 }
 .loose {
   display: grid;

@@ -11,7 +11,7 @@ test("the gallery opens from the About dialog and shows every sample without the
   app.calls.length = 0;
   await page.getByRole("link", { name: "Component gallery" }).click();
   await expect(page.getByRole("heading", { name: "Component gallery" })).toBeVisible();
-  await expect(page).toHaveTitle("Wattwerk · Component gallery");
+  await expect(page).toHaveTitle("Component gallery | Wattwerk");
 
   // A one-off that disappeared from its page is reported in place of its copy.
   const copies = page.locator("[data-oneoff]");

@@ -41,7 +41,7 @@ const en = {
     unused: "This provider does not use the ETS lookback.",
     window: "Lookback",
     fit: "Last extrapolation",
-    inputs: "{samples} observations at {minutes} min intervals · {slots} forecast slots",
+    inputs: "{samples} observations at {minutes} min intervals for {slots} forecast intervals",
     history: "Price retention with SQLite",
     keep: "Indefinitely",
     cleanup: "Standard cleanup",
@@ -61,7 +61,9 @@ const en = {
   history: "Available history",
   noEvidence: "Training history and accuracy are unavailable.",
   accuracy: "Accuracy",
-  mae: "MAE is the mean absolute error. Lower is better.",
+  mae: "The numbers are average errors. Lower is better.",
+  averageError: "Average error",
+  reasonOther: "The server gives a reason that has no translation yet.",
   pvBaseline: "The baseline is the uncorrected PV forecast.",
   pv: {
     allocation:
@@ -71,8 +73,8 @@ const en = {
     sample:
       "Completed forecast pairs for the whole plant over the last 730 UTC calendar days. Only days with pairs count. The baseline is the uncorrected forecast.",
     horizon: "Forecast horizon",
-    model: "Model MAE",
-    baseline: "Baseline MAE",
+    model: "Error of the model",
+    baseline: "Error of the baseline",
     change: "Error vs baseline",
     lower: "{amount} lower",
     higher: "{amount} higher",
@@ -143,7 +145,7 @@ const de: typeof en = {
     unused: "Dieser Anbieter nutzt den ETS-Rückblick nicht.",
     window: "Rückblick",
     fit: "Letzte Extrapolation",
-    inputs: "{samples} Werte im Abstand von {minutes} Min. · {slots} Prognoseintervalle",
+    inputs: "{samples} Werte im Abstand von {minutes} Min. für {slots} Prognoseintervalle",
     history: "Preisverlauf in SQLite",
     keep: "Dauerhaft speichern",
     cleanup: "Normale Bereinigung",
@@ -163,7 +165,9 @@ const de: typeof en = {
   history: "Verfügbare Historie",
   noEvidence: "Trainingsverlauf und Genauigkeit sind nicht verfügbar.",
   accuracy: "Genauigkeit",
-  mae: "MAE ist der mittlere absolute Fehler. Je kleiner, desto besser.",
+  mae: "Die Zahlen sind durchschnittliche Fehler. Je kleiner, desto besser.",
+  averageError: "Durchschnittlicher Fehler",
+  reasonOther: "Der Server nennt einen Grund, den es noch nicht auf Deutsch gibt.",
   pvBaseline: "Die Referenz ist die unkorrigierte PV-Prognose.",
   pv: {
     allocation:
@@ -173,8 +177,8 @@ const de: typeof en = {
     sample:
       "Abgeschlossene Prognosepaare für die gesamte Anlage aus den letzten 730 UTC-Kalendertagen. Nur Tage mit Paaren zählen. Die Referenz ist die unkorrigierte Prognose.",
     horizon: "Prognosehorizont",
-    model: "Modell-MAE",
-    baseline: "Referenz-MAE",
+    model: "Fehler des Modells",
+    baseline: "Fehler der Referenz",
     change: "Fehler gegenüber Referenz",
     lower: "{amount} niedriger",
     higher: "{amount} höher",
@@ -216,7 +220,7 @@ const labelsDe = new Map([
   ["completed_comparisons", "Abgeschlossene Vergleiche"],
   ["market_history", "Marktdaten"],
   ["reconstructed_issues", "Rekonstruierte Prognosen"],
-  ["residual_load_mae", "Historischer MAE der Residuallast"],
+  ["residual_load_mae", "Durchschnittlicher Fehler der Residuallast"],
   ["configured_areas", "Konfigurierte Bereiche"],
   ["least_supported_area", "Bereich mit den wenigsten Daten"],
   ["enabled_zones", "Aktive Zonen"],
@@ -227,6 +231,8 @@ const labelsDe = new Map([
   ["Base price extrapolation", "Fortschreibung des Basispreises"],
 ]);
 
+const labelsEn = new Map([["residual_load_mae", "Average error of the residual load"]]);
+
 /** Render known diagnostics by code. Unknown diagnostics retain their supplied label. */
 export function diagnosticLabel(
   item: { code: string; label: string; horizon_minutes?: number | null; pairs?: number | null },
@@ -234,10 +240,10 @@ export function diagnosticLabel(
 ) {
   if (item.code === "plant_mae" && item.horizon_minutes != null && item.pairs != null) {
     return locale === "de"
-      ? `Anlagen-MAE · ${item.horizon_minutes} min (${item.pairs} Paare)`
-      : `Plant MAE · ${item.horizon_minutes} min (${item.pairs} pairs)`;
+      ? `${item.horizon_minutes} min voraus (${item.pairs} Paare)`
+      : `${item.horizon_minutes} min ahead (${item.pairs} pairs)`;
   }
-  return locale === "de" ? (labelsDe.get(item.code) ?? item.label) : item.label;
+  return (locale === "de" ? labelsDe : labelsEn).get(item.code) ?? item.label;
 }
 
 /** Preserve unrecognized provider fallback descriptions. */

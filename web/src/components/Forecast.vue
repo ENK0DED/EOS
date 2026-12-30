@@ -12,12 +12,12 @@ import { Button } from "./ui/button";
 import Choices from "./Choices.vue";
 import { chart, colors, origin, type Metric } from "./chart";
 
-const props = defineProps<{ large?: boolean; initial?: string }>();
+const props = defineProps<{ large?: boolean }>();
+const metric = defineModel<Metric>("metric", { default: "power" });
 const { t } = useI18n();
 const { model, now } = useHome();
 const { day } = useFormat();
 const { text, channelLabel, stamp } = useForecastFormat();
-const metric = shallowRef<Metric>(props.initial === "prices" ? "prices" : "power");
 const modes = computed<Metric[]>(() =>
   props.large ? ["power", "prices", "soc", "grid", "money"] : ["power", "prices"],
 );
@@ -83,11 +83,12 @@ const { width } = useElementSize(section);
         />
         <ForecastTracks v-if="large" :devices="model.devices" :selected="selected" :x="plot.x" />
       </div>
-      <div v-if="large && !plot.empty" class="line foot">
-        <span class="muted">{{ t("ui.explanation") }}</span>
-        <Button variant="outline" @click="instant = null">{{ t("ui.current") }}</Button>
-      </div>
-      <ForecastTable v-if="large" :slots="slots" :selected="selected" />
+      <ForecastTable v-if="large" :slots="slots" :selected="selected">
+        <template v-if="!plot.empty">
+          <p class="sr-only">{{ t("ui.explanation") }}</p>
+          <Button variant="outline" @click="instant = null">{{ t("ui.current") }}</Button>
+        </template>
+      </ForecastTable>
     </template>
   </section>
 </template>
@@ -103,7 +104,7 @@ const { width } = useElementSize(section);
   align-items: center;
   gap: 12px 24px;
   flex-wrap: wrap;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--quiet);
   margin: 18px 0 42px;
 }
@@ -121,7 +122,7 @@ const { width } = useElementSize(section);
 }
 .legend strong {
   color: var(--foreground);
-  font-weight: 650;
+  font-weight: 600;
 }
 .legend b {
   margin-left: auto;
@@ -136,7 +137,6 @@ const { width } = useElementSize(section);
   inset-block: 0;
   border-left: 1.5px dashed var(--quiet);
 }
-.foot,
 .table-wrap {
   border-top: 1px solid var(--border);
   padding-top: 16px;
@@ -157,7 +157,7 @@ const { width } = useElementSize(section);
     flex-wrap: wrap;
   }
   .large :deep([data-slot="segmented-control-item"]) {
-    font-size: 11px;
+    font-size: 12px;
     padding-inline: 6px;
   }
 }

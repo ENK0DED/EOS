@@ -86,7 +86,7 @@ const hasPower = computed(() =>
   display: inline-block;
   width: 9px;
   height: 9px;
-  border-radius: 3px;
+  border-radius: 6px;
   margin-right: 7px;
   vertical-align: 0;
 }

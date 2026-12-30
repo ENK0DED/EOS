@@ -15,7 +15,7 @@ test("models use home time, distinguish missing baselines from zero and localize
     "The baseline is the uncorrected PV forecast.",
   );
   const prices = page.getByRole("region", { name: "Residual-load prices" });
-  await expect(prices).toContainText("More price history needed.");
+  await expect(prices).toContainText("The monthly model is incomplete.");
   await expect(prices).toContainText("Base price extrapolation");
   await expect(prices.getByRole("progressbar")).toHaveAccessibleName("Saved monthly models");
   await expect(prices.getByRole("progressbar")).toHaveAttribute(
@@ -23,12 +23,15 @@ test("models use home time, distinguish missing baselines from zero and localize
     "12 of 30 fits for 2026-09",
   );
   await expect(prices.getByRole("button")).toHaveCount(0);
-  await expect(page.getByRole("region", { name: "Presence" }).locator("dd")).toHaveText("0");
+  await expect(page.getByRole("region", { name: "Presence" }).locator("dd")).toHaveText("0 days");
   await page.getByRole("button", { name: "Switch to German" }).click();
   await page.setViewportSize({ width: 320, height: 760 });
   await expect(page.getByRole("heading", { name: "Modelle" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Anwesenheit" })).toContainText(
+    "Für eine Schätzung sind noch zu wenige Viertelstunden beobachtet.",
+  );
   await expect(page.getByRole("cell").first()).toHaveText("102,5 W");
-  await expect(page.getByRole("rowheader").first()).toHaveText("Anlagen-MAE · 30 min (25 Paare)");
+  await expect(page.getByRole("rowheader").first()).toHaveText("30 min voraus (25 Paare)");
   await expect(page.getByRole("progressbar")).toHaveAttribute(
     "aria-valuetext",
     "12 von 30 Modellen für 2026-09",
@@ -304,13 +307,13 @@ test("price windows compare offline errors and presence names each data gap", as
   await page.goto(base + "#/models");
   const price = page.getByRole("region", { name: "Price forecast", exact: true });
   await expect(price.locator("dd")).toHaveText([
-    "ElecPriceEnergyCharts Uses this lookback for ETS extrapolation when needed. Only available price history is used.",
+    "Energy-Charts Uses this lookback for ETS extrapolation when needed. Only available price history is used.",
     "56 days",
-    "840 observations at 60 min intervals · 24 forecast slots",
+    "840 observations at 60 min intervals for 24 forecast intervals",
     "Indefinitely",
   ]);
   const table = price.getByRole("table", { name: "Offline price forecast comparison" });
-  await expect(table).toContainText("MAE (€/MWh)");
+  await expect(table).toContainText("Average error (€/MWh)");
   await expect(table).toContainText("Hourly wholesale prices for Germany and Luxembourg");
   await expect(table).toContainText("48-hour windows covering 2024");
   await expect(table).toContainText("do not measure live performance at your home");
@@ -372,7 +375,7 @@ test("a forecast with no active provider or benchmark still shows its settings",
     }),
   );
   await page.getByRole("button", { name: "Refresh" }).click();
-  await expect(price).toContainText("ElecPriceFixed");
+  await expect(price).toContainText("Fixed price");
   await expect(price).toContainText("This provider does not use the ETS lookback.");
   app.check();
 });
@@ -399,8 +402,8 @@ test("weather reports the active fallback, local coverage and failure reason eve
   await expect(panel).toContainText("Fallback active");
   await expect(panel).toContainText(weather.reason);
   await expect(panel.locator("dd")).toHaveText([
-    "BrightSky",
-    "OpenMeteo",
+    "Bright Sky",
+    "Open-Meteo",
     /10:12/,
     "9.5 hours",
     /19:50/,
@@ -421,7 +424,7 @@ test("weather reports the active fallback, local coverage and failure reason eve
   await expect(german).toContainText("Fehler");
   await expect(german).toContainText(weather.reason);
   await expect(german).toContainText("0 Stunden");
-  await expect(german).not.toContainText("BrightSky");
+  await expect(german).not.toContainText("Bright Sky");
   await german.getByRole("link", { name: "Einstellungen für Wetter öffnen" }).click();
   await expect(page).toHaveURL(/#\/settings\/weather/);
   app.check();

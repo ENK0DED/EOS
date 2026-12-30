@@ -134,7 +134,7 @@ test("Home Assistant ingress serves native forecasts, optimization and a dashboa
     expect((await retrained).status()).toBe(200);
     await expect(presence.getByRole("status")).toContainText("Training run finished");
     await page.goto(base + "#/settings/appearance");
-    await page.getByRole("radio", { name: "SVG" }).click();
+    await page.getByRole("radio", { name: "Simple image" }).click();
     await page.getByRole("radio", { name: "Castle" }).click();
     await page.getByRole("combobox", { name: "Front door faces" }).click();
     await page.getByRole("option", { name: "East", exact: true }).click();

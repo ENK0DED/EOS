@@ -9,12 +9,15 @@ import type { DeviceKind } from "./model";
 
 import { CalendarClockIcon } from "@hugeicons/core-free-icons";
 import DeviceGlyph from "./DeviceGlyph.vue";
-import { Badge } from "@/components/ui/badge";
 import { modeLabel } from "./modes";
-const props = defineProps<{ id: string; kind: DeviceKind; name: string; device: Device | null }>();
+const props = defineProps<{ kind: DeviceKind; name: string; device: Device | null }>();
 const { t, te } = useI18n();
 const { now } = useHome();
 const { num, stamp, power } = useFormat();
+/** A name such as “Battery 1” needs no kind below it. */
+const saysKind = computed(() =>
+  props.name.toLowerCase().includes(t(`devices.kind.${props.kind}`).toLowerCase()),
+);
 const current = computed(() => {
   const entries = props.device?.entries ?? [];
   return entries.find((entry) => entry.start <= now.value && now.value < entry.end) ?? null;
@@ -37,26 +40,19 @@ const differs = computed(() => {
 });
 </script>
 <template>
-  <div class="line head">
-    <div class="name">
-      <DeviceGlyph :kind="kind" />
-      <div>
-        <h2 id="device-title">{{ name }}</h2>
-        <small class="hint"
-          >{{ t(`devices.kind.${kind}`) }} · <span class="font-mono">{{ id }}</span></small
-        >
-      </div>
+  <div class="name">
+    <DeviceGlyph :kind="kind" />
+    <div>
+      <h2 id="device-title">{{ name }}</h2>
+      <p v-if="!saysKind" class="hint">{{ t(`devices.kind.${kind}`) }}</p>
     </div>
-    <Badge v-if="measured" variant="secondary">{{ t("devices.now.powerMeasured") }}</Badge>
-    <Badge v-else-if="current" variant="secondary">{{ t("devices.plannedNow") }}</Badge>
-    <Badge v-else variant="secondary">{{ t("devices.notPlanned") }}</Badge>
   </div>
 
   <div class="window">
     <HugeiconsIcon :icon="CalendarClockIcon" :stroke-width="2" aria-hidden="true" />{{
       current ? t("devices.now.modePlanned") : t("devices.now.title")
     }}
-    <strong>{{ current ? modeLabel(kind, current.mode, t, te) : "–" }}</strong>
+    <strong>{{ current ? modeLabel(kind, current.mode, t, te) : t("devices.notPlanned") }}</strong>
   </div>
   <dl v-if="reported?.mode" class="facts figures now">
     <div>
@@ -113,10 +109,6 @@ const differs = computed(() => {
   </p>
 </template>
 <style scoped>
-.head {
-  align-items: flex-start;
-  flex-wrap: wrap;
-}
 .name {
   display: flex;
   align-items: center;
@@ -127,8 +119,8 @@ const differs = computed(() => {
   --icon: #d9ee95;
   background: #ffffff1c;
 }
-.head h2 {
-  font-size: 23px;
+.name h2 {
+  font-size: 24px;
   overflow-wrap: anywhere;
 }
 .window {
@@ -146,10 +138,9 @@ const differs = computed(() => {
 .window strong {
   display: block;
   width: 100%;
-  font-size: clamp(30px, 3.8vw, 48px);
+  font-size: 32px;
   font-weight: 500;
-  line-height: 1.15;
-  letter-spacing: -0.045em;
+  line-height: 1.25;
   color: var(--on-feature);
   overflow-wrap: anywhere;
 }

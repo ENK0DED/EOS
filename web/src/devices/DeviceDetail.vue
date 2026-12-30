@@ -16,19 +16,23 @@ import { Button } from "@/components/ui/button";
 import AbsencesPanel from "./AbsencesPanel.vue";
 
 import DeviceNow from "./DeviceNow.vue";
+import PlanNotice from "./PlanNotice.vue";
 import DeviceSchedule from "./DeviceSchedule.vue";
 import DeviceRooms from "./DeviceRooms.vue";
 import DeviceFacts from "./DeviceFacts.vue";
 import ReadingForm from "./ReadingForm.vue";
 import { readingKeys, segments, zonesOf, type DeviceKind, type Segment } from "./model";
-import { bandClass, modeLabel, type Warning } from "./modes";
+import type { Notice } from "@/domain/types";
+import { bandClass, modeLabel } from "./modes";
 
 const props = defineProps<{
   id: string;
   kind: DeviceKind;
   name: string;
   device: Device | null;
-  warnings: readonly Warning[];
+  warnings: readonly Notice[];
+  /** The page has a form for absences of its own, for all rooms. */
+  sharesAbsences?: boolean;
 }>();
 const emit = defineEmits<{ plan: [ids: string[]] }>();
 const { t, te } = useI18n();
@@ -81,7 +85,7 @@ const zones = computed(() =>
     >
 
     <article class="feature" aria-labelledby="device-title">
-      <DeviceNow :id="id" :kind="kind" :name="name" :device="device" />
+      <DeviceNow :kind="kind" :name="name" :device="device" />
       <template v-if="span">
         <div
           class="bands"
@@ -101,16 +105,15 @@ const zones = computed(() =>
           <span>{{ stamp(span.start) }}</span><span>{{ stamp(span.end) }}</span>
         </div>
       </template>
-      <p class="muted mt-5 mb-3.5">
+      <p v-if="!plan || expired || device?.entries.length" class="muted mt-5 mb-3.5">
         <template v-if="!plan">{{ t("devices.noPlan") }}</template>
         <template v-else-if="expired">{{ t("devices.expired") }}</template>
         <template v-else-if="next">{{
           t("devices.nextChange", { mode: label(next.mode), time: stamp(next.start) })
         }}</template>
-        <template v-else-if="device">{{ t("devices.noChange") }}</template>
-        <template v-else>{{ t("devices.notPlanned") }}</template>
+        <template v-else>{{ t("devices.noChange") }}</template>
       </p>
-      <Button v-if="kind !== 'inverter'" size="pill" @click="emit('plan', [id])">
+      <Button v-if="kind !== 'inverter'" size="lg" @click="emit('plan', [id])">
         <HugeiconsIcon
           :icon="RefreshCwIcon"
           :stroke-width="2"
@@ -135,12 +138,7 @@ const zones = computed(() =>
           :key="`${warning.code}\n${warning.message}`"
           class="callout"
         >
-          <strong>{{
-            te(`devices.warning.${warning.code}`)
-              ? t(`devices.warning.${warning.code}`)
-              : warning.code
-          }}</strong>
-          <span class="hint block">{{ warning.message }}</span>
+          <PlanNotice :notice="warning" />
         </li>
       </ul>
     </section>
@@ -167,7 +165,7 @@ const zones = computed(() =>
     </section>
 
     <DeviceRooms v-if="kind === 'heat'" class="detail-panel" :id="id" :zones="zones" />
-    <AbsencesPanel v-if="kind === 'heat' && zones.length" :zones="zones" />
+    <AbsencesPanel v-if="kind === 'heat' && zones.length && !sharesAbsences" :zones="zones" />
 
     <DeviceFacts class="detail-panel" :kind="kind" :id="id" />
     <ReadingForm :key="kind" :readings="readings" />
@@ -191,7 +189,7 @@ const zones = computed(() =>
   width: 17px;
 }
 .feature {
-  border-radius: 24px;
+  border-radius: 20px;
   padding: 30px;
   background: var(--feature);
   color: var(--on-feature);
@@ -212,7 +210,7 @@ const zones = computed(() =>
   flex: 1 1 0;
   min-width: 3px;
   height: 42px;
-  border-radius: 5px;
+  border-radius: 6px;
 }
 .now-mark {
   position: absolute;
@@ -221,7 +219,6 @@ const zones = computed(() =>
   width: 2px;
   margin-left: -1px;
   background: var(--on-feature);
-  border-radius: 1px;
 }
 .panel h2,
 .detail-panel :deep(h2) {
@@ -234,7 +231,7 @@ const zones = computed(() =>
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
 }
 .detail-panel :deep(.edit) {

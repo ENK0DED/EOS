@@ -232,6 +232,7 @@
       "source": "docs/akkudoktoreos/adapter/adapterhomeassistant.md:334",
       "sure": "high"
     },
+    "pitfallFor": "default",
     "pitfall": {
       "en": "The default is one and a half minutes. If readings only arrive every five minutes, they are then always too old, and an absence is never noticed.",
       "de": "Voreingestellt sind eineinhalb Minuten. Kommen Messwerte nur alle fünf Minuten, sind sie dann immer zu alt, und eine Abwesenheit wird nie erkannt."

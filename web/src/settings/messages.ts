@@ -121,15 +121,12 @@ const field: Record<string, Pair> = {
 
 const settings: Copy = {
   title: ["Settings", "Einstellungen"],
-  subtitle: [
-    "Set up your home and how Wattwerk plans for it.",
-    "Richte dein Zuhause ein und wie Wattwerk dafür plant.",
-  ],
   page,
   source,
   control,
   picker,
   sections: ["Settings sections", "Bereiche der Einstellungen"],
+  choosePage: ["Choose a settings page", "Seite der Einstellungen wählen"],
   section,
   sectionHint,
   appearance: {
@@ -137,11 +134,11 @@ const settings: Copy = {
     modes: {
       animated: ["Animated 3D", "3D animiert"],
       static: ["Still 3D", "3D statisch"],
-      svg: ["SVG", "SVG"],
+      svg: ["Simple image", "Einfaches Bild"],
     },
     local: [
-      "Saved in this browser. Reduced motion uses a still image. Devices without WebGPU use SVG.",
-      "Lokal gespeichert. Bei reduzierter Bewegung bleibt das Bild statisch. Ohne WebGPU wird SVG verwendet.",
+      "Saved in this browser only. The picture stands still if your system reduces motion. Older devices show the simple image.",
+      "Gilt nur in diesem Browser. Das Bild steht still, wenn dein System Bewegung reduziert. Ältere Geräte zeigen das einfache Bild.",
     ],
     shared: ["Your home", "Dein Zuhause"],
     note: [
@@ -153,7 +150,7 @@ const settings: Copy = {
       bungalow: ["Bungalow", "Bungalow"],
       house: ["House", "Haus"],
       villa: ["Large house", "Großes Haus"],
-      apartment: ["Apartment block", "Mehrfamilienhaus"],
+      apartment: ["Apartment block", "Mehrfamilien\u00adhaus"],
       cabin: ["Cabin", "Hütte"],
       castle: ["Castle", "Schloss"],
     },
@@ -574,8 +571,8 @@ const settings: Copy = {
   file: {
     title: ["Configuration file", "Konfigurationsdatei"],
     hint: [
-      "Save to keep changes. Restart to apply database and storage location changes. History stays in the original folder.",
-      "Speichere die Änderungen. Datenbank und Speicherort ändern sich erst nach einem Neustart. Der Verlauf bleibt im bisherigen Ordner.",
+      "Restart to apply database and storage location changes. History stays in the original folder.",
+      "Datenbank und Speicherort ändern sich erst nach einem Neustart. Der Verlauf bleibt im bisherigen Ordner.",
     ],
     path: ["File", "Datei"],
   },
@@ -588,13 +585,8 @@ const settings: Copy = {
     ],
   },
   backups: {
-    title: ["Backups", "Sicherungen"],
-    hint: [
-      "Earlier versions of the configuration file kept next to it.",
-      "Frühere Fassungen der Konfigurationsdatei, die daneben liegen.",
-    ],
     none: ["No backups found.", "Keine Sicherungen gefunden."],
-    meta: ["Backup {id} · version {version}", "Sicherung {id} · Version {version}"],
+    meta: ["Backup {id}, version {version}", "Sicherung {id}, Version {version}"],
     revert: ["Restore", "Wiederherstellen"],
     confirmTitle: ["Restore this backup?", "Diese Sicherung wiederherstellen?"],
     confirmText: [

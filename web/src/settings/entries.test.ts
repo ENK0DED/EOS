@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
+import { distinctNames, nameFromId } from "@/domain/names";
 import { carryOver, getAt, setAt } from "./draft";
 import {
   idFor,
   looseBatteries,
-  nameFromId,
   namePath,
   nameValue,
   newEntry,
@@ -79,6 +79,9 @@ describe("a name", () => {
     expect(storedName(home, ["devices", "batteries", "spare"])).toBe(null);
     expect(nameFromId("bat1", "Speicher")).toBe("Speicher 1");
     expect(nameFromId("guest_room", "Raum")).toBe("Guest room");
+    const named = distinctNames(["bat1", "battery_1", "spare"], (id) => nameFromId(id, "Speicher"));
+    expect(named.get("battery_1")).toBe("Speicher 1 (battery_1)");
+    expect(named.get("spare")).toBe("Spare");
     expect(namePath({}, ["devices", "batteries", "bat1"])).toBe(null);
     const same = setAt(home, ["thermal", "zones", "bat1"], {});
     expect(namePath(same, ["thermal", "zones", "bat1"])).toBe(null);

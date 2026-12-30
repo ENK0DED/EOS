@@ -19,6 +19,7 @@ import { deepEqual, getAt } from "./draft";
 import HelpTip from "./HelpTip.vue";
 import { companionOf } from "./measurements";
 import type { Path } from "./schema";
+import { isMasked } from "./secrets";
 import { useRemark } from "./summaries";
 
 const props = defineProps<{
@@ -90,6 +91,19 @@ const note = computed(() => {
   return undefined;
 });
 const recommended = computed(() => entry.value.recommended?.value ?? null);
+/** The warning is only about a missing value or the default, and there is another one. */
+const settled = computed(() => {
+  const about = entry.value.pitfallFor;
+  const empty =
+    unset.value || value.value === "" || deepEqual(value.value, []) || deepEqual(value.value, {});
+  return (
+    about !== undefined &&
+    !empty &&
+    // The server hides a token, which can still be the default.
+    !isMasked(props.path.at(-1)!, value.value) &&
+    (about === "empty" || !deepEqual(value.value, entry.value.default))
+  );
+});
 
 const open = shallowRef(props.opened);
 watch(
@@ -116,11 +130,12 @@ watch(
     :data-changed="changed || undefined"
   >
     <div class="name">
-      <span :id="'label-' + id">{{ label }}</span
-      ><span v-if="changed" class="dot" :title="t('settings.changed')" /><Badge
-        v-if="node.unused"
-        variant="secondary"
-        >{{ t("settings.unused") }}</Badge><HelpTip :path="path" :name="name" :about="about" />
+      <span class="label"
+        ><span :id="'label-' + id">{{ label }}</span
+        ><HelpTip :path="path" :name="name" :about="about"
+      /></span>
+      <Badge v-if="node.unused" variant="secondary">{{ t("settings.unused") }}</Badge>
+      <Badge v-if="changed" variant="secondary">{{ t("settings.changed") }}</Badge>
       <span v-if="place" :id="'place-' + id" class="hint place">{{ place }}</span>
     </div>
     <div class="answer">
@@ -145,11 +160,12 @@ watch(
   >
     <div class="head">
       <div class="name">
-        <span :id="'label-' + id">{{ label }}</span
-        ><span v-if="changed" class="dot" :title="t('settings.changed')" /><Badge
-          v-if="node.unused"
-          variant="secondary"
-          >{{ t("settings.unused") }}</Badge><HelpTip :path="path" :name="name" :about="about" />
+        <span class="label"
+          ><span :id="'label-' + id">{{ label }}</span
+          ><HelpTip :path="path" :name="name" :about="about"
+        /></span>
+        <Badge v-if="node.unused" variant="secondary">{{ t("settings.unused") }}</Badge>
+        <Badge v-if="changed" variant="secondary">{{ t("settings.changed") }}</Badge>
         <span v-if="place" class="hint place">{{ place }}</span>
       </div>
       <CollapsibleTrigger
@@ -183,7 +199,7 @@ watch(
           t("settings.page.useRecommended")
         }}</Button>
       </div>
-      <p v-if="entry.pitfall && !replaced" class="callout">{{ text(entry.pitfall) }}</p>
+      <p v-if="entry.pitfall && !replaced && !settled" class="callout">{{ text(entry.pitfall) }}</p>
     </CollapsiblePanel>
   </Collapsible>
 </template>
@@ -207,20 +223,19 @@ watch(
   align-items: center;
   flex-wrap: wrap;
   gap: 2px 6px;
-  font-size: 15px;
-  font-weight: 620;
+  font-size: 16px;
+  font-weight: 600;
   overflow-wrap: anywhere;
+}
+.label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
 }
 .place {
   flex-basis: 100%;
   font-weight: 400;
-}
-.dot {
-  flex: none;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--sun);
 }
 .toggle {
   display: flex;
@@ -228,7 +243,7 @@ watch(
   justify-content: flex-end;
   gap: 12px;
   text-align: end;
-  font-size: 15px;
+  font-size: 16px;
 }
 /* The whole line opens the setting. The help button lies above it. */
 .toggle::after {
@@ -261,24 +276,15 @@ watch(
 }
 .value[data-missing] .words {
   color: var(--danger);
-  font-weight: 620;
+  font-weight: 600;
 }
 .note {
   display: block;
   color: var(--quiet);
-  font-size: 13px;
+  font-size: 14px;
 }
 .note[data-tone="good"] {
   color: var(--good);
-}
-.note[data-tone="other"]::before {
-  content: "";
-  display: inline-block;
-  width: 7px;
-  height: 7px;
-  margin-inline-end: 6px;
-  border-radius: 50%;
-  background: var(--sun);
 }
 .chevron {
   flex: none;
@@ -305,7 +311,7 @@ watch(
   align-items: center;
   gap: 8px 16px;
   padding: 12px 14px;
-  border-radius: 11px;
+  border-radius: 8px;
   background: var(--muted);
   font-size: 14px;
 }
@@ -317,7 +323,14 @@ watch(
 }
 @media (max-width: 520px) {
   .head {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 46%);
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .toggle {
+    justify-content: space-between;
+    text-align: start;
+  }
+  .switch-row {
+    grid-template-columns: minmax(0, 1fr) auto;
   }
 }
 @media (prefers-reduced-motion: reduce) {

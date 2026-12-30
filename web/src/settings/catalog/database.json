@@ -108,6 +108,7 @@
       "source": "docs/akkudoktoreos/database.md:121-134",
       "sure": "medium"
     },
+    "pitfallFor": "empty",
     "pitfall": {
       "en": "If you leave it empty, data is saved only when Wattwerk is stopped properly.",
       "de": "Bleibt das Feld leer, wird nur gesichert, wenn Wattwerk ordentlich beendet wird."
@@ -135,6 +136,7 @@
       "source": "docs/akkudoktoreos/database.md:141",
       "sure": "high"
     },
+    "pitfallFor": "empty",
     "pitfall": {
       "en": "If you leave it empty, old data is not deleted either, even if you set a storage time.",
       "de": "Bleibt das Feld leer, werden alte Daten auch dann nicht gelöscht, wenn du eine Aufbewahrungsdauer gesetzt hast."

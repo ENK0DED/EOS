@@ -45,10 +45,12 @@ void Effect.runPromise(
         },
         { path: "/:pathMatch(.*)*", redirect: "/" },
       ],
-      scrollBehavior: (to) => {
+      scrollBehavior: (to, from) => {
         const path = to.query.path;
         const target = typeof path === "string" && document.getElementById("field-" + path);
-        return target ? { el: target, top: 60 } : { top: 0 };
+        if (target) return { el: target, top: 60 };
+        // Another chart on the same page stays where it is.
+        return to.path === from.path && to.query.metric !== from.query.metric ? false : { top: 0 };
       },
     });
     router.beforeEach((to) => {

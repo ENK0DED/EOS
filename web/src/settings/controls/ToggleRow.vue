@@ -43,7 +43,7 @@ const emit = defineEmits<{ choose: [values: readonly string[]] }>();
   min-height: 40px;
   padding-inline: 10px;
   border: 1px solid var(--control-edge);
-  border-radius: 10px;
+  border-radius: 8px;
   background: var(--card);
   color: var(--foreground);
   font-size: 14px;

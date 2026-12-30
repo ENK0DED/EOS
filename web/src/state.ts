@@ -18,6 +18,7 @@ import {
   type Series,
   type Status,
 } from "@/api";
+import { nameFromId } from "./domain/names";
 import { epoch } from "./domain/wire";
 import { createOperations } from "./operations";
 import type { Runtime } from "@/api/runtime";
@@ -75,6 +76,15 @@ export function provideHome() {
   return home;
 }
 
+/** The kinds of devices by their texts in the settings, which name a device the same way. */
+const kindTexts = {
+  battery: "battery",
+  vehicle: "car",
+  appliance: "appliance",
+  heat: "heater",
+  inverter: "inverter",
+} as const;
+
 /** Create a home store independent of the Vue lifecycle. Dispose it to cancel pending reads. */
 export function createHome(t: (key: string) => string) {
   const capabilities = shallowRef<Capabilities | null>(null);
@@ -120,22 +130,29 @@ export function createHome(t: (key: string) => string) {
       statuses: statuses.value,
       measurements: measurements.value,
       predictions: predictions.value,
+      nameOf: ({ id, kind, settings }) => {
+        const pump = kind === "heat" && settings["kind"] === "heat_pump";
+        return nameFromId(
+          id,
+          t(`settings.source.kinds.${pump ? "heatPump" : kindTexts[kind]}.one`),
+        );
+      },
     }),
   );
   // EOS exposes enabled providers and forecast series separately. A plan may
   // still contain an older prediction after a provider stops supplying data.
-  const missingProviders = computed(() => {
+  const missingForecasts = computed(() => {
     const cfg = config.value;
     if (!cfg) return [];
     const streams = [
-      [cfg.pvforecast, predictionKeys.solar],
-      [cfg.load, predictionKeys.load],
-      [cfg.elecprice, predictionKeys.price],
-      [cfg.feedintariff, predictionKeys.tariff],
-      [cfg.weather, predictionKeys.weather],
-      [cfg.elecfee, predictionKeys.fees],
+      ["pvforecast", cfg.pvforecast, predictionKeys.solar],
+      ["load", cfg.load, predictionKeys.load],
+      ["elecprice", cfg.elecprice, predictionKeys.price],
+      ["feedintariff", cfg.feedintariff, predictionKeys.tariff],
+      ["weather", cfg.weather, predictionKeys.weather],
+      ["elecfee", cfg.elecfee, predictionKeys.fees],
     ] as const;
-    return streams.flatMap(([section, keys]) => {
+    return streams.flatMap(([area, section, keys]) => {
       const provider = section?.provider;
       const available = keys.some((key) =>
         Object.entries(predictions.value[key]?.data ?? {}).some(
@@ -145,9 +162,10 @@ export function createHome(t: (key: string) => string) {
             (section !== cfg.weather || (epoch(stamp) ?? -Infinity) > now.value - 3_600_000),
         ),
       );
-      return provider && !available ? [provider] : [];
+      return provider && !available ? [{ area, provider }] : [];
     });
   });
+  const missingProviders = computed(() => missingForecasts.value.map(({ provider }) => provider));
   const expired = computed(
     () => !!plan.value?.valid_until && Date.parse(plan.value.valid_until) <= now.value,
   );
@@ -368,6 +386,7 @@ export function createHome(t: (key: string) => string) {
     expired,
     measurements,
     predictions,
+    missingForecasts,
     missingProviders,
     busy,
     saved,

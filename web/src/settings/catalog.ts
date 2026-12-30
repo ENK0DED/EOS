@@ -32,6 +32,8 @@ export interface Entry extends Partial<Named> {
   default?: unknown;
   recommended?: Recommendation | null;
   pitfall?: Text | null;
+  /** The pitfall is only about a missing value, or also about the default. */
+  pitfallFor?: "empty" | "default";
   /** Nearly every home has to enter it, there is no usable default. */
   needed?: boolean;
   /** Read only: the server computes it. */

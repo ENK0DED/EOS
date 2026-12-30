@@ -28,9 +28,7 @@ export const page: Copy = {
   ],
   unsetUses: ["Then “{value}” applies.", "Dann gilt „{value}“."],
   advanced: ["Fine tuning ({n})", "Feinheiten ({n})"],
-  advancedHint: ["Useful for some homes", "Für manche Haushalte nützlich"],
   expert: ["For experts ({n})", "Für Fachleute ({n})"],
-  expertHint: ["Rarely worth a change", "Selten eine Änderung wert"],
   others: [
     "{n} differs from the recommendation | {n} differ from the recommendation",
     "{n} ist anders als empfohlen | {n} sind anders als empfohlen",

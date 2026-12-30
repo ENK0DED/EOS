@@ -5,10 +5,12 @@ import { HugeiconsIcon } from "@hugeicons/vue";
 import { EuroIcon, Settings01Icon } from "@hugeicons/core-free-icons";
 import type { Models } from "@/api";
 import { Button } from "@/components/ui/button";
+import { useProviders } from "@/settings/providernames";
 import { modelUnit } from "./messages";
 
 defineProps<{ forecast: Models["price_forecast"] }>();
 const { t, locale } = useI18n();
+const { nameOf } = useProviders();
 const numbers = computed(
   () => new Intl.NumberFormat(locale.value, { maximumSignificantDigits: 6 }),
 );
@@ -36,7 +38,7 @@ const settings = computed(() => t("models.settings", { section: t("settings.sect
         <div>
           <dt>{{ t("models.price.provider") }}</dt>
           <dd>
-            {{ forecast.provider ?? t("models.price.none") }}
+            {{ forecast.provider ? nameOf(forecast.provider) : t("models.price.none") }}
             <span v-if="forecast.provider" class="hint block font-normal">
               {{ t(forecast.uses_price_history ? "models.price.ets" : "models.price.unused") }}
             </span>
@@ -75,7 +77,7 @@ const settings = computed(() => t("models.settings", { section: t("settings.sect
         <thead>
           <tr>
             <th scope="col">{{ t("models.price.window") }}</th>
-            <th scope="col" class="num">MAE (€/MWh)</th>
+            <th scope="col" class="num">{{ t("models.averageError") }} (€/MWh)</th>
           </tr>
         </thead>
         <tbody>

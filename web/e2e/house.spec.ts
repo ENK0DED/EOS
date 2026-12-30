@@ -279,7 +279,7 @@ test("SVG previews every style and only configured accessories without loading T
   // Each is a card with a picture of the house, not a dot before a text.
   for (const drawing of await styles.locator("svg[data-shape]").all())
     expect((await drawing.boundingBox())!.width).toBeGreaterThan(90);
-  const pill = panel.getByRole("radio", { name: "SVG" });
+  const pill = panel.getByRole("radio", { name: "Simple image" });
   expect(await pill.evaluate((radio) => radio.scrollHeight - radio.clientHeight)).toBe(0);
   for (const style of await styles.all()) {
     await style.click();
@@ -385,7 +385,7 @@ test("the inspection uses each car's own measurement, including zero and export"
   await dialog.getByRole("button", { name: "Equipment" }).click();
   const rows = dialog.locator("dl > div");
   await expect(rows.filter({ hasText: "Home battery" }).locator("dd")).toHaveText(
-    "Discharging · 64 %",
+    "Discharging, 64 %",
   );
   await expect(rows.nth(-2).locator("dd")).toHaveText("0.00 kW");
   await expect(rows.last().locator("dd")).toHaveText("-3.20 kW");

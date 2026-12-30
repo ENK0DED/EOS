@@ -28,7 +28,7 @@ function measure(element: Element) {
     padding !== "0px" && `padding ${padding}`,
   ]
     .filter(Boolean)
-    .join(" · ");
+    .join(", ");
 }
 
 function copy() {
@@ -80,5 +80,5 @@ onBeforeUnmount(() => observer.disconnect());
     No element {{ select }} in {{ from }}. The page changed, update the gallery.
   </p>
   <div ref="box" data-excerpt class="relative min-w-0 overflow-x-auto" />
-  <p class="text-caption text-muted-foreground wrap-anywhere">{{ measured }}</p>
+  <p class="text-sm text-muted-foreground wrap-anywhere">{{ measured }}</p>
 </template>

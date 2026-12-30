@@ -10,7 +10,7 @@ import {
   FireIcon,
   Home01Icon,
   Location01Icon,
-  MagicWand01Icon,
+  CheckListIcon,
   PaintBoardIcon,
   Plug01Icon,
   ServerStack01Icon,
@@ -84,7 +84,7 @@ export const sectionGroups: readonly {
   id: "start" | "home" | "electricity" | "wattwerk";
   sections: readonly Section[];
 }[] = [
-  { id: "start", sections: [{ id: "setup", icon: MagicWand01Icon, blocks: [] }] },
+  { id: "start", sections: [{ id: "setup", icon: CheckListIcon, blocks: [] }] },
   {
     id: "home",
     sections: [

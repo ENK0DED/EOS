@@ -87,7 +87,7 @@ function use({ latitude, longitude }: Place) {
 const position = (place: Place) =>
   [place.latitude, place.longitude]
     .map((degrees) => degrees.toLocaleString(locale.value, { maximumFractionDigits: 4 }) + "°")
-    .join(" · ");
+    .join(", ");
 </script>
 
 <template>

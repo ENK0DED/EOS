@@ -57,17 +57,17 @@ const price = ([from, to]: readonly [number, number]) =>
   gap: 10px;
   min-width: 0;
   padding: 14px 16px;
-  border-radius: 14px;
+  border-radius: 12px;
   background: var(--muted);
 }
 h4 {
-  font-size: 15px;
-  font-weight: 650;
+  font-size: 16px;
+  font-weight: 600;
 }
 .facts.rows .total :is(dt, dd) {
   color: var(--foreground);
   font-size: 16px;
-  font-weight: 670;
+  font-weight: 600;
 }
 dd {
   font-variant-numeric: tabular-nums;

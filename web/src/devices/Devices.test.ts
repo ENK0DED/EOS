@@ -10,7 +10,7 @@ import plan from "@/domain/fixtures/configured/plan.json";
 import report from "@/domain/fixtures/configured/report.json";
 import solution from "@/domain/fixtures/configured/solution.json";
 import Devices from "./Devices.vue";
-import { devicesMessages } from "./messages";
+import { translations } from "@/messages";
 
 // The recordings of integ/all:parity/rest/golden/e/configured.json run at this moment.
 const now = Date.parse("2026-09-16T08:20:30.123456Z");
@@ -18,12 +18,14 @@ const now = Date.parse("2026-09-16T08:20:30.123456Z");
 const home: {
   config: ReturnType<typeof shallowRef<unknown>>;
   thermal: ReturnType<typeof shallowRef<unknown>>;
+  report: ReturnType<typeof shallowRef<unknown>>;
   statuses: ReturnType<typeof shallowRef<Record<string, unknown>>>;
   [key: string]: unknown;
 } = {
   config: shallowRef<unknown>(config),
   plan: shallowRef<unknown>(plan),
   solution: shallowRef<unknown>(solution),
+  report: shallowRef<unknown>(report),
   thermal: shallowRef<unknown>([]),
   statuses: shallowRef<Record<string, unknown>>({}),
   measurements: shallowRef<Record<string, unknown>>({}),
@@ -43,7 +45,7 @@ const home: {
       statuses: home.statuses.value ?? {},
       measurements: {},
       predictions: {},
-      report,
+      report: home.report.value,
     }),
   ),
   read: vi.fn(() => Promise.reject(new Error("offline in tests"))),
@@ -66,12 +68,11 @@ const modes = {
 async function render(path: string, locale: "en" | "de"): Promise<string> {
   const index = locale === "en" ? 0 : 1;
   const ui = Object.fromEntries(Object.entries(modes).map(([key, pair]) => [key, pair[index]]));
+  const all = translations[locale];
   const i18n = createI18n({
     legacy: false,
     locale,
-    messages: {
-      [locale]: { devices: devicesMessages[locale], ui: { ...ui, close: "×", failed: "!" } },
-    },
+    messages: { [locale]: { ...all, ui: { ...all.ui, ...ui, close: "×", failed: "!" } } },
   });
   const router = createRouter({
     history: createMemoryHistory(),
@@ -94,6 +95,26 @@ describe("devices page", () => {
       expect(html).toContain(`/devices/${id}`);
     expect(html).toContain("Batteries");
     expect(html).toContain("Plan now");
+    expect(html).toContain("Now: ");
+  });
+
+  it("words a note of the planner by what the sentence of the server says", async () => {
+    const note = (code: string, message: string) => ({ code, devices: ["ev1"], message });
+    const warnings = [
+      note(
+        "vehicle_target_unreachable",
+        "The target of ev1 (80.0 %) is not reached by the end of the horizon: the plan charges as much as possible and reaches 79.8 % (short by 0.2 percentage points).",
+      ),
+      note(
+        "thermal_heat_plan_failed",
+        "The heat plan could not be computed 2 times during the search (solver failure, see the log); the heat plan of the other results was kept.",
+      ),
+    ];
+    home.report.value = { ...report, warnings };
+    const html = await render("/devices/ev1", "en");
+    home.report.value = report;
+    expect(html).toContain("reaches 79.8 % in time, not 80.0 %");
+    expect(html).toContain("The other results count.");
   });
 
   it("shows a battery with its schedule, limits, warnings and readings in German", async () => {
@@ -163,7 +184,7 @@ describe("devices page", () => {
     ];
     try {
       const html = await render("/devices/hp1", "en");
-      expect(html).toContain("Zone living");
+      expect(html).toContain("Living");
       expect(html).toMatch(/<button[^>]*aria-expanded="false"[^>]*>/);
       expect(html).toContain("Show all 9 intervals");
       expect(html).toContain("Now 21.0 °C, allowed 19.0–23.0 °C");
@@ -195,7 +216,7 @@ describe("devices page", () => {
     };
     try {
       const html = await render("/devices/bat1", "en");
-      expect(html).toContain("Mode planned for this interval");
+      expect(html).toContain("Planned now");
       expect(html).toContain("Reported mode");
       expect(html.includes("Reported mode differs from the plan")).toBe(differs);
       expect(html).not.toContain("Measured power");
@@ -215,7 +236,7 @@ describe("devices page", () => {
     };
     try {
       const html = await render("/devices/bat1", "en");
-      expect(html).toContain("Mode planned for this interval");
+      expect(html).toContain("Planned now");
       expect(html).toContain("Measured power");
       expect(html).toContain("-0.30 kW");
       expect(html).not.toContain(">Measured<");

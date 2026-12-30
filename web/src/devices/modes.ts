@@ -43,9 +43,3 @@ export function modeLabel(
   if (code === "vehicle.charge") return t("ui.FORCED_CHARGE");
   return te(`ui.${mode}`) ? t(`ui.${mode}`) : mode;
 }
-
-/** A planning warning (`PlanningWarning`) as the pages show it. */
-export interface Warning {
-  readonly code: string;
-  readonly message: string;
-}

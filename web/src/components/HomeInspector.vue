@@ -70,7 +70,7 @@ const gear = computed(() => {
         p.soc == null ? "" : num(p.soc, 0) + "\u00a0%",
       ]
         .filter(Boolean)
-        .join(" · "),
+        .join(", "),
     );
   if (p.inverter)
     item(t("settings.appearance.gear.inverter"), [

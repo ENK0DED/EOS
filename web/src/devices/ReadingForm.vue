@@ -182,7 +182,7 @@ async function submit() {
           </Field>
         </div>
         <div class="actions">
-          <Button type="submit" size="pill" :disabled="busy !== null">{{
+          <Button type="submit" size="xl" :disabled="busy !== null">{{
             t("devices.reading.submit")
           }}</Button>
           <p class="status" role="status">{{ saved }}</p>

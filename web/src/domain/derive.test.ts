@@ -110,6 +110,14 @@ describe("deriveHome on the configured run (two batteries, vehicle, dishwasher, 
     const named = configured({ config } as Partial<DeriveInput>);
     expect(device(named, "bat1").name).toBe("Basement");
     expect(device(named, "bat2").name).toBe("bat2");
+    const same = configured({ config, nameOf: () => "Basement" } as Partial<DeriveInput>);
+    expect(device(same, "bat1").name).toBe("Basement (bat1)");
+    expect(device(same, "bat2").name).toBe("Basement (bat2)");
+    const spaced = configured({
+      config,
+      nameOf: ({ id }: { id: string }) => (id === "bat2" ? "Basement  1" : "Basement 1"),
+    } as Partial<DeriveInput>);
+    expect(device(spaced, "bat2").name).toBe("Basement 1 (bat2)");
   });
 
   it("gives every device its modes per slot with stable codes", () => {
