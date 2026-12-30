@@ -1694,7 +1694,10 @@ test("fields have at least 16 px on phones, so that iOS does not zoom in", async
   const app = await ingress(page);
   await page.setViewportSize({ width: 390, height: 830 });
   await expect(await visit(page, "general/latitude")).toHaveCSS("font-size", "16px");
-  await expect(await visit(page, "optimization/penalties")).toHaveCSS("font-size", "16px");
+  await expect(await visit(page, "elecprice/elecpriceimport/import_json")).toHaveCSS(
+    "font-size",
+    "16px",
+  );
   app.check();
 });
 
@@ -1734,18 +1737,18 @@ test("the number of panels gives the power of a roof side until somebody replace
   await expect(watts).toHaveValue("");
 });
 
-test("invalid JSON blocks the save, survives a refresh and guards leaving until discarded", async ({
+test("an invalid value blocks the save, survives a refresh and guards leaving until discarded", async ({
   page,
 }) => {
   const app = await ingress(page);
   await page.goto(base + "#/settings/location");
   await enter(await open(page, "general/latitude"), "51.5");
-  const path = "optimization/penalties";
+  const path = "optimization/search/time_budget_seconds";
   const field = await visit(page, path);
   const original = await field.inputValue();
-  await enter(field, "{");
+  await enter(field, "0");
   const save = saveButton(page);
-  const invalid = page.locator("main").getByText("This is not valid JSON.");
+  const invalid = row(page, path).getByText("More than 0.");
   await expect(notSaved(page, 2)).toBeVisible();
   await expect(save).toBeDisabled();
   await refreshSettings(page);
@@ -1756,14 +1759,14 @@ test("invalid JSON blocks the save, survives a refresh and guards leaving until 
   await expect(page.getByText("Leave the settings?")).toBeVisible();
   await page.keyboard.press("Escape");
   await visit(page, path);
-  await expect(field).toHaveValue("{");
+  await expect(field).toHaveValue("0");
   await expect(invalid).toBeVisible();
   // A correction leaves only the other edit.
   await enter(field, original);
   await expect(invalid).toHaveCount(0);
   await expect(notSaved(page)).toBeVisible();
   await expect(save).toBeEnabled();
-  await enter(field, "{");
+  await enter(field, "0");
   await page.getByRole("button", { name: "Discard", exact: true }).click();
   await page.getByRole("alertdialog").getByRole("button", { name: "Discard" }).click();
   await expect(field).toHaveValue(original);
@@ -2072,17 +2075,17 @@ test("conflicting removals need a decision and discard restores the server entry
   await page.getByRole("button", { name: "Discard", exact: true }).click();
   await page.getByRole("alertdialog").getByRole("button", { name: "Discard", exact: true }).click();
   await expect(bat2).toBeVisible();
-  // A value that is no valid JSON yet needs the decision too.
-  const penalties = await visit(page, "optimization/penalties");
-  await penalties.fill("{");
-  config.optimization.penalties = { ev_soc_miss: 25 };
+  // A value that is not valid yet needs the decision too.
+  const budget = await visit(page, "optimization/search/time_budget_seconds");
+  await enter(budget, "0");
+  config.optimization.search.time_budget_seconds = 25;
   await refreshSettings(page);
-  await expect(page.getByText(/^Importance of your goals changed on the server/)).toBeVisible();
-  await enter(penalties, '{ "ev_soc_miss": 15 }');
+  await expect(page.getByText(/changed on the server after you edited it/)).toBeVisible();
+  await enter(budget, "15");
   await expect(save).toBeDisabled();
   await page.getByRole("button", { name: "Use the new value" }).click();
   await expect(page.getByRole("heading", { name: "Planning", exact: true })).toBeFocused();
-  await expect(penalties).toHaveValue(/"ev_soc_miss": 25/);
+  await expect(budget).toHaveValue("25");
   await expect(save).toHaveCount(0);
   expect(app.calls.some((c) => c.startsWith("PUT config/"))).toBe(false);
   app.check();
