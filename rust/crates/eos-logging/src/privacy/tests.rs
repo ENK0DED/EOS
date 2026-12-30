@@ -14,6 +14,8 @@ fn known() -> Known {
     found.credentials("http://eos:pa%20ss@dvhub.local/x?apikey=k3yk3y&format=json");
     found.credentials("https://a.example:8080/x?event=optimization_completed&email=user@a.example");
     found.credentials("https://a.example/hooks/T0/a1b2c3d4e5f6a7b8c9d0?sig=x-Y_z9");
+    found.credentials("https://a.example/key/g5R48CA_XoUM3zn2EzhSle6t");
+    found.credentials("https://a.example/eos-battery1-optimization?id=sensor.eos_battery1_power");
     found
 }
 
@@ -103,6 +105,7 @@ fn everything_else_stays() {
         "GET /v1/prediction/series?key=loadforecast_power_w",
         "Optimization notification to https://a.example/x?event=optimization_completed failed",
         "https://a.example:8080?email=user@a.example",
+        "eos-battery1-optimization: Failed to update sensor.eos_battery1_power",
     ] {
         assert_eq!(known().clean(text), text);
     }
@@ -128,6 +131,7 @@ fn everything_else_stays() {
             "https://a.example/hooks/T0/a1b2c3d4e5f6a7b8c9d0?sig=x-Y_z9 failed",
             "https://a.example/hooks/T0/***?sig=*** failed",
         ),
+        ("/key/g5R48CA_XoUM3zn2EzhSle6t", "/key/***"),
     ]);
 }
 

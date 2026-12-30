@@ -183,8 +183,7 @@ impl Known {
             for pair in rest.split(['?', '&', '#']).skip(1) {
                 if let Some((name, value)) = pair.split_once('=')
                     && (is_secret_key(name)
-                        || matches!(name, "key" | "auth" | "pin" | "code" | "pwd" | "sig")
-                        || random(value))
+                        || matches!(name, "key" | "auth" | "pin" | "code" | "pwd" | "sig"))
                 {
                     self.secret(value);
                     self.secret(&unquote(value));
@@ -204,11 +203,17 @@ impl Known {
     }
 }
 
-/// Whether a part of a configured URL looks drawn at random, like the id of a webhook.
+/// Whether a part of the path of a configured URL looks drawn at random, like the id of a
+/// webhook: long, with digits, and hexadecimal or with capital letters. The name of an entity
+/// or of a flow is neither.
 fn random(value: &str) -> bool {
+    let any = |of: fn(&u8) -> bool| value.as_bytes().iter().any(of);
+    let all = |of: fn(&u8) -> bool| value.bytes().all(|byte| byte == b'-' || of(&byte));
     value.len() >= 20
-        && value.bytes().any(|byte| byte.is_ascii_digit())
-        && value.bytes().any(|byte| byte.is_ascii_alphabetic())
+        && any(u8::is_ascii_digit)
+        && (all(u8::is_ascii_hexdigit)
+            || any(u8::is_ascii_uppercase)
+                && all(|byte| byte.is_ascii_alphanumeric() || *byte == b'_'))
 }
 
 /// Whether a range is only a part of a word.
