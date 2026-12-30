@@ -393,7 +393,7 @@ fn sqlite_restarts_with_distinct_dst_samples_quality_and_ordered_stats() -> Test
     Ok(())
 }
 
-/// `tests/data/former_storage.db` was written by Wattwerk at cc786cdc: local times, in the
+/// `tests/data/former_storage.db` was written by Wattwerk on 2026-12-28: local times, in the
 /// second 02:00 hour of the clock change as a `datetime` with its fold, half compressed.
 #[test]
 fn a_file_of_the_former_format_opens_and_keeps_its_data() -> TestResult {

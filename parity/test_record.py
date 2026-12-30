@@ -324,3 +324,13 @@ class TestRecorder:
 
         for target in TARGETS.values():
             assert callable(importlib.import_module(target.module).record), target.name
+
+
+def test_a_large_case_is_written_with_one_line_per_call(monkeypatch: pytest.MonkeyPatch) -> None:
+    """GitHub refuses files above 100 MiB, so a large file goes without deep indentation."""
+    text = '{\n "calls": [\n  {\n   "label": "a\\n    b",\n   "result": [\n    1,\n    2\n   ]\n  }\n ]\n}\n'
+    assert record._file_text(text) == text
+    monkeypatch.setattr(record, "COMPACT_ABOVE_BYTES", 10)
+    compact = record._file_text(text)
+    assert compact.splitlines()[2] == '  {"label": "a\\n    b","result": [1,2]'
+    assert json.loads(compact) == json.loads(text)

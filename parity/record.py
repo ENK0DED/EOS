@@ -22,6 +22,7 @@ import argparse
 import importlib
 import io
 import os
+import re
 import sys
 import time
 from collections.abc import Mapping
@@ -69,6 +70,10 @@ _NUMBA_CACHE = "NUMBA_CACHE_DIR"
 _PINNED_MARK = "EOS_PARITY_PINNED"
 
 GOLDEN = Path(__file__).resolve().parent / "golden"
+
+# Files above this size are written without the deep indentation: GitHub refuses a file
+# of more than 100 MiB.
+COMPACT_ABOVE_BYTES = 50_000_000
 
 
 class NotPinnedError(RuntimeError):
@@ -166,6 +171,14 @@ def check_pinned() -> None:
         )
 
 
+def _file_text(text: str) -> str:
+    """Return the text of a case as its file holds it: a large one with one line per call."""
+    if len(text) <= COMPACT_ABOVE_BYTES:
+        return text
+    # A JSON string holds no line break, so only the layout changes.
+    return re.sub(r"\n {3,}", "", text)
+
+
 def _record_target(name: str, check: bool) -> bool:
     """Record one target, or compare it with its files.
 
@@ -196,7 +209,7 @@ def _record_target(name: str, check: bool) -> bool:
         path = GOLDEN / f"{case.name}.json"
         if path in texts:
             raise ValueError(f"target {name} records case {case.name} twice")
-        texts[path] = codec.dumps(case.document(PINNED))
+        texts[path] = _file_text(codec.dumps(case.document(PINNED)))
     # A target may have its folder inside this one, e.g. config/readiness in config.
     inner = [
         other for entry in TARGETS.values() if folder in (other := GOLDEN / entry.folder).parents
