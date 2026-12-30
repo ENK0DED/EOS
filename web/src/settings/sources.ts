@@ -2,6 +2,7 @@
 import raw from "./catalog/providers.json";
 import { providers, type Provider, type Text } from "./catalog";
 import { deepEqual, getAt, pathText } from "./draft";
+import { withRecommended } from "./rows";
 import type { Path } from "./schema";
 
 /** One open edit that belongs to an answer. */
@@ -409,12 +410,13 @@ export function followUps(draft: unknown, base: unknown, path: Path, value: unkn
 // --- The roof ---
 
 /** A new side without direction, tilt and power: only the person knows them. */
-export const newSide = (): Record<string, unknown> => ({
-  name: null,
-  surface_azimuth: null,
-  surface_tilt: null,
-  peakpower: null,
-});
+export const newSide = (): Record<string, unknown> =>
+  withRecommended(["pvforecast", "planes", "0"], {
+    name: null,
+    surface_azimuth: null,
+    surface_tilt: null,
+    peakpower: null,
+  });
 /** A copy under another name. Each side has a sensor of its own, so the copy starts without. */
 export const copyOfSide = (side: unknown, name: string): Record<string, unknown> => ({
   ...(structuredClone(side) as Record<string, unknown>),

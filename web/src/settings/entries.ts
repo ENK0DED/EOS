@@ -3,6 +3,7 @@ import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import { entryAt } from "./catalog";
 import { getAt, isObject } from "./draft";
+import { withRecommended } from "./rows";
 import { entryFor, nodeAt, type Path } from "./schema";
 import type { Edit } from "./sources";
 
@@ -101,12 +102,11 @@ export function withoutGuesses(path: Path, value: unknown): unknown {
     }),
   );
 }
-/** A new device, room or area with nothing filled in but its id. */
+/** A new device, room or area with its id and the recommended values. */
 export function newEntry(group: Path, id: string): Record<string, unknown> {
-  const entry = withoutGuesses([...group, id], entryFor(nodeAt(group) ?? {}, id)) as Record<
-    string,
-    unknown
-  >;
+  const at = [...group, id];
+  const template = withoutGuesses(at, entryFor(nodeAt(group) ?? {}, id));
+  const entry = withRecommended(at, template as Record<string, unknown>);
   return kindOfGroup(group) === "heater"
     ? { ...entry, kind: "heat_pump", heat_pump: { preset: null } }
     : entry;
