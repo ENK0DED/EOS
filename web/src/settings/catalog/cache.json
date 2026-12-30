@@ -13,7 +13,7 @@
   "cache/subpath": {
     "label": {
       "en": "Folder for temporary data",
-      "de": "Ordner für Zwischengespeichertes"
+      "de": "Ordner des Zwischenspeichers"
     },
     "help": {
       "en": "Name of the folder inside the data folder. In the Home Assistant app it is fixed.",
@@ -35,12 +35,12 @@
   },
   "cache/cleanup_interval": {
     "label": {
-      "en": "Remove expired data every",
-      "de": "Abgelaufenes entfernen alle"
+      "en": "Cleanup of temporary data",
+      "de": "Aufräumen des Zwischenspeichers"
     },
     "help": {
       "en": "How often temporary data that is no longer needed is deleted. Has no influence on the plan.",
-      "de": "Wie oft nicht mehr gebrauchte Zwischendaten gelöscht werden. Hat keinen Einfluss auf den Plan."
+      "de": "Wie oft nicht mehr gebrauchte Daten im Zwischenspeicher gelöscht werden. Auf den Plan hat das keinen Einfluss."
     },
     "level": "expert",
     "input": "duration:s",

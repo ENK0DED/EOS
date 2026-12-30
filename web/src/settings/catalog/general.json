@@ -25,7 +25,8 @@
     "pitfall": {
       "en": "The preset location is Berlin. Until you change it, weather and solar forecast are made for Berlin.",
       "de": "Voreingestellt ist Berlin. Solange du das nicht änderst, gelten Wetter und Solarprognose für Berlin."
-    }
+    },
+    "needed": true
   },
   "general/longitude": {
     "label": {
@@ -42,7 +43,8 @@
     "pitfall": {
       "en": "Do not swap the two numbers. In Germany the longitude is between about 6 and 15, the latitude between about 47 and 55.",
       "de": "Vertausche die beiden Zahlen nicht. In Deutschland liegt der Längengrad etwa zwischen 6 und 15, der Breitengrad etwa zwischen 47 und 55."
-    }
+    },
+    "needed": true
   },
   "general/timezone_override": {
     "label": {
@@ -69,8 +71,8 @@
   },
   "general/config_save_mode": {
     "label": {
-      "en": "Save settings",
-      "de": "Einstellungen speichern"
+      "en": "How settings are saved",
+      "de": "Wie Einstellungen gespeichert werden"
     },
     "help": {
       "en": "Whether changed settings are written to disk by themselves. Settings that were not written are gone after a restart.",
@@ -114,12 +116,12 @@
   },
   "general/config_save_interval_sec": {
     "label": {
-      "en": "Save changes every",
-      "de": "Änderungen speichern alle"
+      "en": "Longest wait before saving",
+      "de": "Längste Wartezeit vor dem Speichern"
     },
     "help": {
-      "en": "How long a change may wait until it is written to disk. Only matters with automatic saving, and nothing is written when nothing changed.",
-      "de": "Wie lange eine Änderung höchstens wartet, bis sie auf die Festplatte geschrieben wird. Gilt nur beim automatischen Speichern. Ohne Änderung wird nichts geschrieben."
+      "en": "After a change, the settings are written to disk within this time. Only matters if settings are saved automatically.",
+      "de": "Nach einer Änderung werden die Einstellungen innerhalb dieser Zeit auf die Festplatte geschrieben. Zählt nur beim automatischen Speichern."
     },
     "level": "expert",
     "input": "duration:s",

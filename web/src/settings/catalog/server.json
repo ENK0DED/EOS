@@ -12,12 +12,12 @@
   },
   "server/host": {
     "label": {
-      "en": "Reachable from",
-      "de": "Erreichbar von"
+      "en": "Who can reach Wattwerk",
+      "de": "Wer Wattwerk erreichen kann"
     },
     "help": {
-      "en": "127.0.0.1 allows only the computer Wattwerk runs on, 0.0.0.0 allows your whole home network. Open it if you want the dashboard on your phone or another computer.",
-      "de": "127.0.0.1 erlaubt nur den Rechner, auf dem Wattwerk läuft, 0.0.0.0 dein ganzes Heimnetz. Öffne es, wenn du das Dashboard am Handy oder an einem anderen Rechner nutzen willst."
+      "en": "Whether only the computer Wattwerk runs on can open the dashboard, or every device in your home network. Choose the home network if you want to use it on your phone or another computer.",
+      "de": "Ob nur der Rechner, auf dem Wattwerk läuft, das Dashboard öffnen kann oder jedes Gerät in deinem Heimnetz. Wähle das Heimnetz, wenn du es am Handy oder an einem anderen Rechner nutzen willst."
     },
     "level": "advanced",
     "input": "text",
@@ -45,14 +45,14 @@
     },
     "default": "127.0.0.1",
     "pitfall": {
-      "en": "Wattwerk has no login. Everybody who can reach it can change it, so never open it to the internet.",
-      "de": "Wattwerk hat keine Anmeldung. Wer es erreicht, kann alles ändern. Gib es deshalb nie ins Internet frei."
+      "en": "Wattwerk has no login. Everybody who can reach it can change it, so never make it reachable from the internet.",
+      "de": "Wattwerk hat keine Anmeldung. Wer es erreicht, kann alles ändern. Mach es deshalb nie aus dem Internet erreichbar."
     }
   },
   "server/port": {
     "label": {
-      "en": "Port",
-      "de": "Port"
+      "en": "Port of Wattwerk",
+      "de": "Port von Wattwerk"
     },
     "help": {
       "en": "The number after the colon in the address of Wattwerk. Change it only if another program already uses it. In the Home Assistant app it is fixed.",
@@ -105,8 +105,8 @@
       "de": "Gemeldete Adresse"
     },
     "help": {
-      "en": "Only needed if other devices reach Wattwerk under a different address than its own, for example through a proxy. Otherwise leave it empty.",
-      "de": "Nur nötig, wenn andere Geräte Wattwerk unter einer anderen als der eigenen Adresse erreichen, zum Beispiel über einen Proxy. Sonst leer lassen."
+      "en": "Only needed if other devices reach Wattwerk under a different address than its own, for example through a proxy, a server in between. Otherwise leave it empty.",
+      "de": "Nur nötig, wenn andere Geräte Wattwerk unter einer anderen als der eigenen Adresse erreichen, zum Beispiel über einen Proxy, also einen zwischengeschalteten Server. Sonst leer lassen."
     },
     "level": "expert",
     "input": "text",
@@ -124,12 +124,12 @@
   },
   "server/run_as_user": {
     "label": {
-      "en": "Run as user",
-      "de": "Ausführen als Benutzer"
+      "en": "Linux user for Wattwerk",
+      "de": "Linux-Benutzer für Wattwerk"
     },
     "help": {
-      "en": "The Linux user Wattwerk switches to after it starts. Only for a server you set up yourself and start as administrator.",
-      "de": "Der Linux-Benutzer, zu dem Wattwerk nach dem Start wechselt. Nur für einen selbst eingerichteten Server, der als Administrator startet."
+      "en": "Wattwerk switches to this user after it starts. Only for a server you set up yourself and start as administrator.",
+      "de": "Zu diesem Benutzer wechselt Wattwerk nach dem Start. Nur für einen selbst eingerichteten Server, der als Administrator startet."
     },
     "level": "expert",
     "input": "text",
@@ -145,8 +145,8 @@
       "de": "Mehr Meldungen"
     },
     "help": {
-      "en": "Has no effect. Use the levels in the log settings if you want more messages.",
-      "de": "Ohne Wirkung. Mehr Meldungen bekommst du über die Stufen bei den Protokoll-Einstellungen."
+      "en": "This has no effect. If you want more messages, choose a more detailed level in the log settings.",
+      "de": "Das hat keine Wirkung. Wenn du mehr Meldungen möchtest, wähle beim Protokoll eine ausführlichere Stufe."
     },
     "level": "expert",
     "input": "switch",
@@ -206,12 +206,12 @@
   },
   "server/eosdash_supervise_interval_sec": {
     "label": {
-      "en": "Check the older dashboard every",
-      "de": "Älteres Dashboard prüfen alle"
+      "en": "Check of the older dashboard",
+      "de": "Prüfung des älteren Dashboards"
     },
     "help": {
-      "en": "Belongs to the original EOS server, which restarts its dashboard if it fails. It has no effect in Wattwerk.",
-      "de": "Gehört zum ursprünglichen EOS-Server, der sein Dashboard bei einem Ausfall neu startet. In Wattwerk ohne Wirkung."
+      "en": "How often the original EOS server checks whether its dashboard is still running. It has no effect in Wattwerk.",
+      "de": "Wie oft der ursprüngliche EOS-Server prüft, ob sein Dashboard noch läuft. In Wattwerk ohne Wirkung."
     },
     "level": "expert",
     "input": "duration:s",

@@ -12,7 +12,7 @@
       },
       "needs": {
         "en": [
-          "Roof side, tilt and peak power of every group of panels",
+          "Direction, tilt and peak power of every group of panels",
           "Maximum output of the inverter (recommended)",
           "Energy meter of the panels, only for the correction with your own readings"
         ],
@@ -54,19 +54,19 @@
         "de": "Aus dem Wetter berechnet, lernend"
       },
       "help": {
-        "en": "Like the calculated forecast, and it learns every day from the measured solar power and corrects the next two hours with it. Right if your inverter reports its current power all the time. Learns after about five days.",
-        "de": "Wie die berechnete Prognose, lernt aber jeden Tag aus der gemessenen Solarleistung und korrigiert damit auch die nächsten zwei Stunden. Passt, wenn dein Wechselrichter laufend seine aktuelle Leistung meldet. Lernt nach etwa fünf Tagen."
+        "en": "Like the calculated forecast, but it learns every day from the measured solar power and also corrects the next two hours with it. Right if your inverter reports its current power all the time. The correction starts after about five days.",
+        "de": "Wie die berechnete Prognose, lernt aber jeden Tag aus der gemessenen Solarleistung und korrigiert damit auch die nächsten zwei Stunden. Passt, wenn dein Wechselrichter laufend seine aktuelle Leistung meldet. Die Korrektur beginnt nach etwa fünf Tagen."
       },
       "needs": {
         "en": [
-          "Roof side, tilt and peak power of every group of panels",
+          "Direction, tilt and peak power of every group of panels",
           "Current solar power in watts, for the whole system or for every string",
-          "A database (SQLite or LMDB), otherwise what was learned is lost at a restart"
+          "History kept in a database, otherwise what was learned is lost at a restart"
         ],
         "de": [
           "Ausrichtung, Neigung und Spitzenleistung jeder Modulfläche",
           "Aktuelle Solarleistung in Watt, für die ganze Anlage oder für jeden Strang",
-          "Eine Datenbank (SQLite oder LMDB), sonst geht das Gelernte bei einem Neustart verloren"
+          "Einen Verlauf in der Datenbank, sonst geht das Gelernte bei einem Neustart verloren"
         ]
       },
       "countries": {
@@ -84,13 +84,13 @@
       "account": "none",
       "internet": true,
       "recommendedFor": {
-        "en": "Homes with a steady reading of the solar power and a database",
-        "de": "Haushalte mit laufender Messung der Solarleistung und Datenbank"
+        "en": "Homes that measure their solar power all the time and keep their history in a database",
+        "de": "Haushalte, die ihre Solarleistung laufend messen und ihren Verlauf in einer Datenbank aufbewahren"
       },
       "rank": 2,
       "reason": {
-        "en": "Potentially the most accurate, but it needs a good power reading and a database.",
-        "de": "Kann am genauesten sein, braucht aber eine gute Leistungsmessung und eine Datenbank."
+        "en": "It can be the most accurate, but it needs good power readings and a database.",
+        "de": "Sie kann am genauesten sein, braucht aber eine gute Leistungsmessung und eine Datenbank."
       },
       "source": "docs/akkudoktoreos/pvakkuadapt.md:8"
     },
@@ -134,8 +134,8 @@
       },
       "rank": 3,
       "reason": {
-        "en": "Easy where the forecast exists, but its quality and length depend on the integration.",
-        "de": "Einfach, wo es die Prognose schon gibt, aber Güte und Länge hängen von der Integration ab."
+        "en": "Easy if the forecast already exists, but its quality and length depend on the integration.",
+        "de": "Einfach, wenn es die Prognose schon gibt. Qualität und Länge hängen aber von der Integration ab."
       },
       "source": "src/akkudoktoreos/prediction/pvforecasthomeassistant.py:1"
     },
@@ -179,25 +179,25 @@
       },
       "rank": 4,
       "reason": {
-        "en": "Almost no setup with Victron, but only hourly values and useless for everybody else.",
-        "de": "Bei Victron fast ohne Einrichtung, aber nur stündliche Werte und für alle anderen nicht nutzbar."
+        "en": "Hardly any setup with Victron, but only hourly values, and not usable without a Victron system.",
+        "de": "Mit Victron fast ohne Einrichtung, aber nur stündliche Werte und ohne Victron-Anlage nicht nutzbar."
       },
       "source": "docs/akkudoktoreos/prediction.md:700"
     },
     "PVForecastPVNode": {
       "area": "pvforecast",
       "label": {
-        "en": "Pvnode",
-        "de": "Pvnode"
+        "en": "pvnode",
+        "de": "pvnode"
       },
       "help": {
-        "en": "A specialised forecast service with values every 15 minutes. Right if you want a professional forecast and have an account there.",
+        "en": "A specialized forecast service with values every 15 minutes. Right if you want a professional forecast and have an account there.",
         "de": "Ein spezialisierter Prognosedienst mit Werten alle 15 Minuten. Passt, wenn du eine professionelle Prognose möchtest und dort ein Konto hast."
       },
       "needs": {
         "en": [
           "Account and access key from pvnode.com",
-          "Your system saved there, or roof side, tilt and peak power entered here"
+          "Your system saved there, or direction, tilt and peak power entered here"
         ],
         "de": [
           "Konto und Zugangsschlüssel von pvnode.com",
@@ -219,13 +219,13 @@
       "account": "required",
       "internet": true,
       "recommendedFor": {
-        "en": "Homes with an account at Pvnode",
-        "de": "Haushalte mit einem Konto bei Pvnode"
+        "en": "Homes with an account at pvnode",
+        "de": "Haushalte mit einem Konto bei pvnode"
       },
       "rank": 5,
       "reason": {
-        "en": "Up to seven days in steps of 15 minutes, but it needs an account and the length depends on the plan.",
-        "de": "Bis zu sieben Tage in Schritten von 15 Minuten, braucht aber ein Konto, und die Länge hängt vom Vertrag ab."
+        "en": "Up to seven days in steps of 15 minutes, but it needs an account, and your subscription there decides how many days you get.",
+        "de": "Bis zu sieben Tage in Schritten von 15 Minuten. Du brauchst aber ein Konto, und die Zahl der Tage hängt von deinem Tarif dort ab."
       },
       "source": "src/akkudoktoreos/prediction/pvforecastpvnode.py:63"
     },
@@ -236,7 +236,7 @@
         "de": "Solcast"
       },
       "help": {
-        "en": "A specialised forecast service for three days. Right if you already have your roof registered there. The free access allows only a few requests per day.",
+        "en": "A specialized forecast service for three days. Right if your roof is already registered there. The free access allows only a few requests per day.",
         "de": "Ein spezialisierter Prognosedienst für drei Tage. Passt, wenn dein Dach dort schon registriert ist. Der kostenlose Zugang erlaubt nur wenige Abfragen am Tag."
       },
       "needs": {
@@ -269,8 +269,8 @@
       },
       "rank": 6,
       "reason": {
-        "en": "Good service, but Wattwerk may ask every hour, which can use up the free daily requests. One access covers one registered roof.",
-        "de": "Guter Dienst, aber Wattwerk fragt bis zu stündlich, was die kostenlosen Abfragen des Tages aufbrauchen kann. Abgefragt wird nur ein registriertes Dach."
+        "en": "A good service, but Wattwerk may ask every hour, which can use up the free daily requests. Only one registered roof can be used.",
+        "de": "Ein guter Dienst, aber Wattwerk fragt bis zu einmal pro Stunde. Das kann die kostenlosen Abfragen des Tages aufbrauchen. Es kann nur ein registriertes Dach genutzt werden."
       },
       "source": "src/akkudoktoreos/prediction/pvforecastsolcast.py:15"
     },
@@ -286,7 +286,7 @@
       },
       "needs": {
         "en": [
-          "Roof side, tilt and peak power of every group of panels"
+          "Direction, tilt and peak power of every group of panels"
         ],
         "de": [
           "Ausrichtung, Neigung und Spitzenleistung jeder Modulfläche"
@@ -312,8 +312,8 @@
       },
       "rank": 7,
       "reason": {
-        "en": "Free, but one request per roof side with a request limit, and days without values stay empty.",
-        "de": "Kostenlos, aber eine Abfrage je Dachseite mit begrenzter Anzahl, und Tage ohne Werte bleiben leer."
+        "en": "Free, but the number of requests is limited and every roof side needs its own. Days without values stay empty.",
+        "de": "Kostenlos, aber die Zahl der Abfragen ist begrenzt, und jede Dachseite braucht eine eigene. Tage ohne Werte bleiben leer."
       },
       "source": "docs/akkudoktoreos/prediction.md:1221"
     },
@@ -331,12 +331,12 @@
         "en": [
           "Weather service, best Open-Meteo",
           "Model of modules and inverter, modules per string and number of strings",
-          "Roof side and tilt"
+          "Direction and tilt of the panels"
         ],
         "de": [
           "Wetterdienst, am besten Open-Meteo",
           "Modell der Module und des Wechselrichters, Module je Strang und Anzahl der Stränge",
-          "Ausrichtung und Neigung"
+          "Ausrichtung und Neigung der Module"
         ]
       },
       "countries": {
@@ -348,19 +348,19 @@
       },
       "sendsLocation": {
         "value": "no",
-        "en": "It sends nothing itself, the chosen weather service gets the location.",
-        "de": "Sie sendet selbst nichts, der gewählte Wetterdienst bekommt den Standort."
+        "en": "The forecast itself sends nothing, but the chosen weather service gets the location.",
+        "de": "Die Prognose selbst sendet nichts, aber der gewählte Wetterdienst bekommt den Standort."
       },
       "account": "none",
       "internet": true,
       "recommendedFor": {
-        "en": "Enthusiasts with listed models and several strings on one inverter",
-        "de": "Technikbegeisterte mit gelisteten Modellen und mehreren Strängen an einem Wechselrichter"
+        "en": "Enthusiasts whose models are in the list and who have several strings on one inverter",
+        "de": "Technikbegeisterte, deren Modelle in der Liste stehen und bei denen mehrere Stränge an einem Wechselrichter hängen"
       },
       "rank": 8,
       "reason": {
-        "en": "Limits strings on one inverter together, but needs many details and ignores shade.",
-        "de": "Begrenzt Stränge an einem Wechselrichter gemeinsam, braucht aber viele Angaben und ignoriert Schatten."
+        "en": "It limits all strings of one inverter together, but needs many details and ignores shade.",
+        "de": "Sie begrenzt alle Stränge eines Wechselrichters gemeinsam, braucht aber viele Angaben und beachtet keinen Schatten."
       },
       "source": "src/akkudoktoreos/prediction/pvforecastpvlib.py:402"
     },
@@ -404,8 +404,8 @@
       },
       "rank": 9,
       "reason": {
-        "en": "The only choice without solar panels, because planning needs a solar forecast. Otherwise only for own systems.",
-        "de": "Die einzige Wahl ohne Solaranlage, weil die Planung eine Solarprognose braucht. Sonst nur für eigene Systeme."
+        "en": "The only choice without solar panels, because planning needs a solar forecast. Otherwise only useful if your own system calculates one.",
+        "de": "Die einzige Wahl ohne Solaranlage, weil die Planung eine Solarprognose braucht. Sonst nur sinnvoll, wenn dein eigenes System eine berechnet."
       },
       "source": "docs/akkudoktoreos/prediction.md:41"
     },
@@ -421,11 +421,11 @@
       },
       "needs": {
         "en": [
-          "Consumption per year",
+          "Electricity consumption per year",
           "A consumption meter in kilowatt-hours, connected as a measurement"
         ],
         "de": [
-          "Verbrauch pro Jahr",
+          "Stromverbrauch pro Jahr",
           "Einen Verbrauchszähler in Kilowattstunden, als Messwert verbunden"
         ]
       },
@@ -449,8 +449,8 @@
       },
       "rank": 1,
       "reason": {
-        "en": "Follows your real consumption and falls back to the plain profile without readings.",
-        "de": "Folgt deinem echten Verbrauch und fällt ohne Messwerte auf das einfache Profil zurück."
+        "en": "It follows your real consumption. Without readings it works like the typical profile.",
+        "de": "Es folgt deinem echten Verbrauch. Ohne Messwerte arbeitet es wie das typische Profil."
       },
       "source": "src/akkudoktoreos/prediction/loadakkudoktor.py:160"
     },
@@ -461,15 +461,15 @@
         "de": "Typisches Haushaltsprofil"
       },
       "help": {
-        "en": "A built-in average course of consumption, scaled to your consumption per year. Right for the start and without a meter.",
+        "en": "A built-in average pattern of consumption, scaled to your consumption per year. Right for the start and without a meter.",
         "de": "Ein eingebauter durchschnittlicher Verbrauchsverlauf, umgerechnet auf deinen Jahresverbrauch. Passt für den Anfang und ohne Zähler."
       },
       "needs": {
         "en": [
-          "Consumption per year"
+          "Electricity consumption per year"
         ],
         "de": [
-          "Verbrauch pro Jahr"
+          "Stromverbrauch pro Jahr"
         ]
       },
       "countries": {
@@ -492,8 +492,8 @@
       },
       "rank": 2,
       "reason": {
-        "en": "Needs a single number from the bill, but does not know your habits.",
-        "de": "Braucht nur eine Zahl von der Abrechnung, kennt aber deine Gewohnheiten nicht."
+        "en": "It needs only one number from your bill, but does not know your habits.",
+        "de": "Es braucht nur eine Zahl von der Abrechnung, kennt aber deine Gewohnheiten nicht."
       },
       "source": "src/akkudoktoreos/prediction/loadakkudoktor.py:59"
     },
@@ -532,8 +532,8 @@
       "account": "required",
       "internet": true,
       "recommendedFor": {
-        "en": "Homes with a Victron system, for them a first choice",
-        "de": "Haushalte mit Victron-Anlage, für sie eine erste Wahl"
+        "en": "Homes with a Victron system, where it is a good first choice",
+        "de": "Haushalte mit Victron-Anlage, dort eine gute erste Wahl"
       },
       "rank": 3,
       "reason": {
@@ -580,7 +580,7 @@
       },
       "rank": 4,
       "reason": {
-        "en": "Everything has to be delivered by your own system.",
+        "en": "Your own system has to deliver everything.",
         "de": "Alles muss dein eigenes System liefern."
       },
       "source": "docs/akkudoktoreos/prediction.md:41"
@@ -636,13 +636,13 @@
       },
       "help": {
         "en": "Your real price from Tibber including taxes and fees. Right for every Tibber customer.",
-        "de": "Dein echter Preis von Tibber mit Steuern und Entgelten. Passt für alle Kunden von Tibber."
+        "de": "Dein echter Preis von Tibber mit Steuern und Entgelten. Passt für alle, die ihren Strom von Tibber bekommen."
       },
       "needs": {
         "en": [
           "A contract with Tibber",
           "Access key from developer.tibber.com",
-          "No additional grid fees, they are already contained"
+          "No grid fees on top, they are already included"
         ],
         "de": [
           "Einen Vertrag mit Tibber",
@@ -668,13 +668,13 @@
       "account": "required",
       "internet": true,
       "recommendedFor": {
-        "en": "Tibber customers",
-        "de": "Kunden von Tibber"
+        "en": "Homes with a Tibber contract",
+        "de": "Haushalte mit einem Vertrag bei Tibber"
       },
       "rank": 2,
       "reason": {
-        "en": "Delivers the full price you pay, without entering fees.",
-        "de": "Liefert den vollen Preis, den du zahlst, ohne dass du Entgelte einträgst."
+        "en": "You get the full price you pay and do not have to enter fees.",
+        "de": "Du bekommst den vollen Preis, den du zahlst, und musst keine Entgelte eintragen."
       },
       "source": "docs/akkudoktoreos/prediction.md:436",
       "countriesNote": "Countries: where Tibber sells electricity, not stated in the repository"
@@ -686,8 +686,8 @@
         "de": "Börsenpreis mit Wetterprognose"
       },
       "help": {
-        "en": "Exchange prices for Germany and Luxembourg. For the days that are not published yet, it predicts them from wind, sun and demand. Right for dynamic tariffs in these countries.",
-        "de": "Börsenpreise für Deutschland und Luxemburg. Für noch nicht veröffentlichte Tage sagt er sie aus Wind, Sonne und Nachfrage voraus. Passt für dynamische Tarife in diesen Ländern."
+        "en": "Exchange prices for Germany and Luxembourg. For days without published prices, they are predicted from wind, sun and demand. Right for dynamic tariffs in these countries.",
+        "de": "Börsenpreise für Deutschland und Luxemburg. Für Tage ohne veröffentlichte Preise werden sie aus Wind, Sonne und Nachfrage vorhergesagt. Passt für dynamische Tarife in diesen Ländern."
       },
       "needs": {
         "en": [
@@ -720,8 +720,8 @@
       },
       "rank": 3,
       "reason": {
-        "en": "About 28 to 35 percent smaller errors for later days than continuing past prices, and it uses Energy-Charts if SMARD has gaps.",
-        "de": "Etwa 28 bis 35 Prozent kleinere Fehler für spätere Tage als beim Fortschreiben alter Preise, und bei Lücken von SMARD springt Energy-Charts ein."
+        "en": "For later days, its errors are about 28 to 35 percent smaller than when past prices are simply continued. If prices are missing at SMARD, it uses Energy-Charts.",
+        "de": "Für spätere Tage sind die Fehler etwa 28 bis 35 Prozent kleiner als beim bloßen Fortschreiben alter Preise. Fehlen Preise bei SMARD, springt Energy-Charts ein."
       },
       "source": "src/akkudoktoreos/prediction/elecpriceresidualload.py:11"
     },
@@ -732,8 +732,8 @@
         "de": "Energy-Charts"
       },
       "help": {
-        "en": "Exchange prices for many European countries from the Fraunhofer Institute. Right for dynamic tariffs outside Germany.",
-        "de": "Börsenpreise für viele europäische Länder vom Fraunhofer-Institut. Passt für dynamische Tarife außerhalb von Deutschland."
+        "en": "Exchange prices for many European countries from a Fraunhofer Institute. Right for dynamic tariffs outside Germany.",
+        "de": "Börsenpreise für viele europäische Länder von einem Fraunhofer-Institut. Passt für dynamische Tarife außerhalb von Deutschland."
       },
       "needs": {
         "en": [
@@ -781,7 +781,7 @@
       "rank": 4,
       "reason": {
         "en": "The only free source for other countries, with prices every 15 minutes where the exchange has them.",
-        "de": "Die einzige kostenlose Quelle für andere Länder, mit Preisen alle 15 Minuten, wo die Börse sie hat."
+        "de": "Die einzige kostenlose Quelle für andere Länder, mit Preisen je Viertelstunde, wo die Börse sie anbietet."
       },
       "source": "src/akkudoktoreos/prediction/elecpriceenergycharts.py:209"
     },
@@ -792,8 +792,8 @@
         "de": "SMARD"
       },
       "help": {
-        "en": "Official exchange prices from the German Federal Network Agency. Right for dynamic tariffs in Germany and Luxembourg if you want a simple, official source.",
-        "de": "Offizielle Börsenpreise der Bundesnetzagentur. Passt für dynamische Tarife in Deutschland und Luxemburg, wenn du eine einfache, amtliche Quelle möchtest."
+        "en": "Exchange prices from the German Federal Network Agency. Right for dynamic tariffs in Germany and Luxembourg if you want a simple, official source.",
+        "de": "Börsenpreise der Bundesnetzagentur. Passt für dynamische Tarife in Deutschland und Luxemburg, wenn du eine einfache, amtliche Quelle möchtest."
       },
       "needs": {
         "en": [
@@ -819,13 +819,13 @@
       "account": "none",
       "internet": true,
       "recommendedFor": {
-        "en": "Dynamic tariffs in Germany, on weak computers",
-        "de": "Dynamische Tarife in Deutschland, auf schwachen Rechnern"
+        "en": "Dynamic tariffs in Germany and Luxembourg, on slow computers",
+        "de": "Dynamische Tarife in Deutschland und Luxemburg, auf langsamen Rechnern"
       },
       "rank": 5,
       "reason": {
-        "en": "Same published prices as the exchange price with weather forecast, but later days are only continued from the past.",
-        "de": "Dieselben veröffentlichten Preise wie beim Börsenpreis mit Wetterprognose, spätere Tage werden aber nur fortgeschrieben."
+        "en": "The same published prices as “Exchange price with weather forecast”, but for later days past prices are simply continued.",
+        "de": "Dieselben veröffentlichten Preise wie bei „Börsenpreis mit Wetterprognose“, für spätere Tage werden aber nur alte Preise fortgeschrieben."
       },
       "source": "docs/akkudoktoreos/prediction.md:368"
     },
@@ -911,8 +911,8 @@
       },
       "rank": 7,
       "reason": {
-        "en": "Works for any tariff, but your own system has to deliver the full price regularly.",
-        "de": "Geht mit jedem Tarif, aber dein eigenes System muss den vollen Preis regelmäßig liefern."
+        "en": "It works for any tariff, but your own system has to deliver the full price regularly.",
+        "de": "Das geht mit jedem Tarif, aber dein eigenes System muss den vollen Preis regelmäßig liefern."
       },
       "source": "docs/akkudoktoreos/prediction.md:41"
     },
@@ -955,7 +955,7 @@
       "rank": 1,
       "reason": {
         "en": "Fees change about once a year, so entering them by hand is enough.",
-        "de": "Entgelte ändern sich etwa einmal im Jahr, eintragen von Hand reicht."
+        "de": "Entgelte ändern sich etwa einmal im Jahr, daher reicht es, sie von Hand einzutragen."
       },
       "source": "docs/akkudoktoreos/prediction.md:200"
     },
@@ -1084,8 +1084,8 @@
       },
       "rank": 2,
       "reason": {
-        "en": "Official quarter-hour prices without an account. With direct marketing it uses the predicted prices of the electricity tariff, so buying and selling fit together.",
-        "de": "Amtliche Preise je Viertelstunde ohne Konto. Bei Direktvermarktung nutzt sie die vorhergesagten Preise des Stromtarifs, damit Kauf und Verkauf zusammenpassen."
+        "en": "Official quarter-hour prices without an account. With direct marketing it uses the predicted prices of your electricity tariff, so buying and selling fit together.",
+        "de": "Amtliche Preise je Viertelstunde ohne Konto. Bei Direktvermarktung gelten die vorhergesagten Preise deines Stromtarifs, damit Kauf und Verkauf zusammenpassen."
       },
       "source": "docs/akkudoktoreos/prediction.md:615"
     },
@@ -1144,8 +1144,8 @@
       },
       "rank": 3,
       "reason": {
-        "en": "The only free source for other countries. It also uses the predicted prices of the electricity tariff in the same region.",
-        "de": "Die einzige kostenlose Quelle für andere Länder. Sie nutzt ebenfalls die vorhergesagten Preise des Stromtarifs derselben Region."
+        "en": "The only free source for other countries. With direct marketing it uses the predicted prices of your electricity tariff in the same region.",
+        "de": "Die einzige kostenlose Quelle für andere Länder. Bei Direktvermarktung nutzt sie die vorhergesagten Preise deines Stromtarifs in derselben Region."
       },
       "source": "src/akkudoktoreos/prediction/feedintariffenergycharts.py:26"
     },
@@ -1192,8 +1192,8 @@
       },
       "rank": 4,
       "reason": {
-        "en": "Fits Tibber customers exactly, but refuses contracts with hourly prices.",
-        "de": "Passt genau für Kunden von Tibber, lehnt aber Verträge mit stündlichen Preisen ab."
+        "en": "Exactly right for homes with Tibber, but contracts with hourly prices are refused.",
+        "de": "Passt genau für Haushalte mit Tibber, Verträge mit stündlichen Preisen werden aber abgelehnt."
       },
       "source": "src/akkudoktoreos/prediction/feedintarifftibber.py:54",
       "countriesNote": "Countries: where Tibber sells electricity, not stated in the repository"
@@ -1245,8 +1245,8 @@
     "FeedInTariffDvhubOnline": {
       "area": "feedintariff",
       "label": {
-        "en": "Dvhub",
-        "de": "Dvhub"
+        "en": "DVhub",
+        "de": "DVhub"
       },
       "help": {
         "en": "Only the exchange prices that are already published. The plan stops if it looks further ahead than these prices, so choose it only with a short planning period.",
@@ -1267,8 +1267,8 @@
           "DE",
           "LU"
         ],
-        "en": "Germany and Luxembourg, others not documented",
-        "de": "Deutschland und Luxemburg, weitere nicht dokumentiert"
+        "en": "Germany and Luxembourg, other countries unknown",
+        "de": "Deutschland und Luxemburg, andere Länder unbekannt"
       },
       "sendsLocation": {
         "value": "no",
@@ -1278,8 +1278,8 @@
       "account": "none",
       "internet": true,
       "recommendedFor": {
-        "en": "Homes that must not plan with predicted prices",
-        "de": "Haushalte, die nicht mit vorhergesagten Preisen planen dürfen"
+        "en": "Homes that do not want to plan with predicted prices",
+        "de": "Haushalte, die nicht mit vorhergesagten Preisen planen möchten"
       },
       "rank": 6,
       "reason": {
@@ -1338,7 +1338,7 @@
         "de": "Open-Meteo"
       },
       "help": {
-        "en": "Free weather service with real values for solar radiation. Works worldwide and fits every home.",
+        "en": "A free weather service with real values for solar radiation. Works worldwide and fits every home.",
         "de": "Kostenloser Wetterdienst mit echten Werten für die Sonnenstrahlung. Funktioniert weltweit und passt für jeden Haushalt."
       },
       "needs": {
@@ -1416,8 +1416,8 @@
         "de": "Clear Outside"
       },
       "help": {
-        "en": "Reads the weather from a website for amateur astronomers. Only as a last backup, it stops working when the website changes.",
-        "de": "Liest das Wetter von einer Internetseite für Hobbyastronomen. Nur als letzter Ersatz, er fällt aus, wenn sich die Seite ändert."
+        "en": "Reads the weather from a website for amateur astronomers. Only as a last backup, because it stops working when the website changes.",
+        "de": "Liest das Wetter von einer Internetseite für Hobbyastronomen. Nur als letzter Ersatz, denn der Dienst fällt aus, wenn sich die Seite ändert."
       },
       "needs": {
         "en": [],
@@ -1432,7 +1432,7 @@
       },
       "sendsLocation": {
         "value": "rounded",
-        "en": "The location goes to clearoutside.com, rounded to about one kilometre.",
+        "en": "The location goes to clearoutside.com, rounded to about one kilometer.",
         "de": "Der Standort geht an clearoutside.com, gerundet auf etwa einen Kilometer."
       },
       "account": "none",
@@ -1486,8 +1486,8 @@
       },
       "rank": 4,
       "reason": {
-        "en": "Your own system has to deliver everything, without backup.",
-        "de": "Dein eigenes System muss alles liefern, ohne Ersatz."
+        "en": "Your own system has to deliver everything, and no backup service steps in.",
+        "de": "Dein eigenes System muss alles liefern, und kein Ersatzdienst springt ein."
       },
       "source": "docs/akkudoktoreos/prediction.md:41"
     },
@@ -1531,8 +1531,8 @@
       },
       "rank": 1,
       "reason": {
-        "en": "The only source for presence, optional.",
-        "de": "Die einzige Quelle für Anwesenheit, freiwillig."
+        "en": "The only source for presence. You need it only if the heating should react to it.",
+        "de": "Die einzige Quelle für Anwesenheit. Du brauchst sie nur, wenn sich die Heizung danach richten soll."
       },
       "source": "src/akkudoktoreos/prediction/presence.py:119"
     }
@@ -1551,64 +1551,64 @@
         "provider": "PVForecastAdaptiveAkkudoktor",
         "rank": 2,
         "reason": {
-          "en": "Potentially the most accurate, but it needs a good power reading and a database.",
-          "de": "Kann am genauesten sein, braucht aber eine gute Leistungsmessung und eine Datenbank."
+          "en": "It can be the most accurate, but it needs good power readings and a database.",
+          "de": "Sie kann am genauesten sein, braucht aber eine gute Leistungsmessung und eine Datenbank."
         }
       },
       {
         "provider": "PVForecastHomeAssistant",
         "rank": 3,
         "reason": {
-          "en": "Easy where the forecast exists, but its quality and length depend on the integration.",
-          "de": "Einfach, wo es die Prognose schon gibt, aber Güte und Länge hängen von der Integration ab."
+          "en": "Easy if the forecast already exists, but its quality and length depend on the integration.",
+          "de": "Einfach, wenn es die Prognose schon gibt. Qualität und Länge hängen aber von der Integration ab."
         }
       },
       {
         "provider": "PVForecastVrm",
         "rank": 4,
         "reason": {
-          "en": "Almost no setup with Victron, but only hourly values and useless for everybody else.",
-          "de": "Bei Victron fast ohne Einrichtung, aber nur stündliche Werte und für alle anderen nicht nutzbar."
+          "en": "Hardly any setup with Victron, but only hourly values, and not usable without a Victron system.",
+          "de": "Mit Victron fast ohne Einrichtung, aber nur stündliche Werte und ohne Victron-Anlage nicht nutzbar."
         }
       },
       {
         "provider": "PVForecastPVNode",
         "rank": 5,
         "reason": {
-          "en": "Up to seven days in steps of 15 minutes, but it needs an account and the length depends on the plan.",
-          "de": "Bis zu sieben Tage in Schritten von 15 Minuten, braucht aber ein Konto, und die Länge hängt vom Vertrag ab."
+          "en": "Up to seven days in steps of 15 minutes, but it needs an account, and your subscription there decides how many days you get.",
+          "de": "Bis zu sieben Tage in Schritten von 15 Minuten. Du brauchst aber ein Konto, und die Zahl der Tage hängt von deinem Tarif dort ab."
         }
       },
       {
         "provider": "PVForecastSolcast",
         "rank": 6,
         "reason": {
-          "en": "Good service, but Wattwerk may ask every hour, which can use up the free daily requests. One access covers one registered roof.",
-          "de": "Guter Dienst, aber Wattwerk fragt bis zu stündlich, was die kostenlosen Abfragen des Tages aufbrauchen kann. Abgefragt wird nur ein registriertes Dach."
+          "en": "A good service, but Wattwerk may ask every hour, which can use up the free daily requests. Only one registered roof can be used.",
+          "de": "Ein guter Dienst, aber Wattwerk fragt bis zu einmal pro Stunde. Das kann die kostenlosen Abfragen des Tages aufbrauchen. Es kann nur ein registriertes Dach genutzt werden."
         }
       },
       {
         "provider": "PVForecastForecastSolar",
         "rank": 7,
         "reason": {
-          "en": "Free, but one request per roof side with a request limit, and days without values stay empty.",
-          "de": "Kostenlos, aber eine Abfrage je Dachseite mit begrenzter Anzahl, und Tage ohne Werte bleiben leer."
+          "en": "Free, but the number of requests is limited and every roof side needs its own. Days without values stay empty.",
+          "de": "Kostenlos, aber die Zahl der Abfragen ist begrenzt, und jede Dachseite braucht eine eigene. Tage ohne Werte bleiben leer."
         }
       },
       {
         "provider": "PVForecastPVLib",
         "rank": 8,
         "reason": {
-          "en": "Limits strings on one inverter together, but needs many details and ignores shade.",
-          "de": "Begrenzt Stränge an einem Wechselrichter gemeinsam, braucht aber viele Angaben und ignoriert Schatten."
+          "en": "It limits all strings of one inverter together, but needs many details and ignores shade.",
+          "de": "Sie begrenzt alle Stränge eines Wechselrichters gemeinsam, braucht aber viele Angaben und beachtet keinen Schatten."
         }
       },
       {
         "provider": "PVForecastImport",
         "rank": 9,
         "reason": {
-          "en": "The only choice without solar panels, because planning needs a solar forecast. Otherwise only for own systems.",
-          "de": "Die einzige Wahl ohne Solaranlage, weil die Planung eine Solarprognose braucht. Sonst nur für eigene Systeme."
+          "en": "The only choice without solar panels, because planning needs a solar forecast. Otherwise only useful if your own system calculates one.",
+          "de": "Die einzige Wahl ohne Solaranlage, weil die Planung eine Solarprognose braucht. Sonst nur sinnvoll, wenn dein eigenes System eine berechnet."
         }
       }
     ],
@@ -1617,16 +1617,16 @@
         "provider": "LoadAkkudoktorAdjusted",
         "rank": 1,
         "reason": {
-          "en": "Follows your real consumption and falls back to the plain profile without readings.",
-          "de": "Folgt deinem echten Verbrauch und fällt ohne Messwerte auf das einfache Profil zurück."
+          "en": "It follows your real consumption. Without readings it works like the typical profile.",
+          "de": "Es folgt deinem echten Verbrauch. Ohne Messwerte arbeitet es wie das typische Profil."
         }
       },
       {
         "provider": "LoadAkkudoktor",
         "rank": 2,
         "reason": {
-          "en": "Needs a single number from the bill, but does not know your habits.",
-          "de": "Braucht nur eine Zahl von der Abrechnung, kennt aber deine Gewohnheiten nicht."
+          "en": "It needs only one number from your bill, but does not know your habits.",
+          "de": "Es braucht nur eine Zahl von der Abrechnung, kennt aber deine Gewohnheiten nicht."
         }
       },
       {
@@ -1641,7 +1641,7 @@
         "provider": "LoadImport",
         "rank": 4,
         "reason": {
-          "en": "Everything has to be delivered by your own system.",
+          "en": "Your own system has to deliver everything.",
           "de": "Alles muss dein eigenes System liefern."
         }
       }
@@ -1659,16 +1659,16 @@
         "provider": "ElecPriceTibber",
         "rank": 2,
         "reason": {
-          "en": "Delivers the full price you pay, without entering fees.",
-          "de": "Liefert den vollen Preis, den du zahlst, ohne dass du Entgelte einträgst."
+          "en": "You get the full price you pay and do not have to enter fees.",
+          "de": "Du bekommst den vollen Preis, den du zahlst, und musst keine Entgelte eintragen."
         }
       },
       {
         "provider": "ElecPriceResidualLoad",
         "rank": 3,
         "reason": {
-          "en": "About 28 to 35 percent smaller errors for later days than continuing past prices, and it uses Energy-Charts if SMARD has gaps.",
-          "de": "Etwa 28 bis 35 Prozent kleinere Fehler für spätere Tage als beim Fortschreiben alter Preise, und bei Lücken von SMARD springt Energy-Charts ein."
+          "en": "For later days, its errors are about 28 to 35 percent smaller than when past prices are simply continued. If prices are missing at SMARD, it uses Energy-Charts.",
+          "de": "Für spätere Tage sind die Fehler etwa 28 bis 35 Prozent kleiner als beim bloßen Fortschreiben alter Preise. Fehlen Preise bei SMARD, springt Energy-Charts ein."
         }
       },
       {
@@ -1676,15 +1676,15 @@
         "rank": 4,
         "reason": {
           "en": "The only free source for other countries, with prices every 15 minutes where the exchange has them.",
-          "de": "Die einzige kostenlose Quelle für andere Länder, mit Preisen alle 15 Minuten, wo die Börse sie hat."
+          "de": "Die einzige kostenlose Quelle für andere Länder, mit Preisen je Viertelstunde, wo die Börse sie anbietet."
         }
       },
       {
         "provider": "ElecPriceSMARD",
         "rank": 5,
         "reason": {
-          "en": "Same published prices as the exchange price with weather forecast, but later days are only continued from the past.",
-          "de": "Dieselben veröffentlichten Preise wie beim Börsenpreis mit Wetterprognose, spätere Tage werden aber nur fortgeschrieben."
+          "en": "The same published prices as “Exchange price with weather forecast”, but for later days past prices are simply continued.",
+          "de": "Dieselben veröffentlichten Preise wie bei „Börsenpreis mit Wetterprognose“, für spätere Tage werden aber nur alte Preise fortgeschrieben."
         }
       },
       {
@@ -1699,8 +1699,8 @@
         "provider": "ElecPriceImport",
         "rank": 7,
         "reason": {
-          "en": "Works for any tariff, but your own system has to deliver the full price regularly.",
-          "de": "Geht mit jedem Tarif, aber dein eigenes System muss den vollen Preis regelmäßig liefern."
+          "en": "It works for any tariff, but your own system has to deliver the full price regularly.",
+          "de": "Das geht mit jedem Tarif, aber dein eigenes System muss den vollen Preis regelmäßig liefern."
         }
       }
     ],
@@ -1710,7 +1710,7 @@
         "rank": 1,
         "reason": {
           "en": "Fees change about once a year, so entering them by hand is enough.",
-          "de": "Entgelte ändern sich etwa einmal im Jahr, eintragen von Hand reicht."
+          "de": "Entgelte ändern sich etwa einmal im Jahr, daher reicht es, sie von Hand einzutragen."
         }
       },
       {
@@ -1735,24 +1735,24 @@
         "provider": "FeedInTariffSMARD",
         "rank": 2,
         "reason": {
-          "en": "Official quarter-hour prices without an account. With direct marketing it uses the predicted prices of the electricity tariff, so buying and selling fit together.",
-          "de": "Amtliche Preise je Viertelstunde ohne Konto. Bei Direktvermarktung nutzt sie die vorhergesagten Preise des Stromtarifs, damit Kauf und Verkauf zusammenpassen."
+          "en": "Official quarter-hour prices without an account. With direct marketing it uses the predicted prices of your electricity tariff, so buying and selling fit together.",
+          "de": "Amtliche Preise je Viertelstunde ohne Konto. Bei Direktvermarktung gelten die vorhergesagten Preise deines Stromtarifs, damit Kauf und Verkauf zusammenpassen."
         }
       },
       {
         "provider": "FeedInTariffEnergyCharts",
         "rank": 3,
         "reason": {
-          "en": "The only free source for other countries. It also uses the predicted prices of the electricity tariff in the same region.",
-          "de": "Die einzige kostenlose Quelle für andere Länder. Sie nutzt ebenfalls die vorhergesagten Preise des Stromtarifs derselben Region."
+          "en": "The only free source for other countries. With direct marketing it uses the predicted prices of your electricity tariff in the same region.",
+          "de": "Die einzige kostenlose Quelle für andere Länder. Bei Direktvermarktung nutzt sie die vorhergesagten Preise deines Stromtarifs in derselben Region."
         }
       },
       {
         "provider": "FeedInTariffTibber",
         "rank": 4,
         "reason": {
-          "en": "Fits Tibber customers exactly, but refuses contracts with hourly prices.",
-          "de": "Passt genau für Kunden von Tibber, lehnt aber Verträge mit stündlichen Preisen ab."
+          "en": "Exactly right for homes with Tibber, but contracts with hourly prices are refused.",
+          "de": "Passt genau für Haushalte mit Tibber, Verträge mit stündlichen Preisen werden aber abgelehnt."
         }
       },
       {
@@ -1809,8 +1809,8 @@
         "provider": "WeatherImport",
         "rank": 4,
         "reason": {
-          "en": "Your own system has to deliver everything, without backup.",
-          "de": "Dein eigenes System muss alles liefern, ohne Ersatz."
+          "en": "Your own system has to deliver everything, and no backup service steps in.",
+          "de": "Dein eigenes System muss alles liefern, und kein Ersatzdienst springt ein."
         }
       }
     ],
@@ -1819,8 +1819,8 @@
         "provider": "PresenceHistory",
         "rank": 1,
         "reason": {
-          "en": "The only source for presence, optional.",
-          "de": "Die einzige Quelle für Anwesenheit, freiwillig."
+          "en": "The only source for presence. You need it only if the heating should react to it.",
+          "de": "Die einzige Quelle für Anwesenheit. Du brauchst sie nur, wenn sich die Heizung danach richten soll."
         }
       }
     ]
@@ -1837,8 +1837,8 @@
       },
       {
         "when": {
-          "en": "Customer of Tibber",
-          "de": "Kunde bei Tibber"
+          "en": "Contract with Tibber",
+          "de": "Vertrag bei Tibber"
         },
         "provider": "ElecPriceTibber",
         "fees": null
@@ -1902,8 +1902,8 @@
       },
       {
         "when": {
-          "en": "No meter",
-          "de": "Kein Zähler"
+          "en": "No consumption meter connected",
+          "de": "Kein Verbrauchszähler verbunden"
         },
         "provider": "LoadAkkudoktor"
       },
@@ -1925,14 +1925,14 @@
       },
       {
         "when": {
-          "en": "Solar panels, no steady power reading",
+          "en": "Solar panels, but no constant power readings",
           "de": "Solaranlage ohne laufende Leistungsmessung"
         },
         "provider": "PVForecastAkkudoktor"
       },
       {
         "when": {
-          "en": "Solar panels, steady power reading and database",
+          "en": "Solar panels, constant power readings and a database",
           "de": "Solaranlage mit laufender Leistungsmessung und Datenbank"
         },
         "provider": "PVForecastAdaptiveAkkudoktor"
@@ -1949,8 +1949,8 @@
     ]
   },
   "noSolarPanels": {
-    "en": "Choose \"No solar panels or own data\" and enter a forecast of zeros, one for each hour of the look-ahead. The weather service is only needed for the heating, the feed-in payment can stay empty.",
-    "de": "Wähle „Keine Solaranlage oder eigene Daten“ und trage eine Prognose aus Nullen ein, eine für jede Stunde der Vorausschau. Der Wetterdienst ist nur für die Heizung nötig, die Einspeisevergütung kann leer bleiben.",
+    "en": "Choose “No solar panels or own data” and enter a forecast of zeros, one for each hour of the look-ahead. The weather service is then only needed for the heating, and the feed-in payment can stay empty.",
+    "de": "Wähle „Keine Solaranlage oder eigene Daten“ und trage eine Prognose aus Nullen ein, eine für jede Stunde der Vorausschau. Den Wetterdienst brauchst du dann nur für die Heizung, und die Einspeisevergütung kann leer bleiben.",
     "settings": {
       "pvforecast/provider": "PVForecastImport",
       "pvforecast/pvforecastimport/import_json": "{\"pvforecast_ac_power\":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}",
@@ -1958,7 +1958,7 @@
     },
     "rule": "One zero per hour of prediction/hours (48 by default). The text is imported again from the current run start at every update, so the zeros always cover the horizon. An empty provider is refused by the readiness check (rust/crates/eos-config/src/readiness.rs, check_pv).",
     "suggestion": {
-      "en": "The settings page should offer a button \"I have no solar panels\" that enters this by itself.",
+      "en": "The settings page should offer a button “I have no solar panels” that enters this by itself.",
       "de": "Die Einstellungsseite sollte einen Knopf „Ich habe keine Solaranlage“ anbieten, der das von selbst einträgt."
     }
   },

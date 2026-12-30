@@ -12,8 +12,8 @@
   },
   "elecfee/provider": {
     "label": {
-      "en": "Source of the fees",
-      "de": "Quelle der Entgelte"
+      "en": "Source of the grid fees",
+      "de": "Quelle der Netzentgelte"
     },
     "help": {
       "en": "Choose fixed fees if your price comes from the power exchange. Leave it empty if you entered your full price or use Tibber.",
@@ -47,11 +47,11 @@
     "recommended": {
       "value": null,
       "when": {
-        "en": "Fixed fees with exchange prices, otherwise nothing.",
-        "de": "Feste Entgelte bei Börsenpreisen, sonst nichts."
+        "en": "Choose fixed fees with exchange prices, otherwise leave it empty.",
+        "de": "Bei Börsenpreisen feste Entgelte wählen, sonst leer lassen."
       },
       "why": {
-        "en": "Exchange prices contain no fees, while the full contract price and the Tibber price already do.",
+        "en": "Exchange prices contain no fees. The full price from your contract and the Tibber price already do.",
         "de": "Börsenpreise enthalten keine Entgelte, der volle Vertragspreis und der Preis von Tibber dagegen schon."
       },
       "source": "docs/akkudoktoreos/prediction.md:439",
@@ -86,8 +86,8 @@
   },
   "elecfee/elecfeefixed/consumption_amt_kwh/windows": {
     "label": {
-      "en": "Periods and values",
-      "de": "Zeiträume und Werte"
+      "en": "Periods of the surcharge",
+      "de": "Zeiträume für den Aufschlag"
     },
     "help": {
       "en": "Which value applies at which time of day. One period from 00:00 to 00:00 covers the whole day.",
@@ -99,7 +99,8 @@
     "pitfall": {
       "en": "Times without a period get no surcharge. Make sure that the periods cover the whole day.",
       "de": "Zeiten ohne Zeitraum bekommen keinen Aufschlag. Achte darauf, dass die Zeiträume den ganzen Tag abdecken."
-    }
+    },
+    "needed": true
   },
   "elecfee/elecfeefixed/consumption_amt_kwh/windows/*": {
     "label": {
@@ -131,15 +132,15 @@
       "de": "Dauer"
     },
     "help": {
-      "en": "How long the period lasts, as an alternative to the end time. If both are set, the later end counts.",
-      "de": "Wie lange der Zeitraum dauert, als Alternative zur Endzeit. Ist beides angegeben, zählt das spätere Ende."
+      "en": "How long the period lasts, instead of an end time. If both are set, the later end counts.",
+      "de": "Wie lange der Zeitraum dauert, anstelle einer Endzeit. Ist beides angegeben, zählt das spätere Ende."
     },
     "level": "expert",
     "input": "duration",
     "default": 0,
     "pitfall": {
-      "en": "On the day the clocks go back, periods given by their length leave an hour without a value.",
-      "de": "Am Tag der Umstellung auf Winterzeit bleibt bei Zeiträumen mit Dauer eine Stunde ohne Wert."
+      "en": "On the day the clocks go back, a period with a length instead of an end time leaves one hour without a value.",
+      "de": "Am Tag der Umstellung auf Winterzeit bleibt eine Stunde ohne Wert, wenn du statt der Endzeit eine Dauer angibst."
     }
   },
   "elecfee/elecfeefixed/consumption_amt_kwh/windows/*/end_time": {
@@ -148,7 +149,7 @@
       "de": "Bis"
     },
     "help": {
-      "en": "Local time at which the value stops to apply. 00:00 means midnight at the end of the day.",
+      "en": "Local time at which the value stops applying. 00:00 means midnight at the end of the day.",
       "de": "Uhrzeit, bis zu der der Wert gilt (Ortszeit). 00:00 bedeutet Mitternacht am Ende des Tages."
     },
     "level": "basic",
@@ -161,7 +162,7 @@
         "de": "Immer die Endzeit angeben und die Dauer leer lassen."
       },
       "why": {
-        "en": "An end time stays right on the days when the clocks change, a length does not.",
+        "en": "An end time is still right on the days when the clocks change, a length is not.",
         "de": "Eine Endzeit stimmt auch an den Tagen der Zeitumstellung, eine Dauer nicht."
       },
       "source": "src/akkudoktoreos/prediction/elecpricefixed.py:121",
@@ -272,8 +273,8 @@
       "de": "Nur in diesem Monat"
     },
     "help": {
-      "en": "Limits the period to one month, for example for seasonal grid fees. Empty means the whole year.",
-      "de": "Beschränkt den Zeitraum auf einen Monat, zum Beispiel bei Netzentgelten je nach Jahreszeit. Leer bedeutet das ganze Jahr."
+      "en": "Limits the period to one month, for example if your price depends on the season. Empty means the whole year.",
+      "de": "Beschränkt den Zeitraum auf einen Monat, zum Beispiel wenn dein Preis von der Jahreszeit abhängt. Leer bedeutet das ganze Jahr."
     },
     "level": "advanced",
     "input": "select",
@@ -448,12 +449,12 @@
   },
   "elecfee/elecfeefixed/consumption_amt_kwh/windows/*/value": {
     "label": {
-      "en": "Surcharge",
-      "de": "Aufschlag"
+      "en": "Surcharge per kilowatt-hour",
+      "de": "Aufschlag pro Kilowattstunde"
     },
     "help": {
-      "en": "The sum per kilowatt-hour without VAT, if you enter VAT separately. With time-dependent grid fees, use one period for each value.",
-      "de": "Die Summe pro Kilowattstunde ohne Mehrwertsteuer, wenn du diese getrennt einträgst. Bei Netzentgelten je nach Uhrzeit legst du für jeden Wert einen Zeitraum an."
+      "en": "All surcharges together, without VAT if you enter that separately. If your grid fees depend on the time of day, add one period for each value.",
+      "de": "Alle Aufschläge zusammen, ohne Mehrwertsteuer, wenn du diese getrennt einträgst. Hängen deine Netzentgelte von der Uhrzeit ab, lege für jeden Wert einen Zeitraum an."
     },
     "level": "basic",
     "input": "price",
@@ -472,8 +473,8 @@
   },
   "elecfee/elecfeefixed/consumption_percent_amt/windows": {
     "label": {
-      "en": "Periods and values",
-      "de": "Zeiträume und Werte"
+      "en": "Periods of the percentage surcharge",
+      "de": "Zeiträume für den prozentualen Aufschlag"
     },
     "help": {
       "en": "Which value applies at which time of day. One period from 00:00 to 00:00 covers the whole day.",
@@ -517,15 +518,15 @@
       "de": "Dauer"
     },
     "help": {
-      "en": "How long the period lasts, as an alternative to the end time. If both are set, the later end counts.",
-      "de": "Wie lange der Zeitraum dauert, als Alternative zur Endzeit. Ist beides angegeben, zählt das spätere Ende."
+      "en": "How long the period lasts, instead of an end time. If both are set, the later end counts.",
+      "de": "Wie lange der Zeitraum dauert, anstelle einer Endzeit. Ist beides angegeben, zählt das spätere Ende."
     },
     "level": "expert",
     "input": "duration",
     "default": 0,
     "pitfall": {
-      "en": "On the day the clocks go back, periods given by their length leave an hour without a value.",
-      "de": "Am Tag der Umstellung auf Winterzeit bleibt bei Zeiträumen mit Dauer eine Stunde ohne Wert."
+      "en": "On the day the clocks go back, a period with a length instead of an end time leaves one hour without a value.",
+      "de": "Am Tag der Umstellung auf Winterzeit bleibt eine Stunde ohne Wert, wenn du statt der Endzeit eine Dauer angibst."
     }
   },
   "elecfee/elecfeefixed/consumption_percent_amt/windows/*/end_time": {
@@ -534,7 +535,7 @@
       "de": "Bis"
     },
     "help": {
-      "en": "Local time at which the value stops to apply. 00:00 means midnight at the end of the day.",
+      "en": "Local time at which the value stops applying. 00:00 means midnight at the end of the day.",
       "de": "Uhrzeit, bis zu der der Wert gilt (Ortszeit). 00:00 bedeutet Mitternacht am Ende des Tages."
     },
     "level": "basic",
@@ -547,7 +548,7 @@
         "de": "Immer die Endzeit angeben und die Dauer leer lassen."
       },
       "why": {
-        "en": "An end time stays right on the days when the clocks change, a length does not.",
+        "en": "An end time is still right on the days when the clocks change, a length is not.",
         "de": "Eine Endzeit stimmt auch an den Tagen der Zeitumstellung, eine Dauer nicht."
       },
       "source": "src/akkudoktoreos/prediction/elecpricefixed.py:121",
@@ -658,8 +659,8 @@
       "de": "Nur in diesem Monat"
     },
     "help": {
-      "en": "Limits the period to one month, for example for seasonal grid fees. Empty means the whole year.",
-      "de": "Beschränkt den Zeitraum auf einen Monat, zum Beispiel bei Netzentgelten je nach Jahreszeit. Leer bedeutet das ganze Jahr."
+      "en": "Limits the period to one month, for example if your price depends on the season. Empty means the whole year.",
+      "de": "Beschränkt den Zeitraum auf einen Monat, zum Beispiel wenn dein Preis von der Jahreszeit abhängt. Leer bedeutet das ganze Jahr."
     },
     "level": "advanced",
     "input": "select",
@@ -834,19 +835,19 @@
   },
   "elecfee/elecfeefixed/consumption_percent_amt/windows/*/value": {
     "label": {
-      "en": "Percentage",
-      "de": "Prozentsatz"
+      "en": "Percentage surcharge",
+      "de": "Prozentualer Aufschlag"
     },
     "help": {
-      "en": "The VAT rate of your country, for example 19 in Germany.",
-      "de": "Der Mehrwertsteuersatz deines Landes, in Deutschland zum Beispiel 19."
+      "en": "Usually the VAT rate of your country, 19 percent in Germany for example.",
+      "de": "Meist der Mehrwertsteuersatz deines Landes, in Deutschland zum Beispiel 19 Prozent."
     },
     "level": "basic",
     "input": "percent",
     "default": null,
     "pitfall": {
       "en": "Do not enter VAT here if the surcharge per kilowatt-hour and the exchange price already contain it.",
-      "de": "Trage hier keine Mehrwertsteuer ein, wenn Aufschlag und Börsenpreis sie schon enthalten."
+      "de": "Trage hier keine Mehrwertsteuer ein, wenn der Aufschlag pro Kilowattstunde und der Börsenpreis sie schon enthalten."
     }
   },
   "elecfee/elecfeefixed/feedin_amt_kwh": {
@@ -862,8 +863,8 @@
   },
   "elecfee/elecfeefixed/feedin_amt_kwh/windows": {
     "label": {
-      "en": "Periods and values",
-      "de": "Zeiträume und Werte"
+      "en": "Periods of the deduction",
+      "de": "Zeiträume für den Abzug"
     },
     "help": {
       "en": "Which value applies at which time of day. One period from 00:00 to 00:00 covers the whole day.",
@@ -907,15 +908,15 @@
       "de": "Dauer"
     },
     "help": {
-      "en": "How long the period lasts, as an alternative to the end time. If both are set, the later end counts.",
-      "de": "Wie lange der Zeitraum dauert, als Alternative zur Endzeit. Ist beides angegeben, zählt das spätere Ende."
+      "en": "How long the period lasts, instead of an end time. If both are set, the later end counts.",
+      "de": "Wie lange der Zeitraum dauert, anstelle einer Endzeit. Ist beides angegeben, zählt das spätere Ende."
     },
     "level": "expert",
     "input": "duration",
     "default": 0,
     "pitfall": {
-      "en": "On the day the clocks go back, periods given by their length leave an hour without a value.",
-      "de": "Am Tag der Umstellung auf Winterzeit bleibt bei Zeiträumen mit Dauer eine Stunde ohne Wert."
+      "en": "On the day the clocks go back, a period with a length instead of an end time leaves one hour without a value.",
+      "de": "Am Tag der Umstellung auf Winterzeit bleibt eine Stunde ohne Wert, wenn du statt der Endzeit eine Dauer angibst."
     }
   },
   "elecfee/elecfeefixed/feedin_amt_kwh/windows/*/end_time": {
@@ -924,7 +925,7 @@
       "de": "Bis"
     },
     "help": {
-      "en": "Local time at which the value stops to apply. 00:00 means midnight at the end of the day.",
+      "en": "Local time at which the value stops applying. 00:00 means midnight at the end of the day.",
       "de": "Uhrzeit, bis zu der der Wert gilt (Ortszeit). 00:00 bedeutet Mitternacht am Ende des Tages."
     },
     "level": "basic",
@@ -937,7 +938,7 @@
         "de": "Immer die Endzeit angeben und die Dauer leer lassen."
       },
       "why": {
-        "en": "An end time stays right on the days when the clocks change, a length does not.",
+        "en": "An end time is still right on the days when the clocks change, a length is not.",
         "de": "Eine Endzeit stimmt auch an den Tagen der Zeitumstellung, eine Dauer nicht."
       },
       "source": "src/akkudoktoreos/prediction/elecpricefixed.py:121",
@@ -1048,8 +1049,8 @@
       "de": "Nur in diesem Monat"
     },
     "help": {
-      "en": "Limits the period to one month, for example for seasonal grid fees. Empty means the whole year.",
-      "de": "Beschränkt den Zeitraum auf einen Monat, zum Beispiel bei Netzentgelten je nach Jahreszeit. Leer bedeutet das ganze Jahr."
+      "en": "Limits the period to one month, for example if your price depends on the season. Empty means the whole year.",
+      "de": "Beschränkt den Zeitraum auf einen Monat, zum Beispiel wenn dein Preis von der Jahreszeit abhängt. Leer bedeutet das ganze Jahr."
     },
     "level": "advanced",
     "input": "select",
@@ -1224,12 +1225,12 @@
   },
   "elecfee/elecfeefixed/feedin_amt_kwh/windows/*/value": {
     "label": {
-      "en": "Deduction",
-      "de": "Abzug"
+      "en": "Deduction per kilowatt-hour",
+      "de": "Abzug pro Kilowattstunde"
     },
     "help": {
-      "en": "Amount per kilowatt-hour from your direct marketing contract. Leave it out with a fixed payment.",
-      "de": "Betrag pro Kilowattstunde aus deinem Vertrag zur Direktvermarktung. Bei fester Vergütung nicht nötig."
+      "en": "The amount from your direct marketing contract. Not needed with a fixed payment.",
+      "de": "Der Betrag aus deinem Vertrag zur Direktvermarktung. Bei fester Vergütung nicht nötig."
     },
     "level": "basic",
     "input": "price",
@@ -1237,7 +1238,7 @@
   },
   "elecfee/elecfeefixed/feedin_percent_amt": {
     "label": {
-      "en": "Percentage deducted from feed-in",
+      "en": "Percentage deduction for feed-in",
       "de": "Prozentualer Abzug bei Einspeisung"
     },
     "help": {
@@ -1248,8 +1249,8 @@
   },
   "elecfee/elecfeefixed/feedin_percent_amt/windows": {
     "label": {
-      "en": "Periods and values",
-      "de": "Zeiträume und Werte"
+      "en": "Periods of the percentage deduction",
+      "de": "Zeiträume für den prozentualen Abzug"
     },
     "help": {
       "en": "Which value applies at which time of day. One period from 00:00 to 00:00 covers the whole day.",
@@ -1293,15 +1294,15 @@
       "de": "Dauer"
     },
     "help": {
-      "en": "How long the period lasts, as an alternative to the end time. If both are set, the later end counts.",
-      "de": "Wie lange der Zeitraum dauert, als Alternative zur Endzeit. Ist beides angegeben, zählt das spätere Ende."
+      "en": "How long the period lasts, instead of an end time. If both are set, the later end counts.",
+      "de": "Wie lange der Zeitraum dauert, anstelle einer Endzeit. Ist beides angegeben, zählt das spätere Ende."
     },
     "level": "expert",
     "input": "duration",
     "default": 0,
     "pitfall": {
-      "en": "On the day the clocks go back, periods given by their length leave an hour without a value.",
-      "de": "Am Tag der Umstellung auf Winterzeit bleibt bei Zeiträumen mit Dauer eine Stunde ohne Wert."
+      "en": "On the day the clocks go back, a period with a length instead of an end time leaves one hour without a value.",
+      "de": "Am Tag der Umstellung auf Winterzeit bleibt eine Stunde ohne Wert, wenn du statt der Endzeit eine Dauer angibst."
     }
   },
   "elecfee/elecfeefixed/feedin_percent_amt/windows/*/end_time": {
@@ -1310,7 +1311,7 @@
       "de": "Bis"
     },
     "help": {
-      "en": "Local time at which the value stops to apply. 00:00 means midnight at the end of the day.",
+      "en": "Local time at which the value stops applying. 00:00 means midnight at the end of the day.",
       "de": "Uhrzeit, bis zu der der Wert gilt (Ortszeit). 00:00 bedeutet Mitternacht am Ende des Tages."
     },
     "level": "basic",
@@ -1323,7 +1324,7 @@
         "de": "Immer die Endzeit angeben und die Dauer leer lassen."
       },
       "why": {
-        "en": "An end time stays right on the days when the clocks change, a length does not.",
+        "en": "An end time is still right on the days when the clocks change, a length is not.",
         "de": "Eine Endzeit stimmt auch an den Tagen der Zeitumstellung, eine Dauer nicht."
       },
       "source": "src/akkudoktoreos/prediction/elecpricefixed.py:121",
@@ -1434,8 +1435,8 @@
       "de": "Nur in diesem Monat"
     },
     "help": {
-      "en": "Limits the period to one month, for example for seasonal grid fees. Empty means the whole year.",
-      "de": "Beschränkt den Zeitraum auf einen Monat, zum Beispiel bei Netzentgelten je nach Jahreszeit. Leer bedeutet das ganze Jahr."
+      "en": "Limits the period to one month, for example if your price depends on the season. Empty means the whole year.",
+      "de": "Beschränkt den Zeitraum auf einen Monat, zum Beispiel wenn dein Preis von der Jahreszeit abhängt. Leer bedeutet das ganze Jahr."
     },
     "level": "advanced",
     "input": "select",
@@ -1610,25 +1611,25 @@
   },
   "elecfee/elecfeefixed/feedin_percent_amt/windows/*/value": {
     "label": {
-      "en": "Percentage",
-      "de": "Prozentsatz"
+      "en": "Percentage deduction",
+      "de": "Prozentualer Abzug"
     },
     "help": {
-      "en": "The share from your direct marketing contract. Leave it out with a fixed payment.",
+      "en": "The share from your direct marketing contract. Not needed with a fixed payment.",
       "de": "Der Anteil aus deinem Vertrag zur Direktvermarktung. Bei fester Vergütung nicht nötig."
     },
     "level": "basic",
     "input": "percent",
     "default": null,
     "pitfall": {
-      "en": "This is a deduction, not VAT. A value of 19 lowers your payment by 19 percent.",
-      "de": "Das ist ein Abzug, keine Mehrwertsteuer. Der Wert 19 senkt deine Vergütung um 19 Prozent."
+      "en": "This is a deduction, not VAT. 19 percent here lowers your payment by 19 percent.",
+      "de": "Das ist ein Abzug, keine Mehrwertsteuer. 19 Prozent senken hier deine Vergütung um 19 Prozent."
     }
   },
   "elecfee/elecfeeimport": {
     "label": {
-      "en": "Own fee data",
-      "de": "Eigene Daten zu Entgelten"
+      "en": "Own grid fee data",
+      "de": "Eigene Daten zu Netzentgelten"
     },
     "help": {
       "en": "For homes whose own system calculates the fees. The values come from a file, from the text below or through the programming interface.",
@@ -1638,8 +1639,8 @@
   },
   "elecfee/elecfeeimport/import_file_path": {
     "label": {
-      "en": "File with the values",
-      "de": "Datei mit den Werten"
+      "en": "File with the grid fees",
+      "de": "Datei mit den Netzentgelten"
     },
     "help": {
       "en": "Full path of a file in JSON format on the computer that runs Wattwerk. It has to exist already and is read at every update.",
@@ -1655,8 +1656,8 @@
   },
   "elecfee/elecfeeimport/import_json": {
     "label": {
-      "en": "Values as text",
-      "de": "Werte als Text"
+      "en": "Grid fees as text",
+      "de": "Netzentgelte als Text"
     },
     "help": {
       "en": "The fees as lists in JSON format, one value per hour, in your currency per watt-hour. 12 cents per kilowatt-hour are 0.00012.",

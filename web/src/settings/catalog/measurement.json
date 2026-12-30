@@ -116,12 +116,12 @@
   },
   "measurement/emr_max_gap_seconds": {
     "label": {
-      "en": "Longest gap between readings",
+      "en": "Longest gap between meter readings",
       "de": "Längste Lücke zwischen Zählerständen"
     },
     "help": {
-      "en": "If a meter is silent for longer than this, Wattwerk treats the time as unknown instead of guessing. Raise it if your meter only reports when its value changes, such as a solar meter at night.",
-      "de": "Schweigt ein Zähler länger, gilt die Zeit als unbekannt, statt den Verbrauch zu raten. Erhöhe den Wert, wenn dein Zähler nur bei Änderungen meldet, etwa ein Solarzähler in der Nacht."
+      "en": "If a meter sends nothing for longer than this, Wattwerk treats the time as unknown instead of guessing. Raise it if your meter only reports when its value changes, such as a solar meter at night.",
+      "de": "Sendet ein Zähler länger nichts, gilt die Zeit als unbekannt, statt dass Wattwerk rät. Erhöhe den Wert, wenn dein Zähler nur bei Änderungen meldet, etwa ein Solarzähler in der Nacht."
     },
     "level": "expert",
     "input": "duration:s",
@@ -139,12 +139,12 @@
   },
   "measurement/historic_hours": {
     "label": {
-      "en": "Keep measurements for",
-      "de": "Messwerte aufbewahren"
+      "en": "Storage time of measurements",
+      "de": "Aufbewahrungsdauer der Messwerte"
     },
     "help": {
-      "en": "Meant to limit how long measurements are kept, but it has no effect at the moment. Use the storage time in the database settings instead.",
-      "de": "Soll begrenzen, wie lange Messwerte aufbewahrt werden, ist aber zurzeit ohne Wirkung. Nimm stattdessen die Aufbewahrungsdauer bei der Datenbank."
+      "en": "This has no effect at the moment. How long measurements are kept is set by the storage time of the history.",
+      "de": "Das hat zurzeit keine Wirkung. Wie lange Messwerte aufbewahrt werden, bestimmt die Aufbewahrungsdauer des Verlaufs."
     },
     "level": "expert",
     "input": "duration:h",
@@ -152,12 +152,12 @@
   },
   "measurement/energy_context_seconds": {
     "label": {
-      "en": "Search range around a period",
-      "de": "Suchbereich um einen Zeitraum"
+      "en": "Search range for meter readings",
+      "de": "Suchbereich für Zählerstände"
     },
     "help": {
-      "en": "When energy is worked out for a period, Wattwerk also looks this far before and after it for readings. Only raise it if a meter reports less than once a day.",
-      "de": "Wenn Wattwerk die Energie eines Zeitraums ausrechnet, sucht es so weit davor und danach nach Messwerten. Erhöhe den Wert nur, wenn ein Zähler seltener als einmal am Tag meldet."
+      "en": "To work out the energy of a period, Wattwerk also looks for readings this long before and after it. Raise it only if a meter reports less than once a day.",
+      "de": "Um die Energie eines Zeitraums auszurechnen, sucht Wattwerk auch so lange davor und danach nach Messwerten. Erhöhe den Wert nur, wenn ein Zähler seltener als einmal am Tag meldet."
     },
     "level": "expert",
     "input": "duration:s",
@@ -179,8 +179,8 @@
       "de": "Besondere Sensoren"
     },
     "help": {
-      "en": "Describes sensors that are not ordinary meters, for example the current solar power. You need it for the self-learning solar forecast or a capacity estimate.",
-      "de": "Beschreibt Sensoren, die keine gewöhnlichen Zähler sind, etwa die aktuelle Solarleistung. Nötig für die selbstlernende Solarprognose oder die Schätzung der Speicherkapazität."
+      "en": "Describes sensors that are not ordinary meters, for example for the current solar power. You need this for the learning solar forecast or to estimate the battery capacity.",
+      "de": "Beschreibt Sensoren, die keine gewöhnlichen Zähler sind, etwa für die aktuelle Solarleistung. Nötig für die lernende Solarprognose oder um die Speicherkapazität zu schätzen."
     },
     "level": "advanced",
     "input": "map",
@@ -188,23 +188,23 @@
   },
   "measurement/channels/*": {
     "label": {
-      "en": "Sensor",
-      "de": "Sensor"
+      "en": "Special sensor",
+      "de": "Besonderer Sensor"
     },
     "help": {
-      "en": "What this sensor measures, in which unit and how its readings are joined together.",
+      "en": "What this sensor measures, in which unit, and how its readings are put together.",
       "de": "Was dieser Sensor misst, in welcher Einheit und wie seine Werte zusammengesetzt werden."
     },
     "level": "advanced"
   },
   "measurement/channels/*/quantity": {
     "label": {
-      "en": "What it measures",
-      "de": "Was er misst"
+      "en": "What the sensor measures",
+      "de": "Was der Sensor misst"
     },
     "help": {
-      "en": "The kind of value the sensor sends. If the reading goes up and down with the sun, it is power; if it only ever grows, it is a meter total.",
-      "de": "Die Art des Werts, den der Sensor schickt. Steigt und fällt er mit der Sonne, ist es Leistung. Wächst er immer nur, ist es ein Zählerstand."
+      "en": "The kind of value the sensor sends. If it goes up and down with the sun, it is power; if it only ever rises, it is a meter total.",
+      "de": "Die Art des Werts, den der Sensor schickt. Steigt und fällt er mit der Sonne, ist es Leistung. Steigt er immer nur, ist es ein Zählerstand."
     },
     "level": "advanced",
     "input": "select",
@@ -225,8 +225,8 @@
           "de": "Zählerstand"
         },
         "help": {
-          "en": "A total that keeps growing, in Wh or kWh.",
-          "de": "Eine Summe, die immer weiter wächst, in Wh oder kWh."
+          "en": "A total that keeps rising, in Wh or kWh.",
+          "de": "Eine Summe, die immer weiter steigt, in Wh oder kWh."
         }
       },
       "interval_energy": {
@@ -263,8 +263,8 @@
   },
   "measurement/channels/*/unit": {
     "label": {
-      "en": "Unit",
-      "de": "Einheit"
+      "en": "Unit of the sensor",
+      "de": "Einheit des Sensors"
     },
     "help": {
       "en": "The unit of the values as they arrive. Home Assistant shows it next to the value of the sensor.",
@@ -305,7 +305,7 @@
       },
       "Wh": {
         "label": {
-          "en": "Watt hours",
+          "en": "Watt-hours",
           "de": "Wattstunden"
         },
         "help": {
@@ -315,7 +315,7 @@
       },
       "kWh": {
         "label": {
-          "en": "Kilowatt hours",
+          "en": "Kilowatt-hours",
           "de": "Kilowattstunden"
         },
         "help": {
@@ -335,18 +335,18 @@
       }
     },
     "pitfall": {
-      "en": "Values are taken as they arrive. A wrong unit makes everything a thousand times too large or too small. If the name of the sensor here ends in “-w”, the Home Assistant connection has already converted to watts.",
-      "de": "Die Werte werden so übernommen, wie sie ankommen. Mit der falschen Einheit ist alles tausendfach zu groß oder zu klein. Endet der Name des Sensors hier auf „-w“, hat die Home-Assistant-Anbindung schon in Watt umgerechnet."
+      "en": "With the wrong unit everything is a thousand times too large or too small. Device power that comes through the Home Assistant connection is already converted: choose watts, even if the sensor shows kilowatts.",
+      "de": "Mit der falschen Einheit ist alles tausendfach zu groß oder zu klein. Leistungen deiner Geräte rechnet die Home-Assistant-Anbindung schon um: Wähle dafür Watt, auch wenn der Sensor Kilowatt zeigt."
     }
   },
   "measurement/channels/*/integration_method": {
     "label": {
-      "en": "Between two readings",
-      "de": "Zwischen zwei Messwerten"
+      "en": "Values between two readings",
+      "de": "Werte zwischen zwei Messungen"
     },
     "help": {
-      "en": "How Wattwerk fills the time between two power readings. Required for power, must stay empty for everything else.",
-      "de": "Wie Wattwerk die Zeit zwischen zwei Leistungswerten füllt. Bei Leistung nötig, bei allem anderen muss das Feld leer bleiben."
+      "en": "How Wattwerk fills the time between two power readings. You have to choose this for power; leave it empty for everything else.",
+      "de": "Wie Wattwerk die Zeit zwischen zwei Leistungswerten füllt. Bei Leistung musst du etwas wählen, bei allem anderen bleibt das Feld leer."
     },
     "level": "advanced",
     "input": "select",
@@ -376,12 +376,12 @@
   },
   "measurement/channels/*/max_gap_seconds": {
     "label": {
-      "en": "Longest gap",
-      "de": "Längste Lücke"
+      "en": "Longest gap of the sensor",
+      "de": "Längste Lücke beim Sensor"
     },
     "help": {
-      "en": "If the sensor is silent for longer than this, the time counts as unknown. Required for power. Choose clearly more than the usual time between two readings.",
-      "de": "Schweigt der Sensor länger, gilt die Zeit als unbekannt. Bei Leistung nötig. Wähle deutlich mehr als den üblichen Abstand zwischen zwei Messwerten."
+      "en": "If the sensor sends nothing for longer than this, the time counts as unknown. You have to enter this for power: choose clearly more than the usual time between two readings.",
+      "de": "Sendet der Sensor länger nichts, gilt die Zeit als unbekannt. Bei Leistung musst du das angeben: Wähle deutlich mehr als den üblichen Abstand zwischen zwei Messwerten."
     },
     "level": "advanced",
     "input": "duration:s",
@@ -389,8 +389,8 @@
     "recommended": {
       "value": 600,
       "when": {
-        "en": "for a power sensor read at every plan",
-        "de": "bei einem Leistungssensor, der zu jedem Plan ausgelesen wird"
+        "en": "For a power sensor that is read with every plan.",
+        "de": "Bei einem Leistungssensor, der zu jedem Plan ausgelesen wird."
       },
       "why": {
         "en": "The guide for the learning solar forecast uses ten minutes, and so does Wattwerk itself for heat pumps.",
@@ -402,12 +402,12 @@
   },
   "measurement/channels/*/interval_seconds": {
     "label": {
-      "en": "Length of a period",
-      "de": "Länge eines Abschnitts"
+      "en": "Length of the measuring period",
+      "de": "Länge des Messabschnitts"
     },
     "help": {
-      "en": "How long the period is that one value covers, for example 15 minutes. Only for energy per period.",
-      "de": "Wie lang der Abschnitt ist, für den ein Wert gilt, zum Beispiel 15 Minuten. Nur bei Energie je Zeitabschnitt."
+      "en": "How long the period is that one value covers, for example 15 minutes. Only needed if the sensor measures energy per period.",
+      "de": "Wie lang der Abschnitt ist, für den ein Wert gilt, zum Beispiel 15 Minuten. Nur nötig, wenn der Sensor Energie je Zeitabschnitt misst."
     },
     "level": "expert",
     "input": "duration:s",
@@ -415,12 +415,12 @@
   },
   "measurement/channels/*/timestamp_reference": {
     "label": {
-      "en": "Time belongs to",
-      "de": "Zeitangabe meint"
+      "en": "Meaning of the sent time",
+      "de": "Bedeutung der gesendeten Uhrzeit"
     },
     "help": {
-      "en": "Whether the time sent with a value is the beginning or the end of its period. Only for energy per period.",
-      "de": "Ob die mitgeschickte Uhrzeit den Anfang oder das Ende des Abschnitts meint. Nur bei Energie je Zeitabschnitt."
+      "en": "Whether the time sent with a value is the beginning or the end of its period. Only needed if the sensor measures energy per period.",
+      "de": "Ob die mitgeschickte Uhrzeit den Anfang oder das Ende des Abschnitts meint. Nur nötig, wenn der Sensor Energie je Zeitabschnitt misst."
     },
     "level": "expert",
     "input": "select",
@@ -450,12 +450,12 @@
   },
   "measurement/household": {
     "label": {
-      "en": "Household energy balance",
+      "en": "Energy balance of the home",
       "de": "Energiebilanz des Hauses"
     },
     "help": {
       "en": "Works out the consumption of your home from several power meters, for other programs that ask for it. Neither the plan nor this dashboard uses it, so you can leave it empty.",
-      "de": "Errechnet den Verbrauch deines Zuhauses aus mehreren Messungen, für andere Programme, die danach fragen. Weder der Plan noch dieses Dashboard nutzt das, du kannst es also leer lassen."
+      "de": "Errechnet den Verbrauch deines Zuhauses aus mehreren Messungen, für andere Programme, die danach fragen. Weder der Plan noch dieses Dashboard nutzt das, lass es also ruhig leer."
     },
     "level": "expert",
     "default": null,
@@ -473,7 +473,7 @@
   "measurement/household/topology": {
     "label": {
       "en": "How your home is measured",
-      "de": "So wird dein Zuhause gemessen"
+      "de": "Messung deines Zuhauses"
     },
     "help": {
       "en": "Where the meters sit. It decides which measurements are needed.",
@@ -516,20 +516,20 @@
   },
   "measurement/household/inputs": {
     "label": {
-      "en": "Measurements of the balance",
-      "de": "Messungen der Bilanz"
+      "en": "Meters of the energy balance",
+      "de": "Messgeräte der Energiebilanz"
     },
     "help": {
-      "en": "The meters that belong to the balance, each one only once.",
-      "de": "Die Messgeräte, die zur Bilanz gehören, jedes nur einmal."
+      "en": "The meters from which the consumption is worked out, each one only once.",
+      "de": "Die Messgeräte, aus denen der Verbrauch errechnet wird, jedes nur einmal."
     },
     "level": "expert",
     "input": "list"
   },
   "measurement/household/inputs/*": {
     "label": {
-      "en": "Measurement",
-      "de": "Messung"
+      "en": "Meter of the energy balance",
+      "de": "Messgerät der Energiebilanz"
     },
     "help": {
       "en": "One meter and what it measures.",
@@ -539,8 +539,8 @@
   },
   "measurement/household/inputs/*/key": {
     "label": {
-      "en": "Measured value",
-      "de": "Messwert"
+      "en": "Readings of this meter",
+      "de": "Messwert dieses Geräts"
     },
     "help": {
       "en": "The name under which the readings of this meter arrive. It must already be known as a meter or special sensor.",
@@ -563,8 +563,8 @@
   },
   "measurement/household/inputs/*/role": {
     "label": {
-      "en": "What is connected there",
-      "de": "Was dort angeschlossen ist"
+      "en": "What the meter measures",
+      "de": "Was das Gerät misst"
     },
     "help": {
       "en": "Tells Wattwerk whether this measurement is added or subtracted.",
@@ -655,7 +655,7 @@
       "de": "Zählrichtung"
     },
     "help": {
-      "en": "Buying from the grid, solar production, discharging and the use of devices must be positive. Choose reversed if your sensor shows them as negative.",
+      "en": "Buying from the grid, solar production, discharging and the use of devices must be positive. Choose “Reversed” if your sensor shows them as negative.",
       "de": "Netzbezug, Solarerzeugung, Entladen und der Verbrauch von Geräten müssen positiv sein. Wähle „Umgekehrt“, wenn dein Sensor sie negativ anzeigt."
     },
     "level": "expert",
@@ -668,7 +668,7 @@
         },
         "help": {
           "en": "The sensor already counts this way.",
-          "de": "Der Sensor zählt schon so."
+          "de": "Der Sensor zählt schon in dieser Richtung."
         }
       },
       "-1": {

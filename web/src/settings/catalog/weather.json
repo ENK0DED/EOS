@@ -28,7 +28,7 @@
           "de": "Open-Meteo"
         },
         "help": {
-          "en": "Free weather service with real values for solar radiation. Works worldwide and fits every home.",
+          "en": "A free weather service with real values for solar radiation. Works worldwide and fits every home.",
           "de": "Kostenloser Wetterdienst mit echten Werten für die Sonnenstrahlung. Funktioniert weltweit und passt für jeden Haushalt."
         }
       },
@@ -48,8 +48,8 @@
           "de": "Clear Outside"
         },
         "help": {
-          "en": "Reads the weather from a website for amateur astronomers. Only as a last backup, it stops working when the website changes.",
-          "de": "Liest das Wetter von einer Internetseite für Hobbyastronomen. Nur als letzter Ersatz, er fällt aus, wenn sich die Seite ändert."
+          "en": "Reads the weather from a website for amateur astronomers. Only as a last backup, because it stops working when the website changes.",
+          "de": "Liest das Wetter von einer Internetseite für Hobbyastronomen. Nur als letzter Ersatz, denn der Dienst fällt aus, wenn sich die Seite ändert."
         }
       },
       "WeatherImport": {
@@ -68,8 +68,8 @@
       "value": "OpenMeteo",
       "when": null,
       "why": {
-        "en": "It works worldwide and is the only one that delivers real solar radiation. The others estimate it from the clouds.",
-        "de": "Er funktioniert weltweit und liefert als einziger echte Sonnenstrahlung. Die anderen schätzen sie aus der Bewölkung."
+        "en": "It works worldwide and is the only service that delivers real solar radiation. The others estimate it from the clouds.",
+        "de": "Der Dienst funktioniert weltweit und liefert als einziger echte Sonnenstrahlung. Die anderen schätzen sie aus der Bewölkung."
       },
       "source": "src/akkudoktoreos/prediction/weatherbrightsky.py:207",
       "sure": "high"
@@ -81,15 +81,15 @@
       "de": "Eigene Wetterdaten"
     },
     "help": {
-      "en": "For homes whose own system calculates a weather forecast. The values come from a file, from the text below or through the programming interface.",
-      "de": "Für Haushalte, deren eigenes System eine Wettervorhersage berechnet. Die Werte kommen aus einer Datei, aus dem Text unten oder über die Programmierschnittstelle."
+      "en": "For homes whose own system delivers the weather forecast. The values come from a file, from the text below or through the programming interface.",
+      "de": "Für Haushalte, deren eigenes System die Wettervorhersage liefert. Die Werte kommen aus einer Datei, aus dem Text unten oder über die Programmierschnittstelle."
     },
     "level": "expert"
   },
   "weather/weatherimport/import_file_path": {
     "label": {
-      "en": "File with the values",
-      "de": "Datei mit den Werten"
+      "en": "File with the weather forecast",
+      "de": "Datei mit der Wettervorhersage"
     },
     "help": {
       "en": "Full path of a file in JSON format on the computer that runs Wattwerk. It has to exist already and is read at every update.",
@@ -105,8 +105,8 @@
   },
   "weather/weatherimport/import_json": {
     "label": {
-      "en": "Values as text",
-      "de": "Werte als Text"
+      "en": "Weather forecast as text",
+      "de": "Wettervorhersage als Text"
     },
     "help": {
       "en": "The weather as lists in JSON format, one value per hour, for example the air temperature in °C.",

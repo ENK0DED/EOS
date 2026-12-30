@@ -204,12 +204,12 @@
   },
   "eosdash/home/garage": {
     "label": {
-      "en": "Garage",
-      "de": "Garage"
+      "en": "Show a garage",
+      "de": "Garage anzeigen"
     },
     "help": {
-      "en": "Shows a garage or carport next to your home.",
-      "de": "Zeigt eine Garage oder einen Carport neben deinem Zuhause."
+      "en": "Adds a garage or carport to the picture of your home.",
+      "de": "Ergänzt das Bild deines Zuhauses um eine Garage oder einen Carport."
     },
     "level": "basic",
     "input": "switch",
@@ -262,8 +262,8 @@
   },
   "eosdash/home/balcony_panels": {
     "label": {
-      "en": "Balcony panels",
-      "de": "Balkonmodule"
+      "en": "Number of balcony panels",
+      "de": "Anzahl der Balkonmodule"
     },
     "help": {
       "en": "How many panels hang on the balcony in the picture, from 1 to 4.",
@@ -275,7 +275,7 @@
   },
   "eosdash/home/hidden_equipment": {
     "label": {
-      "en": "Hidden equipment",
+      "en": "Hidden devices",
       "de": "Ausgeblendete Geräte"
     },
     "help": {
@@ -340,8 +340,8 @@
   },
   "eosdash/home/hidden_equipment/*": {
     "label": {
-      "en": "Equipment",
-      "de": "Gerät"
+      "en": "Hidden device",
+      "de": "Ausgeblendetes Gerät"
     },
     "help": {
       "en": "A device that is not shown in the picture.",
@@ -404,8 +404,8 @@
   },
   "eosdash/home/cars": {
     "label": {
-      "en": "Cars",
-      "de": "Autos"
+      "en": "Cars in the picture",
+      "de": "Autos im Bild"
     },
     "help": {
       "en": "Which cars stand in front of your home, two at most. If you choose none, the picture shows your first two cars.",
@@ -417,8 +417,8 @@
   },
   "eosdash/home/cars/*": {
     "label": {
-      "en": "Car",
-      "de": "Auto"
+      "en": "Car in the picture",
+      "de": "Auto im Bild"
     },
     "help": {
       "en": "How this car looks in the picture.",
@@ -428,20 +428,20 @@
   },
   "eosdash/home/cars/*/vehicle_id": {
     "label": {
-      "en": "Vehicle",
-      "de": "Fahrzeug"
+      "en": "Which car this is",
+      "de": "Welches Auto das ist"
     },
     "help": {
-      "en": "Which of your cars this is, so that the picture shows it charging at the right time.",
-      "de": "Welches deiner Autos das ist, damit das Bild zur richtigen Zeit zeigt, dass es lädt."
+      "en": "Choose one of your cars, so that the picture shows at the right time that it is charging.",
+      "de": "Wähle eins deiner Autos, damit das Bild zur richtigen Zeit zeigt, dass es lädt."
     },
     "level": "basic",
     "input": "device"
   },
   "eosdash/home/cars/*/body": {
     "label": {
-      "en": "Body style",
-      "de": "Karosserie"
+      "en": "Body style of the car",
+      "de": "Karosserie des Autos"
     },
     "help": {
       "en": "The shape of the car in the picture.",
@@ -466,17 +466,17 @@
           "de": "Limousine"
         },
         "help": {
-          "en": "With a separate boot.",
+          "en": "With a separate trunk.",
           "de": "Mit abgesetztem Kofferraum."
         }
       },
       "estate": {
         "label": {
-          "en": "Estate",
+          "en": "Station wagon",
           "de": "Kombi"
         },
         "help": {
-          "en": "Long with a large boot.",
+          "en": "Long with a large trunk.",
           "de": "Lang mit großem Kofferraum."
         }
       },
@@ -495,8 +495,8 @@
   },
   "eosdash/home/cars/*/paint": {
     "label": {
-      "en": "Paint",
-      "de": "Lackfarbe"
+      "en": "Paint of the car",
+      "de": "Lackfarbe des Autos"
     },
     "help": {
       "en": "The color of the car in the picture.",
@@ -512,8 +512,8 @@
       "de": "Preise und Diagramme"
     },
     "help": {
-      "en": "Wattwerk uses only the display of prices from this part. Everything else belongs to the older dashboard of the original EOS.",
-      "de": "Wattwerk nutzt aus diesem Teil nur die Anzeige der Preise. Alles andere gehört zum älteren Dashboard des ursprünglichen EOS."
+      "en": "Wattwerk itself uses only the display of prices in cents. Everything else belongs to the older dashboard of the original EOS.",
+      "de": "Wattwerk selbst nutzt hier nur die Anzeige der Preise in Cent. Alles andere gehört zum älteren Dashboard des ursprünglichen EOS."
     },
     "level": "advanced"
   },
@@ -555,12 +555,12 @@
   },
   "eosdash/plan/visible/*": {
     "label": {
-      "en": "Visible",
-      "de": "Sichtbar"
+      "en": "Line is visible",
+      "de": "Linie ist sichtbar"
     },
     "help": {
-      "en": "The choice for one line. It has no effect in Wattwerk.",
-      "de": "Die Auswahl für eine Linie. In Wattwerk ohne Wirkung."
+      "en": "Whether the older dashboard shows this line. It has no effect in Wattwerk.",
+      "de": "Ob das ältere Dashboard diese Linie zeigt. In Wattwerk ohne Wirkung."
     },
     "level": "expert",
     "input": "switch"
@@ -580,12 +580,12 @@
   },
   "eosdash/plan/alias/*": {
     "label": {
-      "en": "Name",
-      "de": "Name"
+      "en": "Name of the line",
+      "de": "Name der Linie"
     },
     "help": {
-      "en": "The choice for one line. It has no effect in Wattwerk.",
-      "de": "Die Auswahl für eine Linie. In Wattwerk ohne Wirkung."
+      "en": "Your own name for this line. It has no effect in Wattwerk.",
+      "de": "Dein eigener Name für diese Linie. In Wattwerk ohne Wirkung."
     },
     "level": "expert",
     "input": "text"
@@ -605,12 +605,12 @@
   },
   "eosdash/plan/color/*": {
     "label": {
-      "en": "Color",
-      "de": "Farbe"
+      "en": "Color of the line",
+      "de": "Farbe der Linie"
     },
     "help": {
-      "en": "The choice for one line. It has no effect in Wattwerk.",
-      "de": "Die Auswahl für eine Linie. In Wattwerk ohne Wirkung."
+      "en": "The color of this line. It has no effect in Wattwerk.",
+      "de": "Die Farbe dieser Linie. In Wattwerk ohne Wirkung."
     },
     "level": "expert",
     "input": "text"
@@ -630,12 +630,12 @@
   },
   "eosdash/plan/style/*": {
     "label": {
-      "en": "Kind of display",
-      "de": "Darstellungsart"
+      "en": "Line or bars",
+      "de": "Linie oder Balken"
     },
     "help": {
-      "en": "The choice for one line. It has no effect in Wattwerk.",
-      "de": "Die Auswahl für eine Linie. In Wattwerk ohne Wirkung."
+      "en": "Whether these values appear as a line or as bars. It has no effect in Wattwerk.",
+      "de": "Ob diese Werte als Linie oder als Balken erscheinen. In Wattwerk ohne Wirkung."
     },
     "level": "expert",
     "input": "select",
@@ -677,12 +677,12 @@
   },
   "eosdash/plan/width/*": {
     "label": {
-      "en": "Thickness",
-      "de": "Dicke"
+      "en": "Thickness of the line",
+      "de": "Dicke der Linie"
     },
     "help": {
-      "en": "The choice for one line. It has no effect in Wattwerk.",
-      "de": "Die Auswahl für eine Linie. In Wattwerk ohne Wirkung."
+      "en": "How thick this line is, from 1 to 5. It has no effect in Wattwerk.",
+      "de": "Wie dick diese Linie ist, von 1 bis 5. In Wattwerk ohne Wirkung."
     },
     "level": "expert",
     "input": "number"
@@ -702,12 +702,12 @@
   },
   "eosdash/plan/line_dash/*": {
     "label": {
-      "en": "Pattern",
-      "de": "Muster"
+      "en": "Pattern of the line",
+      "de": "Muster der Linie"
     },
     "help": {
-      "en": "The choice for one line. It has no effect in Wattwerk.",
-      "de": "Die Auswahl für eine Linie. In Wattwerk ohne Wirkung."
+      "en": "How this line is drawn. It has no effect in Wattwerk.",
+      "de": "Wie diese Linie gezeichnet wird. In Wattwerk ohne Wirkung."
     },
     "level": "expert",
     "input": "select",
@@ -759,8 +759,8 @@
   },
   "eosdash/plan/device_alias/*": {
     "label": {
-      "en": "Device name",
-      "de": "Gerätename"
+      "en": "Name of the device",
+      "de": "Name des Geräts"
     },
     "help": {
       "en": "The name shown for this device. It has no effect in Wattwerk.",
@@ -771,8 +771,8 @@
   },
   "eosdash/plan/plan_table_open": {
     "label": {
-      "en": "Open the table at once",
-      "de": "Tabelle gleich öffnen"
+      "en": "Open plan table at once",
+      "de": "Plantabelle gleich öffnen"
     },
     "help": {
       "en": "Whether the older dashboard opens the table with all plan steps at once. It has no effect in Wattwerk.",
@@ -784,8 +784,8 @@
   },
   "eosdash/plan/energy_kwh": {
     "label": {
-      "en": "Energy in larger unit",
-      "de": "Energie in größerer Einheit"
+      "en": "Energy in kilowatt-hours",
+      "de": "Energie in Kilowattstunden"
     },
     "help": {
       "en": "Shows energy in kWh instead of Wh in the older dashboard. It has no effect in Wattwerk.",

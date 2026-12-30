@@ -12,11 +12,11 @@
   },
   "prediction/hours": {
     "label": {
-      "en": "Look ahead",
-      "de": "Vorausschau"
+      "en": "Look-ahead of the forecasts",
+      "de": "Vorausschau der Prognosen"
     },
     "help": {
-      "en": "How far into the future prices, sun and consumption are predicted. It has to be at least as long as the planning period.",
+      "en": "How far into the future prices, sun and consumption are predicted. This has to be at least as long as the planning period.",
       "de": "Wie weit Preise, Sonne und Verbrauch vorhergesagt werden. Die Zeit muss mindestens so lang sein wie der Planungszeitraum."
     },
     "level": "advanced",
@@ -25,8 +25,8 @@
     "recommended": {
       "value": 48,
       "when": {
-        "en": "Raise it together with the planning period.",
-        "de": "Zusammen mit dem Planungszeitraum erhöhen."
+        "en": "Raise it when you raise the planning period.",
+        "de": "Erhöhe sie, wenn du den Planungszeitraum erhöhst."
       },
       "why": {
         "en": "Two days cover the default planning period.",
@@ -42,12 +42,12 @@
   },
   "prediction/historic_hours": {
     "label": {
-      "en": "Keep past forecasts",
-      "de": "Vergangene Prognosen behalten"
+      "en": "Storage time of past forecasts",
+      "de": "Aufbewahrungsdauer vergangener Prognosen"
     },
     "help": {
-      "en": "How long old forecast values are kept, for example for the charts. Price services keep the past they need by themselves.",
-      "de": "Wie lange alte Prognosewerte bleiben, zum Beispiel für die Diagramme. Preisdienste behalten die nötige Vergangenheit von selbst."
+      "en": "How long old forecast values are kept, for example for the charts. Price services keep the history they need by themselves.",
+      "de": "Wie lange alte Prognosewerte aufbewahrt werden, zum Beispiel für die Diagramme. Preisdienste behalten den nötigen Rückblick von selbst."
     },
     "level": "expert",
     "input": "duration:h",
@@ -56,8 +56,8 @@
       "value": 48,
       "when": null,
       "why": {
-        "en": "The advice to set 840 hours for good price forecasts is no longer needed: the price services keep at least the history that the price forecast looks back on.",
-        "de": "Der Rat, für gute Preisprognosen 840 Stunden einzustellen, ist nicht mehr nötig: Die Preisdienste behalten mindestens den Zeitraum, auf den die Preisprognose zurückblickt."
+        "en": "Two days are enough. Older instructions advise 840 hours for good price forecasts, but the price services now keep the history they need by themselves.",
+        "de": "Zwei Tage reichen. Ältere Anleitungen raten für gute Preisprognosen zu 840 Stunden, aber die Preisdienste behalten den nötigen Zeitraum inzwischen von selbst."
       },
       "source": "rust/crates/eos-prediction/src/prediction.rs:520",
       "sure": "high"
@@ -65,12 +65,12 @@
   },
   "prediction/price_lookback_days": {
     "label": {
-      "en": "History for price forecasts",
-      "de": "Rückblick für Preisprognosen"
+      "en": "Look-back of the price forecast",
+      "de": "Rückblick der Preisprognose"
     },
     "help": {
-      "en": "How many past days are used to continue prices beyond the published ones. From 14 days on, the forecast knows the difference between workdays and weekends; for Tibber it needs 35.",
-      "de": "Aus wie vielen vergangenen Tagen die Preise über die veröffentlichten hinaus fortgeschrieben werden. Ab 14 Tagen kennt die Prognose den Unterschied zwischen Werktagen und Wochenende, bei Tibber erst ab 35."
+      "en": "From how many past days Wattwerk estimates prices that are not published yet. From 14 days on, the forecast knows the difference between workdays and weekends; with Tibber it needs 35.",
+      "de": "Aus wie vielen vergangenen Tagen Wattwerk noch nicht veröffentlichte Preise schätzt. Ab 14 Tagen kennt die Prognose den Unterschied zwischen Werktagen und Wochenende, bei Tibber erst ab 35."
     },
     "level": "expert",
     "input": "duration:days",
@@ -88,12 +88,12 @@
   },
   "prediction/keep_price_history": {
     "label": {
-      "en": "Keep all prices",
-      "de": "Alle Preise aufheben"
+      "en": "Keep all prices forever",
+      "de": "Alle Preise dauerhaft aufheben"
     },
     "help": {
-      "en": "Keeps electricity prices and feed-in payments forever, for your own evaluations. The plan does not get better by it. It needs the SQLite database.",
-      "de": "Hebt Strompreise und Einspeisevergütung dauerhaft auf, für eigene Auswertungen. Der Plan wird dadurch nicht besser. Dafür ist die Datenbank SQLite nötig."
+      "en": "Never deletes electricity prices and feed-in payments, for your own evaluations. The plan does not get better by it, and the history has to be kept in a database.",
+      "de": "Löscht Strompreise und Einspeisevergütung nie, für eigene Auswertungen. Der Plan wird dadurch nicht besser, und der Verlauf muss in einer Datenbank aufbewahrt werden."
     },
     "level": "expert",
     "input": "switch",
@@ -112,7 +112,7 @@
   "prediction/weather_fallback_providers": {
     "label": {
       "en": "Backup weather services",
-      "de": "Ersatz für den Wetterdienst"
+      "de": "Ersatz-Wetterdienste"
     },
     "help": {
       "en": "If your weather service fails, these are asked in the given order. Each one that is asked gets the location of your home.",
@@ -127,7 +127,7 @@
           "de": "Open-Meteo"
         },
         "help": {
-          "en": "Free weather service with real values for solar radiation. Works worldwide and fits every home.",
+          "en": "A free weather service with real values for solar radiation. Works worldwide and fits every home.",
           "de": "Kostenloser Wetterdienst mit echten Werten für die Sonnenstrahlung. Funktioniert weltweit und passt für jeden Haushalt."
         }
       },
@@ -147,8 +147,8 @@
           "de": "Clear Outside"
         },
         "help": {
-          "en": "Reads the weather from a website for amateur astronomers. Only as a last backup, it stops working when the website changes.",
-          "de": "Liest das Wetter von einer Internetseite für Hobbyastronomen. Nur als letzter Ersatz, er fällt aus, wenn sich die Seite ändert."
+          "en": "Reads the weather from a website for amateur astronomers. Only as a last backup, because it stops working when the website changes.",
+          "de": "Liest das Wetter von einer Internetseite für Hobbyastronomen. Nur als letzter Ersatz, denn der Dienst fällt aus, wenn sich die Seite ändert."
         }
       }
     },
@@ -159,12 +159,12 @@
         "ClearOutside"
       ],
       "when": {
-        "en": "With Open-Meteo as the main service. Outside Germany and its surroundings only Clear Outside.",
-        "de": "Mit Open-Meteo als Hauptdienst. Außerhalb von Deutschland und Umgebung nur Clear Outside."
+        "en": "If Open-Meteo is your weather service. Outside Germany and its surroundings, choose only Clear Outside.",
+        "de": "Wenn Open-Meteo dein Wetterdienst ist. Außerhalb von Deutschland und Umgebung nur Clear Outside wählen."
       },
       "why": {
-        "en": "Without a backup, a failure leaves the heating plan without weather. This order is the one the settings page itself suggests.",
-        "de": "Ohne Ersatz fehlt der Heizungsplanung bei einem Ausfall das Wetter. Diese Reihenfolge schlägt auch die Einstellungsseite vor."
+        "en": "Without a backup, the heating plan has no weather when the service fails. Bright Sky has official data for Germany, Clear Outside works worldwide.",
+        "de": "Ohne Ersatz fehlt der Heizungsplanung bei einem Ausfall das Wetter. Bright Sky hat amtliche Daten für Deutschland, Clear Outside funktioniert weltweit."
       },
       "source": "web/src/settings/messages.ts:472",
       "sure": "high"
@@ -172,12 +172,12 @@
   },
   "prediction/weather_fallback_providers/*": {
     "label": {
-      "en": "Backup service",
-      "de": "Ersatzdienst"
+      "en": "Backup weather service",
+      "de": "Ersatz-Wetterdienst"
     },
     "help": {
-      "en": "Each service can be listed only once.",
-      "de": "Jeder Dienst darf nur einmal vorkommen."
+      "en": "Is asked when the services before it fail. Each service can be listed only once.",
+      "de": "Wird gefragt, wenn die Dienste davor ausfallen. Jeder Dienst darf nur einmal vorkommen."
     },
     "level": "advanced",
     "input": "select",
@@ -188,7 +188,7 @@
           "de": "Open-Meteo"
         },
         "help": {
-          "en": "Free weather service with real values for solar radiation. Works worldwide and fits every home.",
+          "en": "A free weather service with real values for solar radiation. Works worldwide and fits every home.",
           "de": "Kostenloser Wetterdienst mit echten Werten für die Sonnenstrahlung. Funktioniert weltweit und passt für jeden Haushalt."
         }
       },
@@ -208,16 +208,16 @@
           "de": "Clear Outside"
         },
         "help": {
-          "en": "Reads the weather from a website for amateur astronomers. Only as a last backup, it stops working when the website changes.",
-          "de": "Liest das Wetter von einer Internetseite für Hobbyastronomen. Nur als letzter Ersatz, er fällt aus, wenn sich die Seite ändert."
+          "en": "Reads the weather from a website for amateur astronomers. Only as a last backup, because it stops working when the website changes.",
+          "de": "Liest das Wetter von einer Internetseite für Hobbyastronomen. Nur als letzter Ersatz, denn der Dienst fällt aus, wenn sich die Seite ändert."
         }
       }
     }
   },
   "prediction/weather_max_age_hours": {
     "label": {
-      "en": "Reuse old weather for",
-      "de": "Altes Wetter weiter nutzen"
+      "en": "Reuse the last weather forecast",
+      "de": "Letzte Wettervorhersage weiter nutzen"
     },
     "help": {
       "en": "If all weather services fail, the last complete forecast may be used for this long. 0 turns it off.",
@@ -230,8 +230,8 @@
       "value": 3,
       "when": null,
       "why": {
-        "en": "A few hours bridge a short failure of the internet, and the weather forecast is still good. The settings page suggests the same value.",
-        "de": "Ein paar Stunden überbrücken einen kurzen Ausfall des Internets, und die Vorhersage ist noch gut. Die Einstellungsseite schlägt denselben Wert vor."
+        "en": "A few hours bridge a short failure of the internet, and the weather forecast is still good for that long.",
+        "de": "Ein paar Stunden überbrücken einen kurzen Ausfall des Internets, und so lange ist die Vorhersage noch gut."
       },
       "source": "web/src/settings/messages.ts:472",
       "sure": "high"

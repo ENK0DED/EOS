@@ -12,12 +12,12 @@
   },
   "elecprice/provider": {
     "label": {
-      "en": "Your electricity tariff",
-      "de": "Dein Stromtarif"
+      "en": "Source of the electricity price",
+      "de": "Quelle des Strompreises"
     },
     "help": {
-      "en": "Where the prices come from. Choose the fixed price for a normal tariff, or a price service if your price changes by the hour.",
-      "de": "Woher die Preise kommen. Wähle den festen Preis bei einem normalen Tarif oder einen Preisdienst, wenn sich dein Preis stündlich ändert."
+      "en": "Where the prices come from. Choose the fixed price for a normal tariff, or a price service if your price changes with the power exchange.",
+      "de": "Woher die Preise kommen. Wähle den festen Preis bei einem normalen Tarif oder einen Preisdienst, wenn sich dein Preis nach der Strombörse richtet."
     },
     "level": "basic",
     "input": "select",
@@ -39,7 +39,7 @@
         },
         "help": {
           "en": "Your real price from Tibber including taxes and fees. Right for every Tibber customer.",
-          "de": "Dein echter Preis von Tibber mit Steuern und Entgelten. Passt für alle Kunden von Tibber."
+          "de": "Dein echter Preis von Tibber mit Steuern und Entgelten. Passt für alle, die ihren Strom von Tibber bekommen."
         }
       },
       "ElecPriceResidualLoad": {
@@ -48,8 +48,8 @@
           "de": "Börsenpreis mit Wetterprognose"
         },
         "help": {
-          "en": "Exchange prices for Germany and Luxembourg. For the days that are not published yet, it predicts them from wind, sun and demand. Right for dynamic tariffs in these countries.",
-          "de": "Börsenpreise für Deutschland und Luxemburg. Für noch nicht veröffentlichte Tage sagt er sie aus Wind, Sonne und Nachfrage voraus. Passt für dynamische Tarife in diesen Ländern."
+          "en": "Exchange prices for Germany and Luxembourg. For days without published prices, they are predicted from wind, sun and demand. Right for dynamic tariffs in these countries.",
+          "de": "Börsenpreise für Deutschland und Luxemburg. Für Tage ohne veröffentlichte Preise werden sie aus Wind, Sonne und Nachfrage vorhergesagt. Passt für dynamische Tarife in diesen Ländern."
         }
       },
       "ElecPriceEnergyCharts": {
@@ -58,8 +58,8 @@
           "de": "Energy-Charts"
         },
         "help": {
-          "en": "Exchange prices for many European countries from the Fraunhofer Institute. Right for dynamic tariffs outside Germany.",
-          "de": "Börsenpreise für viele europäische Länder vom Fraunhofer-Institut. Passt für dynamische Tarife außerhalb von Deutschland."
+          "en": "Exchange prices for many European countries from a Fraunhofer Institute. Right for dynamic tariffs outside Germany.",
+          "de": "Börsenpreise für viele europäische Länder von einem Fraunhofer-Institut. Passt für dynamische Tarife außerhalb von Deutschland."
         }
       },
       "ElecPriceSMARD": {
@@ -68,8 +68,8 @@
           "de": "SMARD"
         },
         "help": {
-          "en": "Official exchange prices from the German Federal Network Agency. Right for dynamic tariffs in Germany and Luxembourg if you want a simple, official source.",
-          "de": "Offizielle Börsenpreise der Bundesnetzagentur. Passt für dynamische Tarife in Deutschland und Luxemburg, wenn du eine einfache, amtliche Quelle möchtest."
+          "en": "Exchange prices from the German Federal Network Agency. Right for dynamic tariffs in Germany and Luxembourg if you want a simple, official source.",
+          "de": "Börsenpreise der Bundesnetzagentur. Passt für dynamische Tarife in Deutschland und Luxemburg, wenn du eine einfache, amtliche Quelle möchtest."
         }
       },
       "ElecPriceAkkudoktor": {
@@ -97,19 +97,19 @@
     "recommended": {
       "value": null,
       "when": {
-        "en": "Fixed tariff: fixed price. Tibber customer: Tibber. Other dynamic tariff in Germany or Luxembourg: exchange price with weather forecast. Other dynamic tariff elsewhere: Energy-Charts.",
-        "de": "Fester Tarif: fester Preis. Kunde bei Tibber: Tibber. Anderer dynamischer Tarif in Deutschland oder Luxemburg: Börsenpreis mit Wetterprognose. Anderer dynamischer Tarif in anderen Ländern: Energy-Charts."
+        "en": "Fixed tariff: fixed price. Contract with Tibber: Tibber. Other dynamic tariff in Germany or Luxembourg: exchange price with weather forecast. In other countries: Energy-Charts.",
+        "de": "Fester Tarif: fester Preis. Vertrag bei Tibber: Tibber. Anderer dynamischer Tarif in Deutschland oder Luxemburg: Börsenpreis mit Wetterprognose. In anderen Ländern: Energy-Charts."
       },
       "why": {
-        "en": "The plan is only as good as the price you really pay. Among the exchange price services for Germany, the forecast based on weather had about 28 to 35 percent smaller errors than the pure continuation of past prices.",
-        "de": "Der Plan ist nur so gut wie der Preis, den du wirklich zahlst. Unter den Diensten für Börsenpreise in Deutschland lag die Prognose mit Wetterdaten um etwa 28 bis 35 Prozent weniger daneben als die reine Fortschreibung alter Preise."
+        "en": "The plan is only as good as the price you really pay. For exchange prices in Germany, the forecast with weather data had about 28 to 35 percent smaller errors for later days than simply continuing past prices.",
+        "de": "Der Plan ist nur so gut wie der Preis, den du wirklich zahlst. Bei Börsenpreisen in Deutschland waren die Fehler der Prognose mit Wetterdaten für spätere Tage etwa 28 bis 35 Prozent kleiner als beim bloßen Fortschreiben alter Preise."
       },
       "source": "src/akkudoktoreos/prediction/elecpriceresidualload.py:11",
       "sure": "high"
     },
     "pitfall": {
-      "en": "Exchange prices do not contain grid fees, taxes and VAT. Add these under the grid fees, otherwise the plan thinks grid power is far too cheap.",
-      "de": "Börsenpreise enthalten weder Netzentgelte noch Steuern und Mehrwertsteuer. Trage sie bei den Netzentgelten ein, sonst hält der Plan Netzstrom für viel zu billig."
+      "en": "Exchange prices do not contain grid fees, taxes and VAT. Enter them under “Grid fees and taxes”, otherwise the plan treats grid power as far too cheap.",
+      "de": "Börsenpreise enthalten weder Netzentgelte noch Steuern. Trage sie unter „Netzentgelte und Steuern“ ein, sonst hält der Plan Netzstrom für viel zu billig."
     }
   },
   "elecprice/akkudoktor": {
@@ -147,8 +147,8 @@
   },
   "elecprice/elecpricefixed/elecprice_marketprice_amt_kwh/windows": {
     "label": {
-      "en": "Periods and values",
-      "de": "Zeiträume und Werte"
+      "en": "Periods of the price",
+      "de": "Zeiträume für den Preis"
     },
     "help": {
       "en": "Which value applies at which time of day. One period from 00:00 to 00:00 covers the whole day.",
@@ -160,7 +160,8 @@
     "pitfall": {
       "en": "Times without a period count as free electricity. Make sure that the periods cover the whole day.",
       "de": "Zeiten ohne Zeitraum gelten als kostenloser Strom. Achte darauf, dass die Zeiträume den ganzen Tag abdecken."
-    }
+    },
+    "needed": true
   },
   "elecprice/elecpricefixed/elecprice_marketprice_amt_kwh/windows/*": {
     "label": {
@@ -192,15 +193,15 @@
       "de": "Dauer"
     },
     "help": {
-      "en": "How long the period lasts, as an alternative to the end time. If both are set, the later end counts.",
-      "de": "Wie lange der Zeitraum dauert, als Alternative zur Endzeit. Ist beides angegeben, zählt das spätere Ende."
+      "en": "How long the period lasts, instead of an end time. If both are set, the later end counts.",
+      "de": "Wie lange der Zeitraum dauert, anstelle einer Endzeit. Ist beides angegeben, zählt das spätere Ende."
     },
     "level": "expert",
     "input": "duration",
     "default": 0,
     "pitfall": {
-      "en": "On the day the clocks go back, periods given by their length leave an hour without a value.",
-      "de": "Am Tag der Umstellung auf Winterzeit bleibt bei Zeiträumen mit Dauer eine Stunde ohne Wert."
+      "en": "On the day the clocks go back, a period with a length instead of an end time leaves one hour without a value.",
+      "de": "Am Tag der Umstellung auf Winterzeit bleibt eine Stunde ohne Wert, wenn du statt der Endzeit eine Dauer angibst."
     }
   },
   "elecprice/elecpricefixed/elecprice_marketprice_amt_kwh/windows/*/end_time": {
@@ -209,7 +210,7 @@
       "de": "Bis"
     },
     "help": {
-      "en": "Local time at which the value stops to apply. 00:00 means midnight at the end of the day.",
+      "en": "Local time at which the value stops applying. 00:00 means midnight at the end of the day.",
       "de": "Uhrzeit, bis zu der der Wert gilt (Ortszeit). 00:00 bedeutet Mitternacht am Ende des Tages."
     },
     "level": "basic",
@@ -222,7 +223,7 @@
         "de": "Immer die Endzeit angeben und die Dauer leer lassen."
       },
       "why": {
-        "en": "An end time stays right on the days when the clocks change, a length does not.",
+        "en": "An end time is still right on the days when the clocks change, a length is not.",
         "de": "Eine Endzeit stimmt auch an den Tagen der Zeitumstellung, eine Dauer nicht."
       },
       "source": "src/akkudoktoreos/prediction/elecpricefixed.py:121",
@@ -333,8 +334,8 @@
       "de": "Nur in diesem Monat"
     },
     "help": {
-      "en": "Limits the period to one month, for example for seasonal grid fees. Empty means the whole year.",
-      "de": "Beschränkt den Zeitraum auf einen Monat, zum Beispiel bei Netzentgelten je nach Jahreszeit. Leer bedeutet das ganze Jahr."
+      "en": "Limits the period to one month, for example if your price depends on the season. Empty means the whole year.",
+      "de": "Beschränkt den Zeitraum auf einen Monat, zum Beispiel wenn dein Preis von der Jahreszeit abhängt. Leer bedeutet das ganze Jahr."
     },
     "level": "advanced",
     "input": "select",
@@ -509,19 +510,19 @@
   },
   "elecprice/elecpricefixed/elecprice_marketprice_amt_kwh/windows/*/value": {
     "label": {
-      "en": "Price",
-      "de": "Preis"
+      "en": "Price per kilowatt-hour",
+      "de": "Preis pro Kilowattstunde"
     },
     "help": {
-      "en": "The full price per kilowatt-hour from your contract, including taxes and fees, without the monthly base fee.",
-      "de": "Der volle Preis pro Kilowattstunde aus deinem Vertrag, mit Steuern und Abgaben, ohne die monatliche Grundgebühr."
+      "en": "The full price from your contract, including taxes and fees, without the monthly base fee.",
+      "de": "Der volle Preis aus deinem Vertrag, mit Steuern und Entgelten, ohne die monatliche Grundgebühr."
     },
     "level": "basic",
     "input": "price",
     "default": null,
     "pitfall": {
-      "en": "If grid fees are also set separately, they are added on top. Enter the full price here and leave the grid fees off.",
-      "de": "Sind zusätzlich Netzentgelte eingestellt, kommen sie obendrauf. Trage hier den vollen Preis ein und lass die Netzentgelte aus."
+      "en": "If grid fees are also set, they are added on top. Enter the full price here and leave the grid fees empty.",
+      "de": "Sind zusätzlich Netzentgelte eingestellt, kommen sie obendrauf. Trage hier den vollen Preis ein und lass die Netzentgelte leer."
     }
   },
   "elecprice/elecpriceimport": {
@@ -530,15 +531,15 @@
       "de": "Eigene Preisdaten"
     },
     "help": {
-      "en": "For homes whose own system calculates electricity prices. The values come from a file, from the text below or through the programming interface.",
-      "de": "Für Haushalte, deren eigenes System Strompreise berechnet. Die Werte kommen aus einer Datei, aus dem Text unten oder über die Programmierschnittstelle."
+      "en": "For homes whose own system delivers the electricity prices. The values come from a file, from the text below or through the programming interface.",
+      "de": "Für Haushalte, deren eigenes System die Strompreise liefert. Die Werte kommen aus einer Datei, aus dem Text unten oder über die Programmierschnittstelle."
     },
     "level": "expert"
   },
   "elecprice/elecpriceimport/import_file_path": {
     "label": {
-      "en": "File with the values",
-      "de": "Datei mit den Werten"
+      "en": "File with the electricity prices",
+      "de": "Datei mit den Strompreisen"
     },
     "help": {
       "en": "Full path of a file in JSON format on the computer that runs Wattwerk. It has to exist already and is read at every update.",
@@ -554,8 +555,8 @@
   },
   "elecprice/elecpriceimport/import_json": {
     "label": {
-      "en": "Values as text",
-      "de": "Werte als Text"
+      "en": "Electricity prices as text",
+      "de": "Strompreise als Text"
     },
     "help": {
       "en": "The prices as a list in JSON format, one value per hour, in your currency per watt-hour. 30 cents per kilowatt-hour are 0.0003.",
@@ -565,8 +566,8 @@
     "input": "json",
     "default": null,
     "pitfall": {
-      "en": "The grid fees set here are not added to imported prices. Import the full price.",
-      "de": "Die hier eingestellten Netzentgelte kommen zu importierten Preisen nicht hinzu. Importiere den vollen Preis."
+      "en": "Grid fees set in Wattwerk are not added to these prices. Enter the full price.",
+      "de": "In Wattwerk eingestellte Netzentgelte kommen zu diesen Preisen nicht hinzu. Trage den vollen Preis ein."
     }
   },
   "elecprice/energycharts": {
@@ -582,8 +583,8 @@
   },
   "elecprice/energycharts/bidding_zone": {
     "label": {
-      "en": "Price region",
-      "de": "Preisregion"
+      "en": "Price region for electricity",
+      "de": "Preisregion für den Strompreis"
     },
     "help": {
       "en": "The region of the power exchange in which you live. Each region has its own price.",
@@ -765,8 +766,8 @@
     },
     "default": "DE-LU",
     "pitfall": {
-      "en": "A home outside Germany and Luxembourg gets wrong prices if the region stays at the default.",
-      "de": "Ein Haushalt außerhalb von Deutschland und Luxemburg bekommt falsche Preise, wenn die Voreinstellung bleibt."
+      "en": "Outside Germany and Luxembourg you get wrong prices if you leave the default.",
+      "de": "Außerhalb von Deutschland und Luxemburg bekommst du falsche Preise, wenn du die Voreinstellung lässt."
     }
   },
   "elecprice/smard": {
@@ -782,8 +783,8 @@
   },
   "elecprice/smard/filter_id": {
     "label": {
-      "en": "Data series",
-      "de": "Datenreihe"
+      "en": "SMARD data series",
+      "de": "Datenreihe bei SMARD"
     },
     "help": {
       "en": "The number of the price series at SMARD. Leave the default, it is the exchange price for Germany and Luxembourg.",
@@ -817,12 +818,12 @@
   },
   "elecprice/smard/region": {
     "label": {
-      "en": "Market region",
-      "de": "Marktgebiet"
+      "en": "SMARD price region",
+      "de": "Preisregion bei SMARD"
     },
     "help": {
-      "en": "The market region at SMARD. Leave the default.",
-      "de": "Das Marktgebiet bei SMARD. Lass die Voreinstellung stehen."
+      "en": "The region of the power exchange at SMARD. Leave the default.",
+      "de": "Die Region der Strombörse bei SMARD. Lass die Voreinstellung stehen."
     },
     "level": "expert",
     "input": "select",
@@ -843,8 +844,8 @@
           "de": "Deutschland und Luxemburg"
         },
         "help": {
-          "en": "Another name for the same market region.",
-          "de": "Eine andere Bezeichnung für dasselbe Marktgebiet."
+          "en": "Another name for the same price region.",
+          "de": "Eine andere Bezeichnung für dieselbe Preisregion."
         }
       }
     },
@@ -853,8 +854,8 @@
       "value": "DE",
       "when": null,
       "why": {
-        "en": "The default fits. The price forecast with weather data works only with these two values.",
-        "de": "Die Voreinstellung passt. Die Preisprognose mit Wetterdaten arbeitet nur mit diesen beiden Werten."
+        "en": "The default fits. “Exchange price with weather forecast” works only with these two values.",
+        "de": "Die Voreinstellung passt. „Börsenpreis mit Wetterprognose“ arbeitet nur mit diesen beiden Werten."
       },
       "source": "src/akkudoktoreos/prediction/elecpriceresidualload.py:69",
       "sure": "high"
@@ -873,25 +874,26 @@
   },
   "elecprice/tibber/access_token": {
     "label": {
-      "en": "Access key",
-      "de": "Zugangsschlüssel"
+      "en": "Tibber access key",
+      "de": "Zugangsschlüssel für Tibber"
     },
     "help": {
-      "en": "You create it at developer.tibber.com with your Tibber account. The Tibber feed-in tariff uses the same key.",
-      "de": "Du erstellst ihn mit deinem Konto auf developer.tibber.com. Der Einspeisetarif von Tibber nutzt denselben Schlüssel."
+      "en": "You create it at developer.tibber.com with your Tibber account. The feed-in payment from Tibber uses the same key.",
+      "de": "Du erstellst ihn mit deinem Konto auf developer.tibber.com. Die Einspeisevergütung von Tibber nutzt denselben Schlüssel."
     },
     "level": "basic",
     "input": "secret",
-    "default": null
+    "default": null,
+    "needed": true
   },
   "elecprice/tibber/home_id": {
     "label": {
-      "en": "Home at Tibber",
-      "de": "Haus bei Tibber"
+      "en": "Your home at Tibber",
+      "de": "Dein Zuhause bei Tibber"
     },
     "help": {
       "en": "Only needed if your Tibber account has several homes. Empty means the first home with a contract.",
-      "de": "Nur nötig, wenn dein Konto bei Tibber mehrere Häuser hat. Leer bedeutet das erste Haus mit Vertrag."
+      "de": "Nur nötig, wenn dein Konto bei Tibber mehrere Wohnungen oder Häuser hat. Leer bedeutet das erste mit Vertrag."
     },
     "level": "advanced",
     "input": "text",
@@ -899,12 +901,12 @@
     "recommended": {
       "value": null,
       "when": {
-        "en": "Leave empty with one home.",
-        "de": "Bei einem Haus leer lassen."
+        "en": "Leave it empty if your account has only one home.",
+        "de": "Leer lassen, wenn dein Konto nur ein Zuhause hat."
       },
       "why": {
-        "en": "Most accounts have one home, then it is found automatically.",
-        "de": "Die meisten Konten haben ein Haus, dann wird es von selbst gefunden."
+        "en": "Most accounts have only one home, and Wattwerk then finds it by itself.",
+        "de": "Die meisten Konten haben nur ein Zuhause, das findet Wattwerk von selbst."
       },
       "source": "src/akkudoktoreos/prediction/elecpricetibber.py:274",
       "sure": "high"

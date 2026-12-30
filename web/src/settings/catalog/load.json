@@ -12,12 +12,12 @@
   },
   "load/provider": {
     "label": {
-      "en": "Source of the forecast",
-      "de": "Quelle der Prognose"
+      "en": "Source of the consumption forecast",
+      "de": "Quelle der Verbrauchsprognose"
     },
     "help": {
-      "en": "How your consumption is estimated. A typical household profile works everywhere, your own meters make it more accurate.",
-      "de": "Wie dein Verbrauch geschätzt wird. Ein typisches Haushaltsprofil geht immer, deine eigenen Zähler machen es genauer."
+      "en": "How your consumption is estimated. A typical household profile always works, your own meter makes it more accurate.",
+      "de": "Wie dein Verbrauch geschätzt wird. Ein typisches Haushaltsprofil geht immer, mit deinem eigenen Zähler wird es genauer."
     },
     "level": "basic",
     "input": "select",
@@ -38,7 +38,7 @@
           "de": "Typisches Haushaltsprofil"
         },
         "help": {
-          "en": "A built-in average course of consumption, scaled to your consumption per year. Right for the start and without a meter.",
+          "en": "A built-in average pattern of consumption, scaled to your consumption per year. Right for the start and without a meter.",
           "de": "Ein eingebauter durchschnittlicher Verbrauchsverlauf, umgerechnet auf deinen Jahresverbrauch. Passt für den Anfang und ohne Zähler."
         }
       },
@@ -67,12 +67,12 @@
     "recommended": {
       "value": null,
       "when": {
-        "en": "Adjusted profile if a consumption meter is connected, plain profile otherwise.",
-        "de": "Angepasstes Profil, wenn ein Verbrauchszähler verbunden ist, sonst das einfache Profil."
+        "en": "“Household profile with your meter” if a consumption meter is connected, otherwise “Typical household profile”.",
+        "de": "„Haushaltsprofil mit deinem Zähler“, wenn ein Verbrauchszähler verbunden ist, sonst „Typisches Haushaltsprofil“."
       },
       "why": {
-        "en": "The adjusted profile follows your real consumption of the last seven days, by hour and separately for workdays and weekends. Without meter readings it behaves like the plain profile.",
-        "de": "Das angepasste Profil folgt deinem echten Verbrauch der letzten sieben Tage, je Stunde und getrennt nach Werktagen und Wochenende. Ohne Zählerstände verhält es sich wie das einfache Profil."
+        "en": "With your meter, the profile follows your real consumption of the last seven days, for each hour and separately for workdays and weekends. Without readings it works like the typical profile.",
+        "de": "Mit deinem Zähler folgt das Profil deinem echten Verbrauch der letzten sieben Tage, für jede Stunde und getrennt nach Werktagen und Wochenende. Ohne Zählerstände arbeitet es wie das typische Profil."
       },
       "source": "src/akkudoktoreos/prediction/loadakkudoktor.py:160",
       "sure": "high"
@@ -84,19 +84,19 @@
       "de": "Haushaltsprofil"
     },
     "help": {
-      "en": "A built-in typical course of consumption over the day and year, scaled to your home.",
+      "en": "A built-in typical pattern of consumption over the day and year, scaled to your home.",
       "de": "Ein eingebauter typischer Verlauf des Verbrauchs über Tag und Jahr, angepasst an deinen Haushalt."
     },
     "level": "basic"
   },
   "load/loadakkudoktor/loadakkudoktor_year_energy_kwh": {
     "label": {
-      "en": "Consumption per year",
-      "de": "Verbrauch pro Jahr"
+      "en": "Electricity consumption per year",
+      "de": "Stromverbrauch pro Jahr"
     },
     "help": {
-      "en": "The electricity your home uses in a year, in kilowatt-hours. You find it on your annual bill; add the solar power you use yourself, and leave out the car and heat pump if they are planned separately.",
-      "de": "Der Strom, den dein Haushalt im Jahr braucht, in Kilowattstunden. Er steht auf der Jahresabrechnung. Rechne selbst genutzten Solarstrom dazu und lass Auto und Wärmepumpe weg, wenn sie eigens geplant werden."
+      "en": "The electricity your home uses in a year, in kilowatt-hours. You find it on your annual bill. Add the solar power you use yourself, and leave out the car and heat pump if you enter them separately.",
+      "de": "Der Strom, den dein Haushalt im Jahr braucht, in Kilowattstunden. Er steht auf der Jahresabrechnung. Rechne selbst genutzten Solarstrom dazu und lass Auto und Wärmepumpe weg, wenn du sie getrennt einträgst."
     },
     "level": "basic",
     "input": "number",
@@ -104,7 +104,8 @@
     "pitfall": {
       "en": "Without this value there is no consumption forecast and no plan. With solar panels, the bill shows only what came from the grid, which is too little.",
       "de": "Ohne diesen Wert gibt es keine Verbrauchsprognose und keinen Plan. Mit Solaranlage zeigt die Rechnung nur den Strom aus dem Netz, das ist zu wenig."
-    }
+    },
+    "needed": true
   },
   "load/loadimport": {
     "label": {
@@ -112,15 +113,15 @@
       "de": "Eigene Verbrauchsdaten"
     },
     "help": {
-      "en": "For homes whose own system calculates a consumption forecast. The values come from a file, from the text below or through the programming interface.",
-      "de": "Für Haushalte, deren eigenes System eine Verbrauchsprognose berechnet. Die Werte kommen aus einer Datei, aus dem Text unten oder über die Programmierschnittstelle."
+      "en": "For homes whose own system calculates the consumption forecast. The values come from a file, from the text below or through the programming interface.",
+      "de": "Für Haushalte, deren eigenes System die Verbrauchsprognose berechnet. Die Werte kommen aus einer Datei, aus dem Text unten oder über die Programmierschnittstelle."
     },
     "level": "expert"
   },
   "load/loadimport/import_file_path": {
     "label": {
-      "en": "File with the values",
-      "de": "Datei mit den Werten"
+      "en": "File with the consumption forecast",
+      "de": "Datei mit der Verbrauchsprognose"
     },
     "help": {
       "en": "Full path of a file in JSON format on the computer that runs Wattwerk. It has to exist already and is read at every update.",
@@ -136,8 +137,8 @@
   },
   "load/loadimport/import_json": {
     "label": {
-      "en": "Values as text",
-      "de": "Werte als Text"
+      "en": "Consumption forecast as text",
+      "de": "Verbrauchsprognose als Text"
     },
     "help": {
       "en": "The expected consumption as a list in JSON format, one value per hour, in watts.",
@@ -160,8 +161,8 @@
   },
   "load/vrm/token": {
     "label": {
-      "en": "Access key",
-      "de": "Zugangsschlüssel"
+      "en": "Victron VRM access key",
+      "de": "Zugangsschlüssel für Victron VRM"
     },
     "help": {
       "en": "You create it in the VRM portal under Preferences. Solar and consumption forecast each have their own field for it.",
@@ -173,12 +174,13 @@
     "pitfall": {
       "en": "The default is only an example and does not work.",
       "de": "Die Voreinstellung ist nur ein Beispiel und funktioniert nicht."
-    }
+    },
+    "needed": true
   },
   "load/vrm/site_id": {
     "label": {
-      "en": "Installation number",
-      "de": "Nummer der Anlage"
+      "en": "Installation number at Victron VRM",
+      "de": "Anlagennummer bei Victron VRM"
     },
     "help": {
       "en": "The number in the address of your installation page in the VRM portal.",
@@ -190,7 +192,8 @@
     "pitfall": {
       "en": "The default is only an example and does not work.",
       "de": "Die Voreinstellung ist nur ein Beispiel und funktioniert nicht."
-    }
+    },
+    "needed": true
   },
   "load/providers": {
     "internal": true

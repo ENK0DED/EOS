@@ -16,7 +16,7 @@
       "de": "Länge eines Planschritts"
     },
     "help": {
-      "en": "The plan is divided into steps of this length, and a device keeps its task during one step. Choose quarter hours if your electricity price changes every quarter hour.",
+      "en": "The plan is divided into steps of this length, and a device keeps its task during one step. Choose quarter-hours if your electricity price changes every 15 minutes.",
       "de": "Der Plan ist in Schritte dieser Länge geteilt, und ein Gerät behält seine Aufgabe für einen Schritt. Nimm Viertelstunden, wenn sich dein Strompreis alle 15 Minuten ändert."
     },
     "level": "basic",
@@ -24,11 +24,11 @@
     "options": {
       "900": {
         "label": {
-          "en": "Quarter hour",
+          "en": "Quarter-hour",
           "de": "Viertelstunde"
         },
         "help": {
-          "en": "Finer plan that uses cheap quarter hours. Takes more computing time.",
+          "en": "Finer plan that uses cheap quarter-hours. Takes more computing time.",
           "de": "Feinerer Plan, der günstige Viertelstunden nutzt. Braucht mehr Rechenzeit."
         }
       },
@@ -47,12 +47,12 @@
     "recommended": {
       "value": 900,
       "when": {
-        "en": "with prices that change during the day",
-        "de": "bei Preisen, die sich im Laufe des Tages ändern"
+        "en": "If your price changes during the day.",
+        "de": "Wenn sich dein Preis im Laufe des Tages ändert."
       },
       "why": {
-        "en": "Day-ahead and Tibber prices come in quarter hours. In the project's measurement a full plan with battery and car took under ten seconds.",
-        "de": "Börsen- und Tibber-Preise gelten je Viertelstunde. In der Messung des Projekts dauerte ein ganzer Plan mit Speicher und Auto unter zehn Sekunden."
+        "en": "Exchange prices and Tibber prices change every quarter-hour. In a measurement by the project, a full plan with battery and car took less than ten seconds.",
+        "de": "Börsenpreise und Preise von Tibber ändern sich jede Viertelstunde. In einer Messung des Projekts dauerte ein ganzer Plan mit Speicher und Auto weniger als zehn Sekunden."
       },
       "source": "CHANGELOG.md:485-505",
       "sure": "medium"
@@ -64,12 +64,12 @@
   },
   "optimization/horizon_hours": {
     "label": {
-      "en": "Plan this far ahead",
-      "de": "So weit vorausplanen"
+      "en": "Planning period",
+      "de": "Planungszeitraum"
     },
     "help": {
-      "en": "For this time your devices get tasks. The forecasts must reach at least this far, otherwise there is no plan.",
-      "de": "Für diesen Zeitraum bekommen deine Geräte Aufgaben. Die Prognosen müssen mindestens so weit reichen, sonst gibt es keinen Plan."
+      "en": "How far ahead your devices get tasks. The forecasts must reach at least this far, otherwise there is no plan.",
+      "de": "Für wie lange im Voraus deine Geräte Aufgaben bekommen. Die Prognosen müssen mindestens so weit reichen, sonst gibt es keinen Plan."
     },
     "level": "advanced",
     "input": "duration:h",
@@ -91,12 +91,12 @@
   },
   "optimization/tail_horizon_hours": {
     "label": {
-      "en": "Look further ahead",
-      "de": "Weiter vorausschauen"
+      "en": "Outlook beyond the plan",
+      "de": "Ausblick über den Plan hinaus"
     },
     "help": {
-      "en": "After the planned time Wattwerk looks at the forecasts for this much longer, so that it knows whether it pays to keep energy in the battery. Devices get no tasks for this time.",
-      "de": "Nach dem geplanten Zeitraum schaut Wattwerk noch so lange in die Prognosen, um zu erkennen, ob es sich lohnt, Energie im Speicher zu behalten. Für diese Zeit bekommen Geräte keine Aufgaben."
+      "en": "After the planning period, Wattwerk looks at the forecasts for this much longer to see whether it pays to keep energy in the battery. Devices get no tasks for this time.",
+      "de": "Nach dem Planungszeitraum schaut Wattwerk noch so lange in die Prognosen, um zu erkennen, ob es sich lohnt, Energie im Speicher zu behalten. Für diese Zeit bekommen Geräte keine Aufgaben."
     },
     "level": "expert",
     "input": "duration:h",
@@ -118,8 +118,8 @@
       "de": "Höchstalter des Ladestands"
     },
     "help": {
-      "en": "A measured charge level older than this is ignored. Raise it if your battery or car reports only now and then.",
-      "de": "Ein gemessener Ladestand, der älter ist, wird nicht mehr verwendet. Erhöhe den Wert, wenn dein Speicher oder Auto den Stand nur ab und zu meldet."
+      "en": "A measured charge level older than this is ignored. Raise it if your battery or car reports its charge level only now and then.",
+      "de": "Ein gemessener Ladestand, der älter ist, wird nicht mehr verwendet. Erhöhe den Wert, wenn dein Speicher oder Auto den Ladestand nur ab und zu meldet."
     },
     "level": "advanced",
     "input": "duration:s",
@@ -127,8 +127,8 @@
     "recommended": {
       "value": 900,
       "when": {
-        "en": "more than twice the pause between two plans",
-        "de": "mehr als das Doppelte der Pause zwischen zwei Plänen"
+        "en": "More than twice the time between two plans.",
+        "de": "Mehr als das Doppelte der Zeit zwischen zwei Plänen."
       },
       "why": {
         "en": "Long enough that one failed reading does no harm when planning every five minutes.",
@@ -170,7 +170,7 @@
           "de": "Fester Preis"
         },
         "help": {
-          "en": "Every remaining kilowatt hour counts with the price you enter.",
+          "en": "Every remaining kilowatt-hour counts with the price you enter.",
           "de": "Jede übrige Kilowattstunde zählt mit dem Preis, den du einträgst."
         }
       }
@@ -193,8 +193,8 @@
       "de": "Preis für die Restladung"
     },
     "help": {
-      "en": "What a kilowatt hour left in the battery at the end of the plan is worth to you. Only counts if you chose the fixed price above.",
-      "de": "Was dir eine Kilowattstunde wert ist, die am Ende des Plans noch im Speicher ist. Zählt nur, wenn du den festen Preis gewählt hast."
+      "en": "What a kilowatt-hour left in the battery at the end of the plan is worth to you. Only counts if you chose “Fixed price” for the value of the remaining charge.",
+      "de": "Was dir eine Kilowattstunde wert ist, die am Ende des Plans noch im Speicher ist. Zählt nur, wenn du beim Wert der Restladung „Fester Preis“ gewählt hast."
     },
     "level": "expert",
     "input": "price",
@@ -206,8 +206,8 @@
   },
   "optimization/terminal_value_window_hours": {
     "label": {
-      "en": "Period for the remaining charge",
-      "de": "Zeitraum für die Restladung"
+      "en": "Forecast period for remaining charge",
+      "de": "Prognosezeitraum für die Restladung"
     },
     "help": {
       "en": "From how many of the last forecast hours Wattwerk works out the value of the remaining charge. Only counts if the value comes from the forecasts.",
@@ -229,12 +229,12 @@
   },
   "optimization/penalties": {
     "label": {
-      "en": "What matters most",
-      "de": "Was wichtig ist"
+      "en": "Importance of your goals",
+      "de": "Wichtigkeit deiner Ziele"
     },
     "help": {
-      "en": "How strongly the plan holds on to your goals when missing them would save money. Higher means more important, 0 means it does not matter.",
-      "de": "Wie fest der Plan an deinen Zielen hält, wenn es billiger wäre, sie zu verfehlen. Höher heißt wichtiger, 0 heißt egal."
+      "en": "How firmly the plan sticks to your goals when missing them would be cheaper. Higher means more important, 0 means it does not matter.",
+      "de": "Wie fest der Plan an deinen Zielen festhält, wenn es billiger wäre, sie zu verfehlen. Höher heißt wichtiger, 0 heißt egal."
     },
     "level": "expert",
     "input": "map",
@@ -247,8 +247,8 @@
   },
   "optimization/penalties/*": {
     "label": {
-      "en": "Importance",
-      "de": "Gewicht"
+      "en": "Importance of this goal",
+      "de": "Wichtigkeit dieses Ziels"
     },
     "help": {
       "en": "How important this goal is compared with saving money. The presets make sure that your goals are met whenever possible.",
@@ -301,12 +301,12 @@
     "recommended": {
       "value": null,
       "when": {
-        "en": "the preset of each goal",
-        "de": "die Voreinstellung des jeweiligen Ziels"
+        "en": "Keep the preset of each goal.",
+        "de": "Behalte die Voreinstellung des jeweiligen Ziels."
       },
       "why": {
-        "en": "Keep the presets: 10 for the three goals and 1 for grid charging. No measurement supports other values.",
-        "de": "Behalte die Voreinstellungen: 10 bei den drei Zielen und 1 beim Netzladen. Für andere Werte gibt es keinen Beleg."
+        "en": "The presets are 10 for the three goals and 1 for grid charging. No measurement supports other values.",
+        "de": "Voreingestellt sind 10 bei den drei Zielen und 1 beim Netzladen. Für andere Werte gibt es keinen Beleg."
       },
       "source": "src/akkudoktoreos/optimization/optimization.py:26",
       "sure": "medium"
@@ -325,11 +325,11 @@
   },
   "optimization/search/effort": {
     "label": {
-      "en": "Thoroughness",
-      "de": "Gründlichkeit"
+      "en": "Thoroughness of planning",
+      "de": "Gründlichkeit der Planung"
     },
     "help": {
-      "en": "More effort finds slightly better plans but takes longer. Choose low if your computer cannot keep up.",
+      "en": "More effort finds slightly better plans but takes longer. Choose “Low” if your computer cannot keep up.",
       "de": "Mehr Aufwand findet etwas bessere Pläne, dauert aber länger. Wähle „Gering“, wenn dein Rechner nicht hinterherkommt."
     },
     "level": "expert",
@@ -371,8 +371,8 @@
       "value": "NORMAL",
       "when": null,
       "why": {
-        "en": "This is the measured default. High is rarely better by more than a percent.",
-        "de": "Das ist der gemessene Standard. „Hoch“ ist selten mehr als ein Prozent besser."
+        "en": "This was the best balance in measurements. “High” is rarely more than one percent better.",
+        "de": "Das war in Messungen der beste Mittelweg. „Hoch“ ist selten mehr als ein Prozent besser."
       },
       "source": "src/akkudoktoreos/optimization/searchsettings.py:16",
       "sure": "high"
@@ -381,7 +381,7 @@
   "optimization/search/time_budget_seconds": {
     "label": {
       "en": "Time limit for planning",
-      "de": "Zeitlimit für die Planung"
+      "de": "Zeitgrenze für die Planung"
     },
     "help": {
       "en": "After this time Wattwerk stops searching and takes the best plan so far. Leave it empty unless your computer is so slow that plans come too late.",
@@ -395,7 +395,7 @@
       "when": null,
       "why": {
         "en": "Normal plans finish in seconds, so no limit is needed.",
-        "de": "Pläne sind normalerweise in Sekunden fertig, ein Limit ist nicht nötig."
+        "de": "Pläne sind normalerweise in Sekunden fertig, eine Grenze ist nicht nötig."
       },
       "source": "CHANGELOG.md:485-497",
       "sure": "medium"
@@ -426,7 +426,7 @@
       "numpy": {
         "label": {
           "en": "Uses less memory",
-          "de": "Braucht weniger Speicher"
+          "de": "Braucht weniger Arbeitsspeicher"
         },
         "help": {
           "en": "Saves about 35 MB of memory in the original EOS and takes slightly longer.",

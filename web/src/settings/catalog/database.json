@@ -55,17 +55,17 @@
       "sure": "high"
     },
     "pitfall": {
-      "en": "Nothing is switched on by default. If you change the choice later, existing history is not copied.",
-      "de": "Voreingestellt ist keine Datenbank. Wenn du die Wahl später änderst, wird vorhandener Verlauf nicht übernommen."
+      "en": "By default no database is used. If you change the choice later, the existing history is not copied.",
+      "de": "Voreingestellt ist keine Datenbank. Wenn du die Wahl später änderst, wird der vorhandene Verlauf nicht übernommen."
     }
   },
   "database/keep_duration_h": {
     "label": {
-      "en": "Delete history after",
-      "de": "Verlauf löschen nach"
+      "en": "Storage time of the history",
+      "de": "Aufbewahrungsdauer des Verlaufs"
     },
     "help": {
-      "en": "Older data is deleted for good. Leave it empty to keep everything, and set a limit only if storage gets short.",
+      "en": "Data older than this is deleted for good. Leave it empty to keep everything, and set a limit only if storage space gets short.",
       "de": "Ältere Daten werden endgültig gelöscht. Leer heißt, alles bleibt. Setze eine Grenze nur, wenn der Speicherplatz knapp wird."
     },
     "level": "advanced",
@@ -88,12 +88,12 @@
   },
   "database/autosave_interval_sec": {
     "label": {
-      "en": "Save history every",
-      "de": "Verlauf sichern alle"
+      "en": "Saving of the history",
+      "de": "Sichern des Verlaufs"
     },
     "help": {
-      "en": "A power cut loses at most the data of this time. Longer pauses write less to an SD card.",
-      "de": "Bei einem Stromausfall gehen höchstens die Daten dieser Zeit verloren. Längere Pausen schonen eine SD-Karte."
+      "en": "How often new data is written to the database. A power cut loses at most the data of this time; a longer time writes less to an SD card.",
+      "de": "Wie oft neue Daten in die Datenbank geschrieben werden. Bei einem Stromausfall gehen höchstens die Daten dieser Zeit verloren, eine längere Zeit schont eine SD-Karte."
     },
     "level": "expert",
     "input": "duration:s",
@@ -115,8 +115,8 @@
   },
   "database/compaction_interval_sec": {
     "label": {
-      "en": "Tidy up every",
-      "de": "Aufräumen alle"
+      "en": "Cleanup of the history",
+      "de": "Aufräumen des Verlaufs"
     },
     "help": {
       "en": "How often old forecasts are summarized and expired data deleted. Measurements and prices are not summarized.",
@@ -136,14 +136,14 @@
       "sure": "high"
     },
     "pitfall": {
-      "en": "If you leave it empty, old data is not deleted either, even if you set a limit.",
-      "de": "Bleibt das Feld leer, werden alte Daten auch dann nicht gelöscht, wenn du eine Grenze gesetzt hast."
+      "en": "If you leave it empty, old data is not deleted either, even if you set a storage time.",
+      "de": "Bleibt das Feld leer, werden alte Daten auch dann nicht gelöscht, wenn du eine Aufbewahrungsdauer gesetzt hast."
     }
   },
   "database/initial_load_window_h": {
     "label": {
       "en": "History loaded at start",
-      "de": "Verlauf beim Start laden"
+      "de": "Beim Start geladener Verlauf"
     },
     "help": {
       "en": "How much recent history is loaded into memory when Wattwerk starts. Older data is fetched when needed, so nothing is missing.",
@@ -165,8 +165,8 @@
   },
   "database/compression_level": {
     "label": {
-      "en": "Compression",
-      "de": "Komprimierung"
+      "en": "Compression of the history",
+      "de": "Komprimierung des Verlaufs"
     },
     "help": {
       "en": "How tightly data is packed: 0 not at all, 9 as small as possible. Lower it only on a very weak computer.",
@@ -188,8 +188,8 @@
   },
   "database/batch_size": {
     "label": {
-      "en": "Records per step",
-      "de": "Datensätze je Schritt"
+      "en": "Database entries per step",
+      "de": "Datenbankeinträge je Schritt"
     },
     "help": {
       "en": "How many entries the database handles at once. A purely technical value, leave it as it is.",

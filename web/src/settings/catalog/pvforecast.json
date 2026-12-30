@@ -12,12 +12,12 @@
   },
   "pvforecast/provider": {
     "label": {
-      "en": "Source of the forecast",
-      "de": "Quelle der Prognose"
+      "en": "Source of the solar forecast",
+      "de": "Quelle der Solarprognose"
     },
     "help": {
-      "en": "How the solar forecast is made. Without solar panels, choose the last entry and use a forecast of zeros, because planning always needs a solar forecast.",
-      "de": "Wie die Solarprognose entsteht. Ohne Solaranlage wählst du den letzten Eintrag und nutzt eine Prognose aus Nullen, denn die Planung braucht immer eine Solarprognose."
+      "en": "How the solar forecast is made. Planning always needs one: without solar panels, choose “No solar panels or own data” and enter a forecast of zeros.",
+      "de": "Wie die Solarprognose entsteht. Die Planung braucht immer eine: Ohne Solaranlage wählst du „Keine Solaranlage oder eigene Daten“ und trägst eine Prognose aus Nullen ein."
     },
     "level": "basic",
     "input": "select",
@@ -38,8 +38,8 @@
           "de": "Aus dem Wetter berechnet, lernend"
         },
         "help": {
-          "en": "Like the calculated forecast, and it learns every day from the measured solar power and corrects the next two hours with it. Right if your inverter reports its current power all the time. Learns after about five days.",
-          "de": "Wie die berechnete Prognose, lernt aber jeden Tag aus der gemessenen Solarleistung und korrigiert damit auch die nächsten zwei Stunden. Passt, wenn dein Wechselrichter laufend seine aktuelle Leistung meldet. Lernt nach etwa fünf Tagen."
+          "en": "Like the calculated forecast, but it learns every day from the measured solar power and also corrects the next two hours with it. Right if your inverter reports its current power all the time. The correction starts after about five days.",
+          "de": "Wie die berechnete Prognose, lernt aber jeden Tag aus der gemessenen Solarleistung und korrigiert damit auch die nächsten zwei Stunden. Passt, wenn dein Wechselrichter laufend seine aktuelle Leistung meldet. Die Korrektur beginnt nach etwa fünf Tagen."
         }
       },
       "PVForecastHomeAssistant": {
@@ -64,11 +64,11 @@
       },
       "PVForecastPVNode": {
         "label": {
-          "en": "Pvnode",
-          "de": "Pvnode"
+          "en": "pvnode",
+          "de": "pvnode"
         },
         "help": {
-          "en": "A specialised forecast service with values every 15 minutes. Right if you want a professional forecast and have an account there.",
+          "en": "A specialized forecast service with values every 15 minutes. Right if you want a professional forecast and have an account there.",
           "de": "Ein spezialisierter Prognosedienst mit Werten alle 15 Minuten. Passt, wenn du eine professionelle Prognose möchtest und dort ein Konto hast."
         }
       },
@@ -78,7 +78,7 @@
           "de": "Solcast"
         },
         "help": {
-          "en": "A specialised forecast service for three days. Right if you already have your roof registered there. The free access allows only a few requests per day.",
+          "en": "A specialized forecast service for three days. Right if your roof is already registered there. The free access allows only a few requests per day.",
           "de": "Ein spezialisierter Prognosedienst für drei Tage. Passt, wenn dein Dach dort schon registriert ist. Der kostenlose Zugang erlaubt nur wenige Abfragen am Tag."
         }
       },
@@ -117,8 +117,8 @@
     "recommended": {
       "value": "PVForecastAkkudoktor",
       "when": {
-        "en": "With solar panels. Without: no solar panels or own data.",
-        "de": "Mit Solaranlage. Ohne: keine Solaranlage oder eigene Daten."
+        "en": "If you have solar panels. Without them, choose “No solar panels or own data”.",
+        "de": "Wenn du eine Solaranlage hast. Sonst wähle „Keine Solaranlage oder eigene Daten“."
       },
       "why": {
         "en": "Free, without an account, for any number of roof sides, and it can correct itself with one common solar meter.",
@@ -145,8 +145,8 @@
   },
   "pvforecast/akkudoktor/backend": {
     "label": {
-      "en": "Where it is calculated",
-      "de": "Wo gerechnet wird"
+      "en": "Where the forecast is calculated",
+      "de": "Wo die Prognose berechnet wird"
     },
     "help": {
       "en": "Calculate at home with the weather from Open-Meteo, or let the Akkudoktor server do it.",
@@ -190,8 +190,8 @@
   },
   "pvforecast/akkudoktor/resolution_minutes": {
     "label": {
-      "en": "Time steps",
-      "de": "Zeitschritte"
+      "en": "Time steps of the forecast",
+      "de": "Zeitschritte der Prognose"
     },
     "help": {
       "en": "How fine the forecast is. Quarter-hours fit the prices at the power exchange.",
@@ -235,8 +235,8 @@
   },
   "pvforecast/akkudoktor/forecast_days": {
     "label": {
-      "en": "Days ahead",
-      "de": "Tage im Voraus"
+      "en": "Weather days ahead",
+      "de": "Wettertage im Voraus"
     },
     "help": {
       "en": "How many days of weather are fetched. Empty means as many as the look-ahead needs.",
@@ -261,12 +261,12 @@
   },
   "pvforecast/akkudoktor/past_days": {
     "label": {
-      "en": "Days back",
-      "de": "Tage zurück"
+      "en": "Past weather days",
+      "de": "Vergangene Wettertage"
     },
     "help": {
-      "en": "How many past days of weather are fetched. Empty means as many as are kept.",
-      "de": "Für wie viele vergangene Tage das Wetter geholt wird. Leer bedeutet so viele, wie aufbewahrt werden."
+      "en": "How many past days of weather are fetched. Empty means as many as past forecasts are kept.",
+      "de": "Für wie viele vergangene Tage das Wetter geholt wird. Leer bedeutet so viele, wie vergangene Prognosen aufbewahrt werden."
     },
     "level": "expert",
     "input": "duration:days",
@@ -329,7 +329,7 @@
       },
       "ecmwf_ifs025": {
         "label": {
-          "en": "European weather centre",
+          "en": "European weather center",
           "de": "Europäisches Wetterzentrum"
         },
         "help": {
@@ -362,8 +362,8 @@
         "de": "In Europa. Sonst bei der automatischen Auswahl bleiben."
       },
       "why": {
-        "en": "The average of several models is the cheapest reliable way to a smaller error in solar radiation, and costs no extra requests. This is the combination given as an example.",
-        "de": "Der Durchschnitt mehrerer Modelle ist der einfachste zuverlässige Weg zu kleineren Fehlern bei der Sonnenstrahlung und kostet keine zusätzlichen Abfragen. Diese Kombination nennt der Code als Beispiel."
+        "en": "Averaging several models is the simplest reliable way to smaller errors in solar radiation, and it costs no extra requests. This combination is the example in the technical description.",
+        "de": "Der Durchschnitt mehrerer Modelle ist der einfachste zuverlässige Weg zu kleineren Fehlern bei der Sonnenstrahlung und kostet keine zusätzlichen Abfragen. Diese Kombination steht als Beispiel in der technischen Beschreibung."
       },
       "source": "src/akkudoktoreos/prediction/pvforecastakkudoktorlocal.py:287",
       "sure": "medium"
@@ -417,7 +417,7 @@
       },
       "ecmwf_ifs025": {
         "label": {
-          "en": "European weather centre",
+          "en": "European weather center",
           "de": "Europäisches Wetterzentrum"
         },
         "help": {
@@ -528,8 +528,8 @@
       "de": "Licht vom Boden"
     },
     "help": {
-      "en": "How much light the ground reflects onto the panels, as a share from 0 to 1. Only counts for groups of panels without a value of their own.",
-      "de": "Wie viel Licht der Boden auf die Module zurückwirft, als Anteil von 0 bis 1. Zählt nur für Modulflächen ohne eigenen Wert."
+      "en": "What percentage of the light the ground reflects onto the panels. Only counts for groups of panels without a value of their own.",
+      "de": "Wie viel Prozent des Lichts der Boden auf die Module zurückwirft. Zählt nur für Modulflächen ohne eigenen Wert."
     },
     "level": "expert",
     "input": "percent",
@@ -545,8 +545,8 @@
       "sure": "medium"
     },
     "pitfall": {
-      "en": "New groups of panels have a value of 0.2 of their own, so this setting has no effect until you clear it there.",
-      "de": "Neue Modulflächen haben mit 0,2 einen eigenen Wert, daher wirkt diese Einstellung erst, wenn du ihn dort leerst."
+      "en": "New groups of panels start with a value of their own, 20 percent. This setting has an effect only after you clear it there.",
+      "de": "Neue Modulflächen haben schon einen eigenen Wert von 20 Prozent. Diese Einstellung wirkt erst, wenn du ihn dort löschst."
     }
   },
   "pvforecast/akkudoktor/inverter_efficiency": {
@@ -555,8 +555,8 @@
       "de": "Wirkungsgrad des Wechselrichters"
     },
     "help": {
-      "en": "Share of the solar power that remains after the inverter, from 0 to 1. The data sheet names it as European efficiency.",
-      "de": "Anteil des Solarstroms, der nach dem Wechselrichter übrig bleibt, von 0 bis 1. Im Datenblatt steht er als europäischer Wirkungsgrad."
+      "en": "How much of the solar power is left after the inverter. The data sheet calls it European efficiency.",
+      "de": "Wie viel vom Solarstrom nach dem Wechselrichter übrig bleibt. Im Datenblatt heißt der Wert europäischer Wirkungsgrad."
     },
     "level": "expert",
     "input": "percent",
@@ -624,8 +624,8 @@
   },
   "pvforecast/akkudoktor/shift_to_interval_start": {
     "label": {
-      "en": "Correct the time stamps",
-      "de": "Zeitangaben anpassen"
+      "en": "Align the weather times",
+      "de": "Wetterzeiten angleichen"
     },
     "help": {
       "en": "Open-Meteo names the end of each time step, Wattwerk the start. Leave it on, otherwise the solar curve comes one step too late.",
@@ -638,8 +638,8 @@
       "value": true,
       "when": null,
       "why": {
-        "en": "Off is only meant for comparing with other services.",
-        "de": "Aus ist nur für Vergleiche mit anderen Diensten gedacht."
+        "en": "Switching it off is only meant for comparing with other services.",
+        "de": "Ausschalten ist nur für Vergleiche mit anderen Diensten gedacht."
       },
       "source": "src/akkudoktoreos/prediction/pvforecastakkudoktorlocal.py:347",
       "sure": "high"
@@ -677,8 +677,8 @@
   },
   "pvforecast/akkudoktor/calibration_days": {
     "label": {
-      "en": "Compare the last",
-      "de": "Vergleich über die letzten"
+      "en": "Comparison period of the correction",
+      "de": "Vergleichszeitraum der Korrektur"
     },
     "help": {
       "en": "Over how many days the forecast is compared with your meter. Shorter follows changes faster, longer is calmer.",
@@ -700,8 +700,8 @@
   },
   "pvforecast/akkudoktor/calibration_reference_days": {
     "label": {
-      "en": "Search for normal days in",
-      "de": "Normale Tage suchen in"
+      "en": "Search period for normal days",
+      "de": "Suchzeitraum für normale Tage"
     },
     "help": {
       "en": "How far back normal days are searched, so that failures of the system can be told apart from bad weather.",
@@ -746,12 +746,12 @@
   },
   "pvforecast/akkudoktor/calibration_outage_threshold": {
     "label": {
-      "en": "A day counts as failure below",
-      "de": "Als Ausfall zählt ein Tag unter"
+      "en": "Limit for a failure day",
+      "de": "Grenze für einen Ausfalltag"
     },
     "help": {
-      "en": "Share of the normal output below which a day is left out, from 0 to 1.",
-      "de": "Anteil des normalen Ertrags, unter dem ein Tag ausgelassen wird, von 0 bis 1."
+      "en": "A day on which the panels produce less than this percentage of their normal output is left out.",
+      "de": "Ein Tag, an dem die Module weniger als diesen Prozentsatz ihres normalen Ertrags liefern, wird ausgelassen."
     },
     "level": "expert",
     "input": "percent",
@@ -760,8 +760,8 @@
       "value": 0.55,
       "when": null,
       "why": {
-        "en": "The default. Raise it only if days with a shut-down system still spoil the correction.",
-        "de": "Die Voreinstellung. Nur erhöhen, wenn Tage mit abgeregelter Anlage die Korrektur noch verfälschen."
+        "en": "The default. Raise it only if days with a throttled system still spoil the correction.",
+        "de": "Die Voreinstellung. Erhöhe den Wert nur, wenn Tage mit abgeregelter Anlage die Korrektur noch verfälschen."
       },
       "source": "src/akkudoktoreos/prediction/pvforecastakkudoktorlocal.py:400",
       "sure": "medium"
@@ -769,8 +769,8 @@
   },
   "pvforecast/akkudoktor/calibration_min_healthy_days": {
     "label": {
-      "en": "Normal days needed",
-      "de": "Nötige normale Tage"
+      "en": "Normal days needed for correction",
+      "de": "Nötige normale Tage zur Korrektur"
     },
     "help": {
       "en": "How many normal days are needed for a correction. If there are fewer, older normal days are added.",
@@ -783,8 +783,8 @@
       "value": 3,
       "when": null,
       "why": {
-        "en": "The default, a correction starts after a few days.",
-        "de": "Die Voreinstellung, die Korrektur beginnt nach wenigen Tagen."
+        "en": "The default. The correction starts after a few days.",
+        "de": "Die Voreinstellung. Die Korrektur beginnt nach wenigen Tagen."
       },
       "source": "src/akkudoktoreos/prediction/pvforecastakkudoktorlocal.py:412",
       "sure": "medium"
@@ -792,12 +792,12 @@
   },
   "pvforecast/akkudoktor/calibration_azimuth_bin_degrees": {
     "label": {
-      "en": "Width of sun directions",
-      "de": "Breite der Sonnenrichtungen"
+      "en": "Width of a sun direction",
+      "de": "Breite einer Sonnenrichtung"
     },
     "help": {
-      "en": "The correction is separate for each direction of the sun, so it finds a tree or chimney. This is the width of one direction in degrees; 0 uses a single correction for the whole day.",
-      "de": "Die Korrektur gilt je Himmelsrichtung der Sonne und findet so einen Baum oder Kamin. Das ist die Breite einer Richtung in Grad. Bei 0 gilt eine einzige Korrektur für den ganzen Tag."
+      "en": "The correction is separate for each direction of the sun, so it notices the shade of a tree or chimney. This sets how many degrees one direction covers; with 0, a single correction applies all day.",
+      "de": "Die Korrektur gilt für jede Himmelsrichtung der Sonne getrennt und bemerkt so den Schatten eines Baums oder Kamins. Hier steht, wie viele Grad eine Richtung umfasst. Bei 0 gilt eine einzige Korrektur für den ganzen Tag."
     },
     "level": "expert",
     "input": "number",
@@ -819,8 +819,8 @@
       "de": "Vorsicht bei der Korrektur"
     },
     "help": {
-      "en": "How much energy in kilowatt-hours a direction of the sun needs before it gets its own correction. Higher is more careful.",
-      "de": "Wie viel Energie in Kilowattstunden eine Sonnenrichtung braucht, bevor sie eine eigene Korrektur bekommt. Höher ist vorsichtiger."
+      "en": "How much energy in kilowatt-hours a direction of the sun needs before its own correction counts more than the common one. Higher is more careful.",
+      "de": "Wie viel Energie in Kilowattstunden eine Sonnenrichtung braucht, bevor ihre eigene Korrektur mehr zählt als die gemeinsame. Höher ist vorsichtiger."
     },
     "level": "expert",
     "input": "number",
@@ -829,8 +829,8 @@
       "value": 5,
       "when": null,
       "why": {
-        "en": "The default. A very small system, such as a balcony, reaches it slowly and may use less.",
-        "de": "Die Voreinstellung. Eine sehr kleine Anlage wie am Balkon erreicht sie langsam und kann weniger nutzen."
+        "en": "The default. A very small system, for example on a balcony, reaches it slowly, so a smaller value can fit there.",
+        "de": "Die Voreinstellung. Eine sehr kleine Anlage, etwa am Balkon, erreicht den Wert langsam. Dort kann ein kleinerer passen."
       },
       "source": "src/akkudoktoreos/prediction/pvforecastakkudoktorlocal.py:436",
       "sure": "medium"
@@ -838,12 +838,12 @@
   },
   "pvforecast/akkudoktor/calibration_min_factor": {
     "label": {
-      "en": "Smallest correction",
-      "de": "Kleinste Korrektur"
+      "en": "Lower limit of the correction",
+      "de": "Untergrenze der Korrektur"
     },
     "help": {
-      "en": "The forecast is never lowered below this share, 0.5 is half.",
-      "de": "Unter diesen Anteil wird die Prognose nie gesenkt, 0,5 ist die Hälfte."
+      "en": "The correction never lowers the forecast below this percentage of the calculated value. 50 percent is half.",
+      "de": "Die Korrektur senkt die Prognose nie unter diesen Prozentsatz des berechneten Werts. 50 Prozent sind die Hälfte."
     },
     "level": "expert",
     "input": "percent",
@@ -852,8 +852,8 @@
       "value": 0.5,
       "when": null,
       "why": {
-        "en": "Protects against wrong readings. A lasting correction at this limit means that the panel data are wrong.",
-        "de": "Schützt vor falschen Messwerten. Liegt die Korrektur dauerhaft an dieser Grenze, stimmen die Moduldaten nicht."
+        "en": "Protects against wrong readings. If the correction stays at this limit, the panel data are probably wrong.",
+        "de": "Schützt vor falschen Messwerten. Bleibt die Korrektur dauerhaft an dieser Grenze, stimmen vermutlich die Moduldaten nicht."
       },
       "source": "src/akkudoktoreos/prediction/pvforecastakkudoktorlocal.py:447",
       "sure": "medium"
@@ -861,12 +861,12 @@
   },
   "pvforecast/akkudoktor/calibration_max_factor": {
     "label": {
-      "en": "Largest correction",
-      "de": "Größte Korrektur"
+      "en": "Upper limit of the correction",
+      "de": "Obergrenze der Korrektur"
     },
     "help": {
-      "en": "The forecast is never raised above this multiple, 1.5 is one and a half times.",
-      "de": "Über dieses Vielfache wird die Prognose nie erhöht, 1,5 ist das Anderthalbfache."
+      "en": "The correction never raises the forecast above this percentage of the calculated value. 150 percent is one and a half times as much.",
+      "de": "Die Korrektur erhöht die Prognose nie über diesen Prozentsatz des berechneten Werts. 150 Prozent sind das Anderthalbfache."
     },
     "level": "expert",
     "input": "percent",
@@ -875,8 +875,8 @@
       "value": 1.5,
       "when": null,
       "why": {
-        "en": "Protects against wrong readings. A lasting correction at this limit means that the panel data are wrong.",
-        "de": "Schützt vor falschen Messwerten. Liegt die Korrektur dauerhaft an dieser Grenze, stimmen die Moduldaten nicht."
+        "en": "Protects against wrong readings. If the correction stays at this limit, the panel data are probably wrong.",
+        "de": "Schützt vor falschen Messwerten. Bleibt die Korrektur dauerhaft an dieser Grenze, stimmen vermutlich die Moduldaten nicht."
       },
       "source": "src/akkudoktoreos/prediction/pvforecastakkudoktorlocal.py:455",
       "sure": "medium"
@@ -910,7 +910,7 @@
   },
   "pvforecast/akkudoktor/snow_lookback_days": {
     "label": {
-      "en": "Look back for snow",
+      "en": "Look-back for snow",
       "de": "Rückblick auf Schnee"
     },
     "help": {
@@ -937,7 +937,7 @@
       "de": "Schneefall, der Module bedeckt"
     },
     "help": {
-      "en": "From how many centimetres of fresh snow per hour the panels count as covered.",
+      "en": "From how many centimeters of fresh snow per hour the panels count as covered.",
       "de": "Ab wie vielen Zentimetern Neuschnee pro Stunde die Module als bedeckt gelten."
     },
     "level": "expert",
@@ -947,8 +947,8 @@
       "value": 0.5,
       "when": null,
       "why": {
-        "en": "Fits the smooth snowfall values of Open-Meteo better than the usual 1 cm.",
-        "de": "Passt besser zu den gleichmäßigen Schneewerten von Open-Meteo als der übliche Wert von 1 cm."
+        "en": "Fits the smooth snowfall values of Open-Meteo better than the usual 1 centimeter.",
+        "de": "Passt besser zu den gleichmäßigen Schneewerten von Open-Meteo als der übliche Wert von 1 Zentimeter."
       },
       "source": "src/akkudoktoreos/prediction/pvforecastakkudoktorlocal.py:490",
       "sure": "high"
@@ -956,11 +956,11 @@
   },
   "pvforecast/akkudoktor/snow_threshold_depth_cm": {
     "label": {
-      "en": "Snow on the ground",
-      "de": "Schnee am Boden"
+      "en": "Snow depth for free panels",
+      "de": "Schneehöhe für freie Module"
     },
     "help": {
-      "en": "Below how many centimetres of snow on the ground the panels count as free.",
+      "en": "Below how many centimeters of snow on the ground the panels count as free.",
       "de": "Unter wie vielen Zentimetern Schnee am Boden die Module als frei gelten."
     },
     "level": "expert",
@@ -1002,12 +1002,12 @@
   },
   "pvforecast/akkudoktor/snow_feedback_gain": {
     "label": {
-      "en": "Trust in the meter",
-      "de": "Vertrauen in den Zähler"
+      "en": "Influence of meter on snow",
+      "de": "Einfluss des Zählers bei Schnee"
     },
     "help": {
-      "en": "How strongly one reading changes the assumed snow, from 0 to 1. 1 takes over the reading completely.",
-      "de": "Wie stark ein Messwert den angenommenen Schnee ändert, von 0 bis 1. 1 übernimmt den Messwert ganz."
+      "en": "How strongly one reading changes the assumed snow. With 100 percent, the reading alone counts.",
+      "de": "Wie stark ein Messwert den angenommenen Schnee ändert. Bei 100 Prozent zählt nur der Messwert."
     },
     "level": "expert",
     "input": "percent",
@@ -1025,12 +1025,12 @@
   },
   "pvforecast/akkudoktor/snow_feedback_min_fraction": {
     "label": {
-      "en": "Light needed for the check",
-      "de": "Nötiges Licht für die Prüfung"
+      "en": "Light needed for snow check",
+      "de": "Nötiges Licht für die Schneeprüfung"
     },
     "help": {
-      "en": "A reading counts only if free panels would deliver at least this share of full power, from 0 to 1. In the dark, nothing can be learned about snow.",
-      "de": "Ein Messwert zählt nur, wenn freie Module mindestens diesen Anteil der vollen Leistung liefern würden, von 0 bis 1. Im Dunkeln lässt sich nichts über Schnee sagen."
+      "en": "A reading counts only if free panels would deliver at least this percentage of full power. In the dark, nothing can be said about snow.",
+      "de": "Ein Messwert zählt nur, wenn freie Module mindestens diesen Prozentsatz der vollen Leistung liefern würden. Im Dunkeln lässt sich nichts über Schnee sagen."
     },
     "level": "expert",
     "input": "percent",
@@ -1048,11 +1048,11 @@
   },
   "pvforecast/akkudoktor/snow_feedback_memory_hours": {
     "label": {
-      "en": "Remember stubborn snow for",
-      "de": "Festen Schnee merken für"
+      "en": "Memory for stubborn snow",
+      "de": "Festen Schnee merken"
     },
     "help": {
-      "en": "How long it is assumed after a reading that the snow slides off slower than usual.",
+      "en": "How long after a reading it is assumed that the snow slides off more slowly than usual.",
       "de": "Wie lange nach einem Messwert angenommen wird, dass der Schnee langsamer abrutscht als üblich."
     },
     "level": "expert",
@@ -1071,12 +1071,12 @@
   },
   "pvforecast/akkudoktor/snow_detection_ratio": {
     "label": {
-      "en": "Unexpected snow below",
-      "de": "Unerwarteter Schnee unter"
+      "en": "Limit for unexpected snow",
+      "de": "Grenze für unerwarteten Schnee"
     },
     "help": {
-      "en": "If snow lies on the ground and the panels deliver less than this share, they count as covered, from 0 to 1.",
-      "de": "Liegt Schnee am Boden und liefern die Module weniger als diesen Anteil, gelten sie als bedeckt, von 0 bis 1."
+      "en": "If snow lies on the ground and the panels deliver less than this percentage of what free panels would, they count as covered.",
+      "de": "Liegt Schnee am Boden und liefern die Module weniger als diesen Prozentsatz dessen, was freie Module liefern würden, gelten sie als bedeckt."
     },
     "level": "expert",
     "input": "percent",
@@ -1085,8 +1085,8 @@
       "value": 0.5,
       "when": null,
       "why": {
-        "en": "The default, a cloudier day alone is not mistaken for snow.",
-        "de": "Die Voreinstellung, ein trüberer Tag allein wird nicht mit Schnee verwechselt."
+        "en": "The default. A cloudier day alone is not mistaken for snow.",
+        "de": "Die Voreinstellung. Ein trüberer Tag allein wird nicht mit Schnee verwechselt."
       },
       "source": "src/akkudoktoreos/prediction/pvforecastakkudoktorlocal.py:566",
       "sure": "medium"
@@ -1105,8 +1105,8 @@
   },
   "pvforecast/adaptive/backend": {
     "label": {
-      "en": "Where it is calculated",
-      "de": "Wo gerechnet wird"
+      "en": "Where the forecast is calculated",
+      "de": "Wo die Prognose berechnet wird"
     },
     "help": {
       "en": "The learning forecast works only with the calculation at home. Leave it as it is.",
@@ -1150,8 +1150,8 @@
   },
   "pvforecast/adaptive/resolution_minutes": {
     "label": {
-      "en": "Time steps",
-      "de": "Zeitschritte"
+      "en": "Time steps of the forecast",
+      "de": "Zeitschritte der Prognose"
     },
     "help": {
       "en": "The learning forecast works only with steps of 15 minutes. Leave it as it is.",
@@ -1195,8 +1195,8 @@
   },
   "pvforecast/adaptive/forecast_days": {
     "label": {
-      "en": "Days ahead",
-      "de": "Tage im Voraus"
+      "en": "Weather days ahead",
+      "de": "Wettertage im Voraus"
     },
     "help": {
       "en": "How many days of weather are fetched. Empty means as many as the look-ahead needs.",
@@ -1221,8 +1221,8 @@
   },
   "pvforecast/adaptive/past_days": {
     "label": {
-      "en": "Days back",
-      "de": "Tage zurück"
+      "en": "Past weather days",
+      "de": "Vergangene Wettertage"
     },
     "help": {
       "en": "Has no effect in the learning forecast, it always fetches two past days.",
@@ -1276,7 +1276,7 @@
       },
       "ecmwf_ifs025": {
         "label": {
-          "en": "European weather centre",
+          "en": "European weather center",
           "de": "Europäisches Wetterzentrum"
         },
         "help": {
@@ -1363,7 +1363,7 @@
       },
       "ecmwf_ifs025": {
         "label": {
-          "en": "European weather centre",
+          "en": "European weather center",
           "de": "Europäisches Wetterzentrum"
         },
         "help": {
@@ -1474,8 +1474,8 @@
       "de": "Licht vom Boden"
     },
     "help": {
-      "en": "How much light the ground reflects onto the panels, as a share from 0 to 1. Only counts for groups of panels without a value of their own.",
-      "de": "Wie viel Licht der Boden auf die Module zurückwirft, als Anteil von 0 bis 1. Zählt nur für Modulflächen ohne eigenen Wert."
+      "en": "What percentage of the light the ground reflects onto the panels. Only counts for groups of panels without a value of their own.",
+      "de": "Wie viel Prozent des Lichts der Boden auf die Module zurückwirft. Zählt nur für Modulflächen ohne eigenen Wert."
     },
     "level": "expert",
     "input": "percent",
@@ -1491,8 +1491,8 @@
       "sure": "medium"
     },
     "pitfall": {
-      "en": "New groups of panels have a value of 0.2 of their own, so this setting has no effect until you clear it there.",
-      "de": "Neue Modulflächen haben mit 0,2 einen eigenen Wert, daher wirkt diese Einstellung erst, wenn du ihn dort leerst."
+      "en": "New groups of panels start with a value of their own, 20 percent. This setting has an effect only after you clear it there.",
+      "de": "Neue Modulflächen haben schon einen eigenen Wert von 20 Prozent. Diese Einstellung wirkt erst, wenn du ihn dort löschst."
     }
   },
   "pvforecast/adaptive/inverter_efficiency": {
@@ -1501,8 +1501,8 @@
       "de": "Wirkungsgrad des Wechselrichters"
     },
     "help": {
-      "en": "Share of the solar power that remains after the inverter, from 0 to 1. The data sheet names it as European efficiency.",
-      "de": "Anteil des Solarstroms, der nach dem Wechselrichter übrig bleibt, von 0 bis 1. Im Datenblatt steht er als europäischer Wirkungsgrad."
+      "en": "How much of the solar power is left after the inverter. The data sheet calls it European efficiency.",
+      "de": "Wie viel vom Solarstrom nach dem Wechselrichter übrig bleibt. Im Datenblatt heißt der Wert europäischer Wirkungsgrad."
     },
     "level": "expert",
     "input": "percent",
@@ -1570,12 +1570,12 @@
   },
   "pvforecast/adaptive/shift_to_interval_start": {
     "label": {
-      "en": "Correct the time stamps",
-      "de": "Zeitangaben anpassen"
+      "en": "Align the weather times",
+      "de": "Wetterzeiten angleichen"
     },
     "help": {
-      "en": "The learning forecast works only with this setting turned on. Leave it as it is.",
-      "de": "Die lernende Prognose arbeitet nur mit dieser Einstellung im eingeschalteten Zustand. Lass die Einstellung so."
+      "en": "The learning forecast works only with this switched on. Leave it as it is.",
+      "de": "Die lernende Prognose arbeitet nur, wenn das eingeschaltet ist. Lass es so."
     },
     "level": "expert",
     "input": "switch",
@@ -1584,8 +1584,8 @@
       "value": true,
       "when": null,
       "why": {
-        "en": "Off is refused.",
-        "de": "Aus wird abgelehnt."
+        "en": "Switching it off is refused.",
+        "de": "Ausschalten wird abgelehnt."
       },
       "source": "src/akkudoktoreos/prediction/pvakkuadapt.py:114",
       "sure": "high"
@@ -1612,16 +1612,12 @@
       },
       "source": "src/akkudoktoreos/prediction/pvakkuadapt.py:120",
       "sure": "high"
-    },
-    "pitfall": {
-      "en": "It needs the energy meter in kilowatt-hours that keeps counting up, not the current power in watts.",
-      "de": "Nötig ist der fortlaufende Energiezähler in Kilowattstunden, nicht die aktuelle Leistung in Watt."
     }
   },
   "pvforecast/adaptive/calibration_days": {
     "label": {
-      "en": "Compare the last",
-      "de": "Vergleich über die letzten"
+      "en": "Comparison period of the correction",
+      "de": "Vergleichszeitraum der Korrektur"
     },
     "help": {
       "en": "Has no effect in the learning forecast, which corrects itself in its own way.",
@@ -1633,8 +1629,8 @@
   },
   "pvforecast/adaptive/calibration_reference_days": {
     "label": {
-      "en": "Search for normal days in",
-      "de": "Normale Tage suchen in"
+      "en": "Search period for normal days",
+      "de": "Suchzeitraum für normale Tage"
     },
     "help": {
       "en": "Has no effect in the learning forecast, which corrects itself in its own way.",
@@ -1669,12 +1665,12 @@
   },
   "pvforecast/adaptive/calibration_outage_threshold": {
     "label": {
-      "en": "A day counts as failure below",
-      "de": "Als Ausfall zählt ein Tag unter"
+      "en": "Limit for a failure day",
+      "de": "Grenze für einen Ausfalltag"
     },
     "help": {
-      "en": "Share of the normal output below which a day is left out, from 0 to 1.",
-      "de": "Anteil des normalen Ertrags, unter dem ein Tag ausgelassen wird, von 0 bis 1."
+      "en": "A day on which the panels produce less than this percentage of their normal output is left out.",
+      "de": "Ein Tag, an dem die Module weniger als diesen Prozentsatz ihres normalen Ertrags liefern, wird ausgelassen."
     },
     "level": "expert",
     "input": "percent",
@@ -1683,8 +1679,8 @@
       "value": 0.55,
       "when": null,
       "why": {
-        "en": "The default. Raise it only if days with a shut-down system still spoil the correction.",
-        "de": "Die Voreinstellung. Nur erhöhen, wenn Tage mit abgeregelter Anlage die Korrektur noch verfälschen."
+        "en": "The default. Raise it only if days with a throttled system still spoil the correction.",
+        "de": "Die Voreinstellung. Erhöhe den Wert nur, wenn Tage mit abgeregelter Anlage die Korrektur noch verfälschen."
       },
       "source": "src/akkudoktoreos/prediction/pvforecastakkudoktorlocal.py:400",
       "sure": "medium"
@@ -1692,8 +1688,8 @@
   },
   "pvforecast/adaptive/calibration_min_healthy_days": {
     "label": {
-      "en": "Normal days needed",
-      "de": "Nötige normale Tage"
+      "en": "Normal days needed for correction",
+      "de": "Nötige normale Tage zur Korrektur"
     },
     "help": {
       "en": "Has no effect in the learning forecast, which corrects itself in its own way.",
@@ -1705,8 +1701,8 @@
   },
   "pvforecast/adaptive/calibration_azimuth_bin_degrees": {
     "label": {
-      "en": "Width of sun directions",
-      "de": "Breite der Sonnenrichtungen"
+      "en": "Width of a sun direction",
+      "de": "Breite einer Sonnenrichtung"
     },
     "help": {
       "en": "Has no effect in the learning forecast, which corrects itself in its own way.",
@@ -1731,8 +1727,8 @@
   },
   "pvforecast/adaptive/calibration_min_factor": {
     "label": {
-      "en": "Smallest correction",
-      "de": "Kleinste Korrektur"
+      "en": "Lower limit of the correction",
+      "de": "Untergrenze der Korrektur"
     },
     "help": {
       "en": "Has no effect in the learning forecast, which corrects itself in its own way.",
@@ -1744,8 +1740,8 @@
   },
   "pvforecast/adaptive/calibration_max_factor": {
     "label": {
-      "en": "Largest correction",
-      "de": "Größte Korrektur"
+      "en": "Upper limit of the correction",
+      "de": "Obergrenze der Korrektur"
     },
     "help": {
       "en": "Has no effect in the learning forecast, which corrects itself in its own way.",
@@ -1770,7 +1766,7 @@
   },
   "pvforecast/adaptive/snow_lookback_days": {
     "label": {
-      "en": "Look back for snow",
+      "en": "Look-back for snow",
       "de": "Rückblick auf Schnee"
     },
     "help": {
@@ -1796,8 +1792,8 @@
   },
   "pvforecast/adaptive/snow_threshold_depth_cm": {
     "label": {
-      "en": "Snow on the ground",
-      "de": "Schnee am Boden"
+      "en": "Snow depth for free panels",
+      "de": "Schneehöhe für freie Module"
     },
     "help": {
       "en": "Has no effect in the learning forecast, which corrects itself in its own way.",
@@ -1822,8 +1818,8 @@
   },
   "pvforecast/adaptive/snow_feedback_gain": {
     "label": {
-      "en": "Trust in the meter",
-      "de": "Vertrauen in den Zähler"
+      "en": "Influence of meter on snow",
+      "de": "Einfluss des Zählers bei Schnee"
     },
     "help": {
       "en": "Has no effect in the learning forecast, which corrects itself in its own way.",
@@ -1835,8 +1831,8 @@
   },
   "pvforecast/adaptive/snow_feedback_min_fraction": {
     "label": {
-      "en": "Light needed for the check",
-      "de": "Nötiges Licht für die Prüfung"
+      "en": "Light needed for snow check",
+      "de": "Nötiges Licht für die Schneeprüfung"
     },
     "help": {
       "en": "Has no effect in the learning forecast, which corrects itself in its own way.",
@@ -1848,8 +1844,8 @@
   },
   "pvforecast/adaptive/snow_feedback_memory_hours": {
     "label": {
-      "en": "Remember stubborn snow for",
-      "de": "Festen Schnee merken für"
+      "en": "Memory for stubborn snow",
+      "de": "Festen Schnee merken"
     },
     "help": {
       "en": "Has no effect in the learning forecast, which corrects itself in its own way.",
@@ -1861,8 +1857,8 @@
   },
   "pvforecast/adaptive/snow_detection_ratio": {
     "label": {
-      "en": "Unexpected snow below",
-      "de": "Unerwarteter Schnee unter"
+      "en": "Limit for unexpected snow",
+      "de": "Grenze für unerwarteten Schnee"
     },
     "help": {
       "en": "Has no effect in the learning forecast, which corrects itself in its own way.",
@@ -1912,8 +1908,8 @@
   },
   "pvforecast/adaptive/regional_horizon_hours": {
     "label": {
-      "en": "Use regional model for",
-      "de": "Regionales Modell nutzen für"
+      "en": "Range of the regional model",
+      "de": "Reichweite des regionalen Modells"
     },
     "help": {
       "en": "For how many hours ahead the regional model is preferred. In the last two hours it fades into the other models.",
@@ -1935,8 +1931,8 @@
   },
   "pvforecast/adaptive/learning_days": {
     "label": {
-      "en": "Learn from the last",
-      "de": "Lernen aus den letzten"
+      "en": "Learning period",
+      "de": "Lernzeitraum"
     },
     "help": {
       "en": "From how many days the forecast learns. Shorter follows the season faster, longer is calmer.",
@@ -1958,8 +1954,8 @@
   },
   "pvforecast/adaptive/min_training_days": {
     "label": {
-      "en": "Start to correct after",
-      "de": "Korrigieren ab"
+      "en": "Days before the first correction",
+      "de": "Tage bis zur ersten Korrektur"
     },
     "help": {
       "en": "How many good days are needed before the forecast is corrected. Until then the calculated forecast is used.",
@@ -1981,12 +1977,12 @@
   },
   "pvforecast/adaptive/max_ac_power_w": {
     "label": {
-      "en": "Limit of the whole system",
-      "de": "Grenze der ganzen Anlage"
+      "en": "Maximum power of whole system",
+      "de": "Höchstleistung der ganzen Anlage"
     },
     "help": {
       "en": "The most power all panels together can deliver, for example the size of a shared inverter or a limit at the grid connection. 0 adds up the limits of all roof sides.",
-      "de": "Die höchste Leistung, die alle Module zusammen liefern können, zum Beispiel die Größe eines gemeinsamen Wechselrichters. Bei 0 werden die Grenzen aller Dachseiten zusammengezählt."
+      "de": "Die höchste Leistung, die alle Module zusammen liefern können, zum Beispiel die Größe eines gemeinsamen Wechselrichters oder eine Grenze am Netzanschluss. Bei 0 werden die Grenzen aller Dachseiten zusammengezählt."
     },
     "level": "advanced",
     "input": "power",
@@ -2020,8 +2016,8 @@
   },
   "pvforecast/adaptive/diagnostics_days": {
     "label": {
-      "en": "Accuracy report over",
-      "de": "Genauigkeit berechnen über"
+      "en": "Period of the accuracy report",
+      "de": "Zeitraum der Genauigkeitsanzeige"
     },
     "help": {
       "en": "Over how many days the shown accuracy is calculated. It does not change the forecast.",
@@ -2034,8 +2030,8 @@
       "value": 7,
       "when": null,
       "why": {
-        "en": "A week shows the current quality.",
-        "de": "Eine Woche zeigt die aktuelle Güte."
+        "en": "A week shows how good the forecast is at the moment.",
+        "de": "Eine Woche zeigt, wie gut die Prognose gerade ist."
       },
       "source": "src/akkudoktoreos/prediction/pvakkuadapt.py:69",
       "sure": "medium"
@@ -2043,12 +2039,12 @@
   },
   "pvforecast/adaptive/archive_retention_days": {
     "label": {
-      "en": "Keep learning data for",
-      "de": "Lerndaten aufheben für"
+      "en": "Storage time of learning data",
+      "de": "Aufbewahrungsdauer der Lerndaten"
     },
     "help": {
       "en": "How long readings and old forecasts are kept for learning.",
-      "de": "Wie lange Messwerte und alte Prognosen zum Lernen bleiben."
+      "de": "Wie lange Messwerte und alte Prognosen zum Lernen aufbewahrt werden."
     },
     "level": "expert",
     "input": "duration:days",
@@ -2135,7 +2131,7 @@
   },
   "pvforecast/adaptive/weather_response_enabled": {
     "label": {
-      "en": "Learn errors of the weather forecast",
+      "en": "Learn from weather forecast errors",
       "de": "Fehler der Wettervorhersage lernen"
     },
     "help": {
@@ -2223,8 +2219,8 @@
   },
   "pvforecast/adaptive/validation_days": {
     "label": {
-      "en": "Test corrections over",
-      "de": "Korrekturen prüfen über"
+      "en": "Test period for corrections",
+      "de": "Prüfzeitraum für Korrekturen"
     },
     "help": {
       "en": "Over how many past days it is tested whether a correction really helps.",
@@ -2246,11 +2242,11 @@
   },
   "pvforecast/adaptive/min_validation_days": {
     "label": {
-      "en": "Tested days needed",
-      "de": "Nötige Prüftage"
+      "en": "Test days needed for corrections",
+      "de": "Nötige Prüftage für Korrekturen"
     },
     "help": {
-      "en": "How many complete days a correction has to be tested before it is used.",
+      "en": "On how many complete days a correction has to be tested before it is used.",
       "de": "An wie vielen vollständigen Tagen eine Korrektur geprüft sein muss, bevor sie gilt."
     },
     "level": "expert",
@@ -2269,8 +2265,8 @@
   },
   "pvforecast/adaptive/min_validation_samples": {
     "label": {
-      "en": "Comparisons needed",
-      "de": "Nötige Vergleiche"
+      "en": "Comparisons needed for corrections",
+      "de": "Nötige Vergleiche für Korrekturen"
     },
     "help": {
       "en": "How many quarter-hours a correction has to be compared with reality before it is used.",
@@ -2292,12 +2288,12 @@
   },
   "pvforecast/adaptive/min_validation_improvement": {
     "label": {
-      "en": "Improvement needed",
-      "de": "Nötige Verbesserung"
+      "en": "Improvement needed for corrections",
+      "de": "Nötige Verbesserung für Korrekturen"
     },
     "help": {
-      "en": "By which share the error has to shrink before a correction is used. 0.02 is two percent.",
-      "de": "Um welchen Anteil der Fehler kleiner werden muss, bevor eine Korrektur gilt. 0,02 sind zwei Prozent."
+      "en": "By how many percent the error has to shrink before a correction is used.",
+      "de": "Um wie viel Prozent der Fehler kleiner werden muss, bevor eine Korrektur gilt."
     },
     "level": "expert",
     "input": "percent",
@@ -2315,8 +2311,8 @@
   },
   "pvforecast/adaptive/training_delay_minutes": {
     "label": {
-      "en": "Learn after midnight, wait",
-      "de": "Nach Mitternacht warten"
+      "en": "Learning delay after midnight",
+      "de": "Wartezeit nach Mitternacht"
     },
     "help": {
       "en": "How long learning waits after midnight, so that the last readings of the day have arrived.",
@@ -2338,7 +2334,7 @@
   },
   "pvforecast/adaptive/total_measurement_key": {
     "label": {
-      "en": "Solar power of the whole system",
+      "en": "Power of all solar panels",
       "de": "Solarleistung der ganzen Anlage"
     },
     "help": {
@@ -2368,12 +2364,12 @@
   },
   "pvforecast/adaptive/total_curtailment_sensitive": {
     "label": {
-      "en": "Is sometimes throttled",
-      "de": "Wird manchmal abgeregelt"
+      "en": "System is sometimes throttled",
+      "de": "Anlage wird manchmal abgeregelt"
     },
     "help": {
-      "en": "Turn it on if the whole system delivers less when the battery is full or the grid operator limits feed-in. Then the throttled power is not learned as normal.",
-      "de": "Schalte das ein, wenn die ganze Anlage bei vollem Speicher oder durch den Netzbetreiber weniger liefert. Dann wird die gedrosselte Leistung nicht als normal gelernt."
+      "en": "Turn it on if the whole system delivers less when the battery is full or the grid operator limits feed-in. Then the reduced power is not learned as normal.",
+      "de": "Schalte das ein, wenn die ganze Anlage bei vollem Speicher oder durch den Netzbetreiber weniger liefert. Dann wird die verringerte Leistung nicht als normal gelernt."
     },
     "level": "advanced",
     "input": "switch",
@@ -2381,19 +2377,19 @@
     "recommended": {
       "value": null,
       "when": {
-        "en": "On if feed-in is limited, or if surplus solar power is cut off when the battery is full.",
-        "de": "Ein, wenn die Einspeisung begrenzt ist oder überschüssiger Solarstrom bei vollem Speicher abgeregelt wird."
+        "en": "Switch it on if feed-in is limited, or if surplus solar power is cut off when the battery is full.",
+        "de": "Einschalten, wenn die Einspeisung begrenzt ist oder überschüssiger Solarstrom bei vollem Speicher abgeregelt wird."
       },
       "why": {
         "en": "Throttled power looks like bad weather and would spoil the forecast.",
-        "de": "Gedrosselte Leistung sieht aus wie schlechtes Wetter und würde die Prognose verfälschen."
+        "de": "Abgeregelte Leistung sieht aus wie schlechtes Wetter und würde die Prognose verfälschen."
       },
       "source": "docs/akkudoktoreos/pvakkuadapt.md:114",
       "sure": "high"
     },
     "pitfall": {
-      "en": "If it is on, also set a signal or the charge level below. Without them nothing is learned here.",
-      "de": "Ist es an, gib darunter auch ein Signal oder den Ladestand an. Sonst wird hier nichts gelernt."
+      "en": "If it is on, also choose a signal for throttling or a charge level. Otherwise nothing is learned here.",
+      "de": "Ist es an, wähle auch ein Signal für die Abregelung oder einen Ladestand. Sonst wird hier nichts gelernt."
     }
   },
   "pvforecast/adaptive/total_curtailment_key": {
@@ -2403,7 +2399,7 @@
     },
     "help": {
       "en": "A reading from the inverter that is 1 while the power is throttled and 0 otherwise. More reliable than the charge level.",
-      "de": "Ein Messwert des Wechselrichters, der 1 ist, solange gedrosselt wird, und sonst 0. Zuverlässiger als der Ladestand."
+      "de": "Ein Messwert des Wechselrichters, der 1 ist, solange abgeregelt wird, und sonst 0. Zuverlässiger als der Ladestand."
     },
     "level": "advanced",
     "input": "measurement",
@@ -2415,12 +2411,12 @@
   },
   "pvforecast/adaptive/total_learning_guard_key": {
     "label": {
-      "en": "Charge level as a hint",
-      "de": "Ladestand als Hinweis"
+      "en": "Charge level hinting at throttling",
+      "de": "Ladestand als Hinweis auf Abregelung"
     },
     "help": {
-      "en": "If the inverter gives no signal: a reading that shows when throttling is likely, usually the charge level of the battery.",
-      "de": "Wenn der Wechselrichter kein Signal liefert: ein Messwert, der zeigt, wann gedrosselt wird, meist der Ladestand des Speichers."
+      "en": "Use this if the inverter gives no signal: a reading that shows when throttling is likely, usually the charge level of the battery.",
+      "de": "Falls der Wechselrichter kein Signal liefert: ein Messwert, der zeigt, wann vermutlich abgeregelt wird, meist der Ladestand des Speichers."
     },
     "level": "advanced",
     "input": "measurement",
@@ -2428,29 +2424,29 @@
   },
   "pvforecast/adaptive/total_learning_guard_max": {
     "label": {
-      "en": "Learn only below",
-      "de": "Nur lernen unter"
+      "en": "Highest charge level for learning",
+      "de": "Höchster Ladestand zum Lernen"
     },
     "help": {
-      "en": "Learning happens only while the reading above is below this value. Choose a charge level at which your system surely does not throttle yet.",
-      "de": "Gelernt wird nur, solange der Messwert darüber unter diesem Wert liegt. Wähle einen Ladestand, bei dem deine Anlage sicher noch nicht drosselt."
+      "en": "The forecast learns only while the chosen charge level is below this value. Pick a level at which your system surely does not throttle yet.",
+      "de": "Gelernt wird nur, solange der gewählte Ladestand unter diesem Wert liegt. Nimm einen Stand, bei dem deine Anlage sicher noch nicht abregelt."
     },
     "level": "advanced",
     "input": "number",
     "default": null,
     "pitfall": {
-      "en": "It has to be in the unit of the reading: 95 for percent, 0.95 for a share from 0 to 1.",
-      "de": "Der Wert muss zur Einheit des Messwerts passen: 95 bei Prozent, 0,95 bei einem Anteil von 0 bis 1."
+      "en": "It has to match the unit of the reading: 95 if the reading is in percent, 0.95 if it runs from 0 to 1.",
+      "de": "Der Wert muss zur Einheit des Messwerts passen: 95, wenn er in Prozent ankommt, 0,95, wenn er von 0 bis 1 reicht."
     }
   },
   "pvforecast/adaptive/total_learning_guard_max_gap_seconds": {
     "label": {
-      "en": "Longest gap between readings",
-      "de": "Größte Lücke zwischen Messwerten"
+      "en": "Longest gap of charge level",
+      "de": "Längste Lücke beim Ladestand"
     },
     "help": {
-      "en": "If the reading above is older than this, nothing is learned. Set it a little longer than the time between two readings.",
-      "de": "Ist der Messwert darüber älter als diese Zeit, wird nichts gelernt. Wähle sie etwas länger als den Abstand zweier Messwerte."
+      "en": "If the chosen charge level is older than this, nothing is learned. Set it a little longer than the time between two readings.",
+      "de": "Ist der gewählte Ladestand älter als diese Zeit, wird nichts gelernt. Wähle sie etwas länger als den Abstand zweier Messwerte."
     },
     "level": "expert",
     "input": "duration:s",
@@ -2475,15 +2471,15 @@
       "de": "Keine Solaranlage oder eigene Daten"
     },
     "help": {
-      "en": "For homes whose own system calculates the solar forecast. The values come from a file, from the text below or through the programming interface.",
-      "de": "Für Haushalte, deren eigenes System die Solarprognose berechnet. Die Werte kommen aus einer Datei, aus dem Text unten oder über die Programmierschnittstelle."
+      "en": "For homes without solar panels, and for homes whose own system calculates the solar forecast. The values come from a file, from entered text or through the programming interface.",
+      "de": "Für Haushalte ohne Solaranlage und für Haushalte, deren eigenes System die Solarprognose berechnet. Die Werte kommen aus einer Datei, aus eingetragenem Text oder über die Programmierschnittstelle."
     },
     "level": "expert"
   },
   "pvforecast/pvforecastimport/import_file_path": {
     "label": {
-      "en": "File with the values",
-      "de": "Datei mit den Werten"
+      "en": "File with the solar forecast",
+      "de": "Datei mit der Solarprognose"
     },
     "help": {
       "en": "Full path of a file in JSON format on the computer that runs Wattwerk. It has to exist already and is read at every update.",
@@ -2499,8 +2495,8 @@
   },
   "pvforecast/pvforecastimport/import_json": {
     "label": {
-      "en": "Values as text",
-      "de": "Werte als Text"
+      "en": "Solar forecast as text",
+      "de": "Solarprognose als Text"
     },
     "help": {
       "en": "The expected solar power as a list in JSON format, one value per hour, in watts. Without solar panels, enter one zero for each hour of the look-ahead.",
@@ -2524,7 +2520,7 @@
     },
     "pitfall": {
       "en": "Fewer zeros than hours leave the end of the plan without a forecast, and planning fails.",
-      "de": "Weniger Nullen als Stunden lassen das Ende des Plans ohne Prognose, und die Planung schlägt fehl."
+      "de": "Bei weniger Nullen als Stunden fehlt am Ende des Plans die Prognose, und die Planung schlägt fehl."
     }
   },
   "pvforecast/vrm": {
@@ -2540,8 +2536,8 @@
   },
   "pvforecast/vrm/token": {
     "label": {
-      "en": "Access key",
-      "de": "Zugangsschlüssel"
+      "en": "Victron VRM access key",
+      "de": "Zugangsschlüssel für Victron VRM"
     },
     "help": {
       "en": "You create it in the VRM portal under Preferences. Solar and consumption forecast each have their own field for it.",
@@ -2553,12 +2549,13 @@
     "pitfall": {
       "en": "The default is only an example and does not work.",
       "de": "Die Voreinstellung ist nur ein Beispiel und funktioniert nicht."
-    }
+    },
+    "needed": true
   },
   "pvforecast/vrm/site_id": {
     "label": {
-      "en": "Installation number",
-      "de": "Nummer der Anlage"
+      "en": "Installation number at Victron VRM",
+      "de": "Anlagennummer bei Victron VRM"
     },
     "help": {
       "en": "The number in the address of your installation page in the VRM portal.",
@@ -2570,7 +2567,8 @@
     "pitfall": {
       "en": "The default is only an example and does not work.",
       "de": "Die Voreinstellung ist nur ein Beispiel und funktioniert nicht."
-    }
+    },
+    "needed": true
   },
   "pvforecast/homeassistant": {
     "label": {
@@ -2585,7 +2583,7 @@
   },
   "pvforecast/homeassistant/base_url": {
     "label": {
-      "en": "Address of Home Assistant",
+      "en": "Home Assistant address",
       "de": "Adresse von Home Assistant"
     },
     "help": {
@@ -2602,8 +2600,8 @@
   },
   "pvforecast/homeassistant/token": {
     "label": {
-      "en": "Access key",
-      "de": "Zugangsschlüssel"
+      "en": "Home Assistant access key",
+      "de": "Zugangsschlüssel für Home Assistant"
     },
     "help": {
       "en": "A long-lived access token that you create in your Home Assistant profile. Only needed together with the address.",
@@ -2615,8 +2613,8 @@
   },
   "pvforecast/homeassistant/entity_id": {
     "label": {
-      "en": "Sensor with the forecast",
-      "de": "Sensor mit der Prognose"
+      "en": "Sensor with the solar forecast",
+      "de": "Sensor mit der Solarprognose"
     },
     "help": {
       "en": "The sensor whose attribute contains the list of future solar power, not the sensor with the current power.",
@@ -2628,16 +2626,17 @@
     "pitfall": {
       "en": "The default is only an example name. Choose your own sensor.",
       "de": "Die Voreinstellung ist nur ein Beispielname. Wähle deinen eigenen Sensor."
-    }
+    },
+    "needed": true
   },
   "pvforecast/homeassistant/attribute": {
     "label": {
-      "en": "Attribute with the list",
-      "de": "Attribut mit der Liste"
+      "en": "Attribute with the forecast list",
+      "de": "Attribut mit der Prognoseliste"
     },
     "help": {
-      "en": "Under this name the sensor stores the list. You see it in Home Assistant in the details of the sensor.",
-      "de": "Unter diesem Namen speichert der Sensor die Liste. Du siehst ihn in Home Assistant bei den Details des Sensors."
+      "en": "The name under which the sensor stores the list. You see it in Home Assistant in the details of the sensor.",
+      "de": "Der Name, unter dem der Sensor die Liste speichert. Du siehst ihn in Home Assistant bei den Details des Sensors."
     },
     "level": "advanced",
     "input": "text",
@@ -2645,8 +2644,8 @@
   },
   "pvforecast/homeassistant/datetime_key": {
     "label": {
-      "en": "Name of the time",
-      "de": "Name der Zeitangabe"
+      "en": "Name of the time entry",
+      "de": "Bezeichnung der Zeitangabe"
     },
     "help": {
       "en": "What the time is called in each entry of the list.",
@@ -2658,8 +2657,8 @@
   },
   "pvforecast/homeassistant/value_key": {
     "label": {
-      "en": "Name of the power",
-      "de": "Name der Leistung"
+      "en": "Name of the power entry",
+      "de": "Bezeichnung der Leistungsangabe"
     },
     "help": {
       "en": "What the power is called in each entry of the list.",
@@ -2671,8 +2670,8 @@
   },
   "pvforecast/homeassistant/value_unit": {
     "label": {
-      "en": "Unit of the power",
-      "de": "Einheit der Leistung"
+      "en": "Unit of the solar forecast",
+      "de": "Einheit der Solarprognose"
     },
     "help": {
       "en": "In which unit the list gives the power.",
@@ -2687,8 +2686,8 @@
           "de": "Watt"
         },
         "help": {
-          "en": "Typical values at noon are in the thousands.",
-          "de": "Mittags stehen dort typisch Werte in den Tausendern."
+          "en": "At noon, the values are usually in the thousands.",
+          "de": "Mittags liegen die Werte meist in den Tausendern."
         }
       },
       "kW": {
@@ -2697,8 +2696,8 @@
           "de": "Kilowatt"
         },
         "help": {
-          "en": "Typical values at noon are between 1 and 20.",
-          "de": "Mittags stehen dort typisch Werte zwischen 1 und 20."
+          "en": "At noon, the values are usually between 1 and 20.",
+          "de": "Mittags liegen die Werte meist zwischen 1 und 20."
         }
       }
     },
@@ -2714,15 +2713,15 @@
       "de": "Aus genauen Moduldaten berechnet"
     },
     "help": {
-      "en": "Nothing to set here. The models of modules and inverter belong to each group of panels.",
-      "de": "Hier gibt es nichts einzustellen. Die Modelle von Modulen und Wechselrichter gehören zu jeder Modulfläche."
+      "en": "There is nothing to set here. You choose the models of panels and inverter for each group of panels.",
+      "de": "Hier gibt es nichts einzustellen. Die Modelle von Modulen und Wechselrichter wählst du bei jeder Modulfläche."
     },
     "level": "expert"
   },
   "pvforecast/pvnode": {
     "label": {
-      "en": "Pvnode",
-      "de": "Pvnode"
+      "en": "pvnode",
+      "de": "pvnode"
     },
     "help": {
       "en": "Access to your account at pvnode.com.",
@@ -2732,8 +2731,8 @@
   },
   "pvforecast/pvnode/api_key": {
     "label": {
-      "en": "Access key",
-      "de": "Zugangsschlüssel"
+      "en": "pvnode access key",
+      "de": "Zugangsschlüssel für pvnode"
     },
     "help": {
       "en": "You find it in your account at pvnode.com.",
@@ -2741,12 +2740,13 @@
     },
     "level": "basic",
     "input": "secret",
-    "default": ""
+    "default": "",
+    "needed": true
   },
   "pvforecast/pvnode/site_id": {
     "label": {
-      "en": "Your system at Pvnode",
-      "de": "Deine Anlage bei Pvnode"
+      "en": "Your system at pvnode",
+      "de": "Deine Anlage bei pvnode"
     },
     "help": {
       "en": "The number of the system you saved there. If it is empty, the roof sides entered here and your location are sent.",
@@ -2763,7 +2763,7 @@
       },
       "why": {
         "en": "With a saved system, neither the location nor the panel data are sent with each request.",
-        "de": "Mit einer gespeicherten Anlage gehen weder Standort noch Moduldaten bei jeder Abfrage mit."
+        "de": "Bei einer gespeicherten Anlage werden weder Standort noch Moduldaten bei jeder Abfrage mitgeschickt."
       },
       "source": "src/akkudoktoreos/prediction/pvforecastpvnode.py:176",
       "sure": "high"
@@ -2771,12 +2771,12 @@
   },
   "pvforecast/pvnode/forecast_days": {
     "label": {
-      "en": "Days ahead",
-      "de": "Tage im Voraus"
+      "en": "Forecast days at pvnode",
+      "de": "Prognosetage bei pvnode"
     },
     "help": {
-      "en": "How many days are requested, including today. Your plan at Pvnode may allow fewer.",
-      "de": "Wie viele Tage abgefragt werden, der heutige zählt mit. Dein Vertrag bei Pvnode erlaubt vielleicht weniger."
+      "en": "How many days are requested, including today. Your plan at pvnode may allow fewer.",
+      "de": "Wie viele Tage abgefragt werden, der heutige zählt mit. Dein Tarif bei pvnode erlaubt vielleicht weniger."
     },
     "level": "advanced",
     "input": "duration:days",
@@ -2801,19 +2801,19 @@
       "de": "Forecast.Solar"
     },
     "help": {
-      "en": "Works without an account.",
-      "de": "Funktioniert ohne Konto."
+      "en": "Settings of the free forecast service. It works without an account.",
+      "de": "Einstellungen des kostenlosen Prognosedienstes. Er funktioniert ohne Konto."
     },
     "level": "advanced"
   },
   "pvforecast/forecastsolar/api_key": {
     "label": {
-      "en": "Access key",
-      "de": "Zugangsschlüssel"
+      "en": "Forecast.Solar access key",
+      "de": "Zugangsschlüssel für Forecast.Solar"
     },
     "help": {
-      "en": "Optional. Only needed if you have a paid account that allows more requests.",
-      "de": "Freiwillig. Nur nötig, wenn du ein bezahltes Konto mit mehr Abfragen hast."
+      "en": "Only needed if you have a paid account that allows more requests.",
+      "de": "Nur nötig, wenn du ein bezahltes Konto mit mehr Abfragen hast."
     },
     "level": "advanced",
     "input": "secret",
@@ -2832,8 +2832,8 @@
   },
   "pvforecast/solcast/api_key": {
     "label": {
-      "en": "Access key",
-      "de": "Zugangsschlüssel"
+      "en": "Solcast access key",
+      "de": "Zugangsschlüssel für Solcast"
     },
     "help": {
       "en": "You find it in your account at solcast.com.",
@@ -2841,7 +2841,8 @@
     },
     "level": "basic",
     "input": "secret",
-    "default": ""
+    "default": "",
+    "needed": true
   },
   "pvforecast/solcast/site_id": {
     "label": {
@@ -2849,8 +2850,8 @@
       "de": "Dein Dach bei Solcast"
     },
     "help": {
-      "en": "The number (resource id) of the roof you registered there. Only one roof can be used.",
-      "de": "Die Nummer (Resource-ID) des Dachs, das du dort registriert hast. Es kann nur ein Dach genutzt werden."
+      "en": "The number of the roof you registered there; Solcast calls it “Resource ID”. Only one roof can be used.",
+      "de": "Die Nummer des Dachs, das du dort registriert hast. Solcast nennt sie „Resource ID“. Es kann nur ein Dach genutzt werden."
     },
     "level": "basic",
     "input": "text",
@@ -2858,7 +2859,8 @@
     "pitfall": {
       "en": "With two roofs registered at Solcast, the second one is missing in the forecast.",
       "de": "Sind bei Solcast zwei Dächer registriert, fehlt das zweite in der Prognose."
-    }
+    },
+    "needed": true
   },
   "pvforecast/planes": {
     "label": {
@@ -2890,12 +2892,12 @@
   },
   "pvforecast/planes/*/name": {
     "label": {
-      "en": "Name",
-      "de": "Name"
+      "en": "Name of the panels",
+      "de": "Name der Modulfläche"
     },
     "help": {
-      "en": "For you to recognise it, for example \"East roof\".",
-      "de": "Damit du sie wiedererkennst, zum Beispiel „Ostdach“."
+      "en": "Helps you recognize these panels, for example “East roof”.",
+      "de": "Damit erkennst du die Modulfläche wieder, zum Beispiel „Ostdach“."
     },
     "level": "basic",
     "input": "text",
@@ -2954,18 +2956,18 @@
       "sure": "high"
     },
     "pitfall": {
-      "en": "Panels that are throttled can be used only with a signal or a charge level.",
-      "de": "Module, die abgeregelt werden, gehen nur mit einem Signal oder Ladestand."
+      "en": "Panels that are throttled can only be used with a signal for throttling or a charge level.",
+      "de": "Module, die abgeregelt werden, eignen sich nur mit einem Signal für die Abregelung oder einem Ladestand."
     }
   },
   "pvforecast/planes/*/curtailment_sensitive": {
     "label": {
-      "en": "Is sometimes throttled",
-      "de": "Wird manchmal abgeregelt"
+      "en": "Panels are sometimes throttled",
+      "de": "Module werden manchmal abgeregelt"
     },
     "help": {
-      "en": "Turn it on if these panels deliver less when the battery is full or the grid operator limits feed-in. Then the throttled power is not learned as normal.",
-      "de": "Schalte das ein, wenn diese Module bei vollem Speicher oder durch den Netzbetreiber weniger liefern. Dann wird die gedrosselte Leistung nicht als normal gelernt."
+      "en": "Turn it on if these panels deliver less when the battery is full or the grid operator limits feed-in. Then the reduced power is not learned as normal.",
+      "de": "Schalte das ein, wenn diese Module bei vollem Speicher oder durch den Netzbetreiber weniger liefern. Dann wird die verringerte Leistung nicht als normal gelernt."
     },
     "level": "advanced",
     "input": "switch",
@@ -2973,25 +2975,25 @@
     "recommended": {
       "value": null,
       "when": {
-        "en": "On if feed-in is limited, or if surplus solar power is cut off when the battery is full.",
-        "de": "Ein, wenn die Einspeisung begrenzt ist oder überschüssiger Solarstrom bei vollem Speicher abgeregelt wird."
+        "en": "Switch it on if feed-in is limited, or if surplus solar power is cut off when the battery is full.",
+        "de": "Einschalten, wenn die Einspeisung begrenzt ist oder überschüssiger Solarstrom bei vollem Speicher abgeregelt wird."
       },
       "why": {
         "en": "Throttled power looks like bad weather and would spoil the forecast.",
-        "de": "Gedrosselte Leistung sieht aus wie schlechtes Wetter und würde die Prognose verfälschen."
+        "de": "Abgeregelte Leistung sieht aus wie schlechtes Wetter und würde die Prognose verfälschen."
       },
       "source": "docs/akkudoktoreos/pvakkuadapt.md:114",
       "sure": "high"
     },
     "pitfall": {
-      "en": "If it is on, also set a signal or the charge level below. Without them nothing is learned here.",
-      "de": "Ist es an, gib darunter auch ein Signal oder den Ladestand an. Sonst wird hier nichts gelernt."
+      "en": "If it is on, also choose a signal for throttling or a charge level. Otherwise nothing is learned here.",
+      "de": "Ist es an, wähle auch ein Signal für die Abregelung oder einen Ladestand. Sonst wird hier nichts gelernt."
     }
   },
   "pvforecast/planes/*/parameters_estimated": {
     "label": {
-      "en": "Values are estimated",
-      "de": "Angaben sind geschätzt"
+      "en": "Panel data are estimated",
+      "de": "Moduldaten sind geschätzt"
     },
     "help": {
       "en": "A note for yourself that direction, tilt or power are only estimated. It appears in the status report and does not change the forecast.",
@@ -3004,8 +3006,8 @@
       "value": false,
       "when": null,
       "why": {
-        "en": "Only a note.",
-        "de": "Nur ein Hinweis."
+        "en": "The forecast does not use this note.",
+        "de": "Die Prognose nutzt diesen Hinweis nicht."
       },
       "source": "src/akkudoktoreos/prediction/pvakkuadapt.py:1112",
       "sure": "high"
@@ -3044,7 +3046,7 @@
     },
     "help": {
       "en": "A reading from the inverter that is 1 while the power is throttled and 0 otherwise. More reliable than the charge level.",
-      "de": "Ein Messwert des Wechselrichters, der 1 ist, solange gedrosselt wird, und sonst 0. Zuverlässiger als der Ladestand."
+      "de": "Ein Messwert des Wechselrichters, der 1 ist, solange abgeregelt wird, und sonst 0. Zuverlässiger als der Ladestand."
     },
     "level": "advanced",
     "input": "measurement",
@@ -3056,12 +3058,12 @@
   },
   "pvforecast/planes/*/learning_guard_key": {
     "label": {
-      "en": "Charge level as a hint",
-      "de": "Ladestand als Hinweis"
+      "en": "Charge level hinting at throttling",
+      "de": "Ladestand als Hinweis auf Abregelung"
     },
     "help": {
-      "en": "If the inverter gives no signal: a reading that shows when throttling is likely, usually the charge level of the battery.",
-      "de": "Wenn der Wechselrichter kein Signal liefert: ein Messwert, der zeigt, wann gedrosselt wird, meist der Ladestand des Speichers."
+      "en": "Use this if the inverter gives no signal: a reading that shows when throttling is likely, usually the charge level of the battery.",
+      "de": "Falls der Wechselrichter kein Signal liefert: ein Messwert, der zeigt, wann vermutlich abgeregelt wird, meist der Ladestand des Speichers."
     },
     "level": "advanced",
     "input": "measurement",
@@ -3069,29 +3071,29 @@
   },
   "pvforecast/planes/*/learning_guard_max": {
     "label": {
-      "en": "Learn only below",
-      "de": "Nur lernen unter"
+      "en": "Highest charge level for learning",
+      "de": "Höchster Ladestand zum Lernen"
     },
     "help": {
-      "en": "Learning happens only while the reading above is below this value. Choose a charge level at which your system surely does not throttle yet.",
-      "de": "Gelernt wird nur, solange der Messwert darüber unter diesem Wert liegt. Wähle einen Ladestand, bei dem deine Anlage sicher noch nicht drosselt."
+      "en": "The forecast learns only while the chosen charge level is below this value. Pick a level at which your system surely does not throttle yet.",
+      "de": "Gelernt wird nur, solange der gewählte Ladestand unter diesem Wert liegt. Nimm einen Stand, bei dem deine Anlage sicher noch nicht abregelt."
     },
     "level": "advanced",
     "input": "number",
     "default": null,
     "pitfall": {
-      "en": "It has to be in the unit of the reading: 95 for percent, 0.95 for a share from 0 to 1.",
-      "de": "Der Wert muss zur Einheit des Messwerts passen: 95 bei Prozent, 0,95 bei einem Anteil von 0 bis 1."
+      "en": "It has to match the unit of the reading: 95 if the reading is in percent, 0.95 if it runs from 0 to 1.",
+      "de": "Der Wert muss zur Einheit des Messwerts passen: 95, wenn er in Prozent ankommt, 0,95, wenn er von 0 bis 1 reicht."
     }
   },
   "pvforecast/planes/*/learning_guard_max_gap_seconds": {
     "label": {
-      "en": "Longest gap between readings",
-      "de": "Größte Lücke zwischen Messwerten"
+      "en": "Longest gap of charge level",
+      "de": "Längste Lücke beim Ladestand"
     },
     "help": {
-      "en": "If the reading above is older than this, nothing is learned. Set it a little longer than the time between two readings.",
-      "de": "Ist der Messwert darüber älter als diese Zeit, wird nichts gelernt. Wähle sie etwas länger als den Abstand zweier Messwerte."
+      "en": "If the chosen charge level is older than this, nothing is learned. Set it a little longer than the time between two readings.",
+      "de": "Ist der gewählte Ladestand älter als diese Zeit, wird nichts gelernt. Wähle sie etwas länger als den Abstand zweier Messwerte."
     },
     "level": "expert",
     "input": "duration:s",
@@ -3112,8 +3114,8 @@
   },
   "pvforecast/planes/*/surface_tilt": {
     "label": {
-      "en": "Tilt",
-      "de": "Neigung"
+      "en": "Tilt of the panels",
+      "de": "Neigung der Module"
     },
     "help": {
       "en": "How steep the panels are: 0 lies flat, 90 stands upright like on a wall or railing. The tilt of the roof is in the building plans.",
@@ -3125,8 +3127,8 @@
   },
   "pvforecast/planes/*/surface_azimuth": {
     "label": {
-      "en": "Roof side",
-      "de": "Ausrichtung"
+      "en": "Direction of the panels",
+      "de": "Ausrichtung der Module"
     },
     "help": {
       "en": "The direction the panels face, as on a compass: 0 is north, 90 east, 180 south and 270 west. A map from above shows it best.",
@@ -3181,8 +3183,8 @@
   },
   "pvforecast/planes/*/peakpower": {
     "label": {
-      "en": "Peak power",
-      "de": "Spitzenleistung"
+      "en": "Peak power of the panels",
+      "de": "Spitzenleistung der Module"
     },
     "help": {
       "en": "The power of these panels together in kilowatts peak: number of panels times watts per panel, divided by 1000. It is on the offer or invoice.",
@@ -3194,7 +3196,8 @@
     "pitfall": {
       "en": "Without this value the panels are left out of the calculated forecast. Enter only the panels of this roof side, not the whole system.",
       "de": "Ohne diesen Wert fehlen die Module in der berechneten Prognose. Trage nur die Module dieser Dachseite ein, nicht die ganze Anlage."
-    }
+    },
+    "needed": true
   },
   "pvforecast/planes/*/pvtechchoice": {
     "label": {
@@ -3253,8 +3256,8 @@
   },
   "pvforecast/planes/*/mountingplace": {
     "label": {
-      "en": "Mounting",
-      "de": "Montage"
+      "en": "Mounting of the panels",
+      "de": "Montage der Module"
     },
     "help": {
       "en": "Where the panels are fixed. Panels close to the roof get hotter and produce a little less in summer.",
@@ -3288,8 +3291,8 @@
     "recommended": {
       "value": "building",
       "when": {
-        "en": "Free-standing for frames on a flat roof or in the garden.",
-        "de": "Frei stehend bei Gestellen auf dem Flachdach oder im Garten."
+        "en": "If the panels are close to the roof. Choose “Free-standing” for frames on a flat roof or in the garden.",
+        "de": "Wenn die Module dicht am Dach liegen. Wähle „Frei stehend“ bei Gestellen auf dem Flachdach oder im Garten."
       },
       "why": {
         "en": "Most panels are close to a pitched roof.",
@@ -3305,8 +3308,8 @@
       "de": "Verluste der Anlage"
     },
     "help": {
-      "en": "What is lost on the way, through cables, dirt, ageing and small shadows. The losses of the inverter are calculated separately in the calculated forecast.",
-      "de": "Was unterwegs verloren geht, durch Kabel, Schmutz, Alterung und kleine Schatten. Die Verluste des Wechselrichters rechnet die berechnete Prognose getrennt."
+      "en": "What is lost on the way, through cables, dirt, aging and small shadows. The calculated forecast counts the losses of the inverter separately.",
+      "de": "Was unterwegs verloren geht, durch Kabel, Schmutz, Alterung und kleine Schatten. Die Verluste des Wechselrichters zählt die berechnete Prognose getrennt."
     },
     "level": "advanced",
     "input": "percent",
@@ -3463,8 +3466,8 @@
       "de": "Licht vom Boden"
     },
     "help": {
-      "en": "How much light the ground reflects onto the panels, as a share from 0 to 1. Only matters for steep panels, for example on a wall.",
-      "de": "Wie viel Licht der Boden auf die Module zurückwirft, als Anteil von 0 bis 1. Nur bei steilen Modulen wichtig, zum Beispiel an einer Wand."
+      "en": "What percentage of the light the ground reflects onto the panels. Only matters for steep panels, for example on a wall.",
+      "de": "Wie viel Prozent des Lichts der Boden auf die Module zurückwirft. Nur bei steilen Modulen wichtig, zum Beispiel an einer Wand."
     },
     "level": "expert",
     "input": "percent",
@@ -4204,7 +4207,7 @@
       "de": "Höchstleistung des Wechselrichters"
     },
     "help": {
-      "en": "More than this power does not come out of the inverter, even in full sun. It is on the type plate as AC power.",
+      "en": "More than this power does not come out of the inverter, even in full sun. It is on the rating plate as AC power.",
       "de": "Mehr als diese Leistung kommt nicht aus dem Wechselrichter, auch bei voller Sonne. Sie steht als AC-Leistung auf dem Typenschild."
     },
     "level": "basic",
@@ -4213,8 +4216,8 @@
     "recommended": {
       "value": null,
       "when": {
-        "en": "Own inverter: its value. Shared inverter: also its full value; the learning forecast can limit the sum in addition.",
-        "de": "Eigener Wechselrichter: dessen Wert. Gemeinsamer Wechselrichter: ebenfalls dessen voller Wert; die lernende Prognose kann zusätzlich die Summe begrenzen."
+        "en": "Enter the full value of the inverter, even if several roof sides share it. The learning forecast can also limit the sum.",
+        "de": "Trage den vollen Wert des Wechselrichters ein, auch wenn ihn sich mehrere Dachseiten teilen. Die lernende Prognose kann zusätzlich die Summe begrenzen."
       },
       "why": {
         "en": "The calculated forecast limits every roof side on its own, not the sum. With the full value on every side, the forecast at noon can be higher than the inverter allows.",
@@ -4224,18 +4227,18 @@
       "sure": "medium"
     },
     "pitfall": {
-      "en": "With exact module data, roof sides with the same value here are treated as one shared inverter. Two separate inverters of the same size then have to differ by one watt.",
-      "de": "Bei genauen Moduldaten gelten Dachseiten mit demselben Wert als ein gemeinsamer Wechselrichter. Zwei getrennte gleich große Wechselrichter müssen sich dann um ein Watt unterscheiden."
+      "en": "With exact module data, roof sides with the same value here are treated as one shared inverter. If you have two separate inverters of the same size, make the values differ slightly, by 0.001 kW.",
+      "de": "Bei genauen Moduldaten gelten Dachseiten mit demselben Wert als ein gemeinsamer Wechselrichter. Hast du zwei gleich große Wechselrichter, trage leicht verschiedene Werte ein, mit 0,001 kW Unterschied."
     }
   },
   "pvforecast/planes/*/modules_per_string": {
     "label": {
-      "en": "Panels in a row",
+      "en": "Panels per string",
       "de": "Module je Strang"
     },
     "help": {
-      "en": "How many panels are connected one after the other. Only for the forecast from exact module data; it is on the wiring plan of your installer.",
-      "de": "Wie viele Module hintereinander angeschlossen sind. Nur für die Prognose aus genauen Moduldaten, es steht im Anschlussplan deines Installateurs."
+      "en": "How many panels are connected one after the other. Only for the forecast from exact module data; the number is on the wiring plan of your installer.",
+      "de": "Wie viele Module hintereinander angeschlossen sind. Nur für die Prognose aus genauen Moduldaten. Die Zahl steht im Anschlussplan deines Installateurs."
     },
     "level": "advanced",
     "input": "number",
@@ -4248,7 +4251,7 @@
     },
     "help": {
       "en": "How many such rows of panels are connected to the inverter. Only for the forecast from exact module data.",
-      "de": "Wie viele solche Reihen von Modulen am Wechselrichter hängen. Nur für die Prognose aus genauen Moduldaten."
+      "de": "Wie viele solcher Reihen von Modulen am Wechselrichter hängen. Nur für die Prognose aus genauen Moduldaten."
     },
     "level": "advanced",
     "input": "number",
@@ -4260,8 +4263,8 @@
       "de": "Anzahl der Eingabefelder"
     },
     "help": {
-      "en": "Only sets how many groups of panels the old dashboard shows. It does not limit the forecast and has no effect here.",
-      "de": "Legt nur fest, wie viele Modulflächen die alte Oberfläche anzeigt. Die Prognose wird nicht begrenzt, hier hat es keine Wirkung."
+      "en": "Only sets how many groups of panels the older dashboard shows. It does not limit the forecast and has no effect here.",
+      "de": "Legt nur fest, wie viele Modulflächen das ältere Dashboard anzeigt. Es begrenzt die Prognose nicht und hat hier keine Wirkung."
     },
     "level": "expert",
     "input": "number",

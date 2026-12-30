@@ -88,8 +88,8 @@
       "value": "INFO",
       "when": null,
       "why": {
-        "en": "Shows what happens without flooding the log. Choose detailed only while you look for a problem.",
-        "de": "Zeigt, was passiert, ohne das Protokoll zu überfluten. „Ausführlich“ nur, solange du einen Fehler suchst."
+        "en": "Shows what happens without flooding the log. Choose “Detailed” only while you look for a problem.",
+        "de": "Zeigt, was passiert, ohne das Protokoll zu überfluten. Wähle „Ausführlich“ nur, solange du einen Fehler suchst."
       },
       "source": "src/akkudoktoreos/core/logging.py:158",
       "sure": "high"
@@ -101,8 +101,8 @@
       "de": "Meldungen in einer Protokolldatei"
     },
     "help": {
-      "en": "Also writes the messages to a file, and old files are deleted after three days. Empty means no file. Switch it on if somebody helping you asks for the log.",
-      "de": "Schreibt die Meldungen zusätzlich in eine Datei, alte Dateien werden nach drei Tagen gelöscht. Leer heißt keine Datei. Schalte es ein, wenn dich jemand beim Helfen um das Protokoll bittet."
+      "en": "Also writes the messages to a file and deletes old files after three days. Empty means no file. Choose a level if somebody who helps you asks for the log.",
+      "de": "Schreibt die Meldungen zusätzlich in eine Datei und löscht alte Dateien nach drei Tagen. Leer heißt keine Datei. Wähle eine Stufe, wenn jemand, der dir hilft, das Protokoll braucht."
     },
     "level": "expert",
     "input": "select",
@@ -173,8 +173,8 @@
       "value": null,
       "when": null,
       "why": {
-        "en": "Without a file the storage, for example an SD card, is written less.",
-        "de": "Ohne Datei wird der Speicher, etwa eine SD-Karte, weniger beschrieben."
+        "en": "Without a file, less is written to the storage, which is good for an SD card.",
+        "de": "Ohne Datei wird weniger geschrieben, das schont zum Beispiel eine SD-Karte."
       },
       "source": "src/akkudoktoreos/core/logging.py:207",
       "sure": "medium"
@@ -186,8 +186,8 @@
       "de": "Meldungen für Programme"
     },
     "help": {
-      "en": "Has no effect at the moment. Leave it empty.",
-      "de": "Zurzeit ohne Wirkung. Lass das Feld leer."
+      "en": "This has no effect at the moment. Leave it empty.",
+      "de": "Das hat zurzeit keine Wirkung. Lass das Feld leer."
     },
     "level": "expert",
     "input": "select",

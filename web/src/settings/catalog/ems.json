@@ -58,8 +58,8 @@
       "value": "OPTIMIZATION",
       "when": null,
       "why": {
-        "en": "Without it there are no regular plans. The Home Assistant app already starts with it; other installations start switched off.",
-        "de": "Sonst entstehen keine regelmäßigen Pläne. In der Home-Assistant-App ist das schon voreingestellt, andere Installationen starten ausgeschaltet."
+        "en": "Only this makes new plans regularly. The Home Assistant app already starts with it; other installations start switched off.",
+        "de": "Nur so entstehen regelmäßig neue Pläne. In der Home-Assistant-App ist das schon voreingestellt, andere Installationen starten ausgeschaltet."
       },
       "source": "src/akkudoktoreos/core/emsettings.py:32",
       "sure": "high"
@@ -67,12 +67,12 @@
   },
   "ems/interval": {
     "label": {
-      "en": "New plan every",
-      "de": "Neuer Plan alle"
+      "en": "Time between two plans",
+      "de": "Zeit zwischen zwei Plänen"
     },
     "help": {
-      "en": "The pause between two plans. Shorter reacts faster to clouds or a car being plugged in, longer gives a slow computer more rest.",
-      "de": "Die Pause zwischen zwei Plänen. Kürzer reagiert schneller auf Wolken oder ein angestecktes Auto, länger entlastet einen langsamen Rechner."
+      "en": "How often Wattwerk makes a new plan. Shorter reacts faster to clouds or a car being plugged in, longer gives a slow computer more rest.",
+      "de": "Wie oft Wattwerk einen neuen Plan macht. Kürzer reagiert schneller auf Wolken oder ein angestecktes Auto, länger entlastet einen langsamen Rechner."
     },
     "level": "advanced",
     "input": "duration:s",
@@ -81,15 +81,15 @@
       "value": 300,
       "when": null,
       "why": {
-        "en": "Fits the other presets: a measured charge level still counts if one reading fails.",
-        "de": "Passt zu den übrigen Voreinstellungen: Ein gemessener Ladestand zählt noch, wenn einmal kein neuer gelesen werden kann."
+        "en": "Fits the other presets: if one reading of the charge level fails, the one before still counts.",
+        "de": "Passt zu den übrigen Voreinstellungen: Fällt ein Messwert des Ladestands aus, zählt noch der vorherige."
       },
       "source": "src/akkudoktoreos/optimization/optimization.py:218",
       "sure": "medium"
     },
     "pitfall": {
-      "en": "If you plan less often, also allow older charge levels, to more than twice this time. With a heat pump, its plan must stay valid longer than this pause.",
-      "de": "Wenn du seltener planst, lass auch ältere Ladestände zu, und zwar mehr als doppelt so alte wie diese Pause. Bei einer Wärmepumpe muss ihr Plan länger gelten als diese Pause."
+      "en": "If you plan less often, also allow older charge levels, more than twice as old as this time. With a heat pump, its plan must stay valid longer than this time.",
+      "de": "Wenn du seltener planst, lass auch ältere Ladestände zu, mehr als doppelt so alt wie diese Zeit. Bei einer Wärmepumpe muss ihr Plan länger gelten als diese Zeit."
     }
   },
   "ems/startup_delay": {
@@ -117,11 +117,11 @@
   },
   "ems/notify_url": {
     "label": {
-      "en": "Tell this address",
-      "de": "Diese Adresse benachrichtigen"
+      "en": "Address to notify",
+      "de": "Adresse für Benachrichtigungen"
     },
     "help": {
-      "en": "A web address that Wattwerk calls after each new plan, so that another program can fetch it at once. The Home Assistant integration fills this in by itself; otherwise leave it empty.",
+      "en": "A web address that Wattwerk calls after each new plan, so that another program can fetch the plan at once. The Home Assistant integration fills this in by itself; otherwise leave it empty.",
       "de": "Eine Webadresse, die Wattwerk nach jedem neuen Plan aufruft, damit ein anderes Programm ihn sofort abholen kann. Die Home-Assistant-Integration trägt sie selbst ein, sonst lass das Feld leer."
     },
     "level": "expert",

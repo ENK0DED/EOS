@@ -1,8 +1,8 @@
 {
   "feedintariff": {
     "label": {
-      "en": "Feed-in tariff",
-      "de": "Einspeisetarif"
+      "en": "Feed-in payment",
+      "de": "Einspeisevergütung"
     },
     "help": {
       "en": "What you are paid for solar power that goes into the grid. The plan weighs it against using or storing the power.",
@@ -33,17 +33,17 @@
       "sure": "high"
     },
     "pitfall": {
-      "en": "This only allows the sale. The payment still comes from the source chosen above, so choose an exchange price there too.",
-      "de": "Der Schalter erlaubt nur den Verkauf. Die Vergütung kommt weiter aus der oben gewählten Quelle, wähle also auch dort einen Börsenpreis."
+      "en": "This switch only allows the sale. You also have to choose exchange prices as the source of the feed-in payment.",
+      "de": "Der Schalter erlaubt nur den Verkauf. Wähle zusätzlich Börsenpreise als Quelle der Einspeisevergütung."
     }
   },
   "feedintariff/provider": {
     "label": {
-      "en": "Payment for feed-in",
-      "de": "Vergütung für Einspeisung"
+      "en": "Source of the feed-in payment",
+      "de": "Quelle der Einspeisevergütung"
     },
     "help": {
-      "en": "How your feed-in is paid. Most homes get a fixed amount per kilowatt-hour from their grid operator.",
+      "en": "How you are paid for solar power that you feed in. Most homes get a fixed amount per kilowatt-hour from their grid operator.",
       "de": "Wie deine Einspeisung bezahlt wird. Die meisten Haushalte bekommen vom Netzbetreiber einen festen Betrag pro Kilowattstunde."
     },
     "level": "basic",
@@ -101,8 +101,8 @@
       },
       "FeedInTariffDvhubOnline": {
         "label": {
-          "en": "Dvhub",
-          "de": "Dvhub"
+          "en": "DVhub",
+          "de": "DVhub"
         },
         "help": {
           "en": "Only the exchange prices that are already published. The plan stops if it looks further ahead than these prices, so choose it only with a short planning period.",
@@ -128,7 +128,7 @@
         "de": "Außer du verkaufst deinen Solarstrom zu Börsenpreisen (Direktvermarktung)."
       },
       "why": {
-        "en": "A fixed payment is the normal case and needs no service on the internet.",
+        "en": "A fixed payment is the usual case and needs no service on the internet.",
         "de": "Eine feste Vergütung ist der Normalfall und braucht keinen Dienst im Internet."
       },
       "source": "docs/akkudoktoreos/prediction.md:470",
@@ -163,8 +163,8 @@
   },
   "feedintariff/feedintarifffixed/feed_in_tariff_amt_kwh/windows": {
     "label": {
-      "en": "Periods and values",
-      "de": "Zeiträume und Werte"
+      "en": "Periods of the payment",
+      "de": "Zeiträume für die Vergütung"
     },
     "help": {
       "en": "Which value applies at which time of day. One period from 00:00 to 00:00 covers the whole day.",
@@ -174,9 +174,10 @@
     "input": "timewindows",
     "default": null,
     "pitfall": {
-      "en": "Times without a period count as no payment. Make sure that the periods cover the whole day.",
-      "de": "Zeiten ohne Zeitraum gelten als Zeiten ohne Vergütung. Achte darauf, dass die Zeiträume den ganzen Tag abdecken."
-    }
+      "en": "Times without a period count as unpaid. Make sure that the periods cover the whole day.",
+      "de": "Zu Zeiten ohne Zeitraum rechnet der Plan ohne Vergütung. Achte darauf, dass die Zeiträume den ganzen Tag abdecken."
+    },
+    "needed": true
   },
   "feedintariff/feedintarifffixed/feed_in_tariff_amt_kwh/windows/*": {
     "label": {
@@ -208,15 +209,15 @@
       "de": "Dauer"
     },
     "help": {
-      "en": "How long the period lasts, as an alternative to the end time. If both are set, the later end counts.",
-      "de": "Wie lange der Zeitraum dauert, als Alternative zur Endzeit. Ist beides angegeben, zählt das spätere Ende."
+      "en": "How long the period lasts, instead of an end time. If both are set, the later end counts.",
+      "de": "Wie lange der Zeitraum dauert, anstelle einer Endzeit. Ist beides angegeben, zählt das spätere Ende."
     },
     "level": "expert",
     "input": "duration",
     "default": 0,
     "pitfall": {
-      "en": "On the day the clocks go back, periods given by their length leave an hour without a value.",
-      "de": "Am Tag der Umstellung auf Winterzeit bleibt bei Zeiträumen mit Dauer eine Stunde ohne Wert."
+      "en": "On the day the clocks go back, a period with a length instead of an end time leaves one hour without a value.",
+      "de": "Am Tag der Umstellung auf Winterzeit bleibt eine Stunde ohne Wert, wenn du statt der Endzeit eine Dauer angibst."
     }
   },
   "feedintariff/feedintarifffixed/feed_in_tariff_amt_kwh/windows/*/end_time": {
@@ -225,7 +226,7 @@
       "de": "Bis"
     },
     "help": {
-      "en": "Local time at which the value stops to apply. 00:00 means midnight at the end of the day.",
+      "en": "Local time at which the value stops applying. 00:00 means midnight at the end of the day.",
       "de": "Uhrzeit, bis zu der der Wert gilt (Ortszeit). 00:00 bedeutet Mitternacht am Ende des Tages."
     },
     "level": "basic",
@@ -238,7 +239,7 @@
         "de": "Immer die Endzeit angeben und die Dauer leer lassen."
       },
       "why": {
-        "en": "An end time stays right on the days when the clocks change, a length does not.",
+        "en": "An end time is still right on the days when the clocks change, a length is not.",
         "de": "Eine Endzeit stimmt auch an den Tagen der Zeitumstellung, eine Dauer nicht."
       },
       "source": "src/akkudoktoreos/prediction/elecpricefixed.py:121",
@@ -349,8 +350,8 @@
       "de": "Nur in diesem Monat"
     },
     "help": {
-      "en": "Limits the period to one month, for example for seasonal grid fees. Empty means the whole year.",
-      "de": "Beschränkt den Zeitraum auf einen Monat, zum Beispiel bei Netzentgelten je nach Jahreszeit. Leer bedeutet das ganze Jahr."
+      "en": "Limits the period to one month, for example if your price depends on the season. Empty means the whole year.",
+      "de": "Beschränkt den Zeitraum auf einen Monat, zum Beispiel wenn dein Preis von der Jahreszeit abhängt. Leer bedeutet das ganze Jahr."
     },
     "level": "advanced",
     "input": "select",
@@ -525,12 +526,12 @@
   },
   "feedintariff/feedintarifffixed/feed_in_tariff_amt_kwh/windows/*/value": {
     "label": {
-      "en": "Payment",
-      "de": "Vergütung"
+      "en": "Payment per kilowatt-hour",
+      "de": "Vergütung pro Kilowattstunde"
     },
     "help": {
-      "en": "Amount per kilowatt-hour. You find it on the statement of your grid operator. It depends on when the panels went into operation and how large they are.",
-      "de": "Betrag pro Kilowattstunde. Du findest ihn auf der Abrechnung deines Netzbetreibers. Er hängt davon ab, wann die Anlage in Betrieb ging und wie groß sie ist."
+      "en": "You find the amount on the statement of your grid operator. It depends on when your solar panels went into operation and how large the system is.",
+      "de": "Du findest den Betrag auf der Abrechnung deines Netzbetreibers. Er hängt davon ab, wann deine Anlage in Betrieb ging und wie groß sie ist."
     },
     "level": "basic",
     "input": "price",
@@ -542,15 +543,15 @@
       "de": "Eigene Daten zur Einspeisung"
     },
     "help": {
-      "en": "For homes whose own system calculates the feed-in payment. The values come from a file, from the text below or through the programming interface.",
-      "de": "Für Haushalte, deren eigenes System die Einspeisevergütung berechnet. Die Werte kommen aus einer Datei, aus dem Text unten oder über die Programmierschnittstelle."
+      "en": "For homes whose own system delivers the feed-in payment. The values come from a file, from the text below or through the programming interface.",
+      "de": "Für Haushalte, deren eigenes System die Einspeisevergütung liefert. Die Werte kommen aus einer Datei, aus dem Text unten oder über die Programmierschnittstelle."
     },
     "level": "expert"
   },
   "feedintariff/feedintariffimport/import_file_path": {
     "label": {
-      "en": "File with the values",
-      "de": "Datei mit den Werten"
+      "en": "File with the feed-in payment",
+      "de": "Datei mit der Einspeisevergütung"
     },
     "help": {
       "en": "Full path of a file in JSON format on the computer that runs Wattwerk. It has to exist already and is read at every update.",
@@ -566,8 +567,8 @@
   },
   "feedintariff/feedintariffimport/import_json": {
     "label": {
-      "en": "Values as text",
-      "de": "Werte als Text"
+      "en": "Feed-in payment as text",
+      "de": "Einspeisevergütung als Text"
     },
     "help": {
       "en": "The payment as a list in JSON format, one value per hour, in your currency per watt-hour. 8 cents per kilowatt-hour are 0.00008.",
@@ -577,14 +578,14 @@
     "input": "json",
     "default": null,
     "pitfall": {
-      "en": "Deductions set under the grid fees are not applied to imported values.",
-      "de": "Abzüge aus den Netzentgelten gelten für importierte Werte nicht."
+      "en": "Deductions set under “Grid fees and taxes” are not applied to these values.",
+      "de": "Abzüge unter „Netzentgelte und Steuern“ gelten für diese Werte nicht."
     }
   },
   "feedintariff/dvhubonline": {
     "label": {
-      "en": "Dvhub",
-      "de": "Dvhub"
+      "en": "DVhub",
+      "de": "DVhub"
     },
     "help": {
       "en": "Exchange prices from the service dvhub.online.",
@@ -594,8 +595,8 @@
   },
   "feedintariff/dvhubonline/base_url": {
     "label": {
-      "en": "Address of the service",
-      "de": "Adresse des Dienstes"
+      "en": "DVhub address",
+      "de": "Adresse von DVhub"
     },
     "help": {
       "en": "Only change it if you run your own copy of the service.",
@@ -617,12 +618,12 @@
   },
   "feedintariff/dvhubonline/zone": {
     "label": {
-      "en": "Price region",
-      "de": "Preisregion"
+      "en": "DVhub price region",
+      "de": "Preisregion bei DVhub"
     },
     "help": {
-      "en": "The region of the power exchange in which you live. Only Germany and Luxembourg are known to work.",
-      "de": "Die Region der Strombörse, in der du wohnst. Bekannt ist nur, dass Deutschland und Luxemburg funktionieren."
+      "en": "The region of the power exchange in which you sell your solar power. Only Germany and Luxembourg are known to work.",
+      "de": "Die Region der Strombörse, in der du deinen Solarstrom verkaufst. Sicher funktionieren nur Deutschland und Luxemburg."
     },
     "level": "advanced",
     "input": "select",
@@ -663,8 +664,8 @@
   },
   "feedintariff/energycharts/bidding_zone": {
     "label": {
-      "en": "Price region",
-      "de": "Preisregion"
+      "en": "Price region for feed-in",
+      "de": "Preisregion für die Einspeisung"
     },
     "help": {
       "en": "The region of the power exchange in which you sell your solar power.",
@@ -846,8 +847,8 @@
     },
     "default": "DE-LU",
     "pitfall": {
-      "en": "A home outside Germany and Luxembourg gets wrong prices if the region stays at the default.",
-      "de": "Ein Haushalt außerhalb von Deutschland und Luxemburg bekommt falsche Preise, wenn die Voreinstellung bleibt."
+      "en": "Outside Germany and Luxembourg you get wrong prices if you leave the default.",
+      "de": "Außerhalb von Deutschland und Luxemburg bekommst du falsche Preise, wenn du die Voreinstellung lässt."
     }
   },
   "feedintariff/smard": {
@@ -856,8 +857,8 @@
       "de": "SMARD"
     },
     "help": {
-      "en": "Nothing to set here. The data series and region of the electricity price from SMARD also apply here.",
-      "de": "Hier gibt es nichts einzustellen. Datenreihe und Marktgebiet vom Strompreis bei SMARD gelten auch hier."
+      "en": "There is nothing to set here. The SMARD data series and price region of the electricity price also apply here.",
+      "de": "Hier gibt es nichts einzustellen. Es gelten die Datenreihe und die Preisregion, die beim Strompreis für SMARD eingestellt sind."
     },
     "level": "expert"
   },
