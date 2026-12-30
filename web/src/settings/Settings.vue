@@ -44,6 +44,7 @@ import {
   getAt,
   inEffect,
   joined,
+  problemsIn,
   pathText,
   setAt,
   takeOver,
@@ -53,9 +54,9 @@ import {
 import { provideSettings } from "./context";
 import { createHomeSource, provideHomeAssistant } from "./home";
 import { provideProfiles } from "./pickers/profiles";
-import { problemsAt, rootNode, type Path } from "./schema";
+import { rootNode, type Path } from "./schema";
 import { containsSecret } from "./secrets";
-import { removal } from "./entries";
+import { restored } from "./entries";
 import { usePathLabel, useStepName } from "./labels";
 import { ownerOf } from "./measurements";
 import { areaSections, type ReadinessState } from "./readiness";
@@ -145,10 +146,9 @@ async function settle(conflict: Conflict, useServer: boolean) {
     for (const field of invalid.value) if (touches(field, path)) jsonDrafts.change(field.path);
     draft.value = takeOver(draft.value, base.value, path);
     // An entry that stays also keeps its name and connections, which its removal took along.
-    const taken = conflict.removal ? removal(base.value, base.value, path).slice(0, -1) : [];
-    for (const [at, value] of taken)
-      if (deepEqual(getAt(draft.value, at), value))
-        draft.value = takeOver(draft.value, base.value, at);
+    if (conflict.removal)
+      for (const [at, value] of restored(draft.value, base.value, path))
+        draft.value = setAt(draft.value, at, value);
   } else beginSecrets(path);
   clearErrors(path);
   raised.value = raised.value.filter((item) => item !== conflict);
@@ -215,9 +215,7 @@ const counts = computed(() =>
   Object.fromEntries(sections.map(({ id }) => [id, changesOf(pending.value, id).length])),
 );
 
-const problems = computed(() =>
-  open.value.flatMap((change) => problemsAt(change.path, change.value)),
-);
+const problems = computed(() => problemsIn(open.value, draft.value));
 const firstProblem = computed(() => {
   const path = (problems.value[0] ?? invalid.value[0])?.path;
   return path ? { label: pathLabel(path), to: routeTo(draft.value, path) } : null;
@@ -260,6 +258,11 @@ const homeState = computed(() => {
   return state === "none" || state === "older" ? "absent" : state;
 });
 provideProfiles((kind) => read(api.deviceProfiles(kind)));
+/** What decides which Home Assistant answers. A new access key has the same mask. */
+watch(
+  () => getAt(config.value, ["adapter", "homeassistant", "base_url"]),
+  (_, before) => before !== undefined && void homeAssistant.renew(),
+);
 watch(
   () => config.value && JSON.stringify(getAt(config.value, ["adapter"]) ?? null),
   () => config.value && homeAssistant.state.value !== "ready" && void homeAssistant.load(),

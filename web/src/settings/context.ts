@@ -133,7 +133,7 @@ export function useSetting(path: () => Path) {
     id: computed(() => pathText(path())),
     label: computed(() => labelOf(path())),
     help: computed(() => text(entry.value.help)),
-    disabled: context.disabled,
+    disabled: computed(() => context.disabled.value || entry.value.fixed === true),
     missing,
     /** What applies without a value. A needed setting has nothing to fall back on. */
     fallback: computed(() => (missing.value ? null : (fromProfile.value ?? defaultOf(path())))),

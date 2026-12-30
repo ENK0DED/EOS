@@ -531,6 +531,7 @@ const settings: Copy = {
     minLength: ["At least {limit} characters.", "Mindestens {limit} Zeichen."],
     maxLength: ["At most {limit} characters.", "Höchstens {limit} Zeichen."],
     pattern: ["The format is not valid.", "Das Format ist ungültig."],
+    negative: ["Every number has to be at least 0.", "Jede Zahl muss mindestens 0 sein."],
     choice: ["Choose one of the options.", "Wähle eine der Möglichkeiten."],
     import: importProblems,
     points: control.points,

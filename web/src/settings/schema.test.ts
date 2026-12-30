@@ -3,12 +3,12 @@ import { describe, expect, it } from "vitest";
 import fresh from "./fixtures/config-default.json";
 import { getAt } from "./draft";
 import {
-  problemsAt,
   check,
   entryFor,
   keyField,
   kindOf,
   nodeAt,
+  problemsAt,
   problemsOf,
   providerSettings,
   rootNode,
@@ -101,6 +101,17 @@ describe("check", () => {
     expect(
       problemsOf(planes, [{ surface_tilt: 30, surface_azimuth: 180 }], ["pvforecast", "planes"]),
     ).toEqual([]);
+    // What the server refuses although the schema allows it.
+    const missing = (path: string, value: unknown) =>
+      problemsAt(path.split("/"), value).map((item) => item.path.at(-1));
+    const appliance = "devices/home_appliances/dryer";
+    const run = { consumption_wh: null, duration_h: null };
+    expect(missing(appliance, run)).toEqual(["consumption_wh", "duration_h"]);
+    expect(missing(appliance, { ...run, load_profile_power_w: [1000] })).toEqual([]);
+    expect(missing(`${appliance}/load_profile_power_w`, [-50, 100])).toHaveLength(1);
+    expect(missing("optimization/penalties", { ev_soc_miss: -1 })).toHaveLength(1);
+    expect(missing("optimization/penalties", { ev_soc_miss: "2" })).toEqual([]);
+    expect(missing("thermal/zones/living", { enabled: true })).toContain("model_reference");
     const found = problemsOf(nodeAt(["general"]), { latitude: 200 }, ["general"]);
     expect(found).toEqual([{ path: ["general", "latitude"], problem: { code: "max", limit: 90 } }]);
   });

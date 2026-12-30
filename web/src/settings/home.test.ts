@@ -90,6 +90,14 @@ describe("the list of a visit", () => {
     await Promise.all([source.load(), source.load()]);
     expect([asked, source.state.value]).toEqual([1, "ready"]);
     expect(entityNamed("sensor.battery_soc")?.name).toBe("Battery charge level");
+    // Another Home Assistant: the late answer of the one before no longer counts.
+    const answers: ((home: typeof homeAssistant) => void)[] = [];
+    const moved = createHomeSource(() => new Promise((resolve) => answers.push(resolve)));
+    const both = [moved.load(), moved.renew()];
+    answers[1]!({ ...homeAssistant, country: "AT" });
+    answers[0]!(homeAssistant);
+    await Promise.all(both);
+    expect(moved.home.value?.country).toBe("AT");
   });
 
   it("tells why there is none", async () => {

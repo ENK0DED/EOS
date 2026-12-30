@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { advice, useCatalog, type Level } from "./catalog";
 import { leadsToRow, useSettings } from "./context";
 import { getAt } from "./draft";
-import { groupsOf, type Row } from "./rows";
+import { groupsOf, isMissing, type Row } from "./rows";
 import SettingRow from "./SettingRow.vue";
 
 const props = defineProps<{
@@ -41,6 +41,7 @@ const folds = computed(() =>
         level,
         rows,
         groups: groupsOf(rows, level),
+        missing: rows.some((row) => isMissing(row, draft.value)),
         others: rows.filter((row) => advice(row.path, getAt(draft.value, row.path)) === "other")
           .length,
       };
@@ -74,7 +75,7 @@ watch(
       </div>
     </section>
     <Collapsible
-      v-for="{ level, groups, rows: all, others } in folds"
+      v-for="{ level, groups, rows: all, others, missing } in folds"
       :key="level"
       :open="open[level] ?? false"
       @update:open="(next: boolean) => toggle(level, next)"
@@ -92,7 +93,8 @@ watch(
             ></template
           ></CollapsibleTrigger
         >
-        <span class="hint">{{
+        <span v-if="missing" class="missing">{{ t("settings.setup.missing") }}</span>
+        <span v-else class="hint">{{
           others > 0 ? t("settings.page.others", { n: others }) : t(`settings.page.${level}Hint`)
         }}</span>
       </div>
@@ -123,6 +125,11 @@ watch(
   flex-wrap: wrap;
   align-items: baseline;
   gap: 2px 12px;
+}
+.missing {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--danger);
 }
 .folded {
   display: grid;

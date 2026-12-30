@@ -18,6 +18,7 @@ import { useDescribe } from "./describe";
 import { deepEqual, getAt } from "./draft";
 import HelpTip from "./HelpTip.vue";
 import { companionOf } from "./measurements";
+import { isReplaced } from "./rows";
 import type { Path } from "./schema";
 import { useRemark } from "./summaries";
 
@@ -67,12 +68,17 @@ const leadsHere = (text: string) => leadsToRow(text, props.path);
 const isSwitch = computed(() => kind.value === "boolean" && !node.value.nullable);
 const control = computed(() => controlFor(node.value, entry.value));
 const unset = computed(() => value.value === null || value.value === undefined);
+const replaced = computed(() => unset.value && isReplaced(draft.value, props.path));
 /** What applies now: without a stored value, the default. */
 const answer = computed(() =>
-  missing.value ? t("settings.page.missing") : describe(props.path, value.value ?? fallback.value),
+  missing.value
+    ? t("settings.page.missing")
+    : replaced.value
+      ? t("settings.page.fromSections")
+      : describe(props.path, value.value ?? fallback.value),
 );
 const note = computed(() => {
-  if (missing.value) return undefined;
+  if (missing.value || replaced.value) return undefined;
   if (advice.value === "same") return { tone: "good", text: t("settings.page.recommended") };
   if (advice.value === "other") return { tone: "other", text: t("settings.page.differs") };
   if (fromProfile.value !== null)

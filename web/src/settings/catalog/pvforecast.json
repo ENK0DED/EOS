@@ -1135,6 +1135,7 @@
         }
       }
     },
+    "fixed": true,
     "default": "local",
     "recommended": {
       "value": "local",
@@ -1180,6 +1181,7 @@
         }
       }
     },
+    "fixed": true,
     "default": 15,
     "recommended": {
       "value": 15,
@@ -1574,6 +1576,7 @@
     },
     "level": "expert",
     "input": "switch",
+    "fixed": true,
     "default": true,
     "recommended": {
       "value": true,
@@ -1597,6 +1600,7 @@
     },
     "level": "expert",
     "input": "switch",
+    "fixed": true,
     "default": false,
     "recommended": {
       "value": false,

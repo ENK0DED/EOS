@@ -10,7 +10,8 @@ import { isSilent, numberOf, type Purpose } from "../home";
 import { kindOf, nodeAt, resolve, type Path } from "../schema";
 import { durationUnit } from "../units";
 import EntityPicker from "./EntityPicker.vue";
-import { settingLinksPath, usePickerWords } from "./words";
+import { settingLinksPath } from "../measurements";
+import { usePickerWords } from "./words";
 
 const props = defineProps<{ path: Path }>();
 const { t } = useI18n();

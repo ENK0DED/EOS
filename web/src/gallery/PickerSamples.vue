@@ -84,6 +84,11 @@ const rows: Readonly<Record<string, { path: string; edits?: Edits; home?: HomeSt
   "described readings": { path: "measurement/channels" },
   "instructions for devices": { path: `${adapter}/device_instruction_entity_ids` },
   "results of the plan": { path: `${adapter}/solution_entity_ids` },
+  "all results sent": { path: "adapter/mqtt/solution_keys" },
+  "chosen devices sent": {
+    path: "adapter/mqtt/device_ids",
+    edits: [["adapter/mqtt/device_ids", []]],
+  },
   "settings from Home Assistant": { path: `${adapter}/config_entity_ids` },
   rooms: { path: "devices/heat_sources/heatpump/zone_ids" },
   "a battery": { path: "devices/inverters/inv1/battery_id" },

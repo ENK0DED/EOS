@@ -1,11 +1,12 @@
 /** What the server would refuse about own data and tables, before they are saved. */
+import { entryAt } from "../catalog";
 import type { Path, SchemaNode } from "../schema";
 import { readImport, seriesFor } from "./importdata";
 import { columnsOf, pointProblem, type Point, type PointProblem } from "./points";
 
 type ImportProblem = "form" | "list" | "values" | "lengths";
 export type ContentProblem =
-  | { code: "json" }
+  | { code: "json" | "negative" }
   | { code: `import.${ImportProblem}`; name?: string }
   | { code: `points.${PointProblem}` };
 
@@ -25,7 +26,21 @@ export function openMembers(path: Path, value: Readonly<Record<string, unknown>>
   }
   if (/^devices\/heat_sources\/[^/]+\/heat_pump$/.test(text))
     return value.preset == null && value.custom_profile == null ? ["preset"] : [];
-  return [];
+  const empty = (key: string) => {
+    const own = value[key];
+    return own == null || (typeof own === "object" && Object.keys(own).length === 0);
+  };
+  if (text === "presence") return value.provider != null && empty("zones") ? ["zones"] : [];
+  // A run needs its electricity and its length, or its power over time.
+  if (/^devices\/home_appliances\/[^/]+$/.test(text))
+    return empty("load_profile_power_w")
+      ? ["consumption_wh", "duration_h"].filter((key) => value[key] === null)
+      : [];
+  if (value.enabled !== true) return [];
+  if (/^thermal\/zones\/[^/]+$/.test(text))
+    return ["room_temperature_measurement_key", "comfort", "model_reference"].filter(empty);
+  if (/^devices\/heat_sources\/[^/]+$/.test(text)) return ["zone_ids"].filter(empty);
+  return text === "thermal/tracking" ? ["zone_id"].filter(empty) : [];
 }
 
 /** Only what is wrong for certain. The server stores own data unread, and every forecast fails later. */
@@ -46,6 +61,15 @@ export function contentProblem(
       name: "name" in problem ? problem.name : undefined,
     };
   }
+  if (key === "penalties" && value !== null && typeof value === "object") {
+    const known = Object.keys(entryAt([...path, "*"]).options ?? {});
+    const wrong = Object.entries(value).some(
+      ([name, item]) => known.includes(name) && !(Number(item || Number.NaN) >= 0),
+    );
+    return wrong ? { code: "negative" } : null;
+  }
+  if (key === "load_profile_power_w" && Array.isArray(value))
+    return value.some((power) => power < 0) ? { code: "negative" } : null;
   if (!tables.test(key) || !Array.isArray(value)) return null;
   const problem = pointProblem(path, value as readonly Point[], columnsOf(node));
   return problem && { code: `points.${problem}` };

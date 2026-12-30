@@ -5,6 +5,7 @@ import { useI18n } from "vue-i18n";
 import { HugeiconsIcon } from "@hugeicons/vue";
 import { Add01Icon, Delete02Icon } from "@hugeicons/core-free-icons";
 import { Button } from "@/components/ui/button";
+import { defaultOf } from "../catalog";
 import { useSetting, useSettings } from "../context";
 import { getAt } from "../draft";
 import type { Path } from "../schema";
@@ -14,7 +15,7 @@ import { useWords } from "./words";
 
 const props = defineProps<{ path: Path }>();
 const { t } = useI18n();
-const { draft } = useSettings();
+const { draft, base: saved, update } = useSettings();
 const { amount, length, unitAt } = useWords();
 const { node, value, base, disabled, set } = useSetting(() => props.path);
 const powers = computed(() => (Array.isArray(value.value) ? (value.value as unknown[]) : []));
@@ -41,11 +42,25 @@ const energy = computed(
 const top = computed(() => Math.max(1, ...numbers.value));
 const name = (index: number) =>
   t("settings.control.windows.span", { from: clock(index), until: clock(index + 1) });
+/**
+ * The server takes either the sections or the electricity and the length of a run. All three are
+ * one change of the appliance.
+ */
+function write(next: unknown[] | null) {
+  const appliance = props.path.slice(0, -1);
+  if (props.path[1] === "home_appliances" && !next !== (powers.value.length === 0))
+    for (const key of ["consumption_wh", "duration_h"]) {
+      const before = getAt(saved.value, [...appliance, key]);
+      const usual = key === "duration_h" ? defaultOf([...appliance, key]) : null;
+      update([...appliance, key], next ? null : (before ?? usual));
+    }
+  set(next);
+}
 const change = (index: number, next: number | null) =>
-  set(powers.value.map((power, at) => (at === index ? next : power)));
+  write(powers.value.map((power, at) => (at === index ? next : power)));
 function remove(index: number) {
   const next = powers.value.filter((_, at) => at !== index);
-  set(next.length === 0 && node.value.nullable ? null : next);
+  write(next.length === 0 && node.value.nullable ? null : next);
 }
 const energyUnit = computed(() =>
   energy.value < 1000
@@ -113,7 +128,7 @@ const energyUnit = computed(() =>
     size="sm"
     class="justify-self-start"
     :disabled="disabled"
-    @click="set([...powers, null])"
+    @click="write([...powers, null])"
     ><HugeiconsIcon :icon="Add01Icon" :stroke-width="2" aria-hidden="true" />{{
       t("settings.control.sections.add")
     }}</Button

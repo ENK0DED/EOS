@@ -44,6 +44,7 @@ const buttonSizes = names<NonNullable<ButtonVariants["size"]>>({
   lg: true,
   pill: true,
   inline: true,
+  wrap: true,
   "icon-xs": true,
   "icon-sm": true,
   icon: true,

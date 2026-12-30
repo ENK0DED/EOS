@@ -1,6 +1,6 @@
 import { Effect, Result, Schema } from "effect";
 import { Config, makeEosApi, makeTransport } from "@/api";
-import { NetworkError } from "@/api/errors";
+import { NetworkError, ProblemError } from "@/api/errors";
 import { golden } from "@/api/fixtures/golden";
 import {
   acceptServer,
@@ -19,6 +19,7 @@ import {
   inEffect,
   joined,
   pathText,
+  problemsIn,
   rebase,
   setAt,
   takeOver,
@@ -541,14 +542,70 @@ describe("settings that the server checks against each other", () => {
     const [whole, alone, ...rest] = joined([edits[0]!, other, edits[1]!], configured);
     expect(rest).toEqual([]);
     expect(alone).toBe(other);
-    expect(pathText(whole!.path)).toBe(at);
-    expect(whole!.value).toMatchObject({ min_soc_percentage: 70, max_soc_percentage: 90 });
-    expect(whole!.value).not.toHaveProperty("effective_nominal_capacity_wh");
+    // The server takes a device only with its group.
+    expect(pathText(whole!.path)).toBe("devices/batteries");
+    const written = getAt(whole!.value, [battery!]);
+    expect(written).toMatchObject({ min_soc_percentage: 70, max_soc_percentage: 90 });
+    expect(written).not.toHaveProperty("effective_nominal_capacity_wh");
     const next = setAt(configured, `${at}/charging_efficiency`.split("/"), 0.5);
     expect(getAt(rebase(next, [whole!]), at.split("/"))).toMatchObject({
       charging_efficiency: 0.5,
       min_soc_percentage: 70,
     });
+  });
+
+  it("are written in an order that the server takes, whatever refers to what", async () => {
+    const presence = (areas: Record<string, string>, provider: string | null) => {
+      const keys = Object.values(areas).map((key) => [key, { quantity: "presence", unit: "1" }]);
+      const zones = Object.entries(areas).map(([id, key]) => [id, { measurement_key: key }]);
+      const named = edit(fresh, "measurement/channels", Object.fromEntries(keys));
+      const placed = edit(named, "presence/zones", Object.fromEntries(zones));
+      return edit(placed, "presence/provider", provider) as Config;
+    };
+    const save = async (base: Config, draft: Config) => {
+      let server = base;
+      const write = (path: string, value: unknown) => {
+        const next = edit(server, path, value) as Config;
+        const [zones, channels] = ["presence/zones", "measurement/channels"].map((own) =>
+          Object.entries((getAt(next, own.split("/")) ?? {}) as Record<string, unknown>),
+        );
+        const known = channels!.map(([key]) => key);
+        const keys = zones!.map(([, zone]) => getAt(zone, ["measurement_key"]) as string);
+        const active = getAt(next, ["presence", "provider"]) != null;
+        if (active && (keys.length === 0 || keys.some((key) => !known.includes(key))))
+          return Effect.fail(
+            new ProblemError({
+              status: 400,
+              type: "about:blank",
+              title: "Error on update of configuration",
+              detail: null,
+              instance: null,
+              reportId: null,
+              fromServer: true,
+              method: "PUT",
+              url: path,
+              message: "refused",
+            }),
+          );
+        server = next;
+        return Effect.succeed(next);
+      };
+      const edits = joined(changes(root, base, draft), base);
+      const result = await Effect.runPromise(applyEdits(edits, write, [], base)!);
+      expect(result.remaining).toEqual([]);
+      expect(result.failed).toBeNull();
+      expect(changes(root, server, draft)).toEqual([]);
+    };
+    const [none, one] = [presence({}, null), presence({ hall: "a" }, "PresenceHistory")];
+    const two = presence({ hall: "a", den: "b" }, "PresenceHistory");
+    await save(none, one);
+    await save(two, one);
+    await save(one, presence({ hall: "c" }, "PresenceHistory"));
+    await save(one, none);
+    // Without a source for the presence the server refuses the last area alone, in any order.
+    expect(problemsIn([{ path: ["presence", "zones"], value: {} }], presence({}, "x"))).toEqual([
+      { path: ["presence", "zones"], problem: { code: "required" } },
+    ]);
   });
 
   it("replace another kind and lose a removed number", () => {

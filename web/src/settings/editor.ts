@@ -187,8 +187,10 @@ export function refusal(error: ApiError): "stale" | "unsent" | "unchecked" | "un
 }
 
 /**
- * Validate all edits, then write them one after another. Stop on the first unconfirmed write, and
- * before an edit whose value is no longer the one of `shown` in the answer to an earlier write.
+ * Validate all edits, then write them one after another. The server checks the settings as a whole
+ * after each write, so a refused edit is tried again once others are in effect. Stop on the first
+ * write whose result is not known, and before an edit whose value is no longer the one of `shown`
+ * in the answer to an earlier write.
  */
 export function applyEdits(
   open: readonly Change[],
@@ -201,35 +203,50 @@ export function applyEdits(
   const edits = (change: Change): Change[] => change.map?.edits.flatMap(edits) ?? [change];
   if (open.flatMap(edits).some((change) => problemsAt(change.path, change.value).length))
     return null;
+  type Failure = { path: string; error: ApiError };
   return Effect.gen(function* () {
     let last: Config | null = null;
-    const accepted = new Set<string>();
-    let failed: { path: string; error: ApiError } | null = null;
-    for (const change of open) {
-      const path = pathText(change.path);
-      let value = change.value;
-      if (last) {
-        // An earlier write can return new devices or a change to a value that is edited here.
-        const { base, draft, conflicts } = acceptServer(last, [change]);
-        if (conflicts.length || (shown && overtaken(shown, base, [change]).length)) break;
-        if (change.map) value = writable(nodeAt(change.path), getAt(draft, change.path));
-      }
-      const latest: Config | undefined = change.map ? (last ?? undefined) : undefined;
-      const result: Result.Result<Config, ApiError> = yield* Effect.result(
-        write(path, value, latest),
+    let remaining = [...open];
+    let failed: Failure | null = null;
+    const attempt = (change: Change, value: unknown) =>
+      Effect.result(
+        write(pathText(change.path), value, change.map ? (last ?? undefined) : undefined),
       );
-      if (Result.isFailure(result)) {
-        failed = { path, error: result.failure };
-        break;
+    for (let progress = true; progress;) {
+      progress = false;
+      failed = null;
+      for (const change of remaining) {
+        let value = change.value;
+        if (last) {
+          // An earlier write can return new devices or a change to a value that is edited here.
+          const { base, draft, conflicts } = acceptServer(last, [change]);
+          if (conflicts.length || (shown && overtaken(shown, base, [change]).length)) {
+            failed = null;
+            progress = false;
+            break;
+          }
+          if (change.map) value = writable(nodeAt(change.path), getAt(draft, change.path));
+        }
+        const result: Result.Result<Config, ApiError> = yield* attempt(change, value);
+        if (Result.isSuccess(result)) {
+          last = result.success;
+          remaining = remaining.filter((other) => other !== change);
+          progress = true;
+          continue;
+        }
+        const failure: Failure = { path: pathText(change.path), error: result.failure };
+        if (!isRefused(result.failure) || isStale(result.failure)) {
+          failed = failure;
+          progress = false;
+          break;
+        }
+        failed ??= failure;
       }
-      last = result.success;
-      accepted.add(path);
+      if (!failed) break;
     }
-    return {
-      last,
-      accepted,
-      remaining: open.filter((change) => !accepted.has(pathText(change.path))),
-      failed,
-    };
+    const accepted = new Set(
+      open.filter((change) => !remaining.includes(change)).map(({ path }) => pathText(path)),
+    );
+    return { last, accepted, remaining, failed };
   });
 }

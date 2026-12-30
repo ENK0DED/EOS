@@ -88,9 +88,17 @@ export function profiled(settings: unknown, path: Path): number | null {
   return typeof given === "number" ? given : null;
 }
 
+/** Whether the power over time of an appliance stands for the setting. */
+export const isReplaced = (settings: unknown, path: Path): boolean => {
+  if (path[1] !== "home_appliances" || !/^(consumption_wh|duration_h)$/.test(path.at(-1) ?? ""))
+    return false;
+  const sections = getAt(settings, [...path.slice(0, -1), "load_profile_power_w"]);
+  return Array.isArray(sections) && sections.length > 0;
+};
+
 /** Whether the setting is needed, has no value, and nothing fills it in. */
 export const isMissing = (row: Pick<Row, "path" | "entry">, draft: unknown): boolean => {
-  if (row.entry.needed !== true) return false;
+  if (row.entry.needed !== true || isReplaced(draft, row.path)) return false;
   const value = getAt(draft, row.path);
   const empty = value === null || value === undefined || value === "";
   return (empty && profiled(draft, row.path) === null) || (Array.isArray(value) && !value.length);

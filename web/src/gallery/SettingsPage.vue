@@ -47,6 +47,7 @@ provideHomeAssistant({
   state: computed(() => props.home),
   home: computed(() => (props.home === "ready" ? homeAssistant : null)),
   load: async () => undefined,
+  renew: async () => undefined,
 });
 defineSlots<{ default(props: { draft: unknown }): unknown }>();
 </script>

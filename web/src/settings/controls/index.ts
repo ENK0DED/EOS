@@ -36,6 +36,7 @@ import MeterList from "../pickers/MeterList.vue";
 import OwnSensors from "../pickers/OwnSensors.vue";
 import ProfileControl from "../pickers/ProfileControl.vue";
 import SensorChoice from "../pickers/SensorChoice.vue";
+import SentControl from "../pickers/SentControl.vue";
 import SensorList from "../pickers/SensorList.vue";
 import WeatherFallbacks from "../WeatherFallbacks.vue";
 
@@ -71,6 +72,7 @@ const special: Readonly<Record<string, Component>> = {
   own: OwnSensors,
   profile: ProfileControl,
   sensors: SensorList,
+  sent: SentControl,
   zone: MemberControl,
 };
 

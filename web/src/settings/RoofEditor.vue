@@ -9,6 +9,8 @@ import { useCatalog } from "./catalog";
 import { useSetting, useSettings } from "./context";
 import { useDescribe } from "./describe";
 import { getAt } from "./draft";
+import { sideAdded, sideRemoved } from "./entries";
+import type { Edit } from "./measurements";
 import RoofSide from "./RoofSide.vue";
 import type { Path } from "./schema";
 import { planesUsed } from "./sections";
@@ -18,7 +20,7 @@ const props = defineProps<{ path: Path }>();
 const { t } = useI18n();
 const { optionOf } = useCatalog();
 const describe = useDescribe();
-const { draft } = useSettings();
+const { draft, update } = useSettings();
 const { value, error, disabled, set } = useSetting(() => props.path);
 const sides = computed(() => (Array.isArray(value.value) ? (value.value as unknown[]) : []));
 const at = (index: number): Path => [...props.path, String(index)];
@@ -38,7 +40,11 @@ async function show(index: number) {
   const place = list.value?.children[index] ?? list.value?.nextElementSibling;
   place?.querySelector<HTMLElement>("input, button")?.focus();
 }
+/** The connections belong to the place of a side, so they move with it. */
+const connect = (edits: readonly Edit[]) =>
+  edits.forEach(([path, value]) => void update(path, value));
 function add(side: Record<string, unknown>, index: number) {
+  connect(sideAdded(draft.value, index));
   set(sides.value.toSpliced(index, 0, side));
   void show(index);
 }
@@ -47,6 +53,7 @@ function copy(index: number, name: string) {
   add(copyOfSide(sides.value[index], next), index + 1);
 }
 function remove(index: number) {
+  connect(sideRemoved(draft.value, index));
   set(sides.value.toSpliced(index, 1));
   void show(Math.max(0, index - 1));
 }

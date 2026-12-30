@@ -1,11 +1,14 @@
 /** Compare local configuration edits with the server and prepare writable changes. */
 import { Array as Arr } from "effect";
+import { openMembers } from "./controls/content";
 import {
   kindOf,
   nodeAt,
+  problemsAt,
   resolve,
   schema,
   type CompactSchema,
+  type FieldProblem,
   type Path,
   type SchemaNode,
 } from "./schema";
@@ -140,35 +143,65 @@ export function changes(
 }
 
 /**
- * Objects whose settings the server checks against each other, such as the lowest and the highest
- * charge of a battery, or a sensor and its limit.
+ * Settings the server checks against each other, such as the lowest and the highest charge of a
+ * battery. It takes a device, room or channel only with its whole group.
  */
 const together: readonly RegExp[] = [
-  /^devices\/[^/]+\/[^/]+(?=\/)/,
-  /^thermal\/zones\/[^/]+(?=\/)/,
-  /^thermal\/tracking(?=\/)/,
-  /^presence\/zones\/[^/]+(?=\/)/,
-  /^measurement\/channels\/[^/]+(?=\/)/,
+  /^devices\/(?:batteries|electric_vehicles|home_appliances|inverters|heat_sources)(?=\/)/,
+  /^thermal\/(?:zones|tracking)(?=\/)/,
+  /^presence\/zones(?=\/)/,
+  /^measurement\/channels(?=\/)/,
   /^pvforecast\/adaptive(?=\/)/,
 ];
+const groupAt = (path: Path): string | undefined => {
+  const text = `${pathText(path)}/`;
+  return together.map((rule) => rule.exec(text)?.[0]).find(Boolean);
+};
 
 /**
- * The writes for the open changes: several changes of one of these objects are one write of the
- * whole object, because the server would refuse the state between two of them.
+ * The writes for the open changes. The server checks the settings after every write, so
+ *
+ * - several changes of one group are one write of the whole group,
+ * - an entry is removed at the end, when nothing uses it any more. The new ones are there before.
  */
 export function joined(open: readonly Change[], base: unknown): Change[] {
   const groups = new Map<string, Change[]>();
   for (const change of open) {
-    const text = pathText(change.path);
-    const key = together.map((rule) => rule.exec(text)?.[0]).find(Boolean) ?? text;
+    const key = groupAt(change.path) ?? pathText(change.path);
     groups.set(key, [...(groups.get(key) ?? []), change]);
   }
-  return [...groups].map(([key, edits]) => {
-    if (edits.length === 1) return edits[0]!;
-    const path = key.split("/");
-    const value = writable(nodeAt(path), getAt(rebase(base, edits), path));
-    return { path, value, map: { removed: [], edits } };
+  const whole = (path: Path, edits: readonly Change[]): Change => ({
+    path,
+    value: writable(nodeAt(path), getAt(rebase(base, edits), path)),
+    map: { removed: [], edits: [...edits] },
   });
+  const removals: Change[] = [];
+  const writes = [...groups].flatMap(([key, edits]) => {
+    if (edits.length > 1) return [whole(key.split("/"), edits)];
+    const [change] = edits as [Change];
+    if (!change.map?.removed.length || groupAt(change.path) !== pathText(change.path))
+      return [change];
+    removals.push(change);
+    return change.map.edits.length ? [whole(change.path, change.map.edits)] : [];
+  });
+  return [...writes, ...removals];
+}
+
+/** The open changes the server would refuse, and what is missing around them. */
+export function problemsIn(open: readonly Change[], draft: unknown): FieldProblem[] {
+  const found = open.flatMap((change) => {
+    const around = change.path.slice(0, -1).flatMap((_, index) => {
+      const at = change.path.slice(0, index + 1);
+      const value = getAt(draft, at);
+      const missing = isObject(value) ? openMembers(at, value) : [];
+      return missing.map((key) => ({
+        path: [...at, key],
+        problem: { code: "required" } as const,
+      }));
+    });
+    return [...problemsAt(change.path, change.value), ...around];
+  });
+  return [...new Map(found.map((item) => [pathText(item.path), item])).values()];
 }
 
 /** The draft rebased on a new configuration: the server's values with the open changes on top. */

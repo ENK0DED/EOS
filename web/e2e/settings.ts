@@ -66,6 +66,13 @@ export async function keepSettings(page: Page, adjust: (config: any) => void = (
       return value === undefined ? route.fallback() : route.fulfill({ json: value });
     }
     if (request.method() !== "PUT") return route.fallback();
+    // As the server: a device, room or channel as a whole comes only with its group.
+    if (/^(devices\/[a-z_]+s|(thermal|presence)\/zones|measurement\/channels)\/[^/]+$/.test(path))
+      return route.fulfill({
+        status: 400,
+        contentType: "application/problem+json",
+        json: { type: "about:blank", title: "Error on update", status: 400, detail: path },
+      });
     writes.push(path === "file" ? path : `${path} ${request.postData()}`);
     if (path !== "file")
       Object.assign(config, setAt(config, path.split("/"), request.postDataJSON()));

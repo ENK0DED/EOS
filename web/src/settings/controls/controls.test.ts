@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import configured from "../fixtures/config-configured.json";
 import fresh from "../fixtures/config-default.json";
 import SettingRow from "../SettingRow.vue";
-import { entryAt, isWhole } from "../catalog";
+import { catalog, entryAt, isWhole } from "../catalog";
+import { resultsOf } from "../pickers/members";
 import { kindOf, nodeAt, problemsAt, resolve, type Path, type SchemaNode } from "../schema";
 import { renderSetting } from "../testpage";
 import JsonControl from "./JsonControl.vue";
@@ -233,4 +234,11 @@ describe("own forecasts as text", () => {
     expect(problemsAt(own, exampleFor(series))).toEqual([]);
     expect(problemsAt(curve, [[1, 0.96]])[0]?.problem.code).toBe("points.twoPoints");
   });
+});
+
+it("offers the plan results of the devices that have them", () => {
+  const patterns = Object.keys(catalog["adapter/mqtt/solution_keys"]!.options!);
+  const found = resultsOf([{ id: "bat1", kind: "batteries" }], patterns);
+  expect(found).toEqual(expect.arrayContaining(["costs_amt", "bat1_soc_factor"]));
+  expect(found.join()).not.toMatch(/<device>|bat1_run_op|bat1_fault/);
 });

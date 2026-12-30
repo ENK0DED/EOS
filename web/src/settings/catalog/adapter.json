@@ -1705,11 +1705,11 @@
       "de": "Planergebnisse über MQTT"
     },
     "help": {
-      "en": "Which numbers of the plan are sent. Leave it empty to send all. Choose a few if you find the many sensors confusing.",
-      "de": "Welche Zahlen aus dem Plan gesendet werden. Leer heißt alle. Wähle einzelne aus, wenn dir die vielen Sensoren zu unübersichtlich sind."
+      "en": "Which numbers of the plan are sent. Choose a few if you find the many sensors confusing.",
+      "de": "Welche Zahlen aus dem Plan gesendet werden. Wähle einzelne aus, wenn dir die vielen Sensoren zu unübersichtlich sind."
     },
     "level": "advanced",
-    "input": "list",
+    "input": "sent",
     "options": {
       "load_energy_wh": {
         "label": {
@@ -2814,11 +2814,11 @@
       "de": "Geräte über MQTT"
     },
     "help": {
-      "en": "For which devices instructions are sent. Leave it empty to send all.",
-      "de": "Für welche Geräte Anweisungen gesendet werden. Leer heißt alle."
+      "en": "For which devices instructions are sent.",
+      "de": "Für welche Geräte Anweisungen gesendet werden."
     },
     "level": "advanced",
-    "input": "device",
+    "input": "sent",
     "default": null,
     "recommended": {
       "value": null,

@@ -2,8 +2,8 @@
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import { entryAt } from "./catalog";
-import { getAt, isObject } from "./draft";
-import { channelsPath, keysOnlyOf, linkOf, linksPath } from "./measurements";
+import { deepEqual, getAt, isObject } from "./draft";
+import { channelsPath, keysOnlyOf, linkOf, linksPath, settingLinksPath } from "./measurements";
 import { withRecommended } from "./rows";
 import { entryFor, nodeAt, type Path } from "./schema";
 import type { Edit } from "./sources";
@@ -160,11 +160,14 @@ export interface Reference {
   use:
     | "inverter"
     | "heater"
+    | "heaterOff"
     | "room"
     | "absence"
     | "absenceGone"
     | "tracking"
+    | "presenceOff"
     | "sensors"
+    | "values"
     | "instructions"
     | "mqtt"
     | "drawing";
@@ -211,15 +214,25 @@ function usesOfRoom(draft: unknown, id: string): Reference[] {
   for (const heater of idsAt(draft, ["devices", "heat_sources"])) {
     const at = ["devices", "heat_sources", heater];
     const rooms = listAt(draft, [...at, "zone_ids"]);
-    if (rooms.includes(id))
-      found.push({
-        use: "heater",
-        entry: at,
-        edits: [[[...at, "zone_ids"], without(rooms, id)]],
-      });
+    if (!rooms.includes(id)) continue;
+    const rest = without(rooms, id);
+    // The server refuses to plan a heating without a room.
+    const off = rest.length === 0 && getAt(draft, [...at, "enabled"]) === true;
+    found.push({
+      use: off ? "heaterOff" : "heater",
+      entry: at,
+      edits: [[[...at, "zone_ids"], rest], ...(off ? [[[...at, "enabled"], false] as const] : [])],
+    });
   }
-  const tracking = ["thermal", "tracking", "zone_id"];
-  if (getAt(draft, tracking) === id) found.push({ use: "tracking", edits: [[tracking, null]] });
+  const tracking = ["thermal", "tracking"];
+  if (getAt(draft, [...tracking, "zone_id"]) === id)
+    found.push({
+      use: "tracking",
+      edits: [
+        [[...tracking, "zone_id"], null],
+        [[...tracking, "enabled"], false],
+      ],
+    });
   return found;
 }
 
@@ -245,6 +258,9 @@ function usesOfArea(draft: unknown, id: string): Reference[] {
       edits: [[path, kept]],
     });
   }
+  const provider = ["presence", "provider"];
+  if (getAt(draft, provider) != null && idsAt(draft, ["presence", "zones"]).length === 1)
+    found.push({ use: "presenceOff", edits: [[provider, null]] });
   return found;
 }
 
@@ -262,6 +278,41 @@ function sensorsOf(draft: unknown, entry: Path): Reference[] {
   return edits.length ? [{ use: "sensors", edits }] : [];
 }
 
+/**
+ * The links from settings to entities, after the entries of a list or map got another name.
+ *
+ * @param rename - The new name of an entry, null for one that is gone.
+ */
+function relinked(draft: unknown, group: Path, rename: (name: string) => string | null): Edit[] {
+  const links = getAt(draft, settingLinksPath);
+  if (!isObject(links)) return [];
+  const found = Object.entries(links).map(([text, entity]) => {
+    const path = text.split("/").filter(Boolean);
+    const name = path[group.length];
+    if (name === undefined || !group.every((key, index) => key === path[index]))
+      return { text, entity };
+    const next = rename(name);
+    if (next === name) return { text, entity };
+    if (next === null) return null;
+    return { text: [...group, next, ...path.slice(group.length + 1)].join("/"), entity };
+  });
+  const kept = found.filter((link) => link !== null);
+  const next = Object.fromEntries(kept.map(({ text, entity }) => [text, entity]));
+  if (deepEqual(next, links)) return [];
+  return [[settingLinksPath, kept.length ? next : null]];
+}
+const planes: Path = ["pvforecast", "planes"];
+/** The connections of the roof sides after one is gone. Later sides move up. */
+export const sideRemoved = (draft: unknown, index: number): Edit[] => [
+  ...sensorsOf(draft, [...planes, String(index)]).flatMap(({ edits }) => edits),
+  ...relinked(draft, planes, (name) =>
+    Number(name) === index ? null : Number(name) > index ? String(Number(name) - 1) : name,
+  ),
+];
+/** The connections of the roof sides after a new one took the place. */
+export const sideAdded = (draft: unknown, index: number): Edit[] =>
+  relinked(draft, planes, (name) => (Number(name) >= index ? String(Number(name) + 1) : name));
+
 /** What uses the entry. It has to let go of it before the entry is removed. */
 export function usesOf(draft: unknown, entry: Path): Reference[] {
   const id = entry.at(-1)!;
@@ -271,7 +322,12 @@ export function usesOf(draft: unknown, entry: Path): Reference[] {
       : entry[0] === "thermal"
         ? usesOfRoom(draft, id)
         : usesOfArea(draft, id);
-  return [...uses, ...sensorsOf(draft, entry)];
+  const values = relinked(draft, entry.slice(0, -1), (name) => (name === id ? null : name));
+  return [
+    ...uses,
+    ...sensorsOf(draft, entry),
+    ...(values.length ? [{ use: "values" as const, edits: values }] : []),
+  ];
 }
 
 /** All edits that remove an entry, its name and the connections to it. */
@@ -290,6 +346,34 @@ export function removal(draft: unknown, base: unknown, entry: Path): Edit[] {
     ...(name && getAt(draft, name) !== undefined ? [drop(aliasPath)] : []),
     drop(group),
   ];
+}
+
+/**
+ * The edits that give an entry back what its removal took from the draft: its name, sensors and
+ * connections. What other edits did to the same lists stays.
+ */
+export function restored(draft: unknown, base: unknown, entry: Path): Edit[] {
+  return removal(base, base, entry)
+    .slice(0, -1)
+    .flatMap(([path, without]): Edit[] => {
+      const [had, now] = [getAt(base, path), getAt(draft, path)];
+      if (isObject(had)) {
+        const left = isObject(without) ? without : {};
+        const own = Object.entries(had).filter(([key]) => !Object.hasOwn(left, key));
+        return [[path, { ...Object.fromEntries(own), ...(isObject(now) ? now : {}) }]];
+      }
+      const [all, others, current] = [had, without, now].map((list) =>
+        Array.isArray(list) ? (list as unknown[]) : null,
+      );
+      const isIn = (list: readonly unknown[], item: unknown) =>
+        list.some((other) => deepEqual(other, item));
+      if (all && others?.every((item) => isIn(all, item))) {
+        const [kept, present] = [all.filter((item) => !isIn(others, item)), current ?? []];
+        const known = all.filter((item) => isIn(kept, item) || isIn(present, item));
+        return [[path, [...known, ...present.filter((item) => !isIn(all, item))]]];
+      }
+      return deepEqual(now, without) ? [[path, had ?? null]] : [];
+    });
 }
 
 /** The batteries that no inverter charges. The server refuses to plan with one. */

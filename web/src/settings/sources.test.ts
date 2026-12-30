@@ -125,5 +125,7 @@ describe("the electricity contract", () => {
     expect(bill.total[0]).toBeCloseTo(0.238);
     expect(bill.total[1]).toBeCloseTo(0.357);
     expect(valuesOfDay([{ start_time: "00:00", end_time: "12:00", day_of_week: 1 }])).toBe(null);
+    const whole = [{ start_time: "00:00", duration: "24 hours", value: 3 }];
+    expect(new Set(valuesOfDay(whole))).toEqual(new Set([3]));
   });
 });

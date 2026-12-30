@@ -24,6 +24,7 @@ const start = () => {
   <Button
     v-if="!present"
     variant="outline"
+    size="wrap"
     class="justify-self-start"
     :disabled="disabled"
     @click="start"
@@ -34,7 +35,7 @@ const start = () => {
     <Button
       v-if="node.nullable"
       variant="ghost"
-      size="sm"
+      size="wrap"
       class="justify-self-start"
       :disabled="disabled"
       @click="set(null)"

@@ -341,9 +341,21 @@ export const source: Copy = {
       "planned absences for this area only are deleted",
       "geplante Abwesenheiten nur für diesen Bereich werden gelöscht",
     ],
+    heaterOff: [
+      "{name} has no room left and is no longer planned",
+      "{name} hat keinen Raum mehr und wird nicht mehr eingeplant",
+    ],
     tracking: [
-      "the heating trial has no room any more",
-      "der Probebetrieb der Heizung hat keinen Raum mehr",
+      "the heating trial ends, it was in this room",
+      "der Probebetrieb der Heizung endet, er lief in diesem Raum",
+    ],
+    presenceOff: [
+      "the presence forecast is switched off, this is its last area",
+      "die Anwesenheitsprognose wird ausgeschaltet, das ist ihr letzter Bereich",
+    ],
+    values: [
+      "Home Assistant no longer decides its values",
+      "Home Assistant bestimmt seine Werte nicht mehr",
     ],
     sensors: [
       "its sensors in Home Assistant are disconnected",

@@ -63,3 +63,28 @@ export function membersOf(draft: unknown, group: Group, nameOf: (entry: Path) =>
     });
   });
 }
+
+/** The devices that have a plan result with this ending. */
+const resultsFor: readonly (readonly [ending: RegExp, kinds: readonly string[]])[] = [
+  [/^_soc_factor$/, ["batteries", "electric_vehicles"]],
+  [/^_energy_wh$/, ["electric_vehicles", "home_appliances"]],
+  [/^_pv_charge_limit_w$/, ["batteries"]],
+  [/^_idle_op_/, ["batteries", "electric_vehicles"]],
+  [/^_(self_consumption|non_export|forced_charge|grid_support_export)_op_/, ["batteries"]],
+  [/^_grid_support_import_op_/, ["electric_vehicles"]],
+  [/^_(run|off)_op_/, ["home_appliances"]],
+];
+/**
+ * The names of the plan results of this home. A pattern such as `<device>_soc_factor` stands for
+ * one result of each device that has it. Results that no plan fills are left out.
+ */
+export const resultsOf = (
+  devices: readonly Pick<Member, "id" | "kind">[],
+  patterns: readonly string[],
+): string[] =>
+  patterns.flatMap((pattern) => {
+    const [, ending] = pattern.split("<device>");
+    if (ending === undefined) return [pattern];
+    const kinds = resultsFor.find(([known]) => known.test(ending))?.[1] ?? [];
+    return devices.filter(({ kind }) => kinds.includes(kind)).map(({ id }) => id + ending);
+  });

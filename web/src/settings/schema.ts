@@ -205,6 +205,7 @@ export function check(
   if (typeof value === "number") return numberProblem(resolved, value);
   if (typeof value === "string")
     return stringProblem(resolved, value) ?? contentProblem(path, resolved, value);
+  if (typeof value === "object") return contentProblem(path, resolved, value);
   return null;
 }
 
@@ -278,7 +279,7 @@ function submittedNode(node: SchemaNode, value: unknown, from: CompactSchema) {
   return matches.length === 1 ? matches[0]! : resolved;
 }
 
-type FieldProblem = { path: Path; problem: Problem };
+export type FieldProblem = { path: Path; problem: Problem };
 
 /** Whether the value is an entry of a list or map of texts that was left empty. */
 export function isBlankEntry(

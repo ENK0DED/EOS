@@ -7,7 +7,8 @@ import type { Path } from "../schema";
 import EntityPicker from "./EntityPicker.vue";
 import SensorChoice from "./SensorChoice.vue";
 import SettingLink from "./SettingLink.vue";
-import { isIn, settingLinksPath } from "./words";
+import { settingLinksPath } from "../measurements";
+import { isIn } from "./words";
 
 const props = defineProps<{ path: Path }>();
 const { node, value, label, disabled, set } = useSetting(() => props.path);

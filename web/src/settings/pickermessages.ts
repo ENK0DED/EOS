@@ -328,6 +328,18 @@ export const picker: Copy = {
     ],
   },
   goThere: ["Go to “{name}”", "Zu „{name}“"],
+  sent: {
+    all: ["Everything", "Alles"],
+    allHelp: ["Also what you add later.", "Auch, was du später hinzufügst."],
+    some: ["Only what I choose", "Nur meine Auswahl"],
+    someHelp: ["Fewer sensors in the other program.", "Weniger Sensoren im anderen Programm."],
+    nothing: [
+      "Nothing is sent until you choose something.",
+      "Es wird nichts gesendet, bis du etwas auswählst.",
+    ],
+    none: ["Nothing", "Nichts"],
+    count: ["{n} chosen", "{n} ausgewählt"],
+  },
   noneOfThem: ["None", "Keine Auswahl"],
   noLonger: ["No longer set up", "Nicht mehr eingerichtet"],
 

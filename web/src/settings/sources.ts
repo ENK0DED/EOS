@@ -2,6 +2,7 @@
 import raw from "./catalog/providers.json";
 import { providers, type Provider, type Text } from "./catalog";
 import { deepEqual, getAt, pathText } from "./draft";
+import { clockOf, lengthOf, type Stored } from "./controls/windows";
 import { withRecommended } from "./rows";
 import type { Path } from "./schema";
 
@@ -314,10 +315,6 @@ export interface TimeWindow {
   month?: unknown;
   value?: unknown;
 }
-const minutesOf = (time: unknown): number | null => {
-  const match = /^(\d{1,2}):(\d{2})/.exec(typeof time === "string" ? time : "");
-  return match ? Number(match[1]) * 60 + Number(match[2]) : null;
-};
 const daily = (window: TimeWindow): boolean =>
   [window.day_of_week, window.date, window.month].every(
     (part) => part === null || part === undefined,
@@ -326,10 +323,10 @@ const daily = (window: TimeWindow): boolean =>
 /** The windows as minutes of a day, null when one is bound to days or its length is not known. */
 function spans(windows: readonly TimeWindow[]) {
   const found = windows.map((window) => {
-    const start = minutesOf(window.start_time);
-    const end = minutesOf(window.end_time);
-    if (!daily(window) || start === null || end === null) return null;
-    return { start, end: end <= start ? end + 1440 : end, value: Number(window.value ?? 0) };
+    const start = clockOf(window.start_time);
+    const length = lengthOf(window as Stored);
+    if (!daily(window) || start === null || length === null) return null;
+    return { start: start / 60, end: (start + length) / 60, value: Number(window.value ?? 0) };
   });
   return found.every((span) => span !== null) ? found : null;
 }

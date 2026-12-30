@@ -1,5 +1,5 @@
 /** Pass every ingress request to an isolated production Wattwerk process. */
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -9,19 +9,16 @@ import { base } from "./ingress";
 import { enter, isSaved, removeEntry, saveButton, visit } from "./settings";
 
 const binary = process.env.WATTWERK_TEST_BINARY;
-test("Home Assistant ingress serves native forecasts, optimization and a dashboard reload", async ({
-  page,
-}) => {
-  test.setTimeout(90_000);
-  test.skip(!binary, "Set WATTWERK_TEST_BINARY to the local native executable");
+/** Start the server and send every ingress request of the page to it. */
+async function serve(page: Page, adjust: (config: any) => void) {
   const home = mkdtempSync(join(tmpdir(), "wattwerk-browser-"));
   const marker = join(home, "health-port");
-  const port = String(20000 + (process.pid % 20000));
+  const port = String(20000 + ((process.pid * 2 + ports++) % 20000));
+  const file = join(home, "EOS.config.json");
   const config = JSON.parse(readFileSync("../tests_wattwerk/server_config.json", "utf8"));
   config.ems.startup_delay = 3600;
-  config.measurement = { channels: { motion: { quantity: "presence", unit: "1" } } };
-  config.presence = { provider: "PresenceHistory", zones: { hall: { measurement_key: "motion" } } };
-  writeFileSync(join(home, "EOS.config.json"), JSON.stringify(config));
+  adjust(config);
+  writeFileSync(file, JSON.stringify(config));
   const server = spawn(resolve(binary!), ["--host", "127.0.0.1", "--port", port], {
     cwd: home,
     stdio: "inherit",
@@ -36,29 +33,59 @@ test("Home Assistant ingress serves native forecasts, optimization and a dashboa
     },
   });
   const exit = once(server, "exit");
+  const errors: string[] = [];
+  const app = {
+    port,
+    errors,
+    beforeSave: async () => {},
+    file: () => readFileSync(file, "utf8"),
+    async stop() {
+      await page.unrouteAll({ behavior: "wait" });
+      server.kill();
+      await exit;
+      rmSync(home, { recursive: true, force: true });
+    },
+  };
+  await page.route("**/*", async (route) => {
+    const url = route.request().url();
+    if (!url.startsWith(base)) {
+      errors.push("Escaped ingress prefix");
+      return route.abort();
+    }
+    const path = url.slice(base.length);
+    if (path === "v1/config/file") await app.beforeSave();
+    const response = await route.fetch({
+      url: `http://127.0.0.1:${port}/${path}`,
+      maxRedirects: 0,
+    });
+    // This server has no Home Assistant and says so.
+    const alone = path === "v1/homeassistant/home" && response.status() === 503;
+    if (response.status() >= 500 && !alone) errors.push(path);
+    return route.fulfill({ response });
+  });
   try {
     await expect
       .poll(() => existsSync(marker) && readFileSync(marker, "utf8").trim(), { timeout: 15_000 })
       .toBe(port);
-    const errors: string[] = [];
-    let beforeSave = async () => {};
-    await page.route("**/*", async (route) => {
-      const url = route.request().url();
-      if (!url.startsWith(base)) {
-        errors.push("Escaped ingress prefix");
-        return route.abort();
-      }
-      const path = url.slice(base.length);
-      if (path === "v1/config/file") await beforeSave();
-      const response = await route.fetch({
-        url: `http://127.0.0.1:${port}/${path}`,
-        maxRedirects: 0,
-      });
-      // This server has no Home Assistant and says so.
-      const alone = path === "v1/homeassistant/home" && response.status() === 503;
-      if (response.status() >= 500 && !alone) errors.push(path);
-      return route.fulfill({ response });
-    });
+  } catch (error) {
+    await app.stop();
+    throw error;
+  }
+  return app;
+}
+let ports = 0;
+const withPresence = (config: any) => {
+  config.measurement = { channels: { motion: { quantity: "presence", unit: "1" } } };
+  config.presence = { provider: "PresenceHistory", zones: { hall: { measurement_key: "motion" } } };
+};
+
+test("Home Assistant ingress serves native forecasts, optimization and a dashboard reload", async ({
+  page,
+}) => {
+  test.setTimeout(90_000);
+  test.skip(!binary, "Set WATTWERK_TEST_BINARY to the local native executable");
+  const app = await serve(page, withPresence);
+  try {
     await page.goto(base);
     await expect(page.getByRole("heading", { name: "Home overview" })).toBeVisible();
     await page.getByRole("link", { name: "System", exact: true }).click();
@@ -119,11 +146,11 @@ test("Home Assistant ingress serves native forecasts, optimization and a dashboa
     // Another client is faster than the save: the page shows its change before it saves it.
     const change = async (path: string, body: string) => {
       const headers = { "content-type": "application/json" };
-      const url = `http://127.0.0.1:${port}/v1/config/${path}`;
+      const url = `http://127.0.0.1:${app.port}/v1/config/${path}`;
       expect((await fetch(url, { method: "PUT", headers, body })).status).toBe(200);
     };
-    beforeSave = () => {
-      beforeSave = async () => {};
+    app.beforeSave = () => {
+      app.beforeSave = async () => {};
       return change("ems/interval", "607");
     };
     const save = async () => {
@@ -140,11 +167,10 @@ test("Home Assistant ingress serves native forecasts, optimization and a dashboa
     await change("load/vrm/token", '"replaced"');
     await saveButton(page).click();
     await expect(page.getByText(/^The settings changed on the server meanwhile/)).toBeVisible();
-    const file = () => readFileSync(join(home, "EOS.config.json"), "utf8");
-    expect(file()).not.toContain("replaced");
+    expect(app.file()).not.toContain("replaced");
     expect(await save()).toBe(200);
-    expect(file()).toContain("replaced");
-    const stored = JSON.parse(readFileSync(join(home, "EOS.config.json"), "utf8"));
+    expect(app.file()).toContain("replaced");
+    const stored = JSON.parse(app.file());
     expect(stored.eosdash.home).toMatchObject({ shape: "castle", facing: "E" });
     expect(stored.eosdash.home).not.toHaveProperty("mode");
     await page.goto(base);
@@ -153,11 +179,40 @@ test("Home Assistant ingress serves native forecasts, optimization and a dashboa
     await expect(page.locator(".villa [data-part=car]")).toHaveCount(0);
     expect(stored.devices.electric_vehicles?.ev1).toBeUndefined();
     expect(stored.devices.batteries.battery1.device_id).toBe("battery1");
-    expect(errors).toEqual([]);
+    expect(app.errors).toEqual([]);
   } finally {
-    await page.unrouteAll({ behavior: "wait" });
-    server.kill();
-    await exit;
-    rmSync(home, { recursive: true, force: true });
+    await app.stop();
+  }
+});
+
+test("the server takes what the settings pages save together", async ({ page }) => {
+  test.setTimeout(60_000);
+  test.skip(!binary, "Set WATTWERK_TEST_BINARY to the local native executable");
+  const app = await serve(page, withPresence);
+  const save = async () => {
+    await saveButton(page).click();
+    await expect(isSaved(page)).toBeVisible();
+    return JSON.parse(app.file());
+  };
+  try {
+    // Two values of one device.
+    await page.goto(base + "#/settings/battery");
+    const battery = "devices/batteries/battery1";
+    await expect(page.getByRole("heading", { name: "Battery 1" })).toBeVisible();
+    await enter(await visit(page, `${battery}/min_soc_percentage`), "15");
+    await enter(await visit(page, `${battery}/max_soc_percentage`), "90");
+    expect((await save()).devices.batteries.battery1).toMatchObject({
+      min_soc_percentage: 15,
+      max_soc_percentage: 90,
+    });
+    // The last area goes with its channel and the forecast that needs both.
+    await page.goto(base + "#/settings/presence");
+    await removeEntry(page, "presence/zones/hall");
+    const { presence, measurement } = await save();
+    expect([presence?.provider ?? null, presence?.zones ?? {}]).toEqual([null, {}]);
+    expect(measurement?.channels ?? {}).toEqual({});
+    expect(app.errors).toEqual([]);
+  } finally {
+    await app.stop();
   }
 });

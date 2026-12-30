@@ -1,4 +1,3 @@
-**Second device saved from the settings pages.** Adding a device, room or sensor description next to
-an existing one was refused by the server, because it takes a new entry only with its whole group.
-Several changes of one device or room are now saved in one step, so values that only fit together are no
-longer refused one by one.
+**Changes that belong together can be saved.** The server checks all settings after each change, so it
+refused a second device, two limits of one battery that only fit together, or a presence source together
+with its first area. The settings pages now save such changes as a group and in an order it takes.

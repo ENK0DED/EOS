@@ -15,6 +15,8 @@ export type Edit = readonly [path: Path, value: unknown];
 const homeAssistant = ["adapter", "homeassistant"];
 /** Links from a measurement key to the entity that supplies it. */
 export const linksPath: Path = [...homeAssistant, "device_measurement_entity_ids"];
+/** Links from a setting to the entity that decides it. */
+export const settingLinksPath: Path = [...homeAssistant, "config_entity_ids"];
 export const channelsPath: Path = ["measurement", "channels"];
 /** The meters: the entities with the keys of the same kind. */
 export const meters = {
@@ -261,7 +263,11 @@ export function keysOnlyOf(draft: unknown, entry: Path): string[] {
     ...listAt(draft, [...entry, "measurement_keys"]),
     ...deviceValues(draft, entry).map(({ key }) => key),
   ]);
-  const others = new Set(allMeters.flatMap((meter) => listAt(draft, meterKeys(meter))));
+  const values = new Set(deviceValues(draft, entry).map(({ key }) => key));
+  const others = new Set([
+    ...allMeters.flatMap((meter) => listAt(draft, meterKeys(meter))),
+    ...deviceValues(draft).flatMap(({ key }) => (values.has(key) ? [] : [key])),
+  ]);
   for (const { path, key } of allSlots(draft)) {
     if (!path || !key) continue;
     (entry.every((step, index) => step === path[index]) ? own : others).add(key);

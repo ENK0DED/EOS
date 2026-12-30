@@ -25,6 +25,7 @@ export const buttonVariants = cva(
         lg: "h-9 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
         pill: "h-10 gap-1.5 rounded-3xl px-4.5",
         inline: "h-auto gap-1.5 px-0 py-1 text-start whitespace-normal",
+        wrap: "min-h-8 gap-1.5 px-2.5 py-1 text-start whitespace-normal",
         icon: "size-8",
         "icon-xs":
           "size-6 rounded-[min(var(--radius-md),10px)] in-data-[slot=button-group]:rounded-lg [&_svg:not([class*=size-])]:size-3",

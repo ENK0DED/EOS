@@ -8,6 +8,9 @@ import {
   nameValue,
   newEntry,
   removal,
+  restored,
+  sideAdded,
+  sideRemoved,
   storedName,
   takenIds,
   usesOf,
@@ -131,6 +134,30 @@ describe("removing", () => {
     expect(getAt(left, channels)).toEqual({});
   });
 
+  it("leaves a sensor that another device reads under its own name", () => {
+    const key = "bat1-temperature-degc";
+    const links = ["adapter", "homeassistant", "device_measurement_entity_ids"];
+    const room = ["thermal", "zones", "living"];
+    const linked = setAt(home, links, { [key]: "sensor.a" });
+    const draft = setAt(linked, [...room, "room_temperature_measurement_key"], key);
+    expect(removal(draft, draft, room).map(([path]) => path)).not.toContainEqual(links);
+  });
+
+  it("gives a device that stays only its own things back", () => {
+    const alias = ["eosdash", "plan", "device_alias"];
+    const names = { bat1: "Keller", spare: "Reserve" };
+    const base = setAt(home, alias, names);
+    const batteries = ["devices", "batteries"];
+    const apply = (draft: unknown, edits: ReturnType<typeof removal>) =>
+      edits.reduce<unknown>((next, [path, value]) => setAt(next, path, value), draft);
+    const first = apply(base, removal(base, base, [...batteries, "bat1"]));
+    const none = apply(first, removal(first, base, [...batteries, "spare"]));
+    expect([getAt(none, alias), getAt(none, ["adapter", "mqtt", "device_ids"])]).toEqual([{}, []]);
+    const left = apply(none, restored(none, base, [...batteries, "spare"]));
+    expect(getAt(left, alias)).toEqual({ spare: "Reserve" });
+    expect(getAt(left, ["adapter", "mqtt", "device_ids"])).toEqual(["spare"]);
+  });
+
   it("never turns an absence of one area into one of the whole home", () => {
     const left = remove("presence", "zones", "ground");
     expect(getAt(left, ["presence", "absences"])).toEqual([
@@ -140,7 +167,35 @@ describe("removing", () => {
     expect(getAt(left, ["thermal", "zones", "living", "presence_area_id"])).toBe(null);
     const rooms = remove("thermal", "zones", "living");
     expect(getAt(rooms, ["devices", "heat_sources", "pump", "zone_ids"])).toEqual(["office"]);
-    expect(getAt(rooms, ["thermal", "tracking", "zone_id"])).toBe(null);
+    expect(getAt(rooms, ["thermal", "tracking"])).toEqual({ zone_id: null, enabled: false });
+  });
+
+  it("switches off what cannot go on without the last one", () => {
+    const area = { presence: { provider: "PresenceHistory", zones: { hall: {} } } };
+    const pump = { enabled: true, zone_ids: ["den"] };
+    const den = { devices: { heat_sources: { pump } }, thermal: { zones: { den: {} } } };
+    const edits = [
+      ...removal(area, area, ["presence", "zones", "hall"]),
+      ...removal(den, den, ["thermal", "zones", "den"]),
+    ];
+    expect(edits).toContainEqual([["presence", "provider"], null]);
+    expect(edits).toContainEqual([["devices", "heat_sources", "pump", "enabled"], false]);
+  });
+
+  it("keeps the values from Home Assistant at their own roof side", () => {
+    const links = (of: Record<string, string>) => ({
+      adapter: { homeassistant: { config_entity_ids: of } },
+    });
+    const at = (index: number) => `pvforecast/planes/${index}/peakpower`;
+    const path = ["adapter", "homeassistant", "config_entity_ids"];
+    const draft = links({ [at(0)]: "a", [at(1)]: "b", "ems/interval": "c" });
+    expect(sideRemoved(draft, 0)).toEqual([[path, { [at(0)]: "b", "ems/interval": "c" }]]);
+    const moved = { [at(0)]: "a", [at(2)]: "b", "ems/interval": "c" };
+    expect(sideAdded(draft, 1)).toEqual([[path, moved]]);
+    expect(sideAdded(draft, 2)).toEqual([]);
+    const battery = links({ "devices/batteries/bat1/min_soc_percentage": "d" });
+    const all = setAt(battery, ["devices", "batteries"], { bat1: {} });
+    expect(removal(all, all, ["devices", "batteries", "bat1"])).toContainEqual([path, null]);
   });
 
   it("knows the batteries without an inverter", () => {

@@ -36,6 +36,8 @@ export interface Entry extends Partial<Named> {
   needed?: boolean;
   /** Read only: the server computes it. */
   internal?: boolean;
+  /** The server takes only the default. */
+  fixed?: boolean;
 }
 export interface Provider extends Named {
   area: string;
@@ -87,8 +89,8 @@ export const rank = (level: Level | undefined): number => levels.indexOf(level ?
 
 /** Which value applies while none is stored. */
 export function defaultOf(path: Path): unknown {
-  const node = nodeAt(path);
-  return node?.default ?? entryAt(path).default ?? null;
+  // A car shares its schema with the home battery, and only the catalog knows its own default.
+  return entryAt(path).default ?? nodeAt(path)?.default ?? null;
 }
 
 /**

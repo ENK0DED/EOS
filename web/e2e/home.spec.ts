@@ -1128,6 +1128,68 @@ test("a six-node home can submit heat blocks, plug-in slots and a temporary abse
   app.check();
 });
 
+test("MQTT gets everything, nothing or the chosen results", async ({ page }) => {
+  const app = await ingress(page);
+  const { config } = await keepSettings(page, (settings) => {
+    settings.adapter.mqtt = { ...settings.adapter.mqtt, solution_keys: ["costs_amt"] };
+  });
+  const keys = "adapter/mqtt/solution_keys";
+  await page.goto(`${base}#/settings/advanced?path=${keys}`);
+  const results = row(page, keys);
+  const save = async () => {
+    await saveButton(page).click();
+    await expect(isSaved(page)).toBeVisible();
+    return config.adapter.mqtt.solution_keys;
+  };
+  await results.getByRole("option", { name: /^Costs/ }).click();
+  await expect(results).toContainText("Nothing is sent until you choose something.");
+  expect(await save()).toEqual([]);
+  await results
+    .getByRole("option", { name: /Charge level/ })
+    .first()
+    .click();
+  expect(await save()).toEqual([expect.stringMatching(/^[a-z0-9]+_soc_factor$/)]);
+  await results.getByRole("radio", { name: /^Everything/ }).click();
+  expect(await save()).toBeNull();
+  app.check();
+});
+
+test("a price can be typed that is the one of another period for a moment", async ({ page }) => {
+  const app = await ingress(page);
+  const fixed = "elecprice/elecpricefixed/elecprice_marketprice_amt_kwh/windows";
+  const { writes } = await keepSettings(page, (settings) => {
+    settings.elecprice.provider = "ElecPriceFixed";
+    settings.elecprice.elecpricefixed = {
+      elecprice_marketprice_amt_kwh: {
+        windows: [0, 1, 2, 3, 4].map((day) => ({
+          start_time: "00:00",
+          end_time: "00:00",
+          day_of_week: day,
+          value: 0.25,
+        })),
+      },
+    };
+  });
+  await page.goto(`${base}#/settings/advanced?path=${fixed}`);
+  const windows = row(page, fixed);
+  await windows.getByRole("button", { name: "Add period" }).click();
+  await windows.getByRole("button", { name: "Weekend" }).click();
+  await windows.getByRole("checkbox", { name: "The whole day" }).click();
+  const price = windows.getByRole("textbox", { name: /Price/ }).first();
+  await price.pressSequentially("25.5");
+  await expect(price).toBeFocused();
+  await saveButton(page).click();
+  await expect(isSaved(page)).toBeVisible();
+  const [, stored] = writes[0]!.split(fixed + " ");
+  const values = JSON.parse(stored!).map((item: any) => [item.day_of_week, item.value]);
+  expect(values.slice(-3)).toEqual([
+    [4, 0.25],
+    [5, 0.255],
+    [6, 0.255],
+  ]);
+  app.check();
+});
+
 test("price defaults survive edits, explicit resets and omitted response keys", async ({
   page,
 }) => {
@@ -1469,7 +1531,7 @@ test("Save retries only the refused coordinate before writing the file", async (
     if (request.method() !== "PUT") return route.fallback();
     const path = request.url().split("/v1/config/")[1]!;
     writes.push(path);
-    if (writes.length === 2)
+    if (request.postDataJSON() === 7.5)
       return route.fulfill(problem(422, "Invalid location", "Check this coordinate"));
     if (path.startsWith("general/")) config.general[path.slice(8)] = request.postDataJSON();
     if (request.postDataJSON() === 53.5) readable = false;
@@ -1490,13 +1552,17 @@ test("Save retries only the refused coordinate before writing the file", async (
   const save = saveButton(page);
   await save.click();
   await expect(page.getByText(/Check this coordinate/).first()).toBeVisible();
-  expect(writes).toEqual(["general/latitude", "general/longitude"]);
+  // Once more after the other one, because the server checks all settings together.
+  const refused = ["general/latitude", "general/longitude", "general/longitude"];
+  expect(writes).toEqual(refused);
   await expect(latitude).toHaveValue("51.5");
   await expect(longitude).toHaveValue("7.5");
   await enter(longitude, "7.6");
   await save.click();
   await expect(isSaved(page)).toBeVisible();
-  expect(writes).toEqual(["general/latitude", "general/longitude", "general/longitude", "file"]);
+  expect(writes.splice(0, 3)).toEqual(refused);
+  expect(writes).toEqual(["general/longitude", "file"]);
+  writes.unshift("general/latitude", "general/longitude");
   expect(config.general.longitude).toBe(7.6);
   // The browser repeated a write that had taken effect. Nobody knows what happened in between,
   // so the page shows the settings before it writes the file.

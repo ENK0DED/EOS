@@ -12,6 +12,7 @@ import { Add01Icon, ArrowUp01Icon, Delete02Icon } from "@hugeicons/core-free-ico
 import { Button } from "@/components/ui/button";
 import { useCatalog } from "../catalog";
 import { useSetting, useSettings } from "../context";
+import { deepEqual } from "../draft";
 import type { Path } from "../schema";
 import AmountInput from "./AmountInput.vue";
 import WindowEditor from "./WindowEditor.vue";
@@ -39,12 +40,19 @@ const { node, value: whole, disabled } = useSetting(() => props.path);
 const { value } = useSetting(() => list.value);
 const kind = computed(() => windowKind(list.value));
 const windows = computed(() => storedWindows(value.value));
-const periods = computed(() => periodsOf(windows.value));
+/** The sentences as somebody put them. Two that say the same for a moment stay two. */
+const own = shallowRef<readonly Period[]>([]);
+const periods = computed(() =>
+  deepEqual(windowsOf(own.value), windows.value) ? own.value : periodsOf(windows.value),
+);
+const open = shallowRef<number | null>(null);
 const tariff = computed(() => kind.value === "value");
 /** The amount that applies when nothing above it does. */
 const rest = computed(() => {
   const last = periods.value.at(-1);
-  return tariff.value && last && isAlways(last) ? last : undefined;
+  // One that is being changed stays where it is, whatever it says meanwhile.
+  const editing = open.value === periods.value.length - 1;
+  return tariff.value && last && isAlways(last) && !editing ? last : undefined;
 });
 const special = computed(() => (rest.value ? periods.value.slice(0, -1) : periods.value));
 const valuePath = computed(() => [...list.value, "0", "value"]);
@@ -57,8 +65,8 @@ const losing = computed(() =>
   tariff.value || kind.value === "reserve" ? overruled(periods.value) : [],
 );
 
-const open = shallowRef<number | null>(null);
 function write(next: readonly Period[]) {
+  own.value = next;
   const stored = windowsOf(next);
   const items =
     kind.value === "pairs" ? stored.map((item) => [item.start_time, item.end_time]) : stored;
@@ -93,8 +101,9 @@ const starts: Readonly<Record<WindowKind, Stored>> = {
 function add() {
   const [period] = periodsOf([starts[kind.value]]);
   // A sentence of its own, also when it says the same as the one before.
-  open.value = special.value.length;
+  const place = special.value.length;
   write([...special.value, period!, ...tail()]);
+  open.value = place;
 }
 /** Keeps everything the window for all times had while its amount is typed anew. */
 let former: Period | undefined;

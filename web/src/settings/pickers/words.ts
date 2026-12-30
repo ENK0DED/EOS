@@ -25,8 +25,6 @@ import { unitOf } from "../units";
 import { groupOf, membersOf, ownPrefix } from "./members";
 import { useReading } from "./reading";
 
-/** Links from a setting to the entity that decides it. */
-export const settingLinksPath: Path = ["adapter", "homeassistant", "config_entity_ids"];
 export const isIn = (path: Path, parent: Path): boolean =>
   path.length === parent.length + 1 && parent.every((key, index) => key === path[index]);
 const filled = (value: unknown): string | null =>
@@ -136,6 +134,15 @@ export function usePickerWords() {
     const one = filled(value);
     if (isIn(path, linksPath)) return one ? sensor(one) : t("settings.picker.words.none");
     switch (input) {
+      case "sent": {
+        if (value === null || value === undefined) return t("settings.picker.sent.all");
+        if (list.length === 0) return t("settings.picker.sent.none");
+        if (list.length > 3) return t("settings.picker.sent.count", { n: list.length });
+        const devices = path.at(-1) === "device_ids";
+        return list
+          .map((id) => (devices ? deviceName(id) : created(ownPrefix + id).label))
+          .join(", ");
+      }
       case "entity":
         return one ? sensor(one) : undefined;
       case "meters": {

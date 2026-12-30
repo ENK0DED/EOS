@@ -37,7 +37,7 @@ can be written, and every group (object, list, map) that gets a heading. Read-on
   (W, shown as kW), `energy` (Wh, shown as kWh), `price`, `duration` (say the stored unit: `duration:s`, `duration:min`,
   `duration:h`, `duration:days`), `temperature`, `time`, `date`, `datetime`, `weekdays`, `timewindows`, `peakpower`, `compass`, `tilt`,
   `entity` (Home Assistant), `measurement` (key), `meters` and `meterkeys` (meters and their keys), `sensors` (sensor of
-  each measured value), `channels`, `own` (sensors Wattwerk creates), `linked` (settings Home Assistant decides), `device`, `zone`, `profile`, `file`, `url`, `map`, `list`, `curve`, `ranking`, `json`.
+  each measured value), `channels`, `own` (sensors Wattwerk creates), `sent` (what goes to MQTT, everything or a choice), `linked` (settings Home Assistant decides), `device`, `zone`, `profile`, `file`, `url`, `map`, `list`, `curve`, `ranking`, `json`.
   Special ones: `percent:share` (stored as 0 to 1), `levels` (a list of shares, one chip each), `sections` (power in
   sections of equal length), `horizon` (shade by direction), `weights` (numbers by name, named in the `options` of
   `*`), `union` (one of several kinds, each with its own settings), `import` and `import:file` (own values as text or
@@ -55,3 +55,4 @@ can be written, and every group (object, list, map) that gets a heading. Read-on
 - `pitfall`: only for a known mistake. Leave out otherwise.
 - `needed`: `true` for a setting without which the feature around it cannot work and that nothing fills in. The page
   marks it and the overview counts it as missing.
+- `fixed`: `true` for a setting of which the server takes only the default. The page shows it but does not change it.

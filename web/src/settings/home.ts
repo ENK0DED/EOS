@@ -20,6 +20,8 @@ export interface HomeSource {
   home: Readonly<Ref<HomeAssistantHome | null>>;
   /** Load again. What is known stays until the answer is there. */
   load: () => Promise<void>;
+  /** Forget it and ask another Home Assistant. */
+  renew: () => Promise<void>;
 }
 
 const stateOf = (error: unknown): HomeState => {
@@ -34,19 +36,34 @@ export function createHomeSource(read: () => Promise<HomeAssistantHome>): HomeSo
   const state = shallowRef<HomeState>("loading");
   const home = shallowRef<HomeAssistantHome | null>(null);
   let running: Promise<void> | null = null;
-  async function ask() {
+  async function ask(): Promise<void> {
     if (!home.value) state.value = "loading";
-    try {
-      home.value = await read();
-      rememberEntities(home.value.entities);
-      state.value = "ready";
-    } catch (error) {
-      home.value = null;
-      state.value = stateOf(error);
-    }
+    const current = () => running === answer;
+    const answer = read().then(
+      (next) => {
+        if (!current()) return;
+        home.value = next;
+        rememberEntities(next.entities);
+        state.value = "ready";
+        running = null;
+      },
+      (error: unknown) => {
+        if (!current()) return;
+        home.value = null;
+        state.value = stateOf(error);
+        running = null;
+      },
+    );
+    running = answer;
+    return answer;
   }
-  const load = () => (running ??= ask().finally(() => (running = null)));
-  return { state: readonly(state), home, load };
+  const load = () => running ?? ask();
+  /** Read another Home Assistant. An answer of the one before no longer counts. */
+  const renew = () => {
+    home.value = null;
+    return ask();
+  };
+  return { state: readonly(state), home, load, renew };
 }
 
 const key: InjectionKey<HomeSource> = Symbol("home assistant");
@@ -54,6 +71,7 @@ const absent: HomeSource = {
   state: shallowRef<HomeState>("none"),
   home: shallowRef(null),
   load: () => Promise.resolve(),
+  renew: () => Promise.resolve(),
 };
 export const provideHomeAssistant = (source: HomeSource) => provide(key, source);
 export const useHomeAssistant = (): HomeSource => inject(key, absent);

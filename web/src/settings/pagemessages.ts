@@ -14,6 +14,7 @@ export const page: Copy = {
   recommendedValue: ["Recommended: {value}", "Empfohlen: {value}"],
   useRecommended: ["Use recommendation", "Empfehlung nehmen"],
   differs: ["Differs from the recommendation", "Anders als empfohlen"],
+  fromSections: ["From the power during a run", "Aus der Leistung während eines Laufs"],
   isDefault: ["Preset", "Voreingestellt"],
   default: ["Preset", "Voreinstellung"],
   technicalName: ["Technical name", "Technischer Name"],
