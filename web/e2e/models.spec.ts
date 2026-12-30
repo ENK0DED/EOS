@@ -46,8 +46,7 @@ test("models use home time, distinguish missing baselines from zero and localize
   await expect(page).toHaveURL(/#\/settings\/prices/);
   await page.getByRole("link", { name: "Modelle", exact: true }).click();
   await page.getByRole("link", { name: "Einstellungen für Anwesenheit öffnen" }).click();
-  await expect(page).toHaveURL(/#\/settings\/advanced\?part=presence/);
-  await expect(page.getByRole("combobox").first()).toContainText("Anwesenheit");
+  await expect(page).toHaveURL(/#\/settings\/presence/);
   app.check();
 });
 

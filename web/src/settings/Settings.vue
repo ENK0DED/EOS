@@ -520,6 +520,8 @@ const status = computed(() => {
           </Button>
         </div>
 
+        <p v-if="section === 'planning'" class="notice">{{ t("settings.setup.plansOnly") }}</p>
+
         <LocationFinder
           v-if="section === 'location'"
           :home-assistant="readiness !== 'loading' && readiness !== 'absent'"

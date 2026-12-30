@@ -27,18 +27,12 @@ const name = computed(() => t("models.name." + props.model.id));
 const details = {
   "adaptive-pv": { icon: SolarPanel01Icon, section: "solar" },
   "residual-load": { icon: ChartLineIcon, section: "prices" },
-  presence: { icon: UserGroupIcon, section: "advanced?part=presence" },
+  presence: { icon: UserGroupIcon, section: "presence" },
   thermal: { icon: ThermometerIcon, section: "heating" },
 };
 const detail = computed(() => details[props.model.id]);
 const settingsLabel = computed(() =>
-  t("models.settings", {
-    section: t(
-      props.model.id === "presence"
-        ? "settings.part.presence"
-        : "settings.section." + detail.value.section,
-    ),
-  }),
+  t("models.settings", { section: t("settings.section." + detail.value.section) }),
 );
 </script>
 

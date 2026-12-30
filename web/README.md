@@ -1,36 +1,38 @@
 # Wattwerk for Akkudoktor-EOS
 
 Wattwerk displays the home's energy flow, forecast, optimizer results and device schedules.
-Use **Settings → Set-up** to select providers. **Plan now** submits runtime overrides to
+**Settings → Set-up** leads to the first plan. **Plan now** submits runtime overrides to
 EOS. A run can take several minutes. Only one write operation runs at a time in this tab.
 Ordinary edits can wait up to ten minutes behind a running plan. If a connection drops,
-reload and check the value before retrying. Database enablement and the storage location take effect after Save and restart. History stays in the old folder. Other edits normally take effect on Apply. Save writes the config file, and EOS can also save
-automatically. Use a disposable EOS instance for development and import providers for test data.
+reload and check the value before retrying. Database enablement and the storage location take effect after Save and restart. History stays in the old folder. Other edits take effect with **Save**, which also writes the
+config file. EOS can also save automatically. Use a disposable EOS instance for development and import providers for test data.
 
-**Apply** and **Save** check the selected edits together. Fix any required
-fields, text lengths, numeric steps or list sizes flagged beside the fields
-before continuing. A local validation error prevents all writes in that
-selection. Incomplete JSON stays in the draft across refreshes and section
-changes until corrected or discarded. Other setup steps remain usable.
-**Apply and continue** applies exactly the fields the current setup step shows. Below them the
-step names every other edit that is not applied yet, with a link to its field.
-**Apply and save all changes** includes pending edits from outside setup.
+Every setting has one page, a name and an explanation in plain words
+(`src/settings/catalog`, see its README). The pages show what most homes need. Fine tuning and
+expert settings are folded below on the page they belong to, and **All settings** finds each of
+them by name. The recommendation next to a setting is only a hint: it takes effect only if you
+choose it and save.
+
+There is one **Save** button for all pages. It checks all edits together. Fix any required
+fields, text lengths, numeric steps or list sizes flagged beside the fields before continuing: a
+local validation error prevents all writes. Edits stay in the draft across refreshes and pages
+until they are saved or discarded.
 Pending device removals survive a refresh. If a device changed on the server
 while its removal was pending, choose whether to keep it or confirm removal.
 The server then checks each write individually. If it refuses a
-later edit, earlier accepted changes stay active. Correct the refused field
+later edit, earlier accepted changes stay active but are not in the file yet. Correct the refused field
 and retry to send only the unconfirmed edits.
 
 Before each write the page checks that the server still has the value you saw. If somebody
 changed it meanwhile, nothing is written and you choose between the new value and yours.
-This also holds between the writes of one Apply and for a field whose JSON is incomplete. The
+This also holds between the writes of one Save and for a field whose JSON is incomplete. The
 check counts only with a decoded value, or with the server's own problem document for a missing
 key. After an empty answer or a page of a proxy nothing is written and your edit stays. A write
 is refused only if the server says so in a problem document with status 4xx. After any other
-failure the page reads the settings again, and a change that took effect still waits for **Save**.
+failure the page reads the settings again, and a change that took effect waits for another **Save**.
 If they cannot be read, or after a restore or reset without an answer, nothing can be changed or
-saved until all settings have been read again. An Apply, a save, a restore and a reset lock the
-form, **Discard** and the setup steps until their last read has ended.
+saved until all settings have been read again. A save, a restore and a reset lock the
+form, **Discard** and the set-up steps until their last read has ended.
 
 Whether the settings are saved is what the server says: `GET /v1/runtime` tells with
 `settings_saved` whether the file holds the settings in effect, and with `settings_pending`
@@ -50,19 +52,25 @@ An older server does not tell the state. The page then knows only its own change
 it is not known whether the settings are saved until it has saved them itself.
 
 A server without `ETag` leaves a short gap between the check and the write.
-A stored secret stays hidden. A replacement stays in its field until it is applied, the reason
+A stored secret stays hidden. A replacement stays in its field until it is saved, the reason
 for a refused one is not shown, and the `ETag` tells whether somebody else replaced it, also
 after you decided to keep your replacement.
 Names of new devices use letters, digits, `-` and `_`. Blank list and map entries are refused.
 
-**Set-up** lists for each step what the server still needs before it can plan, and on the
-last step what is open elsewhere. If that check fails, it says so and offers to try again. The
-page applies its own, smaller set of rules (forecast sources, solar panels and horizons) only
-without an answer of `GET /v1/config/readiness`. In the **Location** step you can search for a place.
-The browser sends the text to [Open-Meteo](https://open-meteo.com/en/docs/geocoding-api) only
-when you start the search, and Wattwerk does not store it. **Ask Home Assistant** reads the
-position of the home that Home Assistant knows. Both only fill in the fields. In **Solar**,
-**Calculate from the modules** turns the number and power of the modules into the peak power.
+**Set-up** starts with suggestions from `GET /v1/homeassistant/home`: the meters, prices and
+battery of the energy dashboard and the inputs of the inverter. Each one names its source and how
+sure it is. You can change it or leave it out, and a guess is never ticked. A setting that has a
+value is never suggested. The number of roof sides is a question, because Home Assistant can show
+one solar system that lies on several sides. The steps only edit. The last one lists all open
+answers, and **Save** writes them. Without Home Assistant or with an older server, the set-up
+starts with recommendations only.
+
+Each step lists what the server still needs before it can plan. While there are open edits, and
+without an answer of `GET /v1/config/readiness`, the page applies its own, smaller set of rules.
+In **Location** you can search for a place. The browser sends the text to
+[Open-Meteo](https://open-meteo.com/en/docs/geocoding-api) only when you start the search, and
+Wattwerk does not store it. **Ask Home Assistant** reads the position of the home that Home
+Assistant knows. Both only fill in the fields.
 
 **Plan now** previews the configured control intervals, optional tail, forecast
 points per series and appliance cycle work. A warning allows planning to proceed.
@@ -102,7 +110,7 @@ remaining coverage and any reason for switching providers or failing. In **Setti
 **Use recommended settings** stages OpenMeteo first, BrightSky second and ClearOutside
 last. If all three fail, the preset allows a complete forecast from the current session
 up to three hours old. Each online provider receives the location when queried.
-Review the draft before selecting **Apply**. Save to file to keep it after restart.
+Review the edits before you choose **Save**.
 
 You can also choose the providers individually. With no fallbacks, only the primary
 runs. A maximum age of 1–24 hours allows reuse. The default of 0 disables it. With
