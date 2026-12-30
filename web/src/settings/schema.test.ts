@@ -120,6 +120,13 @@ describe("check", () => {
     const gains = { room_loss_per_hour: null, heat_gain_kelvin_per_kwh: null };
     const building = { ...gains, room_mass_exchange_per_hour: 0.4, mass_capacity_ratio: 8 };
     expect(missing("thermal/zones/living/model_parameters", building)).toEqual(Object.keys(gains));
+    // Also with the default of the other side.
+    expect(missing("devices/batteries/bat1", { min_soc_percentage: 101 })).toContain(
+      "max_soc_percentage",
+    );
+    const absence = (start: string, end: string) => missing("presence/absences/0", { start, end });
+    expect(absence("2026-12-30T10:00:00+01:00", "2026-12-30T09:30:00Z")).toEqual([]);
+    expect(absence("2026-12-30T10:00:00+01:00", "2026-12-30T08:30:00Z")).toEqual(["end"]);
     const found = problemsOf(nodeAt(["general"]), { latitude: 200 }, ["general"]);
     expect(found).toEqual([{ path: ["general", "latitude"], problem: { code: "max", limit: 90 } }]);
   });

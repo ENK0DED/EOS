@@ -1,6 +1,7 @@
 /** Resolve and validate fields of the generated EOS configuration schema. */
 import { Option, Record as Rec } from "effect";
 import { contentProblem, openMembers, type ContentProblem } from "./controls/content";
+import { disordered, type OrderProblem } from "./controls/order";
 import generated from "./schema.json";
 import { isMasked, isSecretKey } from "./secrets";
 
@@ -151,6 +152,7 @@ export type Problem =
   | { code: "minItems" | "maxItems" | "step"; limit: number }
   | { code: "pattern"; pattern: string }
   | { code: "choice" }
+  | OrderProblem
   | ContentProblem;
 
 function numberProblem(node: SchemaNode, value: number): Problem | null {
@@ -326,6 +328,7 @@ export function problemsOf(
       );
     });
   } else {
+    found.push(...disordered(path, value).map(([, high]) => high));
     for (const key of openMembers(path, value as Record<string, unknown>))
       found.push({ path: [...path, key], problem: { code: "required" } });
     for (const key of requiredFields(resolved, from)) {

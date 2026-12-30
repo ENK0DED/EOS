@@ -533,6 +533,14 @@ const settings: Copy = {
     pattern: ["The format is not valid.", "Das Format ist ungültig."],
     negative: ["Every number has to be at least 0.", "Jede Zahl muss mindestens 0 sein."],
     choice: ["Choose one of the options.", "Wähle eine der Möglichkeiten."],
+    order: {
+      most: ["Not more than “{other}”.", "Nicht mehr als „{other}“."],
+      least: ["Not less than “{other}”.", "Nicht weniger als „{other}“."],
+      under: ["Has to be less than “{other}”.", "Muss kleiner sein als „{other}“."],
+      over: ["Has to be more than “{other}”.", "Muss größer sein als „{other}“."],
+      before: ["Has to be before “{other}”.", "Muss vor „{other}“ liegen."],
+      after: ["Has to be after “{other}”.", "Muss nach „{other}“ liegen."],
+    },
     import: importProblems,
     points: control.points,
     json: [
@@ -570,6 +578,10 @@ const settings: Copy = {
     confirmText: [
       "The settings of backup {id} replace the current ones. Save afterwards to keep them.",
       "Die Einstellungen der Sicherung {id} ersetzen die aktuellen. Speichere danach, um sie zu behalten.",
+    ],
+    confirmDrops: [
+      "Your change that is not saved yet is lost. | Your {n} changes that are not saved yet are lost.",
+      "Deine noch nicht gespeicherte Änderung geht verloren. | Deine {n} noch nicht gespeicherten Änderungen gehen verloren.",
     ],
   },
 };

@@ -7,6 +7,7 @@ import { followUps } from "./sources";
 import { deepEqual, getAt, pathText, touches } from "./draft";
 import { hasMissing, isMissing, isReplaced, profiled, profileOf } from "./rows";
 import { check, kindOf, nodeAt, problemsOf, resolve, schema, type Path } from "./schema";
+import { disorderedAround } from "./controls/order";
 import { knownZone } from "./controls/moments";
 import { useHomeAssistant } from "./home";
 import { companionOf } from "./measurements";
@@ -118,8 +119,13 @@ export function useSetting(path: () => Path) {
     const refused = context.errors.value[pathText(path())];
     if (refused) return refused;
     if (!changed.value) return undefined;
-    const problem = check(node.value, value.value, schema, path());
-    return problem ? t(`settings.problem.${problem.code}`, problem) : undefined;
+    const problem =
+      check(node.value, value.value, schema, path()) ??
+      disorderedAround(context.draft.value, path()).find((item) => deepEqual(item.path, path()))
+        ?.problem;
+    if (!problem) return undefined;
+    const other = "other" in problem ? labelOf(problem.other.split("/")) : "";
+    return t(`settings.problem.${problem.code}`, { ...problem, other });
   });
   /** Whether a setting below this one is refused or not valid. */
   const errorBelow = computed(

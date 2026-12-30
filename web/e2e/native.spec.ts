@@ -246,6 +246,15 @@ test("the server takes what the settings pages save together", async ({ page }) 
       room_target_correction_gain: 0,
     });
     await expect(row(page, pump)).not.toContainText("Something is missing here");
+    // The page says which of two values does not fit, before the server refuses them.
+    const [low, high] = ["min", "max"].map(
+      (end) => `${pump}/heating_curve/${end}_flow_temperature_c`,
+    );
+    await enter(await visit(page, low!, "heating"), "45");
+    await expect(row(page, low!)).toContainText("Not more than “Heating water on coldest day”.");
+    await expect(saveButton(page)).toBeDisabled();
+    await enter(await visit(page, high!, "heating"), "45");
+    await save();
     // Somebody changes a battery while its removal is being saved: it stays with its connections.
     await page.goto(base + "#/settings/battery");
     await removeEntry(page, battery);

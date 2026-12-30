@@ -1,6 +1,7 @@
 /** Compare local configuration edits with the server and prepare writable changes. */
 import { Array as Arr } from "effect";
 import { openMembers } from "./controls/content";
+import { disorderedAround } from "./controls/order";
 import {
   kindOf,
   nodeAt,
@@ -199,7 +200,11 @@ export function problemsIn(open: readonly Change[], draft: unknown): FieldProble
         problem: { code: "required" } as const,
       }));
     });
-    return [...problemsAt(change.path, change.value), ...around];
+    return [
+      ...problemsAt(change.path, change.value),
+      ...around,
+      ...disorderedAround(draft, change.path),
+    ];
   });
   return [...new Map(found.map((item) => [pathText(item.path), item])).values()];
 }

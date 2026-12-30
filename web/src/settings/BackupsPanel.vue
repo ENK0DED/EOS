@@ -31,6 +31,12 @@ const list = computed(() =>
     }))
     .sort((left, right) => (right.time || 0) - (left.time || 0)),
 );
+const revertText = computed(() =>
+  [
+    t("settings.backups.confirmText", { id: reverting.value ?? "" }),
+    ...(props.pending > 0 ? [t("settings.backups.confirmDrops", { n: props.pending })] : []),
+  ].join(" "),
+);
 const file = computed(() => config.value?.general?.config_file_path ?? null);
 
 async function load() {
@@ -120,7 +126,7 @@ defineExpose({ load });
     <ConfirmDialog
       :open="reverting !== null"
       :title="t('settings.backups.confirmTitle')"
-      :description="t('settings.backups.confirmText', { id: reverting ?? '' })"
+      :description="revertText"
       :confirm-label="t('settings.backups.revert')"
       danger
       @update:open="(open) => !open && (reverting = null)"
