@@ -94,12 +94,6 @@ export const groups: readonly Group[] = [
         select: "#pv-accuracy",
       },
       {
-        name: "Field group",
-        file: "settings/SettingRows.vue",
-        from: "block settings",
-        select: ".folded h4",
-      },
-      {
         name: "Entry",
         file: "settings/controls/MapControl.vue",
         from: "block devices",

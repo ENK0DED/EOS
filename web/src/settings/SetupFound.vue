@@ -345,11 +345,13 @@ const count = computed(() => ticked.size + (sides.value === null ? 0 : 1));
 <style scoped>
 .found {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 24px;
   min-width: 0;
 }
 .items {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   margin: 0;
   padding: 0;
   list-style: none;

@@ -41,7 +41,7 @@ test("models use home time, distinguish missing baselines from zero and localize
   await page.keyboard.press("Escape");
   await page
     .getByRole("region", { name: "Strompreise nach Residuallast" })
-    .getByRole("link", { name: "Einstellungen für Preise & Tarife öffnen" })
+    .getByRole("link", { name: "Einstellungen für Preise öffnen" })
     .click();
   await expect(page).toHaveURL(/#\/settings\/prices/);
   await page.getByRole("link", { name: "Modelle", exact: true }).click();
