@@ -31,6 +31,7 @@ import {
   FailureReport,
   FailureReports,
   Health,
+  HomeAssistantHome,
   HomeLocation,
   Keys,
   Logs,
@@ -529,6 +530,11 @@ export interface EosApiShape {
   readonly readiness: () => Effect.Effect<Readiness, ApiError>;
   /** `GET /v1/homeassistant/location`; 503 without access, 502 when Home Assistant fails. */
   readonly homeLocation: () => Effect.Effect<HomeLocation, ApiError>;
+  /**
+   * `GET /v1/homeassistant/home`: entities and energy settings; 503 without access, 502 when
+   * Home Assistant fails, 404 on older servers. It takes up to 15 seconds.
+   */
+  readonly homeAssistantHome: () => Effect.Effect<HomeAssistantHome, ApiError>;
   /** `GET /v1/energy-management/plan`; 404 problem before the first run. */
   readonly plan: () => Effect.Effect<Plan, ApiError>;
   /** GET /v1/energy-management/workload before a manual run. */
@@ -727,6 +733,7 @@ export function makeEosApi(transport: TransportShape): EosApiShape {
       ),
     readiness: () => get("v1/config/readiness", Readiness),
     homeLocation: () => get("v1/homeassistant/location", HomeLocation),
+    homeAssistantHome: () => get("v1/homeassistant/home", HomeAssistantHome),
     plan: () => get("v1/energy-management/plan", Plan),
     workload: () =>
       send(transport, {

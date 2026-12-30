@@ -45,6 +45,8 @@ export {
   ConfigBackups,
   FailureReports,
   Health,
+  HomeAssistantEntity,
+  HomeAssistantHome,
   HomeLocation,
   Model,
   ModelAction,
