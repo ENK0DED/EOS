@@ -140,3 +140,10 @@ label:has(> input[type="file"]:disabled),
   color: var(--quiet);
   cursor: not-allowed;
 }
+/* Fingers need more room than a mouse. */
+@media (pointer: coarse) {
+  :is(.settings, .setting) :is([data-slot="button"], .control, [data-slot="input"]) {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}

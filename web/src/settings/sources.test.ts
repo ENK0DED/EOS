@@ -1,9 +1,8 @@
 import { describe, expect, it } from "vitest";
 import fresh from "./fixtures/config-default.json";
 import { getAt, setAt } from "./draft";
+import { allDay } from "./controls/windows";
 import {
-  allDay,
-  allDayValue,
   billOf,
   contractEdits,
   contractOf,
@@ -76,7 +75,7 @@ describe("a home without solar panels", () => {
 
 describe("the electricity contract", () => {
   const fee = (name: string, value: number, config: unknown) =>
-    set(config, `elecfee/elecfeefixed/${name}/windows`, allDay(value, []));
+    set(config, `elecfee/elecfeefixed/${name}/windows`, [{ ...allDay, value }]);
 
   it("sets the source and the fees, and brings the stored ones back", () => {
     const smard = apply(fresh, [
@@ -124,21 +123,6 @@ describe("the electricity contract", () => {
     expect(bill.fee).toEqual([0.1, 0.2]);
     expect(bill.total[0]).toBeCloseTo(0.238);
     expect(bill.total[1]).toBeCloseTo(0.357);
-  });
-});
-
-describe("a price for the whole day", () => {
-  it("is told apart from prices by time and keeps the fields of a stored window", () => {
-    expect(allDayValue([])).toBe(null);
-    expect(allDayValue([{ start_time: "00:00:00.000000", duration: "1 day", value: 0.3 }])).toBe(
-      0.3,
-    );
-    expect(allDayValue([{ start_time: "00:00", end_time: "06:00", value: 0.3 }])).toBe(undefined);
-    expect(allDayValue([{ start_time: "00:00", end_time: "00:00", month: 5, value: 0.3 }])).toBe(
-      undefined,
-    );
-    const stored = [{ start_time: "00:00", end_time: "00:00", locale: "de", value: 0.3 }];
-    expect(allDay(0.32, stored)).toEqual([{ ...stored[0], value: 0.32 }]);
     expect(valuesOfDay([{ start_time: "00:00", end_time: "12:00", day_of_week: 1 }])).toBe(null);
   });
 });

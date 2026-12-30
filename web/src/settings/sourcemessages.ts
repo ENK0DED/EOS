@@ -157,22 +157,6 @@ export const source: Copy = {
       "Wattwerk nimmt die Vergütung aus eigenen Daten. Wählst du hier eine Antwort, nimmt es sie von dort.",
     ],
   },
-  tariff: {
-    title: ["Does the same value count all day?", "Gilt den ganzen Tag derselbe Wert?"],
-    allDay: ["Yes, always the same", "Ja, immer gleich"],
-    byTime: ["No, it depends on the time", "Nein, je nach Uhrzeit"],
-    byTimeHelp: [
-      "For example a day and a night price. The first period that fits counts.",
-      "Zum Beispiel ein Tag- und ein Nachtpreis (HT und NT). Es zählt der erste Zeitraum, der passt.",
-    ],
-    replaces: [
-      "If you enter one value, it replaces the {n} periods.",
-      "Trägst du einen Wert ein, ersetzt er die {n} Zeiträume.",
-    ],
-    always: ["{value}, all day", "{value}, den ganzen Tag"],
-    periods: ["{value}, by time of day", "{value}, je nach Uhrzeit"],
-  },
-
   panels: {
     none: ["No solar panels", "Keine Solaranlage"],
     zeros: ["No solar power for {n} hours", "Kein Solarstrom für {n} Stunden"],
@@ -239,16 +223,6 @@ export const source: Copy = {
       "Direction and tilt are needed before you can save.",
       "Himmelsrichtung und Neigung brauchst du, bevor du speichern kannst.",
     ],
-    direction: {
-      0: ["north", "Norden"],
-      1: ["north-east", "Nordosten"],
-      2: ["east", "Osten"],
-      3: ["south-east", "Südosten"],
-      4: ["south", "Süden"],
-      5: ["south-west", "Südwesten"],
-      6: ["west", "Westen"],
-      7: ["north-west", "Nordwesten"],
-    },
   },
   power: {
     how: ["How do you want to enter the power?", "Wie willst du die Leistung angeben?"],

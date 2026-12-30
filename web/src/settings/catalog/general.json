@@ -21,6 +21,7 @@
     },
     "level": "basic",
     "input": "number",
+    "unit": "°",
     "default": 52.52,
     "pitfall": {
       "en": "The preset location is Berlin. Until you change it, weather and solar forecast are made for Berlin.",
@@ -39,6 +40,7 @@
     },
     "level": "basic",
     "input": "number",
+    "unit": "°",
     "default": 13.405,
     "pitfall": {
       "en": "Do not swap the two numbers. In Germany the longitude is between about 6 and 15, the latitude between about 47 and 55.",

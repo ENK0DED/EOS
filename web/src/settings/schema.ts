@@ -95,6 +95,11 @@ export function nodeAt(path: Path, from: CompactSchema = schema): SchemaNode | u
     else if (resolved.map) node = resolved.map;
     else if (resolved.tuple && /^\d+$/.test(key)) node = resolved.tuple[Number(key)];
     else if (resolved.items && /^\d+$/.test(key)) node = resolved.items;
+    // A name means the same in every variant of a union that has it.
+    else if (resolved.anyOf)
+      node = resolved.anyOf
+        .map((variant) => resolve(variant, from).props)
+        .find((props) => props && Object.hasOwn(props, key))?.[key];
     else return undefined;
   }
   return node ? resolve(node, from) : undefined;

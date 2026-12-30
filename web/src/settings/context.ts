@@ -39,6 +39,17 @@ export function useSettings(): SettingsContext {
   return context;
 }
 
+/** The time zone of the home, in which times without one are meant. */
+export function useHomeZone() {
+  const context = inject(contextKey, null);
+  return computed(() => {
+    const [own, found] = ["timezone_override", "timezone"].map((key) =>
+      getAt(context?.draft.value, ["general", key]),
+    );
+    return (typeof own === "string" && own) || (typeof found === "string" && found) || "UTC";
+  });
+}
+
 /** Whether a link leads to the path or below it. */
 export const leadsTo = (target: string, path: Path): boolean => {
   const text = pathText(path);
@@ -60,6 +71,9 @@ export function useSetting(path: () => Path) {
   );
   const changed = computed(() => invalid.value || !deepEqual(value.value, base.value));
   const nested = computed(() => ["object", "map", "list", "json"].includes(kind.value));
+  const missing = computed(() =>
+    isMissing({ path: path(), entry: entry.value }, context.draft.value),
+  );
   const error = computed(() => {
     const refused = context.errors.value[pathText(path())];
     if (refused) return refused;
@@ -87,8 +101,9 @@ export function useSetting(path: () => Path) {
     label: computed(() => labelOf(path())),
     help: computed(() => text(entry.value.help)),
     disabled: context.disabled,
-    missing: computed(() => isMissing({ path: path(), entry: entry.value }, context.draft.value)),
-    fallback: computed(() => defaultOf(path())),
+    missing,
+    /** What applies without a value. A needed setting has nothing to fall back on. */
+    fallback: computed(() => (missing.value ? null : defaultOf(path()))),
     unit: computed(() =>
       unitOf(entry.value, node.value, base.value ?? defaultOf(path()) ?? undefined),
     ),

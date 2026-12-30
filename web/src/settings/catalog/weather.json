@@ -96,7 +96,7 @@
       "de": "Vollständiger Pfad einer Datei im JSON-Format auf dem Rechner, auf dem Wattwerk läuft. Sie muss bereits vorhanden sein und wird bei jeder Aktualisierung gelesen."
     },
     "level": "expert",
-    "input": "file",
+    "input": "import:file",
     "default": null,
     "pitfall": {
       "en": "Use either file and text, or the programming interface. The file and the text overwrite values that your own system sends.",
@@ -113,7 +113,7 @@
       "de": "Das Wetter als Listen im JSON-Format, ein Wert pro Stunde, zum Beispiel die Lufttemperatur in °C."
     },
     "level": "expert",
-    "input": "json",
+    "input": "import",
     "default": null
   },
   "weather/providers": {
