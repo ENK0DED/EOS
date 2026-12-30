@@ -431,6 +431,10 @@ export const HomeAssistantHome = open({
 });
 export type HomeAssistantHome = typeof HomeAssistantHome.Type;
 
+/** `GET /v1/profile/{kind}`: the data files for types of device. */
+export const DeviceProfiles = Schema.Array(open({ name: Schema.String }));
+export type DeviceProfile = (typeof DeviceProfiles.Type)[number];
+
 // ---------------------------------------------------------------------------------------------
 // Failed runs
 

@@ -15,7 +15,9 @@ import { useCatalog } from "./catalog";
 import { leadsTo, useSetting, useSettings } from "./context";
 import { controlFor } from "./controls";
 import { useDescribe } from "./describe";
+import { deepEqual, getAt } from "./draft";
 import HelpTip from "./HelpTip.vue";
+import { companionOf } from "./measurements";
 import type { Path } from "./schema";
 import { useRemark } from "./summaries";
 
@@ -25,21 +27,22 @@ const props = defineProps<{
   place?: string;
   /** Show the control at once, for a question that wants an answer now. */
   opened?: boolean;
+  /** Stand in for the name and the explanation of the setting, for example of a device's value. */
+  name?: string;
+  about?: string;
 }>();
 const { t } = useI18n();
 const { text } = useCatalog();
 const describe = useDescribe();
 const remark = useRemark(() => props.path);
-const { target } = useSettings();
+const { target, draft, base, errors } = useSettings();
+const setting = useSetting(() => props.path);
 const {
   id,
-  label,
-  help,
   entry,
   node,
   kind,
   value,
-  changed,
   error,
   errorBelow,
   missing,
@@ -47,7 +50,19 @@ const {
   advice,
   disabled,
   set,
-} = useSetting(() => props.path);
+} = setting;
+const label = computed(() => props.name ?? setting.label.value);
+const help = computed(() => props.about ?? setting.help.value);
+/** Another setting that the control shows as well. */
+const companion = computed(() => companionOf(props.path));
+const changed = computed(
+  () =>
+    setting.changed.value ||
+    (companion.value !== undefined &&
+      !deepEqual(getAt(draft.value, companion.value), getAt(base.value, companion.value))),
+);
+const leadsHere = (text: string) =>
+  leadsTo(text, props.path) || (companion.value !== undefined && leadsTo(text, companion.value));
 
 const isSwitch = computed(() => kind.value === "boolean" && !node.value.nullable);
 const control = computed(() => controlFor(node.value, entry.value));
@@ -70,13 +85,13 @@ const open = shallowRef(props.opened);
 watch(
   target,
   (path) => {
-    if (leadsTo(path, props.path)) open.value = true;
+    if (leadsHere(path)) open.value = true;
   },
   { immediate: true },
 );
 // A refused value has to be seen, wherever it is.
 watch(
-  () => Boolean(error.value) || errorBelow.value,
+  () => Boolean(error.value) || errorBelow.value || Object.keys(errors.value).some(leadsHere),
   (wrong) => {
     if (wrong) open.value = true;
   },
@@ -95,7 +110,7 @@ watch(
       ><span v-if="changed" class="dot" :title="t('settings.changed')" /><Badge
         v-if="node.unused"
         variant="secondary"
-        >{{ t("settings.unused") }}</Badge><HelpTip :path="path" />
+        >{{ t("settings.unused") }}</Badge><HelpTip :path="path" :name="name" :about="about" />
       <span v-if="place" class="hint place">{{ place }}</span>
     </div>
     <div class="answer">
@@ -124,7 +139,7 @@ watch(
         ><span v-if="changed" class="dot" :title="t('settings.changed')" /><Badge
           v-if="node.unused"
           variant="secondary"
-          >{{ t("settings.unused") }}</Badge><HelpTip :path="path" />
+          >{{ t("settings.unused") }}</Badge><HelpTip :path="path" :name="name" :about="about" />
         <span v-if="place" class="hint place">{{ place }}</span>
       </div>
       <CollapsibleTrigger class="toggle" :aria-label="`${label}: ${answer}`">

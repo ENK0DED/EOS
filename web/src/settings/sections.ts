@@ -22,6 +22,7 @@ import {
 } from "@hugeicons/core-free-icons";
 import type { Change } from "./draft";
 import { getAt, touches } from "./draft";
+import { meterKeys, meters, type Meter } from "./measurements";
 import { nodeAt, providerSettings, usesPlanes, type Path } from "./schema";
 import { isMissing, rowsOf, withInside, type Row } from "./rows";
 
@@ -57,6 +58,8 @@ export type SectionId =
 export interface Block {
   kind: "settings" | "provider" | "entries" | "planes" | "panels";
   path: Path;
+  /** The settings are in the control of another part of the page. */
+  inside?: boolean;
 }
 
 export interface Section {
@@ -66,6 +69,12 @@ export interface Section {
 }
 
 const settings = (path: string): Block => ({ kind: "settings", path: path.split("/") });
+/** Keys of meters are in the row of their meters. */
+const meterKeyBlocks = Object.keys(meters).map((meter): Block => ({
+  kind: "settings",
+  path: meterKeys(meter as Meter),
+  inside: true,
+}));
 const provider = (path: string): Block => ({ kind: "provider", path: [path] });
 const entries = (path: string): Block => ({ kind: "entries", path: path.split("/") });
 export const panels: Block = { kind: "panels", path: ["pvforecast", "provider"] };
@@ -174,6 +183,7 @@ export const sectionGroups: readonly {
           settings("adapter/homeassistant/grid_export_emr_entity_ids"),
           settings("adapter/homeassistant/device_measurement_entity_ids"),
           settings("measurement"),
+          ...meterKeyBlocks,
         ],
       },
       { id: "appearance", icon: PaintBoardIcon, blocks: [settings("eosdash/home")] },

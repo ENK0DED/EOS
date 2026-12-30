@@ -27,6 +27,16 @@ import TimeWindowsControl from "./TimeWindowsControl.vue";
 import UnionControl from "./UnionControl.vue";
 import WeekdaysControl from "./WeekdaysControl.vue";
 import WeightsControl from "./WeightsControl.vue";
+import ChannelList from "../pickers/ChannelList.vue";
+import EntityControl from "../pickers/EntityControl.vue";
+import LinkedSettings from "../pickers/LinkedSettings.vue";
+import MemberControl from "../pickers/MemberControl.vue";
+import MeterKeys from "../pickers/MeterKeys.vue";
+import MeterList from "../pickers/MeterList.vue";
+import OwnSensors from "../pickers/OwnSensors.vue";
+import ProfileControl from "../pickers/ProfileControl.vue";
+import SensorChoice from "../pickers/SensorChoice.vue";
+import SensorList from "../pickers/SensorList.vue";
 import WeatherFallbacks from "../WeatherFallbacks.vue";
 
 /** Controls by the first word of `input` in the catalog. They take the setting's path only. */
@@ -51,6 +61,17 @@ const special: Readonly<Record<string, Component>> = {
   union: UnionControl,
   fanlevel: FanLevelControl,
   import: ImportControl,
+  channels: ChannelList,
+  device: MemberControl,
+  entity: EntityControl,
+  linked: LinkedSettings,
+  measurement: SensorChoice,
+  meterkeys: MeterKeys,
+  meters: MeterList,
+  own: OwnSensors,
+  profile: ProfileControl,
+  sensors: SensorList,
+  zone: MemberControl,
 };
 
 /**

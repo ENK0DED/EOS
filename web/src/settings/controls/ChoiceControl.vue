@@ -2,11 +2,11 @@
 /** Choose one or several named values. Few are shown with their explanation, many in a list. */
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
-import { Radio, RadioGroup, RadioIndicator } from "@ui-sdk/vue/radio";
 import CheckBox from "@/components/CheckBox.vue";
 import { useCatalog } from "../catalog";
 import { useSetting } from "../context";
 import { resolve, type Path } from "../schema";
+import ChoiceCards from "./ChoiceCards.vue";
 import SearchSelect, { type Choice } from "./SearchSelect.vue";
 
 const props = defineProps<{ path: Path }>();
@@ -94,22 +94,14 @@ function toggle(item: string, on: boolean) {
       >
     </label>
   </div>
-  <RadioGroup
+  <ChoiceCards
     v-else-if="options.length <= 6"
-    class="choices"
     :value="selected"
+    :options="options"
+    :label="label"
     :disabled="disabled"
-    :aria-label="label"
-    @value-change="(next: string | null) => choose(next)"
-  >
-    <label v-for="item in options" :key="item.value" class="card">
-      <Radio :value="item.value"><RadioIndicator /></Radio>
-      <span class="text"
-        ><b>{{ item.label }}</b><small v-if="item.note" class="status">{{ item.note }}</small
-        ><span v-if="item.help" class="hint">{{ item.help }}</span></span
-      >
-    </label>
-  </RadioGroup>
+    @choose="choose"
+  />
   <SearchSelect
     v-else
     :value="selected"

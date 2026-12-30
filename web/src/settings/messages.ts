@@ -3,6 +3,7 @@
 import { pick, type Copy, type Pair } from "./copy";
 import { control } from "./controls/controlmessages";
 import { page } from "./pagemessages";
+import { picker } from "./pickermessages";
 import type { SectionId } from "./sections";
 import { setupCopy } from "./setupmessages";
 import { source } from "./sourcemessages";
@@ -127,6 +128,7 @@ const settings: Copy = {
   page,
   source,
   control,
+  picker,
   sections: ["Settings sections", "Bereiche der Einstellungen"],
   section,
   sectionHint,

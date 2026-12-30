@@ -24,7 +24,6 @@ import {
   sameSettings,
   type ApiError,
   type Config,
-  type HomeAssistantHome,
 } from "@/api";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -51,9 +50,10 @@ import {
   type Change,
 } from "./draft";
 import { provideSettings } from "./context";
+import { createHomeSource, provideHomeAssistant } from "./home";
+import { provideProfiles } from "./pickers/profiles";
 import { problemsAt, rootNode, type Path } from "./schema";
 import { containsSecret } from "./secrets";
-import { rememberNames } from "./entities";
 import { removal } from "./entries";
 import { usePathLabel } from "./labels";
 import { areaSections, type ReadinessState } from "./readiness";
@@ -99,22 +99,6 @@ const root = rootNode();
 const open = computed<Change[]>(() =>
   base.value && draft.value ? changes(root, base.value, draft.value) : [],
 );
-
-/** What Home Assistant knows, for the suggestions of the set-up. */
-const home = shallowRef<HomeAssistantHome | null>(null);
-const homeState = shallowRef<"loading" | "failed" | "absent" | "ready">("loading");
-async function askHome() {
-  homeState.value = "loading";
-  try {
-    home.value = await read(api.homeAssistantHome());
-    rememberNames(home.value.entities);
-    homeState.value = "ready";
-  } catch (error) {
-    // Without Home Assistant or with an older server there is nothing to try again.
-    const none = isApiError(error) && (isNotFound(error) || error.status === 503);
-    homeState.value = none ? "absent" : "failed";
-  }
-}
 
 const jsonDrafts = createJsonDrafts();
 const invalid = computed(jsonDrafts.entries);
@@ -194,18 +178,11 @@ const initialSection = config.value && needsSetup(config.value) ? "setup" : "loc
 const section = computed<SectionId>(
   () => sectionOfRoute(route.params.section, route.query.path) ?? initialSection,
 );
-watch(
-  section,
-  (id) => {
-    if (id === "setup" && homeState.value !== "ready") void askHome();
-  },
-  { immediate: true },
-);
 const current = computed(() => sections.find((item) => item.id === section.value)!);
 /** Sources and devices have a part of their own, all other settings of the page are together. */
 const parts = computed(() => current.value.blocks.filter(({ kind }) => kind !== "settings"));
 const settings = computed(() => {
-  const blocks = current.value.blocks.filter(({ kind }) => kind === "settings");
+  const blocks = current.value.blocks.filter(({ kind, inside }) => kind === "settings" && !inside);
   // An older server does not report the settings of a newer part and would refuse them.
   return blocks
     .filter(({ path }) => path.length === 1 || getAt(draft.value, path) !== undefined)
@@ -256,6 +233,22 @@ provideSettings({
   jsonDrafts,
   update,
 });
+
+// Every picker of this visit shares one list. A new connection gives a new list.
+const homeAssistant = createHomeSource(() => read(api.homeAssistantHome()));
+provideHomeAssistant(homeAssistant);
+const { home } = homeAssistant;
+/** Without Home Assistant or with an older server, there is nothing to try again. */
+const homeState = computed(() => {
+  const state = homeAssistant.state.value;
+  return state === "none" || state === "older" ? "absent" : state;
+});
+provideProfiles((kind) => read(api.deviceProfiles(kind)));
+watch(
+  () => config.value && JSON.stringify(getAt(config.value, ["adapter"]) ?? null),
+  () => config.value && homeAssistant.state.value !== "ready" && void homeAssistant.load(),
+  { immediate: true },
+);
 
 function clearErrors(path: Path) {
   const prefix = pathText(path);
@@ -553,7 +546,7 @@ const status = computed(() => {
           :home="home"
           :home-state="homeState"
           @recheck="checkReadiness"
-          @ask-home="askHome"
+          @ask-home="homeAssistant.load"
         />
 
         <AppearancePanel

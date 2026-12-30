@@ -22,10 +22,10 @@ export interface SettingsContext {
   jsonDrafts: ReturnType<typeof createJsonDrafts>;
   update: (path: Path, value: unknown) => void;
 }
-const contextKey: InjectionKey<SettingsContext> = Symbol("settings");
+export const settingsKey: InjectionKey<SettingsContext> = Symbol("settings");
 /** Share the settings. Edits that belong to another one are made together with it. */
 export const provideSettings = (context: SettingsContext) =>
-  provide(contextKey, {
+  provide(settingsKey, {
     ...context,
     update(path, value) {
       const further = followUps(context.draft.value, context.base.value, path, value);
@@ -34,14 +34,14 @@ export const provideSettings = (context: SettingsContext) =>
     },
   });
 export function useSettings(): SettingsContext {
-  const context = inject(contextKey, null);
+  const context = inject(settingsKey, null);
   if (!context) throw new Error("A setting needs a settings page around it.");
   return context;
 }
 
 /** The time zone of the home, in which times without one are meant. */
 export function useHomeZone() {
-  const context = inject(contextKey, null);
+  const context = inject(settingsKey, null);
   return computed(() => {
     const [own, found] = ["timezone_override", "timezone"].map((key) =>
       getAt(context?.draft.value, ["general", key]),

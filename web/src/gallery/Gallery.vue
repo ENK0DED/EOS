@@ -8,6 +8,7 @@ import DeviceSamples from "./DeviceSamples.vue";
 import EnergySamples from "./EnergySamples.vue";
 import ModelSamples from "./ModelSamples.vue";
 import OneOffs from "./OneOffs.vue";
+import PickerSamples from "./PickerSamples.vue";
 import SettingsSamples from "./SettingsSamples.vue";
 import SharedSamples from "./SharedSamples.vue";
 import SourceSamples from "./SourceSamples.vue";
@@ -25,6 +26,7 @@ const parts = [
   { id: "settings", title: "Settings", samples: SettingsSamples },
   { id: "sources", title: "Sources and devices", samples: SourceSamples },
   { id: "values", title: "Times, directions and tables", samples: ValueControlSamples },
+  { id: "pickers", title: "Pickers", samples: PickerSamples },
   { id: "system", title: "System", samples: SystemSamples },
 ];
 const show = (id: string) => document.getElementById("part-" + id)?.scrollIntoView();

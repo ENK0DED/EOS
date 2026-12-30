@@ -20,7 +20,7 @@
       "de": "Zähler, die den Verbrauch deines Zuhauses als fortlaufende kWh-Summe zählen. Wattwerk zeigt damit deinen Verbrauch und kann seine Verbrauchsprognose an dein Zuhause anpassen. Mehrere Zähler werden zusammengezählt."
     },
     "level": "advanced",
-    "input": "list",
+    "input": "meterkeys",
     "default": null,
     "pitfall": {
       "en": "If one of several meters stops reporting, the total is missing too. Do not add a meter whose consumption another one already counts.",
@@ -49,7 +49,7 @@
       "de": "Zähler, die deine Solarerzeugung als fortlaufende kWh-Summe zählen. Wattwerk zeigt damit die Erzeugung und kann seine Solarprognose korrigieren."
     },
     "level": "advanced",
-    "input": "list",
+    "input": "meterkeys",
     "default": null
   },
   "measurement/pv_production_emr_keys/*": {
@@ -74,7 +74,7 @@
       "de": "Zähler, die deinen eingekauften Strom als fortlaufende kWh-Summe zählen. Sie dienen der Anzeige deines Netzbezugs, der Plan braucht sie nicht."
     },
     "level": "advanced",
-    "input": "list",
+    "input": "meterkeys",
     "default": null
   },
   "measurement/grid_import_emr_keys/*": {
@@ -99,7 +99,7 @@
       "de": "Zähler, die deinen eingespeisten Strom als fortlaufende kWh-Summe zählen. Sie dienen nur der Anzeige, der Plan braucht sie nicht."
     },
     "level": "advanced",
-    "input": "list",
+    "input": "meterkeys",
     "default": null
   },
   "measurement/grid_export_emr_keys/*": {
@@ -183,7 +183,7 @@
       "de": "Beschreibt Sensoren, die keine gewöhnlichen Zähler sind, etwa für die aktuelle Solarleistung. Nötig für die lernende Solarprognose oder um die Speicherkapazität zu schätzen."
     },
     "level": "advanced",
-    "input": "map",
+    "input": "channels",
     "default": {}
   },
   "measurement/channels/*": {

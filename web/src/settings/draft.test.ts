@@ -50,9 +50,14 @@ describe("changes", () => {
     expect(writes(fresh, draft)).toEqual([["devices/batteries", { bat0: { device_id: "bat0" } }]]);
   });
 
-  it("adds and changes entries of an existing map one by one, without computed fields", () => {
+  it("adds a device with its whole group, as the server demands, and changes one directly", () => {
     const added = edit(configured, "devices/batteries/bat3", { device_id: "bat3" });
-    expect(writes(configured, added)).toEqual([["devices/batteries/bat3", { device_id: "bat3" }]]);
+    const [write, ...others] = writes(configured, added);
+    expect(others).toEqual([]);
+    expect(write![0]).toBe("devices/batteries");
+    expect(Object.keys(write![1] as object)).toEqual(["bat1", "bat2", "bat3"]);
+    const alias = edit(configured, "eosdash/plan/alias/soc", "Charge");
+    expect(writes(configured, alias)).toEqual([["eosdash/plan/alias/soc", "Charge"]]);
     const changed = edit(configured, "devices/batteries/bat1/max_soc_percentage", 90);
     expect(writes(configured, changed)).toEqual([
       ["devices/batteries/bat1/max_soc_percentage", 90],

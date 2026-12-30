@@ -1,7 +1,7 @@
 /** Say prices, roof sides and named devices in a few words. */
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
-import { entryAt, providers } from "./catalog";
+import { providers } from "./catalog";
 import { directionOf } from "./controls/levels";
 import { useSettings } from "./context";
 import { getAt, isObject, pathText } from "./draft";
@@ -28,18 +28,9 @@ export function useSideName() {
 export function useSummaries() {
   const { t, locale } = useI18n();
   const { draft } = useSettings();
-  const { nameOf, deviceName } = useNames(() => draft.value);
+  const { nameOf } = useNames(() => draft.value);
   const number = (value: number) =>
     value.toLocaleString(locale.value, { maximumFractionDigits: 4 });
-
-  function reference(path: Path, id: unknown): string | undefined {
-    const { input } = entryAt(path);
-    if (typeof id !== "string" || id === "") return undefined;
-    if (input === "device") return deviceName(id);
-    if (input !== "zone") return undefined;
-    const rooms = path[0] === "devices" || path[1] === "tracking";
-    return nameOf([rooms ? "thermal" : "presence", "zones", id]);
-  }
 
   return (path: Path, value: unknown): string | undefined => {
     const text = pathText(path);
@@ -59,8 +50,6 @@ export function useSummaries() {
         const power = totalPower(value);
         return power ? `${sides}, ${number(power)} kWp` : sides;
       }
-      const names = value.map((item, index) => reference([...path, String(index)], item));
-      return names.length <= 3 && names.every(Boolean) ? names.join(", ") : undefined;
     }
     if (kindOfGroup(path) && isObject(value)) {
       const ids = Object.keys(value);
@@ -68,7 +57,7 @@ export function useSummaries() {
         ? ids.map((id) => nameOf([...path, id])).join(", ")
         : undefined;
     }
-    return reference(path, value);
+    return undefined;
   };
 }
 

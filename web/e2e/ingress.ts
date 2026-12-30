@@ -169,6 +169,8 @@ function override(route: Route, { name, method }: Call, state: State) {
   if (name === "models" && method === "GET") return route.fulfill({ json: models });
   if (name === "homeassistant/home") return route.fulfill({ json: homeAssistant });
 
+  if (name.startsWith("profile/")) return route.fulfill({ json: [] });
+
   // The recordings are of a server before these routes.
   if (newer.test(name)) return reply(route, answers.statusMissing);
   if (name === "energy-management/workload" && method === "GET") return state.workload(route);

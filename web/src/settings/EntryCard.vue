@@ -26,6 +26,7 @@ import {
   useNames,
   usesOf,
 } from "./entries";
+import DeviceSensors from "./pickers/DeviceSensors.vue";
 import { rowsOf } from "./rows";
 import { keyField, nodeAt, type Path } from "./schema";
 import SettingField from "./SettingField.vue";
@@ -204,6 +205,7 @@ const remove = () =>
       />
     </section>
     <SettingRows v-if="rows.length" :rows="rows" />
+    <DeviceSensors v-if="path[0] === 'devices'" :path="path" />
     <ConfirmDialog
       v-model:open="removing"
       :title="t('settings.source.entry.removeTitle', { name })"
