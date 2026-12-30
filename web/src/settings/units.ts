@@ -38,7 +38,11 @@ export function unitOf(
         ? { factor: 1, unit: "Wh", digits: 3 }
         : { factor: 1e-3, unit: "kWh", digits: 6 };
     case "percent":
-      return { factor: (node.max ?? node.xmax ?? 100) <= 1 ? 100 : 1, unit: "%", digits: 4 };
+      return {
+        factor: entry.input?.endsWith(":share") || (node.max ?? node.xmax ?? 100) <= 1 ? 100 : 1,
+        unit: "%",
+        digits: 4,
+      };
     case "price":
       return currency === "EUR"
         ? { factor: 100, unit: "ct/kWh", digits: 4 }

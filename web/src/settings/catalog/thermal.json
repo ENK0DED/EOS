@@ -186,7 +186,7 @@
       "de": "Vier Zahlen, die beschreiben, wie schnell dieser Raum warm wird und auskühlt. Die Heizungsprüfung auf der Seite „Modelle“ berechnet sie aus deinen Messwerten."
     },
     "level": "advanced",
-    "input": "json",
+    "input": "union",
     "default": null,
     "pitfall": {
       "en": "Without these values the plan leaves the heat pump out. The heating check needs a heat meter that only measures this room, and you have to enter its results here yourself.",
@@ -204,6 +204,7 @@
     },
     "level": "advanced",
     "input": "number",
+    "unit": "1/h",
     "needed": true
   },
   "thermal/zones/*/model_parameters/room_mass_exchange_per_hour": {
@@ -217,6 +218,7 @@
     },
     "level": "advanced",
     "input": "number",
+    "unit": "1/h",
     "needed": true
   },
   "thermal/zones/*/model_parameters/mass_capacity_ratio": {
@@ -243,6 +245,7 @@
     },
     "level": "advanced",
     "input": "number",
+    "unit": "°C/kWh",
     "pitfall": {
       "en": "This means heat, not electricity. A heat pump turns one kilowatt-hour of electricity into several of heat.",
       "de": "Gemeint ist Wärme, nicht Strom. Eine Wärmepumpe macht aus einer Kilowattstunde Strom mehrere Kilowattstunden Wärme."
@@ -259,7 +262,8 @@
       "de": "Um wie viel Grad eine Kilowattstunde Strom den Raum erwärmt. Für Wärmepumpen kann der Plan das nicht nutzen, trag stattdessen die Erwärmung durch Wärme ein."
     },
     "level": "expert",
-    "input": "number"
+    "input": "number",
+    "unit": "°C/kWh"
   },
   "thermal/zones/*/outdoor_temperature_measurement_key": {
     "label": {
@@ -358,6 +362,7 @@
     },
     "level": "expert",
     "input": "number",
+    "unit": "°C/h",
     "default": null
   },
   "thermal/zones/*/comfort": {
@@ -637,7 +642,8 @@
       "de": "Um wie viel Grad die Schätzung danebenliegen darf. Das hat zurzeit keine Wirkung."
     },
     "level": "expert",
-    "input": "number"
+    "input": "number",
+    "unit": "°C"
   },
   "thermal/zones/*/distribution_observer/maximum_steps": {
     "label": {
@@ -662,7 +668,7 @@
       "de": "Beschreibt den Weg von der Wärmepumpe in den Raum. Lass das leer, auch bei Heizkörpern oder Fußbodenheizung: Der Plan nimmt dann an, dass die Wärme sofort im Raum ankommt."
     },
     "level": "expert",
-    "input": "json",
+    "input": "union",
     "default": null,
     "recommended": {
       "value": null,
@@ -738,11 +744,12 @@
       "de": "Wärmespeicher der Warmluft"
     },
     "help": {
-      "en": "How much heat the air around the indoor unit stores, in joules per degree. The value has to come from a measurement.",
-      "de": "Wie viel Wärme die Luft um das Innengerät speichert, in Joule je Grad. Der Wert muss aus einer Messung stammen."
+      "en": "How much heat the air around the indoor unit stores. The value has to come from a measurement.",
+      "de": "Wie viel Wärme die Luft um das Innengerät speichert. Der Wert muss aus einer Messung stammen."
     },
     "level": "expert",
-    "input": "number"
+    "input": "number",
+    "unit": "J/°C"
   },
   "thermal/zones/*/distribution/air_temperature_bounds": {
     "label": {
@@ -826,7 +833,8 @@
       "de": "Wie viel Wärme bei dieser Stufe in den Raum gelangt, in Watt je Grad Unterschied zwischen Warmluft und Raum. Der Wert muss aus einer Messung stammen."
     },
     "level": "expert",
-    "input": "number"
+    "input": "number",
+    "unit": "W/°C"
   },
   "thermal/zones/*/distribution/fan_levels/*/electric_power_w": {
     "label": {
@@ -864,7 +872,7 @@
       "de": "Die Stufe, auf der der Lüfter normalerweise läuft. Der Plan rechnet immer mit dieser."
     },
     "level": "expert",
-    "input": "select"
+    "input": "fanlevel"
   },
   "thermal/zones/*/distribution/circulation_operation": {
     "label": {
@@ -931,11 +939,12 @@
       "de": "Wärmespeicher des Heizungswassers"
     },
     "help": {
-      "en": "How much heat the heating water stores, in joules per degree. The plan cannot use this yet.",
-      "de": "Wie viel Wärme das Heizungswasser speichert, in Joule je Grad. Der Plan kann das noch nicht nutzen."
+      "en": "How much heat the heating water stores. The plan cannot use this yet.",
+      "de": "Wie viel Wärme das Heizungswasser speichert. Der Plan kann das noch nicht nutzen."
     },
     "level": "expert",
-    "input": "number"
+    "input": "number",
+    "unit": "J/°C"
   },
   "thermal/zones/*/distribution/emitter_capacity_j_per_k": {
     "label": {
@@ -943,11 +952,12 @@
       "de": "Wärmespeicher von Heizkörpern oder Boden"
     },
     "help": {
-      "en": "How much heat the radiators or the floor store, in joules per degree. The plan cannot use this yet.",
-      "de": "Wie viel Wärme Heizkörper oder Boden speichern, in Joule je Grad. Der Plan kann das noch nicht nutzen."
+      "en": "How much heat the radiators or the floor store. The plan cannot use this yet.",
+      "de": "Wie viel Wärme Heizkörper oder Boden speichern. Der Plan kann das noch nicht nutzen."
     },
     "level": "expert",
-    "input": "number"
+    "input": "number",
+    "unit": "J/°C"
   },
   "thermal/zones/*/distribution/water_to_emitter_conductance_w_per_k": {
     "label": {
@@ -959,7 +969,8 @@
       "de": "Wie viel Wärme vom Wasser in Heizkörper oder Boden übergeht, in Watt je Grad Unterschied. Der Plan kann das noch nicht nutzen."
     },
     "level": "expert",
-    "input": "number"
+    "input": "number",
+    "unit": "W/°C"
   },
   "thermal/zones/*/distribution/emitter_to_room_conductance_w_per_k": {
     "label": {
@@ -971,7 +982,8 @@
       "de": "Wie viel Wärme von Heizkörpern oder Boden in den Raum übergeht, in Watt je Grad Unterschied. Der Plan kann das noch nicht nutzen."
     },
     "level": "expert",
-    "input": "number"
+    "input": "number",
+    "unit": "W/°C"
   },
   "thermal/zones/*/distribution/water_temperature_bounds": {
     "label": {
@@ -1068,7 +1080,8 @@
       "de": "Wie viel Wärme der Tank speichert, in Joule je Grad; je Liter Wasser etwa 4190. Der Plan kann das noch nicht nutzen."
     },
     "level": "expert",
-    "input": "number"
+    "input": "number",
+    "unit": "J/°C"
   },
   "thermal/zones/*/distribution/buffer/temperature_bounds": {
     "label": {
@@ -1117,6 +1130,7 @@
     },
     "level": "expert",
     "input": "number",
+    "unit": "W/°C",
     "default": null
   },
   "thermal/zones/*/distribution/buffer/transfer_mass_flow_kg_per_s": {
@@ -1130,6 +1144,7 @@
     },
     "level": "expert",
     "input": "number",
+    "unit": "kg/s",
     "default": null
   },
   "thermal/zones/*/distribution/buffer/fluid_specific_heat_j_per_kg_k": {
@@ -1143,6 +1158,7 @@
     },
     "level": "expert",
     "input": "number",
+    "unit": "J/(kg·°C)",
     "default": null
   },
   "thermal/zones/*/distribution/source_mass_flow_kg_per_s": {
@@ -1156,6 +1172,7 @@
     },
     "level": "expert",
     "input": "number",
+    "unit": "kg/s",
     "default": null
   },
   "thermal/zones/*/distribution/fluid_specific_heat_j_per_kg_k": {
@@ -1169,6 +1186,7 @@
     },
     "level": "expert",
     "input": "number",
+    "unit": "J/(kg·°C)",
     "default": null
   },
   "thermal/zones/*/distribution/pump_electric_power_w": {
@@ -1294,6 +1312,7 @@
     },
     "level": "expert",
     "input": "number",
+    "unit": "°C",
     "default": 0.3
   },
   "thermal/tracking/max_increase_c": {
@@ -1307,6 +1326,7 @@
     },
     "level": "expert",
     "input": "number",
+    "unit": "°C",
     "default": 0.5
   },
   "thermal/tracking/maximum_preheat_temperature_c": {
@@ -1333,6 +1353,7 @@
     },
     "level": "expert",
     "input": "number",
+    "unit": "°C",
     "default": 0.5
   },
   "thermal/tracking/cold_guard_below_manual_c": {
@@ -1346,6 +1367,7 @@
     },
     "level": "expert",
     "input": "number",
+    "unit": "°C",
     "default": 0.25
   },
   "thermal/tracking/measured_room_ceiling_above_manual_c": {
@@ -1359,6 +1381,7 @@
     },
     "level": "expert",
     "input": "number",
+    "unit": "°C",
     "default": 0.5
   },
   "thermal/tracking/lease_seconds": {
@@ -1471,11 +1494,12 @@
       "de": "Arbeitsspeicher für die Heizung"
     },
     "help": {
-      "en": "Meant to limit the memory for calculating the heating, in megabytes. It has no effect at the moment.",
-      "de": "Soll den Arbeitsspeicher für die Berechnung der Heizung begrenzen, in Megabyte. Das hat zurzeit keine Wirkung."
+      "en": "Meant to limit the memory for calculating the heating. It has no effect at the moment.",
+      "de": "Soll den Arbeitsspeicher für die Berechnung der Heizung begrenzen. Das hat zurzeit keine Wirkung."
     },
     "level": "expert",
     "input": "number",
+    "unit": "MB",
     "default": 1024
   },
   "thermal/solver_process_grace_seconds": {

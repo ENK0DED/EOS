@@ -1,6 +1,7 @@
 /** Say the value of a setting in a few plain words. */
 import { useI18n } from "vue-i18n";
 import { entryAt, useCatalog } from "./catalog";
+import { useWords } from "./controls/words";
 import { entityName } from "./entities";
 import { isMasked, isSecretKey } from "./secrets";
 import { kindOf, nodeAt, resolve, type Path } from "./schema";
@@ -9,6 +10,7 @@ import { durationParts, durationUnit, toShown, unitOf } from "./units";
 export function useDescribe() {
   const { t, locale } = useI18n();
   const { optionOf } = useCatalog();
+  const words = useWords();
   const number = (value: number, digits = 4) =>
     value.toLocaleString(locale.value, { maximumFractionDigits: digits });
 
@@ -29,10 +31,7 @@ export function useDescribe() {
     }
     const text = String(value);
     if (entry.input === "entity") return entityName(text) ?? text;
-    if (
-      (entry.input === "datetime" || node.format === "date-time") &&
-      !Number.isNaN(Date.parse(text))
-    )
+    if (node.format === "date-time" && !Number.isNaN(Date.parse(text)))
       return new Date(text).toLocaleString(locale.value, {
         dateStyle: "medium",
         timeStyle: "short",
@@ -50,6 +49,8 @@ export function useDescribe() {
     if (value === null || value === undefined || value === "") return t("settings.unset");
     if (isSecretKey(key))
       return t(isMasked(key, value) ? "settings.secret.stored" : "settings.page.newSecret");
+    const said = words.describe(path, value);
+    if (said !== undefined) return said;
     if (Array.isArray(value)) {
       if (value.length === 0) return t("settings.none");
       const simple = value.every((item) => typeof item !== "object");

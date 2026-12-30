@@ -90,16 +90,12 @@
       "de": "Zeiträume für den Aufschlag"
     },
     "help": {
-      "en": "Which value applies at which time of day. One period from 00:00 to 00:00 covers the whole day.",
-      "de": "Welcher Wert zu welcher Uhrzeit gilt. Ein Zeitraum von 00:00 bis 00:00 deckt den ganzen Tag ab."
+      "en": "Which value applies at which time of day. One value for the whole day is enough.",
+      "de": "Welcher Wert zu welcher Uhrzeit gilt. Ein Wert für den ganzen Tag reicht."
     },
     "level": "basic",
     "input": "timewindows",
     "default": null,
-    "pitfall": {
-      "en": "Times without a period get no surcharge. Make sure that the periods cover the whole day.",
-      "de": "Zeiten ohne Zeitraum bekommen keinen Aufschlag. Achte darauf, dass die Zeiträume den ganzen Tag abdecken."
-    },
     "needed": true
   },
   "elecfee/elecfeefixed/consumption_amt_kwh/windows/*": {
@@ -477,16 +473,12 @@
       "de": "Zeiträume für den prozentualen Aufschlag"
     },
     "help": {
-      "en": "Which value applies at which time of day. One period from 00:00 to 00:00 covers the whole day.",
-      "de": "Welcher Wert zu welcher Uhrzeit gilt. Ein Zeitraum von 00:00 bis 00:00 deckt den ganzen Tag ab."
+      "en": "Which value applies at which time of day. One value for the whole day is enough.",
+      "de": "Welcher Wert zu welcher Uhrzeit gilt. Ein Wert für den ganzen Tag reicht."
     },
     "level": "basic",
     "input": "timewindows",
-    "default": null,
-    "pitfall": {
-      "en": "Times without a period get no VAT. Make sure that the periods cover the whole day.",
-      "de": "Zeiten ohne Zeitraum bekommen keine Mehrwertsteuer. Achte darauf, dass die Zeiträume den ganzen Tag abdecken."
-    }
+    "default": null
   },
   "elecfee/elecfeefixed/consumption_percent_amt/windows/*": {
     "label": {
@@ -867,16 +859,12 @@
       "de": "Zeiträume für den Abzug"
     },
     "help": {
-      "en": "Which value applies at which time of day. One period from 00:00 to 00:00 covers the whole day.",
-      "de": "Welcher Wert zu welcher Uhrzeit gilt. Ein Zeitraum von 00:00 bis 00:00 deckt den ganzen Tag ab."
+      "en": "Which value applies at which time of day. One value for the whole day is enough.",
+      "de": "Welcher Wert zu welcher Uhrzeit gilt. Ein Wert für den ganzen Tag reicht."
     },
     "level": "basic",
     "input": "timewindows",
-    "default": null,
-    "pitfall": {
-      "en": "Times without a period have no deduction.",
-      "de": "Zeiten ohne Zeitraum haben keinen Abzug."
-    }
+    "default": null
   },
   "elecfee/elecfeefixed/feedin_amt_kwh/windows/*": {
     "label": {
@@ -1253,16 +1241,12 @@
       "de": "Zeiträume für den prozentualen Abzug"
     },
     "help": {
-      "en": "Which value applies at which time of day. One period from 00:00 to 00:00 covers the whole day.",
-      "de": "Welcher Wert zu welcher Uhrzeit gilt. Ein Zeitraum von 00:00 bis 00:00 deckt den ganzen Tag ab."
+      "en": "Which value applies at which time of day. One value for the whole day is enough.",
+      "de": "Welcher Wert zu welcher Uhrzeit gilt. Ein Wert für den ganzen Tag reicht."
     },
     "level": "basic",
     "input": "timewindows",
-    "default": null,
-    "pitfall": {
-      "en": "Times without a period have no deduction.",
-      "de": "Zeiten ohne Zeitraum haben keinen Abzug."
-    }
+    "default": null
   },
   "elecfee/elecfeefixed/feedin_percent_amt/windows/*": {
     "label": {
@@ -1647,7 +1631,7 @@
       "de": "Vollständiger Pfad einer Datei im JSON-Format auf dem Rechner, auf dem Wattwerk läuft. Sie muss bereits vorhanden sein und wird bei jeder Aktualisierung gelesen."
     },
     "level": "expert",
-    "input": "file",
+    "input": "import:file",
     "default": null,
     "pitfall": {
       "en": "Use either file and text, or the programming interface. The file and the text overwrite values that your own system sends.",
@@ -1664,7 +1648,7 @@
       "de": "Die Entgelte als Listen im JSON-Format, ein Wert pro Stunde, in deiner Währung pro Wattstunde. 12 Cent pro Kilowattstunde sind 0.00012."
     },
     "level": "expert",
-    "input": "json",
+    "input": "import",
     "default": null
   },
   "elecfee/providers": {

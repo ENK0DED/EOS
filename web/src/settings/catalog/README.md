@@ -37,6 +37,13 @@ can be written, and every group (object, list, map) that gets a heading. Read-on
   (W, shown as kW), `energy` (Wh, shown as kWh), `price`, `duration` (say the stored unit: `duration:s`, `duration:min`,
   `duration:h`, `duration:days`), `temperature`, `time`, `date`, `datetime`, `weekdays`, `timewindows`, `compass`, `tilt`,
   `entity` (Home Assistant), `measurement` (key), `device`, `zone`, `profile`, `file`, `url`, `map`, `list`, `curve`, `ranking`, `json`.
+  Special ones: `percent:share` (stored as 0 to 1), `levels` (a list of shares, one chip each), `sections` (power in
+  sections of equal length), `horizon` (shade by direction), `weights` (numbers by name, named in the `options` of
+  `*`), `union` (one of several kinds, each with its own settings), `import` and `import:file` (own values as text or
+  file), `lines` (one value for each line of a chart), `color`, `fanlevel` (one of the fan speeds beside it), `run`
+  (number of a run, stored from 0). `timewindows`, `curve`, `horizon`, `sections`, `levels` and `weights` edit
+  everything below them.
+- `unit`: the unit of a `number`, such as `min`, `°` or `m²`. Leave it out for counts and ratios.
 - `options`: every value of an enum, and the known values of a string that takes only certain values (find them in the
   code). Name and explain each.
 - `default`: what the code uses when nothing is set.

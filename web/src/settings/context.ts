@@ -29,6 +29,17 @@ export function useSettings(): SettingsContext {
   return context;
 }
 
+/** The time zone of the home, in which times without one are meant. */
+export function useHomeZone() {
+  const context = inject(contextKey, null);
+  return computed(() => {
+    const [own, found] = ["timezone_override", "timezone"].map((key) =>
+      getAt(context?.draft.value, ["general", key]),
+    );
+    return (typeof own === "string" && own) || (typeof found === "string" && found) || "UTC";
+  });
+}
+
 /** Whether a link leads to the path or below it. */
 export const leadsTo = (target: string, path: Path): boolean => {
   const text = pathText(path);

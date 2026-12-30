@@ -237,7 +237,7 @@
       "de": "Wie fest der Plan an deinen Zielen festhält, wenn es billiger wäre, sie zu verfehlen. Höher heißt wichtiger, 0 heißt egal."
     },
     "level": "expert",
-    "input": "map",
+    "input": "weights",
     "default": {
       "ev_soc_miss": 10,
       "ac_charge_break_even": 1,

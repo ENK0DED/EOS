@@ -167,8 +167,8 @@
       "de": "Zeiträume für die Vergütung"
     },
     "help": {
-      "en": "Which value applies at which time of day. One period from 00:00 to 00:00 covers the whole day.",
-      "de": "Welcher Wert zu welcher Uhrzeit gilt. Ein Zeitraum von 00:00 bis 00:00 deckt den ganzen Tag ab."
+      "en": "Which value applies at which time of day. One value for the whole day is enough.",
+      "de": "Welcher Wert zu welcher Uhrzeit gilt. Ein Wert für den ganzen Tag reicht."
     },
     "level": "basic",
     "input": "timewindows",
@@ -558,7 +558,7 @@
       "de": "Vollständiger Pfad einer Datei im JSON-Format auf dem Rechner, auf dem Wattwerk läuft. Sie muss bereits vorhanden sein und wird bei jeder Aktualisierung gelesen."
     },
     "level": "expert",
-    "input": "file",
+    "input": "import:file",
     "default": null,
     "pitfall": {
       "en": "Use either file and text, or the programming interface. The file and the text overwrite values that your own system sends.",
@@ -575,7 +575,7 @@
       "de": "Die Vergütung als Liste im JSON-Format, ein Wert pro Stunde, in deiner Währung pro Wattstunde. 8 Cent pro Kilowattstunde sind 0.00008."
     },
     "level": "expert",
-    "input": "json",
+    "input": "import",
     "default": null,
     "pitfall": {
       "en": "Deductions set under “Grid fees and taxes” are not applied to these values.",

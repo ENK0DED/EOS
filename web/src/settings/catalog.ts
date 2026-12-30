@@ -68,12 +68,16 @@ export function patternOf(path: Path): string {
     .map((key, index) => {
       const parent = nodeAt(path.slice(0, index));
       if (parent?.props && Object.hasOwn(parent.props, key)) return key;
-      // The parts of a union are not in the schema of the path. Their names are in the catalog.
+      // The parts of a union have their names in the catalog.
       if (parent && !parent.map && !parent.items && !parent.tuple) return key;
       return parent?.tuple || !parent ? key : "*";
     })
     .join("/");
 }
+
+/** Controls that edit everything below their setting. Nothing inside is a setting of its own. */
+const whole = new Set(["timewindows", "curve", "horizon", "sections", "levels", "weights"]);
+export const isWhole = (entry: Entry): boolean => whole.has(entry.input?.split(":")[0] ?? "");
 
 const nothing: Entry = {};
 export const entryAt = (path: Path): Entry => catalog[patternOf(path)] ?? nothing;

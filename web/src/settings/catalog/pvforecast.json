@@ -577,6 +577,7 @@
     },
     "level": "expert",
     "input": "number",
+    "unit": "%/°C",
     "default": -0.36,
     "recommended": {
       "value": -0.36,
@@ -795,6 +796,7 @@
     },
     "level": "expert",
     "input": "number",
+    "unit": "°",
     "default": 45,
     "recommended": {
       "value": 45,
@@ -813,11 +815,12 @@
       "de": "Vorsicht bei der Korrektur"
     },
     "help": {
-      "en": "How much energy in kilowatt-hours a direction of the sun needs before its own correction counts more than the common one. Higher is more careful.",
-      "de": "Wie viel Energie in Kilowattstunden eine Sonnenrichtung braucht, bevor ihre eigene Korrektur mehr zählt als die gemeinsame. Höher ist vorsichtiger."
+      "en": "How much energy a direction of the sun needs before its own correction counts more than the common one. Higher is more careful.",
+      "de": "Wie viel Energie eine Sonnenrichtung braucht, bevor ihre eigene Korrektur mehr zählt als die gemeinsame. Höher ist vorsichtiger."
     },
     "level": "expert",
     "input": "number",
+    "unit": "kWh",
     "default": 5,
     "recommended": {
       "value": 5,
@@ -840,7 +843,7 @@
       "de": "Die Korrektur senkt die Prognose nie unter diesen Prozentsatz des berechneten Werts. 50 Prozent sind die Hälfte."
     },
     "level": "expert",
-    "input": "percent",
+    "input": "percent:share",
     "default": 0.5,
     "recommended": {
       "value": 0.5,
@@ -863,7 +866,7 @@
       "de": "Die Korrektur erhöht die Prognose nie über diesen Prozentsatz des berechneten Werts. 150 Prozent sind das Anderthalbfache."
     },
     "level": "expert",
-    "input": "percent",
+    "input": "percent:share",
     "default": 1.5,
     "recommended": {
       "value": 1.5,
@@ -936,6 +939,7 @@
     },
     "level": "expert",
     "input": "number",
+    "unit": "cm/h",
     "default": 0.5,
     "recommended": {
       "value": 0.5,
@@ -959,6 +963,7 @@
     },
     "level": "expert",
     "input": "number",
+    "unit": "cm",
     "default": 1,
     "recommended": {
       "value": 1,
@@ -1518,6 +1523,7 @@
     },
     "level": "expert",
     "input": "number",
+    "unit": "%/°C",
     "default": -0.36,
     "recommended": {
       "value": -0.36,
@@ -1699,6 +1705,7 @@
     },
     "level": "expert",
     "input": "number",
+    "unit": "°",
     "default": 45
   },
   "pvforecast/adaptive/calibration_prior_kwh": {
@@ -1712,6 +1719,7 @@
     },
     "level": "expert",
     "input": "number",
+    "unit": "kWh",
     "default": 5
   },
   "pvforecast/adaptive/calibration_min_factor": {
@@ -1724,7 +1732,7 @@
       "de": "Hat bei der lernenden Prognose keine Wirkung, denn sie korrigiert sich auf eigene Weise."
     },
     "level": "expert",
-    "input": "percent",
+    "input": "percent:share",
     "default": 0.5
   },
   "pvforecast/adaptive/calibration_max_factor": {
@@ -1737,7 +1745,7 @@
       "de": "Hat bei der lernenden Prognose keine Wirkung, denn sie korrigiert sich auf eigene Weise."
     },
     "level": "expert",
-    "input": "percent",
+    "input": "percent:share",
     "default": 1.5
   },
   "pvforecast/adaptive/snow_enabled": {
@@ -1777,6 +1785,7 @@
     },
     "level": "expert",
     "input": "number",
+    "unit": "cm/h",
     "default": 0.5
   },
   "pvforecast/adaptive/snow_threshold_depth_cm": {
@@ -1790,6 +1799,7 @@
     },
     "level": "expert",
     "input": "number",
+    "unit": "cm",
     "default": 1
   },
   "pvforecast/adaptive/snow_feedback_enabled": {
@@ -1996,11 +2006,12 @@
       "de": "Spitzenleistung laut Papieren"
     },
     "help": {
-      "en": "The peak power of the whole system from the documents, in kilowatts. Only shown in the status report, it does not change the forecast.",
-      "de": "Die Spitzenleistung der ganzen Anlage laut Unterlagen, in Kilowatt. Sie steht nur im Statusbericht und ändert die Prognose nicht."
+      "en": "The peak power of the whole system from the documents. Only shown in the status report, it does not change the forecast.",
+      "de": "Die Spitzenleistung der ganzen Anlage laut Unterlagen. Sie steht nur im Statusbericht und ändert die Prognose nicht."
     },
     "level": "expert",
     "input": "number",
+    "unit": "kWp",
     "default": null
   },
   "pvforecast/adaptive/diagnostics_days": {
@@ -2475,7 +2486,7 @@
       "de": "Vollständiger Pfad einer Datei im JSON-Format auf dem Rechner, auf dem Wattwerk läuft. Sie muss bereits vorhanden sein und wird bei jeder Aktualisierung gelesen."
     },
     "level": "expert",
-    "input": "file",
+    "input": "import:file",
     "default": null,
     "pitfall": {
       "en": "Use either file and text, or the programming interface. The file and the text overwrite values that your own system sends.",
@@ -2492,7 +2503,7 @@
       "de": "Die erwartete Solarleistung als Liste im JSON-Format, ein Wert pro Stunde, in Watt. Ohne Solaranlage trägst du für jede Stunde der Vorausschau eine Null ein."
     },
     "level": "expert",
-    "input": "json",
+    "input": "import",
     "default": null,
     "recommended": {
       "value": null,
@@ -3141,7 +3152,7 @@
       "de": "Wie hoch Berge, Häuser oder Bäume über den Horizont ragen, in Grad rundherum, im Norden beginnend und im Uhrzeigersinn. Steht die Sonne dahinter, zählt kein direktes Licht."
     },
     "level": "advanced",
-    "input": "curve",
+    "input": "horizon",
     "default": null,
     "recommended": {
       "value": null,
@@ -3168,6 +3179,7 @@
     },
     "level": "advanced",
     "input": "number",
+    "unit": "°",
     "default": null
   },
   "pvforecast/planes/*/peakpower": {
@@ -3181,6 +3193,7 @@
     },
     "level": "basic",
     "input": "number",
+    "unit": "kWp",
     "default": null,
     "pitfall": {
       "en": "Without this value the panels are left out of the calculated forecast. Enter only the panels of this roof side, not the whole system.",
@@ -3459,7 +3472,7 @@
       "de": "Wie viel Prozent des Lichts der Boden auf die Module zurückwirft. Nur bei steilen Modulen wichtig, zum Beispiel an einer Wand."
     },
     "level": "expert",
-    "input": "percent",
+    "input": "percent:share",
     "default": 0.2,
     "recommended": {
       "value": 0.2,

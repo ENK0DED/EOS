@@ -95,11 +95,12 @@
       "de": "Stromverbrauch pro Jahr"
     },
     "help": {
-      "en": "The electricity your home uses in a year, in kilowatt-hours. You find it on your annual bill. Add the solar power you use yourself, and leave out the car and heat pump if you enter them separately.",
-      "de": "Der Strom, den dein Haushalt im Jahr braucht, in Kilowattstunden. Er steht auf der Jahresabrechnung. Rechne selbst genutzten Solarstrom dazu und lass Auto und Wärmepumpe weg, wenn du sie getrennt einträgst."
+      "en": "The electricity your home uses in a year. You find it on your annual bill. Add the solar power you use yourself, and leave out the car and heat pump if you enter them separately.",
+      "de": "Der Strom, den dein Haushalt im Jahr braucht. Er steht auf der Jahresabrechnung. Rechne selbst genutzten Solarstrom dazu und lass Auto und Wärmepumpe weg, wenn du sie getrennt einträgst."
     },
     "level": "basic",
     "input": "number",
+    "unit": "kWh/a",
     "default": null,
     "pitfall": {
       "en": "Without this value there is no consumption forecast and no plan. With solar panels, the bill shows only what came from the grid, which is too little.",
@@ -128,7 +129,7 @@
       "de": "Vollständiger Pfad einer Datei im JSON-Format auf dem Rechner, auf dem Wattwerk läuft. Sie muss bereits vorhanden sein und wird bei jeder Aktualisierung gelesen."
     },
     "level": "expert",
-    "input": "file",
+    "input": "import:file",
     "default": null,
     "pitfall": {
       "en": "Use either file and text, or the programming interface. The file and the text overwrite values that your own system sends.",
@@ -145,7 +146,7 @@
       "de": "Der erwartete Verbrauch als Liste im JSON-Format, ein Wert pro Stunde, in Watt."
     },
     "level": "expert",
-    "input": "json",
+    "input": "import",
     "default": null
   },
   "load/vrm": {
