@@ -328,7 +328,7 @@ fn no_output_shows_a_secret_of_the_configuration() {
     // The settings of the log are the same: the new values count all the same.
     logger.update(&config).unwrap();
     write("one: first-line\nsecond-line, 'first-line\\nsecond-line'");
-    write("two: https://eos:pw@ha.local:8123/api?key=1 at 48.1372, 11.5761");
+    write("two: https://eos:pw@ha.local:8123/api?token=1 at 48.1372, 11.5761");
     write(&format!("three: {}/measurement.json", world.text));
     set(&mut config, "adapter/homeassistant/token", "another-token");
     logger.update(&config).unwrap();
@@ -339,12 +339,12 @@ fn no_output_shows_a_secret_of_the_configuration() {
     let file = fs::read_to_string(world.root.join("output/eos.log")).unwrap();
     let returned = String::from_utf8(get(&config, "/v1/logging/log").body).unwrap();
     for text in [console.text(), file, returned] {
-        for private in ["first-line", "second-line", "pw@", "key=1", "another-"] {
+        for private in ["first-line", "second-line", "pw@", "token=1", "another-"] {
             assert!(!text.contains(private), "{private}");
         }
         for kept in [
             "one: ***, '***",
-            "two: https://eos:***@ha.local:8123/api?key=*** at 48.1372, 11.5761",
+            "two: https://eos:***@ha.local:8123/api?token=*** at 48.1372, 11.5761",
             &format!("three: {}/measurement.json", world.text),
             "four: *** ***",
             "five: x x",

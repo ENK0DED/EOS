@@ -175,6 +175,7 @@ impl Known {
         if let Some((_, rest)) = text.split_once("://") {
             if let Some((login, _)) = rest.rsplit_once('@')
                 && let Some((_, password)) = login.split_once(':')
+                && no_port(password)
             {
                 self.secret(password);
                 self.secret(&unquote(password));
@@ -182,8 +183,7 @@ impl Known {
             for pair in rest.split(['?', '&', '#']).skip(1) {
                 if let Some((name, value)) = pair.split_once('=')
                     && (is_secret_key(name)
-                        || value.len() >= WORD
-                        || matches!(name, "key" | "auth" | "pin" | "code"))
+                        || matches!(name, "key" | "auth" | "pin" | "code" | "pwd"))
                 {
                     self.secret(value);
                     self.secret(&unquote(value));
@@ -226,7 +226,8 @@ fn unquote(text: &str) -> String {
 const QUOTED: &str = r#"(?:'(?:[^'\\]|\\.)*(?:'|$)|"(?:[^"\\]|\\.)*(?:"|$))"#;
 
 /// The names of `name=value` pairs whose value is a secret.
-const NAMES: &str = r"[\w-]*(?:token|password|passwd|passphrase|secret|api[_-]?key|sesskey|dsn)";
+const NAMES: &str =
+    r"[\w-]*(?:token|password|passwd|pwd|passphrase|secret|api[_-]?key|sesskey|dsn)";
 
 fn compile(form: &str) -> Regex {
     match Regex::new(form) {
@@ -272,9 +273,10 @@ static RULES: LazyLock<Vec<Rule>> = LazyLock::new(|| {
             &format!(r#"(?i)\b{{start-half}}{NAMES}['"]?\s*:\s*(?P<v>[^\s'",;)\]}}]+)"#),
             looks_secret,
         ),
-        // The key and the password of a URL.
-        rule(r#"[?&]key=(?P<v>[^\s'"&;)]+)"#, always),
-        rule(r"://[^\s/:@]*:(?P<v>[^\s/]+)@", always),
+        // The password of a URL.
+        rule(r"://[^\s/:@]*:(?P<v>[^\s/]+)@", no_port),
+        // Who knows the address of a webhook of Home Assistant can call it.
+        rule(r#"/api/webhook/(?P<v>[^\s/?#'",;)]+)"#, always),
     ]
 });
 
@@ -295,6 +297,14 @@ const ORDINARY: [&str; 14] = [
     "tokens",
     "format",
 ];
+
+/// Whether the text between `:` and `@` of a URL is a password: after a port the `@` belongs to
+/// the path or the query.
+fn no_port(value: &str) -> bool {
+    !value
+        .trim_start_matches(|c: char| c.is_ascii_digit())
+        .starts_with(['/', '?', '#'])
+}
 
 /// What follows the scheme of an authorization header.
 fn credential(value: &str) -> bool {

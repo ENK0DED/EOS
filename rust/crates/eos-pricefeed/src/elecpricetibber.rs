@@ -325,7 +325,10 @@ fn fetch(inputs: &PriceInputs<'_>, transport: &dyn Transport) -> Result<Vec<u8>>
                 "Tibber rejected the quarter-hourly priceInfo query (HTTP {}): {} - falling back \
                  to hourly today/tomorrow prices.",
                 response.status_code,
-                String::from_utf8_lossy(&response.content)
+                // A part of the token would pass the filter of the log.
+                response
+                    .shown()
+                    .replace(token, "***")
                     .chars()
                     .take(300)
                     .collect::<String>()

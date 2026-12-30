@@ -2,7 +2,7 @@
 
 use eos_config::config::ConfigEos;
 use eos_emplan::emplan::plan::get_active_instructions;
-use eos_loadfeed::support::{check_body, field, http_error};
+use eos_loadfeed::support::{check_body, field};
 use eos_pydantic::value::{Dict, Value};
 use eos_requests::{Arguments, Seconds, Timeout, Transport};
 
@@ -82,7 +82,7 @@ pub(crate) fn update(
             None => format!(
                 "No error details for data '{}' '{}'",
                 args.json.as_ref().map(Value::repr).unwrap_or_default(),
-                response.text().map_err(http_error)?
+                response.shown()
             ),
         };
         return Err(failure(detail));

@@ -347,7 +347,7 @@ impl<N: Network> Announcement<N> {
                 return self.info("mDNS announcement of EOS withdrawn.".to_owned());
             }
             Ok(Err(error)) => error.to_string(),
-            Err(late) => late.to_string(),
+            Err(_) => "TimeoutError()".to_owned(),
         };
         self.warn(format!(
             "mDNS announcement of EOS could not be withdrawn cleanly: {problem}"

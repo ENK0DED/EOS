@@ -12,6 +12,7 @@ fn known() -> Known {
         found.secret(secret);
     }
     found.credentials("http://eos:pa%20ss@dvhub.local/x?apikey=k3yk3y&format=json");
+    found.credentials("https://a.example:8080/x?event=optimization_completed&email=user@a.example");
     found
 }
 
@@ -98,6 +99,9 @@ fn everything_else_stays() {
         "latitude=52.52&longitude=13.405 of /srv/eos/measurement.json in /home/ken",
         "Input should be a valid integer [type=int_parsing, input_value='A', input_type=str]",
         "Unknown timezone 'Main Street'.",
+        "GET /v1/prediction/series?key=loadforecast_power_w",
+        "Optimization notification to https://a.example/x?event=optimization_completed failed",
+        "https://a.example:8080?email=user@a.example",
     ] {
         assert_eq!(known().clean(text), text);
     }
@@ -111,6 +115,14 @@ fn everything_else_stays() {
             "http://h/p?mail=a@b.c&at=12:30",
         ),
         ("GET /x?access_token=abc&n=1", "GET /x?access_token=***&n=1"),
+        (
+            "https://a.example/x?pwd=hunter2",
+            "https://a.example/x?pwd=***",
+        ),
+        (
+            "https://ha.example/api/webhook/0123abcd failed",
+            "https://ha.example/api/webhook/*** failed",
+        ),
     ]);
 }
 

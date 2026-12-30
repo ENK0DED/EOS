@@ -34,10 +34,12 @@ static ZONE: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"Timezone: UTC([+-][0-9]{1,2}\.[0-9]{1,2})\b").expect("constant zone pattern")
 });
 
-fn start(header: &str, latitude: f64, longitude: f64, first_hour: Option<u8>) -> Result<DateTime> {
+fn start(page: &page::Page, latitude: f64, longitude: f64) -> Result<DateTime> {
+    let header = page.header.as_str();
     let dates = DATES.captures(header).ok_or_else(|| {
         schema(format!(
-            "Could not extract forecast start and end dates from <h2>{header}</h2>."
+            "Could not extract forecast start and end dates from {}.",
+            page.heading
         ))
     })?;
     let offset = ZONE.captures(header).and_then(|m| m[1].parse::<f64>().ok());
@@ -53,7 +55,7 @@ fn start(header: &str, latitude: f64, longitude: f64, first_hour: Option<u8>) ->
     if last.n.ordinal() < first.n.ordinal() {
         return Err(schema("Forecast ends before it starts."));
     }
-    if let Some(hour) = first_hour {
+    if let Some(hour) = page.first_hour {
         // The website labels rolling blocks in the heading's fixed UTC
         // offset. Start there, then advance by elapsed hours across DST.
         let midnight = datetime(&Value::from(&dates[1]), Some("UTC"))?;
@@ -287,7 +289,7 @@ fn update_page(
                     return Err(schema("Missing page."));
                 };
                 let page = page::read(bytes, rolling)?;
-                let first = start(&page.header, latitude, longitude, page.first_hour)?;
+                let first = start(&page, latitude, longitude)?;
                 for (n, day) in page.days.into_iter().enumerate() {
                     write_day(&class, rows, inputs, &first, day?, n)?;
                 }

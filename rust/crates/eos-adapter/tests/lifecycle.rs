@@ -19,7 +19,9 @@ use eos_pydantic::{
     model::model_validate_json,
     value::{Dict, Value},
 };
-use eos_requests::{Fixture, Fixtures, Pools, PreparedRequest, Reply, Seconds, Timeout, Transport};
+use eos_requests::{
+    Fixture, FixtureAnswer, Fixtures, Pools, PreparedRequest, Reply, Seconds, Timeout, Transport,
+};
 use eos_time::context::{Clock, Context, with_context};
 use serde_json::{Value as Json, json};
 use std::sync::{Arc, Mutex};
@@ -555,6 +557,20 @@ fn entity_conversion_and_reader_errors() {
     assert!(missing.set_entity_state("a", true.into(), None).is_err());
     assert!(fixtures.outgoing().is_empty());
     let client = HomeAssistant::new(&fixtures, Some("stand-in"));
+    // An answer without a charset, with a mark at its start.
+    let mut refused = Fixture::reply("GET", &format!("{CORE_API}/states"), 401, b"\xef\xbb\xbf{}");
+    if let FixtureAnswer::Reply { headers, .. } = &mut refused.answer {
+        headers.clear();
+    }
+    let list = Fixtures::new(vec![refused]);
+    let (error, logged) = eos_log::capture(eos_log::Level::Error, || {
+        HomeAssistant::new(&list, Some("stand-in"))
+            .get_homeassistant_entity_ids()
+            .unwrap_err()
+    });
+    assert_eq!(error.message, "Failed to read entity states: {}");
+    assert_eq!(error.class, "ValueError");
+    assert_eq!(logged[0].message, error.message);
     assert_eq!(client.read_measurement_value("a", None).unwrap(), None);
     assert_eq!(
         client

@@ -241,6 +241,7 @@ def _provider(name: str) -> Case:
             ("errors empty", dict(base, errors=[])),
         ]:
             send(label, body)
+        send("refused", {"errors": [{"message": "x" * 400}]}, status=400)
         for home in ("empty", "absent", "active"):
             send("home " + home, base, home_id=home)
         send("token", base, access_token=None)

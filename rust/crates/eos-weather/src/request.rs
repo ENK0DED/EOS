@@ -334,7 +334,7 @@ pub(crate) fn decode(source: Source, bytes: &[u8]) -> PyResult<Value> {
             .remove(&Value::from(key))
             .ok_or_else(|| PyError::value("Missing weather data")),
         Value::Dict(_) | Value::List(_) | Value::Str(_) => {
-            let text = format!("{message}: {}.", data.repr());
+            let text = format!("{message}: {}.", data.str());
             eos_log::error!(module, "{text}");
             Err(PyError::value(text))
         }

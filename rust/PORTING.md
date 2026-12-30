@@ -10748,7 +10748,7 @@ records it.
 | `text`: empty content is `""`; without an encoding the apparent one; an empty encoding is UTF-8; a NUL in it raises `ValueError: embedded null character` (also from `json()`); the codec is looked up as CPython does and its errors replaced; a name that is not a text codec (`hex`, `rot13`, `base64`, `zlib`) or no codec at all decodes as UTF-8. Decoders: UTF-8 (maximal subparts replaced), UTF-8 with BOM, ISO-8859-1, ASCII, cp1252 (undefined bytes replaced). | `text sample as <name>` (33 names), `text cp1252 high bytes`, `text latin-1 every byte`, `text ascii high bytes`, `text invalid utf-8`, `text utf-8-sig with BOM`, `text utf-8 with BOM`, `text empty content`, `text empty content no encoding`, `text ascii no encoding`, `text ascii controls no encoding` |
 | The codec lookup: the name normalized as `_Py_normalize_encoding` does on its UTF-8 bytes (ASCII letters, digits and dots kept and lowercased, every other run one `_` between them), then `encodings.aliases` (also with dots as `_`), then the module; `aliases` and an alias whose key is not lower case (`csHPRoman8`) find nothing; modules of other platforms (`mbcs`, `oem`) are unknown. | every call of `codec_lookup` (481 names) |
 | `json()`: without an encoding and with more than 3 bytes, `guess_json_utf` (BOMs, then the NUL pattern of the first 4 bytes) picks UTF-8, UTF-8 with BOM, UTF-16 or UTF-32 (with BOM, LE, BE), decoded strictly; a failure falls back to `text`. `json.loads` raises `JSONDecodeError` with the text of `json` (`Expecting value: line 1 column 1 (char 0)`, `Extra data`, `Unexpected UTF-8 BOM (decode using utf-8-sig)`). | `json utf-8`, `json utf-8 BOM`, `json utf-16 BOM`, `json utf-16-le`, `json utf-16-be`, `json utf-32 BOM`, `json utf-32-le`, `json utf-32-be`, `json short`, `json three bytes`, `json empty`, `json whitespace`, `json extra data`, `json bad`, `json html`, `json nan and infinity`, `json nested`, `json escapes`, `json duplicate keys`, `json multi-line error`, `json with encoding utf-8`, `json with encoding latin-1`, `json with empty encoding`, `json bad with encoding` |
-| `apparent_encoding` (charset_normalizer 3.5.1) of printable ASCII with tab, CR and LF is `ascii`; of valid UTF-8 without a BOM whose ASCII bytes are such text it is `utf-8`, so `text` of an answer whose headers name no charset (`application/problem+json`, no `Content-Type`), as `adapter/nodered.py` reads it on every error answer, is the UTF-8 text. For a short body valid in several encodings the detector of Python may choose another. | every call of `apparent_encoding`, `json utf-8`, `400 problem+json German detail`, `400 no content type German detail` |
+| `apparent_encoding` (charset_normalizer 3.5.1) of printable ASCII with tab, CR and LF is `ascii`; of valid UTF-8 whose ASCII bytes are such text it is `utf-8`, with a BOM `UTF-8-SIG`, so `text` of an answer whose headers name no charset (`application/problem+json`, no `Content-Type`), as `adapter/nodered.py` reads it on every error answer, is the UTF-8 text. For a short body valid in several encodings the detector of Python may choose another. | every call of `apparent_encoding`, `json utf-8`, `400 problem+json German detail`, `400 no content type German detail` |
 
 ### Redirects (`requests/client/exchange_redirects`)
 
@@ -10876,8 +10876,8 @@ Typed error `Unported`:
   percent escape followed by two characters beyond ASCII (Python's `str.isalnum` and
   `int(h, 16)` on them), a list inside a list of params;
 - `apparent_encoding` (charset_normalizer) of content that is neither printable ASCII
-  nor UTF-8 text (with a BOM, with control characters, invalid), so `text` of such
-  content without a charset (`response_text`: the `text` of the UTF-8 with BOM, UTF-16
+  nor UTF-8 text (with control characters, invalid), so `text` of such
+  content without a charset (`response_text`: the `text` of the UTF-16
   and UTF-32 JSON calls, both entries of `json utf-16-le odd length` and
   `json invalid utf-8 ascii rest`);
 - decoding text in a codec other than UTF-8, UTF-8 with BOM, ISO-8859-1, ASCII and
@@ -12589,7 +12589,7 @@ names it. `Logger` is a sink of `eos-log`: the messages of the library crates
 keep their text and their module (`record.name`), and so do those of the HTTP layer.
 Requests of the periodic polling are logged at DEBUG. The sinks write synchronously to stderr
 and UTF-8 Loguru JSON lines. Record metadata describes the Rust caller. Instead of a traceback,
-the class and the text of the exception follow the message.
+the class and the text of the exception follow a message that does not hold the text.
 
 Unlike upstream, `privacy::Known` replaces secrets by `***` once, before any output takes a
 message. Everything else is written as upstream: addresses, coordinates, folders, answers.
@@ -12599,7 +12599,7 @@ Replaced are
 - the value of a secret setting (`eos_config::secretnames`) from 4 characters on, also in the
   environment, and passwords and keys inside the URLs of the settings,
 - what follows `Bearer`, `Token`, `Basic`, an authorization header or a secret name, the password
-  of any URL and its `key=`.
+  of any URL and the id of a webhook of Home Assistant.
 
 `Logger::update` reads the secrets from the live configuration, `Logger::learn` during a run
 after each setting that Home Assistant changes. The last 256 former ones stay replaced until a

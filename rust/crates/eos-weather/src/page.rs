@@ -129,6 +129,8 @@ fn day(block: ElementRef<'_>, rolling: bool) -> Result<Day> {
 
 pub(crate) struct Page {
     pub header: String,
+    /// The element of the header, for an error.
+    pub heading: String,
     pub days: Vec<Result<Day>>,
     pub first_hour: Option<u8>,
 }
@@ -187,11 +189,14 @@ pub(crate) fn read(body: &[u8], rolling: bool) -> Result<Page> {
     for heading in document.select(&HEADING) {
         let value = text(heading)?;
         if value.trim_start().starts_with("Generated:") {
-            header = Some(value.split_whitespace().collect::<Vec<_>>().join(" "));
+            header = Some((
+                value.split_whitespace().collect::<Vec<_>>().join(" "),
+                heading.html(),
+            ));
             break;
         }
     }
-    let header = header.ok_or_else(|| {
+    let (header, heading) = header.ok_or_else(|| {
         schema(format!(
             "Could not get '<h2>Generated:', got None from {}.",
             eos_requests::bytes_repr(body)
@@ -222,6 +227,7 @@ pub(crate) fn read(body: &[u8], rolling: bool) -> Result<Page> {
     let first_hour = rolling.then(|| rolling_hour(&days, &details)).transpose()?;
     Ok(Page {
         header,
+        heading,
         first_hour,
         days: details,
     })
@@ -259,6 +265,7 @@ mod tests {
             header,
             days,
             first_hour,
+            ..
         } = read(html.as_bytes(), true).unwrap();
         assert_eq!(first_hour, Some(16));
         assert!(header.starts_with("Generated:"));

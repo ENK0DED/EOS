@@ -150,6 +150,14 @@ impl Response {
         }
     }
 
+    /// [`Response::text`] for a message: a content whose encoding is not ported is shown as
+    /// UTF-8 with replaced errors.
+    #[must_use]
+    pub fn shown(&self) -> String {
+        self.text()
+            .unwrap_or_else(|_| codecs::utf8_replace(&self.content))
+    }
+
     /// `json()`: `json.loads` of the content, decoded as `guess_json_utf` guesses when
     /// no encoding is known and the content is longer than 3 bytes, else of `text`.
     ///

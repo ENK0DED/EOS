@@ -243,6 +243,15 @@ fn providers() -> Result<(), Error> {
                 Clock::Frozen(config["now"].as_i64().unwrap() * 1_000_000),
             );
             let name = call.arg("name")?.as_str()?;
+            if call.label == "refused" {
+                // The cut of the answer leaves no part of the token.
+                let mut config = config.clone();
+                config["access_token"] = "x".repeat(350).into();
+                let answers = Fixtures::from_json(call.arg("fixtures")?.as_str()?).unwrap();
+                let shown = with_context(ctx.clone(), || run(name, &config, &answers));
+                let shown = format!("{shown:?}");
+                assert!(shown.contains("***") && !shown.contains(&"x".repeat(51)));
+            }
             report.add(call.compare_result(with_context(ctx, || run(name, &config, &fixtures))));
         }
     }

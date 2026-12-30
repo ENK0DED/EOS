@@ -155,7 +155,7 @@ impl<'a> HomeAssistant<'a> {
         let response = eos_requests::get(self.transport, &url, &args).map_err(request_error)?;
         if !response.ok() {
             let name = entity.unwrap_or("entity states");
-            let text = response.text().map_err(http_error)?;
+            let text = response.shown();
             let message = format!("Failed to read {name}: {text}");
             // The caller notes the error of one entity, but only drops that of the list.
             if entity.is_none() {
@@ -261,7 +261,7 @@ impl<'a> HomeAssistant<'a> {
         if !matches!(response.status_code, 200 | 201) {
             return Err(Error::value(format!(
                 "Failed to update {entity_id}: {}",
-                response.text().map_err(http_error)?
+                response.shown()
             )));
         }
         Ok(())

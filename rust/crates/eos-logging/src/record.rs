@@ -21,7 +21,7 @@ use crate::privacy::Known;
 /// last line, the class and the text of the exception, follows a message without that text.
 pub(crate) fn http_message(record: &LogRecord) -> (&'static str, Cow<'_, str>) {
     let message = match &record.exception {
-        Some((class, text)) if !record.message.contains(text.as_str()) => {
+        Some((class, text)) if text.is_empty() || !record.message.contains(text.as_str()) => {
             Cow::Owned(format!("{}\n{class}: {text}", record.message.trim_end()))
         }
         _ => Cow::Borrowed(record.message.as_str()),

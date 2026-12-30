@@ -244,6 +244,11 @@ def _case(name: str, source: str, saved: str) -> Case:
         for label, old, new in [
             ("spring", b"Forecast: 26/10/24", b"Forecast: 30/03/24"),
             ("date", b"Forecast:", b"Next:"),
+            (
+                "heading",
+                b"<h2>Generated:",
+                b'<h2 class="banner">Generated: service &amp; maintenance</h2><h2>',
+            ),
             ("zone", b"Timezone:", b"Zone:"),
             ("days", b'day_0"', b'bad_0"'),
             ("labels", b'fc_detail_label"', b'bad_label"'),
@@ -273,6 +278,7 @@ def _case(name: str, source: str, saved: str) -> Case:
         ("invalid json", b"{"),
         ("null", None),
         ("wrong type", []),
+        ("text", "temporarily unavailable"),
     ]:
         add(label, answer)
     if name == "BrightSky":
