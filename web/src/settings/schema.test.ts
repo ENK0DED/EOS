@@ -98,7 +98,9 @@ describe("check", () => {
 
   it("finds problems deep in a written value", () => {
     const planes = nodeAt(["pvforecast", "planes"]);
-    expect(problemsOf(planes, [{ surface_tilt: 30 }], ["pvforecast", "planes"])).toEqual([]);
+    expect(
+      problemsOf(planes, [{ surface_tilt: 30, surface_azimuth: 180 }], ["pvforecast", "planes"]),
+    ).toEqual([]);
     const found = problemsOf(nodeAt(["general"]), { latitude: 200 }, ["general"]);
     expect(found).toEqual([{ path: ["general", "latitude"], problem: { code: "max", limit: 90 } }]);
   });

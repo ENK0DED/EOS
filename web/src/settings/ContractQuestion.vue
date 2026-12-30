@@ -37,7 +37,10 @@ function choose(answer: string) {
     apply(draft.value, base.value, answer);
   } else if (answer === "unknown") asking.value = "unknown";
   else if (contract.value === "dynamic") asking.value = null;
-  else asking.value = "dynamic";
+  else if (contractOf(base.value) === "dynamic") {
+    asking.value = null;
+    apply(draft.value, base.value, "dynamic");
+  } else asking.value = "dynamic";
 }
 function live(where: string) {
   asking.value = null;

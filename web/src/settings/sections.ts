@@ -21,7 +21,7 @@ import {
   WashingMachineIcon,
 } from "@hugeicons/core-free-icons";
 import type { Change } from "./draft";
-import { getAt, touches } from "./draft";
+import { getAt, pathText, touches } from "./draft";
 import { meterKeys, meters, type Meter } from "./measurements";
 import { nodeAt, providerSettings, usesPlanes, type Path } from "./schema";
 import { isMissing, rowsOf, withInside, type Row } from "./rows";
@@ -306,4 +306,23 @@ export function hasGap({ blocks }: Section, draft: unknown): boolean {
           : withInside(draft, blockRows(block));
     return rows.some((row) => isMissing(row, draft));
   });
+}
+
+/**
+ * The page with a setting. Only the list of all settings has those of a source that is not
+ * chosen.
+ */
+export function routeTo(draft: unknown, path: Path) {
+  const [part = ""] = path;
+  const id = sectionOf(path);
+  const blocks = sections.find((section) => section.id === id)?.blocks ?? [];
+  const around = blocks.filter((block) => touches({ path }, block.path));
+  const listed =
+    path.length < 3 ||
+    around.some(({ kind }) => kind !== "provider") ||
+    activeSettings(draft, part).some((at) => touches({ path }, at));
+  const query = { path: pathText(path) };
+  return listed
+    ? { name: "settings", params: { section: id }, query }
+    : { name: "settings", params: { section: "advanced" }, query: { part, ...query } };
 }

@@ -14,6 +14,20 @@ const tables =
   /^(soc_value_steps|dc_to_ac_efficiency_curve|cop_points|thermal_(max|min)_points|operating_points)$/;
 const refused: readonly string[] = ["form", "list", "values", "lengths"] satisfies ImportProblem[];
 
+/** The members that the object cannot be saved without, though the schema lets them be empty. */
+export function openMembers(path: Path, value: Readonly<Record<string, unknown>>): string[] {
+  const text = path.join("/");
+  if (/^pvforecast\/planes\/\d+$/.test(text)) {
+    // Panels that follow the sun in both directions have no tilt of their own.
+    const needed =
+      value.trackingtype === 2 ? ["surface_azimuth"] : ["surface_tilt", "surface_azimuth"];
+    return needed.filter((key) => value[key] == null);
+  }
+  if (/^devices\/heat_sources\/[^/]+\/heat_pump$/.test(text))
+    return value.preset == null && value.custom_profile == null ? ["preset"] : [];
+  return [];
+}
+
 /** Only what is wrong for certain. The server stores own data unread, and every forecast fails later. */
 export function contentProblem(
   path: Path,

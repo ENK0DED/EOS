@@ -197,7 +197,10 @@ export function applyEdits(
   shown: Config | null = null,
 ) {
   if (invalid.length > 0) return null;
-  if (open.some((change) => problemsAt(change.path, change.value).length)) return null;
+  // What nobody has edited is no reason to hold back the rest of its object.
+  const edits = (change: Change): Change[] => change.map?.edits.flatMap(edits) ?? [change];
+  if (open.flatMap(edits).some((change) => problemsAt(change.path, change.value).length))
+    return null;
   return Effect.gen(function* () {
     let last: Config | null = null;
     const accepted = new Set<string>();

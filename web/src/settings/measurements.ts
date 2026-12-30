@@ -255,6 +255,20 @@ export function usesOf(draft: unknown, key: string): Path[] {
   ];
 }
 
+/** The keys that only the device, room or area uses: they go with it. */
+export function keysOnlyOf(draft: unknown, entry: Path): string[] {
+  const own = new Set([
+    ...listAt(draft, [...entry, "measurement_keys"]),
+    ...deviceValues(draft, entry).map(({ key }) => key),
+  ]);
+  const others = new Set(allMeters.flatMap((meter) => listAt(draft, meterKeys(meter))));
+  for (const { path, key } of allSlots(draft)) {
+    if (!path || !key) continue;
+    (entry.every((step, index) => step === path[index]) ? own : others).add(key);
+  }
+  return [...own].filter((key) => !others.has(key));
+}
+
 const deviceKeys = (draft: unknown): string[] => [
   ...deviceValues(draft).map(({ key }) => key),
   ...allSlots(draft).flatMap(({ path, key }) => (path?.[0] === "devices" && key ? [key] : [])),

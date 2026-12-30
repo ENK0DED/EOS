@@ -22,7 +22,7 @@ import LocationFinder from "./LocationFinder.vue";
 import type { ReadinessState } from "./readiness";
 import SettingRow from "./SettingRow.vue";
 import type { Path } from "./schema";
-import { activeSettings, sectionOf, sections } from "./sections";
+import { routeTo } from "./sections";
 import SettingsBlock from "./SettingsBlock.vue";
 import { ownerOf } from "./measurements";
 import SetupFound from "./SetupFound.vue";
@@ -89,22 +89,6 @@ const showsHorizon = computed(
     props.pending.some((change) => horizon.some((path) => touches(change, path))),
 );
 
-/** The page of an edit. Only the list of all settings has those of a source that is not chosen. */
-function placeOf(path: Path) {
-  const [part = ""] = path;
-  const id = sectionOf(path);
-  const blocks = sections.find((section) => section.id === id)?.blocks ?? [];
-  const around = blocks.filter((block) => touches({ path }, block.path));
-  const listed =
-    path.length < 3 ||
-    around.some(({ kind }) => kind !== "provider") ||
-    activeSettings(draft.value, part).some((at) => touches({ path }, at));
-  const query = { path: pathText(path) };
-  return listed
-    ? { name: "settings", params: { section: id }, query }
-    : { name: "settings", params: { section: "advanced" }, query: { part, ...query } };
-}
-
 const all = shallowRef(false);
 const limit = 12;
 /** The keys of the meters change with their sensors, in one answer. */
@@ -120,7 +104,7 @@ const answers = computed(() =>
       change.value === undefined
         ? t("settings.setup.removed")
         : describe(change.path, change.value),
-    to: placeOf(change.path),
+    to: routeTo(draft.value, change.path),
   })),
 );
 const shown = computed(() => (all.value ? answers.value : answers.value.slice(0, limit)));

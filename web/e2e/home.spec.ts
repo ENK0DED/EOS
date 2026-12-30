@@ -2474,8 +2474,16 @@ test("suggestions from Home Assistant can be refused and changed, and count only
   await steps.getByRole("button", { name: /Save/ }).click();
   expect(writes).toEqual([]);
   expect(config.devices.batteries).toBeNull();
+  // The server refuses panels without a direction, so the way to the first one comes before.
+  await expect(saveButton(page)).toBeDisabled();
+  await page.getByRole("link", { name: /^Roof side 1: Tilt/ }).click();
+  for (const side of [0, 1]) {
+    const roof = `pvforecast/planes/${side}`;
+    await enter(input(page, `${roof}/surface_tilt`), "30");
+    await enter(row(page, `${roof}/surface_azimuth`).getByLabel("Degrees (°)"), "180");
+  }
   await saveButton(page).click();
-  await expect(page.getByText("All answers are saved.")).toBeVisible();
+  await expect(isSaved(page)).toBeVisible();
   expect(writes.at(-1)).toBe("file");
   expect(writes.filter((write) => write === "file")).toHaveLength(1);
   const meters = config.adapter.homeassistant;

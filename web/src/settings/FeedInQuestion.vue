@@ -26,8 +26,10 @@ const cards = (area: string, names: readonly string[]) =>
 const apply = (...answer: Parameters<typeof feedInEdits>) =>
   feedInEdits(...answer).forEach(([path, value]) => update(path, value));
 function choose(answer: string) {
-  asking.value = answer === "exchange" && feedIn.value !== "exchange";
+  const stored = feedInOf(base.value) === "exchange";
+  asking.value = answer === "exchange" && feedIn.value !== "exchange" && !stored;
   if (answer === "fixed" || answer === "none") apply(draft.value, base.value, answer);
+  else if (stored && feedIn.value !== "exchange") apply(draft.value, base.value, "exchange");
 }
 function live(where: string) {
   asking.value = false;

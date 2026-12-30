@@ -405,7 +405,8 @@ export const HomeAssistantEntity = open({
   device_class: Text,
   state_class: Text,
   state: Schema.String,
-  changed: Schema.NullOr(DateTimeString),
+  /** A date and time; one that cannot be read must not hide the other entities. */
+  changed: Text,
 });
 export type HomeAssistantEntity = typeof HomeAssistantEntity.Type;
 

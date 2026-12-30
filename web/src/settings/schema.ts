@@ -1,6 +1,6 @@
 /** Resolve and validate fields of the generated EOS configuration schema. */
 import { Option, Record as Rec } from "effect";
-import { contentProblem, type ContentProblem } from "./controls/content";
+import { contentProblem, openMembers, type ContentProblem } from "./controls/content";
 import generated from "./schema.json";
 import { isMasked, isSecretKey } from "./secrets";
 
@@ -323,6 +323,8 @@ export function problemsOf(
       );
     });
   } else {
+    for (const key of openMembers(path, value as Record<string, unknown>))
+      found.push({ path: [...path, key], problem: { code: "required" } });
     for (const key of requiredFields(resolved, from)) {
       if (!Object.hasOwn(value, key))
         found.push({ path: [...path, key], problem: { code: "required" } });

@@ -93,9 +93,6 @@ export function writable(
 /** Names of map entries that cannot be a segment of `v1/config/{path}`. */
 const unaddressable = /\/|^\.{0,2}$/;
 
-/** Objects with settings that the server only accepts together, such as a sensor and its limit. */
-const together: ReadonlySet<string> = new Set(["pvforecast/adaptive"]);
-
 /**
  * The writes that turn `base` into `draft`, as few and as deep as the schema allows.
  *
@@ -117,14 +114,11 @@ export function changes(
   if (key !== undefined && isSecretKey(key) && isMasked(key, draft)) return [];
   const kind = resolved ? kindOf(resolved, from) : "json";
   if (kind === "object" && isObject(base) && isObject(draft)) {
-    const edits = Object.keys(draft).flatMap((name) =>
+    return Object.keys(draft).flatMap((name) =>
       resolved?.props?.[name]
         ? changes(resolved.props[name], base[name], draft[name], [...path, name], from)
         : [],
     );
-    return edits.length > 1 && together.has(pathText(path))
-      ? [{ path, value: writable(resolved, draft, from) }]
-      : edits;
   }
   if (kind === "map" && isObject(base) && isObject(draft)) {
     const removed = Object.entries(base).filter(([name]) => !Object.hasOwn(draft, name));
@@ -145,6 +139,38 @@ export function changes(
   return [{ path, value: writable(resolved, draft, from) }];
 }
 
+/**
+ * Objects whose settings the server checks against each other, such as the lowest and the highest
+ * charge of a battery, or a sensor and its limit.
+ */
+const together: readonly RegExp[] = [
+  /^devices\/[^/]+\/[^/]+(?=\/)/,
+  /^thermal\/zones\/[^/]+(?=\/)/,
+  /^thermal\/tracking(?=\/)/,
+  /^presence\/zones\/[^/]+(?=\/)/,
+  /^measurement\/channels\/[^/]+(?=\/)/,
+  /^pvforecast\/adaptive(?=\/)/,
+];
+
+/**
+ * The writes for the open changes: several changes of one of these objects are one write of the
+ * whole object, because the server would refuse the state between two of them.
+ */
+export function joined(open: readonly Change[], base: unknown): Change[] {
+  const groups = new Map<string, Change[]>();
+  for (const change of open) {
+    const text = pathText(change.path);
+    const key = together.map((rule) => rule.exec(text)?.[0]).find(Boolean) ?? text;
+    groups.set(key, [...(groups.get(key) ?? []), change]);
+  }
+  return [...groups].map(([key, edits]) => {
+    if (edits.length === 1) return edits[0]!;
+    const path = key.split("/");
+    const value = writable(nodeAt(path), getAt(rebase(base, edits), path));
+    return { path, value, map: { removed: [], edits } };
+  });
+}
+
 /** The draft rebased on a new configuration: the server's values with the open changes on top. */
 export function rebase(next: unknown, open: readonly Change[], conflicts: Path[] = []): unknown {
   return Arr.reduce(open, structuredClone(next), (value, change) =>
@@ -154,7 +180,8 @@ export function rebase(next: unknown, open: readonly Change[], conflicts: Path[]
 
 function replay(value: unknown, change: Change, conflicts: Path[]): unknown {
   const current = getAt(value, change.path);
-  if (!change.map) return setAt(value, change.path, mergeOver(current, change.value));
+  if (!change.map)
+    return setAt(value, change.path, mergeOver(nodeAt(change.path), current, change.value));
   if (isObject(current)) {
     const kept = { ...current };
     for (const [name, previous] of change.map.removed) {
@@ -167,11 +194,41 @@ function replay(value: unknown, change: Change, conflicts: Path[]): unknown {
   return Arr.reduce(change.map.edits, value, (draft, edit) => replay(draft, edit, conflicts));
 }
 
-function mergeOver(current: unknown, value: unknown): unknown {
+const childOf = (node: SchemaNode | undefined, key: string): SchemaNode | undefined => {
+  const resolved = node && resolve(node);
+  return resolved?.props?.[key] ?? resolved?.map;
+};
+/** Whether the value counts as a whole: one of several kinds, or free content. */
+const isWholeValue = (node: SchemaNode | undefined): boolean =>
+  node !== undefined && kindOf(node) === "json";
+
+/** The value with what an edit leaves out: computed fields and masked secrets of the server. */
+function mergeOver(node: SchemaNode | undefined, current: unknown, value: unknown): unknown {
   if (!isObject(current) || !isObject(value)) return structuredClone(value);
+  if (isWholeValue(node) && deepEqual(stripMasked(current), current)) return structuredClone(value);
   const merged: Json = { ...current };
-  for (const [key, item] of Object.entries(value)) merged[key] = mergeOver(current[key], item);
+  for (const [key, item] of Object.entries(value))
+    merged[key] = mergeOver(childOf(node, key), current[key], item);
   return merged;
+}
+
+/** Whether the server has the value. It may have added the defaults of fields left out. */
+function covers(node: SchemaNode | undefined, current: unknown, value: unknown): boolean {
+  if (!isObject(current) || !isObject(value)) return deepEqual(current, value);
+  const keys = Object.keys(value);
+  // What is left of another kind, or of a removed number, is no default.
+  const variant = isWholeValue(node)
+    ? resolve(node!)
+        .anyOf?.map((item) => resolve(item))
+        .find((item) => item.props && keys.every((key) => Object.hasOwn(item.props!, key)))
+    : node;
+  if (isWholeValue(node)) {
+    const extra = Object.keys(current).filter((key) => !Object.hasOwn(value, key));
+    if (extra.some((key) => !variant?.props || !Object.hasOwn(variant.props, key))) return false;
+  }
+  return keys.every(
+    (key) => Object.hasOwn(current, key) && covers(childOf(variant, key), current[key], value[key]),
+  );
 }
 
 /**
@@ -186,7 +243,7 @@ export function overtaken(before: unknown, after: unknown, open: readonly Change
       (config) => writable(node, getAt(config, change.path)) ?? null,
     );
     // The server may have the edit already, with the defaults of the fields left out.
-    if (deepEqual(was, is) || deepEqual(mergeOver(is, change.value), is)) return [];
+    if (deepEqual(was, is) || covers(node, is, change.value)) return [];
     const gone = change.path.findIndex(
       (_, index) => getAt(after, change.path.slice(0, index + 1)) === undefined,
     );
@@ -201,9 +258,8 @@ export function inEffect(config: unknown, change: Change): boolean {
       change.map.removed.every(([name]) => getAt(config, [...change.path, name]) === undefined) &&
       change.map.edits.every((edit) => inEffect(config, edit))
     );
-  const value = writable(nodeAt(change.path), getAt(config, change.path)) ?? null;
-  // The server adds the defaults of the fields left out.
-  return deepEqual(mergeOver(value, change.value), value);
+  const node = nodeAt(change.path);
+  return covers(node, writable(node, getAt(config, change.path)) ?? null, change.value);
 }
 
 /** The draft with the server's value at the path, or without the path if the server has none. */

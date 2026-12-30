@@ -208,7 +208,7 @@ export function contractEdits(
   draft: unknown,
   base: unknown,
   contract: "fixed" | "tibber" | "dynamic",
-  exchange: Exchange = "germany",
+  exchange?: Exchange,
 ): Edit[] {
   const [price, fees] = ["elecprice/provider", "elecfee/provider"];
   if (contract !== "dynamic") {
@@ -223,7 +223,12 @@ export function contractEdits(
     ]);
   }
   return changing(draft, [
-    editOf(price, exchangeSource[exchange]),
+    editOf(
+      price,
+      !exchange && contractOf(base) === "dynamic"
+        ? at(base, price)
+        : exchangeSource[exchange ?? "germany"],
+    ),
     ...(at(draft, fees) ? [] : [editOf(fees, at(base, fees) ?? "ElecFeeFixed")]),
   ]);
 }
@@ -246,17 +251,17 @@ export function feedInEdits(
   draft: unknown,
   base: unknown,
   choice: "fixed" | "exchange" | "none",
-  exchange: Exchange = "germany",
+  exchange?: Exchange,
 ): Edit[] {
   const [source, sale] = ["feedintariff/provider", "feedintariff/direct_marketing_enabled"];
-  if (feedInOf(base) === choice && choice !== "exchange")
+  if (feedInOf(base) === choice && !exchange)
     return changing(draft, [
       editOf(source, at(base, source) ?? null),
       editOf(sale, at(base, sale)),
     ]);
   const to = {
     fixed: "FeedInTariffFixed",
-    exchange: exchange === "germany" ? "FeedInTariffSMARD" : "FeedInTariffEnergyCharts",
+    exchange: exchange === "other" ? "FeedInTariffEnergyCharts" : "FeedInTariffSMARD",
     none: null,
   }[choice];
   return changing(draft, [editOf(source, to), editOf(sale, choice === "exchange")]);

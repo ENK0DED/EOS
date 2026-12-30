@@ -13,7 +13,17 @@ import {
 import { describe, expect, it } from "vitest";
 import configured from "./fixtures/config-configured.json";
 import fresh from "./fixtures/config-default.json";
-import { changes, getAt, pathText, rebase, setAt, takeOver, writable } from "./draft";
+import {
+  changes,
+  getAt,
+  inEffect,
+  joined,
+  pathText,
+  rebase,
+  setAt,
+  takeOver,
+  writable,
+} from "./draft";
 import { nodeAt, rootNode } from "./schema";
 import { MASK } from "./secrets";
 
@@ -515,5 +525,42 @@ describe("values that changed on the server", () => {
     const invalid = [{ path, text: "{" }];
     expect(acceptServer(moved, [], { ...shown, invalid }).changed).toEqual([path]);
     expect(acceptServer(shown.base, [], { ...shown, invalid }).changed).toEqual([]);
+  });
+});
+
+describe("settings that the server checks against each other", () => {
+  const [battery] = Object.keys(configured.devices.batteries);
+  const at = `devices/batteries/${battery}`;
+
+  it("are one write, which keeps what somebody else changes meanwhile", async () => {
+    const edits = [`${at}/min_soc_percentage`, `${at}/max_soc_percentage`].map((path, index) => ({
+      path: path.split("/"),
+      value: [70, 90][index],
+    }));
+    const other = { path: ["ems", "interval"], value: 600 };
+    const [whole, alone, ...rest] = joined([edits[0]!, other, edits[1]!], configured);
+    expect(rest).toEqual([]);
+    expect(alone).toBe(other);
+    expect(pathText(whole!.path)).toBe(at);
+    expect(whole!.value).toMatchObject({ min_soc_percentage: 70, max_soc_percentage: 90 });
+    expect(whole!.value).not.toHaveProperty("effective_nominal_capacity_wh");
+    const next = setAt(configured, `${at}/charging_efficiency`.split("/"), 0.5);
+    expect(getAt(rebase(next, [whole!]), at.split("/"))).toMatchObject({
+      charging_efficiency: 0.5,
+      min_soc_percentage: 70,
+    });
+  });
+
+  it("replace another kind and lose a removed number", () => {
+    const penalties = ["optimization", "penalties"];
+    const had = setAt(fresh, penalties, { ev_soc_miss: 20 });
+    const cleared = { path: penalties, value: {} };
+    expect(getAt(rebase(had, [cleared]), penalties)).toEqual({});
+    expect(inEffect(had, cleared)).toBe(false);
+    expect(inEffect(setAt(had, penalties, {}), cleared)).toBe(true);
+    const distribution = ["thermal", "zones", "living", "distribution"];
+    const air = setAt(fresh, distribution, { kind: "air", air_flow_m3_per_h: 100 });
+    const direct = { path: distribution, value: { kind: "direct" } };
+    expect(getAt(rebase(air, [direct]), distribution)).toEqual({ kind: "direct" });
   });
 });

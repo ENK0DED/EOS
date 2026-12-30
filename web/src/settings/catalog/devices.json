@@ -1770,8 +1770,8 @@
       "de": "Höchstzahl der Speicher"
     },
     "help": {
-      "en": "Meant to limit how many batteries you can add. It has no effect at the moment, so leave it empty.",
-      "de": "Soll begrenzen, wie viele Speicher du anlegen kannst. Das hat zurzeit keine Wirkung, lass das Feld also leer."
+      "en": "With more batteries than this, Wattwerk makes no plan. Leave it empty unless you want such a limit.",
+      "de": "Sind es mehr Speicher, macht Wattwerk keinen Plan. Lass das Feld leer, wenn du keine solche Grenze willst."
     },
     "level": "expert",
     "input": "number",
@@ -1783,8 +1783,8 @@
         "de": "Leer lassen."
       },
       "why": {
-        "en": "The number is not checked, so it changes nothing.",
-        "de": "Die Zahl wird nicht geprüft und ändert deshalb nichts."
+        "en": "Then everything you add is planned.",
+        "de": "Dann wird alles eingeplant, was du anlegst."
       },
       "source": "src/akkudoktoreos/devices/devices.py:64",
       "sure": "high"
@@ -3332,8 +3332,8 @@
       "de": "Höchstzahl der Autos"
     },
     "help": {
-      "en": "Meant to limit how many cars you can add. It has no effect at the moment, so leave it empty.",
-      "de": "Soll begrenzen, wie viele Autos du anlegen kannst. Das hat zurzeit keine Wirkung, lass das Feld also leer."
+      "en": "With more cars than this, Wattwerk makes no plan. Leave it empty unless you want such a limit.",
+      "de": "Sind es mehr Autos, macht Wattwerk keinen Plan. Lass das Feld leer, wenn du keine solche Grenze willst."
     },
     "level": "expert",
     "input": "number",
@@ -3345,8 +3345,8 @@
         "de": "Leer lassen."
       },
       "why": {
-        "en": "The number is not checked, so it changes nothing.",
-        "de": "Die Zahl wird nicht geprüft und ändert deshalb nichts."
+        "en": "Then everything you add is planned.",
+        "de": "Dann wird alles eingeplant, was du anlegst."
       },
       "source": "src/akkudoktoreos/devices/devices.py:94",
       "sure": "high"
@@ -3689,8 +3689,8 @@
       "de": "Höchstzahl der Wechselrichter"
     },
     "help": {
-      "en": "Meant to limit how many inverters you can add. It has no effect at the moment, so leave it empty.",
-      "de": "Soll begrenzen, wie viele Wechselrichter du anlegen kannst. Das hat zurzeit keine Wirkung, lass das Feld also leer."
+      "en": "With more inverters than this, Wattwerk makes no plan. Leave it empty unless you want such a limit.",
+      "de": "Sind es mehr Wechselrichter, macht Wattwerk keinen Plan. Lass das Feld leer, wenn du keine solche Grenze willst."
     },
     "level": "expert",
     "input": "number",
@@ -3702,8 +3702,8 @@
         "de": "Leer lassen."
       },
       "why": {
-        "en": "The number is not checked, so it changes nothing.",
-        "de": "Die Zahl wird nicht geprüft und ändert deshalb nichts."
+        "en": "Then everything you add is planned.",
+        "de": "Dann wird alles eingeplant, was du anlegst."
       },
       "source": "src/akkudoktoreos/devices/devices.py:117",
       "sure": "high"
@@ -4694,8 +4694,8 @@
       "de": "Höchstzahl der Haushaltsgeräte"
     },
     "help": {
-      "en": "Meant to limit how many appliances you can add. It has no effect at the moment, so leave it empty.",
-      "de": "Soll begrenzen, wie viele Haushaltsgeräte du anlegen kannst. Das hat zurzeit keine Wirkung, lass das Feld also leer."
+      "en": "With more appliances than this, Wattwerk makes no plan. Leave it empty unless you want such a limit.",
+      "de": "Sind es mehr Haushaltsgeräte, macht Wattwerk keinen Plan. Lass das Feld leer, wenn du keine solche Grenze willst."
     },
     "level": "expert",
     "input": "number",
@@ -4707,8 +4707,8 @@
         "de": "Leer lassen."
       },
       "why": {
-        "en": "The number is not checked, so it changes nothing.",
-        "de": "Die Zahl wird nicht geprüft und ändert deshalb nichts."
+        "en": "Then everything you add is planned.",
+        "de": "Dann wird alles eingeplant, was du anlegst."
       },
       "source": "src/akkudoktoreos/devices/devices.py:148",
       "sure": "high"

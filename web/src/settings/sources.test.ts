@@ -88,6 +88,7 @@ describe("the electricity contract", () => {
     const chosen = apply(fresh, contractEdits(fresh, fresh, "dynamic", "other"));
     expect(at(chosen, "elecprice/provider")).toBe("ElecPriceEnergyCharts");
     expect(at(chosen, "elecfee/provider")).toBe("ElecFeeFixed");
+    expect(apply(tibber, contractEdits(tibber, smard, "dynamic"))).toEqual(smard);
     expect(apply(tibber, sourceEdits(tibber, smard, "elecprice", "ElecPriceSMARD"))).toEqual(smard);
   });
 

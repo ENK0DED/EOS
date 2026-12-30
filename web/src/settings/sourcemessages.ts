@@ -302,6 +302,11 @@ export const source: Copy = {
     done: ["Done", "Fertig"],
     fresh: ["New, not saved yet", "Neu, noch nicht gespeichert"],
     first: ["First the most important", "Zuerst das Wichtigste"],
+    overLimit: [
+      "There is a limit of {n} here. With more, Wattwerk makes no plan.",
+      "Hier gilt eine Grenze von {n}. Sind es mehr, macht Wattwerk keinen Plan.",
+    ],
+    dropLimit: ["Remove the limit", "Grenze aufheben"],
     noInverter: [
       "No inverter is connected to this battery. Wattwerk can only plan with it once there is one.",
       "Mit diesem Speicher ist kein Wechselrichter verbunden. Erst dann kann Wattwerk mit ihm planen.",

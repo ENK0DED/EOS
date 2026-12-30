@@ -102,7 +102,13 @@ describe("suggestions from Home Assistant", () => {
     );
     const edits = [...take(all, fresh), ...roofOf(2, fresh, fresh)];
     const next = edits.reduce<unknown>((draft, [path, value]) => setAt(draft, path, value), fresh);
-    expect(edits.flatMap(([path, value]) => problemsAt(path, value))).toEqual([]);
+    // Only the direction and the tilt of the roof are left to enter.
+    const left = edits.flatMap(([path, value]) => problemsAt(path, value));
+    expect(left.map(({ path }) => path.join("/"))).toEqual(
+      ["0", "1"].flatMap((side) =>
+        ["tilt", "azimuth"].map((key) => `pvforecast/planes/${side}/surface_${key}`),
+      ),
+    );
     expect(getAt(next, ["adapter", "provider"])).toEqual(["HomeAssistant"]);
     expect(getAt(next, ["load", "provider"])).toBe("LoadAkkudoktorAdjusted");
     expect(getAt(next, ["devices", "inverters", "inverter1", "battery_id"])).toBe("battery1");

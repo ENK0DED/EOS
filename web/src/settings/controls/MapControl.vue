@@ -3,8 +3,9 @@
 import { computed, defineAsyncComponent, useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
 import { useSetting, useSettings } from "../context";
-import { isObject } from "../draft";
+import { getAt, isObject } from "../draft";
 import { kindOfGroup, namePath, nameValue, newEntry } from "../entries";
+import { Button } from "@/components/ui/button";
 import NewEntry from "../NewEntry.vue";
 import type { Path } from "../schema";
 import JsonControl from "./JsonControl.vue";
@@ -18,6 +19,12 @@ const { value, disabled, set } = useSetting(() => props.path);
 const kind = computed(() => kindOfGroup(props.path));
 const entries = computed(() => (isObject(value.value) ? value.value : {}));
 const names = computed(() => Object.keys(entries.value));
+/** With more devices than the limit of the group, the server makes no plan. */
+const limitPath = computed(() => [props.path[0]!, `max_${props.path.at(-1)}`]);
+const limit = computed(() => getAt(draft.value, limitPath.value));
+const overLimit = computed(
+  () => typeof limit.value === "number" && names.value.length > limit.value,
+);
 const at = (name: string): Path => [...props.path, name];
 
 const whole = useTemplateRef("whole");
@@ -52,6 +59,12 @@ async function focusWhen(find: () => HTMLElement | null | undefined) {
     <p v-if="names.length === 0" class="muted">{{ t(`settings.source.kinds.${kind}.none`) }}</p>
     <div v-else class="cards">
       <EntryCard v-for="name in names" :key="name" :path="at(name)" @removed="focusAdd(name)" />
+    </div>
+    <div v-if="overLimit" class="callout grid justify-items-start gap-2" role="status">
+      <p>{{ t("settings.source.entry.overLimit", { n: limit }) }}</p>
+      <Button variant="outline" size="sm" :disabled="disabled" @click="update(limitPath, null)">{{
+        t("settings.source.entry.dropLimit")
+      }}</Button>
     </div>
     <NewEntry :kind="kind" :disabled="disabled" @create="create" />
   </div>

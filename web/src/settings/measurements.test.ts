@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { HomeAssistantEntity } from "@/api";
 import { catalog } from "./catalog";
-import { changes, getAt, setAt } from "./draft";
+import { changes, getAt, setAt, joined } from "./draft";
 import {
   choose,
   chooseMeters,
@@ -148,7 +148,7 @@ describe("choosing a sensor", () => {
 
 it("saves a guard sensor together with its limit, which the server refuses one by one", () => {
   const next = pick(home, guard, entity("sensor.soc", "%"));
-  const writes = changes(rootNode(), home, next).map(({ path }) => path.join("/"));
+  const writes = joined(changes(rootNode(), home, next), home).map(({ path }) => path.join("/"));
   expect(writes.toSorted()).toEqual([
     "adapter/homeassistant/device_measurement_entity_ids",
     "measurement/channels",

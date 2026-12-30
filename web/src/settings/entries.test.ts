@@ -80,9 +80,9 @@ describe("removing", () => {
   it("lets everything go that uses a device", () => {
     expect(usesOf(home, ["devices", "batteries", "bat1"]).map(({ use }) => use)).toEqual([
       "inverter",
-      "sensors",
       "instructions",
       "mqtt",
+      "sensors",
     ]);
     const left = remove("devices", "batteries", "bat1");
     expect(getAt(left, ["devices", "batteries"])).toEqual({ spare: {} });
@@ -110,6 +110,25 @@ describe("removing", () => {
       draft,
     );
     expect(getAt(left, links)).toEqual({ "ev-soc-factor": "sensor.b" });
+  });
+
+  it("lets the sensors and readings of a room go, but not what others use", () => {
+    const [own, shared] = ["living-room-temperature-degc", "outdoor-temperature-degc"];
+    const channels = ["measurement", "channels"];
+    const links = ["adapter", "homeassistant", "device_measurement_entity_ids"];
+    const keys = {
+      room_temperature_measurement_key: own,
+      outdoor_temperature_measurement_key: shared,
+    };
+    const rooms = { living: keys, office: { ...keys, room_temperature_measurement_key: "other" } };
+    const withLinks = setAt(home, links, { [own]: "sensor.a", [shared]: "sensor.b" });
+    const draft = setAt(setAt(withLinks, channels, { [own]: {} }), ["thermal", "zones"], rooms);
+    const left = removal(draft, draft, ["thermal", "zones", "living"]).reduce<unknown>(
+      (next, [path, value]) => setAt(next, path, value),
+      draft,
+    );
+    expect(getAt(left, links)).toEqual({ [shared]: "sensor.b" });
+    expect(getAt(left, channels)).toEqual({});
   });
 
   it("never turns an absence of one area into one of the whole home", () => {

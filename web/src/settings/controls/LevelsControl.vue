@@ -49,7 +49,7 @@ const remove = (level: number) => set(levels.value.filter((item) => item !== lev
       <button
         type="button"
         class="chip"
-        :disabled="disabled"
+        :disabled="disabled || (zero && levels.length === 1)"
         :aria-label="t('settings.control.remove', { name: amount(level, unit) })"
         @click="remove(level)"
       >

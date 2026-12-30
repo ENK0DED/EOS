@@ -3,7 +3,7 @@ import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import { entryAt } from "./catalog";
 import { getAt, isObject } from "./draft";
-import { deviceValues, linkOf } from "./measurements";
+import { channelsPath, keysOnlyOf, linkOf, linksPath } from "./measurements";
 import { withRecommended } from "./rows";
 import { entryFor, nodeAt, type Path } from "./schema";
 import type { Edit } from "./sources";
@@ -191,24 +191,6 @@ function usesOfDevice(draft: unknown, entry: Path): Reference[] {
     if (getAt(draft, [...at, "battery_id"]) === id && entry[1] === "batteries")
       found.push({ use: "inverter", entry: at, edits: [[[...at, "battery_id"], null]] });
   }
-  const sensors = getAt(draft, [...homeAssistant, "device_measurement_entity_ids"]);
-  // The server lists the keys of a device only once it is saved.
-  const keys = [
-    ...listAt(draft, [...entry, "measurement_keys"]),
-    ...deviceValues(draft, entry).map(({ key }) => linkOf(draft, key) ?? key),
-  ];
-  if (isObject(sensors) && keys.some((key) => Object.hasOwn(sensors, String(key)))) {
-    const rest = Object.entries(sensors).filter(([key]) => !keys.includes(key));
-    found.push({
-      use: "sensors",
-      edits: [
-        [
-          [...homeAssistant, "device_measurement_entity_ids"],
-          rest.length ? Object.fromEntries(rest) : null,
-        ],
-      ],
-    });
-  }
   const lists = [
     ["instructions", [...homeAssistant, "device_instruction_entity_ids"], `sensor.eos_${id}`],
     ["mqtt", ["adapter", "mqtt", "device_ids"], id],
@@ -266,11 +248,30 @@ function usesOfArea(draft: unknown, id: string): Reference[] {
   return found;
 }
 
+/** The sensors and the meaning of the readings that only the entry uses. */
+function sensorsOf(draft: unknown, entry: Path): Reference[] {
+  const keys = keysOnlyOf(draft, entry);
+  const drop = (path: Path, gone: readonly string[], empty: unknown): Edit[] => {
+    const all = getAt(draft, path);
+    if (!isObject(all) || !gone.some((key) => Object.hasOwn(all, key))) return [];
+    const rest = Object.entries(all).filter(([key]) => !gone.includes(key));
+    return [[path, rest.length ? Object.fromEntries(rest) : empty]];
+  };
+  const links = keys.map((key) => linkOf(draft, key) ?? key);
+  const edits = [...drop(linksPath, links, null), ...drop(channelsPath, keys, {})];
+  return edits.length ? [{ use: "sensors", edits }] : [];
+}
+
 /** What uses the entry. It has to let go of it before the entry is removed. */
 export function usesOf(draft: unknown, entry: Path): Reference[] {
   const id = entry.at(-1)!;
-  if (entry[0] === "devices") return usesOfDevice(draft, entry);
-  return entry[0] === "thermal" ? usesOfRoom(draft, id) : usesOfArea(draft, id);
+  const uses =
+    entry[0] === "devices"
+      ? usesOfDevice(draft, entry)
+      : entry[0] === "thermal"
+        ? usesOfRoom(draft, id)
+        : usesOfArea(draft, id);
+  return [...uses, ...sensorsOf(draft, entry)];
 }
 
 /** All edits that remove an entry, its name and the connections to it. */

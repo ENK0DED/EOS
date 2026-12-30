@@ -238,8 +238,8 @@ const settings: Copy = {
   ],
   refused: ["Not saved: {path}: {message}", "Nicht gespeichert: {path}: {message}"],
   fixFirst: [
-    "Correct {n} value first. | Correct {n} values first.",
-    "Korrigiere zuerst {n} Wert. | Korrigiere zuerst {n} Werte.",
+    "{n} value is missing or does not fit. | {n} values are missing or do not fit.",
+    "{n} Angabe fehlt oder passt nicht. | {n} Angaben fehlen oder passen nicht.",
   ],
   autosave: [
     "Changes are saved automatically every {n} s.",

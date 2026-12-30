@@ -65,7 +65,12 @@ const groups = [
 ];
 const bars = {
   "open changes": { pending: 3, problems: 0, refused: null },
-  "problems to fix": { pending: 3, problems: 2, refused: null },
+  "problems to fix": {
+    pending: 3,
+    problems: 2,
+    refused: null,
+    first: { label: "Roof side 1: Tilt", to: "/gallery" },
+  },
   "refused by the server": {
     pending: 1,
     problems: 0,
@@ -156,6 +161,11 @@ const backups: Record<string, Partial<HomeStore>> = {
     </Specimen>
     <Specimen component="SettingsBlock" title="no devices yet" source="block empty" panel>
       <SettingsPage :base="setAt(config, ['devices', 'batteries'], {})"
+        ><SettingsBlock :block="blocks('battery')[0]!"
+      /></SettingsPage>
+    </Specimen>
+    <Specimen component="SettingsBlock" title="more devices than allowed" panel>
+      <SettingsPage :base="setAt(config, ['devices', 'max_batteries'], 0)"
         ><SettingsBlock :block="blocks('battery')[0]!"
       /></SettingsPage>
     </Specimen>

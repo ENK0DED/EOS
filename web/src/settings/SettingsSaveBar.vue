@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useI18n } from "vue-i18n";
+import { RouterLink, type RouteLocationRaw } from "vue-router";
 import { HugeiconsIcon } from "@hugeicons/vue";
 import { Undo02Icon, FloppyDiskIcon } from "@hugeicons/core-free-icons";
 import { Button } from "@/components/ui/button";
@@ -7,6 +8,8 @@ import { Button } from "@/components/ui/button";
 defineProps<{
   pending: number;
   problems: number;
+  /** The first value to correct, with the way to it. */
+  first?: { label: string; to: RouteLocationRaw } | null;
   refused: { path: string; message?: string } | null;
   automatic: boolean;
   /** The automatic save should have happened by now. */
@@ -23,9 +26,12 @@ const { t } = useI18n();
       <p class="bar-text">
         <template v-if="pending > 0">
           {{ t("settings.pending", { n: pending }) }}
-          <span v-if="problems > 0" class="problem block">{{
-            t("settings.fixFirst", { n: problems })
-          }}</span>
+          <span v-if="problems > 0" class="problem block"
+            >{{ t("settings.fixFirst", { n: problems })
+            }}<template v-if="first"
+              >&#32;<RouterLink :to="first.to">{{ first.label }}</RouterLink></template
+            ></span
+          >
           <span v-else-if="refused" class="problem block" role="alert">{{
             t("settings.refused", refused)
           }}</span>

@@ -43,6 +43,7 @@ import {
   deepEqual,
   getAt,
   inEffect,
+  joined,
   pathText,
   setAt,
   takeOver,
@@ -58,7 +59,15 @@ import { removal } from "./entries";
 import { usePathLabel, useStepName } from "./labels";
 import { ownerOf } from "./measurements";
 import { areaSections, type ReadinessState } from "./readiness";
-import { blockRows, changesOf, hasGap, sectionOfRoute, sections, type SectionId } from "./sections";
+import {
+  blockRows,
+  changesOf,
+  hasGap,
+  routeTo,
+  sectionOfRoute,
+  sections,
+  type SectionId,
+} from "./sections";
 import { needsSetup, openSteps } from "./setup";
 
 const { t } = useI18n();
@@ -209,6 +218,10 @@ const counts = computed(() =>
 const problems = computed(() =>
   open.value.flatMap((change) => problemsAt(change.path, change.value)),
 );
+const firstProblem = computed(() => {
+  const path = (problems.value[0] ?? invalid.value[0])?.path;
+  return path ? { label: pathLabel(path), to: routeTo(draft.value, path) } : null;
+});
 const disabled = computed(() => busy.value !== null || settingsLock.value !== null);
 
 /** Remember the tags of the hidden credentials at or below the path that the draft replaces. */
@@ -283,7 +296,7 @@ async function write(): Promise<Config | null> {
   await nextTick();
   if (conflicts.value.length > 0) return null;
   if (!same(seen, config.value)) return changedMeanwhile();
-  const edits = open.value;
+  const edits = joined(open.value, base.value);
   const before = config.value;
   const send = guardedWrite(api, base.value, secretTags, before);
   const program = applyEdits(edits, send, invalid.value, base.value);
@@ -588,6 +601,7 @@ const status = computed(() => {
       v-if="config && (pending.length > 0 || (saved === false && section !== 'backups'))"
       :pending="pending.length"
       :problems="problems.length + invalid.length + conflicts.length"
+      :first="firstProblem"
       :refused="refused"
       :automatic="automatic"
       :overdue="overdue"
