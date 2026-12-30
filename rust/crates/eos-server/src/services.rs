@@ -63,6 +63,15 @@ impl Transport for Stoppable {
         self.check_answer()?;
         self.transport.send(pools, request, timeout)
     }
+
+    fn websocket(
+        &self,
+        url: &str,
+        deadline: std::time::Instant,
+    ) -> eos_requests::Result<eos_requests::WebSocket> {
+        self.check_answer()?;
+        self.transport.websocket(url, deadline)
+    }
 }
 
 /// The messages of the MQTT adapter about its connection.

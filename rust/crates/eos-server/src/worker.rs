@@ -4,6 +4,7 @@
 //! state, including SQLite connections. Keep them on one blocking thread.
 //! The HTTP event loop holds a bounded queue and probes for published GETs.
 
+use crate::home;
 use crate::monitor::{Monitor, Operation};
 use std::io;
 use std::path::Path;
@@ -289,11 +290,15 @@ impl<S: Service + 'static> Worker<S> {
                                 .await
                                 .map_err(|_| HttpException::new(503, "EOS service stopped"))?;
                             // The work goes on without the client, so it keeps the permit.
-                            tokio::task::spawn_blocking(move || {
+                            let work = tokio::task::spawn_blocking(move || {
                                 let _permit = permit;
                                 work()
-                            })
-                            .await
+                            });
+                            if row.1 == home::PATH {
+                                home::within(home::LIMIT, work).await
+                            } else {
+                                work.await
+                            }
                             .map_err(|_| Raised::other("RuntimeError", "EOS operation failed"))?
                         }
                         None => result,

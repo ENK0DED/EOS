@@ -34,7 +34,7 @@ eos-measurement.workspace = true
 eos-thermal.workspace = true
 eos-measurementrest.workspace = true
 eos-legacy.workspace = true
-serde_json.workspace = true
+serde_json = { workspace = true, features = ["raw_value"] }
 serde = { workspace = true, features = ["derive"] }
 eos-cache.workspace = true
 eos-core.workspace = true

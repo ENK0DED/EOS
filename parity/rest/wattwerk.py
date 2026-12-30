@@ -437,6 +437,79 @@ def _runtime(document: dict[str, Any]) -> None:
         )
 
 
+def _homeassistant(document: dict[str, Any]) -> None:
+    """Describe the entities the settings pages offer."""
+    text = {"type": "string"}
+    optional = {"type": ["string", "null"]}
+    entity = _object(
+        entity_id=text,
+        name={**text, "description": "Friendly name, else the entity id"},
+        area={**optional, "description": "Room of the entity, else of its device"},
+        device=optional,
+        integration=optional,
+        unit=optional,
+        device_class=optional,
+        state_class=optional,
+        state={
+            **text,
+            "description": "For person and device_tracker only home, not_home, unknown or "
+            "unavailable",
+        },
+        changed={**optional, "format": "date-time"},
+    )
+    energy = {
+        "anyOf": [
+            _object(
+                energy_sources=_array({"type": "object"}),
+                device_consumption=_array({"type": "object"}),
+            ),
+            {"type": "null"},
+        ],
+        "description": "Settings of the energy dashboard as Home Assistant stores them",
+    }
+
+    def problem(description: str) -> dict[str, Any]:
+        return {
+            "description": description,
+            "content": {
+                "application/problem+json": {
+                    "schema": {"$ref": "#/components/schemas/ProblemDetails"}
+                }
+            },
+        }
+
+    document["paths"]["/v1/homeassistant/home"] = {
+        "get": {
+            "summary": "List the entities and energy settings of Home Assistant",
+            "description": (
+                "Read what the settings pages suggest a set-up from. Nothing changes in Home "
+                "Assistant.\n\n"
+                "Hidden and disabled entities, domains that EOS has no use for and entities whose "
+                "state is a position are left out. Room, device, integration and energy settings "
+                "are null if only the REST API of Home Assistant answers. The answer takes at most "
+                "15 seconds."
+            ),
+            "responses": {
+                "200": {
+                    "description": "Entities sorted by their id",
+                    "content": {
+                        "application/json": {
+                            "schema": _object(
+                                entities=_array(entity),
+                                energy=energy,
+                                country={**optional, "description": "ISO 3166 code"},
+                                currency={**optional, "description": "ISO 4217 code"},
+                            )
+                        }
+                    },
+                },
+                "502": problem("Home Assistant did not tell its entities"),
+                "503": problem("No access to Home Assistant"),
+            },
+        }
+    }
+
+
 def openapi(source: bytes) -> bytes:
     """Apply the native settings and dashboard operations to the reference API."""
     document = json.loads(source)
@@ -519,6 +592,7 @@ def openapi(source: bytes) -> bytes:
     document["components"]["schemas"] = _dashboard(schemas)
     _models(document)
     _runtime(document)
+    _homeassistant(document)
     return json.dumps(document, separators=(",", ":"), ensure_ascii=False).encode()
 
 

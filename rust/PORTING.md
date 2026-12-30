@@ -12078,6 +12078,22 @@ operation runs to completion even if its caller disconnects, until a stop ends i
 in another thread (`Service::outside`), at most four requests at the same time. The others
 wait for their turn, so they never use up the threads for blocking work.
 
+Our own addition, without a counterpart in the reference: `GET /v1/homeassistant/home` lists
+the entities of Home Assistant with name, room, device and integration, and the settings of
+its energy dashboard (`eos_server::home`). It runs like the location, with the same access,
+and only reads. The entities come from `GET <api>/states`, the country and the currency from
+`GET <api>/config`, the rest from four commands over the WebSocket of Home Assistant,
+because the REST API does not have it. If the WebSocket fails, that rest is null. If the
+entities fail, the answer is 502. The WebSocket gets at most 8 s and ends 12 s after the
+start. Once it is its turn, a client waits at most 15 s (`home::LIMIT`). A server that sends
+slowly can keep the thread longer, it then still counts among the four. An answer of Home
+Assistant can have 32 MiB, more than `eos_loadfeed::support::check_body` allows, because the
+attributes of all entities are in it. They are dropped while it is parsed.
+
+Left out are hidden and disabled entities, domains that EOS has no use for, and entities whose
+state is a position or an address (`home::tells_a_place`). A person or device tracker that is not
+at home is `not_home`: the state would name the zone.
+
 A save does not wait for a long operation of the worker: not for a provider, not for an
 adapter that is read or written (Home Assistant, Node-RED, the MQTT service of the
 Supervisor), not for the planning (`eos_server::checkpoint`). Before an operation that can
@@ -12902,7 +12918,7 @@ An accepted operation that did not start before the stop answers 503. See
 `eos-server/src/lifecycle.rs`, `runtime/tests/stop.rs`
 (`a_stop_saves_what_was_answered_while_a_provider_hangs`,
 `a_stop_does_not_wait_for_the_adapters_and_delivers_nothing_more`,
-`requests_and_a_stop_do_not_wait_for_the_location_of_home_assistant`,
+`requests_and_a_stop_do_not_wait_for_an_answer_of_home_assistant`,
 `a_stop_saves_while_all_threads_for_blocking_work_wait`,
 `few_requests_wait_for_home_assistant_at_the_same_time`,
 `the_last_operation_saves_what_came_after_a_save_in_vain`), `tests/stop_limit.rs` with the

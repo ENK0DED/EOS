@@ -9,12 +9,14 @@
 
 use std::path::PathBuf;
 use std::sync::Arc;
+use std::time::Instant;
 
 use crate::error::{Class, Error, Result, encode_below};
 use crate::headers::Headers;
 use crate::prepare::{Arguments, PreparedRequest, check_adapter, prepare_request};
 use crate::response::{Response, get_encoding_from_headers};
 use crate::url::{requote_uri, urljoin, urlparse};
+use crate::websocket::WebSocket;
 use crate::wire::{self, Pools, Timeout, WireResponse};
 
 /// `DEFAULT_REDIRECT_LIMIT`.
@@ -114,6 +116,17 @@ pub trait Transport {
         request: &PreparedRequest,
         timeout: &Timeout,
     ) -> Result<Reply>;
+
+    /// Open a WebSocket to `url` (`ws://` or `wss://`), all of whose waits end at `deadline`.
+    /// Our own addition for commands of Home Assistant. Only the network has it, so that a
+    /// transport of fixtures never leaves the process.
+    ///
+    /// # Errors
+    ///
+    /// `Unported` without a network, else `ConnectionError`.
+    fn websocket(&self, _url: &str, _deadline: Instant) -> Result<WebSocket> {
+        Err(Error::unported("this transport opens no WebSocket"))
+    }
 }
 
 /// The network: TCP, and TLS for https, as urllib3 and `http.client` send. TLS verifies
@@ -206,6 +219,11 @@ impl Transport for Network {
             headers: response.headers.clone(),
             body: Body::wire(response),
         })
+    }
+
+    fn websocket(&self, url: &str, deadline: Instant) -> Result<WebSocket> {
+        self.check_environment()?;
+        WebSocket::connect(url, self.tls.as_ref(), deadline)
     }
 }
 

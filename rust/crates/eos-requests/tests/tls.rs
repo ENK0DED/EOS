@@ -10,7 +10,7 @@ use std::sync::Arc;
 use std::thread::JoinHandle;
 use std::time::Duration;
 
-use eos_requests::{Arguments, Class, Error, Network, Params, Seconds, Timeout};
+use eos_requests::{Arguments, Class, Error, Network, Params, Seconds, Timeout, Transport};
 use rcgen::{BasicConstraints, CertificateParams, CertifiedIssuer, IsCa, KeyPair};
 use rustls::pki_types::{PrivateKeyDer, PrivatePkcs8KeyDer};
 use rustls::{ServerConfig, ServerConnection, StreamOwned};
@@ -172,6 +172,30 @@ fn a_host_name_is_verified() {
         format!("404 Client Error: Not Found for url: https://localhost:{port}/x")
     );
     let _ = server.join();
+}
+
+#[test]
+fn a_websocket_verifies_the_certificate() {
+    let pki = pki(&["127.0.0.1"]);
+    let upgraded = b"HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\n\r\n".to_vec();
+    let (port, server) = serve(Arc::clone(&pki.server), 2, vec![upgraded]);
+    let url = format!("wss://127.0.0.1:{port}/api/websocket");
+    let errors = [Network::new(), trusting(&pki)].map(|network| {
+        let deadline = std::time::Instant::now() + Duration::from_secs(5);
+        let error = network.websocket(&url, deadline).expect_err("a failure");
+        error.message().to_owned()
+    });
+    // The second one got as far as the answer, which does not name the key.
+    assert_eq!(
+        errors,
+        [
+            "WebSocket: the connection failed",
+            "WebSocket: the server did not upgrade the connection"
+        ]
+    );
+    let seen = server.join().expect("the server");
+    assert_eq!(seen.len(), 1);
+    assert!(seen[0].1.starts_with("GET /api/websocket HTTP/1.1\r\n"));
 }
 
 #[test]

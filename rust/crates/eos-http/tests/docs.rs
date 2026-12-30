@@ -42,6 +42,8 @@ fn native_document_includes_supported_storage_and_models() {
             serde_json::json!(["SQLite", "NoDB"])
         );
     }
-    assert!(doc["paths"]["/v1/models"]["get"].is_object());
+    for path in ["/v1/models", "/v1/homeassistant/home"] {
+        assert!(doc["paths"][path]["get"].is_object(), "{path}");
+    }
     assert!(doc["paths"]["/v1/models/{id}/{action}"]["post"].is_object());
 }

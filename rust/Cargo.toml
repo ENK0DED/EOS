@@ -102,6 +102,7 @@ geometry-rs = "=0.5.1"
 # requests uses the bundle of certifi); rcgen makes the certificates of its tests.
 rustls = { version = "=0.23.46", default-features = false, features = ["ring", "std", "tls12", "logging"] }
 webpki-roots = "=1.0.11"
+ring = "=0.17.14"
 rcgen = { version = "=0.14.10", default-features = false, features = ["ring", "crypto"] }
 # The server of eos-http: its event loop, sockets, timers and signals (rust/PORTING.md,
 # "The HTTP layer").
