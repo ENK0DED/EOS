@@ -2,7 +2,7 @@
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import { entryAt } from "./catalog";
-import { deepEqual, getAt, isObject } from "./draft";
+import { deepEqual, getAt, isObject, setAt } from "./draft";
 import { channelsPath, keysOnlyOf, linkOf, linksPath, settingLinksPath } from "./measurements";
 import { withRecommended } from "./rows";
 import { entryFor, nodeAt, type Path } from "./schema";
@@ -348,11 +348,34 @@ export function removal(draft: unknown, base: unknown, entry: Path): Edit[] {
   ];
 }
 
+/** The devices, rooms and areas that the draft no longer has. */
+export const removedEntries = (settings: unknown, draft: unknown): Path[] =>
+  groupPaths.flatMap((group) => {
+    const left = idsAt(draft, group);
+    return idsAt(settings, group)
+      .filter((id) => !left.includes(id))
+      .map((id) => [...group, id]);
+  });
+
+/** The settings without the other entries that the draft no longer has. */
+const withoutOthers = (settings: unknown, draft: unknown, entry: Path): unknown =>
+  removedEntries(settings, draft)
+    .filter((other) => !deepEqual(other, entry))
+    .reduce(
+      (next, other) =>
+        removal(next, next, other).reduce((all, [path, value]) => setAt(all, path, value), next),
+      settings,
+    );
+
 /**
  * The edits that give an entry back what its removal took from the draft: its name, sensors and
- * connections. What other edits did to the same lists stays.
+ * connections. What other edits did to the same lists stays, and so do other removals.
+ *
+ * @param before - The settings with the entry and everything that used it.
  */
-export function restored(draft: unknown, base: unknown, entry: Path): Edit[] {
+export function restored(draft: unknown, before: unknown, entry: Path): Edit[] {
+  if (!kindOfGroup(entry.slice(0, -1))) return [];
+  const base = withoutOthers(before, draft, entry);
   return removal(base, base, entry)
     .slice(0, -1)
     .flatMap(([path, without]): Edit[] => {

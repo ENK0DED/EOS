@@ -111,6 +111,11 @@ describe("check", () => {
     expect(missing(`${appliance}/load_profile_power_w`, [-50, 100])).toHaveLength(1);
     expect(missing("optimization/penalties", { ev_soc_miss: -1 })).toHaveLength(1);
     expect(missing("optimization/penalties", { ev_soc_miss: "2" })).toEqual([]);
+    expect(missing("optimization/penalties", { ev_soc_miss: 0 })).toEqual([]);
+    expect(missing("measurement/channels/meter", { quantity: "power", unit: "W" })).toEqual([
+      "integration_method",
+      "max_gap_seconds",
+    ]);
     expect(missing("thermal/zones/living", { enabled: true })).toContain("model_reference");
     const found = problemsOf(nodeAt(["general"]), { latitude: 200 }, ["general"]);
     expect(found).toEqual([{ path: ["general", "latitude"], problem: { code: "max", limit: 90 } }]);

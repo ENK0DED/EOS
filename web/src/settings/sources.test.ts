@@ -65,6 +65,27 @@ describe("a home without solar panels", () => {
     expect(followUps(fresh, fresh, path, 72)).toEqual([]);
   });
 
+  it("drops what another kind of reading does not have", () => {
+    const sensor = "measurement/channels/meter";
+    const power = {
+      quantity: "power",
+      unit: "W",
+      integration_method: "hold",
+      max_gap_seconds: 600,
+    };
+    const edits = followUps(
+      set(fresh, sensor, power),
+      fresh,
+      `${sensor}/quantity`.split("/"),
+      "temperature",
+    );
+    expect(edits.map(([path, value]) => [path.at(-1), value])).toEqual([
+      ["unit", "degC"],
+      ["integration_method", null],
+      ["max_gap_seconds", null],
+    ]);
+  });
+
   it("gets the earlier source back, or chooses one", () => {
     const own = set(set(fresh, "pvforecast/provider", "PVForecastImport"), importJson, "{}");
     const switched = apply(own, withoutPanels(own, own));

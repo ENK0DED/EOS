@@ -36,6 +36,14 @@ export function openMembers(path: Path, value: Readonly<Record<string, unknown>>
     return empty("load_profile_power_w")
       ? ["consumption_wh", "duration_h"].filter((key) => value[key] === null)
       : [];
+  // What turns the readings into energy.
+  if (/^measurement\/channels\/[^/]+$/.test(text)) {
+    const needed: Readonly<Record<string, readonly string[]>> = {
+      power: ["integration_method", "max_gap_seconds"],
+      interval_energy: ["interval_seconds", "timestamp_reference"],
+    };
+    return (needed[String(value.quantity)] ?? []).filter((key) => value[key] == null);
+  }
   if (value.enabled !== true) return [];
   if (/^thermal\/zones\/[^/]+$/.test(text))
     return ["room_temperature_measurement_key", "comfort", "model_reference"].filter(empty);
@@ -64,7 +72,7 @@ export function contentProblem(
   if (key === "penalties" && value !== null && typeof value === "object") {
     const known = Object.keys(entryAt([...path, "*"]).options ?? {});
     const wrong = Object.entries(value).some(
-      ([name, item]) => known.includes(name) && !(Number(item || Number.NaN) >= 0),
+      ([name, item]) => known.includes(name) && !(item !== "" && Number(item) >= 0),
     );
     return wrong ? { code: "negative" } : null;
   }

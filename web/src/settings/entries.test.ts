@@ -158,6 +158,29 @@ describe("removing", () => {
     expect(getAt(left, ["adapter", "mqtt", "device_ids"])).toEqual(["spare"]);
   });
 
+  it("gives one of two removed rooms the shared sensor and the heating back", () => {
+    const links = ["adapter", "homeassistant", "device_measurement_entity_ids"];
+    const zones = ["thermal", "zones"];
+    const room = { outdoor_temperature_measurement_key: "outdoor" };
+    const pump = { enabled: true, zone_ids: ["den", "attic"] };
+    const base = {
+      adapter: { homeassistant: { device_measurement_entity_ids: { outdoor: "sensor.a" } } },
+      devices: { heat_sources: { pump } },
+      thermal: { zones: { den: room, attic: room } },
+    };
+    const apply = (draft: unknown, edits: ReturnType<typeof removal>) =>
+      edits.reduce<unknown>((next, [path, value]) => setAt(next, path, value), draft);
+    const first = apply(base, removal(base, base, [...zones, "den"]));
+    const none = apply(first, removal(first, base, [...zones, "attic"]));
+    expect(getAt(none, links)).toBeNull();
+    const left = apply(none, restored(none, base, [...zones, "attic"]));
+    expect(getAt(left, links)).toEqual({ outdoor: "sensor.a" });
+    expect(getAt(left, ["devices", "heat_sources", "pump"])).toEqual({
+      enabled: true,
+      zone_ids: ["attic"],
+    });
+  });
+
   it("never turns an absence of one area into one of the whole home", () => {
     const left = remove("presence", "zones", "ground");
     expect(getAt(left, ["presence", "absences"])).toEqual([

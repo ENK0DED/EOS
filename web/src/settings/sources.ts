@@ -369,6 +369,23 @@ export function billOf(draft: unknown, exchange: number): Bill | null {
 
 // --- What follows from an edit ---
 
+const allDetails = [
+  "integration_method",
+  "max_gap_seconds",
+  "interval_seconds",
+  "timestamp_reference",
+] as const;
+/** The units and details the server takes for each kind of reading, the usual unit first. */
+const readings: Readonly<
+  Record<string, { units: readonly string[]; details: readonly (typeof allDetails)[number][] }>
+> = {
+  power: { units: ["W", "kW"], details: ["integration_method", "max_gap_seconds"] },
+  cumulative_energy: { units: ["kWh", "Wh"], details: ["max_gap_seconds"] },
+  interval_energy: { units: ["kWh", "Wh"], details: ["interval_seconds", "timestamp_reference"] },
+  temperature: { units: ["degC"], details: [] },
+  presence: { units: ["1"], details: [] },
+};
+
 /** Further edits that keep the settings together after one of them changes. */
 export function followUps(draft: unknown, base: unknown, path: Path, value: unknown): Edit[] {
   const text = pathText(path);
@@ -385,6 +402,20 @@ export function followUps(draft: unknown, base: unknown, path: Path, value: unkn
     if (value === "heat_pump" && pump === null)
       return [editOf(data, at(base, data) ?? { preset: null })];
     if (value !== "heat_pump" && pump !== null) return [editOf(data, null)];
+  }
+  // The server refuses a unit or a detail that belongs to another kind of reading.
+  const sensor = /^(measurement\/channels\/[^/]+)\/quantity$/.exec(text)?.[1];
+  if (sensor) {
+    const fitting = readings[String(value)];
+    if (!fitting) return [];
+    const { units, details } = fitting;
+    const unit = at(draft, `${sensor}/unit`);
+    return [
+      ...(units.includes(String(unit)) ? [] : [editOf(`${sensor}/unit`, units[0])]),
+      ...allDetails
+        .filter((key) => !details.includes(key) && at(draft, `${sensor}/${key}`) != null)
+        .map((key) => editOf(`${sensor}/${key}`, null)),
+    ];
   }
   return [];
 }

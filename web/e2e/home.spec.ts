@@ -1142,7 +1142,7 @@ test("MQTT gets everything, nothing or the chosen results", async ({ page }) => 
     return config.adapter.mqtt.solution_keys;
   };
   await results.getByRole("option", { name: /^Costs/ }).click();
-  await expect(results).toContainText("Nothing is sent until you choose something.");
+  await expect(results).toContainText("Nothing is sent for now.");
   expect(await save()).toEqual([]);
   await results
     .getByRole("option", { name: /Charge level/ })

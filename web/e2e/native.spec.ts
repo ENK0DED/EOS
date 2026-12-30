@@ -211,6 +211,24 @@ test("the server takes what the settings pages save together", async ({ page }) 
     const { presence, measurement } = await save();
     expect([presence?.provider ?? null, presence?.zones ?? {}]).toEqual([null, {}]);
     expect(measurement?.channels ?? {}).toEqual({});
+    // Somebody changes a battery while its removal is being saved: it stays with its connections.
+    await page.goto(base + "#/settings/battery");
+    await removeEntry(page, battery);
+    await page.route(
+      "**/v1/config/devices/batteries",
+      async (route) => {
+        const url = `http://127.0.0.1:${app.port}/v1/config/${battery}/min_soc_percentage`;
+        const headers = { "content-type": "application/json" };
+        expect((await fetch(url, { method: "PUT", headers, body: "22" })).status).toBe(200);
+        await route.fallback();
+      },
+      { times: 1 },
+    );
+    await saveButton(page).click();
+    await page.getByRole("button", { name: "Keep Battery 1" }).click();
+    const { devices } = await save();
+    expect(devices.batteries.battery1.min_soc_percentage).toBe(22);
+    expect(devices.inverters.inverter1.battery_id).toBe("battery1");
     expect(app.errors).toEqual([]);
   } finally {
     await app.stop();

@@ -393,6 +393,14 @@ function newKey(draft: unknown, path: Path, ending: string): string {
 const longestGap = (draft: unknown): number =>
   Math.max(600, 3 * Number(getAt(draft, ["ems", "interval"]) ?? 300));
 
+/** The description of a sensor for the current power. */
+export const powerChannel = (draft: unknown): Record<string, unknown> => ({
+  quantity: "power",
+  unit: "W",
+  integration_method: "hold",
+  max_gap_seconds: longestGap(draft),
+});
+
 /** What the readings under the key mean, where a setting needs it and nothing says so yet. */
 function meaningEdits(
   draft: unknown,
@@ -410,12 +418,7 @@ function meaningEdits(
       ? { quantity: "presence", unit: "1" }
       : unit === "Wh" || unit === "kWh"
         ? { quantity: "cumulative_energy", unit }
-        : {
-            quantity: "power",
-            unit: "W",
-            integration_method: "hold",
-            max_gap_seconds: longestGap(draft),
-          };
+        : powerChannel(draft);
   return [[[...channelsPath, key], channel]];
 }
 

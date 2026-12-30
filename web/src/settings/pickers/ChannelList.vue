@@ -6,16 +6,16 @@ import { HugeiconsIcon } from "@hugeicons/vue";
 import { Delete02Icon } from "@hugeicons/core-free-icons";
 import { Button } from "@/components/ui/button";
 import { useSetting, useSettings } from "../context";
-import { usesOf } from "../measurements";
+import { powerChannel, usesOf } from "../measurements";
 import { rowsOf } from "../rows";
-import { entryFor, type Path } from "../schema";
+import type { Path } from "../schema";
 import SettingsEntryForm from "../SettingsEntryForm.vue";
 import { usePickerWords } from "./words";
 
 const SettingRows = defineAsyncComponent(() => import("../SettingRows.vue"));
 const props = defineProps<{ path: Path }>();
 const { t } = useI18n();
-const { node, value, disabled, set } = useSetting(() => props.path);
+const { value, disabled, set } = useSetting(() => props.path);
 const { draft } = useSettings();
 const { channel, usedAt } = usePickerWords();
 const channels = computed(() => (value.value ?? {}) as Readonly<Record<string, unknown>>);
@@ -65,7 +65,7 @@ function remove(key: string) {
       class="pt-2"
       :entries="Object.keys(channels)"
       :disabled="disabled"
-      @add="(name) => set({ ...channels, [name]: entryFor(node, name) })"
+      @add="(name) => set({ ...channels, [name]: powerChannel(draft) })"
     />
   </details>
 </template>

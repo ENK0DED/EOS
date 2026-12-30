@@ -334,8 +334,8 @@ export const picker: Copy = {
     some: ["Only what I choose", "Nur meine Auswahl"],
     someHelp: ["Fewer sensors in the other program.", "Weniger Sensoren im anderen Programm."],
     nothing: [
-      "Nothing is sent until you choose something.",
-      "Es wird nichts gesendet, bis du etwas auswählst.",
+      "Nothing is sent for now. Wattwerk cannot remember an empty choice: after its next restart it sends everything again. If you want to send nothing for good, turn MQTT off.",
+      "Im Moment wird nichts gesendet. Eine leere Auswahl kann sich Wattwerk aber nicht merken: Nach dem nächsten Neustart sendet es wieder alles. Willst du dauerhaft nichts senden, schalte MQTT aus.",
     ],
     none: ["Nothing", "Nichts"],
     count: ["{n} chosen", "{n} ausgewählt"],

@@ -56,7 +56,7 @@ import { createHomeSource, provideHomeAssistant } from "./home";
 import { provideProfiles } from "./pickers/profiles";
 import { rootNode, type Path } from "./schema";
 import { containsSecret } from "./secrets";
-import { restored } from "./entries";
+import { removedEntries, restored } from "./entries";
 import { usePathLabel, useStepName } from "./labels";
 import { ownerOf } from "./measurements";
 import { areaSections, type ReadinessState } from "./readiness";
@@ -122,6 +122,11 @@ const pending = computed(() => [
   ...invalid.value.filter((field) => !open.value.some((write) => touches(field, write.path))),
 ]);
 
+/**
+ * The settings from before the first save without a removed entry, by its path. A save that ends
+ * halfway has let go of its connections already.
+ */
+const removedFrom = new Map<string, Config>();
 /** An edit that waits for a decision, because the server's value changed as well. */
 type Conflict = { path: Path; removal: boolean };
 const raised = shallowRef<Conflict[]>([]);
@@ -147,8 +152,13 @@ async function settle(conflict: Conflict, useServer: boolean) {
     draft.value = takeOver(draft.value, base.value, path);
     // An entry that stays also keeps its name and connections, which its removal took along.
     if (conflict.removal)
-      for (const [at, value] of restored(draft.value, base.value, path))
+      for (const [at, value] of restored(
+        draft.value,
+        removedFrom.get(pathText(path)) ?? base.value,
+        path,
+      ))
         draft.value = setAt(draft.value, at, value);
+    removedFrom.delete(pathText(path));
   } else beginSecrets(path);
   clearErrors(path);
   raised.value = raised.value.filter((item) => item !== conflict);
@@ -306,9 +316,12 @@ async function write(): Promise<Config | null> {
   if (!program) return null;
   if (edits.length === 0) return before;
   doubtSettings();
+  for (const entry of removedEntries(base.value, draft.value).map(pathText))
+    if (base.value && !removedFrom.has(entry)) removedFrom.set(entry, base.value);
   const { accepted, remaining, last, failed } = await read(program);
   accepted.forEach(secretTags.forget);
   if (last) loadDraft(last, remaining);
+  if (remaining.length === 0) removedFrom.clear();
   const reason = failed && refusal(failed.error);
   const uncertain = reason === "unanswered" || reason === "stale";
   const known = await readSettings(last || uncertain ? false : undefined);
@@ -347,6 +360,7 @@ function changedMeanwhile() {
 }
 function discard() {
   raised.value = [];
+  removedFrom.clear();
   secretTags.clear();
   jsonDrafts.discard();
   if (base.value) draft.value = structuredClone(base.value);
