@@ -120,5 +120,7 @@ export function useCatalog() {
     const key = Object.keys(catalog).find((path) => path.endsWith(`/${name}`));
     return (key && text(catalog[key]?.label)) ?? titleOf(name, undefined);
   };
-  return { text, labelOf, labelOfName, optionOf, language };
+  /** The name of a source, for a sentence that has only its id. */
+  const providerOf = (id: string): string => text(providers[id]?.label) ?? id;
+  return { text, labelOf, labelOfName, optionOf, providerOf, language };
 }

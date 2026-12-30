@@ -4,18 +4,32 @@ import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import type { Readiness } from "@/api";
 import { useCatalog } from "./catalog";
-import { areaSections, describeSentence } from "./readiness";
+import { useSettings } from "./context";
+import { pathText } from "./draft";
+import { areaSections, describeSentence, settingOf } from "./readiness";
+import { sectionOf } from "./sections";
 
 const props = defineProps<{
   readiness: Readiness;
   areas: readonly string[];
-  /** Name the settings section of each area and link to it. */
+  /** Name the page of each area, and link to it and to the settings. */
   linked?: boolean;
 }>();
 const { t } = useI18n();
-const { labelOfName } = useCatalog();
+const { labelOf, labelOfName, providerOf } = useCatalog();
+const { draft } = useSettings();
 const describe = (texts: readonly string[] | undefined) =>
-  (texts ?? []).map((text) => describeSentence(text, t, labelOfName));
+  (texts ?? []).map((text) => {
+    const path = settingOf(text, draft.value);
+    return {
+      text: describeSentence(text, t, { labelOf, labelOfName, providerOf }),
+      to: path && {
+        name: "settings",
+        params: { section: sectionOf(path) },
+        query: { path: pathText(path) },
+      },
+    };
+  });
 const entries = computed(() =>
   props.areas
     .map((area) => ({
@@ -37,8 +51,11 @@ const entries = computed(() =>
       >{{ t(`settings.section.${section}`) }}</RouterLink
     >
     <ul v-if="todo.length" class="callout grid gap-1">
-      <li v-for="text in todo" :key="text">{{ text }}</li>
+      <li v-for="{ text, to } in todo" :key="text">
+        <RouterLink v-if="linked && to" :to="to" class="underline">{{ text }}</RouterLink
+        ><template v-else>{{ text }}</template>
+      </li>
     </ul>
-    <p v-for="text in hints" :key="text" class="muted">{{ text }}</p>
+    <p v-for="{ text } in hints" :key="text" class="muted">{{ text }}</p>
   </div>
 </template>

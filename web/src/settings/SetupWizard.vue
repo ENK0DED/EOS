@@ -129,13 +129,7 @@ const outcome = computed(() => {
         :aria-current="number === index ? 'step' : undefined"
         :data-missing="missing.has(step.id) || undefined"
       >
-        <Button
-          variant="ghost"
-          size="pill"
-          class="gap-1.5 px-2"
-          :disabled="disabled"
-          @click="show(number)"
-        >
+        <Button variant="ghost" size="pill" :disabled="disabled" @click="show(number)">
           <span class="number">
             <HugeiconsIcon
               v-if="missing.has(step.id)"
@@ -280,6 +274,12 @@ const outcome = computed(() => {
   margin: 0;
   overflow-x: auto;
   scrollbar-width: none;
+}
+@media (min-width: 640px) {
+  .steps {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
 }
 .steps li {
   border-radius: 24px;

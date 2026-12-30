@@ -724,12 +724,12 @@ const settings: Copy = {
   },
   readiness: {
     addonAccess: [
-      "Wattwerk runs as an add-on and reaches Home Assistant by itself. Remove the address and the token in {path}.",
-      "Wattwerk läuft als Add-on und erreicht Home Assistant von selbst. Entferne Adresse und Token in {path}.",
+      "Wattwerk runs as an add-on and reaches Home Assistant by itself. Remove the address and the access token of Home Assistant.",
+      "Wattwerk läuft als Add-on und erreicht Home Assistant von selbst. Entferne Adresse und Zugangsschlüssel von Home Assistant.",
     ],
     access: [
-      "Enter the address of Home Assistant and a token in {path}.",
-      "Gib die Adresse von Home Assistant und ein Token in {path} an.",
+      "Enter the address of Home Assistant and an access token.",
+      "Gib die Adresse von Home Assistant und einen Zugangsschlüssel ein.",
     ],
     noLocation: ["Enter the location of your home.", "Gib den Standort deines Zuhauses ein."],
     defaultLocation: [
@@ -749,42 +749,42 @@ const settings: Copy = {
       "Wattwerk plant nur auf Anforderung. Wähle „Automatisch planen“ für regelmäßige Pläne.",
     ],
     noSolar: [
-      "Choose a solar forecast. Without solar panels, choose PVForecastImport and import a forecast of zeros.",
-      "Wähle eine Solarprognose. Ohne Solaranlage wählst du PVForecastImport und importierst eine Prognose mit Nullen.",
+      "Choose a solar forecast, or say that you have no solar panels.",
+      "Wähle eine Solarprognose oder gib an, dass du keine Solaranlage hast.",
     ],
     planes: [
-      "{provider} needs at least one solar panel surface.",
-      "{provider} braucht mindestens eine Modulfläche.",
+      "Add a side of the roof with panels. “{provider}” needs at least one.",
+      "Füge eine Dachseite mit Modulen hinzu. „{provider}“ braucht mindestens eine.",
     ],
     planePower: [
-      "{provider} needs at least one solar panel surface with a peak power.",
-      "{provider} braucht mindestens eine Modulfläche mit Spitzenleistung.",
+      "Enter the power of your panels for at least one side of the roof.",
+      "Trag für mindestens eine Dachseite die Leistung deiner Module ein.",
     ],
     planeFields: [
-      "Missing in panel surface {number}: {labels}.",
-      "Bei Modulfläche {number} fehlt: {labels}.",
+      "Still missing for roof side {number}: {labels}.",
+      "Bei Dachseite {number} fehlt noch: {labels}.",
     ],
     adaptiveKey: [
-      "The learning solar forecast needs a measurement: one for the whole system, or one for each panel surface.",
-      "Die lernende Solarprognose braucht eine Messung: eine für die ganze Anlage oder eine je Modulfläche.",
+      "The learning solar forecast needs a measurement: one for the whole system, or one for each side of the roof.",
+      "Die lernende Solarprognose braucht eine Messung: eine für die ganze Anlage oder eine je Dachseite.",
     ],
     adaptiveDistinct: [
-      "Each panel surface and the whole system need a measurement of their own. At least two use the same one.",
-      "Jede Modulfläche und die ganze Anlage brauchen eine eigene Messung. Mindestens zwei nutzen dieselbe.",
+      "Each side of the roof and the whole system need a sensor of their own. At least two use the same one.",
+      "Jede Dachseite und die ganze Anlage brauchen einen eigenen Sensor. Mindestens zwei nutzen denselben.",
     ],
     pvnode: [
-      "PVForecastPVNode needs a site ID, or a panel surface with peak power, tilt and orientation.",
-      "PVForecastPVNode braucht eine Anlagen-ID oder eine Modulfläche mit Spitzenleistung, Neigung und Ausrichtung.",
+      "PVNode needs the ID of your system there, or a side of the roof with power, tilt and direction.",
+      "PVNode braucht die ID deiner Anlage dort oder eine Dachseite mit Leistung, Neigung und Richtung.",
     ],
     noWeather: ["Choose a weather forecast.", "Wähle eine Wetterprognose."],
-    noPrice: ["Choose a source for the grid price.", "Wähle eine Quelle für den Strompreis."],
+    noPrice: ["Say how you pay for electricity.", "Gib an, wie du deinen Strom bezahlst."],
     noFee: [
-      "ElecFeeFixed is chosen, but no fee is entered.",
-      "ElecFeeFixed ist gewählt, aber es ist kein Entgelt eingetragen.",
+      "Enter your fees and taxes for electricity, or choose no fees.",
+      "Trag deine Netzentgelte und Steuern ein oder wähle keine Entgelte.",
     ],
     noTariff: [
-      "Without a feed-in tariff, Wattwerk plans as if exported energy earns nothing. Choose one if you are paid for it.",
-      "Ohne Einspeisetarif plant Wattwerk so, als brächte eingespeister Strom nichts ein. Wähle einen, wenn du dafür Geld bekommst.",
+      "Without a feed-in payment, Wattwerk plans as if exported energy earns nothing. Choose one if you are paid for it.",
+      "Ohne Einspeisevergütung plant Wattwerk so, als brächte eingespeister Strom nichts ein. Trag sie ein, wenn du dafür Geld bekommst.",
     ],
     noLoad: [
       "Choose a forecast for your consumption.",
@@ -823,18 +823,15 @@ const settings: Copy = {
       "Für Ladestände ist keine Quelle bekannt. Binde ein System an, außer dein eigenes schickt die Messwerte an Wattwerk.",
     ],
     noEntity: [
-      "Choose the Home Assistant entity for the charge level of {device} ({key}).",
-      "Gib die Home-Assistant-Entität für den Ladestand von {device} an ({key}).",
+      "Choose the sensor for the charge level of {device}.",
+      "Wähle den Sensor für den Ladestand von {device}.",
     ],
     noInstructions: [
-      "No entities are set for the instructions. Your automations in Home Assistant get nothing to act on.",
-      "Für die Anweisungen sind keine Entitäten angegeben. Deine Automationen in Home Assistant bekommen nichts, worauf sie reagieren können.",
+      "The plan does not reach Home Assistant yet. Choose where it is written, so that your automations can use it.",
+      "Der Plan kommt noch nicht in Home Assistant an. Wähle, wohin er geschrieben wird, damit deine Automatisierungen ihn nutzen können.",
     ],
-    notSet: ["{label} is missing ({path}).", "{label} fehlt ({path})."],
-    example: [
-      "{label} still has the example value ({path}).",
-      "{label} hat noch den Beispielwert ({path}).",
-    ],
+    notSet: ["Still missing: {label}.", "Es fehlt noch: {label}."],
+    example: ["“{label}” still has the example value.", "„{label}“ hat noch den Beispielwert."],
   },
   problem: {
     required: ["Enter a value.", "Gib einen Wert ein."],

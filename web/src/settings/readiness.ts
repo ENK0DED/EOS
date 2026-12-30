@@ -1,5 +1,7 @@
 /** Put the sentences of `GET /v1/config/readiness` into the words and language of the pages. */
 import type { Readiness } from "@/api";
+import { getAt } from "./draft";
+import type { Path } from "./schema";
 import type { SectionId } from "./sections";
 
 /**
@@ -92,25 +94,77 @@ export function parseSentence(text: string) {
   return null;
 }
 
+const places: Partial<Record<SentenceKey, string>> = {
+  noLocation: "general/latitude",
+  defaultLocation: "general/latitude",
+  noTimezone: "general/timezone_override",
+  horizon: "prediction/hours",
+  disabled: "ems/mode",
+  noSolar: "pvforecast/provider",
+  planes: "pvforecast/planes",
+  planePower: "pvforecast/planes",
+  adaptiveKey: "pvforecast/adaptive/total_measurement_key",
+  adaptiveDistinct: "pvforecast/adaptive/total_measurement_key",
+  pvnode: "pvforecast/pvnode/site_id",
+  noWeather: "weather/provider",
+  noPrice: "elecprice/provider",
+  noFee: "elecfee/elecfeefixed/consumption_amt_kwh",
+  noTariff: "feedintariff/provider",
+  noLoad: "load/provider",
+  noDevices: "devices/batteries",
+  noInverter: "devices/inverters",
+  noBatteryInverter: "devices/inverters",
+  manyInverters: "devices/inverters",
+  noAdapter: "adapter/provider",
+  noAdapterFor: "adapter/provider",
+  noEntity: "adapter/homeassistant/device_measurement_entity_ids",
+  noInstructions: "adapter/homeassistant/device_instruction_entity_ids",
+};
+
+/**
+ * The setting that a sentence asks for, null for a sentence this page does not know.
+ *
+ * @param config - Tells which kind of device a name belongs to.
+ */
+export function settingOf(text: string, config: unknown): Path | null {
+  const found = parseSentence(text);
+  if (!found) return null;
+  const { path, other, index, fields, device, inverter } = found.parts;
+  if (found.key === "planeFields") return ["pvforecast", "planes", index!, fields!.split(", ")[0]!];
+  const name = device ?? inverter;
+  const kind = Object.entries((getAt(config, ["devices"]) ?? {}) as object).find(
+    ([, entries]) => name !== undefined && getAt(entries, [name]) !== undefined,
+  )?.[0];
+  if (found.key === "deviceSize")
+    return kind ? ["devices", kind, name!, "profile_adjustment", other!] : ["devices"];
+  if (found.key === "unknownBattery") return ["devices", "inverters", name!, "battery_id"];
+  if (found.key === "access" || found.key === "addonAccess") return [...path!.split("."), "token"];
+  return (places[found.key] ?? path?.replaceAll(".", "/"))?.split("/") ?? null;
+}
+
 /**
  * A sentence in the language of the page. An unknown one is shown as sent.
  *
  * @param t - Translation by message key.
- * @param labelOf - The label of a setting by its name.
+ * @param names - The label of a setting by its path or name, and of a source.
  */
 export function describeSentence(
   text: string,
   t: (key: string, parts: Record<string, string | number>) => string,
-  labelOf: (name: string) => string,
+  names: {
+    labelOf: (path: Path) => string;
+    labelOfName: (name: string) => string;
+    providerOf: (id: string) => string;
+  },
 ): string {
   const found = parseSentence(text);
   if (!found) return text;
-  const { path, field, fields, index, ...parts } = found.parts;
+  const { path, field, fields, index, provider, ...parts } = found.parts;
   return t(`settings.readiness.${found.key}`, {
     ...parts,
-    path: path ?? "",
-    label: labelOf(field ?? path?.split(".").at(-1) ?? ""),
-    labels: (fields ?? "").split(", ").map(labelOf).join(", "),
+    provider: provider ? names.providerOf(provider) : "",
+    label: field ? names.labelOfName(field) : path ? names.labelOf(path.split(".")) : "",
+    labels: (fields ?? "").split(", ").map(names.labelOfName).join(", "),
     number: Number(index ?? 0) + 1,
   });
 }
