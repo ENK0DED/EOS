@@ -147,19 +147,19 @@
   },
   "elecprice/elecpricefixed/elecprice_marketprice_amt_kwh/windows": {
     "label": {
-      "en": "Periods of the price",
-      "de": "Zeiträume für den Preis"
+      "en": "Price per kilowatt-hour",
+      "de": "Preis pro Kilowattstunde"
     },
     "help": {
-      "en": "Which value applies at which time of day. One period from 00:00 to 00:00 covers the whole day.",
-      "de": "Welcher Wert zu welcher Uhrzeit gilt. Ein Zeitraum von 00:00 bis 00:00 deckt den ganzen Tag ab."
+      "en": "What you pay for a kilowatt-hour from the grid, with taxes and fees. One price for the whole day, or several by time of day.",
+      "de": "Was du für eine Kilowattstunde aus dem Netz zahlst, mit Steuern und Gebühren. Ein Preis für den ganzen Tag oder mehrere nach Uhrzeit."
     },
     "level": "basic",
-    "input": "timewindows",
+    "input": "tariff",
     "default": null,
     "pitfall": {
-      "en": "Times without a period count as free electricity. Make sure that the periods cover the whole day.",
-      "de": "Zeiten ohne Zeitraum gelten als kostenloser Strom. Achte darauf, dass die Zeiträume den ganzen Tag abdecken."
+      "en": "If it depends on the time: times without a period count as free electricity. Make sure that the periods cover the whole day.",
+      "de": "Wenn es von der Uhrzeit abhängt: Zeiten ohne Zeitraum gelten als kostenloser Strom. Achte darauf, dass die Zeiträume den ganzen Tag abdecken."
     },
     "needed": true
   },

@@ -1,0 +1,144 @@
+import { describe, expect, it } from "vitest";
+import fresh from "./fixtures/config-default.json";
+import { getAt, setAt } from "./draft";
+import {
+  allDay,
+  allDayValue,
+  billOf,
+  contractEdits,
+  contractOf,
+  countsFeesTwice,
+  feedInEdits,
+  feedInOf,
+  followUps,
+  hoursWithoutPanels,
+  sourceEdits,
+  sourcesOf,
+  valuesOfDay,
+  withoutPanels,
+  withPanels,
+  type Edit,
+} from "./sources";
+
+const apply = (config: unknown, edits: readonly Edit[]) =>
+  edits.reduce((draft, [path, value]) => setAt(draft, path, value), config);
+const at = (config: unknown, path: string) => getAt(config, path.split("/"));
+const set = (config: unknown, path: string, value: unknown) =>
+  setAt(config, path.split("/"), value);
+const importJson = "pvforecast/pvforecastimport/import_json";
+
+describe("the sources of an area", () => {
+  it("are those of the server, the one that fits first, also when the catalog does not know one", () => {
+    const newer = set(fresh, "load/providers", ["LoadFuture", "LoadAkkudoktor"]);
+    expect(sourcesOf(newer, "load").map(({ id, recommended }) => [id, recommended])).toEqual([
+      ["LoadAkkudoktor", true],
+      ["LoadFuture", false],
+    ]);
+    const stored = set(newer, "load/provider", "LoadVrm");
+    expect(sourcesOf(stored, "load").map(({ id }) => id)).toContain("LoadVrm");
+    const older = set(fresh, "load/providers", undefined);
+    const metered = set(older, "measurement/load_emr_keys", ["load"]);
+    expect(sourcesOf(metered, "load")[0]!.id).toBe("LoadAkkudoktorAdjusted");
+  });
+});
+
+describe("a home without solar panels", () => {
+  const none = apply(fresh, withoutPanels(fresh, fresh));
+  it("has a forecast of zeros for all hours, which is recognised again", () => {
+    expect(at(none, "pvforecast/provider")).toBe("PVForecastImport");
+    expect(hoursWithoutPanels(none)).toBe(at(fresh, "prediction/hours"));
+    expect(hoursWithoutPanels(set(none, importJson, '{"pvforecast_ac_power":[0,120]}'))).toBe(null);
+    expect(hoursWithoutPanels(set(none, importJson, "{"))).toBe(null);
+    expect(withoutPanels(none, fresh)).toEqual([]);
+  });
+
+  it("follows the length of the forecast and returns to the stored text", () => {
+    const path = ["prediction", "hours"];
+    const longer = apply(set(none, "prediction/hours", 72), followUps(none, none, path, 72));
+    expect(hoursWithoutPanels(longer)).toBe(72);
+    const hours = at(none, "prediction/hours");
+    const back = apply(
+      set(longer, "prediction/hours", hours),
+      followUps(longer, none, path, hours),
+    );
+    expect(back).toEqual(none);
+    expect(followUps(none, none, path, null)).toEqual([]);
+    expect(followUps(fresh, fresh, path, 72)).toEqual([]);
+  });
+
+  it("gets the earlier source back, or chooses one", () => {
+    const own = set(set(fresh, "pvforecast/provider", "PVForecastImport"), importJson, "{}");
+    const switched = apply(own, withoutPanels(own, own));
+    expect(apply(switched, withPanels(switched, own))).toEqual(own);
+    expect(at(apply(none, withPanels(none, none)), "pvforecast/provider")).toBe(null);
+  });
+});
+
+describe("the electricity contract", () => {
+  const fee = (name: string, value: number, config: unknown) =>
+    set(config, `elecfee/elecfeefixed/${name}/windows`, allDay(value, []));
+
+  it("sets the source and the fees, and brings the stored ones back", () => {
+    const smard = apply(fresh, [
+      [["elecprice", "provider"], "ElecPriceSMARD"],
+      [["elecfee", "provider"], "ElecFeeFixed"],
+    ]);
+    const tibber = apply(smard, contractEdits(smard, smard, "tibber"));
+    expect(contractOf(tibber)).toBe("tibber");
+    expect(at(tibber, "elecfee/provider")).toBe(null);
+    const chosen = apply(fresh, contractEdits(fresh, fresh, "dynamic", "other"));
+    expect(at(chosen, "elecprice/provider")).toBe("ElecPriceEnergyCharts");
+    expect(at(chosen, "elecfee/provider")).toBe("ElecFeeFixed");
+    expect(apply(tibber, sourceEdits(tibber, smard, "elecprice", "ElecPriceSMARD"))).toEqual(smard);
+  });
+
+  it("warns of fees on top of a price with fees, but keeps deductions from the feed-in", () => {
+    const base = apply(fresh, [
+      [["elecprice", "provider"], "ElecPriceResidualLoad"],
+      [["elecfee", "provider"], "ElecFeeFixed"],
+    ]);
+    const deducted = fee("feedin_amt_kwh", 0.01, base);
+    const fixed = apply(deducted, contractEdits(deducted, deducted, "fixed"));
+    expect(at(fixed, "elecfee/provider")).toBe("ElecFeeFixed");
+    expect(countsFeesTwice(fixed)).toBe(false);
+    expect(countsFeesTwice(fee("consumption_percent_amt", 19, fixed))).toBe(true);
+    expect(countsFeesTwice(fee("consumption_percent_amt", 19, base))).toBe(false);
+  });
+
+  it("sells at exchange prices or for a fixed payment", () => {
+    const sold = apply(fresh, feedInEdits(fresh, fresh, "exchange"));
+    expect(at(sold, "feedintariff/direct_marketing_enabled")).toBe(true);
+    expect(feedInOf(sold)).toBe("exchange");
+    expect(apply(sold, feedInEdits(sold, fresh, "none"))).toEqual(fresh);
+    const fixed = apply(sold, feedInEdits(sold, fresh, "fixed"));
+    expect(at(fixed, "feedintariff/direct_marketing_enabled")).toBe(false);
+  });
+
+  it("adds fees before the tax, as the server does", () => {
+    const night = [
+      { start_time: "22:00", end_time: "06:00", value: 0.1 },
+      { start_time: "00:00", end_time: "00:00", value: 0.2 },
+    ];
+    const fees = fee("consumption_percent_amt", 19, fresh);
+    const bill = billOf(set(fees, "elecfee/elecfeefixed/consumption_amt_kwh/windows", night), 0.1)!;
+    expect(bill.fee).toEqual([0.1, 0.2]);
+    expect(bill.total[0]).toBeCloseTo(0.238);
+    expect(bill.total[1]).toBeCloseTo(0.357);
+  });
+});
+
+describe("a price for the whole day", () => {
+  it("is told apart from prices by time and keeps the fields of a stored window", () => {
+    expect(allDayValue([])).toBe(null);
+    expect(allDayValue([{ start_time: "00:00:00.000000", duration: "1 day", value: 0.3 }])).toBe(
+      0.3,
+    );
+    expect(allDayValue([{ start_time: "00:00", end_time: "06:00", value: 0.3 }])).toBe(undefined);
+    expect(allDayValue([{ start_time: "00:00", end_time: "00:00", month: 5, value: 0.3 }])).toBe(
+      undefined,
+    );
+    const stored = [{ start_time: "00:00", end_time: "00:00", locale: "de", value: 0.3 }];
+    expect(allDay(0.32, stored)).toEqual([{ ...stored[0], value: 0.32 }]);
+    expect(valuesOfDay([{ start_time: "00:00", end_time: "12:00", day_of_week: 1 }])).toBe(null);
+  });
+});

@@ -65,7 +65,8 @@ export function groupsOf(rows: readonly Row[], level: Level): { path: Path; rows
 /** Whether the setting is needed, has no value, and nothing fills it in. */
 export const isMissing = (row: Pick<Row, "path" | "entry">, draft: unknown): boolean => {
   const value = getAt(draft, row.path);
-  return row.entry.needed === true && (value === null || value === undefined || value === "");
+  const empty = value === null || value === undefined || value === "";
+  return row.entry.needed === true && (empty || (Array.isArray(value) && value.length === 0));
 };
 
 /** The settings inside the present entries of a row: of its devices, time windows or groups. */

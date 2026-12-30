@@ -100,6 +100,6 @@ describe("parts of a step", () => {
       pvforecast: { provider: "PVForecastImport", planes: list },
     });
     expect(parts("solar", planes([]), planes([{}]))).toContain("pvforecast/planes");
-    expect(parts("solar", planes([]))).toEqual(["pvforecast"]);
+    expect(parts("solar", planes([]))).toEqual(["pvforecast/provider", "pvforecast"]);
   });
 });

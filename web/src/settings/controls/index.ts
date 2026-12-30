@@ -9,14 +9,18 @@ import ListControl from "./ListControl.vue";
 import MapControl from "./MapControl.vue";
 import NumberControl from "./NumberControl.vue";
 import ObjectControl from "./ObjectControl.vue";
+import PeakPowerControl from "./PeakPowerControl.vue";
 import SecretControl from "./SecretControl.vue";
+import TariffControl from "./TariffControl.vue";
 import TextControl from "./TextControl.vue";
 import WeatherFallbacks from "../WeatherFallbacks.vue";
 
 /** Controls by the first word of `input` in the catalog. They take the setting's path only. */
 const special: Readonly<Record<string, Component>> = {
+  peakpower: PeakPowerControl,
   ranking: WeatherFallbacks,
   secret: SecretControl,
+  tariff: TariffControl,
 };
 
 /**

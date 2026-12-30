@@ -3,7 +3,7 @@ import { Array as Arr } from "effect";
 import type { Config } from "@/api";
 import { deepEqual, getAt } from "./draft";
 import type { ReadinessState } from "./readiness";
-import type { Block } from "./sections";
+import { panels, type Block } from "./sections";
 import { usesPlanes, type Path } from "./schema";
 
 /** The forecasts without which a planning run fails. A missing feed-in tariff counts as 0. */
@@ -21,7 +21,7 @@ export const steps: readonly { id: SetupStep; area: string; blocks: readonly Blo
   {
     id: "solar",
     area: "pv",
-    blocks: [provider("pvforecast"), { kind: "planes", path: ["pvforecast", "planes"] }],
+    blocks: [panels, provider("pvforecast"), { kind: "planes", path: ["pvforecast", "planes"] }],
   },
   { id: "weather", area: "weather", blocks: [provider("weather")] },
   { id: "load", area: "load", blocks: [provider("load")] },

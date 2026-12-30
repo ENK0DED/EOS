@@ -50,7 +50,7 @@ const props = withDefaults(
 const emit = defineEmits<{ update: [path: Path, value: unknown]; recheck: [] }>();
 const { t } = useI18n();
 const { labelOf } = useCatalog();
-const pathLabel = usePathLabel();
+const pathLabel = usePathLabel(() => props.draft);
 
 const answer = computed(() => (typeof props.readiness === "object" ? props.readiness : null));
 const gaps = computed(() => (answer.value ? [] : setupGaps(props.config)));

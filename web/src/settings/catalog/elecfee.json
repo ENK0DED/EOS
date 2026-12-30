@@ -86,19 +86,19 @@
   },
   "elecfee/elecfeefixed/consumption_amt_kwh/windows": {
     "label": {
-      "en": "Periods of the surcharge",
-      "de": "Zeiträume für den Aufschlag"
+      "en": "Surcharge per kilowatt-hour",
+      "de": "Aufschlag pro Kilowattstunde"
     },
     "help": {
-      "en": "Which value applies at which time of day. One period from 00:00 to 00:00 covers the whole day.",
-      "de": "Welcher Wert zu welcher Uhrzeit gilt. Ein Zeitraum von 00:00 bis 00:00 deckt den ganzen Tag ab."
+      "en": "Everything that comes on top of the exchange price for each kilowatt-hour, without VAT. One value for the whole day, or several by time of day.",
+      "de": "Alles, was je Kilowattstunde auf den Börsenpreis dazukommt, ohne Mehrwertsteuer. Ein Wert für den ganzen Tag oder mehrere nach Uhrzeit."
     },
     "level": "basic",
-    "input": "timewindows",
+    "input": "tariff",
     "default": null,
     "pitfall": {
-      "en": "Times without a period get no surcharge. Make sure that the periods cover the whole day.",
-      "de": "Zeiten ohne Zeitraum bekommen keinen Aufschlag. Achte darauf, dass die Zeiträume den ganzen Tag abdecken."
+      "en": "If it depends on the time: times without a period get no surcharge. Make sure that the periods cover the whole day.",
+      "de": "Wenn es von der Uhrzeit abhängt: Zeiten ohne Zeitraum bekommen keinen Aufschlag. Achte darauf, dass die Zeiträume den ganzen Tag abdecken."
     },
     "needed": true
   },
@@ -473,19 +473,19 @@
   },
   "elecfee/elecfeefixed/consumption_percent_amt/windows": {
     "label": {
-      "en": "Periods of the percentage surcharge",
-      "de": "Zeiträume für den prozentualen Aufschlag"
+      "en": "Percentage surcharge, such as VAT",
+      "de": "Prozentualer Aufschlag, etwa Mehrwertsteuer"
     },
     "help": {
-      "en": "Which value applies at which time of day. One period from 00:00 to 00:00 covers the whole day.",
-      "de": "Welcher Wert zu welcher Uhrzeit gilt. Ein Zeitraum von 00:00 bis 00:00 deckt den ganzen Tag ab."
+      "en": "A percentage on the exchange price and the surcharge. In Germany the VAT is 19 %.",
+      "de": "Ein Prozentwert auf Börsenpreis und Aufschlag. In Deutschland sind es 19 % Mehrwertsteuer."
     },
     "level": "basic",
-    "input": "timewindows",
+    "input": "tariff",
     "default": null,
     "pitfall": {
-      "en": "Times without a period get no VAT. Make sure that the periods cover the whole day.",
-      "de": "Zeiten ohne Zeitraum bekommen keine Mehrwertsteuer. Achte darauf, dass die Zeiträume den ganzen Tag abdecken."
+      "en": "If it depends on the time: times without a period get no VAT. Make sure that the periods cover the whole day.",
+      "de": "Wenn es von der Uhrzeit abhängt: Zeiten ohne Zeitraum bekommen keine Mehrwertsteuer. Achte darauf, dass die Zeiträume den ganzen Tag abdecken."
     }
   },
   "elecfee/elecfeefixed/consumption_percent_amt/windows/*": {
@@ -863,19 +863,19 @@
   },
   "elecfee/elecfeefixed/feedin_amt_kwh/windows": {
     "label": {
-      "en": "Periods of the deduction",
-      "de": "Zeiträume für den Abzug"
+      "en": "Deduction per kilowatt-hour fed in",
+      "de": "Abzug pro eingespeister Kilowattstunde"
     },
     "help": {
-      "en": "Which value applies at which time of day. One period from 00:00 to 00:00 covers the whole day.",
-      "de": "Welcher Wert zu welcher Uhrzeit gilt. Ein Zeitraum von 00:00 bis 00:00 deckt den ganzen Tag ab."
+      "en": "What is taken off the payment for each kilowatt-hour you feed in. Most homes leave it empty.",
+      "de": "Was dir je eingespeister Kilowattstunde von der Vergütung abgezogen wird. Die meisten Haushalte lassen es leer."
     },
     "level": "basic",
-    "input": "timewindows",
+    "input": "tariff",
     "default": null,
     "pitfall": {
-      "en": "Times without a period have no deduction.",
-      "de": "Zeiten ohne Zeitraum haben keinen Abzug."
+      "en": "If it depends on the time: times without a period have no deduction.",
+      "de": "Wenn es von der Uhrzeit abhängt: Zeiten ohne Zeitraum haben keinen Abzug."
     }
   },
   "elecfee/elecfeefixed/feedin_amt_kwh/windows/*": {
@@ -1249,19 +1249,19 @@
   },
   "elecfee/elecfeefixed/feedin_percent_amt/windows": {
     "label": {
-      "en": "Periods of the percentage deduction",
-      "de": "Zeiträume für den prozentualen Abzug"
+      "en": "Percentage deduction for feeding in",
+      "de": "Prozentualer Abzug bei Einspeisung"
     },
     "help": {
-      "en": "Which value applies at which time of day. One period from 00:00 to 00:00 covers the whole day.",
-      "de": "Welcher Wert zu welcher Uhrzeit gilt. Ein Zeitraum von 00:00 bis 00:00 deckt den ganzen Tag ab."
+      "en": "The share that is taken off the payment for what you feed in. Most homes leave it empty.",
+      "de": "Welcher Anteil dir von der Vergütung für eingespeisten Strom abgezogen wird. Die meisten Haushalte lassen es leer."
     },
     "level": "basic",
-    "input": "timewindows",
+    "input": "tariff",
     "default": null,
     "pitfall": {
-      "en": "Times without a period have no deduction.",
-      "de": "Zeiten ohne Zeitraum haben keinen Abzug."
+      "en": "If it depends on the time: times without a period have no deduction.",
+      "de": "Wenn es von der Uhrzeit abhängt: Zeiten ohne Zeitraum haben keinen Abzug."
     }
   },
   "elecfee/elecfeefixed/feedin_percent_amt/windows/*": {

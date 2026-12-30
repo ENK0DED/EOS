@@ -52,9 +52,10 @@ export type SectionId =
  * - `provider`: the choice of a source and the settings of the chosen one
  * - `entries`: devices, rooms or areas by name
  * - `planes`: the sides of the roof
+ * - `panels`: whether there are solar panels at all, which decides about the source
  */
 export interface Block {
-  kind: "settings" | "provider" | "entries" | "planes";
+  kind: "settings" | "provider" | "entries" | "planes" | "panels";
   path: Path;
 }
 
@@ -67,6 +68,7 @@ export interface Section {
 const settings = (path: string): Block => ({ kind: "settings", path: path.split("/") });
 const provider = (path: string): Block => ({ kind: "provider", path: [path] });
 const entries = (path: string): Block => ({ kind: "entries", path: path.split("/") });
+export const panels: Block = { kind: "panels", path: ["pvforecast", "provider"] };
 
 /** The pages by the question they answer. */
 export const sectionGroups: readonly {
@@ -81,7 +83,11 @@ export const sectionGroups: readonly {
       {
         id: "solar",
         icon: SolarPanel01Icon,
-        blocks: [{ kind: "planes", path: ["pvforecast", "planes"] }, provider("pvforecast")],
+        blocks: [
+          panels,
+          { kind: "planes", path: ["pvforecast", "planes"] },
+          provider("pvforecast"),
+        ],
       },
       {
         id: "battery",

@@ -108,7 +108,7 @@ const open = computed<Change[]>(() =>
 const jsonDrafts = createJsonDrafts();
 const invalid = computed(jsonDrafts.entries);
 const secretTags = createSecretTags((path) => read(api.configValue(path)));
-const pathLabel = usePathLabel();
+const pathLabel = usePathLabel(() => draft.value);
 const pending = computed(() => [
   ...open.value,
   ...invalid.value.filter((field) => !open.value.some((write) => touches(field, write.path))),

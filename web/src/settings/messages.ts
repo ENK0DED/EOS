@@ -3,6 +3,7 @@
 import { pick, type Copy, type Pair } from "./copy";
 import { page } from "./pagemessages";
 import type { SectionId } from "./sections";
+import { source } from "./sourcemessages";
 
 const section: Record<SectionId, Pair> = {
   setup: ["Set-up", "Einrichtung"],
@@ -306,6 +307,7 @@ const settings: Copy = {
     "Richte dein Zuhause ein und wie Wattwerk dafür plant.",
   ],
   page,
+  source,
   sections: ["Settings sections", "Bereiche der Einstellungen"],
   section,
   sectionHint,
@@ -629,10 +631,6 @@ const settings: Copy = {
     "This provider needs no further settings.",
     "Dieser Anbieter braucht keine weiteren Angaben.",
   ],
-  planesUnused: [
-    "The selected provider does not use panel data.",
-    "Der gewählte Anbieter nutzt keine Moduldaten.",
-  ],
   unset: ["Not set", "Nicht gesetzt"],
   none: ["None", "Keine"],
   unused: ["Not used", "Nicht genutzt"],
@@ -748,8 +746,8 @@ const settings: Copy = {
       "Wattwerk plant nur auf Anforderung. Wähle „Automatisch planen“ für regelmäßige Pläne.",
     ],
     noSolar: [
-      "Choose a solar forecast. Without solar panels, choose PVForecastImport and import a forecast of zeros.",
-      "Wähle eine Solarprognose. Ohne Solaranlage wählst du PVForecastImport und importierst eine Prognose mit Nullen.",
+      "Choose a solar forecast, or say that you have no solar panels.",
+      "Wähle eine Solarprognose oder gib an, dass du keine Solaranlage hast.",
     ],
     planes: [
       "{provider} needs at least one solar panel surface.",

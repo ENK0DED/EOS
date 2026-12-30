@@ -1,0 +1,85 @@
+<script setup lang="ts">
+/** Whether the home has solar panels. Without them, Wattwerk plans with a forecast of zeros. */
+import { computed, shallowRef } from "vue";
+import { useI18n } from "vue-i18n";
+import { Button } from "@/components/ui/button";
+import AnswerCards from "./AnswerCards.vue";
+import { useSettings } from "./context";
+import { getAt } from "./draft";
+import {
+  forecastHours,
+  hasNoPanels,
+  hasOwnForecast,
+  hoursWithoutPanels,
+  withoutPanels,
+  withPanels,
+  type Edit,
+} from "./sources";
+
+const { t } = useI18n();
+const { draft, base, disabled, update } = useSettings();
+const none = computed(() => hasNoPanels(draft.value));
+/** Says yes before a source is chosen. */
+const yes = shallowRef(false);
+const answer = computed(() => {
+  if (none.value) return "no";
+  return yes.value || getAt(draft.value, ["pvforecast", "provider"]) ? "yes" : null;
+});
+const hours = computed(() => forecastHours(draft.value));
+const covered = computed(() => hoursWithoutPanels(draft.value) ?? 0);
+const sides = computed(() => {
+  const planes = getAt(draft.value, ["pvforecast", "planes"]);
+  return Array.isArray(planes) ? planes.length : 0;
+});
+const apply = (edits: readonly Edit[]) => edits.forEach(([path, value]) => update(path, value));
+const zeros = () => apply(withoutPanels(draft.value, base.value));
+function choose(next: string) {
+  yes.value = next === "yes";
+  if (next === "no") zeros();
+  else if (none.value) apply(withPanels(draft.value, base.value));
+}
+const answers = computed(() =>
+  ["yes", "no"].map((name) => ({
+    value: name,
+    label: t(`settings.source.panels.${name}`),
+    help: t(`settings.source.panels.${name}Help`),
+  })),
+);
+</script>
+<template>
+  <AnswerCards
+    :question="t('settings.source.panels.title')"
+    :answers="answers"
+    :value="answer"
+    :disabled="disabled"
+    @choose="choose"
+  />
+  <template v-if="none">
+    <div v-if="covered < hours" class="callout short" role="alert">
+      <p>{{ t("settings.source.panels.short", { n: covered, hours }) }}</p>
+      <Button variant="outline" size="sm" :disabled="disabled" @click="zeros">{{
+        t("settings.source.panels.extend", { hours })
+      }}</Button>
+    </div>
+    <p v-else class="muted">{{ t("settings.source.panels.done", { n: covered }) }}</p>
+    <p v-if="sides" class="hint">
+      {{ t("settings.source.panels.sidesStay", { n: sides }, sides) }}
+    </p>
+    <p class="hint">
+      {{
+        t("settings.source.panels.feedIn", {
+          page: t("settings.section.prices"),
+          answer: t("settings.source.feedIn.none"),
+        })
+      }}
+    </p>
+  </template>
+  <p v-else-if="hasOwnForecast(draft)" class="hint">{{ t("settings.source.panels.replaces") }}</p>
+</template>
+<style scoped>
+.short {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}
+</style>

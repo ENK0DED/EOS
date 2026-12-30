@@ -3,6 +3,7 @@ import { computed, inject, provide, type InjectionKey, type Ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { advice, defaultOf, entryAt, useCatalog } from "./catalog";
 import type { createJsonDrafts } from "./editor";
+import { followUps } from "./sources";
 import { deepEqual, getAt, pathText, touches } from "./draft";
 import { isMissing } from "./rows";
 import { check, kindOf, nodeAt, problemsOf, resolve, schema, type Path } from "./schema";
@@ -22,7 +23,16 @@ export interface SettingsContext {
   update: (path: Path, value: unknown) => void;
 }
 const contextKey: InjectionKey<SettingsContext> = Symbol("settings");
-export const provideSettings = (context: SettingsContext) => provide(contextKey, context);
+/** Share the settings. Edits that belong to another one are made together with it. */
+export const provideSettings = (context: SettingsContext) =>
+  provide(contextKey, {
+    ...context,
+    update(path, value) {
+      const further = followUps(context.draft.value, context.base.value, path, value);
+      context.update(path, value);
+      for (const [also, next] of further) context.update(also, next);
+    },
+  });
 export function useSettings(): SettingsContext {
   const context = inject(contextKey, null);
   if (!context) throw new Error("A setting needs a settings page around it.");
