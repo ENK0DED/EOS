@@ -65,9 +65,10 @@ describe("the sample home", () => {
       api.run({}, "id"),
       api.readiness(),
       api.homeLocation(),
+      api.homeAssistantHome(),
       api.predictionOverview(),
       api.failureReports().pipe(Effect.flatMap(([newest]) => api.failureReport(newest!.report_id))),
     ]);
-    await expect(Effect.runPromise(read)).resolves.toHaveLength(16);
+    await expect(Effect.runPromise(read)).resolves.toHaveLength(17);
   });
 });

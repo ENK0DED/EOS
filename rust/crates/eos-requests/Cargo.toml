@@ -23,6 +23,8 @@ base64.workspace = true
 regex.workspace = true
 # TLS for https: the connection code of the port over a rustls stream.
 rustls.workspace = true
+# SHA-1 and random bytes of the WebSocket client, from the provider of rustls.
+ring.workspace = true
 webpki-roots.workspace = true
 
 [dev-dependencies]

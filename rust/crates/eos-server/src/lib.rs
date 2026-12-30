@@ -9,6 +9,7 @@ pub mod admin;
 mod checkpoint;
 pub mod configrest;
 pub mod error;
+pub mod home;
 pub mod installation;
 pub mod launch;
 mod lifecycle;

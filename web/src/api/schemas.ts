@@ -389,6 +389,48 @@ export const HomeLocation = open({
 });
 export type HomeLocation = typeof HomeLocation.Type;
 
+const Text = Schema.NullOr(Schema.String);
+
+/** An entity of Home Assistant with what names it. */
+export const HomeAssistantEntity = open({
+  entity_id: Schema.String,
+  /** The friendly name, else the entity id. */
+  name: Schema.String,
+  /** The room of the entity, else of its device. */
+  area: Text,
+  device: Text,
+  /** The integration, for example `mqtt`. */
+  integration: Text,
+  unit: Text,
+  device_class: Text,
+  state_class: Text,
+  state: Schema.String,
+  changed: Schema.NullOr(DateTimeString),
+});
+export type HomeAssistantEntity = typeof HomeAssistantEntity.Type;
+
+/**
+ * `GET /v1/homeassistant/home`: the entities by id. Area, device, integration and `energy` are
+ * null when only the REST API of Home Assistant answers.
+ */
+export const HomeAssistantHome = open({
+  entities: Schema.Array(HomeAssistantEntity),
+  /** The energy dashboard as Home Assistant stores it; null without one. */
+  energy: Schema.NullOr(
+    open({
+      energy_sources: Schema.Array(open({ type: Schema.optionalKey(Schema.String) })),
+      device_consumption: Schema.Array(
+        open({ stat_consumption: Schema.optionalKey(Schema.String) }),
+      ),
+    }),
+  ),
+  /** ISO 3166 code. */
+  country: Text,
+  /** ISO 4217 code. */
+  currency: Text,
+});
+export type HomeAssistantHome = typeof HomeAssistantHome.Type;
+
 // ---------------------------------------------------------------------------------------------
 // Failed runs
 

@@ -47,15 +47,18 @@ pub fn read_home(transport: &dyn Transport, api: &str, token: &str) -> Option<(f
     coordinates(home.get_str("latitude")?, home.get_str("longitude")?)
 }
 
+/// The answer without a token for Home Assistant.
+pub(crate) fn no_access() -> EosProblem {
+    EosProblem::new(
+        503,
+        "Home Assistant access unavailable",
+        "Configure Home Assistant access or run EOS as an add-on.",
+    )
+}
+
 /// `GET /v1/homeassistant/location` with the result of [`eos_adapter::adapter_access`]. It waits for Home Assistant.
 pub(crate) fn handle(access: Option<(String, String)>, transport: &dyn Transport) -> HandlerResult {
-    let (api, token) = access.ok_or_else(|| {
-        EosProblem::new(
-            503,
-            "Home Assistant access unavailable",
-            "Configure Home Assistant access or run EOS as an add-on.",
-        )
-    })?;
+    let (api, token) = access.ok_or_else(no_access)?;
     let (latitude, longitude) = read_home(transport, &api, &token).ok_or_else(|| {
         EosProblem::new(
             502,

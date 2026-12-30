@@ -12,6 +12,8 @@ import type {
   Model,
   Models,
   FailureReports,
+  HomeAssistantEntity,
+  HomeAssistantHome,
   HomeLocation,
   Ohmrakel42Solution,
   Overview,
@@ -686,6 +688,148 @@ export const reports: FailureReports = [
   { report_id: "00000000-0000-4000-8000-000000000002", timestamp: iso(NOW - 30 * HOUR) },
 ];
 const home: HomeLocation = { latitude: 52.5, longitude: 13.4 };
+
+type Told = [id: string, name: string, state: string, unit?: string | null, kind?: string | null];
+/** Entities of one device; the kind of a sensor in kWh decides how its state counts. */
+function told(
+  area: string | null,
+  device: string | null,
+  integration: string,
+  entities: Told[],
+): HomeAssistantEntity[] {
+  return entities.map(([entity_id, name, state, unit = null, kind = null], index) => ({
+    entity_id,
+    name,
+    area,
+    device,
+    integration,
+    unit,
+    device_class: kind,
+    state_class:
+      kind === "energy"
+        ? "total_increasing"
+        : unit && entity_id.startsWith("sensor.")
+          ? "measurement"
+          : null,
+    state,
+    changed: iso(NOW - (index + 1) * 20_000),
+  }));
+}
+/** An inverter with roof strings on MPPT 1 and 3 and the battery on MPPT 4 and 5. */
+export const homeAssistant: HomeAssistantHome = {
+  entities: [
+    ...told("Cellar", "Hybrid inverter", "modbus", [
+      ["sensor.inverter_pv_power", "Inverter solar power", "5230", "W", "power"],
+      ["sensor.inverter_mppt_1_power", "Inverter MPPT 1 power", "2980", "W", "power"],
+      ["sensor.inverter_mppt_3_power", "Inverter MPPT 3 power", "2250", "W", "power"],
+      ["sensor.inverter_mppt_4_power", "Inverter MPPT 4 power", "1840", "W", "power"],
+      ["sensor.inverter_mppt_5_power", "Inverter MPPT 5 power", "0", "W", "power"],
+      ["sensor.inverter_mppt_1_energy", "Inverter MPPT 1 energy", "8412.6", "kWh", "energy"],
+      ["sensor.inverter_mppt_3_energy", "Inverter MPPT 3 energy", "6120.3", "kWh", "energy"],
+      ["sensor.inverter_mppt_4_energy", "Inverter MPPT 4 energy", "3104.8", "kWh", "energy"],
+      ["sensor.inverter_mppt_5_energy", "Inverter MPPT 5 energy", "2873.1", "kWh", "energy"],
+      ["sensor.inverter_temperature", "Inverter temperature", "41.5", "°C", "temperature"],
+      ["sensor.inverter_status", "Inverter status", "running", null, "enum"],
+    ]),
+    ...told("Cellar", "Home battery", "modbus", [
+      ["sensor.battery_soc", "Battery charge level", "61", "%", "battery"],
+      ["sensor.battery_capacity", "Battery capacity", "10.0", "kWh", "energy_storage"],
+      ["sensor.battery_power", "Battery power", "1840", "W", "power"],
+      ["number.battery_reserve", "Battery reserve", "10", "%"],
+      ["switch.battery_grid_charge", "Battery charging from the grid", "off"],
+    ]),
+    ...told("Hallway", "Electricity meter", "mqtt", [
+      ["sensor.meter_import", "Grid import", "12874.2", "kWh", "energy"],
+      ["sensor.meter_export", "Grid export", "9031.7", "kWh", "energy"],
+      ["sensor.meter_power", "Grid power", "-1210", "W", "power"],
+    ]),
+    ...told(null, null, "template", [
+      ["sensor.house_consumption", "House consumption", "18266.4", "kWh", "energy"],
+      ["sensor.solar_production", "Solar production", "14532.9", "kWh", "energy"],
+      ["input_number.energy_reserve", "Energy to keep", "2", "kWh"],
+      ["input_boolean.holiday", "Holiday mode", "off"],
+    ]),
+    ...told(null, "Electricity contract", "tibber", [
+      ["sensor.electricity_price", "Electricity price", "0.243", "EUR/kWh", "monetary"],
+    ]),
+    ...told("Garage", "Family car", "mqtt", [
+      ["sensor.car_battery_level", "Car charge level", "54", "%", "battery"],
+      ["sensor.car_range", "Car range", "212", "km", "distance"],
+      ["binary_sensor.car_plugged_in", "Car plugged in", "on", null, "plug"],
+    ]),
+    ...told("Garage", "Wallbox", "mqtt", [
+      ["sensor.wallbox_energy", "Wallbox energy", "2210.5", "kWh", "energy"],
+      ["switch.wallbox", "Wallbox", "on"],
+    ]),
+    ...told("Living room", "Living room thermostat", "zha", [
+      ["sensor.living_room_temperature", "Living room temperature", "21.4", "°C", "temperature"],
+      ["sensor.living_room_humidity", "Living room humidity", "47", "%", "humidity"],
+      ["climate.living_room", "Living room heating", "heat"],
+    ]),
+    ...told("Bedroom", "Bedroom sensor", "zha", [
+      ["sensor.bedroom_temperature", "Bedroom temperature", "18.9", "°C", "temperature"],
+      ["sensor.bedroom_battery", "Bedroom sensor battery", "88", "%", "battery"],
+    ]),
+    ...told("Garden", "Weather station", "mqtt", [
+      ["sensor.outdoor_temperature", "Outdoor temperature", "16.2", "°C", "temperature"],
+      ["sensor.wind_speed", "Wind speed", "9", "km/h", "wind_speed"],
+    ]),
+    ...told("Kitchen", "Dishwasher", "mqtt", [
+      ["sensor.dishwasher_energy", "Dishwasher energy", "318.4", "kWh", "energy"],
+      ["binary_sensor.dishwasher_door", "Dishwasher door", "off", null, "door"],
+    ]),
+    ...told(null, null, "person", [["person.sample", "Sample person", "home"]]),
+    ...told(null, null, "met", [["weather.home", "Weather at home", "partlycloudy"]]),
+    ...told("Hallway", "Router", "upnp", [
+      ["sensor.router_download", "Router download", "12.4", "Mbit/s", "data_rate"],
+    ]),
+  ],
+  energy: {
+    energy_sources: [
+      {
+        type: "grid",
+        flow_from: [
+          {
+            stat_energy_from: "sensor.meter_import",
+            stat_cost: null,
+            entity_energy_price: "sensor.electricity_price",
+            number_energy_price: null,
+          },
+        ],
+        flow_to: [
+          {
+            stat_energy_to: "sensor.meter_export",
+            stat_compensation: null,
+            entity_energy_price: null,
+            number_energy_price: 0.079,
+          },
+        ],
+        cost_adjustment_day: 0,
+      },
+      {
+        type: "solar",
+        stat_energy_from: "sensor.inverter_mppt_1_energy",
+        config_entry_solar_forecast: null,
+      },
+      {
+        type: "solar",
+        stat_energy_from: "sensor.inverter_mppt_3_energy",
+        config_entry_solar_forecast: null,
+      },
+      {
+        type: "battery",
+        stat_energy_from: "sensor.inverter_mppt_5_energy",
+        stat_energy_to: "sensor.inverter_mppt_4_energy",
+      },
+    ],
+    device_consumption: [
+      { stat_consumption: "sensor.wallbox_energy" },
+      { stat_consumption: "sensor.dishwasher_energy", name: "Dishwasher" },
+    ],
+  },
+  country: "DE",
+  currency: "EUR",
+};
 /** What the place search finds in the gallery, for every text. */
 const places = {
   results: [
@@ -706,6 +850,7 @@ const answers: Record<string, unknown> = {
   } satisfies Models,
   "config/readiness": readiness,
   "homeassistant/location": home,
+  "homeassistant/home": homeAssistant,
   "prediction/overview": overview,
   "energy-management/reports": reports,
   [`energy-management/reports/${failed}`]: {

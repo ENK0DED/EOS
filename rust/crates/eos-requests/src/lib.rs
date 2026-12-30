@@ -22,6 +22,7 @@ pub mod session;
 mod tls;
 pub mod url;
 pub mod urllib;
+pub mod websocket;
 mod wire;
 
 pub use error::{Class, Error, Result};
@@ -31,4 +32,5 @@ pub use prepare::{Arguments, ParamValue, Params, PreparedRequest, prepare_reques
 pub use response::Response;
 pub use session::{Body, Network, Reply, Transport, get, post, request};
 pub use urllib::{UrlRequest, UrlResponse, urlopen};
+pub use websocket::WebSocket;
 pub use wire::{MAX_ANSWER_BYTES, MAX_ANSWER_TIME, Pools, Seconds, Timeout, bytes_repr};

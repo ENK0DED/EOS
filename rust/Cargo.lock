@@ -1075,6 +1075,7 @@ dependencies = [
  "eos-time",
  "rcgen",
  "regex",
+ "ring",
  "rustls",
  "webpki-roots",
 ]

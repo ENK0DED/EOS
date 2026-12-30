@@ -736,4 +736,42 @@ describe("answers of the newer server", () => {
     expect(await failure(api.homeLocation())).toMatchObject({ status: 503 });
     expect(await failure(api.run({}))).toMatchObject({ reportId: "r-1" });
   });
+
+  it("reads the entities of Home Assistant and tells an older server apart", async () => {
+    const entity = {
+      entity_id: "sensor.pv",
+      name: "Solar",
+      area: null,
+      device: null,
+      integration: null,
+      unit: "W",
+      device_class: "power",
+      state_class: "measurement",
+      state: "2140",
+      changed: "2026-09-16T10:00:00.5+00:00",
+    };
+    // Without the WebSocket of Home Assistant.
+    const plain = { entities: [entity], energy: null, country: null, currency: null };
+    const source = { type: "solar", stat_energy_from: "sensor.pv_energy" };
+    const full = {
+      entities: [],
+      energy: { energy_sources: [source], device_consumption: [] },
+      country: "DE",
+      currency: "EUR",
+    };
+    const { api, sent } = fake(
+      json(JSON.stringify(plain)),
+      json(JSON.stringify(full)),
+      json('{"title":"Home Assistant entities unavailable","status":502}', 502),
+      json('{"title":"Not Found","status":404}', 404),
+      json(JSON.stringify({ ...plain, entities: [{ ...entity, state: 2140 }] })),
+    );
+    expect(await Effect.runPromise(api.homeAssistantHome())).toEqual(plain);
+    expect(await Effect.runPromise(api.homeAssistantHome())).toEqual(full);
+    expect(sent[0]?.url).toBe(`${BASE}v1/homeassistant/home`);
+    const errors = [];
+    for (let i = 0; i < 3; i++) errors.push(await failure(api.homeAssistantHome()));
+    expect(errors.map(isNotFound)).toEqual([false, true, false]);
+    expect(errors.map(({ _tag }) => _tag)).toEqual(["ProblemError", "ProblemError", "DecodeError"]);
+  });
 });

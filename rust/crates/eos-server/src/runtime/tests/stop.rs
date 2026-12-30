@@ -769,20 +769,25 @@ async fn a_stop_does_not_wait_for_the_adapters_and_delivers_nothing_more() {
 }
 
 #[tokio::test]
-async fn requests_and_a_stop_do_not_wait_for_the_location_of_home_assistant() {
-    let mut eos = Running::start("location", SHORT, false).await;
-    let (sensors, asked, release) = Sensors::new("/api/config");
-    eos.connect(&sensors, "{}").await;
-    let location = tokio::spawn(send(eos.port, "GET", "/v1/homeassistant/location", ""));
-    tokio::time::timeout(LONG, asked).await.unwrap().unwrap();
-    eos.put_values().await;
-    assert_eq!(eos.send("POST", SHUTDOWN, "").await.0, 200);
-    eos.ended().await;
-    assert!(location.await.unwrap().is_none());
-    assert_eq!(eos.interval_on_disk(), 607.0);
-    assert_eq!(eos.soc_on_disk(), 0.61);
-    assert!(!eos.logged("did not end in time"));
-    release.send(()).unwrap();
+async fn requests_and_a_stop_do_not_wait_for_an_answer_of_home_assistant() {
+    for (name, path, part) in [
+        ("location", "/v1/homeassistant/location", "/api/config"),
+        ("home", crate::home::PATH, "/api/states"),
+    ] {
+        let mut eos = Running::start(name, SHORT, false).await;
+        let (sensors, asked, release) = Sensors::new(part);
+        eos.connect(&sensors, "{}").await;
+        let answer = tokio::spawn(send(eos.port, "GET", path, ""));
+        tokio::time::timeout(LONG, asked).await.unwrap().unwrap();
+        eos.put_values().await;
+        assert_eq!(eos.send("POST", SHUTDOWN, "").await.0, 200);
+        eos.ended().await;
+        assert!(answer.await.unwrap().is_none());
+        assert_eq!(eos.interval_on_disk(), 607.0);
+        assert_eq!(eos.soc_on_disk(), 0.61);
+        assert!(!eos.logged("did not end in time"));
+        release.send(()).unwrap();
+    }
 }
 
 /// Refuses new records in the database, like a full disk.
@@ -908,9 +913,9 @@ fn few_requests_wait_for_home_assistant_at_the_same_time() {
             .await
             .unwrap();
         let clients: Vec<_> = (0..THREADS + 10)
-            .map(|_| {
-                let location = "/v1/homeassistant/location";
-                tokio::spawn(send(eos.port, "GET", location, ""))
+            .map(|index| {
+                let path = ["/v1/homeassistant/location", crate::home::PATH][index % 2];
+                tokio::spawn(send(eos.port, "GET", path, ""))
             })
             .collect();
         eventually("no request was sent", || {
@@ -922,7 +927,7 @@ fn few_requests_wait_for_home_assistant_at_the_same_time() {
         // The others follow.
         drop(end);
         for client in clients {
-            assert!(client.await.unwrap().is_some());
+            assert_eq!(client.await.unwrap().unwrap().0, 502);
         }
     });
 }

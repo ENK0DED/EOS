@@ -66,6 +66,14 @@ pub(crate) const NATIVE_ROUTES: &[RouteRow] = &[
         false,
         false,
     ),
+    (
+        "GET",
+        crate::home::PATH,
+        "homeassistant_home",
+        Kind::Sync,
+        false,
+        false,
+    ),
     ("GET", "/v1/models", "models", Kind::Async, false, false),
     (
         "POST",
@@ -672,15 +680,15 @@ impl Service for Application {
         probes
     }
     fn outside(&mut self, row: &'static RouteRow) -> Option<Outside> {
-        if row.1 != "/v1/homeassistant/location" {
-            return None;
-        }
+        let answer = match row.1 {
+            "/v1/homeassistant/location" => crate::location::handle,
+            crate::home::PATH => crate::home::handle,
+            _ => return None,
+        };
         let access =
             eos_adapter::adapter_access(&self.config, self.supervisor_token.as_deref()).ok();
         let transport = self.connections.transport.clone();
-        Some(Box::new(move || {
-            crate::location::handle(access, transport.as_ref())
-        }))
+        Some(Box::new(move || answer(access, transport.as_ref())))
     }
     fn handle(&mut self, row: &'static RouteRow, request: Request) -> HandlerResult {
         let context = self.pins.as_ref().map(Pins::context).unwrap_or_default();
