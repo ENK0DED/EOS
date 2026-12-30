@@ -120,7 +120,18 @@ fn objects_with<'de, D: Deserializer<'de>>(
 }
 
 fn sources<'de, D: Deserializer<'de>>(deserializer: D) -> Result<Vec<Value>, D::Error> {
-    objects_with(deserializer, "type")
+    let mut found = objects_with(deserializer, "type")?;
+    // Older versions of Home Assistant keep the meters of a grid in lists.
+    for fields in found.iter_mut().filter_map(Value::as_object_mut) {
+        for direction in ["flow_from", "flow_to"] {
+            match fields.get_mut(direction) {
+                Some(Value::Array(flows)) => flows.retain(Value::is_object),
+                Some(_) => drop(fields.remove(direction)),
+                None => {}
+            }
+        }
+    }
+    Ok(found)
 }
 
 fn devices<'de, D: Deserializer<'de>>(deserializer: D) -> Result<Vec<Value>, D::Error> {

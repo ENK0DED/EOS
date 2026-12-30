@@ -192,6 +192,7 @@ fn household() -> HomeAssistant {
                 {"entity_id": 7}],
             "energy/get_prefs": {
                 "energy_sources": [{"type": "solar", "stat_energy_from": "sensor.solar_energy"},
+                    {"type": "grid", "flow_from": [null, {"stat_energy_from": "sensor.in"}], "flow_to": 1},
                     null, {"type": 7}],
                 "device_consumption": [{"stat_consumption": "sensor.washer"}, "washer"],
                 "device_consumption_water": []},
@@ -233,7 +234,8 @@ fn entities_have_names_and_rooms_and_nothing_private() {
                     "device": "Inverter", "integration": "test"})),
             ],
             "energy": {
-                "energy_sources": [{"type": "solar", "stat_energy_from": "sensor.solar_energy"}],
+                "energy_sources": [{"type": "solar", "stat_energy_from": "sensor.solar_energy"},
+                    {"type": "grid", "flow_from": [{"stat_energy_from": "sensor.in"}]}],
                 "device_consumption": [{"stat_consumption": "sensor.washer"}]},
             "country": "DE",
             "currency": "EUR",
