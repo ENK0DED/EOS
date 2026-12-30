@@ -54,7 +54,9 @@ test("Home Assistant ingress serves native forecasts, optimization and a dashboa
         url: `http://127.0.0.1:${port}/${path}`,
         maxRedirects: 0,
       });
-      if (response.status() >= 500) errors.push(path);
+      // This server has no Home Assistant and says so.
+      const alone = path === "v1/homeassistant/home" && response.status() === 503;
+      if (response.status() >= 500 && !alone) errors.push(path);
       return route.fulfill({ response });
     });
     await page.goto(base);
