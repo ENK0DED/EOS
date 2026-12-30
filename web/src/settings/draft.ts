@@ -93,11 +93,14 @@ export function writable(
 /** Names of map entries that cannot be a segment of `v1/config/{path}`. */
 const unaddressable = /\/|^\.{0,2}$/;
 
+/** Objects with settings that the server only accepts together, such as a sensor and its limit. */
+const together: ReadonlySet<string> = new Set(["pvforecast/adaptive"]);
+
 /**
  * The writes that turn `base` into `draft`, as few and as deep as the schema allows.
  *
  * Read-only fields are never written and a masked secret is left as it is. A removed map
- * entry replaces the whole map, a changed list the whole list, and so does a change below a name
+ * entry and a new object replace the whole map, a changed list the whole list, and so does a change below a name
  * that has no path of its own.
  */
 export function changes(
@@ -114,11 +117,14 @@ export function changes(
   if (key !== undefined && isSecretKey(key) && isMasked(key, draft)) return [];
   const kind = resolved ? kindOf(resolved, from) : "json";
   if (kind === "object" && isObject(base) && isObject(draft)) {
-    return Object.keys(draft).flatMap((name) =>
+    const edits = Object.keys(draft).flatMap((name) =>
       resolved?.props?.[name]
         ? changes(resolved.props[name], base[name], draft[name], [...path, name], from)
         : [],
     );
+    return edits.length > 1 && together.has(pathText(path))
+      ? [{ path, value: writable(resolved, draft, from) }]
+      : edits;
   }
   if (kind === "map" && isObject(base) && isObject(draft)) {
     const removed = Object.entries(base).filter(([name]) => !Object.hasOwn(draft, name));
@@ -127,8 +133,13 @@ export function changes(
         ? changes(resolved?.map, base[name], draft[name], [...path, name], from)
         : [{ path: [...path, name], value: writable(resolved?.map, draft[name], from) }],
     );
-    const named = edits.every((edit) => !unaddressable.test(edit.path[path.length]!));
-    if (!removed.length && named) return edits;
+    // The server takes a new device or other object only with its whole group.
+    const objects = resolved?.map !== undefined && kindOf(resolved.map, from) === "object";
+    const direct = edits.every(({ path: at }) => {
+      const name = at[path.length]!;
+      return !unaddressable.test(name) && (name in base || !objects);
+    });
+    if (!removed.length && direct) return edits;
     return [{ path, value: writable(resolved, draft, from), map: { removed, edits } }];
   }
   return [{ path, value: writable(resolved, draft, from) }];
