@@ -399,14 +399,23 @@ function leave() {
   if (target) void router.push(target);
 }
 
-// A link to a field moves to it. The sections around it open by themselves.
+/** The control of an open row, not the help or the row around it. */
+const controlOf = (field: HTMLElement) =>
+  field.querySelector<HTMLElement>(
+    "input:not([type=hidden], [aria-hidden=true]), textarea, button:not([aria-haspopup=dialog], [aria-expanded=true])",
+  );
+// A link to a field moves to it. The sections around it open by themselves, and the content of
+// some of them is loaded only then.
 watch(
   () => route.query.path,
   async (path) => {
     if (typeof path !== "string") return;
     await nextTick();
-    const field = document.getElementById("field-" + path);
-    field?.querySelector<HTMLElement>("input, textarea, button")?.focus();
+    for (let frame = 0; frame < 60 && route.query.path === path; frame++) {
+      const field = document.getElementById("field-" + path);
+      if (field) return controlOf(field)?.focus();
+      await new Promise(requestAnimationFrame);
+    }
   },
   { immediate: true, flush: "post" },
 );
