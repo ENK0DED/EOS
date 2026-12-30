@@ -29,14 +29,6 @@ export async function enter(field: Locator, value: string) {
   await field.press("Tab");
 }
 
-/** Pick a named value of an open row, from a few with explanations or from a long list. */
-export async function choose(page: Page, path: string, name: string) {
-  const few = row(page, path).getByRole("radio", { name });
-  if (await few.count()) return few.click();
-  await row(page, path).getByRole("combobox").click();
-  await page.getByRole("option", { name }).click();
-}
-
 export const saveButton = (page: Page) => page.getByRole("button", { name: "Save", exact: true });
 export const notSaved = (page: Page, count = 1) =>
   page.getByText(`${count} change${count === 1 ? "" : "s"} not saved`, { exact: true });
@@ -61,7 +53,6 @@ export const settingOf = (request: Request) =>
  * Keep the settings like the server: a write changes them, and every answer has all of them. The
  * test may change `config` itself for another client. `writes` has each write with its value.
  */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any -- as loose as parsed JSON
 export async function keepSettings(page: Page, adjust: (config: any) => void = () => {}) {
   const config = JSON.parse(recording("config"));
   adjust(config);
@@ -81,4 +72,21 @@ export async function keepSettings(page: Page, adjust: (config: any) => void = (
     return route.fulfill({ json: config });
   });
   return { config, writes };
+}
+
+/** Choose the source of a part, such as `weather`, by its name, or none. */
+export async function chooseSource(page: Page, part: string, name: string | null) {
+  const source = row(page, part + "/provider");
+  await source.getByRole("button", { name: /^(Choose|Show all)/, expanded: false }).click();
+  const all = source.getByRole("button", { name: /^More sources/ });
+  if (await all.count()) await all.click();
+  await source.getByRole("button", { name: name ? `“${name}”` : "Use no source" }).click();
+}
+
+/** Remove a device or room, which asks first. */
+export async function removeEntry(page: Page, path: string) {
+  await row(page, path)
+    .getByRole("button", { name: /^Remove / })
+    .click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Remove" }).click();
 }

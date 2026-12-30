@@ -6,7 +6,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "no
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { base } from "./ingress";
-import { enter, isSaved, saveButton, visit } from "./settings";
+import { enter, isSaved, removeEntry, saveButton, visit } from "./settings";
 
 const binary = process.env.WATTWERK_TEST_BINARY;
 test("Home Assistant ingress serves native forecasts, optimization and a dashboard reload", async ({
@@ -110,7 +110,7 @@ test("Home Assistant ingress serves native forecasts, optimization and a dashboa
     await page.getByRole("combobox", { name: "Front door faces" }).click();
     await page.getByRole("option", { name: "East", exact: true }).click();
     await page.goto(base + "#/settings/car");
-    await page.getByRole("button", { name: "Remove ev1" }).click();
+    await removeEntry(page, "devices/electric_vehicles/ev1");
     const refreshed = page.waitForResponse(base + "v1/config");
     await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
     await refreshed;

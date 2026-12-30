@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { test, expect, type Page, type Route } from "@playwright/test";
 import { base, fits, gate, ingress, newerServer, problem, recording } from "./ingress";
 import {
-  choose,
+  chooseSource,
   enter,
   input,
   isSaved,
@@ -10,6 +10,7 @@ import {
   notSaved,
   open,
   refreshSettings,
+  removeEntry,
   row,
   saveButton,
   section,
@@ -544,8 +545,7 @@ test("choosing a provider keeps its hidden key, and a refused replacement is nev
   const app = await ingress(page);
   const { config, writes } = await keepSettings(page);
   await page.goto(base + "#/settings/consumption");
-  await open(page, "load/provider");
-  await choose(page, "load/provider", "Victron VRM");
+  await chooseSource(page, "load", "Victron VRM");
   const token = "load/vrm/token";
   const key = await open(page, token);
   await expect(key).toHaveValue("");
@@ -1263,11 +1263,10 @@ test("the weather preset is only an edit until it is saved", async ({ page }) =>
   ]);
   await expect(row(page, "prediction/weather_max_age_hours")).toContainText("3 hours");
   // The chosen service cannot stand in for itself.
-  await open(page, "weather/provider");
-  await choose(page, "weather/provider", "Bright Sky");
+  await chooseSource(page, "weather", "Bright Sky");
   await expect(page.getByText("Already selected as primary")).toBeVisible();
   await expect(fallbacks.getByRole("button", { name: "Add Bright Sky" })).toHaveCount(0);
-  await choose(page, "weather/provider", "Open-Meteo");
+  await chooseSource(page, "weather", "Open-Meteo");
   expect(writes).toEqual([]);
   await saveButton(page).click();
   await expect(isSaved(page)).toBeVisible();
@@ -1379,7 +1378,6 @@ test("choices work with the keyboard: one of a few, several, and one of a long l
   await expect(saveButton(page)).toHaveCount(0);
 
   await section(page, "Connections").click();
-  await open(page, "adapter/provider");
   const systems = row(page, "adapter/provider").getByRole("checkbox");
   for (const on of [true, false]) {
     for (const system of [systems.first(), systems.last()]) {
@@ -1700,6 +1698,42 @@ test("fields have at least 16 px on phones, so that iOS does not zoom in", async
   app.check();
 });
 
+test("the number of panels gives the power of a roof side until somebody replaces the roof", async ({
+  page,
+}) => {
+  const app = await ingress(page);
+  const { config, writes } = await keepSettings(page, ({ pvforecast }) =>
+    Object.assign(pvforecast, {
+      provider: "PVForecastAkkudoktor",
+      planes: [{ peakpower: 5, surface_azimuth: 180, surface_tilt: 30 }],
+    }),
+  );
+  await page.goto(base + "#/settings/solar");
+  const roof = row(page, "pvforecast/planes");
+  await roof.getByRole("button", { name: "Edit Roof side facing south" }).click();
+  await roof.getByRole("radio", { name: "Number of panels" }).click();
+  await enter(roof.getByLabel("How many panels?"), "12");
+  const watts = roof.getByLabel(/^Power of one panel/);
+  await enter(watts, "2001");
+  await expect(watts).toHaveValue("2001");
+  await expect(roof.getByText("At most 2000.")).toBeVisible();
+  await expect(saveButton(page)).toHaveCount(0);
+  await enter(watts, "440.5");
+  await expect(roof).toContainText("Together 5.286 kW");
+  await expect(notSaved(page)).toBeVisible();
+  config.pvforecast.planes = [{ peakpower: 3, surface_azimuth: 90, surface_tilt: 15 }];
+  await refreshSettings(page);
+  await expect(saveButton(page)).toBeDisabled();
+  await page.getByRole("button", { name: "Use the new value" }).click();
+  await expect(roof).toContainText("facing east");
+  await expect(roof).toContainText("Together 3 kW");
+  await expect(saveButton(page)).toHaveCount(0);
+  expect(writes).toEqual([]);
+  app.check();
+  // The numbers belong to the side they were entered for.
+  await expect(watts).toHaveValue("");
+});
+
 test("invalid JSON blocks the save, survives a refresh and guards leaving until discarded", async ({
   page,
 }) => {
@@ -1990,19 +2024,24 @@ test("a pending battery removal survives refresh and a concurrent addition", asy
   const app = await ingress(page);
   const { config, writes } = await keepSettings(page);
   await page.goto(base + "#/settings/devices");
-  const remove = page.getByRole("button", { name: "Remove bat2" });
-  await remove.click();
+  const bat2 = row(page, "devices/batteries/bat2");
+  await removeEntry(page, "devices/batteries/bat2");
   const { batteries } = config.devices;
   batteries.bat3 = { ...batteries.bat1, device_id: "bat3" };
   await refreshSettings(page);
-  await expect(page.getByRole("button", { name: "Remove bat3" })).toBeVisible();
-  await expect(remove).toHaveCount(0);
+  await expect(row(page, "devices/batteries/bat3")).toBeVisible();
+  await expect(bat2).toHaveCount(0);
   await saveButton(page).click();
   await expect(isSaved(page)).toBeVisible();
-  expect(writes).toEqual([expect.stringMatching(/^devices\/batteries /), "file"]);
+  // The inverter lets go of it too.
+  expect(writes.map((write) => write.split(" ")[0]).toSorted()).toEqual([
+    "devices/batteries",
+    "devices/inverters/inv2/battery_id",
+    "file",
+  ]);
   expect(Object.keys(config.devices.batteries)).toEqual(["bat1", "bat3"]);
   await refreshSettings(page);
-  await expect(remove).toHaveCount(0);
+  await expect(bat2).toHaveCount(0);
   await expect(saveButton(page)).toHaveCount(0);
   app.check();
 });
@@ -2013,9 +2052,9 @@ test("conflicting removals need a decision and discard restores the server entry
   const app = await ingress(page);
   const { config } = await keepSettings(page);
   await page.goto(base + "#/settings/devices");
-  const remove = page.getByRole("button", { name: "Remove bat2" });
+  const bat2 = row(page, "devices/batteries/bat2");
   const save = saveButton(page);
-  await remove.click();
+  await removeEntry(page, "devices/batteries/bat2");
   config.devices.batteries.bat2.max_soc_percentage = 83;
   await refreshSettings(page);
   const keep = page.getByRole("button", { name: "Keep bat2" });
@@ -2025,14 +2064,14 @@ test("conflicting removals need a decision and discard restores the server entry
   await expect(save).toBeDisabled();
   await keep.click();
   await expect(save).toHaveCount(0);
-  await remove.click();
+  await removeEntry(page, "devices/batteries/bat2");
   config.devices.batteries.bat2.max_soc_percentage = 85;
   await refreshSettings(page);
   await page.getByRole("button", { name: "Confirm removal of bat2" }).click();
   await expect(save).toBeEnabled();
   await page.getByRole("button", { name: "Discard", exact: true }).click();
   await page.getByRole("alertdialog").getByRole("button", { name: "Discard", exact: true }).click();
-  await expect(remove).toBeVisible();
+  await expect(bat2).toBeVisible();
   // A value that is no valid JSON yet needs the decision too.
   const penalties = await visit(page, "optimization/penalties");
   await penalties.fill("{");
@@ -2181,7 +2220,7 @@ test("the set-up keeps edits in view and tells a failed check from nothing missi
 }) => {
   const app = await ingress(page);
   const { config, writes } = await keepSettings(page, ({ elecfee, prediction, weather }) => {
-    elecfee.provider = "ElecFeeFixed";
+    elecfee.provider = "ElecFeeImport";
     prediction.hours = 12;
     weather.provider = "OpenMeteo";
   });
@@ -2192,11 +2231,11 @@ test("the set-up keeps edits in view and tells a failed check from nothing missi
   // An older server does not check, so the page tells that the forecasts end too early.
   await expect(step).toContainText("Save");
   await expect(page.getByText(/^The forecasts end before the plan does/)).toBeVisible();
-  // Clearing the fees keeps their row, and the way through the steps writes nothing.
+  // Clearing the fees keeps their question, and the way through the steps writes nothing.
   await show(/Price/);
-  await open(page, "elecfee/provider");
-  await choose(page, "elecfee/provider", "Not set");
-  await expect(row(page, "elecfee/provider")).toContainText("Not set");
+  await expect(row(page, "elecfee/provider")).toContainText("Own data");
+  await chooseSource(page, "elecfee", null);
+  await expect(row(page, "elecfee/provider")).toContainText("Not used");
   await page.getByRole("button", { name: "Continue", exact: true }).click();
   await expect(step).toContainText("Consumption");
   await page.getByRole("button", { name: "Continue", exact: true }).click();
