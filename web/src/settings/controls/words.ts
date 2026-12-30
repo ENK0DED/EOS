@@ -2,7 +2,7 @@
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import { entryAt, useCatalog } from "../catalog";
-import { useHomeZone } from "../context";
+import { useCurrency, useHomeZone } from "../context";
 import { nodeAt, resolve, type Path } from "../schema";
 import { durationParts, toShown, unitOf, type Unit } from "../units";
 import { directionOf, tiltKind } from "./levels";
@@ -46,6 +46,8 @@ export function useWords() {
   const { t, locale } = useI18n();
   const { optionOf } = useCatalog();
   const zone = useHomeZone();
+  const currency = useCurrency();
+  const priceUnit = () => unitOf({ input: "price" }, {}, null, currency.value);
 
   const number = (value: number, digits = 4) =>
     value.toLocaleString(locale.value, { maximumFractionDigits: digits });
@@ -55,7 +57,7 @@ export function useWords() {
       .join("\u00a0");
   /** The unit of a value inside a list, the same for every entry. */
   const unitAt = (path: Path, reference?: unknown) =>
-    unitOf(entryAt(path), resolve(nodeAt(path) ?? {}), reference);
+    unitOf(entryAt(path), resolve(nodeAt(path) ?? {}), reference, currency.value);
   /** "2 hours 30 minutes" */
   const length = (seconds: number): string => {
     if (seconds > 3600 && seconds < 86_400 && seconds % 3600 && seconds % 60 === 0) {
@@ -239,10 +241,10 @@ export function useWords() {
           ? { factor: 1, unit: "W", digits: 1 }
           : { factor: 1e-3, unit: "kW", digits: 2 }
         : unit === "amount/Wh"
-          ? { factor: 1000, unit: unitOf({ input: "price" }, {}, null).unit, digits: 2 }
+          ? { factor: 1000, unit: priceUnit().unit, digits: priceUnit().factor > 1 ? 2 : 4 }
           : { factor: 1, unit, digits: 1 };
     // Prices are stored per watt-hour and shown like all others.
-    const price = unitOf({ input: "price" }, {}, null).factor;
+    const price = priceUnit().factor;
     const factor = unit === "amount/Wh" ? shown.factor * price : shown.factor;
     const say = (value: number) => number(value * factor, shown.digits);
     const text =

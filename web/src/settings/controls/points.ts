@@ -12,7 +12,7 @@ export function columnsOf(node: SchemaNode): string[] {
     .map(([key]) => key);
 }
 export const cell = (point: Point, column: string): unknown =>
-  (point as Readonly<Record<string, unknown>>)[column];
+  (point as Readonly<Record<string, unknown>> | null)?.[column];
 export const numberIn = (point: Point, column: string): number | null => {
   const value = cell(point, column);
   return typeof value === "number" ? value : null;

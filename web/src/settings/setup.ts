@@ -111,12 +111,11 @@ export function openSteps(
   const gaps = setupGaps(draft);
   const server = typeof readiness === "object" && !edited ? readiness.areas : null;
   return steps
-    .filter(
-      ({ id, areas, page }) =>
-        (server
-          ? areas.some((area) => server[area]?.length)
-          : gaps.some(({ step }) => step === id)) ||
-        sections.some((section) => section.id === page && hasGap(section, draft)),
+    .filter(({ id, areas, page }) =>
+      server
+        ? areas.some((area) => server[area]?.length)
+        : gaps.some(({ step }) => step === id) ||
+          sections.some((section) => section.id === page && hasGap(section, draft)),
     )
     .map(({ id }) => id);
 }

@@ -204,6 +204,7 @@ export const setupCopy: Copy = {
       "Kein Ladestand gefunden. Wähl den Sensor hier oder später aus.",
     ],
     noSize: ["Size unknown", "Größe unbekannt"],
+    noPrice: ["No amount entered", "Kein Betrag eingetragen"],
     sides: {
       title: [
         "How many sides of your roof have panels?",

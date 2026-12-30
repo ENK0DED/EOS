@@ -12,7 +12,7 @@ import { Switch, SwitchThumb } from "@ui-sdk/vue/switch";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useCatalog } from "./catalog";
-import { leadsTo, useSetting, useSettings } from "./context";
+import { leadsToRow, useSetting, useSettings } from "./context";
 import { controlFor } from "./controls";
 import { useDescribe } from "./describe";
 import { deepEqual, getAt } from "./draft";
@@ -47,6 +47,7 @@ const {
   errorBelow,
   missing,
   fallback,
+  fromProfile,
   advice,
   disabled,
   set,
@@ -61,8 +62,7 @@ const changed = computed(
     (companion.value !== undefined &&
       !deepEqual(getAt(draft.value, companion.value), getAt(base.value, companion.value))),
 );
-const leadsHere = (text: string) =>
-  leadsTo(text, props.path) || (companion.value !== undefined && leadsTo(text, companion.value));
+const leadsHere = (text: string) => leadsToRow(text, props.path);
 
 const isSwitch = computed(() => kind.value === "boolean" && !node.value.nullable);
 const control = computed(() => controlFor(node.value, entry.value));
@@ -75,6 +75,8 @@ const note = computed(() => {
   if (missing.value) return undefined;
   if (advice.value === "same") return { tone: "good", text: t("settings.page.recommended") };
   if (advice.value === "other") return { tone: "other", text: t("settings.page.differs") };
+  if (fromProfile.value !== null)
+    return { tone: "plain", text: t("settings.picker.profile.fromType") };
   if (unset.value && fallback.value !== null && typeof fallback.value !== "object")
     return { tone: "plain", text: t("settings.page.isDefault") };
   return undefined;
@@ -111,14 +113,14 @@ watch(
         v-if="node.unused"
         variant="secondary"
         >{{ t("settings.unused") }}</Badge><HelpTip :path="path" :name="name" :about="about" />
-      <span v-if="place" class="hint place">{{ place }}</span>
+      <span v-if="place" :id="'place-' + id" class="hint place">{{ place }}</span>
     </div>
     <div class="answer">
       <span v-if="note" class="note" :data-tone="note.tone">{{ note.text }}</span>
       <Switch
         :checked="value === true"
         :disabled="disabled"
-        :aria-labelledby="'label-' + id"
+        :aria-labelledby="place ? `label-${id} place-${id}` : `label-${id}`"
         @checked-change="(next: boolean) => set(next)"
         ><SwitchThumb
       /></Switch>
@@ -142,7 +144,10 @@ watch(
           >{{ t("settings.unused") }}</Badge><HelpTip :path="path" :name="name" :about="about" />
         <span v-if="place" class="hint place">{{ place }}</span>
       </div>
-      <CollapsibleTrigger class="toggle" :aria-label="`${label}: ${answer}`">
+      <CollapsibleTrigger
+        class="toggle"
+        :aria-label="`${[label, place].filter(Boolean).join(', ')}: ${answer}`"
+      >
         <span class="value" :data-missing="missing || undefined"
           ><span class="words">{{ answer }}</span
           ><span v-if="note" class="note" :data-tone="note.tone">{{ note.text }}</span></span

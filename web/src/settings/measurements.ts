@@ -43,6 +43,12 @@ export function companionOf(path: Path): Path | undefined {
   return meter && path[0] === "adapter" ? meterKeys(meter) : undefined;
 }
 
+/** The setting whose control shows this one on a page. */
+export function ownerOf(path: Path): Path | undefined {
+  const meter = meterOf(path);
+  return meter && path[0] === "measurement" ? meterEntities(meter) : undefined;
+}
+
 type Json = Readonly<Record<string, unknown>>;
 const objectAt = (draft: unknown, path: Path): Json => {
   const value = getAt(draft, path);

@@ -68,6 +68,22 @@ describe("needsSetup", () => {
     expect(needsSetup(short)).toBe(false);
   });
 
+  it("asks for the data of a battery only where its type does not give them", () => {
+    const battery = (own: object) =>
+      withSection(decode(configured), "devices", {
+        batteries: { bat1: { device_id: "bat1", profile_adjustment: {}, ...own } },
+        inverters: { inv1: { device_id: "inv1", inverter_profile: "x", battery_id: null } },
+      });
+    const ready = { ready: true, areas: {}, hints: {} };
+    const given = { effective_nominal_capacity_wh: 8000, effective_max_charge_power_w: 5000 };
+    expect(openSteps(battery({}), "failed")).toContain("devices");
+    expect(openSteps(battery({}), ready)).toEqual([]);
+    expect(openSteps(battery(given), "failed")).toContain("devices");
+    expect(openSteps(battery({ ...given, battery_profile: "x" }), "failed")).not.toContain(
+      "devices",
+    );
+  });
+
   it("treats an empty provider like a missing one", () => {
     expect(needsSetup(withSection(decode(configured), "load", { provider: "" }))).toBe(true);
   });

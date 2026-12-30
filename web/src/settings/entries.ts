@@ -3,6 +3,7 @@ import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import { entryAt } from "./catalog";
 import { getAt, isObject } from "./draft";
+import { deviceValues, linkOf } from "./measurements";
 import { withRecommended } from "./rows";
 import { entryFor, nodeAt, type Path } from "./schema";
 import type { Edit } from "./sources";
@@ -191,7 +192,11 @@ function usesOfDevice(draft: unknown, entry: Path): Reference[] {
       found.push({ use: "inverter", entry: at, edits: [[[...at, "battery_id"], null]] });
   }
   const sensors = getAt(draft, [...homeAssistant, "device_measurement_entity_ids"]);
-  const keys = listAt(draft, [...entry, "measurement_keys"]);
+  // The server lists the keys of a device only once it is saved.
+  const keys = [
+    ...listAt(draft, [...entry, "measurement_keys"]),
+    ...deviceValues(draft, entry).map(({ key }) => linkOf(draft, key) ?? key),
+  ];
   if (isObject(sensors) && keys.some((key) => Object.hasOwn(sensors, String(key)))) {
     const rest = Object.entries(sensors).filter(([key]) => !keys.includes(key));
     found.push({

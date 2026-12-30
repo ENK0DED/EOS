@@ -1,6 +1,7 @@
 /** Say the value of a setting in a few plain words. */
 import { useI18n } from "vue-i18n";
 import { entryAt, useCatalog } from "./catalog";
+import { useCurrency } from "./context";
 import { useWords } from "./controls/words";
 import { usePickerWords } from "./pickers/words";
 import { isMasked, isSecretKey } from "./secrets";
@@ -14,6 +15,7 @@ export function useDescribe() {
   const summary = useSummaries();
   const words = useWords();
   const picked = usePickerWords();
+  const currency = useCurrency();
   const number = (value: number, digits = 4) =>
     value.toLocaleString(locale.value, { maximumFractionDigits: digits });
 
@@ -29,7 +31,7 @@ export function useDescribe() {
         const { amount, unit } = durationParts(value, stored);
         return t(`settings.page.duration.${unit}`, { n: number(amount) }, amount === 1 ? 1 : 2);
       }
-      const unit = unitOf(entry, node, value);
+      const unit = unitOf(entry, node, value, currency.value);
       return [number(toShown(value, unit), unit.digits), unit.unit].filter(Boolean).join(" ");
     }
     const text = String(value);

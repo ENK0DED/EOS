@@ -1,5 +1,15 @@
 /** Dates with a time in the time zone of the home. */
 const parts = new Map<string, Intl.DateTimeFormat>();
+/** The time zone if the browser knows it. */
+export function knownZone(name: unknown): string | null {
+  if (typeof name !== "string" || name === "") return null;
+  try {
+    formatOf(name);
+    return name;
+  } catch {
+    return null;
+  }
+}
 function formatOf(timeZone: string): Intl.DateTimeFormat {
   let format = parts.get(timeZone);
   if (!format) {

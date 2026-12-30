@@ -1,0 +1,38 @@
+/** What the server would refuse about own data and tables, before they are saved. */
+import type { Path, SchemaNode } from "../schema";
+import { readImport, seriesFor } from "./importdata";
+import { columnsOf, pointProblem, type Point, type PointProblem } from "./points";
+
+type ImportProblem = "form" | "list" | "values" | "lengths";
+export type ContentProblem =
+  | { code: "json" }
+  | { code: `import.${ImportProblem}`; name?: string }
+  | { code: `points.${PointProblem}` };
+
+/** The tables whose rules the server checks. */
+const tables =
+  /^(soc_value_steps|dc_to_ac_efficiency_curve|cop_points|thermal_(max|min)_points|operating_points)$/;
+const refused: readonly string[] = ["form", "list", "values", "lengths"] satisfies ImportProblem[];
+
+/** Only what is wrong for certain. The server stores own data unread, and every forecast fails later. */
+export function contentProblem(
+  path: Path,
+  node: SchemaNode,
+  value: unknown,
+): ContentProblem | null {
+  const key = path.at(-1) ?? "";
+  if (key === "import_json" && typeof value === "string" && value.trim()) {
+    const reading = readImport(value, seriesFor(path));
+    if (!("problem" in reading)) return null;
+    const { problem } = reading;
+    if (problem.code === "syntax") return { code: "json" };
+    if (!refused.includes(problem.code)) return null;
+    return {
+      code: `import.${problem.code as ImportProblem}`,
+      name: "name" in problem ? problem.name : undefined,
+    };
+  }
+  if (!tables.test(key) || !Array.isArray(value)) return null;
+  const problem = pointProblem(path, value as readonly Point[], columnsOf(node));
+  return problem && { code: `points.${problem}` };
+}

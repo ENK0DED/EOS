@@ -71,14 +71,6 @@ function parse(text: string): unknown {
   const data: unknown = JSON.parse(text.trim().replace(/^'([\s\S]*)'$/, "$1"));
   return typeof data === "string" ? JSON.parse(data) : data;
 }
-export function isReadable(text: string): boolean {
-  try {
-    parse(text);
-    return true;
-  } catch {
-    return false;
-  }
-}
 
 /** Say what the text means to the importer, or what is wrong with it. */
 export function readImport(text: string, series: readonly Series[]): Reading {
@@ -102,15 +94,19 @@ export function readImport(text: string, series: readonly Series[]): Reading {
     return {
       problem: others.length ? { code: "unknown", names: others.join(", ") } : { code: "empty" },
     };
-  const read: Preview["series"] = [];
+  const previews: Preview["series"] = [];
   for (const { key, unit } of found) {
     const list = values[key];
     if (!Array.isArray(list)) return { problem: { code: "list", name: key } };
-    if (list.some((item) => item !== null && typeof item !== "number"))
+    // The importer takes numbers in quotes too.
+    const read = list.map((item: unknown) =>
+      typeof item === "string" && item.trim() ? Number(item) : item,
+    );
+    if (read.some((item) => item !== null && !Number.isFinite(item)))
       return { problem: { code: "values", name: key } };
-    const numbers = list.filter((item): item is number => typeof item === "number");
+    const numbers = read.filter((item): item is number => typeof item === "number");
     if (numbers.length === 0) return { problem: { code: "empty" } };
-    read.push({
+    previews.push({
       key,
       unit,
       count: list.length,
@@ -119,7 +115,7 @@ export function readImport(text: string, series: readonly Series[]): Reading {
       missing: list.length - numbers.length,
     });
   }
-  if (new Set(read.map(({ count }) => count)).size > 1) return { problem: { code: "lengths" } };
+  if (new Set(previews.map(({ count }) => count)).size > 1) return { problem: { code: "lengths" } };
   let interval = 3600;
   if ("interval" in values) {
     const given = values.interval;
@@ -130,5 +126,5 @@ export function readImport(text: string, series: readonly Series[]): Reading {
   const start = values.start_datetime;
   if (start !== undefined && (typeof start !== "string" || Number.isNaN(Date.parse(start))))
     return { problem: { code: "start" } };
-  return { preview: { series: read, interval, start: start ?? null } };
+  return { preview: { series: previews, interval, start: start ?? null } };
 }

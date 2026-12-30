@@ -3,13 +3,14 @@
 import { computed, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 import NumberField from "./NumberField.vue";
-import { useSettings } from "./context";
+import { useCurrency, useSettings } from "./context";
 import { billOf } from "./sources";
 import { toShown, toStored, unitOf } from "./units";
 
 const { t, locale } = useI18n();
 const { draft, disabled } = useSettings();
-const unit = unitOf({ input: "price" }, {}, null);
+const currency = useCurrency();
+const unit = computed(() => unitOf({ input: "price" }, {}, null, currency.value));
 /** A usual price on the exchange in the last years [amount/kWh]. */
 const exchange = shallowRef<number | null>(0.094);
 const bill = computed(() => billOf(draft.value, exchange.value ?? 0));
@@ -20,7 +21,7 @@ function range([from, to]: readonly [number, number], name: string) {
   return `${low === high ? low : t("settings.source.range", { from: low, to: high })} ${name}`;
 }
 const price = ([from, to]: readonly [number, number]) =>
-  range([toShown(from, unit), toShown(to, unit)], unit.unit);
+  range([toShown(from, unit.value), toShown(to, unit.value)], unit.value.unit);
 </script>
 <template>
   <section class="bill">

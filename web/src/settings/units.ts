@@ -19,13 +19,13 @@ const small = (reference: unknown): boolean =>
  * The unit of a setting.
  *
  * @param reference - The stored value or the default. It has to stay the same while somebody types.
- * @param currency - ISO code of the currency of the home.
+ * @param currency - ISO code of the currency of the home, see `useCurrency`.
  */
 export function unitOf(
   entry: Pick<Entry, "input" | "unit">,
   node: Pick<SchemaNode, "max" | "xmax">,
   reference: unknown,
-  currency = "EUR",
+  currency: string,
 ): Unit {
   const kind = entry.input?.split(":")[0];
   switch (kind) {

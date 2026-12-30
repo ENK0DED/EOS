@@ -76,6 +76,11 @@ describe("suggestions from Home Assistant", () => {
   it("leaves alone what has a value, statistics without a sensor and small batteries", () => {
     const own = setAt(fresh, ["feedintariff", "provider"], "FeedInTariffTibber");
     expect(of("feedIn", homeAssistant, own)).toBeUndefined();
+    // Without a source, but with amounts that somebody has entered.
+    const amounts = "feedintariff/feedintarifffixed/feed_in_tariff_amt_kwh/windows";
+    const entered = setAt(fresh, amounts.split("/"), [{ value: 0.12 }]);
+    expect(of("feedIn", homeAssistant, entered)).toBeUndefined();
+    expect(take([["feedIn", { entities: [], amount: null }]], fresh)).toEqual([]);
     expect(
       of("gridImport", energy({ type: "grid", stat_energy_from: "energy:bought" })),
     ).toBeUndefined();

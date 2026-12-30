@@ -24,6 +24,7 @@ import SettingRow from "./SettingRow.vue";
 import type { Path } from "./schema";
 import { activeSettings, sectionOf, sections } from "./sections";
 import SettingsBlock from "./SettingsBlock.vue";
+import { ownerOf } from "./measurements";
 import SetupFound from "./SetupFound.vue";
 import SetupTodo from "./SetupTodo.vue";
 import { openSteps, plansAutomatically, setupGaps, steps, type SetupStep } from "./setup";
@@ -106,8 +107,13 @@ function placeOf(path: Path) {
 
 const all = shallowRef(false);
 const limit = 12;
+/** The keys of the meters change with their sensors, in one answer. */
+const isOwn = ({ path }: Change) => {
+  const owner = ownerOf(path);
+  return !owner || !props.pending.some((change) => touches(change, owner));
+};
 const answers = computed(() =>
-  props.pending.map((change) => ({
+  props.pending.filter(isOwn).map((change) => ({
     key: pathText(change.path),
     label: pathLabel(change.path),
     value:

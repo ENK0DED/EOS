@@ -34,7 +34,7 @@ const emit = defineEmits<{ choose: [values: string[]] }>();
 const { t } = useI18n();
 
 const few = 8;
-const many = 60;
+const more = 60;
 const limit = shallowRef(few);
 watch(
   () => props.items.length,
@@ -84,16 +84,13 @@ const change = (next: string | string[] | null) =>
       <span v-if="item.code" class="id">{{ item.code }}</span>
     </ListboxItem>
   </Listbox>
-  <p v-if="left > 0 && limit >= many" class="hint">
-    {{ t("settings.picker.tooMany", { n: left }) }}
-  </p>
   <Button
-    v-else-if="left > 0"
+    v-if="left > 0"
     variant="link"
     size="inline"
     class="justify-self-start"
-    @click="limit = many"
-    >{{ t("settings.picker.more", { n: Math.min(left, many - few) }) }}</Button
+    @click="limit += more"
+    >{{ t("settings.picker.more", { n: Math.min(left, more) }) }}</Button
   >
 </template>
 <style scoped>

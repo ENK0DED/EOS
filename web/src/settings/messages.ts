@@ -1,7 +1,7 @@
 // Copy of the settings pages, nested under `settings` by the root messages.
 
 import { pick, type Copy, type Pair } from "./copy";
-import { control } from "./controls/controlmessages";
+import { control, importProblems } from "./controls/controlmessages";
 import { page } from "./pagemessages";
 import { picker } from "./pickermessages";
 import type { SectionId } from "./sections";
@@ -206,12 +206,12 @@ const settings: Copy = {
   weather: {
     preset: ["Use recommended settings", "Empfehlung übernehmen"],
     presetHint: [
-      "Try OpenMeteo, then BrightSky, then ClearOutside. If all three fail, reuse a complete forecast up to 3 hours old. These providers receive your location when used.",
-      "Zuerst OpenMeteo, dann BrightSky, dann ClearOutside. Fallen alle drei aus, darf eine vollständige Prognose bis zu 3 Stunden alt sein. Die genutzten Anbieter erhalten deinen Standort.",
+      "Try Open-Meteo, then Bright Sky, then Clear Outside. If all three fail, reuse a complete forecast up to 3 hours old. These providers receive your location when used.",
+      "Zuerst Open-Meteo, dann Bright Sky, dann Clear Outside. Fallen alle drei aus, darf eine vollständige Prognose bis zu 3 Stunden alt sein. Die genutzten Anbieter erhalten deinen Standort.",
     ],
     inactive: [
-      "With no provider or WeatherImport selected, Wattwerk skips fallbacks and forecast reuse.",
-      "Ohne Anbieter oder mit WeatherImport nutzt Wattwerk weder Ersatzanbieter noch frühere Prognosen.",
+      "Without a source, or with your own weather data, Wattwerk skips fallbacks and forecast reuse.",
+      "Ohne Quelle oder mit eigenen Wetterdaten nutzt Wattwerk weder Ersatzanbieter noch frühere Prognosen.",
     ],
     empty: ["No fallback providers selected.", "Keine Ersatzanbieter ausgewählt."],
     primary: ["Already selected as primary", "Bereits als Hauptanbieter gewählt"],
@@ -532,6 +532,8 @@ const settings: Copy = {
     maxLength: ["At most {limit} characters.", "Höchstens {limit} Zeichen."],
     pattern: ["The format is not valid.", "Das Format ist ungültig."],
     choice: ["Choose one of the options.", "Wähle eine der Möglichkeiten."],
+    import: importProblems,
+    points: control.points,
     json: [
       "The text cannot be read. Check the quotes, commas and brackets. Decimals need a point.",
       "Der Text ist nicht lesbar. Prüf Anführungszeichen, Kommas und Klammern. Dezimalzahlen brauchen einen Punkt.",

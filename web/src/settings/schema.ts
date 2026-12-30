@@ -1,6 +1,6 @@
 /** Resolve and validate fields of the generated EOS configuration schema. */
 import { Option, Record as Rec } from "effect";
-import { isReadable } from "./controls/importdata";
+import { contentProblem, type ContentProblem } from "./controls/content";
 import generated from "./schema.json";
 import { isMasked, isSecretKey } from "./secrets";
 
@@ -151,7 +151,7 @@ export type Problem =
   | { code: "minItems" | "maxItems" | "step"; limit: number }
   | { code: "pattern"; pattern: string }
   | { code: "choice" }
-  | { code: "json" };
+  | ContentProblem;
 
 function numberProblem(node: SchemaNode, value: number): Problem | null {
   if (node.type === "integer" && !Number.isInteger(value)) return { code: "integer" };
@@ -190,21 +190,21 @@ export function check(
   node: SchemaNode,
   value: unknown,
   from: CompactSchema = schema,
-  key?: string,
+  path: Path = [],
 ): Problem | null {
   const resolved = resolve(node, from);
+  const key = path.at(-1);
   if (resolved.readOnly || (key && isSecretKey(key) && isMasked(key, value))) return null;
   if (value == null) {
     const unconstrained = !resolved.type && !resolved.anyOf && !resolved.enum;
     return resolved.nullable || unconstrained ? null : { code: "required" };
   }
   if (resolved.enum && !resolved.enum.includes(value as string)) return { code: "choice" };
-  if (Array.isArray(value)) return listProblem(resolved, value.length);
+  if (Array.isArray(value))
+    return listProblem(resolved, value.length) ?? contentProblem(path, resolved, value);
   if (typeof value === "number") return numberProblem(resolved, value);
-  // The server stores own forecast data unread, and every forecast fails later.
-  if (key === "import_json" && typeof value === "string" && value.trim() && !isReadable(value))
-    return { code: "json" };
-  if (typeof value === "string") return stringProblem(resolved, value);
+  if (typeof value === "string")
+    return stringProblem(resolved, value) ?? contentProblem(path, resolved, value);
   return null;
 }
 
@@ -305,7 +305,7 @@ export function problemsOf(
   if (!node) return [];
   const resolved = submittedNode(node, value, from);
   if (resolved.readOnly) return [];
-  const problem = check(resolved, value, from, path.at(-1));
+  const problem = check(resolved, value, from, path);
   const found: FieldProblem[] = problem ? [{ path, problem }] : [];
   if (value === null || typeof value !== "object") return found;
   for (const [key, item] of Object.entries(value))

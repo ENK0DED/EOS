@@ -5,9 +5,13 @@ import { advice, defaultOf, entryAt, useCatalog } from "./catalog";
 import type { createJsonDrafts } from "./editor";
 import { followUps } from "./sources";
 import { deepEqual, getAt, pathText, touches } from "./draft";
-import { isMissing } from "./rows";
+import { isMissing, profiled, profileOf } from "./rows";
 import { check, kindOf, nodeAt, problemsOf, resolve, schema, type Path } from "./schema";
+import { knownZone } from "./controls/moments";
+import { useHomeAssistant } from "./home";
+import { companionOf } from "./measurements";
 import { unitOf } from "./units";
+import currencies from "@/currencies.json";
 
 export interface SettingsContext {
   /** The settings with all open edits. */
@@ -46,8 +50,19 @@ export function useHomeZone() {
     const [own, found] = ["timezone_override", "timezone"].map((key) =>
       getAt(context?.draft.value, ["general", key]),
     );
-    return (typeof own === "string" && own) || (typeof found === "string" && found) || "UTC";
+    // While somebody types a zone, it is not one yet.
+    return knownZone(own) ?? knownZone(found) ?? "UTC";
   });
+}
+
+/** The currency of the home: that of its time zone, as everywhere in the dashboard. */
+export function useCurrency() {
+  const zone = useHomeZone();
+  const { home } = useHomeAssistant();
+  return computed(
+    () =>
+      (currencies as Readonly<Record<string, string>>)[zone.value] ?? home.value?.currency ?? "EUR",
+  );
 }
 
 /** Whether a link leads to the path or below it. */
@@ -56,9 +71,16 @@ export const leadsTo = (target: string, path: Path): boolean => {
   return target === text || target.startsWith(`${text}/`);
 };
 
+/** Whether a link leads to the row of a setting, also through one that its control shows too. */
+export const leadsToRow = (target: string, path: Path): boolean => {
+  const companion = companionOf(path);
+  return leadsTo(target, path) || (companion !== undefined && leadsTo(target, companion));
+};
+
 /** Everything a row or control needs to know about one setting. */
 export function useSetting(path: () => Path) {
   const context = useSettings();
+  const currency = useCurrency();
   const { t } = useI18n();
   const { text, labelOf } = useCatalog();
   const node = computed(() => resolve(nodeAt(path()) ?? {}));
@@ -78,7 +100,7 @@ export function useSetting(path: () => Path) {
     const refused = context.errors.value[pathText(path())];
     if (refused) return refused;
     if (!changed.value) return undefined;
-    const problem = check(node.value, value.value, schema, path().at(-1));
+    const problem = check(node.value, value.value, schema, path());
     return problem ? t(`settings.problem.${problem.code}`, problem) : undefined;
   });
   /** Whether a setting below this one is refused or not valid. */
@@ -88,6 +110,17 @@ export function useSetting(path: () => Path) {
       (Object.keys(context.errors.value).some((key) => leadsTo(key, path())) ||
         (changed.value && problemsOf(node.value, value.value, path()).length > 0)),
   );
+  /** What the profile in effect fills in. */
+  const profileValue = computed(() =>
+    base.value == null ? profiled(context.base.value, path()) : null,
+  );
+  /** The same while it still applies. For another profile only the server knows the value. */
+  const fromProfile = computed(() => {
+    const [now, before] = [context.draft, context.base].map(({ value: all }) =>
+      profileOf(all, path()),
+    );
+    return value.value == null && now === before ? profileValue.value : null;
+  });
   return {
     node,
     entry,
@@ -103,9 +136,15 @@ export function useSetting(path: () => Path) {
     disabled: context.disabled,
     missing,
     /** What applies without a value. A needed setting has nothing to fall back on. */
-    fallback: computed(() => (missing.value ? null : defaultOf(path()))),
+    fallback: computed(() => (missing.value ? null : (fromProfile.value ?? defaultOf(path())))),
+    fromProfile,
     unit: computed(() =>
-      unitOf(entry.value, node.value, base.value ?? defaultOf(path()) ?? undefined),
+      unitOf(
+        entry.value,
+        node.value,
+        base.value ?? profileValue.value ?? defaultOf(path()) ?? undefined,
+        currency.value,
+      ),
     ),
     advice: computed(() => advice(path(), value.value)),
     set: (next: unknown) => context.update(path(), next),

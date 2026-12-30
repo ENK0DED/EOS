@@ -1253,7 +1253,9 @@ test("the weather preset is only an edit until it is saved", async ({ page }) =>
   await fallbacks.getByRole("button", { name: "Add Open-Meteo" }).click();
   await expect(provider).toContainText("Own data");
   const preset = page.getByRole("button", { name: "Use recommended settings" });
-  await expect(preset).toHaveAccessibleDescription(/OpenMeteo.*BrightSky.*ClearOutside.*3 hours/);
+  await expect(preset).toHaveAccessibleDescription(
+    /Open-Meteo.*Bright Sky.*Clear Outside.*3 hours/,
+  );
   await preset.press("Enter");
   await expect(provider).toContainText("Open-Meteo");
   await expect(inactive).toHaveCount(0);
@@ -2060,7 +2062,7 @@ test("conflicting removals need a decision and discard restores the server entry
   await removeEntry(page, "devices/batteries/bat2");
   config.devices.batteries.bat2.max_soc_percentage = 83;
   await refreshSettings(page);
-  const keep = page.getByRole("button", { name: "Keep bat2" });
+  const keep = page.getByRole("button", { name: "Keep Battery 2" });
   await expect(keep).toBeVisible();
   await expect(page.getByRole("alert")).toHaveCSS("color", "rgb(180, 35, 24)");
   await refreshSettings(page);
@@ -2070,7 +2072,7 @@ test("conflicting removals need a decision and discard restores the server entry
   await removeEntry(page, "devices/batteries/bat2");
   config.devices.batteries.bat2.max_soc_percentage = 85;
   await refreshSettings(page);
-  await page.getByRole("button", { name: "Confirm removal of bat2" }).click();
+  await page.getByRole("button", { name: "Confirm removal of Battery 2" }).click();
   await expect(save).toBeEnabled();
   await page.getByRole("button", { name: "Discard", exact: true }).click();
   await page.getByRole("alertdialog").getByRole("button", { name: "Discard", exact: true }).click();
@@ -2449,6 +2451,22 @@ test("suggestions from Home Assistant can be refused and changed, and count only
   await enter(battery.getByLabel("Usable size (kWh)"), "9.5");
   await expect(battery).toContainText("9.5 kWh");
   await expect(battery).toContainText("Battery charge level");
+  // Another client sets the payment, and what is set needs no suggestion.
+  const payment = tick("Payment for electricity you feed in");
+  await expect(payment).toBeChecked();
+  const change = page.getByRole("button", { name: /^Change: Payment/ });
+  await change.click();
+  const amount = suggestion("Payment for electricity you feed in").getByRole("textbox", {
+    name: /ct\/kWh/,
+  });
+  await enter(amount, "");
+  await expect(payment).not.toBeChecked();
+  await enter(amount, "8");
+  await expect(payment).toBeChecked();
+  config.feedintariff.provider = "FeedInTariffTibber";
+  await refreshSettings(page);
+  await expect(payment).toHaveCount(0);
+  await expect(battery).toContainText("9.5 kWh");
   await page.getByRole("radiogroup").getByRole("radio", { name: "Two" }).click();
   await page.getByRole("button", { name: /^Use \d+ suggestions and continue$/ }).click();
   const steps = page.getByRole("list", { name: "Set-up steps" });

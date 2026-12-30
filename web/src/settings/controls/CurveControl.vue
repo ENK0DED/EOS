@@ -29,7 +29,7 @@ const props = defineProps<{ path: Path }>();
 const { t } = useI18n();
 const { labelOf } = useCatalog();
 const { amount, unitAt } = useWords();
-const { node, value, base, disabled, set } = useSetting(() => props.path);
+const { node, value, base, error, disabled, set } = useSetting(() => props.path);
 const pointsIn = (stored: unknown) => (Array.isArray(stored) ? (stored as readonly Point[]) : []);
 const points = computed(() => pointsIn(value.value));
 const at = (index: number): Path => [...props.path, String(index)];
@@ -154,7 +154,10 @@ const empty = (point: Point, key: string, index: number) => {
       <div v-if="open === index" class="others"><SettingRows :rows="others(index)" /></div>
     </li>
   </ul>
-  <p v-if="problem" class="problem" role="alert">{{ t(`settings.control.points.${problem}`) }}</p>
+  <!-- The row says it as soon as the table has changed. -->
+  <p v-if="problem && !error" class="problem" role="alert">
+    {{ t(`settings.control.points.${problem}`) }}
+  </p>
   <Button
     v-if="node.maxItems === undefined || points.length < node.maxItems"
     variant="outline"

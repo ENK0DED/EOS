@@ -7,7 +7,7 @@ import { ArrowDown01Icon } from "@hugeicons/core-free-icons";
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "@ui-sdk/vue/collapsible";
 import { Button } from "@/components/ui/button";
 import { advice, useCatalog, type Level } from "./catalog";
-import { leadsTo, useSettings } from "./context";
+import { leadsToRow, useSettings } from "./context";
 import { getAt } from "./draft";
 import { groupsOf, type Row } from "./rows";
 import SettingRow from "./SettingRow.vue";
@@ -56,8 +56,8 @@ watch(
       if (
         rows.some(
           (row) =>
-            leadsTo(target.value, row.path) ||
-            Object.keys(errors.value).some((key) => leadsTo(key, row.path)),
+            leadsToRow(target.value, row.path) ||
+            Object.keys(errors.value).some((key) => leadsToRow(key, row.path)),
         )
       )
         toggle(level, true);

@@ -33,6 +33,7 @@ import SettingField from "./SettingField.vue";
 import SettingRows from "./SettingRows.vue";
 
 const props = defineProps<{ path: Path }>();
+const emit = defineEmits<{ removed: [] }>();
 const { t } = useI18n();
 const page = useSettings();
 const { draft, update } = page;
@@ -117,8 +118,11 @@ const consequences = computed(() =>
       : []),
   ].join(" "),
 );
-const remove = () =>
-  removal(draft.value, page.base.value, props.path).forEach(([path, value]) => update(path, value));
+function remove() {
+  emit("removed");
+  for (const [path, value] of removal(draft.value, page.base.value, props.path))
+    update(path, value);
+}
 </script>
 <template>
   <article

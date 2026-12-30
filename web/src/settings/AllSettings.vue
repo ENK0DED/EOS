@@ -9,6 +9,7 @@ import SelectOptions from "@/components/SelectOptions.vue";
 import { Button } from "@/components/ui/button";
 import { useCatalog } from "./catalog";
 import { leadsTo, useSettings } from "./context";
+import { useStepName } from "./labels";
 import { changesIn, sectionOf } from "./sections";
 import type { Change } from "./draft";
 import { everyRow, matches } from "./rows";
@@ -20,6 +21,7 @@ const emit = defineEmits<{ choose: [part: string | null] }>();
 const { t } = useI18n();
 const { labelOf, language } = useCatalog();
 const { draft, target } = useSettings();
+const stepName = useStepName(() => draft.value);
 const query = shallowRef("");
 const words = useDebounce(query, 150);
 const all = "all";
@@ -32,13 +34,19 @@ const options = computed(() => [
     changed: changesIn(props.pending, [[part]]).length > 0,
   })),
 ]);
+/** The devices, rooms and roof sides around a setting. */
+const ownersOf = (path: readonly string[]): string[] =>
+  path
+    .slice(0, -1)
+    .map((_, index) => stepName(path.slice(0, index + 1)))
+    .flatMap(({ name, field }) => (field ? [] : [name]));
 const found = computed(() => {
   const rows = everyRow(draft.value, props.part ? [props.part] : parts);
   const text = words.value.trim();
   if (!text) return rows;
   const named = (label: string) => label.toLocaleLowerCase().includes(text.toLocaleLowerCase());
   return rows
-    .filter((row) => matches(row, text, language.value))
+    .filter((row) => matches(row, text, language.value, ownersOf(row.path).join(" ")))
     .toSorted((a, b) => Number(named(labelOf(b.path))) - Number(named(labelOf(a.path))));
 });
 const step = 40;
@@ -58,7 +66,7 @@ const placeOf = (path: readonly string[]): string => {
   const names = around
     .map((_, index) => around.slice(0, index + 1))
     .slice(1)
-    .map((at) => labelOf(at));
+    .map((at) => stepName(at).name);
   return [page, ...names.slice(-2)].filter((name, i, list) => name !== list[i - 1]).join(", ");
 };
 </script>

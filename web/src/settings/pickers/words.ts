@@ -170,7 +170,7 @@ export function usePickerWords() {
       getAt(member, ["profile_adjustment", "nominal_capacity_wh"]) ??
       getAt(member, ["effective_nominal_capacity_wh"]);
     if (typeof size !== "number") return name;
-    const { factor, unit } = unitOf({ input: "energy" }, {}, size);
+    const { factor, unit } = unitOf({ input: "energy" }, {}, size, "");
     const shown = (size * factor).toLocaleString(locale.value, { maximumFractionDigits: 1 });
     return `${name}, ${shown} ${unit}`;
   }

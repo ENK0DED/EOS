@@ -3,14 +3,14 @@ import configured from "../fixtures/config-configured.json";
 import fresh from "../fixtures/config-default.json";
 import SettingRow from "../SettingRow.vue";
 import { entryAt, isWhole } from "../catalog";
-import { kindOf, nodeAt, resolve, type Path, type SchemaNode } from "../schema";
+import { kindOf, nodeAt, problemsAt, resolve, type Path, type SchemaNode } from "../schema";
 import { renderSetting } from "../testpage";
 import JsonControl from "./JsonControl.vue";
 import ListControl from "./ListControl.vue";
 import { exampleFor, readImport, seriesFor } from "./importdata";
 import { controlFor } from "./index";
 import { resample } from "./levels";
-import { localOf, storedMoment } from "./moments";
+import { knownZone, localOf, storedMoment } from "./moments";
 import { linesOf, pointProblem, sorted } from "./points";
 import {
   allDay,
@@ -171,6 +171,7 @@ describe("moments", () => {
   it("are local at home, with the offset of that day", () => {
     const zone = "Europe/Berlin";
     expect(localOf("2026-07-16T05:00:00Z", zone)).toBe("2026-07-16T07:00");
+    expect([zone, "Europe/Berli", null].map(knownZone)).toEqual([zone, null, null]);
     expect(localOf("2026-07-16T07:00:00", zone)).toBe("2026-07-16T07:00");
     expect(storedMoment("2026-07-16T07:00", zone, null)).toBe("2026-07-16T07:00:00+02:00");
     expect(storedMoment("2026-01-16T07:00", zone, null)).toBe("2026-01-16T07:00:00+01:00");
@@ -220,7 +221,16 @@ describe("own forecasts as text", () => {
     expect(code("{")).toBe("syntax");
     expect(code([1, 2])).toBe("form");
     expect(code({ price: [1] })).toBe("unknown");
-    expect(code({ [key]: ["1"] })).toBe("values");
+    expect(code({ [key]: ["1"] })).toBe("fine");
+    expect(code({ [key]: ["much"] })).toBe("values");
     expect(code({ [key]: [1], [series[1]!.key]: [1, 2] })).toBe("lengths");
+  });
+  it("and unfinished tables stop the save", () => {
+    const own = ["pvforecast", "pvforecastimport", "import_json"];
+    const curve = "devices/inverters/a/profile_adjustment/dc_to_ac_efficiency_curve".split("/");
+    const text = JSON.stringify({ [series[0]!.key]: ["much"] });
+    expect(problemsAt(own, text).map(({ problem }) => problem.code)).toEqual(["import.values"]);
+    expect(problemsAt(own, exampleFor(series))).toEqual([]);
+    expect(problemsAt(curve, [[1, 0.96]])[0]?.problem.code).toBe("points.twoPoints");
   });
 });

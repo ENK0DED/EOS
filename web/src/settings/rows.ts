@@ -71,11 +71,29 @@ export function groupsOf(rows: readonly Row[], level: Level): { path: Path; rows
   return [...groups.values()];
 }
 
+/** The profile that fills in the settings of a device around the path. */
+export function profileOf(settings: unknown, path: Path): unknown {
+  if (path.at(-2) !== "profile_adjustment") return null;
+  const device = path.slice(0, -2);
+  return (
+    getAt(settings, [...device, "battery_profile"]) ??
+    getAt(settings, [...device, "inverter_profile"]) ??
+    null
+  );
+}
+/** What the profile gives for the setting, as the server worked it out. */
+export function profiled(settings: unknown, path: Path): number | null {
+  if (!profileOf(settings, path)) return null;
+  const given = getAt(settings, [...path.slice(0, -2), `effective_${path.at(-1)}`]);
+  return typeof given === "number" ? given : null;
+}
+
 /** Whether the setting is needed, has no value, and nothing fills it in. */
 export const isMissing = (row: Pick<Row, "path" | "entry">, draft: unknown): boolean => {
+  if (row.entry.needed !== true) return false;
   const value = getAt(draft, row.path);
   const empty = value === null || value === undefined || value === "";
-  return row.entry.needed === true && (empty || (Array.isArray(value) && value.length === 0));
+  return (empty && profiled(draft, row.path) === null) || (Array.isArray(value) && !value.length);
 };
 
 /** A new entry starts with the recommended values, except where they depend on the home. */
@@ -110,13 +128,23 @@ export const everyRow = (draft: unknown, parts: readonly string[]): Row[] =>
     parts.flatMap((part) => rowsOf([part])),
   );
 
-/** Whether all words are in the name, the explanation or the technical name. */
-export function matches(row: Row, query: string, language: "en" | "de"): boolean {
+/**
+ * Whether all words are in the name, the explanation or the technical name.
+ *
+ * @param owner - The names of the device, room or roof side with the setting.
+ */
+export function matches(
+  row: Row,
+  query: string,
+  language: "en" | "de",
+  owner: string = "",
+): boolean {
   const { label, help, options } = catalog[patternOf(row.path)] ?? {};
   const text = [
     label?.[language],
     help?.[language],
     row.path.join("/"),
+    owner,
     ...Object.values(options ?? {}).map((option) => option.label[language]),
   ]
     .join(" ")

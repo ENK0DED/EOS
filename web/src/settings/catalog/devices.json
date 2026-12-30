@@ -3660,8 +3660,7 @@
     "pitfall": {
       "en": "Every battery has to be connected to exactly one inverter, otherwise there is no plan.",
       "de": "Jeder Speicher muss an genau einem Wechselrichter hängen, sonst gibt es keinen Plan."
-    },
-    "needed": true
+    }
   },
   "devices/inverters/*/effective_nominal_power_w": {
     "internal": true

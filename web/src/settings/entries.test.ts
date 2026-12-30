@@ -97,6 +97,21 @@ describe("removing", () => {
     expect(getAt(left, ["eosdash", "plan", "device_alias"])).toEqual({});
   });
 
+  it("lets the sensors go of a battery that is not saved yet", () => {
+    const links = ["adapter", "homeassistant", "device_measurement_entity_ids"];
+    const group = ["devices", "batteries"];
+    const added = setAt({}, [...group, "new1"], newEntry(group, "new1"));
+    const draft = setAt(added, links, {
+      "new1-soc-factor": "sensor.a",
+      "ev-soc-factor": "sensor.b",
+    });
+    const left = removal(draft, {}, [...group, "new1"]).reduce<unknown>(
+      (next, [path, value]) => setAt(next, path, value),
+      draft,
+    );
+    expect(getAt(left, links)).toEqual({ "ev-soc-factor": "sensor.b" });
+  });
+
   it("never turns an absence of one area into one of the whole home", () => {
     const left = remove("presence", "zones", "ground");
     expect(getAt(left, ["presence", "absences"])).toEqual([

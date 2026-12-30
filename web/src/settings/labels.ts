@@ -6,29 +6,41 @@ import { kindOfGroup, useNames } from "./entries";
 import { nodeAt, type Path } from "./schema";
 import { useSideName } from "./summaries";
 
+/** The names of a configuration path, one step at a time. */
+export function useStepName(draft: () => unknown) {
+  const { t } = useI18n();
+  const { labelOf } = useCatalog();
+  const { nameOf } = useNames(draft);
+  const sideName = useSideName();
+  /** The label of a field, or the name of a device, room, roof side or numbered entry. */
+  return (path: Path): { name: string; field: boolean } => {
+    const parent = nodeAt(path.slice(0, -1));
+    const key = path.at(-1)!;
+    if (parent?.props && Object.hasOwn(parent.props, key))
+      return { name: labelOf(path), field: true };
+    if (kindOfGroup(path.slice(0, -1))) return { name: nameOf(path), field: false };
+    if (path[1] === "planes")
+      return { name: sideName(getAt(draft(), path), Number(key)), field: false };
+    return {
+      name: parent?.items ? t("settings.entry.item", { n: Number(key) + 1 }) : key,
+      field: false,
+    };
+  };
+}
+
 /**
  * Return the label of a configuration path: its field, after the entry the field belongs to.
  *
  * @param draft - The settings that name the devices, rooms and roof sides.
  */
 export function usePathLabel(draft: () => unknown) {
-  const { t } = useI18n();
-  const { labelOf } = useCatalog();
-  const { nameOf } = useNames(draft);
-  const sideName = useSideName();
+  const stepName = useStepName(draft);
   return (path: Path): string => {
     let [entry, field] = ["", ""];
-    path.forEach((key, index) => {
-      const parent = nodeAt(path.slice(0, index));
-      if (parent?.props && Object.hasOwn(parent.props, key)) {
-        field = labelOf(path.slice(0, index + 1));
-      } else {
-        const at = path.slice(0, index + 1);
-        if (kindOfGroup(at.slice(0, -1))) entry = nameOf(at);
-        else if (at[1] === "planes") entry = sideName(getAt(draft(), at), Number(key));
-        else entry = parent?.items ? t("settings.entry.item", { n: Number(key) + 1 }) : key;
-        field = "";
-      }
+    path.forEach((_, index) => {
+      const step = stepName(path.slice(0, index + 1));
+      if (step.field) field = step.name;
+      else [entry, field] = [step.name, ""];
     });
     return [entry, field].filter(Boolean).join(": ");
   };

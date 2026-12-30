@@ -55,7 +55,8 @@ import { provideProfiles } from "./pickers/profiles";
 import { problemsAt, rootNode, type Path } from "./schema";
 import { containsSecret } from "./secrets";
 import { removal } from "./entries";
-import { usePathLabel } from "./labels";
+import { usePathLabel, useStepName } from "./labels";
+import { ownerOf } from "./measurements";
 import { areaSections, type ReadinessState } from "./readiness";
 import { blockRows, changesOf, hasGap, sectionOfRoute, sections, type SectionId } from "./sections";
 import { needsSetup, openSteps } from "./setup";
@@ -104,6 +105,8 @@ const jsonDrafts = createJsonDrafts();
 const invalid = computed(jsonDrafts.entries);
 const secretTags = createSecretTags((path) => read(api.configValue(path)));
 const pathLabel = usePathLabel(() => draft.value);
+/** A removed entry has its name only in the settings in effect. */
+const savedName = useStepName(() => base.value);
 const pending = computed(() => [
   ...open.value,
   ...invalid.value.filter((field) => !open.value.some((write) => touches(field, write.path))),
@@ -411,7 +414,10 @@ watch(
     if (typeof path !== "string") return;
     await nextTick();
     for (let frame = 0; frame < 60 && route.query.path === path; frame++) {
-      const field = document.getElementById("field-" + path);
+      const owner = ownerOf(path.split("/"));
+      const field =
+        document.getElementById("field-" + path) ??
+        (owner && document.getElementById("field-" + owner.join("/")));
       if (field) return controlOf(field)?.focus();
       await new Promise(requestAnimationFrame);
     }
@@ -491,18 +497,18 @@ const status = computed(() => {
             <p role="alert" class="problem">
               {{
                 t(item.removal ? "settings.removalConflict" : "settings.editConflict", {
-                  path: pathLabel(item.path),
+                  path: item.removal ? savedName(item.path).name : pathLabel(item.path),
                 })
               }}
             </p>
             <Button variant="outline" :disabled="disabled" @click="settle(item, true)">{{
               item.removal
-                ? t("settings.keepEntry", { name: item.path.at(-1) })
+                ? t("settings.keepEntry", { name: savedName(item.path).name })
                 : t("settings.useServer")
             }}</Button>
             <Button variant="outline" :disabled="disabled" @click="settle(item, false)">{{
               item.removal
-                ? t("settings.confirmRemoval", { name: item.path.at(-1) })
+                ? t("settings.confirmRemoval", { name: savedName(item.path).name })
                 : t("settings.keepEdit")
             }}</Button>
           </div>

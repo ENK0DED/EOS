@@ -10,7 +10,6 @@ export const picker: Copy = {
     "In Home Assistant gibt es keinen Sensor, der hier passt.",
   ],
   more: ["Show {n} more", "{n} weitere zeigen"],
-  tooMany: ["{n} more. Search to find them.", "{n} weitere. Mit der Suche findest du sie."],
   others: [
     "{n} other entry does not seem to fit. | {n} other entries do not seem to fit.",
     "{n} anderer Eintrag scheint nicht zu passen. | {n} andere Einträge scheinen nicht zu passen.",

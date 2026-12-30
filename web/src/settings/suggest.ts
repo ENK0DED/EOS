@@ -61,6 +61,8 @@ export interface SolarInput {
 }
 
 const adapter = "adapter/homeassistant";
+const feedInPath = "feedintariff/feedintarifffixed/feed_in_tariff_amt_kwh";
+const fixedPricePath = "elecprice/elecpricefixed/elecprice_marketprice_amt_kwh";
 const path = (text: string): Path => text.split("/");
 const isSet = (value: unknown): boolean =>
   value !== null && value !== undefined && value !== "" && !(Array.isArray(value) && !value.length);
@@ -221,7 +223,7 @@ export function suggest(home: HomeAssistantHome | null, draft: unknown): Suggest
         });
       }
     }
-    if (open("feedintariff/provider") && energy.feedIn !== null)
+    if (open("feedintariff/provider") && open(`${feedInPath}/windows`) && energy.feedIn !== null)
       found.push({
         kind: "feedIn",
         sure: "likely",
@@ -232,7 +234,8 @@ export function suggest(home: HomeAssistantHome | null, draft: unknown): Suggest
       });
     if (open("elecprice/provider")) {
       const tibber = home.entities.find(({ integration }) => integration === "tibber");
-      if (energy.price !== null)
+      // Prices somebody has entered stay, also while another source or none is chosen.
+      if (energy.price !== null && open(`${fixedPricePath}/windows`))
         found.push({
           kind: "fixedPrice",
           sure: "likely",
@@ -241,7 +244,7 @@ export function suggest(home: HomeAssistantHome | null, draft: unknown): Suggest
           amount: energy.price,
           unit: "price",
         });
-      else if (tibber)
+      else if (energy.price === null && tibber)
         found.push({
           kind: "tibber",
           sure: "ask",
@@ -330,16 +333,21 @@ export function editsFor(kind: Kind, { entities, amount }: Answer, draft: unknow
           : []),
       ];
     }
+    // Without an amount there is nothing to enter. Zero would be a price.
     case "feedIn":
-      return [
-        [["feedintariff", "provider"], "FeedInTariffFixed"],
-        [path("feedintariff/feedintarifffixed/feed_in_tariff_amt_kwh"), always(amount ?? 0)],
-      ];
+      return amount === null
+        ? []
+        : [
+            [["feedintariff", "provider"], "FeedInTariffFixed"],
+            [path(feedInPath), always(amount)],
+          ];
     case "fixedPrice":
-      return [
-        [["elecprice", "provider"], "ElecPriceFixed"],
-        [path("elecprice/elecpricefixed/elecprice_marketprice_amt_kwh"), always(amount ?? 0)],
-      ];
+      return amount === null
+        ? []
+        : [
+            [["elecprice", "provider"], "ElecPriceFixed"],
+            [path(fixedPricePath), always(amount)],
+          ];
     case "tibber":
       return [[["elecprice", "provider"], "ElecPriceTibber"]];
     case "weather":

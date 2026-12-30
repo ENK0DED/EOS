@@ -1,6 +1,36 @@
 /** Texts of the controls for times, directions, tables and own data. */
 import type { Copy } from "../copy";
 
+/** What is wrong with own data as text. */
+export const importProblems: Copy = {
+  syntax: [
+    "The text cannot be read. Check the quotes, commas and brackets, or start from the example. Decimals need a point.",
+    "Der Text ist nicht lesbar. Prüf Anführungszeichen, Kommas und Klammern oder beginne mit dem Beispiel. Dezimalzahlen brauchen einen Punkt.",
+  ],
+  form: [
+    "The text has to start with a name in front of the list, as in the example.",
+    "Vor der Liste muss ein Name stehen, wie im Beispiel.",
+  ],
+  unknown: [
+    "None of these names is known here: {names}.",
+    "Keiner dieser Namen ist hier bekannt: {names}.",
+  ],
+  list: [
+    "“{name}” needs a list in square brackets.",
+    "„{name}“ braucht eine Liste in eckigen Klammern.",
+  ],
+  values: ["“{name}” may contain only numbers.", "„{name}“ darf nur Zahlen enthalten."],
+  lengths: [
+    "All lists need the same number of values.",
+    "Alle Listen brauchen gleich viele Werte.",
+  ],
+  empty: ["There are no values in it.", "Darin stehen keine Werte."],
+  interval: [
+    "The distance has to divide one hour evenly, for example 15 minutes.",
+    "Der Abstand muss glatt in eine Stunde passen, zum Beispiel 15 minutes.",
+  ],
+  start: ["The start is not a date with a time.", "Der Beginn ist kein Datum mit Uhrzeit."],
+};
 export const control: Copy = {
   clear: ["Clear", "Leeren"],
   remove: ["Remove: {name}", "Entfernen: {name}"],
@@ -288,34 +318,6 @@ export const control: Copy = {
       weather_temp_air: ["outside temperature", "Außentemperatur"],
     },
     perWh: ["your currency per watt-hour", "deine Währung pro Wattstunde"],
-    problem: {
-      syntax: [
-        "The text cannot be read. Check the quotes, commas and brackets, or start from the example. Decimals need a point.",
-        "Der Text ist nicht lesbar. Prüf Anführungszeichen, Kommas und Klammern oder beginne mit dem Beispiel. Dezimalzahlen brauchen einen Punkt.",
-      ],
-      form: [
-        "The text has to start with a name in front of the list, as in the example.",
-        "Vor der Liste muss ein Name stehen, wie im Beispiel.",
-      ],
-      unknown: [
-        "None of these names is known here: {names}.",
-        "Keiner dieser Namen ist hier bekannt: {names}.",
-      ],
-      list: [
-        "“{name}” needs a list in square brackets.",
-        "„{name}“ braucht eine Liste in eckigen Klammern.",
-      ],
-      values: ["“{name}” may contain only numbers.", "„{name}“ darf nur Zahlen enthalten."],
-      lengths: [
-        "All lists need the same number of values.",
-        "Alle Listen brauchen gleich viele Werte.",
-      ],
-      empty: ["There are no values in it.", "Darin stehen keine Werte."],
-      interval: [
-        "The distance has to divide one hour evenly, for example 15 minutes.",
-        "Der Abstand muss glatt in eine Stunde passen, zum Beispiel 15 minutes.",
-      ],
-      start: ["The start is not a date with a time.", "Der Beginn ist kein Datum mit Uhrzeit."],
-    },
+    problem: importProblems,
   },
 };

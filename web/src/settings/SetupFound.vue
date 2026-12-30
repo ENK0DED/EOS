@@ -14,7 +14,7 @@ import CheckBox from "@/components/CheckBox.vue";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import SearchSelect, { type Choice } from "./controls/SearchSelect.vue";
-import { useSettings } from "./context";
+import { useCurrency, useSettings } from "./context";
 import { getAt } from "./draft";
 import {
   asSuggested,
@@ -27,6 +27,7 @@ import {
   type Kind,
   type Suggestion,
 } from "./suggest";
+import { hasOwnForecast } from "./sources";
 import { toShown, toStored, unitOf } from "./units";
 
 const props = defineProps<{
@@ -37,24 +38,33 @@ const emit = defineEmits<{ next: []; retry: [] }>();
 const { t, locale } = useI18n();
 const { draft, base, disabled, update } = useSettings();
 
-// The list stays while its edits are made, and starts anew with another answer of Home Assistant.
-const items = shallowRef<Suggestion[]>([]);
+/** What is set meanwhile, for example in another window, is no suggestion any more. */
+const items = computed(() => (props.state === "loading" ? [] : suggest(props.home, draft.value)));
 const answers = reactive(new Map<Kind, Answer>());
 const ticked = reactive(new Set<Kind>());
 const editing = shallowRef<Kind | null>(null);
 const sides = shallowRef<string | null>(null);
+// The answers stay while the list changes, and start anew with another answer of Home Assistant.
 watch(
-  () => [props.home, props.state] as const,
-  () => {
-    items.value = props.state === "loading" ? [] : suggest(props.home, draft.value);
-    answers.clear();
-    ticked.clear();
+  [items, () => props.home, () => props.state],
+  ([, home, state], [, homeBefore, stateBefore]) => {
+    if (home !== homeBefore || state !== stateBefore) {
+      answers.clear();
+      ticked.clear();
+    }
     for (const item of items.value) {
+      if (answers.has(item.kind)) continue;
       answers.set(item.kind, asSuggested(item));
       if (item.sure !== "ask") ticked.add(item.kind);
     }
   },
   { immediate: true },
+);
+/** A price without a number is no answer. */
+const isAnswered = (item: Suggestion) =>
+  item.unit !== "price" || answerOf(item.kind).amount !== null;
+const chosen = computed(() =>
+  items.value.filter((item) => ticked.has(item.kind) && isAnswered(item)),
 );
 
 const known = computed(
@@ -84,13 +94,9 @@ const choicesOf = ({ choices = [] }: Suggestion, chosen: readonly string[], own?
       help: [entity.device, entity.area].filter(Boolean).join(", "),
       detail: reading(entity),
     }));
+const currency = useCurrency();
 const unitFor = ({ unit, amount }: Suggestion) =>
-  unitOf(
-    { input: unit },
-    {},
-    unit === "energy" ? 10_000 : amount,
-    props.home?.currency ?? undefined,
-  );
+  unitOf({ input: unit }, {}, unit === "energy" ? 10_000 : amount, currency.value);
 const canChange = (item: Suggestion) => Boolean(item.choices || item.unit);
 const answerOf = (kind: Kind) => answers.get(kind) ?? { entities: [], amount: null };
 const change = (kind: Kind, next: Partial<Answer>) =>
@@ -107,7 +113,7 @@ function valueOf(item: Suggestion): string {
   const number =
     item.unit &&
     (amount === null
-      ? t("settings.setup.found.noSize")
+      ? t(`settings.setup.found.${item.unit === "price" ? "noPrice" : "noSize"}`)
       : `${toShown(amount, unit).toLocaleString(locale.value, { maximumFractionDigits: 2 })} ${unit.unit}`);
   const sensors = entities.map((id) => {
     const entity = known.value.get(id);
@@ -158,20 +164,21 @@ const hints = computed(() => {
 const asksForRoof = computed(() => {
   const provider = getAt(draft.value, ["pvforecast", "provider"]);
   const planes = getAt(draft.value, ["pvforecast", "planes"]);
-  return !provider && !(Array.isArray(planes) && planes.length > 0);
+  return !provider && !(Array.isArray(planes) && planes.length > 0) && !hasOwnForecast(draft.value);
 });
 
 function confirm() {
-  const confirmed = items.value
-    .filter(({ kind }) => ticked.has(kind))
-    .map(({ kind }) => [kind, answerOf(kind)] as const);
-  for (const [path, value] of take(confirmed, draft.value)) update(path, value);
-  if (sides.value !== null)
-    for (const [path, value] of roofOf(Number(sides.value), draft.value, base.value))
-      update(path, value);
+  const confirmed = chosen.value.map(({ kind }) => [kind, answerOf(kind)] as const);
+  const roof =
+    sides.value !== null && asksForRoof.value
+      ? roofOf(Number(sides.value), draft.value, base.value)
+      : [];
+  for (const [path, value] of [...take(confirmed, draft.value), ...roof]) update(path, value);
   emit("next");
 }
-const count = computed(() => ticked.size + (sides.value === null ? 0 : 1));
+const count = computed(
+  () => chosen.value.length + (sides.value !== null && asksForRoof.value ? 1 : 0),
+);
 </script>
 
 <template>
@@ -193,11 +200,11 @@ const count = computed(() => ticked.size + (sides.value === null ? 0 : 1));
     </div>
 
     <ul v-if="items.length" class="items">
-      <li v-for="item in items" :key="item.kind" :data-off="!ticked.has(item.kind) || undefined">
+      <li v-for="item in items" :key="item.kind" :data-off="!chosen.includes(item) || undefined">
         <label class="tick">
           <CheckBox
-            :checked="ticked.has(item.kind)"
-            :disabled="disabled"
+            :checked="chosen.includes(item)"
+            :disabled="disabled || !isAnswered(item)"
             @update:checked="
               (on: boolean) => (on ? ticked.add(item.kind) : ticked.delete(item.kind))
             "
