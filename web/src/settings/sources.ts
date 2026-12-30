@@ -329,26 +329,6 @@ function spans(windows: readonly TimeWindow[]) {
   return found.every((span) => span !== null) ? found : null;
 }
 
-/** The one value for the whole day, undefined when the value depends on the time. */
-export function allDayValue(windows: unknown): number | null | undefined {
-  if (!Array.isArray(windows) || windows.length === 0) return null;
-  const [window] = windows as TimeWindow[];
-  if (windows.length > 1 || !window || !daily(window)) return undefined;
-  const whole =
-    minutesOf(window.start_time) === 0 &&
-    (minutesOf(window.end_time) === 0 ||
-      (window.end_time == null && /^(24 hours?|1 day|P1D|PT24H)$/.test(String(window.duration))));
-  if (!whole) return undefined;
-  return typeof window.value === "number" ? window.value : null;
-}
-
-/** One value for the whole day. The fields of a stored window for the whole day stay. */
-export const allDay = (value: number, windows: unknown): TimeWindow[] => [
-  allDayValue(windows) !== undefined && Array.isArray(windows) && windows.length === 1
-    ? { ...(windows[0] as TimeWindow), value }
-    : { start_time: "00:00", end_time: "00:00", value },
-];
-
 /**
  * The values of a day for every quarter of an hour: the first matching window counts, none is 0.
  * Null when they depend on the day.
@@ -428,6 +408,3 @@ export const totalPower = (sides: readonly unknown[]): number =>
   Number(
     sides.reduce<number>((sum, side) => sum + (Number(at(side, "peakpower")) || 0), 0).toFixed(3),
   );
-/** The nearest of the eight directions, from north clockwise. */
-export const directionOf = (azimuth: number): number =>
-  Math.round((((azimuth % 360) + 360) % 360) / 45) % 8;

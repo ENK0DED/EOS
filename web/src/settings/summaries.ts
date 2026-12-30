@@ -2,31 +2,25 @@
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import { entryAt, providers } from "./catalog";
+import { directionOf } from "./controls/levels";
 import { useSettings } from "./context";
 import { getAt, isObject, pathText } from "./draft";
 import { kindOfGroup, useNames } from "./entries";
-import { nodeAt, type Path } from "./schema";
-import {
-  allDayValue,
-  directionOf,
-  hasNoPanels,
-  hoursWithoutPanels,
-  readableSource,
-  totalPower,
-  valuesOfDay,
-} from "./sources";
-import { toShown, unitOf } from "./units";
+import type { Path } from "./schema";
+import { hasNoPanels, hoursWithoutPanels, readableSource, totalPower } from "./sources";
 
 /** The name of a roof side: its own, else where it faces, else its number. */
 export function useSideName() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   return (side: unknown, index: number): string => {
     const name = getAt(side, ["name"]);
     if (typeof name === "string" && name.trim()) return name;
     const azimuth = getAt(side, ["surface_azimuth"]);
     if (typeof azimuth !== "number") return t("settings.source.roof.side", { n: index + 1 });
-    const direction = t(`settings.source.roof.direction.${directionOf(azimuth)}`);
-    return t("settings.source.roof.facing", { direction });
+    const direction = t(`settings.control.compass.${directionOf(azimuth)}`);
+    return t("settings.source.roof.facing", {
+      direction: locale.value === "de" ? direction : direction.toLowerCase(),
+    });
   };
 }
 
@@ -38,20 +32,6 @@ export function useSummaries() {
   const number = (value: number) =>
     value.toLocaleString(locale.value, { maximumFractionDigits: 4 });
 
-  function tariff(path: Path, windows: readonly unknown[]): string | undefined {
-    const at = [...path, "0", "value"];
-    const values = valuesOfDay(windows);
-    if (!values) return undefined;
-    const unit = unitOf(entryAt(at), nodeAt(at) ?? {}, values[0]);
-    const [low, high] = [Math.min(...values), Math.max(...values)].map((value) =>
-      number(toShown(value, unit)),
-    ) as [string, string];
-    const value = low === high ? low : t("settings.source.range", { from: low, to: high });
-    const always = typeof allDayValue(windows) === "number";
-    return t(`settings.source.tariff.${always ? "always" : "periods"}`, {
-      value: `${value} ${unit.unit}`,
-    });
-  }
   function reference(path: Path, id: unknown): string | undefined {
     const { input } = entryAt(path);
     if (typeof id !== "string" || id === "") return undefined;
@@ -74,7 +54,6 @@ export function useSummaries() {
     if (path.at(-1) === "provider" && typeof value === "string" && value && !providers[value])
       return readableSource(value);
     if (Array.isArray(value) && value.length > 0) {
-      if (entryAt(path).input === "tariff") return tariff(path, value);
       if (text === "pvforecast/planes") {
         const sides = t("settings.source.roof.sides", { n: value.length }, value.length);
         const power = totalPower(value);

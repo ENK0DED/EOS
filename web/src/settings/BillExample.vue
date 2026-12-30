@@ -2,7 +2,7 @@
 /** What a kilowatt-hour costs in the end, with an exchange price as an example. */
 import { computed, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
-import AmountInput from "./AmountInput.vue";
+import NumberField from "./NumberField.vue";
 import { useSettings } from "./context";
 import { billOf } from "./sources";
 import { toShown, toStored, unitOf } from "./units";
@@ -25,7 +25,7 @@ const price = ([from, to]: readonly [number, number]) =>
 <template>
   <section class="bill">
     <h4>{{ t("settings.source.bill.title") }}</h4>
-    <AmountInput
+    <NumberField
       :label="t('settings.source.bill.exchange')"
       :unit="unit.unit"
       :value="exchange === null ? null : toShown(exchange, unit)"

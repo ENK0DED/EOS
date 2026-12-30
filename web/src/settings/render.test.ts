@@ -92,7 +92,7 @@ describe("a part", () => {
     expect(price).toContain("zählen doppelt");
     const dynamic = { ...page.edits, "elecprice/provider": "ElecPriceSMARD" };
     const fee = await part({ kind: "provider", path: ["elecfee"] }, { ...page, edits: dynamic });
-    expect(fee).toContain("15 ct/kWh, den ganzen Tag");
+    expect(fee).toContain(": 15 ct/kWh");
     expect(fee).toContain("+ 15 ct/kWh");
   });
 

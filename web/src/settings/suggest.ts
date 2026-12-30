@@ -5,6 +5,7 @@
  * setting before somebody confirms it. A setting that has a value is never part of a suggestion.
  */
 import type { HomeAssistantEntity as Entity, HomeAssistantHome } from "@/api";
+import { allDay } from "./controls/windows";
 import { deepEqual, getAt, setAt } from "./draft";
 import { idFor, newEntry, takenIds } from "./entries";
 import type { Path } from "./schema";
@@ -263,9 +264,7 @@ export const asSuggested = ({ entities, amount = null }: Suggestion): Answer => 
 });
 
 /** One price for the whole day, every day. */
-const allDay = (value: number) => ({
-  windows: [{ start_time: "00:00:00", duration: "24 hours", value }],
-});
+const always = (value: number) => ({ windows: [{ ...allDay, value }] });
 
 /**
  * The edits for a confirmed suggestion.
@@ -334,12 +333,12 @@ export function editsFor(kind: Kind, { entities, amount }: Answer, draft: unknow
     case "feedIn":
       return [
         [["feedintariff", "provider"], "FeedInTariffFixed"],
-        [path("feedintariff/feedintarifffixed/feed_in_tariff_amt_kwh"), allDay(amount ?? 0)],
+        [path("feedintariff/feedintarifffixed/feed_in_tariff_amt_kwh"), always(amount ?? 0)],
       ];
     case "fixedPrice":
       return [
         [["elecprice", "provider"], "ElecPriceFixed"],
-        [path("elecprice/elecpricefixed/elecprice_marketprice_amt_kwh"), allDay(amount ?? 0)],
+        [path("elecprice/elecpricefixed/elecprice_marketprice_amt_kwh"), always(amount ?? 0)],
       ];
     case "tibber":
       return [[["elecprice", "provider"], "ElecPriceTibber"]];

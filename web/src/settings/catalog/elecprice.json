@@ -155,12 +155,8 @@
       "de": "Was du für eine Kilowattstunde aus dem Netz zahlst, mit Steuern und Gebühren. Ein Preis für den ganzen Tag oder mehrere nach Uhrzeit."
     },
     "level": "basic",
-    "input": "tariff",
+    "input": "timewindows",
     "default": null,
-    "pitfall": {
-      "en": "If it depends on the time: times without a period count as free electricity. Make sure that the periods cover the whole day.",
-      "de": "Wenn es von der Uhrzeit abhängt: Zeiten ohne Zeitraum gelten als kostenloser Strom. Achte darauf, dass die Zeiträume den ganzen Tag abdecken."
-    },
     "needed": true
   },
   "elecprice/elecpricefixed/elecprice_marketprice_amt_kwh/windows/*": {
@@ -546,7 +542,7 @@
       "de": "Vollständiger Pfad einer Datei im JSON-Format auf dem Rechner, auf dem Wattwerk läuft. Sie muss bereits vorhanden sein und wird bei jeder Aktualisierung gelesen."
     },
     "level": "expert",
-    "input": "file",
+    "input": "import:file",
     "default": null,
     "pitfall": {
       "en": "Use either file and text, or the programming interface. The file and the text overwrite values that your own system sends.",
@@ -563,7 +559,7 @@
       "de": "Die Preise als Liste im JSON-Format, ein Wert pro Stunde, in deiner Währung pro Wattstunde. 30 Cent pro Kilowattstunde sind 0.0003."
     },
     "level": "expert",
-    "input": "json",
+    "input": "import",
     "default": null,
     "pitfall": {
       "en": "Grid fees set in Wattwerk are not added to these prices. Enter the full price.",

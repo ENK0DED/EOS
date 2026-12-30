@@ -167,7 +167,7 @@ watch(
 .switch-row {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, auto);
+  grid-template-columns: minmax(min(38%, 220px), 1fr) minmax(0, auto);
   align-items: center;
   gap: 4px 16px;
   min-height: 56px;

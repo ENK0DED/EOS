@@ -13,7 +13,7 @@ import { rowsOf } from "./rows";
 import type { Path } from "./schema";
 import SettingField from "./SettingField.vue";
 import SettingRows from "./SettingRows.vue";
-import { directionOf } from "./sources";
+import { directionOf } from "./controls/levels";
 import { useSideName } from "./summaries";
 
 const props = defineProps<{ path: Path; index: number }>();
@@ -33,7 +33,7 @@ const summary = computed(() => {
   const [tilt, limit] = [part("surface_tilt"), part("inverter_paco")];
   const azimuth = part("surface_azimuth");
   return [
-    typeof azimuth === "number" ? t(`settings.source.roof.direction.${directionOf(azimuth)}`) : "",
+    typeof azimuth === "number" ? t(`settings.control.compass.${directionOf(azimuth)}`) : "",
     typeof tilt === "number" ? `${tilt.toLocaleString(locale.value)}°` : "",
     part("peakpower") === null ? "" : say("peakpower"),
     limit === null ? "" : t("settings.source.roof.limit", { power: say("inverter_paco") }),

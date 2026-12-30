@@ -94,12 +94,8 @@
       "de": "Alles, was je Kilowattstunde auf den Börsenpreis dazukommt, ohne Mehrwertsteuer. Ein Wert für den ganzen Tag oder mehrere nach Uhrzeit."
     },
     "level": "basic",
-    "input": "tariff",
+    "input": "timewindows",
     "default": null,
-    "pitfall": {
-      "en": "If it depends on the time: times without a period get no surcharge. Make sure that the periods cover the whole day.",
-      "de": "Wenn es von der Uhrzeit abhängt: Zeiten ohne Zeitraum bekommen keinen Aufschlag. Achte darauf, dass die Zeiträume den ganzen Tag abdecken."
-    },
     "needed": true
   },
   "elecfee/elecfeefixed/consumption_amt_kwh/windows/*": {
@@ -481,12 +477,8 @@
       "de": "Ein Prozentwert auf Börsenpreis und Aufschlag. In Deutschland sind es 19 % Mehrwertsteuer."
     },
     "level": "basic",
-    "input": "tariff",
-    "default": null,
-    "pitfall": {
-      "en": "If it depends on the time: times without a period get no VAT. Make sure that the periods cover the whole day.",
-      "de": "Wenn es von der Uhrzeit abhängt: Zeiten ohne Zeitraum bekommen keine Mehrwertsteuer. Achte darauf, dass die Zeiträume den ganzen Tag abdecken."
-    }
+    "input": "timewindows",
+    "default": null
   },
   "elecfee/elecfeefixed/consumption_percent_amt/windows/*": {
     "label": {
@@ -871,12 +863,8 @@
       "de": "Was dir je eingespeister Kilowattstunde von der Vergütung abgezogen wird. Die meisten Haushalte lassen es leer."
     },
     "level": "basic",
-    "input": "tariff",
-    "default": null,
-    "pitfall": {
-      "en": "If it depends on the time: times without a period have no deduction.",
-      "de": "Wenn es von der Uhrzeit abhängt: Zeiten ohne Zeitraum haben keinen Abzug."
-    }
+    "input": "timewindows",
+    "default": null
   },
   "elecfee/elecfeefixed/feedin_amt_kwh/windows/*": {
     "label": {
@@ -1257,12 +1245,8 @@
       "de": "Welcher Anteil dir von der Vergütung für eingespeisten Strom abgezogen wird. Die meisten Haushalte lassen es leer."
     },
     "level": "basic",
-    "input": "tariff",
-    "default": null,
-    "pitfall": {
-      "en": "If it depends on the time: times without a period have no deduction.",
-      "de": "Wenn es von der Uhrzeit abhängt: Zeiten ohne Zeitraum haben keinen Abzug."
-    }
+    "input": "timewindows",
+    "default": null
   },
   "elecfee/elecfeefixed/feedin_percent_amt/windows/*": {
     "label": {
@@ -1647,7 +1631,7 @@
       "de": "Vollständiger Pfad einer Datei im JSON-Format auf dem Rechner, auf dem Wattwerk läuft. Sie muss bereits vorhanden sein und wird bei jeder Aktualisierung gelesen."
     },
     "level": "expert",
-    "input": "file",
+    "input": "import:file",
     "default": null,
     "pitfall": {
       "en": "Use either file and text, or the programming interface. The file and the text overwrite values that your own system sends.",
@@ -1664,7 +1648,7 @@
       "de": "Die Entgelte als Listen im JSON-Format, ein Wert pro Stunde, in deiner Währung pro Wattstunde. 12 Cent pro Kilowattstunde sind 0.00012."
     },
     "level": "expert",
-    "input": "json",
+    "input": "import",
     "default": null
   },
   "elecfee/providers": {

@@ -2,7 +2,7 @@
 /** The power of the panels on one roof side: in kilowatts, or as panels times watts. */
 import { computed, shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
-import AmountInput from "../AmountInput.vue";
+import NumberField from "../NumberField.vue";
 import { useSetting } from "../context";
 import { useDescribe } from "../describe";
 import { countProblem, modulesPower, wattsProblem } from "../modules";
@@ -34,7 +34,7 @@ watch(power, (next) => {
     <Choices v-model="way" :label="t('settings.source.power.how')" :options="ways" />
   </div>
   <div v-if="byModules" class="modules">
-    <AmountInput
+    <NumberField
       :label="t('settings.source.power.count')"
       :value="count"
       whole
@@ -42,7 +42,7 @@ watch(power, (next) => {
       :disabled="disabled"
       @change="(next) => (count = next)"
     />
-    <AmountInput
+    <NumberField
       :label="t('settings.source.power.watts')"
       unit="Wp"
       :value="watts"
@@ -55,7 +55,7 @@ watch(power, (next) => {
       {{ t("settings.source.power.result", { power: describe(path, value) }) }}
     </p>
   </div>
-  <AmountInput
+  <NumberField
     v-else
     :label="label"
     :unit="unit.unit"

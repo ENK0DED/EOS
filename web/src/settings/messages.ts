@@ -1,6 +1,7 @@
 // Copy of the settings pages, nested under `settings` by the root messages.
 
 import { pick, type Copy, type Pair } from "./copy";
+import { control } from "./controls/controlmessages";
 import { page } from "./pagemessages";
 import type { SectionId } from "./sections";
 import { setupCopy } from "./setupmessages";
@@ -125,6 +126,7 @@ const settings: Copy = {
   ],
   page,
   source,
+  control,
   sections: ["Settings sections", "Bereiche der Einstellungen"],
   section,
   sectionHint,

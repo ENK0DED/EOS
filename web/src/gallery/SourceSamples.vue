@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /** Sources, the electricity contract, the roof and the devices of the settings pages. */
 import { onMounted, useTemplateRef } from "vue";
-import AmountInput from "@/settings/AmountInput.vue";
+import NumberField from "@/settings/NumberField.vue";
 import AnswerCards from "@/settings/AnswerCards.vue";
 import SettingField from "@/settings/SettingField.vue";
 import SettingsBlock from "@/settings/SettingsBlock.vue";
@@ -193,8 +193,8 @@ onMounted(() => {
         disabled
       />
     </Specimen>
-    <Specimen component="AmountInput" title="with a problem" panel>
-      <AmountInput label="Power of one panel" unit="Wp" :value="3000" problem="At most 2000." />
+    <Specimen component="NumberField" title="with a problem" panel>
+      <NumberField label="Power of one panel" unit="Wp" :value="3000" problem="At most 2000." />
     </Specimen>
   </div>
 </template>

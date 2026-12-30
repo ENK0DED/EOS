@@ -331,11 +331,12 @@
       "de": "Fehler des erwarteten Ladestands"
     },
     "help": {
-      "en": "The difference between the expected and the measured charge at the end, in percentage points.",
-      "de": "Der Unterschied zwischen erwartetem und gemessenem Ladestand am Ende, in Prozentpunkten."
+      "en": "The difference between the expected and the measured charge at the end.",
+      "de": "Der Unterschied zwischen erwartetem und gemessenem Ladestand am Ende."
     },
     "level": "expert",
-    "input": "number"
+    "input": "number",
+    "unit": "%"
   },
   "devices/batteries/*/capacity_estimate/charge_energy_wh": {
     "label": {
@@ -383,7 +384,7 @@
       "de": "Mit welchen Verlusten beim Laden die Messung gerechnet hat."
     },
     "level": "expert",
-    "input": "percent"
+    "input": "percent:share"
   },
   "devices/batteries/*/capacity_estimate/discharging_efficiency": {
     "label": {
@@ -395,7 +396,7 @@
       "de": "Mit welchen Verlusten beim Entladen die Messung gerechnet hat."
     },
     "level": "expert",
-    "input": "percent"
+    "input": "percent:share"
   },
   "devices/batteries/*/capacity_estimate/power_key": {
     "label": {
@@ -795,7 +796,7 @@
       "de": "Zwischen welchen Stufen der Plan beim Laden wählen kann, als Anteil der vollen Leistung. Ändere sie nur, wenn dein Speicher wenige feste Stufen kennt."
     },
     "level": "expert",
-    "input": "list",
+    "input": "levels",
     "default": [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1],
     "recommended": {
       "value": [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1],
@@ -818,7 +819,7 @@
       "de": "Eine Stufe als Anteil der vollen Ladeleistung. 0 % heißt, es wird nicht geladen."
     },
     "level": "expert",
-    "input": "percent"
+    "input": "percent:share"
   },
   "devices/batteries/*/charge_power_step_w": {
     "label": {
@@ -927,10 +928,10 @@
       "de": "Auf welche Stufen der Plan das Entladen begrenzen kann, als Anteil der vollen Leistung. Das wirkt nur, wenn deine Automation die Entladeleistung begrenzen kann."
     },
     "level": "expert",
-    "input": "list",
-    "default": [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0],
+    "input": "levels",
+    "default": [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1],
     "recommended": {
-      "value": [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0],
+      "value": [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1],
       "when": null,
       "why": {
         "en": "Steps of 10 % suit devices whose power can be set freely. Only change them if your battery knows just a few fixed levels.",
@@ -954,7 +955,7 @@
       "de": "Eine Stufe als Anteil der vollen Entladeleistung."
     },
     "level": "expert",
-    "input": "percent"
+    "input": "percent:share"
   },
   "devices/batteries/*/pv_charge_switchable": {
     "label": {
@@ -1038,7 +1039,7 @@
       "de": "Mit welchem Anteil der vollen Leistung der Speicher Strom ins Netz verkaufen darf. Das ist nur wichtig, wenn du deinen Strom direkt am Markt verkaufst; eine leere Liste verbietet den Verkauf."
     },
     "level": "expert",
-    "input": "list",
+    "input": "levels",
     "default": [0.25, 0.5, 0.75, 1],
     "recommended": {
       "value": [0.25, 0.5, 0.75, 1],
@@ -1061,7 +1062,7 @@
       "de": "Eine Stufe als Anteil der vollen Entladeleistung."
     },
     "level": "expert",
-    "input": "percent"
+    "input": "percent:share"
   },
   "devices/batteries/*/min_soc_deadline_datetime": {
     "label": {
@@ -1112,7 +1113,7 @@
       "de": "Nur für Autos gedacht. Bei einem Batteriespeicher wirkt die Einstellung nicht."
     },
     "level": "expert",
-    "input": "list",
+    "input": "curve",
     "default": null
   },
   "devices/batteries/*/soc_value_steps/*": {
@@ -2079,7 +2080,8 @@
       "de": "Bleibt bei einem Auto leer: Die tatsächliche Größe lässt sich nur bei Batteriespeichern messen."
     },
     "level": "expert",
-    "input": "number"
+    "input": "number",
+    "unit": "%"
   },
   "devices/electric_vehicles/*/capacity_estimate/charge_energy_wh": {
     "label": {
@@ -2127,7 +2129,7 @@
       "de": "Bleibt bei einem Auto leer: Die tatsächliche Größe lässt sich nur bei Batteriespeichern messen."
     },
     "level": "expert",
-    "input": "percent"
+    "input": "percent:share"
   },
   "devices/electric_vehicles/*/capacity_estimate/discharging_efficiency": {
     "label": {
@@ -2139,7 +2141,7 @@
       "de": "Bleibt bei einem Auto leer: Die tatsächliche Größe lässt sich nur bei Batteriespeichern messen."
     },
     "level": "expert",
-    "input": "percent"
+    "input": "percent:share"
   },
   "devices/electric_vehicles/*/capacity_estimate/power_key": {
     "label": {
@@ -2481,7 +2483,7 @@
       "de": "Zwischen welchen Stufen der Plan beim Laden wählen kann, als Anteil der vollen Leistung. Ändere sie nur, wenn deine Wallbox wenige feste Stufen kennt."
     },
     "level": "expert",
-    "input": "list",
+    "input": "levels",
     "default": [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1],
     "recommended": {
       "value": [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1],
@@ -2504,7 +2506,7 @@
       "de": "Eine Stufe als Anteil der vollen Ladeleistung. 0 % heißt, es wird nicht geladen."
     },
     "level": "expert",
-    "input": "percent"
+    "input": "percent:share"
   },
   "devices/electric_vehicles/*/charge_power_step_w": {
     "label": {
@@ -2572,7 +2574,7 @@
       "de": "Wirkt bei einem Auto nicht: Der Plan lädt es nur und entnimmt ihm keinen Strom."
     },
     "level": "expert",
-    "input": "list",
+    "input": "levels",
     "default": null
   },
   "devices/electric_vehicles/*/discharge_rates/*": {
@@ -2585,7 +2587,7 @@
       "de": "Wirkt bei einem Auto nicht: Der Plan lädt es nur und entnimmt ihm keinen Strom."
     },
     "level": "expert",
-    "input": "percent"
+    "input": "percent:share"
   },
   "devices/electric_vehicles/*/pv_charge_switchable": {
     "label": {
@@ -2658,7 +2660,7 @@
       "de": "Wirkt bei einem Auto nicht: Der Plan lädt es nur und entnimmt ihm keinen Strom."
     },
     "level": "expert",
-    "input": "list",
+    "input": "levels",
     "default": [0.25, 0.5, 0.75, 1]
   },
   "devices/electric_vehicles/*/grid_export_rates/*": {
@@ -2671,7 +2673,7 @@
       "de": "Wirkt bei einem Auto nicht: Der Plan lädt es nur und entnimmt ihm keinen Strom."
     },
     "level": "expert",
-    "input": "percent"
+    "input": "percent:share"
   },
   "devices/electric_vehicles/*/min_soc_deadline_datetime": {
     "label": {
@@ -2743,7 +2745,7 @@
       "de": "Wie viel dir zusätzliche Ladung über deinem Ziel wert ist. Kostet Strom weniger, lädt der Plan weiter, zum Beispiel bis 80 % für höchstens 25 Cent je kWh."
     },
     "level": "advanced",
-    "input": "list",
+    "input": "curve",
     "default": null,
     "pitfall": {
       "en": "With very high values the plan may exceed your limit for power from the grid.",
@@ -3583,7 +3585,7 @@
       "de": "Die Leistung als Anteil der Nennleistung."
     },
     "level": "expert",
-    "input": "percent"
+    "input": "percent:share"
   },
   "devices/inverters/*/profile_adjustment/dc_to_ac_efficiency_curve/*/1": {
     "label": {
@@ -3595,7 +3597,7 @@
       "de": "Wie viel der Energie bei dieser Auslastung im Haus ankommt."
     },
     "level": "expert",
-    "input": "percent"
+    "input": "percent:share"
   },
   "devices/inverters/*/profile_adjustment/ac_charge_limits_total_charge": {
     "label": {
@@ -4128,11 +4130,11 @@
       "de": "Für welchen Lauf"
     },
     "help": {
-      "en": "Which run may take place in this period. Counting starts at 0: enter 0 for the first run and 1 for the second.",
-      "de": "Welcher Lauf in diesem Zeitraum stattfinden darf. Gezählt wird ab 0: Trag 0 für den ersten und 1 für den zweiten Lauf ein."
+      "en": "Which run may take place in this period: the first one, the second one and so on.",
+      "de": "Welcher Lauf in diesem Zeitraum stattfinden darf: der erste, der zweite und so weiter."
     },
     "level": "advanced",
-    "input": "number",
+    "input": "run",
     "default": null,
     "pitfall": {
       "en": "A period without a number is ignored.",
@@ -4206,7 +4208,7 @@
       "de": "Die Leistung in jedem Abschnitt eines Laufs, zum Beispiel erst Heizen, dann Spülen. Das macht den Plan genauer und ersetzt Strom und Dauer je Lauf."
     },
     "level": "expert",
-    "input": "list",
+    "input": "sections",
     "default": null,
     "pitfall": {
       "en": "Do not enter the electricity or the length of a run as well, otherwise the entry is rejected.",
@@ -5944,6 +5946,7 @@
     },
     "level": "expert",
     "input": "number",
+    "unit": "1/h",
     "default": 0.58,
     "recommended": {
       "value": 0.58,
@@ -6059,6 +6062,7 @@
     },
     "level": "expert",
     "input": "number",
+    "unit": "kWh",
     "default": null,
     "recommended": {
       "value": null,
@@ -6450,6 +6454,7 @@
     },
     "level": "expert",
     "input": "number",
+    "unit": "€/(°C·h)",
     "default": 100,
     "recommended": {
       "value": 100,
@@ -6473,6 +6478,7 @@
     },
     "level": "expert",
     "input": "number",
+    "unit": "€/(°C·h)",
     "default": 0.5,
     "recommended": {
       "value": 0.5,
@@ -6500,6 +6506,7 @@
     },
     "level": "expert",
     "input": "number",
+    "unit": "€/(°C·h)",
     "default": 2,
     "recommended": {
       "value": 2,
@@ -6527,6 +6534,7 @@
     },
     "level": "expert",
     "input": "number",
+    "unit": "€/(°C·h)",
     "default": 1000,
     "recommended": {
       "value": 1000,

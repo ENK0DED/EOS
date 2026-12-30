@@ -1,5 +1,14 @@
 /** Turn a part of the configuration into the rows of a settings page. */
-import { advice, catalog, entryAt, patternOf, rank, type Entry, type Level } from "./catalog";
+import {
+  advice,
+  catalog,
+  entryAt,
+  isWhole,
+  patternOf,
+  rank,
+  type Entry,
+  type Level,
+} from "./catalog";
 import { getAt, setAt } from "./draft";
 import { kindOf, nodeAt, resolve, type Path, type SchemaNode } from "./schema";
 
@@ -81,7 +90,7 @@ export const withRecommended = <T>(path: Path, entry: T): T =>
 /** The settings inside the present entries of a row: of its devices, time windows or groups. */
 function inside(draft: unknown, row: Row): Row[] {
   const value = getAt(draft, row.path);
-  if (value === null || typeof value !== "object") return [];
+  if (value === null || typeof value !== "object" || isWhole(row.entry)) return [];
   const node = resolve(row.node);
   const item = node.map ?? node.items;
   const kind = kindOf(node);

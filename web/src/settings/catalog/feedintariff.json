@@ -171,12 +171,8 @@
       "de": "Was du für eine eingespeiste Kilowattstunde bekommst. Der Betrag steht auf der Abrechnung deines Netzbetreibers."
     },
     "level": "basic",
-    "input": "tariff",
+    "input": "timewindows",
     "default": null,
-    "pitfall": {
-      "en": "If it depends on the time: times without a period count as unpaid. Make sure that the periods cover the whole day.",
-      "de": "Wenn es von der Uhrzeit abhängt: Zu Zeiten ohne Zeitraum rechnet der Plan ohne Vergütung. Achte darauf, dass die Zeiträume den ganzen Tag abdecken."
-    },
     "needed": true
   },
   "feedintariff/feedintarifffixed/feed_in_tariff_amt_kwh/windows/*": {
@@ -558,7 +554,7 @@
       "de": "Vollständiger Pfad einer Datei im JSON-Format auf dem Rechner, auf dem Wattwerk läuft. Sie muss bereits vorhanden sein und wird bei jeder Aktualisierung gelesen."
     },
     "level": "expert",
-    "input": "file",
+    "input": "import:file",
     "default": null,
     "pitfall": {
       "en": "Use either file and text, or the programming interface. The file and the text overwrite values that your own system sends.",
@@ -575,7 +571,7 @@
       "de": "Die Vergütung als Liste im JSON-Format, ein Wert pro Stunde, in deiner Währung pro Wattstunde. 8 Cent pro Kilowattstunde sind 0.00008."
     },
     "level": "expert",
-    "input": "json",
+    "input": "import",
     "default": null,
     "pitfall": {
       "en": "Deductions set under “Grid fees and taxes” are not applied to these values.",

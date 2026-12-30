@@ -550,7 +550,7 @@
       "de": "Welche Linien das Diagramm des älteren Dashboards zeigt. In Wattwerk ohne Wirkung."
     },
     "level": "expert",
-    "input": "map",
+    "input": "lines",
     "default": {}
   },
   "eosdash/plan/visible/*": {
@@ -575,7 +575,7 @@
       "de": "Eigene Namen für die Linien im älteren Dashboard. In Wattwerk ohne Wirkung."
     },
     "level": "expert",
-    "input": "map",
+    "input": "lines",
     "default": {}
   },
   "eosdash/plan/alias/*": {
@@ -600,7 +600,7 @@
       "de": "Die Farben der Linien im älteren Dashboard. In Wattwerk ohne Wirkung."
     },
     "level": "expert",
-    "input": "map",
+    "input": "lines",
     "default": {}
   },
   "eosdash/plan/color/*": {
@@ -613,7 +613,7 @@
       "de": "Die Farbe dieser Linie. In Wattwerk ohne Wirkung."
     },
     "level": "expert",
-    "input": "text"
+    "input": "color"
   },
   "eosdash/plan/style": {
     "label": {
@@ -625,7 +625,7 @@
       "de": "Ob Werte im älteren Dashboard als Linie oder Balken erscheinen. In Wattwerk ohne Wirkung."
     },
     "level": "expert",
-    "input": "map",
+    "input": "lines",
     "default": {}
   },
   "eosdash/plan/style/*": {
@@ -672,7 +672,7 @@
       "de": "Wie dick die Linien im älteren Dashboard sind, von 1 bis 5. In Wattwerk ohne Wirkung."
     },
     "level": "expert",
-    "input": "map",
+    "input": "lines",
     "default": {}
   },
   "eosdash/plan/width/*": {
@@ -697,7 +697,7 @@
       "de": "Wie die Linien im älteren Dashboard gezeichnet werden. In Wattwerk ohne Wirkung."
     },
     "level": "expert",
-    "input": "map",
+    "input": "lines",
     "default": {}
   },
   "eosdash/plan/line_dash/*": {
@@ -754,7 +754,7 @@
       "de": "Eigene Namen für Geräte. Wattwerk, Home Assistant und das ältere Dashboard zeigen sie."
     },
     "level": "expert",
-    "input": "map",
+    "input": "lines",
     "default": {}
   },
   "eosdash/plan/device_alias/*": {
