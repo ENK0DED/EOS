@@ -23,7 +23,7 @@ const none = computed(() => hasNoPanels(draft.value));
 const yes = shallowRef(false);
 const answer = computed(() => {
   if (none.value) return "no";
-  return yes.value || getAt(draft.value, ["pvforecast", "provider"]) ? "yes" : null;
+  return yes.value || sides.value || getAt(draft.value, ["pvforecast", "provider"]) ? "yes" : null;
 });
 const hours = computed(() => forecastHours(draft.value));
 const covered = computed(() => hoursWithoutPanels(draft.value) ?? 0);

@@ -13,7 +13,7 @@ const { t } = useI18n();
 const { value, label, unit, error, disabled, fallback, set } = useSetting(() => props.path);
 const tilt = computed(() => (typeof value.value === "number" ? value.value : null));
 const shown = computed(
-  () => tilt.value ?? (typeof fallback.value === "number" ? fallback.value : 0),
+  () => tilt.value ?? (typeof fallback.value === "number" ? fallback.value : null),
 );
 const presets = computed(() =>
   [0, 15, 30, 45, 90].map((degrees) => ({
@@ -27,7 +27,7 @@ const presets = computed(() =>
   })),
 );
 const end = computed(() => {
-  const angle = (Math.min(90, Math.max(0, shown.value)) * Math.PI) / 180;
+  const angle = (Math.min(90, Math.max(0, shown.value ?? 0)) * Math.PI) / 180;
   return `${14 + 62 * Math.cos(angle)} ${72 - 62 * Math.sin(angle)}`;
 });
 </script>
@@ -35,10 +35,17 @@ const end = computed(() => {
   <div class="tilt">
     <svg viewBox="0 0 96 80" aria-hidden="true" class="drawing">
       <path d="M4 74 H92" class="ground" />
-      <path :d="`M14 72 L${end}`" class="panel" :data-preset="tilt === null || undefined" />
+      <path
+        v-if="shown !== null"
+        :d="`M14 72 L${end}`"
+        class="panel"
+        :data-preset="tilt === null || undefined"
+      />
     </svg>
     <div class="exact">
-      <b aria-live="polite">{{ t(`settings.control.tilt.${tiltKind(shown)}`) }}</b>
+      <b aria-live="polite">{{
+        shown === null ? t("settings.unset") : t(`settings.control.tilt.${tiltKind(shown)}`)
+      }}</b>
       <ToggleRow
         :label="t('settings.control.tilt.presets')"
         :options="presets"

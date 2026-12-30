@@ -85,8 +85,8 @@ export const control: Copy = {
   compass: {
     degrees: ["Degrees", "Grad"],
     hint: [
-      "Tap a direction or enter the degrees: 0 is north, 90 east, 180 south, 270 west.",
-      "Tippe auf eine Richtung oder gib die Grad ein: 0 ist Norden, 90 Osten, 180 Süden, 270 Westen.",
+      "Tap a direction or enter the degrees.",
+      "Tippe auf eine Richtung oder gib die Grad ein.",
     ],
     short: {
       N: ["N", "N"],
