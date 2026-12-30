@@ -10,6 +10,7 @@ import { useSetting } from "../context";
 import { controlFor } from "./index";
 import { rowsOf } from "../rows";
 import { entryFor, keyField, kindOf, nodeAt, type Path } from "../schema";
+import DeviceSensors from "../pickers/DeviceSensors.vue";
 import SettingsEntryForm from "../SettingsEntryForm.vue";
 
 const SettingRows = defineAsyncComponent(() => import("../SettingRows.vue"));
@@ -51,7 +52,10 @@ function remove(name: string) {
         }}</Button
       >
     </div>
-    <SettingRows v-if="objects" :rows="rows(name)" />
+    <template v-if="objects">
+      <SettingRows :rows="rows(name)" />
+      <DeviceSensors v-if="path[0] === 'devices'" :path="at(name)" />
+    </template>
     <component v-else :is="control(name)" :path="at(name)" />
   </div>
   <SettingsEntryForm :entries="names" :ids="key !== null" :disabled="disabled" @add="add" />

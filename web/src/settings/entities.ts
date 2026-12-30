@@ -1,10 +1,10 @@
-/** The entities of Home Assistant by name, once they are known. */
+/** The entities of Home Assistant, once they are known, for the words of closed rows. */
 import { shallowRef } from "vue";
+import type { HomeAssistantEntity } from "@/api";
 
-const names = shallowRef<ReadonlyMap<string, string>>(new Map());
+const known = shallowRef<ReadonlyMap<string, HomeAssistantEntity>>(new Map());
 
-/** The name Home Assistant shows for an entity. */
-export const entityName = (id: string): string | undefined => names.value.get(id);
-export function rememberNames(entities: readonly { entity_id: string; name: string }[]) {
-  names.value = new Map(entities.map(({ entity_id, name }) => [entity_id, name]));
+export const entityNamed = (id: string): HomeAssistantEntity | undefined => known.value.get(id);
+export function rememberEntities(entities: readonly HomeAssistantEntity[]) {
+  known.value = new Map(entities.map((entity) => [entity.entity_id, entity]));
 }

@@ -1,7 +1,7 @@
 /** Say the value of a setting in a few plain words. */
 import { useI18n } from "vue-i18n";
 import { entryAt, useCatalog } from "./catalog";
-import { entityName } from "./entities";
+import { usePickerWords } from "./pickers/words";
 import { isMasked, isSecretKey } from "./secrets";
 import { kindOf, nodeAt, resolve, type Path } from "./schema";
 import { durationParts, durationUnit, toShown, unitOf } from "./units";
@@ -9,6 +9,7 @@ import { durationParts, durationUnit, toShown, unitOf } from "./units";
 export function useDescribe() {
   const { t, locale } = useI18n();
   const { optionOf } = useCatalog();
+  const picked = usePickerWords();
   const number = (value: number, digits = 4) =>
     value.toLocaleString(locale.value, { maximumFractionDigits: digits });
 
@@ -28,7 +29,6 @@ export function useDescribe() {
       return [number(toShown(value, unit), unit.digits), unit.unit].filter(Boolean).join(" ");
     }
     const text = String(value);
-    if (entry.input === "entity") return entityName(text) ?? text;
     if (
       (entry.input === "datetime" || node.format === "date-time") &&
       !Number.isNaN(Date.parse(text))
@@ -46,6 +46,8 @@ export function useDescribe() {
    * @param path - The setting, also when the value is only its default or recommendation.
    */
   return (path: Path, value: unknown): string => {
+    const words = picked.describe(path, value);
+    if (words !== undefined) return words;
     const key = path.at(-1) ?? "";
     if (value === null || value === undefined || value === "") return t("settings.unset");
     if (isSecretKey(key))

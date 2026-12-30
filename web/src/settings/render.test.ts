@@ -61,7 +61,7 @@ describe("a part", () => {
       { base: configured, locale: "de" },
     );
     expect(html).toContain("bat1");
-    expect(html).toContain("Nutzbare Größe");
+    expect(html).toContain("Nutzbare Speichergröße");
     expect(html).toMatch(/Feinheiten \(\d+\)/);
     expect(html).toMatch(/Für Fachleute \(\d+\)/);
   });

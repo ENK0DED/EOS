@@ -50,6 +50,8 @@ import {
   type Change,
 } from "./draft";
 import { provideSettings } from "./context";
+import { createHomeSource, provideHomeAssistant } from "./home";
+import { provideProfiles } from "./pickers/profiles";
 import { problemsAt, rootNode, type Path } from "./schema";
 import { containsSecret } from "./secrets";
 import { usePathLabel } from "./labels";
@@ -182,7 +184,7 @@ const current = computed(() => sections.find((item) => item.id === section.value
 /** Sources and devices have a part of their own, all other settings of the page are together. */
 const parts = computed(() => current.value.blocks.filter(({ kind }) => kind !== "settings"));
 const settings = computed(() => {
-  const blocks = current.value.blocks.filter(({ kind }) => kind === "settings");
+  const blocks = current.value.blocks.filter(({ kind, inside }) => kind === "settings" && !inside);
   // An older server does not report the settings of a newer part and would refuse them.
   return blocks
     .filter(({ path }) => path.length === 1 || getAt(draft.value, path) !== undefined)
@@ -233,6 +235,16 @@ provideSettings({
   jsonDrafts,
   update,
 });
+
+// Every picker of this visit shares one list. A new connection gives a new list.
+const homeAssistant = createHomeSource(() => read(api.homeAssistantHome()));
+provideHomeAssistant(homeAssistant);
+provideProfiles((kind) => read(api.deviceProfiles(kind)));
+watch(
+  () => config.value && JSON.stringify(getAt(config.value, ["adapter"]) ?? null),
+  () => config.value && homeAssistant.state.value !== "ready" && void homeAssistant.load(),
+  { immediate: true },
+);
 
 function clearErrors(path: Path) {
   const prefix = pathText(path);

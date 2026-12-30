@@ -442,7 +442,7 @@
       "de": "Welche Bereiche in dieser Zeit leer sind. Lass das Feld leer, wenn das für die ganze Wohnung gilt."
     },
     "level": "advanced",
-    "input": "multiselect"
+    "input": "zone"
   },
   "presence/absences/*/zone_ids/*": {
     "label": {

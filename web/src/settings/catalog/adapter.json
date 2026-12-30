@@ -167,7 +167,7 @@
       "de": "Die Sensoren, die den Verbrauch deines Zuhauses zählen. Damit kann Wattwerk seine Verbrauchsprognose an dein Zuhause anpassen, und der Plan passt besser zu dir. Mehrere werden zusammengezählt."
     },
     "level": "basic",
-    "input": "list",
+    "input": "meters",
     "default": null,
     "pitfall": {
       "en": "Choose the meter total in kWh that keeps growing, not the current power in W and not a value that starts at zero every day.",
@@ -196,7 +196,7 @@
       "de": "Die Sensoren, die deine Solarerzeugung zählen. Wattwerk zeigt sie an und kann damit seine Solarprognose korrigieren."
     },
     "level": "basic",
-    "input": "list",
+    "input": "meters",
     "default": null,
     "pitfall": {
       "en": "Choose the meter total in kWh that keeps growing, not the current power in W and not a value that starts at zero every day.",
@@ -225,7 +225,7 @@
       "de": "Die Sensoren, die deinen eingekauften Strom zählen. Nur für die Anzeige deines Netzbezugs, der Plan braucht sie nicht."
     },
     "level": "advanced",
-    "input": "list",
+    "input": "meters",
     "default": null,
     "pitfall": {
       "en": "Choose the meter total in kWh that keeps growing, not the current power in W and not a value that starts at zero every day.",
@@ -254,7 +254,7 @@
       "de": "Die Sensoren, die deinen eingespeisten Strom zählen. Nur für die Anzeige, der Plan braucht sie nicht."
     },
     "level": "advanced",
-    "input": "list",
+    "input": "meters",
     "default": null,
     "pitfall": {
       "en": "Choose the meter total in kWh that keeps growing, not the current power in W and not a value that starts at zero every day.",
@@ -283,7 +283,7 @@
       "de": "Verknüpft die Messwerte deiner Geräte mit Sensoren in Home Assistant. Am wichtigsten ist der Ladestand von Speicher und Auto, denn damit beginnt jeder Plan."
     },
     "level": "basic",
-    "input": "map",
+    "input": "sensors",
     "default": null,
     "pitfall": {
       "en": "Without a charge level, every plan assumes an empty battery.",
@@ -301,10 +301,7 @@
     },
     "level": "basic",
     "input": "entity",
-    "pitfall": {
-      "en": "Sensors that show words such as “on” or “home” do not work. Presence needs a sensor with 1 and 0.",
-      "de": "Sensoren, die Wörter wie „an“ oder „zu Hause“ zeigen, funktionieren nicht. Für Anwesenheit brauchst du einen Sensor mit 1 und 0."
-    }
+    "pitfall": null
   },
   "adapter/homeassistant/device_instruction_entity_ids": {
     "label": {
@@ -316,7 +313,7 @@
       "de": "Für welche Geräte in Home Assistant ein Sensor entsteht, der zeigt, was sie jetzt tun sollen. Deine Automatisierungen schalten damit Speicher, Ladestation oder Haushaltsgeräte."
     },
     "level": "basic",
-    "input": "list",
+    "input": "own",
     "default": null,
     "pitfall": {
       "en": "Without these sensors your devices do nothing, even if the plan is good.",
@@ -345,7 +342,7 @@
       "de": "Welche Zahlen aus dem Plan Home Assistant als Sensoren bekommt, zum Beispiel erwartete Kosten oder Ladestand. Praktisch für eigene Diagramme, die Geräte brauchen sie nicht."
     },
     "level": "advanced",
-    "input": "list",
+    "input": "own",
     "options": {
       "sensor.eos_load_energy_wh": {
         "label": {
@@ -1474,7 +1471,7 @@
       "de": "Lässt einen Wert aus Home Assistant eine Einstellung bestimmen, etwa den Ladestand, den das Auto bei der Abfahrt braucht. Er wird vor jedem Plan gelesen und ersetzt, was du hier eingetragen hast."
     },
     "level": "advanced",
-    "input": "map",
+    "input": "linked",
     "default": null,
     "pitfall": {
       "en": "Units are not converted here. Home Assistant must supply a battery capacity in Wh and a power in W.",
@@ -2821,7 +2818,7 @@
       "de": "Für welche Geräte Anweisungen gesendet werden. Leer heißt alle."
     },
     "level": "advanced",
-    "input": "list",
+    "input": "device",
     "default": null,
     "recommended": {
       "value": null,

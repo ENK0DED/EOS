@@ -31,6 +31,7 @@ import {
   FailureReport,
   FailureReports,
   Health,
+  DeviceProfiles,
   HomeAssistantHome,
   HomeLocation,
   Keys,
@@ -535,6 +536,10 @@ export interface EosApiShape {
    * Home Assistant fails, 404 on older servers. It takes up to 15 seconds.
    */
   readonly homeAssistantHome: () => Effect.Effect<HomeAssistantHome, ApiError>;
+  /** `GET /v1/profile/{kind}`: the types of a device, with the files of the user. */
+  readonly deviceProfiles: (
+    kind: "battery" | "inverter",
+  ) => Effect.Effect<typeof DeviceProfiles.Type, ApiError>;
   /** `GET /v1/energy-management/plan`; 404 problem before the first run. */
   readonly plan: () => Effect.Effect<Plan, ApiError>;
   /** GET /v1/energy-management/workload before a manual run. */
@@ -734,6 +739,7 @@ export function makeEosApi(transport: TransportShape): EosApiShape {
     readiness: () => get("v1/config/readiness", Readiness),
     homeLocation: () => get("v1/homeassistant/location", HomeLocation),
     homeAssistantHome: () => get("v1/homeassistant/home", HomeAssistantHome),
+    deviceProfiles: (kind) => get(`v1/profile/${kind}`, DeviceProfiles),
     plan: () => get("v1/energy-management/plan", Plan),
     workload: () =>
       send(transport, {

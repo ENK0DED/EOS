@@ -12,6 +12,8 @@ const props = defineProps<{
   /** The names are ids of devices, which become part of data keys. */
   ids?: boolean;
   disabled: boolean;
+  /** What the name is, for entries that are no devices. */
+  label?: string;
 }>();
 const emit = defineEmits<{ add: [name: string] }>();
 const { t } = useI18n();
@@ -34,7 +36,7 @@ function addEntry() {
 <template>
   <form class="add" @submit.prevent="addEntry">
     <Field class="field grow" :disabled="disabled" :invalid="keyProblem ? true : undefined">
-      <FieldLabel class="label">{{ t("settings.entry.id") }}</FieldLabel>
+      <FieldLabel class="label">{{ label ?? t("settings.entry.id") }}</FieldLabel>
       <Input
         class="control"
         :value="newKey"

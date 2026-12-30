@@ -11,12 +11,33 @@ import NumberControl from "./NumberControl.vue";
 import ObjectControl from "./ObjectControl.vue";
 import SecretControl from "./SecretControl.vue";
 import TextControl from "./TextControl.vue";
+import ChannelList from "../pickers/ChannelList.vue";
+import EntityControl from "../pickers/EntityControl.vue";
+import LinkedSettings from "../pickers/LinkedSettings.vue";
+import MemberControl from "../pickers/MemberControl.vue";
+import MeterKeys from "../pickers/MeterKeys.vue";
+import MeterList from "../pickers/MeterList.vue";
+import OwnSensors from "../pickers/OwnSensors.vue";
+import ProfileControl from "../pickers/ProfileControl.vue";
+import SensorChoice from "../pickers/SensorChoice.vue";
+import SensorList from "../pickers/SensorList.vue";
 import WeatherFallbacks from "../WeatherFallbacks.vue";
 
 /** Controls by the first word of `input` in the catalog. They take the setting's path only. */
 const special: Readonly<Record<string, Component>> = {
+  channels: ChannelList,
+  device: MemberControl,
+  entity: EntityControl,
+  linked: LinkedSettings,
+  measurement: SensorChoice,
+  meterkeys: MeterKeys,
+  meters: MeterList,
+  own: OwnSensors,
+  profile: ProfileControl,
   ranking: WeatherFallbacks,
   secret: SecretControl,
+  sensors: SensorList,
+  zone: MemberControl,
 };
 
 /**

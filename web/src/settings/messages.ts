@@ -2,6 +2,7 @@
 
 import { pick, type Copy, type Pair } from "./copy";
 import { page } from "./pagemessages";
+import { picker } from "./pickermessages";
 import type { SectionId } from "./sections";
 
 const section: Record<SectionId, Pair> = {
@@ -306,6 +307,7 @@ const settings: Copy = {
     "Richte dein Zuhause ein und wie Wattwerk dafür plant.",
   ],
   page,
+  picker,
   sections: ["Settings sections", "Bereiche der Einstellungen"],
   section,
   sectionHint,

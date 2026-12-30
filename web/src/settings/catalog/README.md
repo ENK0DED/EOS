@@ -36,7 +36,9 @@ can be written, and every group (object, list, map) that gets a heading. Read-on
 - `input`: the control that fits: `switch`, `select`, `multiselect`, `text`, `secret`, `number`, `percent`, `power`
   (W, shown as kW), `energy` (Wh, shown as kWh), `price`, `duration` (say the stored unit: `duration:s`, `duration:min`,
   `duration:h`, `duration:days`), `temperature`, `time`, `date`, `datetime`, `weekdays`, `timewindows`, `compass`, `tilt`,
-  `entity` (Home Assistant), `measurement` (key), `device`, `zone`, `profile`, `file`, `url`, `map`, `list`, `curve`, `ranking`, `json`.
+  `entity` (Home Assistant), `measurement` (key), `meters` and `meterkeys` (meters and their keys), `sensors` (sensor of
+  each measured value), `channels`, `own` (sensors Wattwerk creates), `linked` (settings Home Assistant decides),
+  `device`, `zone`, `profile`, `file`, `url`, `map`, `list`, `curve`, `ranking`, `json`.
 - `options`: every value of an enum, and the known values of a string that takes only certain values (find them in the
   code). Name and explain each.
 - `default`: what the code uses when nothing is set.

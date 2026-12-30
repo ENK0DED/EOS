@@ -1,0 +1,31 @@
+<script setup lang="ts">
+/** Why there is no list of entities, and what to do about it. */
+import { useI18n } from "vue-i18n";
+import { Button } from "@/components/ui/button";
+import { useHomeAssistant } from "../home";
+
+const { t } = useI18n();
+const { state, load } = useHomeAssistant();
+</script>
+<template>
+  <p v-if="state === 'loading'" class="hint" role="status">
+    {{ t("settings.picker.source.loading") }}
+  </p>
+  <div v-else-if="state !== 'ready'" class="grid gap-1">
+    <p class="hint">{{ t(`settings.picker.source.${state}`) }}</p>
+    <RouterLink
+      v-if="state === 'none'"
+      :to="{ name: 'settings', params: { section: 'adapters' } }"
+      class="justify-self-start text-sm font-semibold underline"
+      >{{ t("settings.picker.source.connect") }}</RouterLink
+    >
+    <Button
+      v-else-if="state === 'failed'"
+      variant="outline"
+      size="sm"
+      class="justify-self-start"
+      @click="load"
+      >{{ t("settings.picker.source.retry") }}</Button
+    >
+  </div>
+</template>

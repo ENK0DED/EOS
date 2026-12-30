@@ -18,13 +18,19 @@ import { useSetting } from "./context";
 import { useDescribe } from "./describe";
 import type { Path } from "./schema";
 
-const props = defineProps<{ path: Path }>();
+const props = defineProps<{
+  path: Path;
+  /** Stand in for the name and the explanation of the setting. */
+  name?: string;
+  about?: string;
+}>();
 const { t } = useI18n();
 const { text } = useCatalog();
 const describe = useDescribe();
-const { id, label, help, entry, node, advice, disabled, fallback, set } = useSetting(
-  () => props.path,
-);
+const setting = useSetting(() => props.path);
+const { id, entry, node, advice, disabled, fallback, set } = setting;
+const label = computed(() => props.name ?? setting.label.value);
+const help = computed(() => props.about ?? setting.help.value);
 const recommended = computed(() => {
   const advised = entry.value.recommended;
   if (!advised) return null;

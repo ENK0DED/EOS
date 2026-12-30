@@ -46,6 +46,7 @@ export {
   FailureReports,
   Health,
   HomeAssistantEntity,
+  type DeviceProfile,
   HomeAssistantHome,
   HomeLocation,
   Model,

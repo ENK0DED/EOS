@@ -21,10 +21,10 @@ export interface SettingsContext {
   jsonDrafts: ReturnType<typeof createJsonDrafts>;
   update: (path: Path, value: unknown) => void;
 }
-const contextKey: InjectionKey<SettingsContext> = Symbol("settings");
-export const provideSettings = (context: SettingsContext) => provide(contextKey, context);
+export const settingsKey: InjectionKey<SettingsContext> = Symbol("settings");
+export const provideSettings = (context: SettingsContext) => provide(settingsKey, context);
 export function useSettings(): SettingsContext {
-  const context = inject(contextKey, null);
+  const context = inject(settingsKey, null);
   if (!context) throw new Error("A setting needs a settings page around it.");
   return context;
 }
