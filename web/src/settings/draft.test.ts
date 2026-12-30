@@ -19,6 +19,7 @@ import {
   inEffect,
   joined,
   pathText,
+  carryOver,
   problemsIn,
   rebase,
   setAt,
@@ -606,6 +607,20 @@ describe("settings that the server checks against each other", () => {
     expect(problemsIn([{ path: ["presence", "zones"], value: {} }], presence({}, "x"))).toEqual([
       { path: ["presence", "zones"], problem: { code: "required" } },
     ]);
+  });
+
+  it("are repeated on another version, which keeps what only it has", () => {
+    const [before, other] = [
+      { a: 1, l: ["x"] },
+      { a: 1, l: ["w", "x"], b: 2 },
+    ];
+    expect(carryOver(before, { a: 3, l: ["x", "y"] }, other)).toEqual({
+      a: 3,
+      l: ["w", "x", "y"],
+      b: 2,
+    });
+    expect(carryOver(before, { l: [] }, other)).toEqual({ l: ["w"], b: 2 });
+    expect(carryOver(before, { ...before }, other)).toBe(other);
   });
 
   it("replace another kind and lose a removed number", () => {

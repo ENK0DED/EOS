@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getAt, setAt } from "./draft";
+import { carryOver, getAt, setAt } from "./draft";
 import {
   idFor,
   looseBatteries,
@@ -193,6 +193,46 @@ describe("removing", () => {
     );
     expect(getAt(off, [...pumpPath, "enabled"])).toBe(false);
     expect(getAt(off, links)).toEqual({ outdoor: "sensor.b" });
+  });
+
+  it("comes back without undoing what somebody did after the removal", () => {
+    const pump = ["devices", "heat_sources", "pump"];
+    const zones = ["thermal", "zones"];
+    const areas = ["presence", "zones"];
+    const list = ["presence", "absences"];
+    const base = {
+      devices: { heat_sources: { pump: { enabled: false, zone_ids: ["attic", "hall"] } } },
+      thermal: { zones: { attic: {}, hall: {} } },
+      presence: {
+        zones: { attic: {}, hall: {}, kitchen: {} },
+        absences: [{ start: "a", zone_ids: ["attic", "hall", "kitchen"] }],
+      },
+    } as unknown;
+    let [draft, complete] = [base, base];
+    const edit = (path: readonly string[], value: unknown) => {
+      const next = setAt(draft, path, value);
+      complete = carryOver(draft, next, complete);
+      draft = next;
+    };
+    const drop = (entry: string[]) => {
+      for (const [path, value] of removal(draft, base, entry)) draft = setAt(draft, path, value);
+    };
+    const keep = (entry: string[]) => {
+      edit(entry, {});
+      for (const [path, value] of restored(draft, complete, entry, base)) edit(path, value);
+    };
+    edit([...pump, "enabled"], true);
+    drop([...zones, "attic"]);
+    edit([...pump, "enabled"], false);
+    drop([...zones, "hall"]);
+    keep([...zones, "attic"]);
+    expect(getAt(draft, pump)).toEqual({ enabled: false, zone_ids: ["attic"] });
+    drop([...areas, "attic"]);
+    edit([...list, "0", "start"], "b");
+    drop([...areas, "hall"]);
+    keep([...areas, "attic"]);
+    keep([...areas, "hall"]);
+    expect(getAt(draft, list)).toEqual([{ start: "b", zone_ids: ["attic", "hall", "kitchen"] }]);
   });
 
   it("never turns an absence of one area into one of the whole home", () => {

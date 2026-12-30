@@ -39,6 +39,7 @@ import AppearancePanel from "./AppearancePanel.vue";
 import LocationFinder from "./LocationFinder.vue";
 import SetupWizard from "./SetupWizard.vue";
 import {
+  carryOver,
   changes,
   deepEqual,
   getAt,
@@ -57,7 +58,7 @@ import { provideProfiles } from "./pickers/profiles";
 import { rootNode, type Path } from "./schema";
 import { containsSecret } from "./secrets";
 import { removal, restored } from "./entries";
-import { coupled } from "./sources";
+import { coupled, followUps } from "./sources";
 import { usePathLabel, useStepName } from "./labels";
 import { ownerOf } from "./measurements";
 import { areaSections, type ReadinessState } from "./readiness";
@@ -123,8 +124,15 @@ const pending = computed(() => [
   ...invalid.value.filter((field) => !open.value.some((write) => touches(field, write.path))),
 ]);
 
-/** The draft from before the removal of an entry, by its path: with its name and connections. */
-const removedFrom = new Map<string, Config>();
+/** The draft as if no entry had been removed, with the names and connections of all of them. */
+let complete: Config | null = null;
+watch(
+  draft,
+  (next, before) => {
+    if (complete) complete = carryOver(before, next, complete) as Config;
+  },
+  { flush: "sync" },
+);
 /** An edit that waits for a decision, because the server's value changed as well. */
 type Conflict = { path: Path; removal: boolean };
 const raised = shallowRef<Conflict[]>([]);
@@ -152,15 +160,15 @@ async function settle(conflict: Conflict, useServer: boolean) {
     for (const at of together) draft.value = takeOver(draft.value, base.value, at);
     // An entry that stays also keeps its name and connections, which its removal took along.
     if (conflict.removal)
-      for (const [at, value] of restored(
-        draft.value,
-        removedFrom.get(pathText(path)) ?? base.value,
-        path,
-        base.value,
-      ))
+      for (const [at, value] of restored(draft.value, complete ?? base.value, path, base.value))
         draft.value = setAt(draft.value, at, value);
-    removedFrom.delete(pathText(path));
-  } else beginSecrets(path);
+  } else {
+    // What the kept value needs or excludes, now that the settings around it are others.
+    if (!conflict.removal)
+      for (const [at, value] of followUps(draft.value, base.value, path, getAt(draft.value, path)))
+        draft.value = setAt(draft.value, at, value);
+    beginSecrets(path);
+  }
   clearErrors(path);
   raised.value = raised.value.filter((item) => item !== conflict);
   // The pressed button is gone: go on with the next decision, or with the page.
@@ -252,8 +260,9 @@ function update(path: Path, value: unknown) {
 /** Remove a device, room or area with everything that uses it. */
 function remove(entry: Path) {
   if (!draft.value) return;
-  removedFrom.set(pathText(entry), draft.value);
+  const before = complete ?? draft.value;
   for (const [path, value] of removal(draft.value, base.value, entry)) update(path, value);
+  complete = before;
 }
 
 provideSettings({
@@ -328,7 +337,7 @@ async function write(): Promise<Config | null> {
   const { accepted, remaining, last, failed } = await read(program);
   accepted.forEach(secretTags.forget);
   if (last) loadDraft(last, remaining);
-  if (remaining.length === 0) removedFrom.clear();
+  if (remaining.length === 0) complete = null;
   const reason = failed && refusal(failed.error);
   const uncertain = reason === "unanswered" || reason === "stale";
   const known = await readSettings(last || uncertain ? false : undefined);
@@ -367,7 +376,7 @@ function changedMeanwhile() {
 }
 function discard() {
   raised.value = [];
-  removedFrom.clear();
+  complete = null;
   secretTags.clear();
   jsonDrafts.discard();
   if (base.value) draft.value = structuredClone(base.value);

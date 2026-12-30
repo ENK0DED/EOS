@@ -153,6 +153,22 @@ describe("check", () => {
       "fan_levels/1/level_id taken",
       "default_fan_level_id gone",
     ]);
+    expect(wrong(heating, fan(" ", " "))).toEqual(["fan_levels/0/level_id blank"]);
+    // Sensors and values of a room that do not fit the way its heat reaches it.
+    const room = (kind: string | null, own: object) =>
+      problemsAt(["thermal", "zones", "living"], { distribution: kind && { kind }, ...own })
+        .filter(({ problem }) => problem.code === "together.unfit")
+        .map(({ path: at }) => at.at(-1));
+    const probe = (place: string) => ({
+      distribution_measurements: { [`${place}_temperature_measurement_key`]: "probe" },
+    });
+    expect(room("water", probe("buffer"))).toEqual(["buffer_temperature_measurement_key"]);
+    expect(room("water", probe("emitter"))).toEqual([]);
+    expect(room("air", probe("water"))).toHaveLength(1);
+    expect(room(null, probe("air"))).toHaveLength(1);
+    expect(room("air", { ...probe("air"), distribution_observer: {} })).toHaveLength(1);
+    expect(room("air", { model_parameters: { electric_gain_kelvin_per_kwh: 1 } })).toHaveLength(1);
+    expect(room(null, { state_room_observation_window_seconds: 600 })).toEqual([]);
     // An empty limit is none, a left out one has its default.
     const battery = { profile_adjustment: { max_charge_power_w: 40 } };
     expect(missing("devices/batteries/bat1", { ...battery, min_charge_power_w: null })).toEqual([]);

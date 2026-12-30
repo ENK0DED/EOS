@@ -3,7 +3,7 @@
  * A number to type, with its unit. A point and a comma both start the decimals, in every
  * language, and a value out of bounds stays as typed, so that its line can say what is wrong.
  */
-import { computed, onMounted, useTemplateRef } from "vue";
+import { computed, nextTick, onMounted, shallowRef, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { NumberInput, NumberInputControl, NumberInputGroup } from "@ui-sdk/vue/number-input";
 import { withOwnSeparator } from "../units";
@@ -18,7 +18,7 @@ const props = defineProps<{
   placeholder?: string;
   /** Only whole numbers. */
   whole?: boolean;
-  /** No minus sign. */
+  /** Phones may show keys without a minus sign. */
   positive?: boolean;
   invalid?: boolean;
   disabled?: boolean;
@@ -37,21 +37,41 @@ function separate({ target }: Event) {
   target.value = text;
   target.setSelectionRange(at, at);
 }
+/**
+ * The number as typed. The setting may round it, which must not change the text before the next
+ * digit. Another value from elsewhere counts at once.
+ */
+const typed = shallowRef<number | null>();
+let typing = false;
+function change(next: number | null) {
+  typed.value = next;
+  typing = true;
+  emit("change", next);
+  void nextTick(() => (typing = false));
+}
+watch(
+  () => props.value,
+  () => {
+    if (!typing) typed.value = undefined;
+  },
+);
 const around = useTemplateRef("around");
 // Not in the template: Vue passes an event on to a second listener only if the clock moves,
 // and the browser tests stop it.
-onMounted(() => around.value?.addEventListener("input", separate, { capture: true }));
+onMounted(() => {
+  around.value?.addEventListener("input", separate, { capture: true });
+  around.value?.addEventListener("focusout", () => (typed.value = undefined));
+});
 </script>
 <template>
   <div class="contents" ref="around">
     <NumberInput
-      :value="value"
-      :min="positive ? 0 : undefined"
+      :value="typed === undefined ? value : typed"
       :step="whole ? 1 : 1e-9"
       :format="{ maximumFractionDigits: whole ? 0 : 9, useGrouping: false }"
       :locale="locale"
       :disabled="disabled"
-      @value-change="(next: number | null) => emit('change', next)"
+      @value-change="change"
     >
       <NumberInputGroup class="control box">
         <NumberInputControl
@@ -59,6 +79,7 @@ onMounted(() => around.value?.addEventListener("input", separate, { capture: tru
           class="input"
           :aria-label="name"
           :aria-invalid="invalid || undefined"
+          v-bind="positive ? { inputmode: whole ? 'numeric' : 'decimal' } : {}"
           :placeholder="placeholder"
         />
         <span v-if="unit" class="unit" aria-hidden="true">{{ unit }}</span>

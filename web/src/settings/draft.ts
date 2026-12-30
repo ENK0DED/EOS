@@ -252,6 +252,36 @@ function mergeOver(node: SchemaNode | undefined, current: unknown, value: unknow
   return merged;
 }
 
+/**
+ * Repeat a change on another version of the settings.
+ *
+ * @param before - The value before the change.
+ * @param after - The value after it.
+ * @param other - The value to change. What only it has stays.
+ */
+export function carryOver(before: unknown, after: unknown, other: unknown): unknown {
+  if (deepEqual(before, after)) return other;
+  if (deepEqual(before, other)) return after;
+  if (isObject(before) && isObject(after) && isObject(other)) {
+    const keys = new Set([before, after, other].flatMap((value) => Object.keys(value)));
+    return Object.fromEntries(
+      [...keys]
+        .map((key) => [key, carryOver(before[key], after[key], other[key])] as const)
+        .filter(([, value]) => value !== undefined),
+    );
+  }
+  if (!Array.isArray(before) || !Array.isArray(after) || !Array.isArray(other)) return after;
+  const [from, to, own]: unknown[][] = [before, after, other];
+  if (from.length === to.length && from.length === own.length)
+    return own.map((item, index) => carryOver(from[index], to[index], item));
+  const isIn = (list: readonly unknown[], item: unknown) =>
+    list.some((known) => deepEqual(known, item));
+  return [
+    ...own.filter((item) => !isIn(from, item) || isIn(to, item)),
+    ...to.filter((item) => !isIn(from, item) && !isIn(own, item)),
+  ];
+}
+
 /** Whether the server has the value. It may have added the defaults of fields left out. */
 function covers(node: SchemaNode | undefined, current: unknown, value: unknown): boolean {
   if (!isObject(current) || !isObject(value)) return deepEqual(current, value);

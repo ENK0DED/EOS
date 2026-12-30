@@ -411,6 +411,10 @@ export function coupled(path: Path, draft: unknown, server: unknown): Path[] {
   // The unit and the details of a sensor belong to what it measures.
   const measures = (settings: unknown) => getAt(settings, [...parent, "quantity"]);
   if (isChannel(parent)) return measures(draft) === measures(server) ? [path] : [parent];
+  // The electricity and the length of a run only depend on each other through its sections.
+  const sections = (settings: unknown) =>
+    getAt(settings, [...parent, "load_profile_power_w"]) != null;
+  if (parent[1] === "home_appliances" && sections(draft) === sections(server)) return [path];
   const keys = combinations.find(([rule]) => rule.test(pathText(parent)))?.[1];
   return keys?.includes(path.at(-1)!) ? keys.map((key) => [...parent, key]) : [path];
 }

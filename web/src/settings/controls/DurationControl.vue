@@ -56,7 +56,7 @@ const hint = computed(() => {
       :value="amount"
       :label="`${label} (${t(`settings.page.durationUnit.${unit}`)})`"
       :placeholder="hint"
-      positive
+      :positive="(node.min ?? node.xmin ?? -1) >= 0"
       :invalid="Boolean(error)"
       :disabled="disabled"
       @change="(next) => change(next)"

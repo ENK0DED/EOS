@@ -9,7 +9,7 @@ defineProps<{
   value: number | null;
   /** Only whole numbers. */
   whole?: boolean;
-  /** No minus sign. */
+  /** Phones may show keys without a minus sign. */
   positive?: boolean;
   problem?: string;
   disabled?: boolean;

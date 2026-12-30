@@ -278,3 +278,58 @@ test("the server takes what the settings pages save together", async ({ page }) 
     await app.stop();
   }
 });
+
+test("what somebody keeps after a conflict is as they left it", async ({ page }) => {
+  test.skip(!binary, "Set WATTWERK_TEST_BINARY to the local native executable");
+  const app = await serve(page, (config) => {
+    const keys = ["attic", "hall", "kitchen"];
+    config.measurement = {
+      channels: Object.fromEntries(
+        keys.map((key) => [`${key}_motion`, { quantity: "presence", unit: "1" }]),
+      ),
+    };
+    config.presence = {
+      provider: "PresenceHistory",
+      zones: Object.fromEntries(keys.map((key) => [key, { measurement_key: `${key}_motion` }])),
+      absences: [
+        { start: "2027-01-01T08:00:00Z", end: "2027-01-02T08:00:00Z", zone_ids: keys, label: "" },
+      ],
+    };
+  });
+  try {
+    await page.goto(base + "#/settings/presence");
+    for (const area of ["attic", "hall"]) await removeEntry(page, `presence/zones/${area}`);
+    for (const area of ["attic", "hall"]) {
+      const url = `http://127.0.0.1:${app.port}/v1/config/presence/zones/${area}/measurement_key`;
+      const headers = { "content-type": "application/json" };
+      const body = JSON.stringify("kitchen_motion");
+      expect((await fetch(url, { method: "PUT", headers, body })).status).toBe(200);
+    }
+    await saveButton(page).click();
+    for (const area of ["Attic", "Hall"])
+      await page.getByRole("button", { name: `Keep ${area}` }).click();
+    // Typed digit by digit, a value that the setting rounds keeps its text.
+    const hours = await visit(page, "prediction/hours", "planning");
+    await hours.fill("");
+    await hours.pressSequentially("2,25");
+    await expect(hours).toHaveValue("2.25");
+    // A minus sign is shown and refused, not dropped.
+    const power = await visit(page, "devices/batteries/battery1/min_soc_percentage", "battery");
+    const stored = await power.inputValue();
+    await power.fill("");
+    await power.pressSequentially("-5");
+    await power.press("Tab");
+    await expect(power).toHaveValue("-5");
+    await expect(saveButton(page)).toBeDisabled();
+    await enter(power, stored);
+    await saveButton(page).click();
+    await expect(isSaved(page)).toBeVisible();
+    const file = JSON.parse(app.file());
+    expect(file.presence.absences[0].zone_ids).toEqual(["attic", "hall", "kitchen"]);
+    expect(Object.keys(file.presence.zones)).toEqual(["attic", "hall", "kitchen"]);
+    expect(file.prediction.hours).toBe(54);
+    expect(app.errors).toEqual([]);
+  } finally {
+    await app.stop();
+  }
+});

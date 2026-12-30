@@ -80,6 +80,13 @@ describe("a home without solar panels", () => {
       "preset",
       "custom_profile",
     ]);
+    // The electricity and the length of a run are separate as long as no sections replace them.
+    const run = "devices/home_appliances/washer";
+    const plain = set(fresh, run, { consumption_wh: 1500, duration_h: 2 });
+    const electricity = `${run}/consumption_wh`.split("/");
+    expect(coupled(electricity, plain, plain)).toEqual([electricity]);
+    const sections = set(fresh, run, { load_profile_power_w: [900] });
+    expect(coupled(electricity, plain, sections)).toHaveLength(3);
   });
 
   it("gives a sensor what its kind of reading needs, and the stored values back", () => {

@@ -552,6 +552,11 @@ const settings: Copy = {
         "Has to stay empty as long as “{other}” is set.",
         "Muss leer bleiben, solange „{other}“ gesetzt ist.",
       ],
+      unfit: [
+        "Has to stay empty with what is chosen for “{other}”.",
+        "Muss leer bleiben, so wie „{other}“ eingestellt ist.",
+      ],
+      blank: ["Enter a name.", "Gib einen Namen ein."],
       taken: [
         "Another fan speed already has this name.",
         "So heißt schon eine andere Lüfterstufe.",
