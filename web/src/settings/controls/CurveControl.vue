@@ -220,7 +220,7 @@ const empty = (point: Point, key: string, index: number) => {
   .cells[data-columns="3"] {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-  .cells[data-columns="3"] :deep(.amount) {
+  .cells[data-columns="3"] :deep(.box) {
     padding-inline: 8px;
   }
   .name {

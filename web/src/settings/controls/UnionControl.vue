@@ -5,7 +5,7 @@ import { useI18n } from "vue-i18n";
 import { Radio, RadioGroup, RadioIndicator } from "@ui-sdk/vue/radio";
 import { useCatalog } from "../catalog";
 import { useSetting } from "../context";
-import { rowsOf } from "../rows";
+import { isOptional, rowAt, rowsOf } from "../rows";
 import { kindOf, resolve, template, type Path, type SchemaNode } from "../schema";
 
 // The rows contain this control again.
@@ -51,7 +51,9 @@ const rows = computed(() =>
   Object.entries(chosen.value?.node.props ?? {}).flatMap(([key, child]) => {
     if (key === "kind") return [];
     const at = [...props.path, key];
-    const group = kindOf(child) === "object" && !resolve(child).nullable;
+    // It can be set up and removed as a whole.
+    if (isOptional(child)) return [rowAt(at, child, props.path)];
+    const group = kindOf(child) === "object";
     // What the kind cannot do without is not folded away.
     const needed = chosen.value?.node.required?.includes(key);
     return rowsOf(at).map((row) => ({

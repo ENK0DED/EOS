@@ -45,6 +45,9 @@ const { t } = useI18n();
   top: 16px;
   display: grid;
   gap: 14px;
+  /* The last links must not lie behind the fixed save bar. */
+  max-height: calc(100dvh - 32px - var(--save-bar, 0px));
+  overflow-y: auto;
   padding: 14px 10px;
 }
 .group {
@@ -94,6 +97,7 @@ const { t } = useI18n();
 @media (max-width: 860px) {
   .sections {
     position: static;
+    max-height: none;
     display: flex;
     gap: 4px;
     overflow-x: auto;

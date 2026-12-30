@@ -25,6 +25,12 @@ export interface Row {
 export const isOptional = (node: SchemaNode): boolean =>
   kindOf(node) === "object" && resolve(node).nullable === true;
 
+/** A setting as one line. */
+export function rowAt(path: Path, node: SchemaNode, group: Path): Row {
+  const entry = entryAt(path);
+  return { path, node: resolve(node), entry, level: entry.level ?? "expert", group };
+}
+
 /**
  * All writable settings below the path. The fields of a fixed object count as settings of the
  * part, a list, a map and an optional object are one row that opens to their content.
@@ -39,18 +45,14 @@ export function rowsOf(path: Path, skip: (path: Path) => boolean = () => false):
     const resolved = resolve(node);
     if (resolved.readOnly || skip(at)) return;
     if (at !== path && (kindOf(resolved) !== "object" || isOptional(resolved))) {
-      const entry = entryAt(at);
-      found.push({ path: at, node: resolved, entry, level: entry.level ?? "expert", group });
+      found.push(rowAt(at, node, group));
       return;
     }
     for (const [key, child] of Object.entries(resolved.props ?? {}))
       visit([...at, key], child, at === path ? [] : at);
   };
   if (kindOf(root) === "object") visit(path, root, []);
-  else {
-    const entry = entryAt(path);
-    found.push({ path, node: root, entry, level: entry.level ?? "expert", group: [] });
-  }
+  else found.push(rowAt(path, root, []));
   // The order of the catalog is the order of importance within a level.
   return found
     .map((row, index) => ({ row, index }))

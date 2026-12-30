@@ -29,7 +29,7 @@ const { t } = useI18n();
           <span v-if="problems > 0" class="problem block"
             >{{ t("settings.fixFirst", { n: problems })
             }}<template v-if="first"
-              >&#32;<RouterLink :to="first.to">{{ first.label }}</RouterLink></template
+              >{{ " " }}<RouterLink :to="first.to">{{ first.label }}</RouterLink></template
             ></span
           >
           <span v-else-if="refused" class="problem block" role="alert">{{

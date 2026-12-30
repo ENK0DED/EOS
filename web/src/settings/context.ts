@@ -6,12 +6,22 @@ import type { createJsonDrafts } from "./editor";
 import { followUps } from "./sources";
 import { deepEqual, getAt, pathText, touches } from "./draft";
 import { hasMissing, isMissing, isReplaced, profiled, profileOf } from "./rows";
-import { check, kindOf, nodeAt, problemsOf, resolve, schema, type Path } from "./schema";
+import {
+  check,
+  kindOf,
+  nodeAt,
+  problemsOf,
+  resolve,
+  schema,
+  type FieldProblem,
+  type Path,
+} from "./schema";
 import { disorderedAround } from "./controls/order";
+import { apartAround } from "./controls/together";
 import { knownZone } from "./controls/moments";
 import { useHomeAssistant } from "./home";
 import { companionOf } from "./measurements";
-import { unitOf } from "./units";
+import { durationParts, durationUnit, toShown, unitOf } from "./units";
 import currencies from "@/currencies.json";
 
 export interface SettingsContext {
@@ -84,7 +94,7 @@ export const leadsToRow = (target: string, path: Path): boolean => {
 export function useSetting(path: () => Path) {
   const context = useSettings();
   const currency = useCurrency();
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const { text, labelOf } = useCatalog();
   const node = computed(() => resolve(nodeAt(path()) ?? {}));
   const entry = computed(() => entryAt(path()));
@@ -120,14 +130,18 @@ export function useSetting(path: () => Path) {
   const error = computed(() => {
     const refused = context.errors.value[pathText(path())];
     if (refused) return refused;
-    if (!changed.value) return undefined;
+    const here = (items: readonly FieldProblem[]) =>
+      items.find((item) => deepEqual(item.path, path()))?.problem;
+    // A change of another setting can make this one wrong.
     const problem =
-      check(node.value, value.value, schema, path()) ??
-      disorderedAround(context.draft.value, path()).find((item) => deepEqual(item.path, path()))
-        ?.problem;
+      (changed.value
+        ? (check(node.value, value.value, schema, path()) ??
+          here(disorderedAround(context.draft.value, path())))
+        : null) ?? here(apartAround(context.draft.value, path()));
     if (!problem) return undefined;
     const other = "other" in problem ? labelOf(problem.other.split("/")) : "";
-    return t(`settings.problem.${problem.code}`, { ...problem, other });
+    const limit = "limit" in problem ? limitText(problem) : "";
+    return t(`settings.problem.${problem.code}`, { ...problem, other, limit });
   });
   /** Whether a setting below this one is refused or not valid. */
   const errorBelow = computed(
@@ -140,6 +154,26 @@ export function useSetting(path: () => Path) {
   const profileValue = computed(() =>
     base.value == null ? profiled(context.base.value, path()) : null,
   );
+  const unit = computed(() =>
+    unitOf(
+      entry.value,
+      node.value,
+      base.value ?? profileValue.value ?? defaultOf(path()) ?? undefined,
+      currency.value,
+    ),
+  );
+  /** A bound as the field shows its numbers. Counts of characters and entries stay as they are. */
+  function limitText({ code, limit }: { code: string; limit: number }): string {
+    if (/(Length|Items)$/.test(code)) return String(limit);
+    const number = (value: number) =>
+      value.toLocaleString(locale.value, { maximumFractionDigits: 6 });
+    const stored = durationUnit(entry.value);
+    if (stored) {
+      const { amount, unit: by } = durationParts(limit, stored);
+      return t(`settings.page.duration.${by}`, { n: number(amount) }, amount === 1 ? 1 : 2);
+    }
+    return [number(toShown(limit, unit.value)), unit.value.unit].filter(Boolean).join("\u00a0");
+  }
   /** The same while it still applies. For another profile only the server knows the value. */
   const fromProfile = computed(() => {
     const [now, before] = [context.draft, context.base].map(({ value: all }) =>
@@ -170,14 +204,7 @@ export function useSetting(path: () => Path) {
       missing.value || replaced.value ? null : (fromProfile.value ?? defaultOf(path())),
     ),
     fromProfile,
-    unit: computed(() =>
-      unitOf(
-        entry.value,
-        node.value,
-        base.value ?? profileValue.value ?? defaultOf(path()) ?? undefined,
-        currency.value,
-      ),
-    ),
+    unit,
     advice: computed(() => advice(path(), value.value)),
     set: (next: unknown) => context.update(path(), next),
   };

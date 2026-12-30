@@ -820,8 +820,9 @@
       "en": "A name of your choice, for example \"low\".",
       "de": "Ein Name deiner Wahl, zum Beispiel „leise“."
     },
-    "level": "expert",
-    "input": "text"
+    "level": "basic",
+    "input": "text",
+    "needed": true
   },
   "thermal/zones/*/distribution/fan_levels/*/conductance_w_per_k": {
     "label": {
@@ -832,9 +833,10 @@
       "en": "How much heat gets into the room at this speed, in watts per degree of difference between warm air and room. The value has to come from a measurement.",
       "de": "Wie viel Wärme bei dieser Stufe in den Raum gelangt, in Watt je Grad Unterschied zwischen Warmluft und Raum. Der Wert muss aus einer Messung stammen."
     },
-    "level": "expert",
+    "level": "basic",
     "input": "number",
-    "unit": "W/°C"
+    "unit": "W/°C",
+    "needed": true
   },
   "thermal/zones/*/distribution/fan_levels/*/electric_power_w": {
     "label": {
@@ -1079,9 +1081,10 @@
       "en": "How much heat the tank stores, in joules per degree; about 4,190 for each litre of water. The plan cannot use this yet.",
       "de": "Wie viel Wärme der Tank speichert, in Joule je Grad; je Liter Wasser etwa 4190. Der Plan kann das noch nicht nutzen."
     },
-    "level": "expert",
+    "level": "basic",
     "input": "number",
-    "unit": "J/°C"
+    "unit": "J/°C",
+    "needed": true
   },
   "thermal/zones/*/distribution/buffer/temperature_bounds": {
     "label": {
@@ -1104,8 +1107,9 @@
       "en": "The lowest temperature the water in the tank may have. The plan cannot use this yet.",
       "de": "Die niedrigste Temperatur, die das Wasser im Tank haben darf. Der Plan kann das noch nicht nutzen."
     },
-    "level": "expert",
-    "input": "temperature"
+    "level": "basic",
+    "input": "temperature",
+    "needed": true
   },
   "thermal/zones/*/distribution/buffer/temperature_bounds/max_temperature_c": {
     "label": {
@@ -1116,8 +1120,9 @@
       "en": "The highest temperature the water in the tank may have. The plan cannot use this yet.",
       "de": "Die höchste Temperatur, die das Wasser im Tank haben darf. Der Plan kann das noch nicht nutzen."
     },
-    "level": "expert",
-    "input": "temperature"
+    "level": "basic",
+    "input": "temperature",
+    "needed": true
   },
   "thermal/zones/*/distribution/buffer/transfer_conductance_w_per_k": {
     "label": {

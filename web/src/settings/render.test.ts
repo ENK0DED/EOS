@@ -41,11 +41,25 @@ describe("a setting", () => {
 
   it("reports a broken bound and a refusal of the server", async () => {
     expect(await row("general/latitude", { edits: { "general/latitude": 120 } })).toContain(
-      "At most 90.",
+      "At most 90\u00a0°.",
     );
+    // The bound has the unit and the decimals of the field.
+    const share = "devices/batteries/battery1/profile_adjustment/charge_efficiency";
+    const page = { base: configured, locale: "de", edits: { [share]: 1.2 } } as const;
+    expect(await row(share, page)).toContain("Höchstens 100\u00a0%.");
     expect(await row("general/latitude", { errors: { "general/latitude": "No." } })).toContain(
       "No.",
     );
+  });
+
+  it("can be removed again when it is a group that need not be there", async () => {
+    const tank = "thermal/zones/living/distribution/buffer";
+    const zones = { living: { distribution: { kind: "water", buffer: { capacity_j_per_k: 1 } } } };
+    const html = await row("thermal/zones/living/distribution", {
+      base: setAt(fresh, ["thermal", "zones"], zones),
+      target: tank,
+    });
+    expect(html).toContain("Remove: Buffer tank");
   });
 
   it("is marked when the server ignores it", async () => {

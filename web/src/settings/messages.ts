@@ -541,6 +541,23 @@ const settings: Copy = {
       before: ["Has to be before “{other}”.", "Muss vor „{other}“ liegen."],
       after: ["Has to be after “{other}”.", "Muss nach „{other}“ liegen."],
     },
+    together: {
+      needed: ["Needed as long as “{other}” is set.", "Nötig, solange „{other}“ gesetzt ist."],
+      either: ["Fill in either this or “{other}”.", "Füll entweder das hier oder „{other}“ aus."],
+      both: [
+        "Leave either this or “{other}” empty.",
+        "Lass entweder das hier oder „{other}“ leer.",
+      ],
+      unused: [
+        "Has to stay empty as long as “{other}” is set.",
+        "Muss leer bleiben, solange „{other}“ gesetzt ist.",
+      ],
+      taken: [
+        "Another fan speed already has this name.",
+        "So heißt schon eine andere Lüfterstufe.",
+      ],
+      gone: ["Choose one of the fan speeds above.", "Wähle eine der Lüfterstufen von oben."],
+    },
     import: importProblems,
     points: control.points,
     json: [

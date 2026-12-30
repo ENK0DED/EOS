@@ -1176,7 +1176,9 @@ test("a price can be typed that is the one of another period for a moment", asyn
   await windows.getByRole("button", { name: "Weekend" }).click();
   await windows.getByRole("checkbox", { name: "The whole day" }).click();
   const price = windows.getByRole("textbox", { name: /Price/ }).first();
-  await price.pressSequentially("25.5");
+  // Either separator starts the decimals.
+  await price.pressSequentially("25,5");
+  await expect(price).toHaveValue("25.5");
   await expect(price).toBeFocused();
   await saveButton(page).click();
   await expect(isSaved(page)).toBeVisible();
@@ -1450,6 +1452,12 @@ test("choices work with the keyboard: one of a few, several, and one of a long l
     }
   }
   await expect(saveButton(page)).toHaveCount(0);
+
+  // What a list shows follows the language.
+  await section(page, "All settings").click();
+  await expect(page.getByRole("combobox").first()).toHaveText("All topics");
+  await page.getByRole("button", { name: "Switch to German" }).click();
+  await expect(page.getByRole("combobox").first()).toHaveText("Alle Themen");
   app.check();
 });
 
@@ -1816,7 +1824,8 @@ test("an invalid value blocks the save, survives a refresh and guards leaving un
   const original = await field.inputValue();
   await enter(field, "0");
   const save = saveButton(page);
-  const invalid = row(page, path).getByText("More than 0.");
+  const invalid = row(page, path).getByText("More than 0 seconds.");
+  await expect(page.locator(".bar-text")).toHaveText(/does not fit\. \S/);
   await expect(notSaved(page, 2)).toBeVisible();
   await expect(save).toBeDisabled();
   await refreshSettings(page);

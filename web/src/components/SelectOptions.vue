@@ -15,7 +15,10 @@ defineProps<{
 </script>
 <template>
   <SelectTrigger class="control select" :aria-label="label"
-    ><SelectValue /><HugeiconsIcon :icon="ArrowDown01Icon" :stroke-width="2" aria-hidden="true"
+    ><SelectValue v-slot="{ state }">{{
+      // The labels by themselves would stay in the language they were first shown in.
+      options.find(({ value }) => value === state.value)?.label ?? state.label
+    }}</SelectValue><HugeiconsIcon :icon="ArrowDown01Icon" :stroke-width="2" aria-hidden="true"
   /></SelectTrigger>
   <SelectContent class="popup"
     ><SelectItem v-for="choice in options" :key="choice.value" :value="choice.value" class="option"

@@ -213,6 +213,26 @@ const samples: readonly Sample[] = [
   },
   {
     component: "UnionControl",
+    title: "values that do not fit together",
+    path: `${zone}/distribution`,
+    value: {
+      kind: "water",
+      emitter_type: "underfloor",
+      water_capacity_j_per_k: 80_000,
+      emitter_capacity_j_per_k: 4_000_000,
+      water_to_emitter_conductance_w_per_k: 400,
+      emitter_to_room_conductance_w_per_k: 300,
+      water_temperature_bounds: { min_temperature_c: 18, max_temperature_c: 45 },
+      emitter_temperature_bounds: { min_temperature_c: 18, max_temperature_c: 32 },
+      source_mass_flow_kg_per_s: 0.2,
+      buffer: {
+        capacity_j_per_k: 838_000,
+        temperature_bounds: { min_temperature_c: 20, max_temperature_c: 55 },
+      },
+    },
+  },
+  {
+    component: "UnionControl",
     title: "nothing chosen",
     path: `${zone}/model_parameters`,
     value: null,

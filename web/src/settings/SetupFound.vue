@@ -6,13 +6,13 @@
 import { computed, reactive, shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { Radio, RadioGroup, RadioIndicator } from "@ui-sdk/vue/radio";
-import { NumberInput, NumberInputControl, NumberInputGroup } from "@ui-sdk/vue/number-input";
 import { HugeiconsIcon } from "@hugeicons/vue";
 import { ArrowRightIcon, Delete02Icon } from "@hugeicons/core-free-icons";
 import type { HomeAssistantEntity, HomeAssistantHome } from "@/api";
 import CheckBox from "@/components/CheckBox.vue";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import NumberBox from "./controls/NumberBox.vue";
 import SearchSelect, { type Choice } from "./controls/SearchSelect.vue";
 import { useCurrency, useSettings } from "./context";
 import { getAt } from "./draft";
@@ -239,32 +239,23 @@ const count = computed(
             <span class="text-sm font-semibold">{{
               t(`settings.setup.found.${item.unit === "energy" ? "size" : "price"}`)
             }}</span>
-            <NumberInput
+            <NumberBox
               :value="
                 answerOf(item.kind).amount === null
                   ? null
                   : toShown(answerOf(item.kind).amount!, unitFor(item))
               "
-              :min="0"
-              :step="1e-9"
-              :format="{ maximumFractionDigits: 6, useGrouping: false }"
-              :locale="locale"
+              :unit="unitFor(item).unit"
+              :label="t(`settings.setup.found.${item.unit === 'energy' ? 'size' : 'price'}`)"
+              positive
               :disabled="disabled"
-              @value-change="
-                (next: number | null) =>
+              @change="
+                (next) =>
                   change(item.kind, {
                     amount: next === null ? null : toStored(next, unitFor(item)),
                   })
               "
-            >
-              <NumberInputGroup class="control amount">
-                <NumberInputControl
-                  class="amount-input"
-                  :aria-label="`${t(`settings.setup.found.${item.unit === 'energy' ? 'size' : 'price'}`)} (${unitFor(item).unit})`"
-                />
-                <span class="muted" aria-hidden="true">{{ unitFor(item).unit }}</span>
-              </NumberInputGroup>
-            </NumberInput>
+            />
           </div>
           <div v-if="item.choices" class="field">
             <span class="text-sm font-semibold">{{ t("settings.setup.found.sensor") }}</span>
@@ -414,20 +405,6 @@ const count = computed(
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 8px;
   align-items: center;
-}
-.amount {
-  max-width: 220px;
-  gap: 8px;
-}
-.amount-input {
-  flex: 1;
-  min-width: 0;
-  height: 38px;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  outline: none;
 }
 .hints {
   display: grid;

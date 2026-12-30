@@ -139,3 +139,8 @@
 .band-off {
   background: var(--mode-off);
 }
+
+/* The fixed save bar must not cover the field that the keyboard moves to. */
+html:has(.settings .bar) {
+  scroll-padding-bottom: 160px;
+}

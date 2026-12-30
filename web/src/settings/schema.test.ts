@@ -17,6 +17,7 @@ import {
   usesPlanes,
 } from "./schema";
 import { generate, repositoryRoot } from "./schemagen";
+import { withOwnSeparator } from "./units";
 
 describe("schema.json", () => {
   it("is generated from the native openapi.json and provider sources", () => {
@@ -120,6 +121,38 @@ describe("check", () => {
     const gains = { room_loss_per_hour: null, heat_gain_kelvin_per_kwh: null };
     const building = { ...gains, room_mass_exchange_per_hour: 0.4, mass_capacity_ratio: 8 };
     expect(missing("thermal/zones/living/model_parameters", building)).toEqual(Object.keys(gains));
+    // What a heat distribution only takes together.
+    const heating = "thermal/zones/living/distribution";
+    const wrong = (path: string, value: unknown) =>
+      problemsAt(path.split("/"), value)
+        .filter(({ problem }) => problem.code.startsWith("together."))
+        .map(({ path: at, problem }) => `${at.slice(4).join("/")} ${problem.code.slice(9)}`);
+    const tank = (...values: (number | null)[]) => ({
+      transfer_conductance_w_per_k: values[0],
+      transfer_mass_flow_kg_per_s: values[1],
+      fluid_specific_heat_j_per_kg_k: values[2],
+    });
+    const [ways, water] = ["buffer/transfer", "buffer/fluid_specific_heat_j_per_kg_k"];
+    for (const [values, found] of [
+      [[null, null, null], [`${ways}_conductance_w_per_k either`]],
+      [[1, 1, 4190], [`${ways}_mass_flow_kg_per_s both`]],
+      [[null, 0, null], [`${water} needed`]],
+      [[1, null, 4190], [`${water} unused`]],
+      [[null, 1, 4190], []],
+      [[1, null, null], []],
+    ] as const)
+      expect(wrong(`${heating}/buffer`, tank(...values))).toEqual(found);
+    expect(wrong(heating, { kind: "water", source_mass_flow_kg_per_s: 1 })).toHaveLength(1);
+    const fan = (usual: string, ...names: string[]) => ({
+      kind: "air",
+      fan_levels: names.map((level_id) => ({ level_id, conductance_w_per_k: 1 })),
+      default_fan_level_id: usual,
+    });
+    expect(wrong(heating, fan("low", "low", "high"))).toEqual([]);
+    expect(wrong(heating, fan("low", "high", "high"))).toEqual([
+      "fan_levels/1/level_id taken",
+      "default_fan_level_id gone",
+    ]);
     // An empty limit is none, a left out one has its default.
     const battery = { profile_adjustment: { max_charge_power_w: 40 } };
     expect(missing("devices/batteries/bat1", { ...battery, min_charge_power_w: null })).toEqual([]);
@@ -253,4 +286,13 @@ it("refuses own forecast data that nobody can read", () => {
   // The server also takes the text in quotes.
   for (const text of [`'{"pvforecast_ac_power": [1]}'`, '{"data": {}}', "", null])
     expect(problemsAt(path, text)).toEqual([]);
+});
+
+it("starts the decimals with a point and a comma in every language", () => {
+  const typed = (locale: string) =>
+    ["32.5", "32,5", "1.234,5", "1,234.5", "1.234.567", "12"].map((text) =>
+      withOwnSeparator(text, locale),
+    );
+  expect(typed("de")).toEqual(["32,5", "32,5", "1.234,5", "1,234.5", "1.234.567", "12"]);
+  expect(typed("en").slice(0, 4)).toEqual(["32.5", "32.5", "1.234,5", "1,234.5"]);
 });

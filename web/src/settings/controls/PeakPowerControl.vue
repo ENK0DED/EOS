@@ -64,7 +64,7 @@ watch(value, (next) => {
     :label="label"
     :unit="unit.unit"
     :value="typeof value === 'number' ? value : null"
-    :min="0"
+    positive
     :disabled="disabled"
     @change="set"
   />

@@ -659,6 +659,7 @@ const status = computed(() => {
 
 <style scoped>
 .settings:has(.bar) {
+  --save-bar: 110px;
   padding-bottom: 220px;
 }
 .settings {

@@ -57,6 +57,16 @@ export function unitOf(
   }
 }
 
+/**
+ * The text with the decimal separator of the language, if the one of another language stands alone.
+ * Shown numbers have no thousands separators, so nobody means one with it.
+ */
+export function withOwnSeparator(text: string, locale: string): string {
+  const own = (1.5).toLocaleString(locale).charAt(1);
+  const other = own === "," ? "." : ",";
+  return text.includes(own) || text.split(other).length !== 2 ? text : text.replace(other, own);
+}
+
 /** Remove the noise of a multiplication: 0.07200000000000001 becomes 0.072. */
 const clean = (value: number): number => Number(value.toPrecision(12));
 

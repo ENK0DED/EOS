@@ -1,6 +1,7 @@
 /** Compare local configuration edits with the server and prepare writable changes. */
 import { Array as Arr } from "effect";
 import { openMembers } from "./controls/content";
+import { apartAround } from "./controls/together";
 import { disorderedAround } from "./controls/order";
 import {
   kindOf,
@@ -204,6 +205,7 @@ export function problemsIn(open: readonly Change[], draft: unknown): FieldProble
       ...problemsAt(change.path, change.value),
       ...around,
       ...disorderedAround(draft, change.path),
+      ...apartAround(draft, change.path),
     ];
   });
   return [...new Map(found.map((item) => [pathText(item.path), item])).values()];
