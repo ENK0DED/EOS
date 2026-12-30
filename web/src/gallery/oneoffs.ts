@@ -96,7 +96,7 @@ export const groups: readonly Group[] = [
       {
         name: "Field group",
         file: "settings/SettingRows.vue",
-        from: "block settings",
+        from: "block devices",
         select: ".folded h4",
       },
       {

@@ -49,7 +49,12 @@ const controls: Readonly<Record<string, readonly [path: string, edit: unknown]>>
 const blocks = (id: SectionId) => sections.find((section) => section.id === id)!.blocks;
 const groups = [
   { title: "source with its settings", blocks: blocks("prices").slice(0, 1) },
-  { title: "devices by name", blocks: blocks("battery").slice(0, 1) },
+  {
+    title: "devices by name",
+    blocks: blocks("battery").slice(0, 1),
+    // Opens the settings for experts.
+    target: "devices/batteries/bat1/profile_adjustment/charge_efficiency",
+  },
   { title: "sides of the roof", blocks: blocks("solar").slice(0, 1) },
   { title: "settings by level", blocks: blocks("planning").slice(0, 1) },
 ];
@@ -136,7 +141,7 @@ const backups: Record<string, Partial<HomeStore>> = {
       :source="'block ' + group.title.split(' ')[0]"
       panel
     >
-      <SettingsPage
+      <SettingsPage :target="group.target"
         ><SettingsBlock v-for="block in group.blocks" :key="block.path.join('/')" :block="block"
       /></SettingsPage>
     </Specimen>
