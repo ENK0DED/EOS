@@ -9,6 +9,7 @@ import {
   countsFeesTwice,
   feedInEdits,
   feedInOf,
+  coupled,
   followUps,
   hoursWithoutPanels,
   sourceEdits,
@@ -74,27 +75,30 @@ describe("a home without solar panels", () => {
     const model = set(fresh, `${pump}/preset`, "aira_12");
     expect(other(model, "custom_profile", {})).toEqual(["preset"]);
     expect(other(model, "custom_profile", null)).toEqual([]);
+    const preset = `${pump}/preset`.split("/");
+    expect(coupled(preset, model, own).map((path) => path.at(-1))).toEqual([
+      "preset",
+      "custom_profile",
+    ]);
   });
 
-  it("drops what another kind of reading does not have", () => {
-    const sensor = "measurement/channels/meter";
-    const power = {
-      quantity: "power",
-      unit: "W",
-      integration_method: "hold",
-      max_gap_seconds: 600,
-    };
-    const edits = followUps(
-      set(fresh, sensor, power),
-      fresh,
-      `${sensor}/quantity`.split("/"),
-      "temperature",
-    );
-    expect(edits.map(([path, value]) => [path.at(-1), value])).toEqual([
-      ["unit", "degC"],
-      ["integration_method", null],
-      ["max_gap_seconds", null],
-    ]);
+  it("gives a sensor what its kind of reading needs, and the stored values back", () => {
+    // The key may hold a slash.
+    const sensor = ["measurement", "channels", "meter/kitchen"];
+    const change = (draft: unknown, base: unknown, quantity: string) =>
+      followUps(draft, base, [...sensor, "quantity"], quantity).reduce<unknown>(
+        (next, [path, value]) => setAt(next, path, value),
+        setAt(draft, [...sensor, "quantity"], quantity),
+      );
+    const none = { integration_method: null, max_gap_seconds: null };
+    const meter = { ...none, quantity: "cumulative_energy", unit: "Wh", max_gap_seconds: 1100 };
+    const stored = setAt(fresh as unknown, sensor, meter);
+    const warm = change(stored, stored, "temperature");
+    expect(getAt(warm, sensor)).toEqual({ ...none, quantity: "temperature", unit: "degC" });
+    expect(change(warm, stored, "cumulative_energy")).toEqual(stored);
+    const unit = [...sensor, "unit"];
+    expect(coupled(unit, warm, stored)).toEqual([sensor]);
+    expect(coupled(unit, stored, stored)).toEqual([unit]);
   });
 
   it("gets the earlier source back, or chooses one", () => {

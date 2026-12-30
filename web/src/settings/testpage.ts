@@ -38,6 +38,7 @@ export async function renderSetting(
         disabled: ref(false),
         target: ref(target),
         jsonDrafts: createJsonDrafts(),
+        remove: () => undefined,
         update: (path, value) => (draft.value = setAt(draft.value, path, value)),
       });
       return () => h(component, props);

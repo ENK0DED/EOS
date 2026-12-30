@@ -20,7 +20,6 @@ import {
   namePath,
   nameValue,
   newEntry,
-  removal,
   storedName,
   takenIds,
   useNames,
@@ -120,8 +119,7 @@ const consequences = computed(() =>
 );
 function remove() {
   emit("removed");
-  for (const [path, value] of removal(draft.value, page.base.value, props.path))
-    update(path, value);
+  page.remove(props.path);
 }
 </script>
 <template>

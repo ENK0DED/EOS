@@ -56,7 +56,8 @@ import { createHomeSource, provideHomeAssistant } from "./home";
 import { provideProfiles } from "./pickers/profiles";
 import { rootNode, type Path } from "./schema";
 import { containsSecret } from "./secrets";
-import { removedEntries, restored } from "./entries";
+import { removal, restored } from "./entries";
+import { coupled } from "./sources";
 import { usePathLabel, useStepName } from "./labels";
 import { ownerOf } from "./measurements";
 import { areaSections, type ReadinessState } from "./readiness";
@@ -122,10 +123,7 @@ const pending = computed(() => [
   ...invalid.value.filter((field) => !open.value.some((write) => touches(field, write.path))),
 ]);
 
-/**
- * The settings from before the first save without a removed entry, by its path. A save that ends
- * halfway has let go of its connections already.
- */
+/** The draft from before the removal of an entry, by its path: with its name and connections. */
 const removedFrom = new Map<string, Config>();
 /** An edit that waits for a decision, because the server's value changed as well. */
 type Conflict = { path: Path; removal: boolean };
@@ -148,14 +146,17 @@ async function settle(conflict: Conflict, useServer: boolean) {
   const { path } = conflict;
   secretTags.forget(pathText(path));
   if (useServer && draft.value) {
-    for (const field of invalid.value) if (touches(field, path)) jsonDrafts.change(field.path);
-    draft.value = takeOver(draft.value, base.value, path);
+    const together = coupled(path, draft.value, base.value);
+    for (const field of invalid.value)
+      if (together.some((at) => touches(field, at))) jsonDrafts.change(field.path);
+    for (const at of together) draft.value = takeOver(draft.value, base.value, at);
     // An entry that stays also keeps its name and connections, which its removal took along.
     if (conflict.removal)
       for (const [at, value] of restored(
         draft.value,
         removedFrom.get(pathText(path)) ?? base.value,
         path,
+        base.value,
       ))
         draft.value = setAt(draft.value, at, value);
     removedFrom.delete(pathText(path));
@@ -248,6 +249,13 @@ function update(path: Path, value: unknown) {
   clearErrors(path);
 }
 
+/** Remove a device, room or area with everything that uses it. */
+function remove(entry: Path) {
+  if (!draft.value) return;
+  removedFrom.set(pathText(entry), draft.value);
+  for (const [path, value] of removal(draft.value, base.value, entry)) update(path, value);
+}
+
 provideSettings({
   draft,
   base,
@@ -256,6 +264,7 @@ provideSettings({
   target: computed(() => (typeof route.query.path === "string" ? route.query.path : "")),
   jsonDrafts,
   update,
+  remove,
 });
 
 // Every picker of this visit shares one list. A new connection gives a new list.
@@ -316,8 +325,6 @@ async function write(): Promise<Config | null> {
   if (!program) return null;
   if (edits.length === 0) return before;
   doubtSettings();
-  for (const entry of removedEntries(base.value, draft.value).map(pathText))
-    if (base.value && !removedFrom.has(entry)) removedFrom.set(entry, base.value);
   const { accepted, remaining, last, failed } = await read(program);
   accepted.forEach(secretTags.forget);
   if (last) loadDraft(last, remaining);

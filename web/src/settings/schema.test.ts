@@ -120,13 +120,17 @@ describe("check", () => {
     const gains = { room_loss_per_hour: null, heat_gain_kelvin_per_kwh: null };
     const building = { ...gains, room_mass_exchange_per_hour: 0.4, mass_capacity_ratio: 8 };
     expect(missing("thermal/zones/living/model_parameters", building)).toEqual(Object.keys(gains));
-    // Also with the default of the other side.
+    // An empty limit is none, a left out one has its default.
+    const battery = { profile_adjustment: { max_charge_power_w: 40 } };
+    expect(missing("devices/batteries/bat1", { ...battery, min_charge_power_w: null })).toEqual([]);
+    expect(missing("devices/batteries/bat1", battery)).toEqual(["max_charge_power_w"]);
     expect(missing("devices/batteries/bat1", { min_soc_percentage: 101 })).toContain(
       "max_soc_percentage",
     );
     const absence = (start: string, end: string) => missing("presence/absences/0", { start, end });
     expect(absence("2026-12-30T10:00:00+01:00", "2026-12-30T09:30:00Z")).toEqual([]);
     expect(absence("2026-12-30T10:00:00+01:00", "2026-12-30T08:30:00Z")).toEqual(["end"]);
+    expect(absence("2027-03-14T02:45:00", "2027-03-14 03:15:00")).toEqual([]);
     const found = problemsOf(nodeAt(["general"]), { latitude: 200 }, ["general"]);
     expect(found).toEqual([{ path: ["general", "latitude"], problem: { code: "max", limit: 90 } }]);
   });

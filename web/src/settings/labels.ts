@@ -19,7 +19,7 @@ export function useStepName(draft: () => unknown) {
     if (parent?.props && Object.hasOwn(parent.props, key))
       return { name: labelOf(path), field: true };
     if (kindOfGroup(path.slice(0, -1))) return { name: nameOf(path), field: false };
-    if (path[1] === "planes")
+    if (path[1] === "planes" && path.length === 3)
       return { name: sideName(getAt(draft(), path), Number(key)), field: false };
     // The settings of a value of several kinds.
     if (parent && !parent.items && !parent.map && !parent.tuple && entryAt(path).label)
@@ -45,7 +45,7 @@ export function usePathLabel(draft: () => unknown) {
       const at = path.slice(0, index + 1);
       const step = stepName(at);
       if (step.field) field = step.name;
-      else if (kindOfGroup(at.slice(0, -1)) || at.at(-2) === "planes")
+      else if (kindOfGroup(at.slice(0, -1)) || (at[1] === "planes" && at.length === 3))
         [entries, field] = [[step.name], ""];
       else [entries, field] = [[...entries, field, step.name], ""];
     });

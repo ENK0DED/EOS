@@ -60,12 +60,15 @@ const pairsOf = (path: Path): readonly Pair[] =>
   pairs[path.map((key, index) => (index === 2 && isMember(path) ? "*" : key)).join("/")] ?? [];
 
 const zoned = /(?:z|[+-]\d{2}:?\d{2})$/i;
+/** Without a zone as if in UTC: the browser may be in another one, with a clock change of its own. */
+const momentOf = (text: string) =>
+  Date.parse(zoned.test(text) ? text : `${text.trim().replace(" ", "T")}Z`);
 /** Whether both values are known and in the wrong order. */
 function isWrong(low: unknown, high: unknown, kind?: Pair[2]): boolean {
   if (kind === "time") {
     if (typeof low !== "string" || typeof high !== "string") return false;
     // A time without a zone is one of the home and cannot be compared with one that has a zone.
-    return zoned.test(low) === zoned.test(high) && Date.parse(low) >= Date.parse(high);
+    return zoned.test(low) === zoned.test(high) && momentOf(low) >= momentOf(high);
   }
   if (typeof low !== "number" || typeof high !== "number") return false;
   return kind === "strict" ? low >= high : low > high;
@@ -76,7 +79,9 @@ export function disordered(path: Path, value: unknown): [low: FieldProblem, high
   return pairsOf(path).flatMap(([low, high, kind]) => {
     const side = (key: string) => {
       const at = [...path, ...key.split("/")];
-      return { at, value: getAt(value, key.split("/")) ?? resolve(nodeAt(at) ?? {}).default };
+      const own = getAt(value, key.split("/"));
+      // Only what is left out has the preset. An empty value sets no limit.
+      return { at, value: own === undefined ? resolve(nodeAt(at) ?? {}).default : own };
     };
     const [lower, upper] = [side(low), side(high)];
     if (!isWrong(lower.value, upper.value, kind)) return [];

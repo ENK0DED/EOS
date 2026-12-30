@@ -351,7 +351,7 @@ export function removal(draft: unknown, base: unknown, entry: Path): Edit[] {
 }
 
 /** The devices, rooms and areas that the draft no longer has. */
-export const removedEntries = (settings: unknown, draft: unknown): Path[] =>
+const removedEntries = (settings: unknown, draft: unknown): Path[] =>
   groupPaths.flatMap((group) => {
     const left = idsAt(draft, group);
     return idsAt(settings, group)
@@ -374,8 +374,14 @@ const withoutOthers = (settings: unknown, draft: unknown, entry: Path): unknown 
  * connections. What other edits did to the same lists stays, and so do other removals.
  *
  * @param before - The settings with the entry and everything that used it.
+ * @param server - The settings in effect. A sensor or name that they still have is newer.
  */
-export function restored(draft: unknown, before: unknown, entry: Path): Edit[] {
+export function restored(
+  draft: unknown,
+  before: unknown,
+  entry: Path,
+  server: unknown = before,
+): Edit[] {
   if (!kindOfGroup(entry.slice(0, -1))) return [];
   const base = withoutOthers(before, draft, entry);
   return removal(base, base, entry)
@@ -384,7 +390,9 @@ export function restored(draft: unknown, before: unknown, entry: Path): Edit[] {
       const [had, now] = [getAt(base, path), getAt(draft, path)];
       if (isObject(had)) {
         const left = isObject(without) ? without : {};
-        const own = Object.entries(had).filter(([key]) => !Object.hasOwn(left, key));
+        const own = Object.entries(had)
+          .filter(([key]) => !Object.hasOwn(left, key))
+          .map(([key, value]) => [key, getAt(server, [...path, key]) ?? value] as const);
         return [[path, { ...Object.fromEntries(own), ...(isObject(now) ? now : {}) }]];
       }
       const [all, others, current] = [had, without, now].map((list) =>

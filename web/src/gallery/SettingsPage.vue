@@ -3,6 +3,7 @@
 import { computed, ref, shallowRef } from "vue";
 import { createJsonDrafts } from "@/settings/editor";
 import { provideSettings } from "@/settings/context";
+import { removal } from "@/settings/entries";
 import { setAt } from "@/settings/draft";
 import type { Path } from "@/settings/schema";
 import { provideHomeAssistant, type HomeState } from "@/settings/home";
@@ -33,6 +34,9 @@ const props = withDefaults(
 const draft = shallowRef(
   props.edits.reduce((value, [path, next]) => setAt(value, path.split("/"), next), props.base),
 );
+function update(path: Path, value: unknown) {
+  draft.value = setAt(draft.value, path, value);
+}
 provideSettings({
   draft,
   base: ref(props.base),
@@ -40,7 +44,10 @@ provideSettings({
   disabled: computed(() => props.disabled),
   target: computed(() => props.target),
   jsonDrafts: createJsonDrafts(),
-  update: (path: Path, value: unknown) => (draft.value = setAt(draft.value, path, value)),
+  update,
+  remove(entry: Path) {
+    for (const [path, value] of removal(draft.value, props.base, entry)) update(path, value);
+  },
 });
 rememberEntities(homeAssistant.entities);
 provideHomeAssistant({

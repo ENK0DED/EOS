@@ -386,6 +386,35 @@ const readings: Readonly<
   presence: { units: ["1"], details: [] },
 };
 
+const isChannel = (path: Path) =>
+  path.length === 3 && path[0] === "measurement" && path[1] === "channels";
+/** What a sensor needs for another kind of reading: the stored value if it was of that kind. */
+function detailFor(now: unknown, stored: unknown, quantity: unknown, key: string): unknown {
+  const own = getAt(now, [key]) ?? null;
+  const kind = readings[String(quantity)];
+  if (!kind) return own;
+  if (getAt(stored, ["quantity"]) === quantity) return getAt(stored, [key]) ?? null;
+  // The server refuses a unit or a detail that belongs to another kind.
+  if (key === "unit") return kind.units.includes(String(own)) ? own : kind.units[0];
+  return kind.details.some((detail) => detail === key) ? own : null;
+}
+
+/** What the server only takes in one combination. */
+const combinations: readonly [parent: RegExp, keys: readonly string[]][] = [
+  [/^devices\/home_appliances\/[^/]+$/, ["consumption_wh", "duration_h", "load_profile_power_w"]],
+  [/^devices\/heat_sources\/[^/]+$/, ["kind", "heat_pump"]],
+  [/^devices\/heat_sources\/[^/]+\/heat_pump$/, ["preset", "custom_profile"]],
+];
+/** The settings that go back to the values of the server together with the one at the path. */
+export function coupled(path: Path, draft: unknown, server: unknown): Path[] {
+  const parent = path.slice(0, -1);
+  // The unit and the details of a sensor belong to what it measures.
+  const measures = (settings: unknown) => getAt(settings, [...parent, "quantity"]);
+  if (isChannel(parent)) return measures(draft) === measures(server) ? [path] : [parent];
+  const keys = combinations.find(([rule]) => rule.test(pathText(parent)))?.[1];
+  return keys?.includes(path.at(-1)!) ? keys.map((key) => [...parent, key]) : [path];
+}
+
 /** Further edits that keep the settings together after one of them changes. */
 export function followUps(draft: unknown, base: unknown, path: Path, value: unknown): Edit[] {
   const text = pathText(path);
@@ -409,19 +438,12 @@ export function followUps(draft: unknown, base: unknown, path: Path, value: unkn
     const other = `${pump[1]}/${pump[2] === "preset" ? "custom_profile" : "preset"}`;
     return changing(draft, [editOf(other, null)]);
   }
-  // The server refuses a unit or a detail that belongs to another kind of reading.
-  const sensor = /^(measurement\/channels\/[^/]+)\/quantity$/.exec(text)?.[1];
-  if (sensor) {
-    const fitting = readings[String(value)];
-    if (!fitting) return [];
-    const { units, details } = fitting;
-    const unit = at(draft, `${sensor}/unit`);
-    return [
-      ...(units.includes(String(unit)) ? [] : [editOf(`${sensor}/unit`, units[0])]),
-      ...allDetails
-        .filter((key) => !details.includes(key) && at(draft, `${sensor}/${key}`) != null)
-        .map((key) => editOf(`${sensor}/${key}`, null)),
-    ];
+  if (isChannel(path.slice(0, -1)) && path.at(-1) === "quantity") {
+    const sensor = path.slice(0, -1);
+    const now = getAt(draft, sensor);
+    return ["unit", ...allDetails]
+      .map((key): Edit => [[...sensor, key], detailFor(now, getAt(base, sensor), value, key)])
+      .filter(([[...at], next]) => !deepEqual(getAt(draft, at) ?? null, next));
   }
   return [];
 }

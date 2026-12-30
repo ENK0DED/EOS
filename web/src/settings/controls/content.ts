@@ -37,7 +37,7 @@ export function openMembers(path: Path, value: Readonly<Record<string, unknown>>
       ? ["consumption_wh", "duration_h"].filter((key) => value[key] === null)
       : [];
   // What turns the readings into energy.
-  if (/^measurement\/channels\/[^/]+$/.test(text)) {
+  if (path.length === 3 && path[0] === "measurement" && path[1] === "channels") {
     const needed: Readonly<Record<string, readonly string[]>> = {
       power: ["integration_method", "max_gap_seconds"],
       interval_energy: ["interval_seconds", "timestamp_reference"],

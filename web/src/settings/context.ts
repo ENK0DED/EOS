@@ -26,6 +26,8 @@ export interface SettingsContext {
   target: Readonly<Ref<string>>;
   jsonDrafts: ReturnType<typeof createJsonDrafts>;
   update: (path: Path, value: unknown) => void;
+  /** Remove a device, room or area with everything that uses it. */
+  remove: (entry: Path) => void;
 }
 export const settingsKey: InjectionKey<SettingsContext> = Symbol("settings");
 /** Share the settings. Edits that belong to another one are made together with it. */

@@ -182,10 +182,17 @@ describe("removing", () => {
     expect(getAt(none, links)).toBeNull();
     const left = apply(none, restored(none, base, [...zones, "attic"]));
     expect(getAt(left, links)).toEqual({ outdoor: "sensor.a" });
-    expect(getAt(left, ["devices", "heat_sources", "pump"])).toEqual({
-      enabled: true,
-      zone_ids: ["attic"],
-    });
+    const pumpPath = ["devices", "heat_sources", "pump"];
+    expect(getAt(left, pumpPath)).toEqual({ enabled: true, zone_ids: ["attic"] });
+    // Heating that was switched off by hand before stays off, and a newer sensor counts.
+    const before = setAt(base, [...pumpPath, "enabled"], false);
+    const newer = setAt(base, [...links, "outdoor"], "sensor.b");
+    const off = apply(
+      setAt(none, [...pumpPath, "enabled"], false),
+      restored(none, before, [...zones, "den"], newer),
+    );
+    expect(getAt(off, [...pumpPath, "enabled"])).toBe(false);
+    expect(getAt(off, links)).toEqual({ outdoor: "sensor.b" });
   });
 
   it("never turns an absence of one area into one of the whole home", () => {
