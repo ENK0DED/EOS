@@ -158,6 +158,10 @@ fn household() -> HomeAssistant {
         state("sensor.car_latitude", "48.137", json!({})),
         state("sensor.car_position", "48.137, 11.575", json!({})),
         state("sensor.whereabouts", "Main street 1", json!({})),
+        // A broken integration.
+        {"state": "7"},
+        null,
+        {"entity_id": "sensor.bare", "state": "7", "attributes": null},
     ]);
     let registered = |entity_id: &str, more: Value| {
         let mut entry = json!({"entity_id": entity_id, "platform": "test", "area_id": null,
@@ -184,10 +188,12 @@ fn household() -> HomeAssistant {
                 registered("device_tracker.phone", json!({"device_id": "d2"})),
                 registered("sensor.hidden", json!({"hidden_by": "user"})),
                 registered("sensor.disabled", json!({"disabled_by": "integration"})),
-                registered("sensor.whereabouts", json!({"unique_id": "ab_geocoded_location"}))],
+                registered("sensor.whereabouts", json!({"unique_id": "ab_geocoded_location"})),
+                {"entity_id": 7}],
             "energy/get_prefs": {
-                "energy_sources": [{"type": "solar", "stat_energy_from": "sensor.solar_energy"}],
-                "device_consumption": [{"stat_consumption": "sensor.washer"}],
+                "energy_sources": [{"type": "solar", "stat_energy_from": "sensor.solar_energy"},
+                    null, {"type": 7}],
+                "device_consumption": [{"stat_consumption": "sensor.washer"}, "washer"],
                 "device_consumption_water": []},
         })),
     }
@@ -219,6 +225,7 @@ fn entities_have_names_and_rooms_and_nothing_private() {
                 entity("device_tracker.phone", "device_tracker.phone", "home",
                     json!({"device": "Battery", "integration": "test"})),
                 entity("person.ada", "Ada", "not_home", json!({})),
+                entity("sensor.bare", "sensor.bare", "7", json!({"changed": null})),
                 entity("sensor.battery_soc", "sensor.battery_soc", "61", json!({"unit": "%",
                     "area": "Cellar", "device": "Inverter", "integration": "modbus"})),
                 entity("sensor.solar", "Solar power", "2140", json!({"unit": "W",

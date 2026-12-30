@@ -13,6 +13,7 @@ use eos_http::{
 use eos_requests::{Arguments, Seconds, Timeout, Transport, WebSocket};
 use serde::de::{DeserializeOwned, IgnoredAny};
 use serde::{Deserialize, Deserializer, Serialize};
+use serde_json::value::RawValue;
 use serde_json::{Value, json};
 
 /// The path of the endpoint.
@@ -79,10 +80,51 @@ pub struct Home {
 /// The settings of the energy dashboard (`energy/get_prefs`).
 #[derive(Debug, Deserialize, Serialize)]
 struct Energy {
-    #[serde(default)]
+    #[serde(default, deserialize_with = "sources")]
     energy_sources: Vec<Value>,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "devices")]
     device_consumption: Vec<Value>,
+}
+
+/// The items of a list that have the expected form. One of another form, for example of a broken
+/// integration, must not cost all others.
+struct Readable<T>(Vec<T>);
+
+impl<T> Default for Readable<T> {
+    fn default() -> Self {
+        Self(Vec::new())
+    }
+}
+
+impl<'de, T: DeserializeOwned> Deserialize<'de> for Readable<T> {
+    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        let items = Vec::<&RawValue>::deserialize(deserializer)?;
+        let read = |item: &RawValue| serde_json::from_str(item.get()).ok();
+        Ok(Self(items.into_iter().filter_map(read).collect()))
+    }
+}
+
+/// The objects of a list whose `key` is a text where it is present, as the page expects it.
+fn objects_with<'de, D: Deserializer<'de>>(
+    deserializer: D,
+    key: &str,
+) -> Result<Vec<Value>, D::Error> {
+    let Value::Array(mut items) = Value::deserialize(deserializer)? else {
+        return Ok(Vec::new());
+    };
+    items.retain(|item| {
+        item.as_object()
+            .is_some_and(|fields| fields.get(key).is_none_or(Value::is_string))
+    });
+    Ok(items)
+}
+
+fn sources<'de, D: Deserializer<'de>>(deserializer: D) -> Result<Vec<Value>, D::Error> {
+    objects_with(deserializer, "type")
+}
+
+fn devices<'de, D: Deserializer<'de>>(deserializer: D) -> Result<Vec<Value>, D::Error> {
+    objects_with(deserializer, "stat_consumption")
 }
 
 /// A text, or `None` for everything else: a template may give an attribute any type.
@@ -103,8 +145,7 @@ struct State {
     state: Option<String>,
     #[serde(default, deserialize_with = "text")]
     last_updated: Option<String>,
-    #[serde(default)]
-    attributes: Attributes,
+    attributes: Option<Attributes>,
 }
 
 #[derive(Default, Deserialize)]
@@ -166,9 +207,9 @@ struct Settings {
 /// What only the WebSocket tells. Empty where a command failed.
 #[derive(Default)]
 struct Registries {
-    areas: Vec<Area>,
-    devices: Vec<Device>,
-    entities: Vec<Registered>,
+    areas: Readable<Area>,
+    devices: Readable<Device>,
+    entities: Readable<Registered>,
     energy: Option<Energy>,
 }
 
@@ -219,7 +260,7 @@ struct Message<'a> {
     #[serde(default)]
     success: bool,
     #[serde(borrow)]
-    result: Option<&'a serde_json::value::RawValue>,
+    result: Option<&'a RawValue>,
 }
 
 fn log_in(socket: &mut WebSocket, token: &str) -> Option<()> {
@@ -310,23 +351,27 @@ fn tells_a_place(state: &State, registered: Option<&Registered>) -> bool {
     named || pair.is_some_and(|(first, second)| degrees(first) && degrees(second))
 }
 
-fn combine(states: Vec<State>, registries: Registries, settings: Settings) -> Home {
+fn combine(states: Readable<State>, registries: Registries, settings: Settings) -> Home {
     let areas: HashMap<_, _> = registries
         .areas
+        .0
         .into_iter()
         .map(|area| (area.area_id, area.name))
         .collect();
     let devices: HashMap<_, _> = registries
         .devices
+        .0
         .iter()
         .map(|device| (device.id.as_str(), device))
         .collect();
     let registered: HashMap<_, _> = registries
         .entities
+        .0
         .iter()
         .map(|entry| (entry.entity_id.as_str(), entry))
         .collect();
     let mut entities: Vec<_> = states
+        .0
         .into_iter()
         .filter_map(|state| {
             let (domain, _) = state.entity_id.split_once('.')?;
@@ -345,7 +390,7 @@ fn combine(states: Vec<State>, registries: Registries, settings: Settings) -> Ho
                 .or_else(|| device?.area_id.as_ref())
                 .and_then(|id| areas.get(id)?.clone());
             let mut value = state.state.unwrap_or_default();
-            let mut attributes = state.attributes;
+            let mut attributes = state.attributes.unwrap_or_default();
             let name = attributes.friendly_name.take();
             if matches!(domain, "person" | "device_tracker") {
                 // Another state names the zone somebody is in.
@@ -419,13 +464,13 @@ pub(crate) fn handle(access: Option<(String, String)>, transport: &dyn Transport
 
 /// The answer of `work`, or a failure after `limit`: a server that sends slowly can keep the
 /// work itself much longer.
-pub(crate) async fn within<E>(
+pub(crate) async fn within(
     limit: Duration,
-    work: impl Future<Output = Result<HandlerResult, E>>,
-) -> Result<HandlerResult, E> {
+    work: impl Future<Output = HandlerResult>,
+) -> HandlerResult {
     tokio::time::timeout(limit, work)
         .await
-        .unwrap_or_else(|_| Ok(Err(unavailable())))
+        .unwrap_or_else(|_| Err(unavailable()))
 }
 
 #[cfg(test)]
@@ -489,9 +534,9 @@ mod tests {
 
     #[tokio::test]
     async fn a_client_does_not_wait_longer_than_the_limit() {
-        let never = std::future::pending::<Result<HandlerResult, ()>>();
+        let never = std::future::pending::<HandlerResult>();
         let answer = within(Duration::from_millis(1), never).await;
-        let Ok(Err(Raised::Problem(problem))) = answer else {
+        let Err(Raised::Problem(problem)) = answer else {
             panic!("expected a problem")
         };
         assert_eq!(problem.status, 502);

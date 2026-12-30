@@ -91,6 +91,10 @@ impl<S> Clone for Worker<S> {
 /// and leave the threads for blocking work to the server.
 const OUTSIDE_REQUESTS: usize = 4;
 
+/// The reads of all entities at the same time. A slow answer keeps one far longer than the client
+/// waits, so they have places of their own and never hold up the other requests.
+const HOME_READS: usize = 2;
+
 /// Limit retained request bodies while a slow operation is in progress.
 const QUEUE_SIZE: usize = 8;
 
@@ -210,6 +214,7 @@ impl<S: Service + 'static> Worker<S> {
     ) -> io::Result<App> {
         let mut app = App::new(log);
         let outside_requests = Arc::new(Semaphore::new(OUTSIDE_REQUESTS));
+        let home_reads = Arc::new(Semaphore::new(HOME_READS));
         for route in docs::routes().map_err(io::Error::other)? {
             app.push(route);
         }
@@ -223,7 +228,12 @@ impl<S: Service + 'static> Worker<S> {
                 .iter()
                 .find(|(name, _)| *name == row.2)
                 .map(|(_, probe)| probe.clone());
-            let outside_requests = outside_requests.clone();
+            let reads_home = row.1 == home::PATH;
+            let outside_requests = if reads_home {
+                home_reads.clone()
+            } else {
+                outside_requests.clone()
+            };
             let handler = Handler::asynchronous(move |request| {
                 let worker = worker.clone();
                 let outside_requests = outside_requests.clone();
@@ -285,21 +295,25 @@ impl<S: Service + 'static> Worker<S> {
                         .map_err(|_| HttpException::new(503, "EOS service stopped"))?;
                     match outside {
                         Some(work) => {
-                            let permit = outside_requests
-                                .acquire_owned()
-                                .await
-                                .map_err(|_| HttpException::new(503, "EOS service stopped"))?;
-                            // The work goes on without the client, so it keeps the permit.
-                            let work = tokio::task::spawn_blocking(move || {
-                                let _permit = permit;
-                                work()
-                            });
-                            if row.1 == home::PATH {
-                                home::within(home::LIMIT, work).await
+                            let answer = async move {
+                                let permit = outside_requests
+                                    .acquire_owned()
+                                    .await
+                                    .map_err(|_| HttpException::new(503, "EOS service stopped"))?;
+                                // The work goes on without the client, so it keeps the permit.
+                                let work = tokio::task::spawn_blocking(move || {
+                                    let _permit = permit;
+                                    work()
+                                });
+                                work.await.map_err(|_| {
+                                    Raised::other("RuntimeError", "EOS operation failed")
+                                })?
+                            };
+                            if reads_home {
+                                home::within(home::LIMIT, answer).await
                             } else {
-                                work.await
+                                answer.await
                             }
-                            .map_err(|_| Raised::other("RuntimeError", "EOS operation failed"))?
                         }
                         None => result,
                     }

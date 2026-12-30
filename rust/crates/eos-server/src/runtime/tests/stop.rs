@@ -919,11 +919,12 @@ fn few_requests_wait_for_home_assistant_at_the_same_time() {
             })
             .collect();
         eventually("no request was sent", || {
-            silent.0.load(Ordering::Relaxed) == 4
+            silent.0.load(Ordering::Relaxed) == 6
         })
         .await;
         tokio::time::sleep(SHORT).await;
-        assert_eq!(silent.0.load(Ordering::Relaxed), 4);
+        // Four for the location, and two for the entities with places of their own.
+        assert_eq!(silent.0.load(Ordering::Relaxed), 6);
         // The others follow.
         drop(end);
         for client in clients {
