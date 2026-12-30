@@ -223,9 +223,10 @@ const backups: Record<string, Partial<HomeStore>> = {
       <LocationFinder disabled />
     </Specimen>
     <Specimen component="SetupTodo" title="every area, with links" source="todo" panel>
-      <div class="grid gap-3">
-        <SetupTodo :readiness="readiness" :areas="Object.keys(readiness.areas)" linked />
-      </div>
+      <SettingsPage
+        ><div class="grid gap-3">
+          <SetupTodo :readiness="readiness" :areas="Object.keys(readiness.areas)" linked /></div
+      ></SettingsPage>
     </Specimen>
   </div>
   <Specimen component="SetupWizard" title="last step, edits to save" panel>

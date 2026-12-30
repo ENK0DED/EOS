@@ -99,12 +99,6 @@ export const groups: readonly Group[] = [
         from: "part battery, fine tuning open",
         select: ".folded h4",
       },
-      {
-        name: "Entry",
-        file: "settings/controls/MapControl.vue",
-        from: "plain map",
-        select: ".entry-head",
-      },
     ],
   },
   {
@@ -301,12 +295,6 @@ export const groups: readonly Group[] = [
         select: ".scene",
       },
       {
-        name: "Entry box",
-        file: "settings/controls/MapControl.vue",
-        from: "plain map",
-        select: ".entry",
-      },
-      {
         name: "Device card",
         file: "settings/EntryCard.vue",
         from: "block devices",
@@ -423,7 +411,7 @@ export const groups: readonly Group[] = [
       {
         name: "New entry",
         file: "settings/SettingsEntryForm.vue",
-        from: "plain map",
+        from: "picker described readings",
         select: ".add",
       },
       {

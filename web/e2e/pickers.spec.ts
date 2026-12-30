@@ -13,7 +13,7 @@ test("the sensor of a battery is found by its room and chosen with the keyboard"
   await page.keyboard.press("Tab");
   await page.keyboard.press("Enter");
   await expect(row.getByRole("button", { name: /Battery charge level \(61 %\)/ })).toBeVisible();
-  await expect(page.getByText("1 change not applied yet.")).toBeVisible();
+  await expect(page.getByText("1 change not saved yet.")).toBeVisible();
 
   // The page of all sensors shows the same choice, and one list serves both pages.
   await page.getByRole("link", { name: /^Meters and sensors/ }).click();

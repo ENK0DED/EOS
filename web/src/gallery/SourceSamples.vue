@@ -22,7 +22,6 @@ const dayAndNight = [
   { start_time: "06:00", end_time: "22:00", value: 0.34 },
   { start_time: "22:00", end_time: "06:00", value: 0.26 },
 ];
-const sensors = "adapter/homeassistant/device_measurement_entity_ids";
 const price = "elecprice/elecpricefixed/elecprice_marketprice_amt_kwh/windows";
 const fees = "elecfee/elecfeefixed/consumption_amt_kwh/windows";
 const percent = "elecfee/elecfeefixed/consumption_percent_amt/windows";
@@ -176,11 +175,6 @@ onMounted(() => {
           ><SettingField :path="['pvforecast', 'planes', '0', 'peakpower']"
         /></SettingsPage>
       </div>
-    </Specimen>
-    <Specimen component="SettingField" title="plain values by key" source="plain map" panel>
-      <SettingsPage :edits="[[sensors, { 'bat1-soc-factor': 'sensor.battery_charge' }]]"
-        ><SettingField :path="sensors.split('/')"
-      /></SettingsPage>
     </Specimen>
     <Specimen component="AnswerCards" title="open, disabled" panel>
       <AnswerCards

@@ -353,7 +353,6 @@ const settings: Copy = {
     ],
   },
   entry: {
-    none: ["None configured.", "Keine eingerichtet."],
     empty: ["No entries.", "Keine Einträge."],
     item: ["Entry {n}", "Eintrag {n}"],
     id: ["New id", "Neue ID"],
