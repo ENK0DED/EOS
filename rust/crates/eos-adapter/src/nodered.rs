@@ -38,6 +38,8 @@ fn controls(plan: &Value) -> Result<Dict> {
     Ok(data)
 }
 
+const MODULE: &str = "adapter.nodered";
+
 pub(crate) fn update(
     config: &ConfigEos,
     transport: &dyn Transport,
@@ -55,13 +57,18 @@ pub(crate) fn update(
         Some(plan) => ("POST", "control_dispatch", controls(plan)?),
         None => ("GET", "data_aquisition", Dict::new()),
     };
+    let data = Value::Dict(data);
+    eos_log::info!(MODULE, "NodeRED {stage} at {server}: {}", data.repr());
     let args = Arguments {
-        json: Some(Value::Dict(data)),
+        json: Some(data),
         timeout: Timeout::both(Seconds::Int(5)),
         ..Arguments::default()
     };
-    let failure =
-        |detail: String| Error::runtime(format!("NodeRED `{stage}` fails at `{server}`: {detail}"));
+    let failure = |detail: String| {
+        let message = format!("NodeRED `{stage}` fails at `{server}`: {detail}");
+        eos_log::error!(MODULE, "{message}");
+        Error::runtime(message)
+    };
     let response =
         eos_requests::request(transport, method, &format!("{server}/eos/{stage}"), &args)
             .map_err(|error| failure(error.message().to_owned()))?;

@@ -13,6 +13,7 @@ fn known() -> Known {
     }
     found.credentials("http://eos:pa%20ss@dvhub.local/x?apikey=k3yk3y&format=json");
     found.credentials("https://a.example:8080/x?event=optimization_completed&email=user@a.example");
+    found.credentials("https://a.example/hooks/T0/a1b2c3d4e5f6a7b8c9d0?sig=x-Y_z9");
     found
 }
 
@@ -122,6 +123,10 @@ fn everything_else_stays() {
         (
             "https://ha.example/api/webhook/0123abcd failed",
             "https://ha.example/api/webhook/*** failed",
+        ),
+        (
+            "https://a.example/hooks/T0/a1b2c3d4e5f6a7b8c9d0?sig=x-Y_z9 failed",
+            "https://a.example/hooks/T0/***?sig=*** failed",
         ),
     ]);
 }

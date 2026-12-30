@@ -183,11 +183,17 @@ impl Known {
             for pair in rest.split(['?', '&', '#']).skip(1) {
                 if let Some((name, value)) = pair.split_once('=')
                     && (is_secret_key(name)
-                        || matches!(name, "key" | "auth" | "pin" | "code" | "pwd"))
+                        || matches!(name, "key" | "auth" | "pin" | "code" | "pwd" | "sig")
+                        || random(value))
                 {
                     self.secret(value);
                     self.secret(&unquote(value));
                 }
+            }
+            // The path of a webhook can hold its key.
+            let path = rest.split(['?', '#']).next().unwrap_or_default();
+            for part in path.split('/').skip(1).filter(|part| random(part)) {
+                self.secret(part);
             }
         }
         for found in ASSIGNED.captures_iter(text) {
@@ -196,6 +202,13 @@ impl Known {
             }
         }
     }
+}
+
+/// Whether a part of a configured URL looks drawn at random, like the id of a webhook.
+fn random(value: &str) -> bool {
+    value.len() >= 20
+        && value.bytes().any(|byte| byte.is_ascii_digit())
+        && value.bytes().any(|byte| byte.is_ascii_alphabetic())
 }
 
 /// Whether a range is only a part of a word.

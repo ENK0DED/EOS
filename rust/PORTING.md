@@ -12597,7 +12597,9 @@ A message over 16 KiB is cut after a word first, and ends with `... (cut: N of M
 Replaced are
 
 - the value of a secret setting (`eos_config::secretnames`) from 4 characters on, also in the
-  environment, and passwords and keys inside the URLs of the settings,
+  environment,
+- inside the URLs of the settings: passwords, keys, signatures, and every part of the path or
+  the query of 20 characters or more with letters and digits (the key of a webhook),
 - what follows `Bearer`, `Token`, `Basic`, an authorization header or a secret name, the password
   of any URL and the id of a webhook of Home Assistant.
 

@@ -644,11 +644,22 @@ fn node_failures_do_not_advance_the_timestamp_or_undo_acquisition() {
         (400, "[]", "'list' object has no attribute 'get'".into()),
     ] {
         let wire = Fixtures::new(vec![Fixture::reply("GET", GET, status, body.as_bytes())]);
-        let error = at(OBSERVATION, || {
-            adapter.update_data(&mut config, &mut m, &wire, stage, true)
-        })
-        .unwrap_err();
+        let (error, logged) = eos_log::capture(eos_log::Level::Info, || {
+            at(OBSERVATION, || {
+                adapter.update_data(&mut config, &mut m, &wire, stage, true)
+            })
+            .unwrap_err()
+        });
         assert_eq!(error.class, "RuntimeError");
+        let logged: Vec<_> = logged.iter().map(|entry| entry.message.as_str()).collect();
+        let sent = "NodeRED data_aquisition at http://127.0.0.1:1880: {}";
+        // Python fails inside of its error handling at an answer that is a list.
+        let lines = if status == 400 {
+            vec![sent]
+        } else {
+            vec![sent, &text]
+        };
+        assert_eq!(logged, lines);
         assert_eq!(
             error.message,
             format!("Adapter NodeRED fails on update:\n{text}\n")
