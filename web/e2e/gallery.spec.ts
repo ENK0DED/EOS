@@ -82,15 +82,18 @@ test("the gallery fits phones and wide screens in both languages", async ({ page
       await page.setViewportSize({ width, height: 720 });
       await expect.poll(() => page.evaluate(() => innerWidth)).toBe(width);
       await fits(page);
-      // Every number can be read in its field.
-      const cut = await page
-        .locator('[data-slot="number-input-control"]')
-        .evaluateAll((fields) =>
-          fields
-            .filter((field) => field.clientWidth && field.scrollWidth > field.clientWidth)
-            .map((field) => field.getAttribute("aria-label")),
-        );
-      expect(cut, `${language} ${width}`).toEqual([]);
+      // Every number can be read in its field, and every column name in its column, also in the
+      // large text of a browser.
+      for (const size of ["", "24px"]) {
+        const cut = await page.evaluate((text) => {
+          document.documentElement.style.setProperty("font-size", text, "important");
+          return [...document.querySelectorAll('[data-slot="number-input-control"], .points .name')]
+            .filter((part) => part.clientWidth && part.scrollWidth > part.clientWidth)
+            .map((part) => part.getAttribute("aria-label") ?? part.textContent);
+        }, size);
+        expect(cut, `${language} ${width} ${size}`).toEqual([]);
+      }
+      await page.evaluate(() => document.documentElement.style.removeProperty("font-size"));
     }
   }
   app.check();

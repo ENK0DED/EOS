@@ -113,8 +113,13 @@ const empty = (point: Point, key: string, index: number) => {
   <LineChart v-if="chart" v-bind="chart" />
   <p v-if="points.length === 0" class="muted">{{ t("settings.control.points.none") }}</p>
   <ul v-else class="points" @focusout="settle">
-    <li v-for="(point, index) in points" :key="index" class="point">
-      <div class="cells" :data-columns="columns.length">
+    <li
+      v-for="(point, index) in points"
+      :key="index"
+      class="point"
+      :class="{ pairs: columns.length > 3 }"
+    >
+      <div class="cells" :data-columns="columns.length" :style="{ '--columns': columns.length }">
         <div v-for="(column, place) in columns" :key="column.key" class="cell">
           <span class="name" :class="{ later: index > 0 }" aria-hidden="true">{{
             column.unit.unit ? `${column.label} (${column.unit.unit})` : column.label
@@ -174,6 +179,7 @@ const empty = (point: Point, key: string, index: number) => {
 <style scoped>
 .points {
   display: grid;
+  container: points / inline-size;
   gap: 8px;
   min-width: 0;
 }
@@ -185,7 +191,7 @@ const empty = (point: Point, key: string, index: number) => {
 }
 .cells {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
   align-items: end;
   gap: 8px;
   max-width: 720px;
@@ -204,6 +210,8 @@ const empty = (point: Point, key: string, index: number) => {
 .name {
   color: var(--on-surface-variant);
   font-size: 0.875rem;
+  hyphens: auto;
+  overflow-wrap: anywhere;
 }
 .actions {
   display: flex;
@@ -218,26 +226,36 @@ const empty = (point: Point, key: string, index: number) => {
 .name.later {
   display: none;
 }
-@media (width < 600px) {
+@container points (width < 36rem) {
+  .pairs .cells {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pairs .name.later {
+    display: block;
+  }
+  .pairs + .pairs {
+    margin-top: 16px;
+  }
+}
+@container points (width < 24rem) {
   .point {
     gap: 4px;
   }
   .cells {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 6px;
-  }
-  .cells[data-columns="3"] {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .cells[data-columns="3"] :deep(.box) {
     --field-side: 7px;
   }
-  .name {
-    hyphens: auto;
-    overflow-wrap: anywhere;
+}
+/* With little room for the numbers, the buttons go below them. */
+@container points (width < 14rem) {
+  .point {
+    grid-template-columns: minmax(0, 1fr);
   }
-  .cells:not([data-columns="2"], [data-columns="3"]) .name.later {
-    display: block;
+  .actions {
+    justify-self: end;
+    height: 40px;
   }
 }
 </style>

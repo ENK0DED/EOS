@@ -101,7 +101,7 @@
   ) {
   --field-start: 52px;
 }
-@container field (width >= 10rem) {
+@container field (width >= 11.5rem) {
   [data-slot="field"]:has(> .control, > [data-slot="input"], > .contents .control)
     > [data-slot="field-label"]:not(.sr-only) {
     z-index: 1;

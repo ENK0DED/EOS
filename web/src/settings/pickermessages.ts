@@ -123,7 +123,7 @@ export const picker: Copy = {
     ],
   },
   program: {
-    name: ["Name the program uses", "Name, den das Programm benutzt"],
+    name: ["Name the program uses", "Name im Programm"],
     short: ["Name in the program", "Name im Programm"],
     hint: [
       "The program has to send the value under exactly this name.",

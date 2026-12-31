@@ -72,9 +72,15 @@ function change(next: string) {
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
+  min-width: 0;
 }
 .control {
   flex: 1 1 200px;
   max-width: 260px;
+}
+/* Room for the date, the time and the button of the calendar. */
+.control[type="datetime-local"] {
+  flex-basis: 16.25rem;
+  max-width: 16.25rem;
 }
 </style>

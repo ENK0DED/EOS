@@ -32,9 +32,21 @@ const heatPoints = [35, 45, 55].flatMap((flow, row) =>
   [-7, 2, 7, 12].map((outdoor, column) => ({
     outdoor_temperature_c: outdoor,
     delivery_temperature_c: flow,
-    cop: [2.8, 3.6, 4.5, 5.1][column]! - row * 0.6,
+    cop: Number(([2.85, 3.69, 4.52, 5.14][column]! - row * 0.6).toFixed(2)),
   })),
 );
+const operatingPoints = [
+  [-25, 55, 4120, 2447],
+  [-7, 35, 5400, 1885],
+  [7, 35, 5000, 1031],
+].map(([outdoor, flow, heat, electricity], index) => ({
+  outdoor_temperature_c: outdoor,
+  delivery_temperature_c: flow,
+  thermal_power_w: heat,
+  electric_power_w: electricity,
+  point_id: `p${index}`,
+  source: "data sheet",
+}));
 
 const samples: readonly Sample[] = [
   {
@@ -154,6 +166,12 @@ const samples: readonly Sample[] = [
     source: "curve lines",
     path: `${heatPump}/cop_points`,
     value: heatPoints,
+  },
+  {
+    component: "CurveControl",
+    title: "heat pump by heat and electricity",
+    path: `${heatPump}/operating_points`,
+    value: operatingPoints,
   },
   {
     component: "SectionsControl",
