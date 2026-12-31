@@ -31,6 +31,21 @@ test("models use home time, distinguish missing baselines from zero and localize
     "Für eine Schätzung sind noch zu wenige Viertelstunden beobachtet.",
   );
   await expect(page.getByRole("cell").first()).toHaveText("102,5 W");
+  // With large text a unit may go below its number, but no number or word is split.
+  const large = await page.addStyleTag({ content: "html { font-size: 150% }" });
+  const split = await page.locator("table .num").evaluateAll((cells) =>
+    cells.flatMap((cell) => {
+      const text = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT).nextNode()!;
+      return [...text.textContent!.matchAll(/\S+/g)].flatMap((word) => {
+        const range = document.createRange();
+        range.setStart(text, word.index);
+        range.setEnd(text, word.index + word[0].length);
+        return range.getClientRects().length > 1 ? word[0] : [];
+      });
+    }),
+  );
+  expect(split).toEqual([]);
+  await large.evaluate((style) => (style as Element).remove());
   await expect(page.getByRole("rowheader").first()).toHaveText("30 min voraus (25 Paare)");
   await expect(page.getByRole("progressbar")).toHaveAttribute(
     "aria-valuetext",

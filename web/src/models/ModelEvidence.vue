@@ -183,7 +183,7 @@ progress::-webkit-progress-value {
 progress::-moz-progress-bar {
   background: var(--primary);
 }
-.archive dd {
+.details dd {
   overflow-wrap: normal;
 }
 @media (width >= 840px) {
@@ -213,6 +213,7 @@ progress::-moz-progress-bar {
   /* With large text the unit goes below its number. */
   .details .num {
     white-space: normal;
+    overflow-wrap: normal;
   }
 }
 </style>
