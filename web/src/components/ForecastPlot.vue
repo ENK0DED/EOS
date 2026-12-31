@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useI18n } from "vue-i18n";
-import { computed } from "vue";
+import { computed, useId } from "vue";
 import type { Slot } from "@/domain";
 import { useFormat } from "@/format";
 import { ChartContainer } from "./ui/chart";
@@ -18,6 +18,9 @@ const emit = defineEmits<{ select: [position: number] }>();
 const { t } = useI18n();
 const { priceTick, priceUnit, currency, tick, time, shortDate } = useFormat();
 const { text, channelLabel, stamp } = useForecastFormat();
+const id = useId();
+/** The line of the sun is darker than its color, so that it stands out from the panel. */
+const fade = (key: keyof typeof colors) => (key === "solar" ? "var(--sun)" : colors[key]);
 const unit = computed(() => {
   switch (props.plot.metric) {
     case "power":
@@ -76,8 +79,14 @@ function inspect(e: PointerEvent) {
       </div>
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
         <g v-for="s in plot.series" :key="s.key">
+          <defs>
+            <linearGradient :id="id + s.key" x2="0" y2="1">
+              <stop :stop-color="fade(s.key)" stop-opacity=".36" />
+              <stop offset="1" :stop-color="fade(s.key)" stop-opacity=".03" />
+            </linearGradient>
+          </defs>
           <g v-for="(seg, index) in s.segments" :key="index">
-            <path v-if="s.key === 'solar'" :d="seg.area" :fill="colors.solar" fill-opacity=".14" />
+            <path :d="seg.area" :fill="'url(#' + id + s.key + ')'" />
             <path
               :d="seg.line"
               :stroke="colors[s.key]"

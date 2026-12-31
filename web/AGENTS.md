@@ -6,7 +6,7 @@ Before using UI SDK, follow the ui-sdk skill shipped in node_modules/@ui-sdk/cor
 
 - Place `Button`, `Badge`, `Dialog*` and `ChartContainer` with layout classes only. Use a variant or size for their look. Add one in `src/components/ui` when none fits. Do not restyle them from a parent, for example with `[data-slot="button"]` or a class in `<style scoped>`.
 - Use theme colors from `src/style.css`. Only the artwork for `Brand.vue` (`wattwerk.svg`) and `SolarHome.vue` (including `components/house/`) has its own colors. A green card sets the class `feature`, which holds its colors.
-- Use one of six text sizes, 12, 14, 16, 20, 24 and 32px, also in `<style>` blocks. Write them in `rem` (14px is `0.875rem`), so that text follows the text size of the browser. Give boxes with text a `min-height`, not a `height`. 12px is for badges, axes and other short labels only. Weights are 400, 500 and 600, only the logo is heavier.
+- Use one of six text sizes, 12, 14, 16, 20, 24 and 32px, also in `<style>` blocks. Write them in `rem` (14px is `0.875rem`), so that text follows the text size of the browser. Give boxes with text a `min-height`, not a `height`. 12px is for badges, axes and other short labels only. Weights are 400, 500 and 600, and 800 for the title of a page and the logo.
 - Use one of four corner sizes: 6px for badges and small marks, 8px for controls, 12px for boxes inside a panel and 20px for panels. Circles are the exception.
 - Change the layout only at a width of 600, 840 or 1200px (`sm:`, `md:`, `lg:`, `@media (width < 600px)`). `Flow.vue` has one more for narrow phones.
 - Gaps, margins and paddings are multiples of 4px.

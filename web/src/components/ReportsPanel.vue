@@ -52,7 +52,6 @@ watch(
 
 <template>
   <section class="grid gap-3">
-    <h3 class="text-sm font-semibold">{{ t("ui.reports") }}</h3>
     <p v-if="!reports" class="muted">{{ t("ui.unavailable") }}</p>
     <p v-else-if="!reports.length" class="muted">{{ t("ui.noReports") }}</p>
     <template v-else>

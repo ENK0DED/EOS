@@ -415,6 +415,10 @@ test("system status, provider refresh and confirmed restart", async ({ page }) =
   await expect(page.getByRole("button", { name: /^View the report of/ })).toHaveCount(3);
   await expect(page.getByText("plan 1 ready")).toBeVisible();
   await expect(page.getByText("Active storage")).toBeVisible();
+  // Also a zero and what never happened are information.
+  const fact = (name: string) => page.locator(".facts > div").filter({ hasText: name });
+  await expect(fact("Pending writes").locator("dd")).toHaveText("0");
+  await expect(fact("Last dispatch").locator("dd")).toHaveText("Not yet");
   await expect(page.getByRole("button", { name: /^Refresh .+\(solar\)$/ })).toBeEnabled();
   const before = app.calls.length;
   await page.getByRole("combobox", { name: "Level" }).click();

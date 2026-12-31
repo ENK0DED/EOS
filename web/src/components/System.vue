@@ -47,32 +47,28 @@ const {
   missingProviders,
 } = useHome();
 const { stamp } = useFormat();
-/** A row says something only when it has a value. */
-const rows = (
-  list: readonly (readonly [key: string, value: string | number | null | undefined])[],
-) => list.flatMap(([key, value]) => (value ? [{ key, value }] : []));
+const at = (time?: string | null) => (time ? stamp(Date.parse(time)) : t("ui.notYet"));
 const facts = computed(() => {
-  const at = (time?: string | null) => time && stamp(Date.parse(time));
-  const run = runtime.value
-    ? runtime.value.last_run_at
-    : health.value?.["energy-management"]?.last_run_datetime;
-  return rows([
-    ["version", health.value?.version],
-    ["started", at(health.value?.started_at)],
-    ["last", at(run)],
-    ["zone", timezone.value],
-    ["runtimeSaved", at(runtime.value?.last_save_at)],
-    ["runtimeQueued", runtime.value?.queued],
-    ["runtimeRevision", runtime.value?.revision],
-  ]);
+  const server = runtime.value;
+  const run = server ? server.last_run_at : health.value?.["energy-management"]?.last_run_datetime;
+  return {
+    version: health.value?.version ?? t("ui.unavailable"),
+    started: health.value ? at(health.value.started_at) : t("ui.unavailable"),
+    last: at(run),
+    zone: timezone.value,
+    ...(server && { runtimeQueued: server.queued, runtimeRevision: server.revision }),
+  };
 });
 const storageFacts = computed(() => {
-  const { active, requested, pending } = runtime.value?.storage ?? {};
-  return rows([
-    ["runtimeActive", active],
-    ["runtimeRequested", requested === active ? null : requested],
-    ["runtimePending", pending],
-  ]);
+  const server = runtime.value;
+  return (
+    server && {
+      runtimeActive: server.storage.active,
+      runtimeRequested: server.storage.requested,
+      runtimePending: server.storage.pending,
+      runtimeSaved: at(server.last_save_at),
+    }
+  );
 });
 const levels = computed(() => [
   { value: "", label: t("ui.allLevels") },
@@ -142,10 +138,6 @@ const providers = computed(() => {
     })
     .sort((a, b) => Number(b.on) - Number(a.on));
 });
-/** Few sources stand below the storage, so that no column ends far above the other. */
-const fewSources = computed(
-  () => !!data.value && providers.value.filter(({ on, failure }) => on || failure).length <= 4,
-);
 const everySource = shallowRef(false);
 const shown = computed(() =>
   everySource.value ? providers.value : providers.value.filter(({ on, failure }) => on || failure),
@@ -252,8 +244,8 @@ async function restart() {
   <div role="status" class="notice" v-if="restarting || late">
     {{ t(restarting ? "ui.restarting" : "ui.restartTimeout") }}
   </div>
-  <div class="sections" :class="{ few: fewSources }">
-    <section class="panel server">
+  <div class="sections">
+    <section class="panel">
       <h2>
         <HugeiconsIcon :icon="ServerStack01Icon" :stroke-width="2" aria-hidden="true" />{{
           t("ui.health")
@@ -261,12 +253,11 @@ async function restart() {
       </h2>
       <RuntimeNotes v-if="runtime" :info="runtime" />
       <dl class="facts rows">
-        <div v-for="{ key, value } in facts" :key="key">
+        <div v-for="(value, key) in facts" :key="key">
           <dt>{{ t("ui." + key) }}</dt>
           <dd>{{ value }}</dd>
         </div>
       </dl>
-      <RuntimeTasks v-if="runtime" :info="runtime" />
       <Button
         variant="outline"
         class="justify-self-start"
@@ -277,46 +268,23 @@ async function restart() {
         }}</Button
       >
     </section>
-    <section class="panel">
-      <h2>{{ t("ui.storage") }}</h2>
-      <dl v-if="storageFacts.length" class="facts rows">
-        <div v-for="{ key, value } in storageFacts" :key="key">
-          <dt>{{ t("ui." + key) }}</dt>
-          <dd>{{ value }}</dd>
-        </div>
-      </dl>
-      <div v-for="key in storage" :key="key" class="grid grid-cols-1 gap-1">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <h3 class="text-sm font-semibold">{{ t("ui." + key) }}</h3>
-          <Button variant="outline" :disabled="disabled" @click="maintain(key)">{{
-            t(key === "cache" ? "ui.clear" : "ui.saveDb")
-          }}</Button>
-        </div>
-        <template v-if="data">
-          <p v-if="data[key]._tag === 'Failure'" class="muted">{{ t("ui.unavailable") }}</p>
-          <p v-else-if="!Object.keys(data[key].success).length" class="muted">
-            {{ t("ui.noEntries") }}
-          </p>
-          <details v-else>
-            <summary>{{ t("ui.details") }}</summary>
-            <pre tabindex="0">{{ JSON.stringify(data[key].success, null, 2) }}</pre>
-          </details>
-        </template>
-      </div>
-      <ExchangePanel />
+    <section v-if="runtime" class="panel">
+      <h2>{{ t("ui.runtimeDelivery") }}</h2>
+      <DeliveryFacts :info="runtime" />
     </section>
-    <section class="panel sources">
+    <section class="panel wide">
       <h2>{{ t("ui.providers") }}</h2>
       <p v-if="data?.providers._tag === 'Failure'" class="muted">{{ t("ui.unavailable") }}</p>
       <template v-if="data || shown.length">
         <p v-if="data?.providers._tag === 'Success' && !shown.length" class="muted">
           {{ t("ui.noProviders") }}
         </p>
-        <ul v-if="shown.length">
+        <ul v-if="shown.length" class="sources">
           <li v-for="{ id, on, failure, label, about } in shown" :key="id">
             <div class="row-text">
               <strong>{{ nameOf(id) }}</strong>
               <small v-if="about" class="hint block first-letter:uppercase">{{ about }}</small>
+              <code v-if="nameOf(id) !== id" class="text-xs">{{ id }}</code>
               <p v-if="failure" class="problem">
                 {{ t("ui." + (remedies[failure] ?? "runtimeSettings")) }} <code>{{ failure }}</code>
               </p>
@@ -344,10 +312,54 @@ async function restart() {
           class="justify-self-start"
           :aria-expanded="everySource"
           @click="everySource = !everySource"
-          >{{ t(everySource ? "ui.fewerProviders" : "ui.allProviders") }}</Button
+          >{{
+            t(everySource ? "ui.fewerProviders" : "ui.allProviders", { n: providers.length })
+          }}</Button
         >
       </template>
-      <DeliveryFacts v-if="runtime" :info="runtime" />
+    </section>
+    <section class="panel wide">
+      <h2>{{ t("ui.storage") }}</h2>
+      <div class="columns">
+        <dl v-if="storageFacts" class="facts rows">
+          <div v-for="(value, key) in storageFacts" :key="key">
+            <dt>{{ t("ui." + key) }}</dt>
+            <dd>{{ value }}</dd>
+          </div>
+        </dl>
+        <div class="grid grid-cols-1 content-start gap-5">
+          <div v-for="key in storage" :key="key" class="grid grid-cols-1 gap-1">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-sm font-semibold">{{ t("ui." + key) }}</h3>
+              <Button variant="outline" :disabled="disabled" @click="maintain(key)">{{
+                t(key === "cache" ? "ui.clear" : "ui.saveDb")
+              }}</Button>
+            </div>
+            <template v-if="data">
+              <p v-if="data[key]._tag === 'Failure'" class="muted">{{ t("ui.unavailable") }}</p>
+              <p v-else-if="!Object.keys(data[key].success).length" class="muted">
+                {{ t("ui.noEntries") }}
+              </p>
+              <details v-else>
+                <summary>{{ t("ui.details") }}</summary>
+                <pre tabindex="0">{{ JSON.stringify(data[key].success, null, 2) }}</pre>
+              </details>
+            </template>
+          </div>
+        </div>
+      </div>
+      <ExchangePanel />
+    </section>
+    <section v-if="failures !== undefined" class="panel wide">
+      <h2>{{ t("ui.reports") }}</h2>
+      <ReportsPanel
+        :reports="failures"
+        :initial="typeof route.query.report === 'string' ? route.query.report : undefined"
+      />
+    </section>
+    <section v-if="runtime?.jobs.length || runtime?.operations.length" class="panel wide">
+      <h2>{{ t("ui.runtimeJobs") }}</h2>
+      <RuntimeTasks :info="runtime" />
     </section>
     <section class="panel logs" :aria-busy="!logResult">
       <h2>{{ t("ui.log") }}</h2>
@@ -381,11 +393,6 @@ async function restart() {
           </li>
         </ol>
       </template>
-      <ReportsPanel
-        v-if="failures !== undefined"
-        :reports="failures"
-        :initial="typeof route.query.report === 'string' ? route.query.report : undefined"
-      />
     </section>
   </div>
   <ConfirmDialog
@@ -398,42 +405,33 @@ async function restart() {
   />
 </template>
 <style scoped>
+/* Two panels share a row. One without a neighbour takes all of it. */
 .sections {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: 20px;
   font-size: 0.875rem;
   overflow-wrap: anywhere;
 }
-.panel {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 20px;
-}
-/* The last panel of a column reaches as far as the other column. */
 .sections > .panel {
+  display: grid;
+  flex: 1 1 40%;
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
+  gap: 20px;
   min-width: 0;
 }
-.sections > .logs {
-  grid-column: 1/-1;
+.sections > :is(.wide, .logs) {
+  flex-basis: 100%;
 }
-/* The tall one of the first three panels has a column of its own. */
-@media (width >= 840px) {
-  .sections {
-    grid-template-rows: auto 1fr;
-  }
-  .server,
-  .sources {
-    grid-row: span 2;
-  }
-  .sections:not(.few) .server,
-  .few .sources {
-    grid-row: auto;
-  }
-  .sections:not(.few) .sources {
-    grid-area: 1 / 2 / span 2;
-  }
+.sources,
+.columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 40px;
+}
+.columns {
+  row-gap: 20px;
 }
 h2,
 li {
@@ -462,7 +460,7 @@ li {
   padding-block: 10px;
   border-bottom: 1px solid var(--border);
 }
-li:first-child {
+ol li:first-child {
   padding-top: 0;
 }
 /* The times, levels and messages of all entries stand below each other. */
@@ -491,7 +489,11 @@ pre {
   padding: 12px;
 }
 @media (width < 840px) {
-  .sections,
+  .sections > .panel {
+    flex-basis: 100%;
+  }
+  .sources,
+  .columns,
   form {
     grid-template-columns: minmax(0, 1fr);
   }
