@@ -10,7 +10,7 @@ import type { Path } from "../schema";
 const props = defineProps<{ path: Path }>();
 const { t } = useI18n();
 const { jsonDrafts } = useSettings();
-const { value, label, disabled, set, id } = useSetting(() => props.path);
+const { described, value, label, disabled, set, id } = useSetting(() => props.path);
 const invalid = computed(() => jsonDrafts.text(props.path));
 // Keep the caret stable while typing valid JSON. Only format it on blur.
 const editing = shallowRef<string>();
@@ -41,7 +41,7 @@ function edit(next: string) {
     :value="text"
     :aria-label="label"
     :aria-invalid="invalid !== undefined ? true : undefined"
-    :aria-describedby="`help-${id} json-${id}`"
+    :aria-describedby="[described, `json-${id}`].filter(Boolean).join(' ')"
     :disabled="disabled"
     @value-change="edit"
     @blur="editing = undefined"

@@ -111,7 +111,7 @@ const elsewhere = computed(() => ({
   position: sticky;
   top: 16px;
   /* The last links must not lie behind the fixed save bar. */
-  max-height: calc(100dvh - 190px - var(--save-bar));
+  max-height: max(176px, calc(100dvh - 190px - var(--save-bar)));
   overflow-y: auto;
   padding: 14px 10px;
 }

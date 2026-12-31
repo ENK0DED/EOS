@@ -14,7 +14,9 @@ const props = defineProps<{ path: Path }>();
 const { t } = useI18n();
 const { draft } = useSettings();
 const zone = useHomeZone();
-const { node, entry, value, base, label, error, disabled, set, id } = useSetting(() => props.path);
+const { node, entry, value, base, label, error, disabled, set, described } = useSetting(
+  () => props.path,
+);
 const type = computed(() =>
   entry.value.input === "time" ? "time" : entry.value.input === "date" ? "date" : "datetime-local",
 );
@@ -50,7 +52,7 @@ function change(next: string) {
       :value="shown"
       :aria-label="label"
       :aria-invalid="error ? true : undefined"
-      :aria-describedby="`help-${id} error-${id}`"
+      :aria-describedby="described"
       :disabled="disabled"
       @value-change="change"
     />

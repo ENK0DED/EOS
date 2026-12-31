@@ -75,7 +75,7 @@ test("the built app loads through HA ingress and shares a home-zone cursor with 
     .poll(() => app.calls.slice(seen))
     .toEqual(expect.arrayContaining(["GET config", "GET prediction/overview"]));
   await expect(page.getByText("One source did not answer")).toBeVisible();
-  await expect(page.getByText("Forecasts refreshed")).toHaveCount(0);
+  await expect(page.locator(".toast")).toHaveCount(0);
   // An older server leaves out the comparison without an error.
   expect(app.calls).toContain("GET prediction/overview");
   await expect(page.getByRole("heading", { name: "Forecast and reality" })).toHaveCount(0);
@@ -240,6 +240,9 @@ test("Plan now shows the estimated work and allows a heavy run", async ({ page }
   await expect(dialog).toContainText("Planning…");
   await page.keyboard.press("Escape");
   await expect(dialog).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Plan now" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(dialog).toHaveCount(0);
   await page.getByRole("link", { name: "Devices", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Devices", exact: true })).toBeVisible();
   hold.open();
@@ -315,6 +318,7 @@ test("a closed preview cannot block a later run when the new check times out", a
 const failedRun = "00000000-0000-4000-8000-000000000002";
 test("a failed run retains the plan, blocks duplicates and can be retried", async ({ page }) => {
   const app = await ingress(page);
+  await page.setViewportSize({ width: 360, height: 640 });
   await page.goto(base);
   await page.getByRole("button", { name: "Plan now" }).click();
   await expect(
@@ -338,7 +342,7 @@ test("a failed run retains the plan, blocks duplicates and can be retried", asyn
   await expect(start).toBeDisabled();
   await expect(page.getByRole("dialog")).toContainText("Planning…");
   hold.resolve();
-  await expect(page.getByRole("dialog")).toContainText("Missing or invalid PV");
+  await expect(page.getByRole("dialog").getByText(/Missing or invalid PV/)).toBeInViewport();
   const report = new RegExp(`#/system\\?report=${failedRun}$`);
   await expect(
     page.getByRole("dialog").getByRole("link", { name: "Open the report" }),
@@ -1832,6 +1836,12 @@ test.describe("with fingers, in German", () => {
     for (const entry of await bar.getByRole("link").all())
       expect((await entry.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     await expect(bar.locator(".unsaved")).toBeVisible();
+    // Large text of the browser gets another row where it needs one.
+    await page.addStyleTag({ content: "html { font-size: 24px !important }" });
+    for (const width of [600, 840, 375]) {
+      await page.setViewportSize({ width, height: 812 });
+      await fits(page);
+    }
     await expect(page.locator(".field-link").first()).toBeVisible();
     const links = await page.locator(".field-link").evaluateAll((all) =>
       all.map((link) => {

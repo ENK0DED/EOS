@@ -12,7 +12,7 @@ import { Switch, SwitchThumb } from "@ui-sdk/vue/switch";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useCatalog } from "./catalog";
-import { leadsToRow, useSetting, useSettings } from "./context";
+import { leadsToRow, provideDescription, useSetting, useSettings } from "./context";
 import { controlFor } from "./controls";
 import { useDescribe } from "./describe";
 import { deepEqual, getAt } from "./draft";
@@ -57,6 +57,10 @@ const {
 } = setting;
 const label = computed(() => props.name ?? setting.label.value);
 const help = computed(() => props.about ?? setting.help.value);
+provideDescription(
+  () => id.value,
+  () => ({ help: help.value, error: error.value }),
+);
 /** Another setting that the control shows as well. */
 const companion = computed(() => companionOf(props.path));
 const changed = computed(
@@ -218,6 +222,12 @@ watch(
   gap: 4px 16px;
   min-height: 56px;
   padding-block: 8px;
+}
+/* The whole line belongs to the switch. The help button and the switch itself lie above. */
+.switch-row .label > label::after {
+  content: "";
+  position: absolute;
+  inset: 0;
 }
 .name {
   display: flex;

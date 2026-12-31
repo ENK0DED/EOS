@@ -11,9 +11,8 @@ import NumberBox from "./NumberBox.vue";
 const props = defineProps<{ path: Path }>();
 const { t } = useI18n();
 const describe = useDescribe();
-const { id, node, value, base, label, unit, error, disabled, fallback, set } = useSetting(
-  () => props.path,
-);
+const { id, node, value, base, label, unit, error, disabled, fallback, set, described } =
+  useSetting(() => props.path);
 const whole = computed(() => node.value.type === "integer" && unit.value.factor === 1);
 const positive = computed(() => (node.value.min ?? node.value.xmin ?? -1) >= 0);
 
@@ -37,7 +36,7 @@ function change(shown: number | null) {
     :whole="whole"
     :positive="positive"
     :invalid="Boolean(error)"
-    :described="`help-${id} error-${id}`"
+    :described="described"
     :disabled="disabled"
     @change="change"
   />

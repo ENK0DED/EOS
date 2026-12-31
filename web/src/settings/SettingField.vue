@@ -3,7 +3,7 @@
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import { Badge } from "@/components/ui/badge";
-import { useSetting } from "./context";
+import { provideDescription, useSetting } from "./context";
 import { controlFor } from "./controls";
 import HelpTip from "./HelpTip.vue";
 import type { Path } from "./schema";
@@ -12,6 +12,10 @@ const props = defineProps<{ path: Path }>();
 const { t } = useI18n();
 const { id, label, help, entry, node, changed, error, missing } = useSetting(() => props.path);
 const control = computed(() => controlFor(node.value, entry.value));
+provideDescription(
+  () => id.value,
+  () => ({ help: help.value, error: error.value }),
+);
 </script>
 <template>
   <div :id="'field-' + id" class="setting-field" :data-changed="changed || undefined">

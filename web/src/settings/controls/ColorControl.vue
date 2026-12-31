@@ -8,7 +8,7 @@ import type { Path } from "../schema";
 
 const props = defineProps<{ path: Path }>();
 const { t } = useI18n();
-const { value, label, error, disabled, set, id } = useSetting(() => props.path);
+const { value, label, error, disabled, set, described } = useSetting(() => props.path);
 const text = computed(() => (typeof value.value === "string" ? value.value : ""));
 const known = computed(() => /^#[0-9a-f]{6}$/i.test(text.value));
 </script>
@@ -31,7 +31,7 @@ const known = computed(() => /^#[0-9a-f]{6}$/i.test(text.value));
       autocomplete="off"
       :aria-label="t('settings.control.color.code', { name: label })"
       :aria-invalid="error || !known ? true : undefined"
-      :aria-describedby="`help-${id} error-${id}`"
+      :aria-describedby="described"
       :disabled="disabled"
       @value-change="(next: string) => set(next)"
     />

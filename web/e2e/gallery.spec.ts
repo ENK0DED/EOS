@@ -42,6 +42,16 @@ test("the gallery opens from the About dialog and shows every sample without the
   ])
     await expect(page.locator("[data-specimen]").getByText(text).first()).toBeVisible();
 
+  // What a field names as its explanation is there.
+  const missing = await page
+    .locator("[aria-describedby]")
+    .evaluateAll((fields) =>
+      fields
+        .flatMap((field) => field.getAttribute("aria-describedby")!.split(/\s+/))
+        .filter((id) => !document.getElementById(id)),
+    );
+  expect(missing).toEqual([]);
+
   // Samples stay on the page and keep their writes to themselves.
   await page.locator("[data-excerpt] a:visible").first().click();
   await page.locator("[data-excerpt]").getByRole("button", { name: "Filter" }).click();

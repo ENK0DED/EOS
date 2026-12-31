@@ -73,7 +73,7 @@
   --mode-auto: #4787f4;
   --mode-run: #7a35c8;
   --mode-off: #c5d0de;
-  /* What stands fixed at the bottom of the window. */
+  /* The heights of what stands fixed at the bottom of the window. The save bar sets its own. */
   --nav-bar: 0px;
   --save-bar: 0px;
   font:
@@ -135,6 +135,10 @@ body {
   color: var(--foreground);
   background: var(--background);
 }
+/* What the keyboard moves to must not end up behind the bars at the bottom of the window. */
+html {
+  scroll-padding-bottom: calc(24px + var(--nav-bar) + var(--save-bar));
+}
 button {
   cursor: pointer;
 }
@@ -161,6 +165,8 @@ button {
   align-items: center;
 }
 .header-inner {
+  /* Large text can need a second row. */
+  flex-wrap: wrap;
   min-height: 72px;
   gap: clamp(16px, 3vw, 48px);
 }
@@ -438,7 +444,6 @@ h2 {
 }
 @media (width < 840px) {
   .header-inner {
-    flex-wrap: wrap;
     gap: 8px;
     padding-block: 12px 8px;
   }
@@ -446,6 +451,7 @@ h2 {
   .main-nav {
     order: 3;
     flex: 0 0 100%;
+    flex-wrap: wrap;
   }
   .main-nav a {
     flex: 1 0 auto;
@@ -530,11 +536,14 @@ h2 {
   overflow-wrap: anywhere;
   overflow-y: auto;
 }
-/* Only the middle scrolls. The title, the close button and the actions stay in view. */
-[data-slot="dialog-content"]:has(> [data-slot="dialog-body"]) {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
+/* Only the middle scrolls. The title, the close button and the actions stay in view. A window as low
+   as a phone on its side has no room for that, so there the whole dialog scrolls. */
+@media (height >= 30em) {
+  [data-slot="dialog-content"]:has(> [data-slot="dialog-body"]) {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
 }
 @media (width < 600px) {
   [data-slot="dialog-content"] .flow {

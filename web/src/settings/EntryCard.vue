@@ -180,7 +180,8 @@ function remove() {
         {{ t("settings.source.entry.idWhy") }}
         {{
           t("ui.tally", {
-            n: (typeof typed === "string" ? typed : (storedName(draft, path) ?? "")).length,
+            n: Array.from(typeof typed === "string" ? typed : (storedName(draft, path) ?? ""))
+              .length,
             limit: longestName,
           })
         }}

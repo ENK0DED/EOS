@@ -11,7 +11,7 @@ import NumberBox from "./NumberBox.vue";
 
 const props = defineProps<{ path: Path }>();
 const { t } = useI18n();
-const { node, entry, value, label, error, disabled, fallback, set, id } = useSetting(
+const { node, entry, value, label, error, disabled, fallback, set, described } = useSetting(
   () => props.path,
 );
 const stored = computed<DurationUnit>(() => durationUnit(entry.value) ?? "s");
@@ -60,7 +60,7 @@ const hint = computed(() => {
       :placeholder="hint"
       :positive="(node.min ?? node.xmin ?? -1) >= 0"
       :invalid="Boolean(error)"
-      :described="`help-${id} error-${id}`"
+      :described="described"
       :disabled="disabled"
       @change="(next) => change(next)"
     />

@@ -14,6 +14,7 @@ import Flow from "./Flow.vue";
 import Forecast from "./Forecast.vue";
 import DeviceGlyph from "@/devices/DeviceGlyph.vue";
 import PlanNotice from "@/devices/PlanNotice.vue";
+import PlanButton from "@/devices/PlanButton.vue";
 import RunDialog from "@/devices/RunDialog.vue";
 import { useHome } from "@/state";
 import { useFormat } from "@/format";
@@ -68,13 +69,13 @@ const today = computed(() => {
     <section class="panel agenda">
       <div class="line">
         <h2>{{ t("ui.today") }}</h2>
-        <Button :disabled="!!busy || offline" @click="open = true"
+        <PlanButton :disabled="!!busy || offline" @plan="open = true"
           ><HugeiconsIcon
             :icon="PlayIcon"
             :stroke-width="2"
             aria-hidden="true"
             data-icon="inline-start"
-          />{{ t("ui.start") }}</Button
+          />{{ t("ui.start") }}</PlanButton
         >
       </div>
       <p v-if="!plan" class="muted mt-1 mb-3">{{ t("ui.noPlan") }}</p>

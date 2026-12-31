@@ -12,10 +12,10 @@ import {
 import type { Device } from "@/domain";
 import { useFormat } from "@/format";
 import { useHome } from "@/state";
-import { Button } from "@/components/ui/button";
 import AbsencesPanel from "./AbsencesPanel.vue";
 
 import DeviceNow from "./DeviceNow.vue";
+import PlanButton from "./PlanButton.vue";
 import PlanNotice from "./PlanNotice.vue";
 import DeviceSchedule from "./DeviceSchedule.vue";
 import DeviceRooms from "./DeviceRooms.vue";
@@ -113,14 +113,14 @@ const zones = computed(() =>
         }}</template>
         <template v-else>{{ t("devices.noChange") }}</template>
       </p>
-      <Button v-if="kind !== 'inverter'" @click="emit('plan', [id])">
+      <PlanButton v-if="kind !== 'inverter'" @plan="emit('plan', [id])">
         <HugeiconsIcon
           :icon="RefreshCwIcon"
           :stroke-width="2"
           aria-hidden="true"
           data-icon="inline-start"
         />{{ t("devices.run.openFor") }}
-      </Button>
+      </PlanButton>
     </article>
 
     <section v-if="warnings.length" class="panel" aria-labelledby="warnings-title">
@@ -154,14 +154,14 @@ const zones = computed(() =>
     <section v-if="kind === 'vehicle'" class="panel" aria-labelledby="plugged-title">
       <h2 id="plugged-title">{{ t("devices.plugged.title") }}</h2>
       <p class="muted mt-1 mb-4">{{ t("devices.plugged.hint") }}</p>
-      <Button variant="outline" @click="emit('plan', [id])">
+      <PlanButton variant="outline" @plan="emit('plan', [id])">
         <HugeiconsIcon
           :icon="CalendarClockIcon"
           :stroke-width="2"
           aria-hidden="true"
           data-icon="inline-start"
         />{{ t("devices.plugged.action") }}
-      </Button>
+      </PlanButton>
     </section>
 
     <DeviceRooms v-if="kind === 'heat'" class="detail-panel" :id="id" :zones="zones" />

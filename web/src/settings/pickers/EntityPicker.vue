@@ -73,8 +73,17 @@ const listed = computed(() => {
   return [...new Set([...first, ...missing, ...found.map((entity) => entity.entity_id)])];
 });
 const others = computed(() => entities.value.length - fits.value.length);
-/** Without the chosen entries, which stay whatever the search says. */
-const hits = computed(() => listed.value.filter((id) => !chosen.includes(id)).length);
+/** Nothing in the list fits the search. A chosen entry stays there also without a match. */
+const nothing = computed(() => {
+  const words = query.value.trim();
+  return (
+    words !== "" &&
+    !listed.value.some((id) => {
+      const entity = known.value.get(id);
+      return entity ? finds(entity, words) : id.includes(words);
+    })
+  );
+});
 
 function warningOf(entity: HomeAssistantEntity) {
   if (isSilent(entity)) return t("settings.picker.state.unavailable");
@@ -143,7 +152,7 @@ const drop = (index: number) =>
       />
       <p class="muted empty:hidden" role="status">
         {{
-          hits === 0 && query.trim()
+          nothing
             ? t("settings.picker.noMatch")
             : listed.length === 0
               ? t("settings.picker.noFit")

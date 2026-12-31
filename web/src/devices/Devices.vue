@@ -15,10 +15,10 @@ import type { Notice } from "@/domain/types";
 import { useFormat } from "@/format";
 import { useHome } from "@/state";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import AbsencesPanel from "./AbsencesPanel.vue";
 import DeviceDetail from "./DeviceDetail.vue";
 import DeviceGlyph from "./DeviceGlyph.vue";
+import PlanButton from "./PlanButton.vue";
 import RunDialog from "./RunDialog.vue";
 import { kindOrder, segments, thermalZones, type DeviceKind } from "./model";
 import { modeLabel } from "./modes";
@@ -105,14 +105,14 @@ function openRun(ids: string[] = []) {
         <h1 class="page-title">{{ t("devices.title") }}</h1>
         <p class="muted">{{ t("devices.intro") }}</p>
       </div>
-      <Button v-if="items.length" variant="outline" :disabled="busy !== null" @click="openRun()">
+      <PlanButton v-if="items.length" variant="outline" :disabled="busy !== null" @plan="openRun()">
         <HugeiconsIcon
           :icon="PlayIcon"
           :stroke-width="2"
           aria-hidden="true"
           data-icon="inline-start"
         />{{ t("devices.run.open") }}
-      </Button>
+      </PlanButton>
     </div>
 
     <div v-if="loading && !config" role="status">

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { onUnmounted, useTemplateRef, watch } from "vue";
+import { useElementSize } from "@vueuse/core";
 import { useI18n } from "vue-i18n";
 import { RouterLink, type RouteLocationRaw } from "vue-router";
 import { HugeiconsIcon } from "@hugeicons/vue";
@@ -19,9 +21,23 @@ defineProps<{
 }>();
 const emit = defineEmits<{ discard: []; save: [] }>();
 const { t } = useI18n();
+
+// The page leaves room for the bar, whose height depends on its text and the window.
+const bar = useTemplateRef("bar");
+const { height } = useElementSize(bar, undefined, { box: "border-box" });
+const room = "--save-bar";
+watch(
+  height,
+  (next) => {
+    if (bar.value && getComputedStyle(bar.value).position === "fixed")
+      document.documentElement.style.setProperty(room, `${next}px`);
+  },
+  { flush: "post" },
+);
+onUnmounted(() => document.documentElement.style.removeProperty(room));
 </script>
 <template>
-  <div class="bar" role="region" :aria-label="t('settings.changesRegion')">
+  <div ref="bar" class="bar" role="region" :aria-label="t('settings.changesRegion')">
     <div class="wrap bar-inner">
       <p class="bar-text">
         <template v-if="pending > 0">

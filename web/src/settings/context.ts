@@ -90,9 +90,27 @@ export const leadsToRow = (target: string, path: Path): boolean => {
   return leadsTo(target, path) || (companion !== undefined && leadsTo(target, companion));
 };
 
+/** The texts beside a setting that explain its field: of which setting, and their ids. */
+const describedKey: InjectionKey<Readonly<Ref<{ id: string; by: string | undefined }>>> =
+  Symbol("described");
+/** Tell the control in this row which texts explain its field. Only shown ones have an id. */
+export const provideDescription = (
+  id: () => string,
+  shown: () => { help: unknown; error: unknown },
+) =>
+  provide(
+    describedKey,
+    computed(() => {
+      const { help, error } = shown();
+      const by = [help && `help-${id()}`, error && `error-${id()}`].filter(Boolean).join(" ");
+      return { id: id(), by: by || undefined };
+    }),
+  );
+
 /** Everything a row or control needs to know about one setting. */
 export function useSetting(path: () => Path) {
   const context = useSettings();
+  const row = inject(describedKey, null);
   const currency = useCurrency();
   const { t, locale } = useI18n();
   const { text, labelOf } = useCatalog();
@@ -193,6 +211,8 @@ export function useSetting(path: () => Path) {
     id: computed(() => pathText(path())),
     label: computed(() => labelOf(path())),
     help: computed(() => text(entry.value.help)),
+    /** The ids of the texts that explain the field. A field inside a larger setting has none. */
+    described: computed(() => (row?.value.id === pathText(path()) ? row.value.by : undefined)),
     disabled: computed(
       () => context.disabled.value || entry.value.fixed === true || replaced.value,
     ),

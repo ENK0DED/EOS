@@ -13,7 +13,7 @@ import { useWords } from "./words";
 const props = defineProps<{ path: Path }>();
 const { t } = useI18n();
 const { describe } = useWords();
-const { entry, value, label, error, disabled, set, id } = useSetting(() => props.path);
+const { entry, value, label, error, disabled, set, described } = useSetting(() => props.path);
 const isFile = computed(() => entry.value.input === "import:file");
 const text = computed(() => (typeof value.value === "string" ? value.value : ""));
 const series = computed(() => seriesFor(props.path));
@@ -36,7 +36,7 @@ const unitText = (unit: string) =>
     autocomplete="off"
     :aria-label="label"
     :aria-invalid="error ? true : undefined"
-    :aria-describedby="`help-${id} error-${id}`"
+    :aria-describedby="described"
     :disabled="disabled"
     @value-change="change"
   />
@@ -48,7 +48,7 @@ const unitText = (unit: string) =>
       :value="text"
       :aria-label="label"
       :aria-invalid="wrong || error ? true : undefined"
-      :aria-describedby="`help-${id} error-${id}`"
+      :aria-describedby="described"
       :disabled="disabled"
       @value-change="change"
     />

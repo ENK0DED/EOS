@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import AbsencesPanel from "@/devices/AbsencesPanel.vue";
 import DeviceDetail from "@/devices/DeviceDetail.vue";
 import DeviceGlyph from "@/devices/DeviceGlyph.vue";
+import PlanButton from "@/devices/PlanButton.vue";
 import PlanNotice from "@/devices/PlanNotice.vue";
 import ReadingForm from "@/devices/ReadingForm.vue";
 import RunCharge from "@/devices/RunCharge.vue";
@@ -25,6 +26,7 @@ const devices = computed(() =>
 );
 const battery = computed(() => devices.value.find((device) => device.kind === "battery"));
 const expired = { expired: computed(() => true) };
+const planning = { busy: shallowRef("run") };
 const noPlan = { plan: shallowRef(null) };
 
 const readings = readingKeys(config, "battery", "bat1");
@@ -194,6 +196,12 @@ const periods = ref([
           :end-hint="period.endHint"
           :problem="period.problem"
         />
+      </div>
+    </Specimen>
+    <Specimen component="PlanButton" title="ready, while the server plans" panel>
+      <div class="flex gap-3">
+        <PlanButton>Plan now</PlanButton>
+        <HomeState :changes="planning"><PlanButton>Plan now</PlanButton></HomeState>
       </div>
     </Specimen>
     <Specimen component="PlanNotice" title="known, new to this page" panel>

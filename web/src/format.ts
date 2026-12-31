@@ -89,6 +89,8 @@ export function formats(locale: string, timeZone: string, minor = false, ownZone
     stamp: (ms: number, today?: string) =>
       today !== undefined && day(ms) === today ? clearTime(ms) : clearDate(ms),
     fullStamp: clear({ day: "numeric", month: "short", year: "numeric" }),
+    /** To the second, for data that is about to be written. */
+    exactStamp: clear({ day: "numeric", month: "short", year: "numeric", second: "2-digit" }),
     day,
     /**
      * The end of a period after its start. It has a date only where the time alone would mean the
@@ -125,6 +127,7 @@ export function useFormat() {
     stamp: (ms: number) => f.value.stamp(ms, today.value),
     endTime: (start: number, end: number) => f.value.endTime(start, end),
     fullStamp: (ms: number) => f.value.fullStamp(ms),
+    exactStamp: (ms: number) => f.value.exactStamp(ms),
     day: (ms: number) => f.value.day(ms),
   };
 }

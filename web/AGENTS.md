@@ -12,10 +12,11 @@ Before using UI SDK, follow the ui-sdk skill shipped in node_modules/@ui-sdk/cor
 - Gaps, margins and paddings are multiples of 4px.
 - Buttons, fields and links that stand alone are at least 44px high for fingers (`pointer: coarse`). For the mouse a button is 40px, or 32px with `size="sm"` inside a row.
 - A page has at most one filled button, for its main action. Use `outline` for the others, and `text` for an action that stands in a row or beside another button.
+- Open the dialog for a new plan with `PlanButton`, which waits for a running plan.
 - Use `IconButton` for a button without words. It shows its name on hover and focus. Use `SearchInput` for a search.
 - Report a finished action with `toast()` from `src/components/ui/toast`, as the place it was started from may be out of view. Errors and lasting states stay in the page.
 - Put the part of a long dialog that scrolls in `DialogBody`, so that the title and the buttons stay in view. `data-form` on `DialogContent` fills the screen of a phone.
-- Give a field the ids of its help and its error with `aria-describedby`. In the settings they are `help-<id>` and `error-<id>`.
+- Give a field the ids of its help and its error with `aria-describedby`, but only while they are shown. In the settings `useSetting()` gives them as `described`.
 - While a page loads, show `.page-skeleton` or `.list-skeleton` with a hidden `role="status"`. They appear only after 0.2 s.
 - `System.vue` belongs to the settings and is linked from their menu. The main navigation has five entries, which fit the bar at the bottom edge of a phone.
 - Every disclosure is a `<details>` or a `Collapsible` with the arrow from `controls.css` or the settings rows. Do not style a `summary` on its own.

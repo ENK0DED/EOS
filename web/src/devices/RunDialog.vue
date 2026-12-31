@@ -351,20 +351,21 @@ async function submit() {
             </section>
           </fieldset>
         </form>
-        <p v-if="failure" class="problem" role="alert">{{ failure }}</p>
-        <Button
-          v-if="errorReport && tracking && !running"
-          as-child
-          variant="link"
-          size="inline"
-          class="justify-self-start"
-          ><RouterLink
-            :to="{ name: 'system', query: { report: errorReport } }"
-            @click="open = false"
-            >{{ t("ui.openReport") }}</RouterLink
-          ></Button
-        >
       </DialogBody>
+      <!-- Beside the buttons, so that it is in view wherever the form is scrolled to. -->
+      <p v-if="failure" class="problem" role="alert">{{ failure }}</p>
+      <Button
+        v-if="errorReport && tracking && !running"
+        as-child
+        variant="link"
+        size="inline"
+        class="justify-self-start"
+        ><RouterLink
+          :to="{ name: 'system', query: { report: errorReport } }"
+          @click="open = false"
+          >{{ t("ui.openReport") }}</RouterLink
+        ></Button
+      >
       <DialogFooter class="items-center">
         <p class="hint summary" role="status" aria-live="polite">
           <template v-if="running"

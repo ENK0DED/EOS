@@ -15,7 +15,7 @@ import { useHome } from "@/state";
 import { Button } from "./ui/button";
 const { read, execute, refresh, busy, offline, runtime, timezone } = useHome();
 const { t } = useI18n();
-const { stamp } = useFormat();
+const { exactStamp } = useFormat();
 const { fullName } = useProviders();
 const column = ref(""),
   target = ref(""),
@@ -39,7 +39,7 @@ const disabled = computed(() => working.value || !!busy.value || offline.value);
 watch(destinations, (available) => {
   if (target.value && !available.includes(target.value)) target.value = "";
 });
-const at = (row?: Row) => (row ? stamp(Date.parse(row[0])) : "");
+const at = (row?: Row) => (row ? exactStamp(Date.parse(row[0])) : "");
 let generation = 0;
 watch([column, target], () => {
   generation++;

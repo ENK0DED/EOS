@@ -51,7 +51,7 @@ function create() {
         />
         <p v-if="name.trim()" class="hint">
           {{ t("settings.source.entry.idWill") }} <code>{{ id }}</code>.
-          {{ t("ui.tally", { n: name.length, limit: longestName }) }}
+          {{ t("ui.tally", { n: Array.from(name).length, limit: longestName }) }}
         </p>
         <p v-else class="hint">
           {{ t("settings.source.entry.nameHint", { n: longestName }) }}

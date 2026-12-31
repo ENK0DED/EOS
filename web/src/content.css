@@ -157,10 +157,3 @@
 .band-off {
   background: var(--mode-off);
 }
-
-/* The fixed save bar must not cover the field that the keyboard moves to, nor the results at the
-   bottom of the window. The rule has no part after :has(), which would slow every change down. */
-html:has(.settings .bar) {
-  --save-bar: 104px;
-  scroll-padding-bottom: calc(160px + var(--nav-bar));
-}

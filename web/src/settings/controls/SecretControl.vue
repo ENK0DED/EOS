@@ -17,7 +17,7 @@ import type { Path } from "../schema";
 
 const props = defineProps<{ path: Path }>();
 const { t } = useI18n();
-const { node, value, base, changed, label, error, disabled, set, id } = useSetting(
+const { node, value, base, changed, label, error, disabled, set, described } = useSetting(
   () => props.path,
 );
 const name = computed(() => props.path.at(-1) ?? "");
@@ -44,7 +44,7 @@ const typed = computed(() =>
           autocomplete="off"
           :aria-label="label"
           :aria-invalid="error ? true : undefined"
-          :aria-describedby="`help-${id} error-${id}`"
+          :aria-describedby="described"
           :placeholder="masked ? t('settings.secret.stored') : t('settings.secret.empty')"
         />
         <PasswordInputToggle
