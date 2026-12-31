@@ -180,7 +180,7 @@ h3 {
   border-bottom: 1px solid var(--outline-variant);
   padding-block: 12px;
 }
-.list svg {
+.list :not([data-slot="button"]) > svg {
   width: 20px;
   color: var(--on-surface-variant);
   flex: none;

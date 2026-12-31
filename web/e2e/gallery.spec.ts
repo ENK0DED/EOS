@@ -105,6 +105,20 @@ test("shared looks stay the same on every page", async ({ page }) => {
     expect(colors, mode).toEqual([[expect.any(String)], [expect.any(String)]]);
   }
 
+  // An icon in a button has the color of its text, also inside a message or a list. The numbers of
+  // the set-up steps have their own.
+  const strayIcons = await page
+    .locator('[data-slot="button"]:not(:has(.number)) svg')
+    .evaluateAll((icons) =>
+      icons
+        .filter((icon) => {
+          const button = icon.closest('[data-slot="button"]');
+          return button && getComputedStyle(icon).color !== getComputedStyle(button).color;
+        })
+        .map((icon) => icon.closest('[data-slot="button"]')?.textContent),
+    );
+  expect(strayIcons).toEqual([]);
+
   // A hint or an error below one control does not stretch its neighbor.
   for (const source of ["period", "form"]) {
     const heights = await page

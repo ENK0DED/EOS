@@ -68,7 +68,8 @@
   max-height: 25dvh;
   overflow-y: auto;
 }
-.notice svg {
+/* Not the icons of its buttons. */
+.notice > svg {
   width: 20px;
   flex: none;
   color: var(--primary);
