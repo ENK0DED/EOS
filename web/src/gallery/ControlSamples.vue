@@ -332,7 +332,7 @@ const selected = shallowRef("a");
       <div class="fields">
         <Field>
           <FieldLabel>Value</FieldLabel>
-          <Input v-model="text" inputmode="decimal" />
+          <Input v-model="text" inputmode="decimal" placeholder=" " />
           <FieldDescription>Between 0 and 100 %.</FieldDescription>
         </Field>
         <Field>
@@ -341,7 +341,7 @@ const selected = shallowRef("a");
         </Field>
         <Field invalid>
           <FieldLabel>Invalid</FieldLabel>
-          <Input default-value="140" />
+          <Input default-value="140" placeholder=" " />
           <FieldError match>Enter at most 100.</FieldError>
         </Field>
         <Field disabled>
@@ -358,7 +358,7 @@ const selected = shallowRef("a");
         </Field>
         <Field>
           <FieldLabel>JSON</FieldLabel>
-          <Textarea class="control" default-value="[1, 2]" rows="2" />
+          <Textarea class="control" default-value="[1, 2]" placeholder=" " rows="2" />
         </Field>
       </div>
       <p class="status">Saved for 12:20.</p>

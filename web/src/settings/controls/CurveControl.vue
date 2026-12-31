@@ -117,7 +117,7 @@ const empty = (point: Point, key: string, index: number) => {
       <div class="cells" :data-columns="columns.length">
         <div v-for="(column, place) in columns" :key="column.key" class="cell">
           <span class="name" :class="{ later: index > 0 }" aria-hidden="true">{{
-            column.label
+            column.unit.unit ? `${column.label} (${column.unit.unit})` : column.label
           }}</span>
           <AmountInput
             :value="cell(point, column.key)"
@@ -194,6 +194,13 @@ const empty = (point: Point, key: string, index: number) => {
   display: grid;
   gap: 4px;
 }
+/* The name of the column has the unit, so that narrow fields keep their room for the number. */
+.cell :deep(.box > span) {
+  display: none;
+}
+.cell :deep(.box > input) {
+  padding-inline-end: 0;
+}
 .name {
   color: var(--on-surface-variant);
   font-size: 0.875rem;
@@ -201,7 +208,8 @@ const empty = (point: Point, key: string, index: number) => {
 .actions {
   display: flex;
   align-items: center;
-  height: 40px;
+  /* As high as a field. */
+  height: 56px;
 }
 .others {
   grid-column: 1 / -1;
@@ -222,7 +230,7 @@ const empty = (point: Point, key: string, index: number) => {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .cells[data-columns="3"] :deep(.box) {
-    padding-inline: 8px;
+    --field-side: 7px;
   }
   .name {
     hyphens: auto;

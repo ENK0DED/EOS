@@ -18,7 +18,7 @@
   width: 100%;
   min-width: 0;
   min-height: 56px;
-  padding: var(--field-top, 15px) 15px var(--field-bottom, 15px);
+  padding: var(--field-top, 15px) var(--field-side, 15px) var(--field-bottom, 15px);
   border-radius: 12px;
   border: 1px solid var(--outline);
   background: var(--surface);
@@ -40,19 +40,25 @@
   padding-block: 0;
   padding-inline-start: 0;
 }
+.control:has(> input:last-child) {
+  padding-inline-end: 0;
+}
 .control > input {
   flex: 1;
   align-self: stretch;
   width: 100%;
   min-width: 0;
   min-height: 54px;
-  padding: var(--field-top, 15px) 12px var(--field-bottom, 15px) 15px;
+  padding: var(--field-top, 15px) var(--field-side, 15px) var(--field-bottom, 15px);
   border: 0;
   background: none;
   color: inherit;
   font: inherit;
   outline: none;
   text-overflow: ellipsis;
+}
+.control > input:not(:last-child) {
+  padding-inline-end: 8px;
 }
 .control > input + span {
   flex: none;
@@ -76,35 +82,34 @@
   height: 24px;
   color: var(--on-surface-variant);
 }
-/* The label lies in the field, above its text. Where large letters leave room for only a few in a
-   line, it stays above the field and can take two lines. */
+/* The label lies in the field, above its text. In a field with room for only a few letters it stays
+   above the field and can take two lines. */
 [data-slot="number-input"] {
   display: contents;
 }
-@media (width >= 18em) {
-  [data-slot="field"]:has(> [data-slot="field-label"]:not(.sr-only)):has(
-      > .control,
-      > [data-slot="input"],
-      > .contents .control
-    ) {
-    --field-top: calc(7px + 1rem);
-    --field-bottom: 7px;
-    --field-start: 16px;
-    grid-template-columns: minmax(0, 1fr);
-  }
-  [data-slot="field"]:has(> [data-slot="field-label"]:not(.sr-only)):has(
-      > .control > svg:first-child
-    ) {
-    --field-start: 52px;
-  }
+[data-slot="field"]:has(> [data-slot="field-label"]:not(.sr-only)):has(
+    > .control,
+    > [data-slot="input"],
+    > .contents .control
+  ) {
+  --field-start: 16px;
+  container: field / inline-size;
+  grid-template-columns: minmax(0, 1fr);
+}
+[data-slot="field"]:has(> [data-slot="field-label"]:not(.sr-only)):has(
+    > .control > svg:first-child
+  ) {
+  --field-start: 52px;
+}
+@container field (width >= 10rem) {
   [data-slot="field"]:has(> .control, > [data-slot="input"], > .contents .control)
     > [data-slot="field-label"]:not(.sr-only) {
     z-index: 1;
     grid-area: 1 / 1;
     align-self: start;
     justify-self: start;
-    max-width: calc(100% - var(--field-start) - 16px);
-    margin: 8px 16px 0 var(--field-start);
+    max-width: calc(100% - var(--field-start) - 12px);
+    margin: 8px 12px 0 var(--field-start);
     overflow: hidden;
     color: var(--on-surface-variant);
     font-size: 0.75rem;
@@ -118,13 +123,16 @@
   [data-slot="field"]:has(> [data-slot="field-label"]:not(.sr-only)) > .control,
   [data-slot="field"]:has(> [data-slot="field-label"]:not(.sr-only)) > [data-slot="input"],
   [data-slot="field"]:has(> [data-slot="field-label"]:not(.sr-only)) > .contents .control {
+    --field-top: calc(7px + 1rem);
+    --field-bottom: 7px;
     grid-area: 1 / 1;
   }
-  /* An empty field shows its label as large as its text would be. An example waits for the focus. */
+  /* An empty field shows its label as large as its text would be, unless it has a unit. An example
+     waits for the focus. */
   [data-slot="field"]:has(
       > :placeholder-shown:not(:focus),
-      > .control > :placeholder-shown:not(:focus),
-      > .contents .control > :placeholder-shown:not(:focus)
+      > .control > :placeholder-shown:not(:focus):last-child,
+      > .contents .control > :placeholder-shown:not(:focus):last-child
     )
     > [data-slot="field-label"]:not(.sr-only) {
     align-self: center;
@@ -133,12 +141,6 @@
     font-weight: 400;
     line-height: 1.25rem;
     white-space: normal;
-  }
-  [data-slot="field"]:has(> [data-slot="field-label"]:not(.sr-only))
-    > :is(.control, .contents)
-    input:placeholder-shown:not(:focus)
-    + span {
-    padding-block: 15px;
   }
   [data-slot="field"]:has(> [data-slot="field-label"]:not(.sr-only)) :not(:focus)::placeholder {
     color: transparent;

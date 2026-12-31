@@ -263,7 +263,7 @@ button {
   color: var(--on-surface-variant);
   gap: 8px;
   min-height: 40px;
-  padding: 4px 16px;
+  padding: 4px 12px;
   border-radius: 20px;
 }
 .main-nav svg {

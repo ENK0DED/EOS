@@ -151,4 +151,13 @@ const energyUnit = computed(() =>
   color: var(--on-surface-variant);
   font-size: 0.875rem;
 }
+/* The time takes a line of its own, so that the number has room. */
+@media (width < 600px) {
+  .sections li {
+    grid-template-columns: minmax(0, 200px) auto;
+  }
+  .time {
+    grid-column: 1 / -1;
+  }
+}
 </style>

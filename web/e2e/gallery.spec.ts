@@ -82,6 +82,15 @@ test("the gallery fits phones and wide screens in both languages", async ({ page
       await page.setViewportSize({ width, height: 720 });
       await expect.poll(() => page.evaluate(() => innerWidth)).toBe(width);
       await fits(page);
+      // Every number can be read in its field.
+      const cut = await page
+        .locator('[data-slot="number-input-control"]')
+        .evaluateAll((fields) =>
+          fields
+            .filter((field) => field.clientWidth && field.scrollWidth > field.clientWidth)
+            .map((field) => field.getAttribute("aria-label")),
+        );
+      expect(cut, `${language} ${width}`).toEqual([]);
     }
   }
   app.check();

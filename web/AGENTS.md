@@ -13,7 +13,7 @@ Before using UI SDK, follow the ui-sdk skill shipped in node_modules/@ui-sdk/cor
 - Gaps, margins and paddings are multiples of 4px.
 - Buttons and links that stand alone are at least 44px high for fingers (`pointer: coarse`). For the mouse a button is 40px, or 32px with `size="sm"` inside a row. A field is 56px high.
 - Every button has an icon before its text. A unit test checks it.
-- A `FieldLabel` directly before its control in a `Field` lies inside the control. While the field is empty it fills the line, so give a text field a `placeholder`, at least `" "`. In the settings the name of the row is the label.
+- A `FieldLabel` directly before its control in a `Field` lies inside the control. A field narrower than 10rem keeps it above. While a field without a unit is empty, the label is as large as its text, so give a text field a `placeholder`, at least `" "`. In the settings the name of the row is the label.
 - The header is as high as the bar of Home Assistant beside it, 56px with its line, on wide windows.
 - A page has at most one filled button, for its main action. Use `secondary` for the others, and `text` for an action that stands in a row or beside another button, such as Cancel in a dialog. There are no outlined buttons.
 - Open the dialog for a new plan with `PlanButton`, which waits for a running plan.

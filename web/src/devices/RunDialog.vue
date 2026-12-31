@@ -310,6 +310,7 @@ async function submit() {
                       v-model="form.absence.label"
                       maxlength="80"
                       autocomplete="off"
+                      placeholder=" "
                       @value-change="clear('absence.label')"
                     />
                     <FieldDescription>{{

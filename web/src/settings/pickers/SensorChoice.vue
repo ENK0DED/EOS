@@ -175,6 +175,7 @@ const sends = computed(() => {
       <Input
         class="control"
         :value="typed ?? slot.key ?? ''"
+        placeholder=" "
         :disabled="disabled"
         autocomplete="off"
         spellcheck="false"

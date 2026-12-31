@@ -731,9 +731,4 @@ const status = computed(() => {
     grid-template-columns: minmax(0, 1fr);
   }
 }
-@media (width < 600px) {
-  .content {
-    padding: 20px 16px;
-  }
-}
 </style>

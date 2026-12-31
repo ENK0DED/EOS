@@ -72,12 +72,13 @@ const typed = computed(() =>
 <style scoped>
 .secret {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   min-width: 0;
 }
 .secret > :first-child {
-  flex: 1;
+  flex: 1 1 200px;
   min-width: 0;
 }
 </style>

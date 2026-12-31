@@ -36,5 +36,7 @@ const emit = defineEmits<{ change: [value: number | null] }>();
   align-content: start;
   gap: 4px;
   min-width: 0;
+  /* As wide as its box, so that the label and the unit share it. */
+  max-width: 260px;
 }
 </style>
