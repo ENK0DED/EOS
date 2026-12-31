@@ -105,6 +105,7 @@ test("shared looks stay the same on every page", async ({ page }) => {
   await expect(page.locator(".track .band-auto").first()).toBeAttached();
 
   // A device mode has one color outside the green device card, and one on it.
+  const seen: string[][] = [];
   for (const mode of ["charge", "discharge", "auto", "run", "off"]) {
     const colors = await page.locator(`.band-${mode}`).evaluateAll((parts) => {
       const of = (card: boolean) =>
@@ -115,7 +116,11 @@ test("shared looks stay the same on every page", async ({ page }) => {
       return [[...new Set(of(false))], [...new Set(of(true))]];
     });
     expect(colors, mode).toEqual([[expect.any(String)], [expect.any(String)]]);
+    seen.push(colors.flat());
   }
+  // No two modes share one, and an invalid color would be transparent.
+  for (const place of [0, 1]) expect(new Set(seen.map((colors) => colors[place])).size).toBe(5);
+  expect(seen.flat()).not.toContain("rgba(0, 0, 0, 0)");
 
   // Each kind of message has a color and an icon of its own, for the page and inside a panel.
   for (const place of [".page", ":not(.page)"]) {

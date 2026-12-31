@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
+import { Message } from "@/components/ui/message";
 import { HugeiconsIcon } from "@hugeicons/vue";
 import {
   ChartLineIcon,
@@ -16,7 +17,7 @@ import { Button } from "@/components/ui/button";
 import ModelActions from "./ModelActions.vue";
 import ModelEvidence from "./ModelEvidence.vue";
 import ReasonText from "./ReasonText.vue";
-import { reasonClass, stateVariants } from "./states";
+import { reasonTone, stateVariants } from "./states";
 const props = defineProps<{
   model: Model;
   disabled: boolean;
@@ -71,7 +72,10 @@ const settingsLabel = computed(() =>
         </RouterLink>
       </IconButton>
     </ModelActions>
-    <ReasonText v-if="model.reason" :text="model.reason" :class="reasonClass(model.state)" />
+    <Message v-if="model.reason && reasonTone(model.state)" :tone="reasonTone(model.state)"
+      ><ReasonText :text="model.reason"
+    /></Message>
+    <ReasonText v-else-if="model.reason" :text="model.reason" class="muted" />
     <ModelEvidence :model="model" />
   </section>
 </template>

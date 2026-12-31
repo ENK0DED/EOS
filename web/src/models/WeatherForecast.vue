@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
+import { Message } from "@/components/ui/message";
 import { HugeiconsIcon } from "@hugeicons/vue";
 import { Settings01Icon, SunCloud01Icon } from "@hugeicons/core-free-icons";
 import type { Models } from "@/api";
@@ -9,7 +10,7 @@ import IconButton from "@/components/IconButton.vue";
 import { useFormat } from "@/format";
 import { useProviders } from "@/settings/providernames";
 import ReasonText from "./ReasonText.vue";
-import { reasonClass, stateVariants } from "./states";
+import { reasonTone, stateVariants } from "./states";
 
 const props = defineProps<{ weather: Models["weather"] }>();
 const { t, locale } = useI18n();
@@ -48,7 +49,10 @@ const remaining = computed(() => {
         </RouterLink>
       </IconButton>
     </header>
-    <ReasonText v-if="weather.reason" :text="weather.reason" :class="reasonClass(weather.state)" />
+    <Message v-if="weather.reason && reasonTone(weather.state)" :tone="reasonTone(weather.state)"
+      ><ReasonText :text="weather.reason"
+    /></Message>
+    <ReasonText v-else-if="weather.reason" :text="weather.reason" class="muted" />
     <dl class="facts grid gap-3 border-t pt-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
       <div>
         <dt>{{ t("models.weather.active") }}</dt>

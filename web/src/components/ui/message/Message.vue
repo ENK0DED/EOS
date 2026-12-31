@@ -127,6 +127,11 @@ const sign = computed(() => icon ?? toneIcons[tone]);
 .text > :deep(* + :is(p, ul, div, button, code)) {
   margin-top: 8px;
 }
+/* It stays in view, so a long text must not cover the page. */
+.sticky .text {
+  max-height: 25dvh;
+  overflow-y: auto;
+}
 .actions {
   display: flex;
   flex-wrap: wrap;

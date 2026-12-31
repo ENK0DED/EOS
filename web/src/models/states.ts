@@ -1,6 +1,7 @@
 /** Looks for the states of models and the weather forecast. */
 import type { Model, Models } from "@/api";
 import type { BadgeVariants } from "@/components/ui/badge";
+import type { MessageTone } from "@/components/ui/message";
 
 export const stateVariants: Record<
   Model["state"] | Models["weather"]["state"],
@@ -18,8 +19,8 @@ export const stateVariants: Record<
   waiting: "neutral",
 };
 
-/** The look of the reason a model or the weather forecast gives for its state. */
-export function reasonClass(state: keyof typeof stateVariants): string {
-  if (state === "error") return "problem";
-  return state === "fallback" || state === "stale" ? "callout" : "muted";
+/** The kind of message that the reason for a state is, or none where the state is no trouble. */
+export function reasonTone(state: keyof typeof stateVariants): MessageTone | undefined {
+  if (state === "error") return "error";
+  return state === "fallback" || state === "stale" ? "warning" : undefined;
 }

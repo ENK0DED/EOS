@@ -58,6 +58,7 @@ const wanted = computed(() => {
 </template>
 <style scoped>
 .template {
+  display: block;
   padding: 8px 10px;
   border-radius: 8px;
   background: var(--surface-container);

@@ -113,23 +113,24 @@
   --on-success-vivid: oklch(0.22 0.044 165);
   --warning-vivid: oklch(0.8 0.168 73);
   --on-warning-vivid: oklch(0.22 0.046 73);
-  --error-vivid: oklch(0.58 0.235 29);
+  --error-vivid: oklch(0.56 0.228 29);
   --on-error-vivid: oklch(1 0 0);
-  /* Colors of the energy flow and the charts. */
-  --sun: oklch(0.796 0.159 77);
-  --sun-line: oklch(0.623 0.133 72);
-  --usage: oklch(0.591 0.196 261);
-  --charge: oklch(0.681 0.132 167);
+  /* Colors of the energy flow, the charts and the device modes. Hue 75 is for the sun, 260 for
+     consumption, 166 for charging, 70 for discharging, 300 for tariffs and runs, 44 for heat. */
+  --sun: oklch(0.796 0.159 75);
+  --sun-line: oklch(0.623 0.131 75);
+  --usage: oklch(0.591 0.196 260);
+  --charge: oklch(0.681 0.132 166);
   --tariff: oklch(0.606 0.186 300);
   --heat: oklch(0.668 0.14 44);
   --feature: oklch(0.419 0.069 176);
   --on-feature: oklch(1 0 0);
   --pulse: oklch(1 0 0);
   --mode-charge: oklch(0.599 0.121 166);
-  --mode-discharge: oklch(0.642 0.144 65);
+  --mode-discharge: oklch(0.642 0.139 70);
   --mode-auto: oklch(0.636 0.176 260);
   --mode-run: oklch(0.503 0.213 300);
-  --mode-off: oklch(0.853 0.023 254);
+  --mode-off: oklch(0.853 0.023 260);
   /* The heights of what stands fixed at the bottom of the window. The save bar sets its own. */
   --nav-bar: 0px;
   --save-bar: 0px;
@@ -178,31 +179,31 @@
   --inverse-surface: oklch(0.914 0.026 260);
   --inverse-on-surface: oklch(0.311 0.028 260);
   --inverse-primary: oklch(0.495 0.217 262);
-  --sun: oklch(0.842 0.131 73);
-  --sun-line: oklch(0.842 0.131 73);
-  --usage: oklch(0.742 0.134 257);
-  --charge: oklch(0.819 0.125 180);
-  --tariff: oklch(0.759 0.133 301);
-  --mode-charge: oklch(0.645 0.121 170);
-  --mode-discharge: oklch(0.687 0.14 72);
-  --mode-auto: oklch(0.693 0.149 258);
-  --mode-run: oklch(0.606 0.195 303);
-  --mode-off: oklch(0.45 0.053 259);
+  --sun: oklch(0.842 0.132 75);
+  --sun-line: oklch(0.842 0.132 75);
+  --usage: oklch(0.742 0.133 260);
+  --charge: oklch(0.819 0.125 166);
+  --tariff: oklch(0.759 0.133 300);
+  --mode-charge: oklch(0.645 0.121 166);
+  --mode-discharge: oklch(0.687 0.14 70);
+  --mode-auto: oklch(0.693 0.149 260);
+  --mode-run: oklch(0.606 0.195 300);
+  --mode-off: oklch(0.45 0.053 260);
 }
 /* The green device card needs lighter steps of the same hues. */
 .feature {
-  --primary: oklch(0.914 0.047 false);
-  --on-primary: oklch(0.305 0.042 false);
-  --secondary-container: oklch(0.914 0.047 false);
-  --on-secondary-container: oklch(0.35 0.068 false);
+  --primary: oklch(0.914 0.115 120);
+  --on-primary: oklch(0.305 0.042 166);
+  --secondary-container: oklch(0.914 0.115 120);
+  --on-secondary-container: oklch(0.35 0.068 150);
   --ring: var(--on-feature);
   --on-surface: var(--on-feature);
-  --on-surface-variant: oklch(0.901 0.024 false);
+  --on-surface-variant: oklch(0.901 0.024 166);
   --layer: oklch(1 0 0 / 0.11);
-  --mode-charge: oklch(0.874 0.072 false);
-  --mode-discharge: oklch(0.825 0.106 false);
-  --mode-auto: oklch(0.805 0.101 false);
-  --mode-run: oklch(0.725 0.171 false);
+  --mode-charge: oklch(0.874 0.127 166);
+  --mode-discharge: oklch(0.825 0.139 70);
+  --mode-auto: oklch(0.805 0.098 260);
+  --mode-run: oklch(0.725 0.168 300);
   --mode-off: oklch(1 0 0 / 0.19);
 }
 @layer base {

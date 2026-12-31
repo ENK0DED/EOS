@@ -379,6 +379,16 @@ test("a failed run retains the plan, blocks duplicates and can be retried", asyn
     page.getByRole("dialog").getByRole("link", { name: "Open the report" }),
   ).toHaveAttribute("href", report);
   expect(app.calls.filter((c) => c === "POST energy-management/run")).toHaveLength(1);
+  // A long error stays on the page without covering it.
+  app.state.run = async (route) =>
+    route.fulfill(problem(422, "Refused", "A setting of the device is missing. ".repeat(45)));
+  await start.click();
+  await expect(page.getByRole("dialog").getByText(/of the device is missing/)).toBeVisible();
+  await page.keyboard.press("Escape");
+  const failure = page.getByRole("main").getByRole("alert");
+  await expect(failure.getByRole("button", { name: "Close" })).toBeInViewport({ ratio: 1 });
+  expect(await failure.evaluate((box) => box.clientHeight)).toBeLessThan(320);
+  await page.getByRole("button", { name: "Plan now" }).click();
   app.state.run = async (route) =>
     route.fulfill({ contentType: "application/json", body: answers.plan.body });
   await start.click();
@@ -1902,6 +1912,31 @@ test("a refresh in another order keeps the open device and its entry", async ({ 
   await refreshSettings(page);
   await expect(page.locator(".list a").first()).toHaveAttribute("href", /bat2$/);
   await expect(page.locator('input[name="value"]')).toHaveValue("67");
+  app.check();
+});
+
+test("a table shows a computed value shortened and saves what was typed", async ({ page }) => {
+  const app = await ingress(page);
+  const curve = "devices/inverters/inv1/profile_adjustment/dc_to_ac_efficiency_curve";
+  const { writes } = await keepSettings(page, ({ devices }) => {
+    devices.inverters.inv1.profile_adjustment = {
+      ...devices.inverters.inv1.profile_adjustment,
+      dc_to_ac_efficiency_curve: [
+        [0.1, 0.9212345],
+        [1, 0.95],
+      ],
+    };
+  });
+  await page.goto(base);
+  await visit(page, curve, "inverter");
+  const fields = row(page, curve).locator('[data-slot="number-input-control"]');
+  await expect(fields.nth(1)).toHaveValue("92.123");
+  await fields.nth(3).fill("95.1234");
+  await fields.nth(3).press("Backspace");
+  await fields.nth(3).press("Tab");
+  await saveButton(page).click();
+  await expect(isSaved(page)).toBeVisible();
+  expect(writes[0]).toBe(curve + " [[0.1,0.9212345],[1,0.95123]]");
   app.check();
 });
 

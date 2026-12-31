@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import { HugeiconsIcon } from "@hugeicons/vue";
 import { RefreshCwIcon, RotateCcwIcon } from "@hugeicons/core-free-icons";
@@ -6,7 +7,7 @@ import type { Model, ModelAction } from "@/api";
 import ConfirmDialog from "@/components/ConfirmDialog.vue";
 import { Message } from "@/components/ui/message";
 
-defineProps<{
+const props = defineProps<{
   model: Model;
   name: string;
   disabled: boolean;
@@ -16,6 +17,8 @@ defineProps<{
 defineEmits<{ confirm: [action: ModelAction] }>();
 
 const { t } = useI18n();
+/** The training itself runs on in the background. */
+const started = computed(() => props.completed === "retrain" && props.model.state === "training");
 </script>
 <template>
   <header class="line">
@@ -49,11 +52,15 @@ const { t } = useI18n();
       </ConfirmDialog>
     </div>
   </header>
-  <Message v-if="pending || completed" role="status" :tone="pending ? 'info' : 'success'">
+  <Message
+    v-if="pending || completed"
+    role="status"
+    :tone="pending || started ? 'info' : 'success'"
+  >
     {{
       pending
         ? t("models." + pending + ".pending")
-        : completed === "retrain" && model.state === "training"
+        : started
           ? t("models.retrain.started")
           : t("models." + completed + ".done")
     }}

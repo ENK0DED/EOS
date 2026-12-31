@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { HugeiconsIcon } from "@hugeicons/vue";
-import { Download04Icon, Upload04Icon } from "@hugeicons/core-free-icons";
+import { Download04Icon, Upload04Icon, LoaderCircleIcon } from "@hugeicons/core-free-icons";
 import { computed, ref, shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { Select } from "@ui-sdk/vue/select";
@@ -196,7 +196,14 @@ async function download() {
         </template>
       </fieldset>
     </form>
-    <Message v-if="status" role="status" class="mt-3" :tone="failed ? 'error' : 'success'">
+    <Message
+      v-if="status"
+      role="status"
+      class="mt-3"
+      :tone="failed ? 'error' : working ? 'info' : 'success'"
+      :busy="working"
+      :icon="working ? LoaderCircleIcon : undefined"
+    >
       {{ status }}
     </Message>
   </details>
