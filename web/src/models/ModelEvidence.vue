@@ -200,6 +200,9 @@ progress::-moz-progress-bar {
     grid-column: 1/-1;
   }
 }
+.details .num {
+  white-space: nowrap;
+}
 @media (width < 600px) {
   .details {
     grid-template-columns: minmax(0, 1fr);
@@ -207,8 +210,9 @@ progress::-moz-progress-bar {
   .details .data-table :is(th, td, caption) {
     padding-inline: 4px;
   }
-}
-.details .num {
-  white-space: nowrap;
+  /* With large text the unit goes below its number. */
+  .details .num {
+    white-space: normal;
+  }
 }
 </style>

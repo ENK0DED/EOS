@@ -365,6 +365,13 @@ test("a failed run retains the plan, blocks duplicates and can be retried", asyn
   expect(await form.evaluate((box) => box.clientHeight)).toBeGreaterThanOrEqual(200);
   await start.scrollIntoViewIfNeeded();
   await expect(start).toBeInViewport();
+  // The dialog ends with its buttons.
+  const below = await page.getByRole("dialog").evaluate((box) => {
+    const footer = box.querySelector('[data-slot="dialog-footer"]')!;
+    box.scrollTop = box.scrollHeight;
+    return box.getBoundingClientRect().bottom - footer.getBoundingClientRect().bottom;
+  });
+  expect(Math.abs(below)).toBeLessThanOrEqual(2);
   const report = new RegExp(`#/system\\?report=${failedRun}$`);
   await expect(
     page.getByRole("dialog").getByRole("link", { name: "Open the report" }),

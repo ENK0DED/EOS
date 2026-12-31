@@ -351,6 +351,16 @@ watch(
     text-align: end;
   }
 }
+/* Large text on a phone leaves no room for both beside each other. */
+.switch-row {
+  container-type: inline-size;
+}
+@container (width < 15rem) {
+  .switch-row > .name,
+  .switch-row > .answer {
+    grid-column: 1 / -1;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .chevron {
     transition: none;

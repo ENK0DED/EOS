@@ -63,6 +63,11 @@
   min-width: 150px;
   white-space: pre-line;
 }
+/* It stays in view, so a long text must not cover the page. */
+.notice.sticky span {
+  max-height: 25dvh;
+  overflow-y: auto;
+}
 .notice svg {
   width: 20px;
   flex: none;
