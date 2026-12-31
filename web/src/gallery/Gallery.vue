@@ -2,6 +2,9 @@
 /** Every component in every variant, and every element that is no component yet. */
 import { nextTick, onMounted, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
+import { ArrowDown01Icon } from "@hugeicons/core-free-icons";
+import { HugeiconsIcon } from "@hugeicons/vue";
+import { Button } from "@/components/ui/button";
 import uses from "virtual:uses";
 import ControlSamples from "./ControlSamples.vue";
 import DeviceSamples from "./DeviceSamples.vue";
@@ -65,20 +68,20 @@ onMounted(async () => {
         Every sample is the real component with a made-up home. Nothing here reads or changes your
         household.
       </p>
-      <nav aria-label="Gallery" class="flex flex-wrap gap-x-4 gap-y-1 text-sm">
-        <button
+      <nav aria-label="Gallery" class="flex flex-wrap gap-1">
+        <Button
           v-for="{ id, title } in [
             ...parts,
             { id: 'nested', title: 'Inside other samples' },
             { id: 'oneoffs', title: 'Not componentized' },
           ]"
           :key="id"
-          type="button"
-          class="text-primary hover:underline"
+          variant="text"
+          size="sm"
           @click="show(id)"
         >
-          {{ title }}
-        </button>
+          <HugeiconsIcon :icon="ArrowDown01Icon" :stroke-width="2" aria-hidden="true" />{{ title }}
+        </Button>
       </nav>
     </header>
     <section

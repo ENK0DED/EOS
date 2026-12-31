@@ -41,22 +41,21 @@ const emit = defineEmits<{ choose: [values: readonly string[]] }>();
 .toggle {
   min-width: 42px;
   min-height: 40px;
-  padding-inline: 10px;
-  border: 1px solid var(--outline);
-  border-radius: 8px;
-  background: var(--surface);
-  color: var(--on-surface);
+  padding-inline: 12px;
+  border-radius: 24px;
+  background: var(--secondary-container);
+  color: var(--on-secondary-container);
   font-size: 0.875rem;
+  font-weight: 500;
 }
 .toggle:hover:enabled {
-  background: color-mix(in srgb, var(--primary) 10%, var(--surface));
+  background: color-mix(in srgb, var(--on-secondary-container) 8%, var(--secondary-container));
 }
 .toggle:active:enabled {
-  background: color-mix(in srgb, var(--primary) 18%, var(--surface));
+  background: color-mix(in srgb, var(--on-secondary-container) 16%, var(--secondary-container));
 }
 .toggle[aria-pressed="true"],
 .toggle[aria-pressed="true"]:is(:hover, :active) {
-  border-color: var(--primary);
   background: var(--primary);
   color: var(--on-primary);
 }

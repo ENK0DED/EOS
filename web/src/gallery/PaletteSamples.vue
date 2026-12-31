@@ -63,6 +63,12 @@ const modes = ["mode-charge", "mode-discharge", "mode-auto", "mode-run", "mode-o
         >
           <b>inverse-surface</b><br />Results at the bottom edge, names of icons
         </p>
+        <p
+          class="tone rounded-xl text-sm"
+          :style="{ '--tone': 'var(--inverse-primary)', '--text': 'var(--on-primary-container)' }"
+        >
+          <b>inverse-primary</b><br />An action on inverse-surface
+        </p>
       </div>
     </div>
   </div>

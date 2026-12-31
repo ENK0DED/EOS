@@ -84,12 +84,7 @@ const change = (next: string | string[] | null) =>
       <span v-if="item.code" class="id">{{ item.code }}</span>
     </ListboxItem>
   </Listbox>
-  <Button
-    v-if="left > 0"
-    variant="text"
-    size="wrap"
-    class="justify-self-start"
-    @click="limit += more"
+  <Button v-if="left > 0" variant="text" size="sm" class="justify-self-start" @click="limit += more"
     ><HugeiconsIcon :icon="UnfoldMoreIcon" :stroke-width="2" aria-hidden="true" />{{
       t("settings.picker.more", { n: Math.min(left, more) })
     }}</Button

@@ -358,7 +358,7 @@ async function submit() {
         v-if="errorReport && tracking && !running"
         as-child
         variant="text"
-        size="wrap"
+        size="sm"
         class="justify-self-start"
         ><RouterLink :to="{ name: 'system', query: { report: errorReport } }" @click="open = false"
           ><HugeiconsIcon :icon="File01Icon" :stroke-width="2" aria-hidden="true" />{{

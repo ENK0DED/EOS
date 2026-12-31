@@ -244,7 +244,7 @@ watchEffect(() => {
         ><DialogDescription>{{ t("ui.credit") }}</DialogDescription></DialogHeader
       >
       <p v-if="health?.version" class="muted">{{ t("ui.version") }} {{ health.version }}</p>
-      <Button as-child variant="text" size="wrap" class="justify-self-start"
+      <Button as-child variant="text" size="sm" class="justify-self-start"
         ><RouterLink to="/gallery"
           ><HugeiconsIcon :icon="PaintBoardIcon" :stroke-width="2" aria-hidden="true" />{{
             t("ui.gallery")

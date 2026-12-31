@@ -538,7 +538,8 @@ pre {
   border-radius: 8px;
   padding: 12px;
 }
-@media (width < 1200px) {
+/* Also with large letters, which need more room. */
+@media (width < 1200px), (width < 75em) {
   form {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

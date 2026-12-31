@@ -10,6 +10,7 @@ const text = defineModel<string>({ required: true });
 <template>
   <div class="control">
     <HugeiconsIcon :icon="Search01Icon" :stroke-width="2" aria-hidden="true" />
-    <Input v-model="text" v-bind="$attrs" class="bare" type="search" placeholder=" " />
+    <!-- An empty label needs a placeholder to know that the field is empty. A hint replaces it. -->
+    <Input v-model="text" placeholder=" " v-bind="$attrs" class="bare" type="search" />
   </div>
 </template>

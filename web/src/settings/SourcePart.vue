@@ -109,8 +109,7 @@ const common = computed(() =>
         <p>{{ t("settings.source.fees.twice", { name: labelOf(["elecfee"]) }) }}</p>
         <Button
           variant="secondary"
-          size="wrap"
-          class="max-w-full"
+          size="sm"
           :disabled="disabled"
           @click="apply(withoutDoubleFees(draft))"
           ><HugeiconsIcon :icon="Delete02Icon" :stroke-width="2" aria-hidden="true" />{{

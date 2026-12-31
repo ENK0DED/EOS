@@ -360,7 +360,7 @@ test("a failed run retains the plan, blocks duplicates and can be retried", asyn
   hold.resolve();
   await expect(page.getByRole("dialog").getByText(/Missing or invalid PV/)).toBeInViewport();
   // Large text leaves room for the form, and the whole dialog scrolls to the buttons.
-  await page.addStyleTag({ content: "html { font-size: 24px }" });
+  await page.addStyleTag({ content: "html { font-size: 24px !important }" });
   const form = page.locator('[data-slot="dialog-body"]');
   expect(await form.evaluate((box) => box.clientHeight)).toBeGreaterThanOrEqual(200);
   await start.scrollIntoViewIfNeeded();
@@ -1917,6 +1917,15 @@ test("the number of panels gives the power of a roof side until somebody replace
   await roof.getByRole("radio", { name: "Number of panels" }).click();
   await enter(roof.getByLabel("How many panels?"), "12");
   const watts = roof.getByLabel(/^Power of one panel/);
+  // The label lies in the field.
+  const inField = await roof
+    .locator("label", { hasText: "Power of one panel" })
+    .evaluate((label) => {
+      const field = label.parentElement!.querySelector(".control")!.getBoundingClientRect();
+      const { top, bottom } = label.getBoundingClientRect();
+      return top >= field.top && bottom <= field.bottom;
+    });
+  expect(inField).toBe(true);
   await enter(watts, "2001");
   await expect(watts).toHaveValue("2001");
   await expect(roof.getByText("At most 2000.")).toBeVisible();

@@ -83,7 +83,7 @@ watch(
       <div class="fold">
         <CollapsibleTrigger
           ><template #render="{ props: trigger }"
-            ><Button variant="text" size="wrap" v-bind="trigger"
+            ><Button variant="text" size="sm" v-bind="trigger"
               ><HugeiconsIcon
                 :icon="ArrowDown01Icon"
                 :stroke-width="2"

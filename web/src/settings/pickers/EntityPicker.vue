@@ -167,7 +167,7 @@ const drop = (index: number) =>
       </p>
       <p v-if="others > 0" class="hint flex flex-wrap items-baseline gap-x-1">
         <template v-if="!all">{{ t("settings.picker.others", { n: others }) }} </template>
-        <Button variant="text" size="wrap" @click="all = !all"
+        <Button variant="text" size="sm" @click="all = !all"
           ><HugeiconsIcon :icon="FilterHorizontalIcon" :stroke-width="2" aria-hidden="true" />{{
             t(all ? "settings.picker.onlyFitting" : "settings.picker.showAll")
           }}</Button

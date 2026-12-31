@@ -50,7 +50,6 @@ const buttonVariants = names<NonNullable<ButtonVariants["variant"]>>({
 const buttonSizes = names<NonNullable<ButtonVariants["size"]>>({
   default: true,
   sm: true,
-  wrap: true,
   "icon-sm": true,
   icon: true,
 });
@@ -317,7 +316,7 @@ const selected = shallowRef("a");
       <Collapsible>
         <CollapsibleTrigger
           ><template #render="{ props: trigger }"
-            ><Button variant="text" size="wrap" v-bind="trigger"
+            ><Button variant="text" size="sm" v-bind="trigger"
               ><HugeiconsIcon :icon="Settings01Icon" :stroke-width="2" aria-hidden="true" />More
               settings</Button
             ></template

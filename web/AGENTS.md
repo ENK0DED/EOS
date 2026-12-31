@@ -11,7 +11,7 @@ Before using UI SDK, follow the ui-sdk skill shipped in node_modules/@ui-sdk/cor
 - A card is `.panel`: a line of `outline-variant` around it, 16px of padding and no shadow. Only what lies above the page has a shadow.
 - Change the layout only at a width of 600, 840 or 1200px (`sm:`, `md:`, `lg:`, `@media (width < 600px)`). `Flow.vue` has one more for narrow phones.
 - Gaps, margins and paddings are multiples of 4px.
-- Buttons and links that stand alone are at least 44px high for fingers (`pointer: coarse`). For the mouse a button is 40px, or 32px with `size="sm"` inside a row, or with `size="wrap"` where its text can need two lines. A field is 56px high.
+- Buttons and links that stand alone are at least 44px high for fingers (`pointer: coarse`). For the mouse a button is 40px, or 32px with `size="sm"` inside a row. A field is 56px high.
 - Every button has an icon before its text. A unit test checks it.
 - A `FieldLabel` directly before its control in a `Field` lies inside the control. While the field is empty it fills the line, so give a text field a `placeholder`, at least `" "`. In the settings the name of the row is the label.
 - The header is as high as the bar of Home Assistant beside it, 56px with its line, on wide windows.

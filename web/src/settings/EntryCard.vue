@@ -194,15 +194,14 @@ function remove() {
           v-for="inverter in freeInverters(draft)"
           :key="inverter"
           variant="secondary"
-          class="max-w-full"
-          size="wrap"
+          size="sm"
           :disabled="disabled"
           @click="connect(inverter)"
           ><HugeiconsIcon :icon="Link04Icon" :stroke-width="2" aria-hidden="true" />{{
             t("settings.source.entry.connect", { name: nameOf([...inverters, inverter]) })
           }}</Button
         >
-        <Button variant="secondary" size="wrap" :disabled="disabled" @click="createInverter"
+        <Button variant="secondary" size="sm" :disabled="disabled" @click="createInverter"
           ><HugeiconsIcon :icon="Add01Icon" :stroke-width="2" aria-hidden="true" />{{
             t("settings.source.entry.newInverter")
           }}</Button

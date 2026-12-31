@@ -90,21 +90,20 @@ const choose = (next: string | null) => {
   width: 48px;
   height: 48px;
   place-self: center;
-  border: 1px solid var(--outline);
   border-radius: 50%;
+  background: var(--secondary-container);
   font-size: 1rem;
   font-weight: 600;
-  color: var(--on-surface);
+  color: var(--on-secondary-container);
   cursor: pointer;
 }
 .dial :deep([role="radio"]:not([data-disabled]):hover) {
-  background: color-mix(in srgb, var(--primary) 12%, transparent);
+  background: color-mix(in srgb, var(--on-secondary-container) 8%, var(--secondary-container));
 }
 .dial :deep([role="radio"]:not([data-disabled]):active) {
-  background: color-mix(in srgb, var(--primary) 22%, transparent);
+  background: color-mix(in srgb, var(--on-secondary-container) 16%, var(--secondary-container));
 }
 .dial :deep([role="radio"][data-checked]:is(*, :hover, :active)) {
-  border-color: var(--primary);
   background: var(--primary);
   color: var(--on-primary);
 }

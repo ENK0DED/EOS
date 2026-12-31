@@ -49,6 +49,7 @@ test("the keyboard stays with a new device, and a link finds the setting of anot
 
   // Two batteries have the same settings, so the list finds and names each by its device.
   await page.goto(`${base}#/settings/advanced`);
+  await expect(page.getByRole("searchbox")).toHaveAttribute("placeholder", /^For example/);
   await page.getByRole("searchbox").fill("battery 2 usable");
   const size = page.getByRole("button", { name: /^Usable battery size/ });
   await expect(size).toHaveCount(1);

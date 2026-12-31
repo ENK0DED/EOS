@@ -4,7 +4,7 @@ import { cva } from "class-variance-authority";
 // The common button of Material: a pill with a light layer of its text color under the mouse,
 // on focus and while pressed.
 export const buttonVariants = cva(
-  "group/button inline-flex shrink-0 items-center justify-center rounded-full text-sm font-medium whitespace-nowrap transition-colors outline-none select-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:text-on-surface/38 aria-disabled:pointer-events-none aria-disabled:text-on-surface/38 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*=size-])]:size-5 pointer-coarse:min-h-11 pointer-coarse:min-w-11",
+  "group/button inline-flex shrink-0 items-center justify-center rounded-3xl text-sm font-medium transition-colors outline-none select-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:text-on-surface/38 aria-disabled:pointer-events-none aria-disabled:text-on-surface/38 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*=size-])]:size-5 pointer-coarse:min-h-11 pointer-coarse:min-w-11",
   {
     variants: {
       variant: {
@@ -19,11 +19,10 @@ export const buttonVariants = cva(
         text: "text-primary hover:bg-primary/8 active:bg-primary/16 aria-expanded:bg-primary/8",
       },
       // 40px beside fields and for actions of their own, 32px inside a line. The heights are the
-      // least, so that larger text fits.
+      // least: larger or longer text takes two lines before it runs out of its box.
       size: {
-        default: "min-h-10 gap-2 px-4 py-1",
-        sm: "min-h-8 gap-1 px-3 py-0.5",
-        wrap: "min-h-8 gap-1 rounded-2xl px-3 py-1 text-start whitespace-normal",
+        default: "min-h-10 max-w-full gap-2 px-4 py-1 text-start",
+        sm: "min-h-8 max-w-full gap-1 px-3 py-0.5 text-start",
         icon: "size-10",
         "icon-sm": "size-8",
       },

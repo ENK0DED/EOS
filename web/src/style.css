@@ -500,7 +500,7 @@ h2 {
 }
 @media (width < 1200px) {
   .header-inner {
-    gap: 12px;
+    gap: 8px;
   }
   .main-nav {
     gap: 0;
