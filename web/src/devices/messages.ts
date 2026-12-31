@@ -1,6 +1,6 @@
 /** English and German copy for devices, readings, planning and absences. */
 const en = {
-  title: "My devices",
+  title: "Devices",
   intro: "What the plan does with each device, and the values it plans with.",
   loading: "Loading devices…",
   none: "No devices are configured yet.",
@@ -22,7 +22,7 @@ const en = {
     presence_missing: "No presence readings for heating",
     presence_stale: "Outdated presence readings for heating",
     presence_insufficient_history: "Too little presence history for heating",
-    thermal_heat_plan_failed: "Heat plan could not be computed",
+    thermal_heat_plan_failed: "Heat plan couldn't be computed",
     thermal_protection_violated: "Room below its protection minimum",
     vehicle_target_unreachable: "Charging target not reached",
     vehicle_deadline_adjusted: "Charging deadline adjusted",
@@ -37,7 +37,7 @@ const en = {
   warningOther: "Planning note",
   warningText: {
     thermal_not_planned:
-      "The plan leaves this heating out, because a value is missing or does not fit. The technical detail names it.",
+      "The plan leaves this heating out, because a value is missing or doesn't fit. The technical detail names it.",
     prediction_update_failed:
       "The plan uses the forecasts from before, because updating them failed. The technical detail says why.",
     presence_missing:
@@ -47,27 +47,26 @@ const en = {
     presence_insufficient_history:
       "Too few days are recorded for a reliable pattern, or the readings have gaps.",
     thermal_heat_plan_failed:
-      "Wattwerk could not compute the heat plan completely and keeps the last valid one. Without one, the plan does not heat.",
+      "Wattwerk couldn't compute the heat plan completely and keeps the last valid one. Without one, the plan doesn't heat.",
     thermal_heat_plan_search:
       "Some attempts at the heat plan failed while Wattwerk looked for the best plan. The other results count.",
     thermal_protection_violated:
       "In the plan, the room falls below the temperature you set as its protection. Heating blocks stay in force.",
     vehicle_target_unreachable:
-      "The plan charges as much as possible, but does not reach the target in time.",
+      "The plan charges as much as possible, but doesn't reach the target in time.",
     vehicle_target_reached:
       "The plan charges as much as possible and reaches {reached} % in time, not {target} %.",
     vehicle_deadline_adjusted:
-      "The times of the charging target do not fit, so the plan uses others. Check the departure and the earliest start.",
+      "The times of the charging target don't fit, so the plan uses others. Check the departure and the earliest start.",
     battery_soc_missing:
       "The plan counts with 0 % until a new reading arrives. Check the sensor of the state of charge.",
     vehicle_soc_missing:
       "The plan counts with 0 % until a new reading arrives. Check the sensor of the state of charge.",
     appliance_not_planned:
-      "No run fits the allowed times. Check the time windows, the deadline and the minimum gap.",
+      "No run fits the allowed times. Check the time windows, the deadline, and the minimum gap.",
     appliance_cycles_reduced:
-      "Not every run fits the allowed times. Check the time windows, the deadline and the minimum gap.",
-    appliance_count_invalid:
-      "The reported count of finished runs cannot be used. Check its sensor.",
+      "Not every run fits the allowed times. Check the time windows, the deadline, and the minimum gap.",
+    appliance_count_invalid: "The reported count of finished runs can't be used. Check its sensor.",
     appliance_rule_strict:
       "With this many runs or appliances, the plan counts in a simpler way. It leaves out a run that an earlier one may have covered.",
     inverter_no_power:
@@ -97,7 +96,7 @@ const en = {
     reported: "Reported mode",
     transition: "Last transition",
     differs: "Reported mode differs from the plan",
-    unconfirmed: "The transition time cannot confirm the current mode.",
+    unconfirmed: "The transition time can't confirm the current mode.",
     measuredAt: "Measured at",
     socPlanned: "Planned state of charge",
     modePlanned: "Planned now",
@@ -159,13 +158,13 @@ const en = {
     end: "Back at",
     endHint: "Leave empty for “until revoked”.",
     label: "Note",
-    labelHint: "Optional, up to 80 characters.",
+    labelHint: "Optional.",
     add: "Report absence",
     revoke: "Revoke",
     revokeLabel: "Revoke absence from {time}",
     added: "Absence reported. It counts from the next run.",
     revoked: "Absence revoked.",
-    failed: "Could not load the absences.",
+    failed: "Couldn't load the absences.",
     invalid: "Enter a start, and an end after it.",
   },
   window: {
@@ -179,7 +178,7 @@ const en = {
   },
   plugged: {
     title: "Plug-in times",
-    hint: "Without plug-in times, the plan assumes the vehicle is connected the whole time. You can set a window for the next run. Wattwerk does not return previous plug-in times.",
+    hint: "Without plug-in times, the plan assumes the vehicle is connected the whole time. You can set a window for the next run. Wattwerk doesn't return previous plug-in times.",
     action: "Enter plug-in times",
   },
   settings: {
@@ -228,7 +227,7 @@ const en = {
   },
   reading: {
     title: "Enter a reading",
-    hint: "For values the server does not receive from an adapter. A reading counts from the next run.",
+    hint: "For values the server doesn't receive from an adapter. A reading counts from the next run.",
     none: "This device has no measurement to enter.",
     key: "Measurement",
     value: "Value",
@@ -242,7 +241,8 @@ const en = {
     noLatest: "No reading yet",
     problem: {
       value: "Enter a number.",
-      range: "The value is out of range.",
+      range: "Enter a value from {min} to {max}.",
+      least: "Enter {min} or more.",
       time: "Enter a valid time.",
       future: "The time lies in the future.",
     },
@@ -267,8 +267,8 @@ const en = {
     openFor: "Plan again with changes",
     title: "Plan now",
     description:
-      "The planner uses your settings and the latest readings. Switch on a value below only where it differs from what the server knows.",
-    stored: "Nothing switched on: the run uses the stored values.",
+      "The planner uses your settings and the latest readings. Tick a value below only where it differs from what the server knows.",
+    stored: "Nothing ticked: the run uses the stored values.",
     removed: "Settings changed. Review the run. Overrides were removed for {names}.",
     absenceChanged: "The time zone or available zones changed. Review the absence before starting.",
     overrides: "{count} value for this run | {count} values for this run",
@@ -278,11 +278,11 @@ const en = {
     socFor: "State of charge of {name}",
     socRange: "Limits {min}–{max} %",
     pluggedTitle: "Plug-in time",
-    pluggedHint: "When the vehicle is connected. Outside this time the plan does not charge it.",
+    pluggedHint: "When the vehicle is connected. Outside this time the plan doesn't charge it.",
     pluggedFor: "Plug-in time of {name}",
     blockTitle: "Heating block",
     blockHint:
-      "A period in which the heat source must not run, such as a block of the grid operator.",
+      "A period in which the heat source isn't allowed to run, such as a block of the grid operator.",
     blockFor: "Block of {name}",
     from: "From",
     until: "Until",
@@ -337,7 +337,7 @@ const en = {
 type Shape<T> = { [K in keyof T]: T[K] extends string ? string : Shape<T[K]> };
 
 const de: Shape<typeof en> = {
-  title: "Meine Geräte",
+  title: "Geräte",
   intro: "Was der Plan mit jedem Gerät tut, und mit welchen Werten er plant.",
   loading: "Geräte werden geladen…",
   none: "Noch keine Geräte eingerichtet.",
@@ -496,7 +496,7 @@ const de: Shape<typeof en> = {
     end: "Zurück um",
     endHint: "Leer lassen für „bis auf Widerruf“.",
     label: "Notiz",
-    labelHint: "Optional, bis zu 80 Zeichen.",
+    labelHint: "Optional.",
     add: "Abwesenheit melden",
     revoke: "Widerrufen",
     revokeLabel: "Abwesenheit ab {time} widerrufen",
@@ -580,7 +580,8 @@ const de: Shape<typeof en> = {
     noLatest: "Noch kein Messwert",
     problem: {
       value: "Gib eine Zahl ein.",
-      range: "Der Wert liegt außerhalb des Bereichs.",
+      range: "Gib einen Wert von {min} bis {max} ein.",
+      least: "Gib mindestens {min} ein.",
       time: "Gib eine gültige Zeit ein.",
       future: "Die Zeit liegt in der Zukunft.",
     },
@@ -605,8 +606,8 @@ const de: Shape<typeof en> = {
     openFor: "Mit Änderungen neu planen",
     title: "Jetzt planen",
     description:
-      "Die Planung nutzt deine Einstellungen und die letzten Messwerte. Schalte unten nur Werte ein, die von dem abweichen, was der Server kennt.",
-    stored: "Nichts eingeschaltet: Die Planung nutzt die gespeicherten Werte.",
+      "Die Planung nutzt deine Einstellungen und die letzten Messwerte. Kreuze unten nur Werte an, die von dem abweichen, was der Server kennt.",
+    stored: "Nichts angekreuzt: Die Planung nutzt die gespeicherten Werte.",
     removed: "Einstellungen geändert. Prüfe die Planung. Vorgaben für {names} wurden entfernt.",
     absenceChanged: "Zeitzone oder verfügbare Zonen geändert. Prüfe die Abwesenheit vor dem Start.",
     overrides: "{count} Wert für diese Planung | {count} Werte für diese Planung",

@@ -18,6 +18,8 @@ import {
   type Series,
   type Status,
 } from "@/api";
+import { toast } from "@/components/ui/toast";
+import { keepFocus } from "./focus";
 import { nameFromId } from "./domain/names";
 import { epoch } from "./domain/wire";
 import { createOperations } from "./operations";
@@ -240,6 +242,9 @@ export function createHome(t: (key: string) => string) {
   /** Keep edits, refreshes and other writes out until the work and its rereads are done. */
   async function hold<A>(action: string, work: () => Promise<A>): Promise<A | undefined> {
     if (busy.value || lifetime.signal.aborted) return;
+    const refocus = keepFocus();
+    // The result of the last action would look like that of this one.
+    toast.dismiss();
     busy.value = action;
     error.value = null;
     errorReport.value = null;
@@ -253,6 +258,7 @@ export function createHome(t: (key: string) => string) {
         errorReport.value = failure.reportId;
     } finally {
       busy.value = null;
+      refocus();
     }
   }
   const execute = <A>(effect: Effect.Effect<A, ApiError>, action: string) =>
@@ -283,6 +289,7 @@ export function createHome(t: (key: string) => string) {
     thermal.value = null;
     report.value = null;
     await refresh();
+    toast(t("ui.planReady"));
     return true;
   }
 

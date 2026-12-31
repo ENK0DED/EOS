@@ -64,7 +64,7 @@ const groups = computed(() => {
 </template>
 <style scoped>
 h5 {
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 600;
 }
 </style>

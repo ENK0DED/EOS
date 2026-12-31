@@ -5,7 +5,7 @@
   gap: 6px;
 }
 [data-slot="field-label"] {
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 600;
 }
 .control,
@@ -21,23 +21,39 @@
   background: var(--card);
   color: var(--foreground);
   font: inherit;
-  font-size: 16px;
+  font-size: 1rem;
 }
 .control:has(input:focus-visible),
 .control:focus-visible,
-[data-slot="input"]:focus-visible {
+[data-slot="input"]:focus-visible:not(.bare) {
   outline: 3px solid var(--ring);
   outline-offset: 2px;
 }
+/* The field inside a box that also holds a unit or an icon. The box has the look. */
+.control > .bare {
+  flex: 1;
+  min-width: 0;
+  min-height: 38px;
+  padding: 0;
+  border: 0;
+  background: none;
+  outline: none;
+}
+.control > .bare + span {
+  flex: none;
+  color: var(--quiet);
+  font-size: 0.875rem;
+}
 :is(.control, [data-slot="input"])[aria-invalid="true"],
+.control:has([aria-invalid="true"]),
 [data-slot="field"][data-invalid] .control {
   border-color: var(--danger);
 }
-@media (max-width: 520px) {
+@media (width < 600px) {
   .control,
   [data-slot="input"],
   .control input {
-    font-size: 16px;
+    font-size: 1rem;
   }
 }
 /* Every disclosure looks the same, like the folded settings: an arrow that turns, then the text. */
@@ -49,7 +65,7 @@ summary {
   cursor: pointer;
   list-style: none;
   color: var(--primary);
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 500;
   padding-block: 6px;
   overflow-wrap: anywhere;
@@ -86,25 +102,30 @@ summary:hover {
   width: 44px;
   height: 26px;
   border-radius: 12px;
-  background: var(--quiet);
+  border: 2px solid var(--control-edge);
+  background: var(--muted);
   transition: background 0.15s;
 }
 [data-slot="switch"][data-checked] {
+  border-color: var(--primary);
   background: var(--primary);
 }
 [data-slot="switch-thumb"] {
   position: absolute;
-  top: 3px;
-  left: 3px;
+  top: 1px;
+  left: 1px;
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  background: var(--card);
+  background: var(--control-edge);
+  scale: 0.8;
   box-shadow: 0 1px 3px #0003;
   transition: transform 0.15s;
 }
 [data-slot="switch-thumb"][data-checked] {
   transform: translateX(18px);
+  background: var(--card);
+  scale: 1;
 }
 [data-slot="checkbox"] {
   display: inline-grid;
@@ -145,13 +166,48 @@ label > [data-slot="radio"] > [data-slot="radio-indicator"] {
   border-radius: 50%;
   background: var(--primary);
 }
+/* A light layer of the main color, 40px around the mark, for the mouse. */
+label:hover > :is([data-slot="checkbox"], [data-slot="radio"]):not(:disabled, [data-disabled]),
+[data-slot="switch"]:hover:not(:disabled, [data-disabled]) [data-slot="switch-thumb"] {
+  box-shadow: 0 0 0 10px color-mix(in srgb, var(--primary) 12%, transparent);
+}
+label:active > :is([data-slot="checkbox"], [data-slot="radio"]):not(:disabled, [data-disabled]),
+[data-slot="switch"]:active:not(:disabled, [data-disabled]) [data-slot="switch-thumb"] {
+  box-shadow: 0 0 0 10px color-mix(in srgb, var(--primary) 22%, transparent);
+}
+/* An answer with its explanation, the whole of which can be pressed. */
+.choice-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+  min-height: 44px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  font-size: 1rem;
+  cursor: pointer;
+}
+.choice-card:has([data-checked]) {
+  border-color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 6%, var(--card));
+}
+.choice-card:hover:not(:has(:disabled, [data-disabled])) {
+  background: color-mix(in srgb, var(--primary) 10%, var(--card));
+}
+.choice-card:active:not(:has(:disabled, [data-disabled])) {
+  background: color-mix(in srgb, var(--primary) 18%, var(--card));
+}
+.choice-card:has(:disabled, [data-disabled]) {
+  cursor: not-allowed;
+}
 .choice {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 8px;
   min-width: 0;
-  font-size: 14px;
-  min-height: 32px;
+  font-size: 0.875rem;
+  min-height: 40px;
   overflow-wrap: anywhere;
 }
 /* Values stay readable while a request runs. */
@@ -177,6 +233,11 @@ label:has(> input[type="file"]:disabled),
 @media (pointer: coarse) {
   :is(.control, [data-slot="input"]) {
     min-width: 44px;
+  }
+  [data-slot="switch"]::after {
+    content: "";
+    position: absolute;
+    inset: -11px -4px;
   }
   :is(.control, [data-slot="input"], .choice, summary) {
     min-height: 44px;

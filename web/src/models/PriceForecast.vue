@@ -4,7 +4,7 @@ import { useI18n } from "vue-i18n";
 import { HugeiconsIcon } from "@hugeicons/vue";
 import { EuroIcon, Settings01Icon } from "@hugeicons/core-free-icons";
 import type { Models } from "@/api";
-import { Button } from "@/components/ui/button";
+import IconButton from "@/components/IconButton.vue";
 import { useProviders } from "@/settings/providernames";
 import { modelUnit } from "./messages";
 
@@ -27,11 +27,11 @@ const settings = computed(() => t("models.settings", { section: t("settings.sect
         </span>
         <h2 id="price-forecast">{{ t("models.price.title") }}</h2>
       </div>
-      <Button as-child variant="ghost" size="icon-lg">
-        <RouterLink to="/settings/prices" :aria-label="settings" :title="settings">
+      <IconButton as-child :label="settings">
+        <RouterLink to="/settings/prices">
           <HugeiconsIcon :icon="Settings01Icon" :stroke-width="2" aria-hidden="true" />
         </RouterLink>
-      </Button>
+      </IconButton>
     </header>
     <div class="grid gap-4 border-t pt-4 sm:grid-cols-2 sm:gap-8">
       <dl class="facts grid content-start gap-3">

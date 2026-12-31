@@ -46,9 +46,16 @@ const emit = defineEmits<{ choose: [values: readonly string[]] }>();
   border-radius: 8px;
   background: var(--card);
   color: var(--foreground);
-  font-size: 14px;
+  font-size: 0.875rem;
 }
-.toggle[aria-pressed="true"] {
+.toggle:hover:enabled {
+  background: color-mix(in srgb, var(--primary) 10%, var(--card));
+}
+.toggle:active:enabled {
+  background: color-mix(in srgb, var(--primary) 18%, var(--card));
+}
+.toggle[aria-pressed="true"],
+.toggle[aria-pressed="true"]:is(:hover, :active) {
   border-color: var(--primary);
   background: var(--primary);
   color: var(--primary-foreground);

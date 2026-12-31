@@ -5,7 +5,7 @@ import { HugeiconsIcon } from "@hugeicons/vue";
 import { Settings01Icon, SunCloud01Icon } from "@hugeicons/core-free-icons";
 import type { Models } from "@/api";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import IconButton from "@/components/IconButton.vue";
 import { useFormat } from "@/format";
 import { useProviders } from "@/settings/providernames";
 import ReasonText from "./ReasonText.vue";
@@ -42,14 +42,14 @@ const remaining = computed(() => {
           </Badge>
         </div>
       </div>
-      <Button as-child variant="ghost" size="icon-lg">
-        <RouterLink to="/settings/weather" :aria-label="settings" :title="settings">
+      <IconButton as-child :label="settings">
+        <RouterLink to="/settings/weather">
           <HugeiconsIcon :icon="Settings01Icon" :stroke-width="2" aria-hidden="true" />
         </RouterLink>
-      </Button>
+      </IconButton>
     </header>
     <ReasonText v-if="weather.reason" :text="weather.reason" :class="reasonClass(weather.state)" />
-    <dl class="facts grid gap-3 border-t pt-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+    <dl class="facts grid gap-3 border-t pt-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
       <div>
         <dt>{{ t("models.weather.active") }}</dt>
         <dd>{{ weather.active_provider ? nameOf(weather.active_provider) : "–" }}</dd>

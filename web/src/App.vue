@@ -13,15 +13,14 @@ import {
   ElectricPlugsIcon,
   BrainCircuitIcon,
   Settings01Icon,
-  ServerStack01Icon,
   LoaderCircleIcon,
   CloudOffIcon,
   AlertCircleIcon,
   Cancel01Icon,
-  FloppyDiskIcon,
 } from "@hugeicons/core-free-icons";
 import Brand from "./components/Brand.vue";
 import { Badge } from "./components/ui/badge";
+import IconButton from "@/components/IconButton.vue";
 import { Button } from "./components/ui/button";
 import {
   Dialog,
@@ -30,6 +29,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "./components/ui/dialog";
+import { ToastHost } from "./components/ui/toast";
 import { formats } from "./format";
 import { provideHome } from "./state";
 import { needsSetup } from "./settings/setup";
@@ -71,8 +71,12 @@ const navigation = {
   devices: ElectricPlugsIcon,
   models: BrainCircuitIcon,
   settings: Settings01Icon,
-  system: ServerStack01Icon,
 };
+/** The page of the navigation that the open one belongs to. */
+const page = computed(() => {
+  const name = String(route.name);
+  return name === "device" ? "devices" : name === "system" ? "settings" : name;
+});
 const setup = computed(() => !plan.value && config.value && needsSetup(config.value));
 watchEffect(() => {
   locale.value = language.value === "de" ? "de" : "en";
@@ -86,52 +90,41 @@ watchEffect(() => {
   <header class="app-header">
     <div class="wrap header-inner">
       <RouterLink to="/"><Brand /></RouterLink>
-      <nav class="main-nav" aria-label="Wattwerk">
+      <nav class="main-nav" :aria-label="t('ui.pages')">
         <RouterLink
           v-for="(icon, name) in navigation"
           :key="name"
           :to="{ name }"
-          :class="{
-            active: route.name === name || (name === 'devices' && route.name === 'device'),
-          }"
+          :aria-current="route.name === name ? 'page' : page === name ? 'true' : undefined"
+          :class="{ active: page === name }"
         >
-          <HugeiconsIcon :icon="icon" :stroke-width="2" aria-hidden="true" />{{ t("ui." + name)
-          }}<span v-if="name === 'settings' && saved === false" class="unsaved"
-            ><Badge variant="secondary"
-              ><HugeiconsIcon :icon="FloppyDiskIcon" :stroke-width="2" aria-hidden="true" /><span
-                class="word"
-                >{{ t("ui.dirty") }}</span
-              ></Badge
-            ></span
+          <span class="icon"
+            ><HugeiconsIcon
+              :icon="icon"
+              :stroke-width="page === name ? 2.75 : 2"
+              aria-hidden="true" /><i
+              v-if="name === 'settings' && saved === false"
+              class="unsaved"
+              aria-hidden="true"
+          /></span>
+          {{ t("ui." + name) }}
+          <span v-if="name === 'settings' && saved === false" class="word"
+            ><Badge variant="secondary">{{ t("ui.dirty") }}</Badge></span
           >
         </RouterLink>
       </nav>
       <div class="tools">
-        <Button
-          size="icon-lg"
-          variant="ghost"
-          :aria-label="t('ui.language')"
-          @click="language = locale === 'en' ? 'de' : 'en'"
-          >{{ locale === "en" ? "DE" : "EN" }}</Button
-        >
-        <Button
-          size="icon-lg"
-          variant="ghost"
-          :aria-label="t(dark ? 'ui.light' : 'ui.dark')"
+        <IconButton
+          :label="t(dark ? 'ui.light' : 'ui.dark')"
           @click="theme = dark ? 'light' : 'dark'"
           ><HugeiconsIcon
             :icon="dark ? Sun03Icon : Moon02Icon"
             :stroke-width="2"
             aria-hidden="true"
-            class="size-4.75"
-        /></Button>
-        <Button size="icon-lg" variant="ghost" :aria-label="t('ui.about')" @click="about = true"
-          ><HugeiconsIcon
-            :icon="InformationCircleIcon"
-            :stroke-width="2"
-            aria-hidden="true"
-            class="size-4.75"
-        /></Button>
+        /></IconButton>
+        <IconButton :label="t('ui.about')" @click="about = true"
+          ><HugeiconsIcon :icon="InformationCircleIcon" :stroke-width="2" aria-hidden="true"
+        /></IconButton>
       </div>
     </div>
   </header>
@@ -164,7 +157,7 @@ watchEffect(() => {
       >
       <Button
         v-if="recovery === 'completed' && !busy && !runtime?.running"
-        variant="ghost"
+        variant="text"
         @click="forgetRun"
         >{{ t("ui.close") }}</Button
       >
@@ -182,7 +175,7 @@ watchEffect(() => {
       >
       <Button variant="outline" :disabled="!!busy" @click="refresh()">{{ t("ui.retry") }}</Button>
     </div>
-    <div v-if="error" role="alert" class="notice warning">
+    <div v-if="error" role="alert" class="notice warning sticky top-2 z-10">
       <HugeiconsIcon :icon="AlertCircleIcon" :stroke-width="2" aria-hidden="true" /><span>{{
         error
       }}</span
@@ -190,11 +183,11 @@ watchEffect(() => {
         ><RouterLink :to="{ name: 'system', query: { report: errorReport } }">{{
           t("ui.openReport")
         }}</RouterLink></Button
-      ><Button variant="ghost" size="icon" :aria-label="t('ui.close')" @click="error = null"
+      ><IconButton :label="t('ui.close')" @click="error = null"
         ><HugeiconsIcon :icon="Cancel01Icon" :stroke-width="2" aria-hidden="true"
-      /></Button>
+      /></IconButton>
     </div>
-    <div v-if="busy" class="notice" role="status">
+    <div v-if="busy && !(busy === 'run' && pendingRun)" class="notice" role="status">
       <HugeiconsIcon
         :icon="LoaderCircleIcon"
         :stroke-width="2"
@@ -223,6 +216,7 @@ watchEffect(() => {
       <RouterView />
     </template>
   </main>
+  <ToastHost />
   <Dialog v-model:open="about">
     <DialogContent
       ><DialogHeader

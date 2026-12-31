@@ -79,12 +79,12 @@ function pick(id: string | null) {
           ></SourceCard
         >
         <div class="after">
-          <Button v-if="further.length && !more" variant="ghost" @click="more = true">{{
+          <Button v-if="further.length && !more" variant="text" @click="more = true">{{
             t("settings.source.more", { n: further.length })
           }}</Button>
           <Button
             v-if="optional && stored"
-            variant="ghost"
+            variant="text"
             :disabled="disabled"
             @click="pick(null)"
             >{{ t("settings.source.useNone") }}</Button

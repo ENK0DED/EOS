@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { Badge } from "@/components/ui/badge";
-import { computed, shallowRef, watch } from "vue";
+import { computed, onMounted, shallowRef, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useMediaQuery } from "@vueuse/core";
 import { HugeiconsIcon } from "@hugeicons/vue";
-import { AlertCircleIcon, ArrowDown01Icon } from "@hugeicons/core-free-icons";
+import { AlertCircleIcon, ArrowDown01Icon, Activity01Icon } from "@hugeicons/core-free-icons";
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "@ui-sdk/vue/collapsible";
 import { sectionGroups, type SectionId } from "./sections";
 
@@ -19,13 +19,24 @@ const { t } = useI18n();
 const current = computed(() =>
   sectionGroups.flatMap((group) => [...group.sections]).find(({ id }) => id === props.section),
 );
-const small = useMediaQuery("(max-width: 860px)");
+const small = useMediaQuery("(width < 840px)");
 /** On small screens the list opens only to choose another page. */
 const open = shallowRef(false);
+const box = useTemplateRef<HTMLElement>("box");
+/** Bring the open page into view inside the list, without moving the page itself. */
+function reveal() {
+  const link = box.value?.querySelector<HTMLElement>("a[aria-current]");
+  if (box.value && link) box.value.scrollTop = link.offsetTop - box.value.clientHeight / 2;
+}
 watch(
   () => props.section,
-  () => (open.value = false),
+  () => {
+    open.value = false;
+    reveal();
+  },
+  { flush: "post" },
 );
+onMounted(reveal);
 /** The marks of the pages that are not in view while the list is closed. */
 const elsewhere = computed(() => ({
   changes: Object.values(props.counts).reduce((sum, n) => sum + n, 0),
@@ -33,7 +44,7 @@ const elsewhere = computed(() => ({
 }));
 </script>
 <template>
-  <nav class="sections panel" :aria-label="t('settings.sections')">
+  <nav ref="box" class="sections panel" :aria-label="t('settings.sections')">
     <Collapsible :open="open || !small" @update:open="(next: boolean) => (open = next)">
       <CollapsibleTrigger
         class="section-link chooser"
@@ -85,6 +96,11 @@ const elsewhere = computed(() => ({
               /><span class="sr-only">{{ t("settings.setup.missing") }}</span>
             </template>
           </RouterLink>
+          <!-- No settings, but the state of the server that they belong to. -->
+          <RouterLink v-if="group.id === 'wattwerk'" :to="{ name: 'system' }" class="section-link">
+            <HugeiconsIcon :icon="Activity01Icon" :stroke-width="2" aria-hidden="true" />
+            <span class="name">{{ t("ui.system") }}</span>
+          </RouterLink>
         </div>
       </CollapsiblePanel>
     </Collapsible>
@@ -95,7 +111,7 @@ const elsewhere = computed(() => ({
   position: sticky;
   top: 16px;
   /* The last links must not lie behind the fixed save bar. */
-  max-height: calc(100dvh - 32px - var(--save-bar, 0px));
+  max-height: calc(100dvh - 190px - var(--save-bar));
   overflow-y: auto;
   padding: 14px 10px;
 }
@@ -115,22 +131,25 @@ const elsewhere = computed(() => ({
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 7px 12px;
+  padding: 8px 12px;
   border-radius: 8px;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 500;
   color: var(--foreground);
   text-decoration: none;
 }
 .section-link svg {
-  width: 17px;
-  height: 17px;
+  width: 20px;
+  height: 20px;
   flex: none;
   color: var(--quiet);
 }
-.section-link:hover,
-.section-link[aria-current] {
+.section-link:hover {
   background: var(--muted);
+}
+.section-link[aria-current] {
+  background: color-mix(in srgb, var(--primary) 12%, var(--card));
+  font-weight: 600;
 }
 .section-link[aria-current],
 .section-link[aria-current] svg:not(.missing) {
@@ -152,7 +171,7 @@ const elsewhere = computed(() => ({
     min-height: 44px;
   }
 }
-@media (max-width: 860px) {
+@media (width < 840px) {
   .sections {
     position: static;
     max-height: none;

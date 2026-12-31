@@ -88,7 +88,7 @@ test("Home Assistant ingress serves native forecasts, optimization and a dashboa
   try {
     await page.goto(base);
     await expect(page.getByRole("heading", { name: "Home overview" })).toBeVisible();
-    await page.getByRole("link", { name: "System", exact: true }).click();
+    await page.goto(base + "#/system");
     await expect(page.getByText("Active storage")).toBeVisible();
     await page.getByRole("link", { name: "Forecast", exact: true }).click();
     await page.getByRole("button", { name: "Refresh forecasts" }).click();

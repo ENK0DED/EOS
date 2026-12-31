@@ -9,6 +9,7 @@ import {
   PasswordInputControl,
   PasswordInputToggle,
 } from "@ui-sdk/vue/password-input";
+import IconButton from "@/components/IconButton.vue";
 import { Button } from "@/components/ui/button";
 import { useSetting } from "../context";
 import { isMasked } from "../secrets";
@@ -16,7 +17,9 @@ import type { Path } from "../schema";
 
 const props = defineProps<{ path: Path }>();
 const { t } = useI18n();
-const { node, value, base, changed, label, error, disabled, set } = useSetting(() => props.path);
+const { node, value, base, changed, label, error, disabled, set, id } = useSetting(
+  () => props.path,
+);
 const name = computed(() => props.path.at(-1) ?? "");
 const masked = computed(() => isMasked(name.value, base.value));
 /** The replacement that waits for Save, also after a visit to another page. */
@@ -41,21 +44,22 @@ const typed = computed(() =>
           autocomplete="off"
           :aria-label="label"
           :aria-invalid="error ? true : undefined"
+          :aria-describedby="`help-${id} error-${id}`"
           :placeholder="masked ? t('settings.secret.stored') : t('settings.secret.empty')"
         />
-        <PasswordInputToggle :aria-label="t('settings.secret.show')"
+        <PasswordInputToggle
           ><template #render="{ props: toggle, state }"
-            ><Button v-bind="toggle" size="icon-sm" variant="ghost"
+            ><IconButton v-bind="toggle" size="icon-sm" :label="t('settings.secret.show')"
               ><HugeiconsIcon
                 :icon="state.visible ? ViewOffSlashIcon : ViewIcon"
                 :stroke-width="2"
-                aria-hidden="true" /></Button></template
+                aria-hidden="true" /></IconButton></template
         ></PasswordInputToggle>
       </div>
     </PasswordInput>
     <Button
       v-if="masked && value !== null && value !== ''"
-      variant="ghost"
+      variant="text"
       size="sm"
       :disabled="disabled"
       @click="set(node.nullable ? null : '')"

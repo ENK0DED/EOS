@@ -104,9 +104,9 @@ const { width } = useElementSize(section);
   align-items: center;
   gap: 12px 24px;
   flex-wrap: wrap;
-  font-size: 14px;
+  font-size: 0.875rem;
   color: var(--quiet);
-  margin: 18px 0 42px;
+  margin: 20px 0 40px;
 }
 .legend span {
   display: flex;
@@ -140,9 +140,9 @@ const { width } = useElementSize(section);
 .table-wrap {
   border-top: 1px solid var(--border);
   padding-top: 16px;
-  margin-top: 18px;
+  margin-top: 20px;
 }
-@media (max-width: 600px) {
+@media (width < 600px) {
   .legend {
     gap: 6px 12px;
   }
@@ -157,7 +157,7 @@ const { width } = useElementSize(section);
     flex-wrap: wrap;
   }
   .large :deep([data-slot="segmented-control-item"]) {
-    font-size: 12px;
+    font-size: 0.75rem;
     padding-inline: 6px;
   }
 }

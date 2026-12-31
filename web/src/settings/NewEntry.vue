@@ -50,7 +50,8 @@ function create() {
           @value-change="(next: string) => (name = next)"
         />
         <p v-if="name.trim()" class="hint">
-          {{ t("settings.source.entry.idWill") }} <code>{{ id }}</code>
+          {{ t("settings.source.entry.idWill") }} <code>{{ id }}</code>.
+          {{ t("ui.tally", { n: name.length, limit: longestName }) }}
         </p>
         <p v-else class="hint">
           {{ t("settings.source.entry.nameHint", { n: longestName }) }}
@@ -60,9 +61,7 @@ function create() {
         <Button type="submit" :disabled="disabled || !name.trim()">{{
           t("settings.source.entry.create")
         }}</Button>
-        <Button variant="ghost" @click="show(false)">{{
-          t("settings.source.entry.cancel")
-        }}</Button>
+        <Button variant="text" @click="show(false)">{{ t("settings.source.entry.cancel") }}</Button>
       </div>
     </form>
   </div>
@@ -76,13 +75,21 @@ function create() {
   border: 1px solid var(--border);
   border-radius: 12px;
 }
+/* The panel around it is frame enough on a phone. */
+@media (width < 600px) {
+  .new {
+    padding: 16px 0 0;
+    border-width: 1px 0 0;
+    border-radius: 0;
+  }
+}
 .naming {
   display: grid;
   gap: 6px;
   max-width: 420px;
 }
 .title {
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 600;
 }
 .actions {
@@ -92,7 +99,7 @@ function create() {
 }
 code {
   font:
-    12px/1.5 ui-monospace,
+    0.75rem/1.5 ui-monospace,
     "SFMono-Regular",
     Menlo,
     monospace;

@@ -5,7 +5,7 @@ import { useI18n } from "vue-i18n";
 import { HugeiconsIcon } from "@hugeicons/vue";
 import { Delete02Icon } from "@hugeicons/core-free-icons";
 import { Switch, SwitchThumb } from "@ui-sdk/vue/switch";
-import { Button } from "@/components/ui/button";
+import IconButton from "@/components/IconButton.vue";
 import { entryAt } from "../catalog";
 import { useSetting, useSettings } from "../context";
 import { entryFor, kindOf, nodeAt, type Path } from "../schema";
@@ -15,7 +15,7 @@ import { controlFor } from "./index";
 const props = defineProps<{ path: Path }>();
 const { t } = useI18n();
 const { update } = useSettings();
-const { node, value, disabled, set } = useSetting(() => props.path);
+const { node, value, disabled, set, id } = useSetting(() => props.path);
 const entries = computed(() => (value.value ?? {}) as Readonly<Record<string, unknown>>);
 const names = computed(() => Object.keys(entries.value));
 const at = (name: string): Path => [...props.path, name];
@@ -47,12 +47,18 @@ function remove(name: string) {
   <ul v-else class="lines">
     <li v-for="name in names" :key="name">
       <div class="name">
-        <b>{{ nameOf(name) }}</b>
+        <component
+          :is="isSwitch ? 'label' : 'b'"
+          :for="isSwitch ? `${id}-${name}` : undefined"
+          class="font-semibold"
+          >{{ nameOf(name) }}</component
+        >
         <code>{{ name }}</code>
       </div>
       <div class="value">
         <Switch
           v-if="isSwitch"
+          :id="`${id}-${name}`"
           :checked="entries[name] === true"
           :disabled="disabled"
           :aria-label="nameOf(name)"
@@ -61,14 +67,14 @@ function remove(name: string) {
         /></Switch>
         <component :is="control(name)" v-else :path="at(name)" />
       </div>
-      <Button
+      <IconButton
         variant="ghost"
         size="icon"
         :disabled="disabled"
-        :aria-label="t('settings.control.remove', { name: nameOf(name) })"
+        :label="t('settings.control.remove', { name: nameOf(name) })"
         @click="remove(name)"
         ><HugeiconsIcon :icon="Delete02Icon" :stroke-width="2" aria-hidden="true"
-      /></Button>
+      /></IconButton>
     </li>
   </ul>
   <SettingsEntryForm :entries="names" :disabled="disabled" @add="add" />
@@ -86,14 +92,14 @@ function remove(name: string) {
 }
 .name {
   display: grid;
-  font-size: 16px;
+  font-size: 1rem;
   overflow-wrap: anywhere;
 }
 .name code {
   color: var(--quiet);
-  font-size: 14px;
+  font-size: 0.875rem;
 }
-@media (max-width: 640px) {
+@media (width < 600px) {
   .lines li {
     grid-template-columns: minmax(0, 1fr) auto;
   }

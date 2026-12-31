@@ -78,8 +78,13 @@ defineProps<{
   gap: 12px;
   padding: 8px 10px;
   border-radius: 8px;
-  font-size: 14px;
+  font-size: 0.875rem;
   cursor: default;
+}
+@media (pointer: coarse) {
+  .option {
+    min-height: 44px;
+  }
 }
 .option[data-highlighted] {
   background: var(--muted);

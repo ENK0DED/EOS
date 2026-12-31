@@ -37,6 +37,7 @@ function change(shown: number | null) {
     :whole="whole"
     :positive="positive"
     :invalid="Boolean(error)"
+    :described="`help-${id} error-${id}`"
     :disabled="disabled"
     @change="change"
   />

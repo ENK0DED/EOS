@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
+import { useStorage } from "@vueuse/core";
 import { Radio, RadioGroup, RadioIndicator } from "@ui-sdk/vue/radio";
+import { Field, FieldDescription, FieldLabel } from "@ui-sdk/vue/field";
 import { Select } from "@ui-sdk/vue/select";
 import CheckBox from "@/components/CheckBox.vue";
 import {
@@ -51,7 +53,13 @@ const props = defineProps<{
   sample?: boolean;
 }>();
 const emit = defineEmits<{ update: [path: Path, value: unknown] }>();
-const { t } = useI18n();
+const { t, locale } = useI18n();
+/** The same value as in App.vue, which puts it into effect. */
+const language = useStorage("wattwerk-language", locale.value);
+const languages = [
+  { value: "de", label: "Deutsch" },
+  { value: "en", label: "English" },
+];
 const { optionOf } = useCatalog();
 const { model } = useHome();
 const at = (key: string): Path => ["eosdash", "home", ...key.split("/")];
@@ -99,6 +107,11 @@ function editCar(index: number, change: Partial<Car>) {
 </script>
 <template>
   <div class="appearance">
+    <Field class="language">
+      <FieldLabel>{{ t("ui.language") }}</FieldLabel>
+      <Select v-model="language"><SelectOptions :options="languages" /></Select>
+      <FieldDescription>{{ t("settings.appearance.languageHint") }}</FieldDescription>
+    </Field>
     <div class="preview">
       <SolarHome v-bind="preview" :mode="mode" />
       <div class="grid min-w-0 content-center gap-3">
@@ -314,15 +327,18 @@ function editCar(index: number, change: Partial<Car>) {
 .appearance {
   display: grid;
   min-width: 0;
-  gap: 18px;
+  gap: 20px;
   container-type: inline-size;
+}
+.language {
+  max-width: 420px;
 }
 .preview,
 .pair {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: center;
-  gap: 18px;
+  gap: 20px;
 }
 .preview {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
@@ -337,7 +353,7 @@ function editCar(index: number, change: Partial<Car>) {
 }
 h3 {
   font-weight: 600;
-  font-size: 20px;
+  font-size: 1.25rem;
 }
 .modes {
   display: flex;
@@ -351,7 +367,7 @@ h3 {
   flex: 1;
   min-width: 0;
   border-radius: 8px;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 600;
   line-height: 1.2;
   padding: 8px 4px;
@@ -361,6 +377,9 @@ h3 {
   .modes :deep([role="radio"]) {
     min-height: 44px;
   }
+}
+.modes :deep([role="radio"]:hover:not([data-checked])) {
+  background: color-mix(in srgb, var(--primary) 10%, transparent);
 }
 .modes :deep([data-checked]) {
   background: var(--primary);
@@ -382,7 +401,7 @@ h3 {
   border: 1px solid var(--control-edge);
   border-radius: 12px;
   line-height: 1.28;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 500;
 }
 .styles :deep(.style-tile > svg) {
@@ -419,18 +438,18 @@ h3 {
   gap: 4px;
 }
 p.named {
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 600;
 }
 .field-row {
   min-width: 0;
   display: grid;
   gap: 6px;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 600;
 }
 section {
-  padding-top: 18px;
+  padding-top: 20px;
   border-top: 1px solid var(--border);
 }
 .switches,
@@ -442,15 +461,15 @@ section {
   gap: 14px;
 }
 .swatches {
-  gap: 9px;
+  gap: 8px;
 }
 .swatch,
 .thumb {
   border-radius: 50%;
   border: 1px solid var(--control-edge);
   background: var(--color-picker-color);
-  height: 26px;
-  width: 26px;
+  height: 32px;
+  width: 32px;
 }
 @media (pointer: coarse) {
   .swatches {
@@ -460,8 +479,11 @@ section {
     width: 44px;
     height: 44px;
   }
+  .hue {
+    height: 44px;
+  }
 }
-.swatch[data-selected] {
+.swatch[data-selected]:not(:focus-visible) {
   outline: 2px solid var(--primary);
   outline-offset: 2px;
 }
@@ -503,7 +525,7 @@ details {
   left: var(--color-slider-thumb-position);
   top: 50%;
 }
-@container (max-width:620px) {
+@container (width < 600px) {
   .preview,
   .pair {
     grid-template-columns: minmax(0, 1fr);
@@ -517,7 +539,7 @@ details {
     gap: 8px;
   }
   .styles :deep(.style-tile) {
-    font-size: 14px;
+    font-size: 0.875rem;
     overflow-wrap: anywhere;
   }
   .styles :deep(.tick) {

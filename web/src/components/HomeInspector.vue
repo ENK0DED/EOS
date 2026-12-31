@@ -15,6 +15,7 @@ import {
 import { useHome } from "@/state";
 import { useFormat } from "@/format";
 import type { RenderMode } from "@/domain/appearance";
+import IconButton from "@/components/IconButton.vue";
 import { Button } from "./ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "./ui/dialog";
 import EquipmentPin from "./house/EquipmentPin.vue";
@@ -34,7 +35,7 @@ const { num } = useFormat();
 const { model, offline } = useHome();
 const open = shallowRef(false);
 const labels = shallowRef(false);
-const trigger = useTemplateRef<InstanceType<typeof Button>>("trigger");
+const trigger = useTemplateRef<InstanceType<typeof IconButton>>("trigger");
 const scene = useTemplateRef("scene");
 const { width, height } = useElementSize(scene);
 const enlarged = useTemplateRef<InstanceType<typeof SolarHome>>("enlarged");
@@ -131,7 +132,7 @@ function show() {
 }
 function restore(event: Event) {
   event.preventDefault();
-  trigger.value?.$el.focus({ preventScroll: true });
+  trigger.value?.focus();
 }
 </script>
 
@@ -145,19 +146,18 @@ function restore(event: Event) {
       :paused="open"
     />
     <div class="absolute inset-0 flex justify-end">
-      <Button
+      <IconButton
         ref="trigger"
         class="mt-2 mr-2"
         variant="outline"
         size="icon-sm"
         aria-haspopup="dialog"
-        :aria-label="t('ui.inspectHome')"
-        :title="t('ui.inspectHome')"
+        :label="t('ui.inspectHome')"
         @click="show"
       >
         <span aria-hidden="true" class="absolute inset-0 cursor-zoom-in" />
         <HugeiconsIcon :icon="FullScreenIcon" :stroke-width="2" aria-hidden="true" />
-      </Button>
+      </IconButton>
     </div>
     <Dialog v-model:open="open">
       <DialogContent
@@ -198,41 +198,41 @@ function restore(event: Event) {
           </div>
         </div>
         <div class="flex flex-wrap justify-center gap-2">
-          <Button
+          <IconButton
             v-if="orbiting"
             variant="outline"
             size="icon"
-            :aria-label="t('ui.houseLeft')"
+            :label="t('ui.houseLeft')"
             @click="change(-0.09, 0)"
             ><HugeiconsIcon :icon="RotateLeft01Icon" :stroke-width="2" aria-hidden="true"
-          /></Button>
-          <Button
+          /></IconButton>
+          <IconButton
             variant="outline"
             size="icon"
-            :aria-label="t('ui.houseZoomOut')"
+            :label="t('ui.houseZoomOut')"
             :disabled="pose.zoom <= 1"
             @click="zoom(0.8)"
             ><HugeiconsIcon :icon="ZoomOutIcon" :stroke-width="2" aria-hidden="true"
-          /></Button>
-          <Button variant="outline" size="icon" :aria-label="t('ui.houseReset')" @click="reset"
+          /></IconButton>
+          <IconButton variant="outline" size="icon" :label="t('ui.houseReset')" @click="reset"
             ><HugeiconsIcon :icon="ArrowReloadHorizontalIcon" :stroke-width="2" aria-hidden="true"
-          /></Button>
-          <Button
+          /></IconButton>
+          <IconButton
             variant="outline"
             size="icon"
-            :aria-label="t('ui.houseZoomIn')"
+            :label="t('ui.houseZoomIn')"
             :disabled="pose.zoom >= 4"
             @click="zoom(1.25)"
             ><HugeiconsIcon :icon="ZoomInIcon" :stroke-width="2" aria-hidden="true"
-          /></Button>
-          <Button
+          /></IconButton>
+          <IconButton
             v-if="orbiting"
             variant="outline"
             size="icon"
-            :aria-label="t('ui.houseRight')"
+            :label="t('ui.houseRight')"
             @click="change(0.09, 0)"
             ><HugeiconsIcon :icon="RotateRight01Icon" :stroke-width="2" aria-hidden="true"
-          /></Button>
+          /></IconButton>
           <Button
             v-if="gear.length"
             :aria-pressed="labels"

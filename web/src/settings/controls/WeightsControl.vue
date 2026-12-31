@@ -59,7 +59,7 @@ function change(name: string, next: number | null) {
         <p class="hint">{{ t("settings.control.weights.unknown") }}</p>
       </div>
       <Button
-        variant="ghost"
+        variant="text"
         size="sm"
         :disabled="disabled"
         :aria-label="t('settings.control.remove', { name })"
@@ -81,16 +81,16 @@ function change(name: string, next: number | null) {
   grid-template-columns: minmax(0, 1fr) 130px;
   align-items: center;
   gap: 4px 16px;
-  font-size: 16px;
+  font-size: 1rem;
 }
 .problem {
   grid-column: 1 / -1;
 }
 code {
-  font-size: 14px;
+  font-size: 0.875rem;
   overflow-wrap: anywhere;
 }
-@media (max-width: 520px) {
+@media (width < 600px) {
   .weights li {
     grid-template-columns: minmax(0, 1fr) 96px;
   }

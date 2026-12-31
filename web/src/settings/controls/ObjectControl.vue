@@ -34,7 +34,7 @@ const start = () => {
     <SettingRows :rows="rows" />
     <Button
       v-if="node.nullable"
-      variant="ghost"
+      variant="text"
       size="wrap"
       class="justify-self-start"
       :disabled="disabled"

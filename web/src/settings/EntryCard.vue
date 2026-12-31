@@ -143,7 +143,7 @@ function remove() {
       <div class="actions">
         <Button
           v-if="naming"
-          variant="ghost"
+          variant="text"
           size="sm"
           :disabled="disabled"
           :aria-expanded="renaming"
@@ -154,7 +154,7 @@ function remove() {
           }}</Button
         >
         <Button
-          variant="ghost"
+          variant="text"
           size="sm"
           :disabled="disabled"
           :aria-label="t('settings.entry.remove', { name })"
@@ -176,7 +176,15 @@ function remove() {
         @value-change="setName"
         @blur="tidy"
       />
-      <p class="hint">{{ t("settings.source.entry.idWhy") }}</p>
+      <p class="hint">
+        {{ t("settings.source.entry.idWhy") }}
+        {{
+          t("ui.tally", {
+            n: (typeof typed === "string" ? typed : (storedName(draft, path) ?? "")).length,
+            limit: longestName,
+          })
+        }}
+      </p>
     </Field>
     <p v-if="error" class="problem" role="alert">{{ error }}</p>
     <div v-if="loose" class="callout loose">
@@ -232,6 +240,18 @@ function remove() {
   border: 1px solid var(--border);
   border-radius: 12px;
 }
+/* The panel around it is frame enough on a phone. */
+@media (width < 600px) {
+  .card {
+    padding: 16px 0 0;
+    border-width: 1px 0 0;
+    border-radius: 0;
+  }
+  /* The words of the buttons start at the same edge as the name. */
+  .head .actions {
+    margin-inline-start: -12px;
+  }
+}
 .head {
   display: flex;
   flex-wrap: wrap;
@@ -243,12 +263,12 @@ function remove() {
   min-width: 0;
 }
 h4 {
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 600;
   overflow-wrap: anywhere;
 }
 h5 {
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 600;
 }
 .named {
@@ -268,7 +288,7 @@ h5 {
   max-width: 420px;
 }
 .label {
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 600;
 }
 .loose {
@@ -281,7 +301,7 @@ h5 {
 }
 code {
   font:
-    12px/1.5 ui-monospace,
+    0.75rem/1.5 ui-monospace,
     "SFMono-Regular",
     Menlo,
     monospace;

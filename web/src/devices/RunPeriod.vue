@@ -2,7 +2,7 @@
 import { useI18n } from "vue-i18n";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@ui-sdk/vue/field";
 import { Input } from "@ui-sdk/vue/input";
-import { Switch, SwitchThumb } from "@ui-sdk/vue/switch";
+import CheckBox from "@/components/CheckBox.vue";
 import type { RunProblem } from "./run";
 defineProps<{ label: string; problem?: RunProblem; endHint?: string }>();
 const enabled = defineModel<boolean>("enabled", { required: true });
@@ -14,7 +14,7 @@ const { t } = useI18n();
 <template>
   <div class="override">
     <label class="choice">
-      <Switch v-model:checked="enabled" @checked-change="emit('clear')"><SwitchThumb /></Switch>
+      <CheckBox v-model:checked="enabled" @update:checked="emit('clear')" />
       {{ label }}
     </label>
     <template v-if="enabled">

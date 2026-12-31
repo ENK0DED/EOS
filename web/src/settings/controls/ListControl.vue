@@ -4,6 +4,7 @@ import { computed, defineAsyncComponent } from "vue";
 import { useI18n } from "vue-i18n";
 import { HugeiconsIcon } from "@hugeicons/vue";
 import { Add01Icon, Delete02Icon } from "@hugeicons/core-free-icons";
+import IconButton from "@/components/IconButton.vue";
 import { Button } from "@/components/ui/button";
 import { entryAt, useCatalog } from "../catalog";
 import { useSetting } from "../context";
@@ -50,7 +51,7 @@ const nameOf = (index: number) => {
       <div class="entry-head">
         <h4>{{ nameOf(index) }}</h4>
         <Button
-          variant="ghost"
+          variant="text"
           size="sm"
           :disabled="disabled"
           :aria-label="t('settings.entry.remove', { name: nameOf(index) })"
@@ -64,14 +65,14 @@ const nameOf = (index: number) => {
     </template>
     <template v-else>
       <component :is="control(index)" :path="at(index)" />
-      <Button
+      <IconButton
         variant="ghost"
         size="icon"
         :disabled="disabled"
-        :aria-label="t('settings.entry.remove', { name: nameOf(index) })"
+        :label="t('settings.entry.remove', { name: nameOf(index) })"
         @click="remove(index)"
         ><HugeiconsIcon :icon="Delete02Icon" :stroke-width="2" aria-hidden="true"
-      /></Button>
+      /></IconButton>
     </template>
   </div>
   <Button
@@ -102,7 +103,7 @@ const nameOf = (index: number) => {
   gap: 8px;
 }
 h4 {
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 600;
 }
 .item {

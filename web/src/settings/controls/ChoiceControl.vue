@@ -88,7 +88,7 @@ function toggle(item: string, on: boolean) {
 </script>
 <template>
   <div v-if="several" class="choices" role="group" :aria-label="label">
-    <label v-for="item in choices" :key="item.value" class="card">
+    <label v-for="item in choices" :key="item.value" class="choice-card">
       <CheckBox
         :checked="chosen.some((other) => String(other) === item.value)"
         :disabled="disabled"
@@ -124,36 +124,19 @@ function toggle(item: string, on: boolean) {
 <style scoped>
 .other {
   display: grid;
-  gap: 5px;
+  gap: 4px;
 }
 .choices {
   display: grid;
   gap: 8px;
   min-width: 0;
 }
-.card {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 12px;
-  align-items: start;
-  padding: 11px 14px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  cursor: pointer;
-}
-.card:has([data-checked]) {
-  border-color: var(--primary);
-  background: color-mix(in srgb, var(--primary) 6%, var(--card));
-}
-.card:has(:disabled, [data-disabled]) {
-  cursor: not-allowed;
-}
 .text {
   display: flex;
   flex-wrap: wrap;
   gap: 1px 8px;
   align-items: baseline;
-  font-size: 16px;
+  font-size: 1rem;
 }
 .text b {
   font-weight: 600;

@@ -85,7 +85,7 @@ const bandLimit = 8;
       </div>
       <Button
         v-if="room.bands.length > bandLimit"
-        variant="ghost"
+        variant="text"
         size="sm"
         :aria-expanded="expanded[room.zone] ? 'true' : 'false'"
         @click="expanded = { ...expanded, [room.zone]: !expanded[room.zone] }"
@@ -112,16 +112,16 @@ const bandLimit = 8;
 </template>
 <style scoped>
 .room + .room {
-  margin-top: 18px;
+  margin-top: 20px;
   padding-top: 14px;
   border-top: 1px solid var(--border);
 }
 .room h3 {
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 600;
 }
 .room-now {
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 600;
   margin: 6px 0 10px;
 }

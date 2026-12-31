@@ -6,7 +6,7 @@ import { useI18n } from "vue-i18n";
 import { HugeiconsIcon } from "@hugeicons/vue";
 import { LoaderCircleIcon } from "@hugeicons/core-free-icons";
 import CheckBox from "@/components/CheckBox.vue";
-import { Field, FieldError, FieldLabel } from "@ui-sdk/vue/field";
+import { Field, FieldDescription, FieldError, FieldLabel } from "@ui-sdk/vue/field";
 import { Input } from "@ui-sdk/vue/input";
 import RunCharge from "./RunCharge.vue";
 import RunPeriod from "./RunPeriod.vue";
@@ -17,6 +17,7 @@ import { useFormat } from "@/format";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -183,190 +184,188 @@ async function submit() {
 }
 </script>
 <template>
-  <Dialog
-    :open="open"
-    @update:open="
-      (next) => {
-        if (!running) open = next;
-      }
-    "
-  >
-    <DialogContent data-form class="sm:max-w-xl" :show-close-button="!running">
+  <Dialog :open="open" @update:open="(next) => (open = next)">
+    <DialogContent data-form class="sm:max-w-xl">
       <DialogHeader>
         <DialogTitle>{{ t("devices.run.title") }}</DialogTitle>
         <DialogDescription>{{ t("devices.run.description") }}</DialogDescription>
       </DialogHeader>
-      <form id="run-form" class="form" novalidate @submit.prevent="submit">
-        <fieldset :disabled="running" class="sections">
-          <div class="preview" aria-live="polite" aria-atomic="true">
-            <p class="hint">
-              {{
-                t(workload === null ? "devices.run.interval" : "devices.run.timing", {
-                  zone: timezone,
-                  count: targets.controlSlots,
-                  minutes: Math.round(targets.intervalSeconds / 60),
-                })
-              }}
-            </p>
-            <p v-if="workload === undefined">{{ t("devices.run.checking") }}</p>
-            <template v-else-if="workload">
-              <h3 id="run-workload">{{ t("devices.run.workload") }}</h3>
-              <dl aria-labelledby="run-workload" class="facts rows">
-                <div v-for="field in slotFields" :key="field">
-                  <dt>{{ t(`devices.run.${field}`) }}</dt>
-                  <dd>
-                    {{ workload[field] === null ? t("ui.unavailable") : num(workload[field], 0) }}
-                  </dd>
+      <DialogBody>
+        <form id="run-form" class="form" novalidate @submit.prevent="submit">
+          <fieldset :disabled="running" class="sections">
+            <div class="preview" aria-live="polite" aria-atomic="true">
+              <p class="hint">
+                {{
+                  t(workload === null ? "devices.run.interval" : "devices.run.timing", {
+                    zone: timezone,
+                    count: targets.controlSlots,
+                    minutes: Math.round(targets.intervalSeconds / 60),
+                  })
+                }}
+              </p>
+              <p v-if="workload === undefined">{{ t("devices.run.checking") }}</p>
+              <template v-else-if="workload">
+                <h3 id="run-workload">{{ t("devices.run.workload") }}</h3>
+                <dl aria-labelledby="run-workload" class="facts rows">
+                  <div v-for="field in slotFields" :key="field">
+                    <dt>{{ t(`devices.run.${field}`) }}</dt>
+                    <dd>
+                      {{ workload[field] === null ? t("ui.unavailable") : num(workload[field], 0) }}
+                    </dd>
+                  </div>
+                </dl>
+                <div v-if="workload.warnings.length" class="callout grid gap-1">
+                  <strong>{{ t("devices.run.warning") }}</strong>
+                  <WorkloadText
+                    v-for="warning in workload.warnings"
+                    :key="warning"
+                    :text="warning"
+                    :name-of="nameOf"
+                  />
                 </div>
-              </dl>
-              <div v-if="workload.warnings.length" class="callout grid gap-1">
-                <strong>{{ t("devices.run.warning") }}</strong>
-                <WorkloadText
-                  v-for="warning in workload.warnings"
-                  :key="warning"
-                  :text="warning"
-                  :name-of="nameOf"
-                />
-              </div>
-              <div
-                v-if="workload.errors.length"
-                id="run-settings-errors"
-                class="problem grid gap-1"
-              >
-                <strong>{{ t("devices.run.settingsErrors") }}</strong>
-                <WorkloadText
-                  v-for="message in workload.errors"
-                  :key="message"
-                  :text="message"
-                  :name-of="nameOf"
-                />
-              </div>
-            </template>
-          </div>
-
-          <div v-if="removed.length || absenceChanged" class="callout" role="alert">
-            <p v-if="removed.length">
-              {{ t("devices.run.removed", { names: removed.join(", ") }) }}
-            </p>
-            <p v-if="absenceChanged">{{ t("devices.run.absenceChanged") }}</p>
-          </div>
-          <section v-if="targets.batteries.length" aria-labelledby="run-soc">
-            <h3 id="run-soc">{{ t("devices.run.socTitle") }}</h3>
-            <p class="hint">{{ t("devices.run.socHint") }}</p>
-            <RunCharge
-              v-for="item in targets.batteries"
-              :key="item.id"
-              :item="item"
-              :name="nameOf(item.id)"
-              :enabled="form.soc[item.id]!.enabled"
-              :value="form.soc[item.id]!.value"
-              :problem="problemOf(`soc.${item.id}`)"
-              @update:enabled="enableCharge(item, $event)"
-              @update:value="enterCharge(item.id, $event)"
-            />
-          </section>
-
-          <section v-if="targets.vehicles.length" aria-labelledby="run-plugged">
-            <h3 id="run-plugged">{{ t("devices.run.pluggedTitle") }}</h3>
-            <p class="hint">{{ t("devices.run.pluggedHint") }}</p>
-            <RunPeriod
-              v-for="id in targets.vehicles"
-              :key="id"
-              :label="t('devices.run.pluggedFor', { name: nameOf(id) })"
-              v-model:enabled="form.plugged[id]!.enabled"
-              v-model:start="form.plugged[id]!.start"
-              v-model:end="form.plugged[id]!.end"
-              :problem="problemOf(`plugged.${id}`)"
-              @clear="clear(`plugged.${id}`)"
-            />
-          </section>
-
-          <section v-if="targets.heatSources.length" aria-labelledby="run-blocks">
-            <h3 id="run-blocks">{{ t("devices.run.blockTitle") }}</h3>
-            <p class="hint">{{ t("devices.run.blockHint") }}</p>
-            <RunPeriod
-              v-for="id in targets.heatSources"
-              :key="id"
-              :label="t('devices.run.blockFor', { name: nameOf(id) })"
-              v-model:enabled="form.blocks[id]!.enabled"
-              v-model:start="form.blocks[id]!.start"
-              v-model:end="form.blocks[id]!.end"
-              :problem="problemOf(`blocks.${id}`)"
-              @clear="clear(`blocks.${id}`)"
-            />
-          </section>
-
-          <section v-if="targets.zones.length" aria-labelledby="run-absence">
-            <h3 id="run-absence">{{ t("devices.run.absenceTitle") }}</h3>
-            <p class="hint">{{ t("devices.run.absenceHint") }}</p>
-            <RunPeriod
-              :label="t('devices.run.absenceTitle')"
-              :end-hint="t('devices.run.absenceEnd')"
-              v-model:enabled="form.absence.enabled"
-              v-model:start="form.absence.start"
-              v-model:end="form.absence.end"
-              :problem="problemOf('absence')"
-              @clear="clear('absence')"
-            >
-              <template #fields>
-                <Field :invalid="invalid('absence.label')">
-                  <FieldLabel>{{ t("devices.run.absenceLabel") }}</FieldLabel>
-                  <Input
-                    v-model="form.absence.label"
-                    maxlength="80"
-                    autocomplete="off"
-                    @value-change="clear('absence.label')"
+                <div
+                  v-if="workload.errors.length"
+                  id="run-settings-errors"
+                  class="problem grid gap-1"
+                >
+                  <strong>{{ t("devices.run.settingsErrors") }}</strong>
+                  <WorkloadText
+                    v-for="message in workload.errors"
+                    :key="message"
+                    :text="message"
+                    :name-of="nameOf"
                   />
-                  <FieldError v-if="problemOf('absence.label')">{{
-                    t("devices.run.problem.label")
-                  }}</FieldError>
-                </Field>
+                </div>
               </template>
-              <fieldset v-if="targets.zones.length > 1" class="checks">
-                <legend class="legend">{{ t("devices.run.absenceZones") }}</legend>
-                <label v-for="zone in targets.zones" :key="zone" class="choice">
+            </div>
+
+            <div v-if="removed.length || absenceChanged" class="callout" role="alert">
+              <p v-if="removed.length">
+                {{ t("devices.run.removed", { names: removed.join(", ") }) }}
+              </p>
+              <p v-if="absenceChanged">{{ t("devices.run.absenceChanged") }}</p>
+            </div>
+            <section v-if="targets.batteries.length" aria-labelledby="run-soc">
+              <h3 id="run-soc">{{ t("devices.run.socTitle") }}</h3>
+              <p class="hint">{{ t("devices.run.socHint") }}</p>
+              <RunCharge
+                v-for="item in targets.batteries"
+                :key="item.id"
+                :item="item"
+                :name="nameOf(item.id)"
+                :enabled="form.soc[item.id]!.enabled"
+                :value="form.soc[item.id]!.value"
+                :problem="problemOf(`soc.${item.id}`)"
+                @update:enabled="enableCharge(item, $event)"
+                @update:value="enterCharge(item.id, $event)"
+              />
+            </section>
+
+            <section v-if="targets.vehicles.length" aria-labelledby="run-plugged">
+              <h3 id="run-plugged">{{ t("devices.run.pluggedTitle") }}</h3>
+              <p class="hint">{{ t("devices.run.pluggedHint") }}</p>
+              <RunPeriod
+                v-for="id in targets.vehicles"
+                :key="id"
+                :label="t('devices.run.pluggedFor', { name: nameOf(id) })"
+                v-model:enabled="form.plugged[id]!.enabled"
+                v-model:start="form.plugged[id]!.start"
+                v-model:end="form.plugged[id]!.end"
+                :problem="problemOf(`plugged.${id}`)"
+                @clear="clear(`plugged.${id}`)"
+              />
+            </section>
+
+            <section v-if="targets.heatSources.length" aria-labelledby="run-blocks">
+              <h3 id="run-blocks">{{ t("devices.run.blockTitle") }}</h3>
+              <p class="hint">{{ t("devices.run.blockHint") }}</p>
+              <RunPeriod
+                v-for="id in targets.heatSources"
+                :key="id"
+                :label="t('devices.run.blockFor', { name: nameOf(id) })"
+                v-model:enabled="form.blocks[id]!.enabled"
+                v-model:start="form.blocks[id]!.start"
+                v-model:end="form.blocks[id]!.end"
+                :problem="problemOf(`blocks.${id}`)"
+                @clear="clear(`blocks.${id}`)"
+              />
+            </section>
+
+            <section v-if="targets.zones.length" aria-labelledby="run-absence">
+              <h3 id="run-absence">{{ t("devices.run.absenceTitle") }}</h3>
+              <p class="hint">{{ t("devices.run.absenceHint") }}</p>
+              <RunPeriod
+                :label="t('devices.run.absenceTitle')"
+                :end-hint="t('devices.run.absenceEnd')"
+                v-model:enabled="form.absence.enabled"
+                v-model:start="form.absence.start"
+                v-model:end="form.absence.end"
+                :problem="problemOf('absence')"
+                @clear="clear('absence')"
+              >
+                <template #fields>
+                  <Field :invalid="invalid('absence.label')">
+                    <FieldLabel>{{ t("devices.run.absenceLabel") }}</FieldLabel>
+                    <Input
+                      v-model="form.absence.label"
+                      maxlength="80"
+                      autocomplete="off"
+                      @value-change="clear('absence.label')"
+                    />
+                    <FieldDescription>{{
+                      t("ui.tally", { n: form.absence.label.length, limit: 80 })
+                    }}</FieldDescription>
+                    <FieldError v-if="problemOf('absence.label')">{{
+                      t("devices.run.problem.label")
+                    }}</FieldError>
+                  </Field>
+                </template>
+                <fieldset v-if="targets.zones.length > 1" class="checks">
+                  <legend class="legend">{{ t("devices.run.absenceZones") }}</legend>
+                  <label v-for="zone in targets.zones" :key="zone" class="choice">
+                    <CheckBox
+                      :checked="form.absence.zones.includes(zone)"
+                      @update:checked="
+                        (on) => (form.absence.zones = toggle(form.absence.zones, zone, on))
+                      "
+                    />
+                    {{ roomOf(zone) }}
+                  </label>
+                </fieldset>
+              </RunPeriod>
+            </section>
+
+            <section v-if="targets.changeable.length" aria-labelledby="run-changed">
+              <h3 id="run-changed">{{ t("devices.run.changedTitle") }}</h3>
+              <p class="hint">{{ t("devices.run.changedHint") }}</p>
+              <fieldset class="checks">
+                <legend class="sr-only">{{ t("devices.run.changedTitle") }}</legend>
+                <label v-for="device in targets.changeable" :key="device.id" class="choice">
                   <CheckBox
-                    :checked="form.absence.zones.includes(zone)"
-                    @update:checked="
-                      (on) => (form.absence.zones = toggle(form.absence.zones, zone, on))
-                    "
+                    :checked="form.changed.includes(device.id)"
+                    @update:checked="(on) => (form.changed = toggle(form.changed, device.id, on))"
                   />
-                  {{ roomOf(zone) }}
+                  {{ nameOf(device.id) }}
                 </label>
               </fieldset>
-            </RunPeriod>
-          </section>
-
-          <section v-if="targets.changeable.length" aria-labelledby="run-changed">
-            <h3 id="run-changed">{{ t("devices.run.changedTitle") }}</h3>
-            <p class="hint">{{ t("devices.run.changedHint") }}</p>
-            <fieldset class="checks">
-              <legend class="sr-only">{{ t("devices.run.changedTitle") }}</legend>
-              <label v-for="device in targets.changeable" :key="device.id" class="choice">
-                <CheckBox
-                  :checked="form.changed.includes(device.id)"
-                  @update:checked="(on) => (form.changed = toggle(form.changed, device.id, on))"
-                />
-                {{ nameOf(device.id) }}
-              </label>
-            </fieldset>
-          </section>
-        </fieldset>
-      </form>
-      <p v-if="failure" class="problem" role="alert">{{ failure }}</p>
-      <Button
-        v-if="errorReport && tracking && !running"
-        as-child
-        variant="link"
-        size="inline"
-        class="justify-self-start"
-        ><RouterLink
-          :to="{ name: 'system', query: { report: errorReport } }"
-          @click="open = false"
-          >{{ t("ui.openReport") }}</RouterLink
-        ></Button
-      >
-      <DialogFooter class="sm:items-center">
+            </section>
+          </fieldset>
+        </form>
+        <p v-if="failure" class="problem" role="alert">{{ failure }}</p>
+        <Button
+          v-if="errorReport && tracking && !running"
+          as-child
+          variant="link"
+          size="inline"
+          class="justify-self-start"
+          ><RouterLink
+            :to="{ name: 'system', query: { report: errorReport } }"
+            @click="open = false"
+            >{{ t("ui.openReport") }}</RouterLink
+          ></Button
+        >
+      </DialogBody>
+      <DialogFooter class="items-center">
         <p class="hint summary" role="status" aria-live="polite">
           <template v-if="running"
             ><HugeiconsIcon
@@ -380,10 +379,12 @@ async function submit() {
           <template v-else-if="overrides === 0">{{ t("devices.run.stored") }}</template>
           <template v-else>{{ t("devices.run.overrides", { count: overrides }) }}</template>
         </p>
+        <Button variant="outline" @click="open = false">{{
+          t(running ? "ui.close" : "ui.cancel")
+        }}</Button>
         <Button
           type="submit"
           form="run-form"
-          size="lg"
           :disabled="!canStart"
           :aria-describedby="workload?.errors.length ? 'run-settings-errors' : undefined"
           >{{ t("devices.run.submit") }}</Button
@@ -398,22 +399,22 @@ async function submit() {
   padding: 0;
   margin: 0;
   display: grid;
-  gap: 18px;
+  gap: 20px;
   min-width: 0;
 }
 .preview {
   display: grid;
-  gap: 6px;
-  font-size: 14px;
+  gap: 8px;
+  font-size: 0.875rem;
 }
 section {
   display: grid;
   gap: 8px;
-  padding-top: 14px;
+  padding-top: 16px;
   border-top: 1px solid var(--border);
 }
 h3 {
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 600;
 }
 .override {
@@ -426,16 +427,21 @@ h3 {
   margin: 0;
   display: flex;
   flex-wrap: wrap;
-  gap: 2px 18px;
+  gap: 4px 20px;
 }
 .checks legend {
   margin-bottom: 4px;
 }
 .summary {
   display: flex;
+  flex: 1 1 200px;
   align-items: center;
-  gap: 6px;
-  margin-right: auto;
+  gap: 8px;
+}
+@media (width < 600px) {
+  .summary {
+    flex-basis: 100%;
+  }
 }
 .spin {
   width: 16px;

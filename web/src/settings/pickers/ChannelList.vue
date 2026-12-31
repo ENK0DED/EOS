@@ -39,7 +39,7 @@ function remove(key: string) {
         <code v-if="what">{{ key }}</code>
       </div>
       <Button
-        variant="ghost"
+        variant="text"
         size="sm"
         :disabled="disabled"
         :aria-label="t('settings.entry.remove', { name: key })"
@@ -79,14 +79,14 @@ function remove(key: string) {
   border-radius: 12px;
 }
 h4 {
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 600;
   overflow-wrap: anywhere;
 }
 code {
   color: var(--quiet);
   font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
-  font-size: 12px;
+  font-size: 0.75rem;
   overflow-wrap: anywhere;
 }
 </style>

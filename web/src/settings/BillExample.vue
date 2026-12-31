@@ -61,12 +61,12 @@ const price = ([from, to]: readonly [number, number]) =>
   background: var(--muted);
 }
 h4 {
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 600;
 }
 .facts.rows .total :is(dt, dd) {
   color: var(--foreground);
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 600;
 }
 dd {

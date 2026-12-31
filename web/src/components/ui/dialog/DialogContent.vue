@@ -8,7 +8,7 @@ import { reactiveOmit } from "@vueuse/core";
 import { cn } from "@/lib/utils";
 import { dialogLooks } from "./looks";
 import { DialogClose, DialogContent, DialogPortal, useForwardPropsEmits } from "reka-ui";
-import { Button } from "@/components/ui/button";
+import IconButton from "@/components/IconButton.vue";
 import DialogOverlay from "./DialogOverlay.vue";
 
 defineOptions({
@@ -41,10 +41,9 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits);
       <slot />
 
       <DialogClose v-if="showCloseButton" data-slot="dialog-close" as-child>
-        <Button variant="ghost" class="absolute top-2 right-2" size="icon-sm">
+        <IconButton :label="$t('ui.close')" class="absolute top-3 right-3" size="icon-sm">
           <HugeiconsIcon :icon="Cancel01Icon" :stroke-width="2" aria-hidden="true" />
-          <span class="sr-only">{{ $t("ui.close") }}</span>
-        </Button>
+        </IconButton>
       </DialogClose>
     </DialogContent>
   </DialogPortal>

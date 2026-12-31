@@ -128,7 +128,7 @@ function inspect(e: PointerEvent) {
   position: relative;
   height: 155px;
   width: 100%;
-  margin: 22px 0 38px;
+  margin: 24px 0 40px;
   color: var(--quiet);
 }
 .plot.large {
@@ -188,11 +188,11 @@ function inspect(e: PointerEvent) {
 }
 .hour small {
   display: block;
-  font-size: 12px;
+  font-size: 0.75rem;
   color: var(--quiet);
 }
 
-@media (max-width: 600px) {
+@media (width < 600px) {
   .plot.large {
     height: 180px;
   }

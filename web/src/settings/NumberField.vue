@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /** A number that is not a setting by itself, with a visible label and its unit. */
-import { Field, FieldLabel } from "@ui-sdk/vue/field";
+import { Field, FieldError, FieldLabel } from "@ui-sdk/vue/field";
 import NumberBox from "./controls/NumberBox.vue";
 
 defineProps<{
@@ -27,14 +27,14 @@ const emit = defineEmits<{ change: [value: number | null] }>();
       :disabled="disabled"
       @change="(next) => emit('change', next)"
     />
-    <p v-if="problem" class="problem">{{ problem }}</p>
+    <FieldError v-if="problem" match>{{ problem }}</FieldError>
   </Field>
 </template>
 <style scoped>
 .amount {
   display: grid;
   align-content: start;
-  gap: 5px;
+  gap: 4px;
   min-width: 0;
 }
 </style>

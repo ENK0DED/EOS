@@ -53,7 +53,7 @@ export const setupCopy: Copy = {
   next: ["Continue", "Weiter"],
   more: ["Add in its own page:", "Auf eigener Seite ergänzen:"],
   plansOnly: [
-    "Wattwerk only plans. It does not switch any device by itself: that is up to the automations that you connect to the plan.",
+    "Wattwerk only plans. It doesn't switch any device by itself: that is up to the automations that you connect to the plan.",
     "Wattwerk plant nur. Es schaltet kein Gerät von selbst: Das machen erst die Automatisierungen, die du mit dem Plan verbindest.",
   ],
   gap: {
@@ -80,7 +80,7 @@ export const setupCopy: Copy = {
   },
   gaps: ["Still missing", "Es fehlt noch"],
   unknown: [
-    "Wattwerk could not check what is still missing.",
+    "Wattwerk couldn't check what is still missing.",
     "Wattwerk konnte nicht prüfen, was noch fehlt.",
   ],
   elsewhere: ["Also still open", "Außerdem noch offen"],
@@ -101,7 +101,7 @@ export const setupCopy: Copy = {
     "Wattwerk hat alles Nötige, plant aber nicht von selbst. Wähle oben „Automatisch planen“, um das zu ändern.",
   ],
   doneUnknown: [
-    "Wattwerk could not check whether something needed for the plan is missing.",
+    "Wattwerk couldn't check whether something needed for the plan is missing.",
     "Wattwerk konnte nicht prüfen, ob für den Plan noch etwas fehlt.",
   ],
   stillMissing: [
@@ -119,9 +119,9 @@ export const setupCopy: Copy = {
       "These are only suggestions. Change them or untick what is wrong. Nothing is saved before you save it at the end.",
       "Das sind nur Vorschläge. Ändere sie oder wähle ab, was nicht stimmt. Gespeichert wird erst, wenn du am Ende speicherst.",
     ],
-    loading: ["Looking at your Home Assistant …", "Ich sehe in deinem Home Assistant nach …"],
+    loading: ["Reading your Home Assistant…", "Dein Home Assistant wird gelesen…"],
     failed: [
-      "Home Assistant did not answer. You can enter everything yourself or try again.",
+      "Home Assistant didn't answer. You can enter everything yourself or try again.",
       "Home Assistant hat nicht geantwortet. Du kannst alles selbst eintragen oder es noch einmal versuchen.",
     ],
     none: [
@@ -175,8 +175,8 @@ export const setupCopy: Copy = {
         "Aus deinem Energie-Dashboard. Wattwerk vergleicht damit seine Solarprognose.",
       ],
       loadMeter: [
-        "It has to count what the whole home uses, without the battery. We only went by the name.",
-        "Er muss zählen, was das ganze Haus verbraucht, ohne den Speicher. Wir sind nur nach dem Namen gegangen.",
+        "It has to count what the whole home uses, without the battery. Only its name suggests that it does.",
+        "Er muss zählen, was das ganze Haus verbraucht, ohne den Speicher. Nur sein Name spricht dafür.",
       ],
       battery: [
         "Your energy dashboard has a battery. Compare the size with the data sheet. At least 10 % of the charge stays in it. Without an inverter in the settings, one is added for it. You can change both on their pages.",
@@ -195,8 +195,8 @@ export const setupCopy: Copy = {
         "So steht es in deinem Energie-Dashboard. Vergleiche es mit deinem Vertrag.",
       ],
       tibber: [
-        "Tibber is set up in Home Assistant. We do not know whether it is your contract, so it is not ticked. You need an access key from Tibber for it.",
-        "In Home Assistant ist Tibber eingerichtet. Ob das dein Stromvertrag ist, wissen wir nicht, deshalb ist es nicht angekreuzt. Du brauchst dafür einen Zugangsschlüssel von Tibber.",
+        "Tibber is set up in Home Assistant. Whether it's your contract is unknown, so it isn't ticked. You need an access key from Tibber for it.",
+        "In Home Assistant ist Tibber eingerichtet. Ob das dein Stromvertrag ist, ist nicht bekannt, deshalb ist es nicht angekreuzt. Du brauchst dafür einen Zugangsschlüssel von Tibber.",
       ],
       weather: [
         "Free, without an account and right for most homes. It gets the location of your home.",
@@ -244,7 +244,7 @@ export const setupCopy: Copy = {
         4: ["Four", "Vier"],
       },
       after: [
-        "Home Assistant cannot know direction, tilt and power of the panels. You enter them in a later step.",
+        "Home Assistant can't know direction, tilt, and power of the panels. You enter them in a later step.",
         "Richtung, Neigung und Leistung der Module kann Home Assistant nicht wissen. Das trägst du in einem späteren Schritt ein.",
       ],
       afterNone: [

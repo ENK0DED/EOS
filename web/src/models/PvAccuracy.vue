@@ -79,7 +79,7 @@ function change({ raw_mae_w: raw, adaptive_mae_w: model }: History[number]) {
 .higher {
   color: var(--danger);
 }
-@media (width < 40rem) {
+@media (width < 600px) {
   tbody tr {
     border-top: 1px solid var(--border);
     display: grid;

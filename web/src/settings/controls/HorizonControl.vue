@@ -82,7 +82,7 @@ const name = (index: number) => `${direction(degrees(index))}, ${number(degrees(
           ><SelectOptions :options="counts" :label="t('settings.control.horizon.count')"
         /></Select>
       </div>
-      <Button variant="ghost" size="sm" :disabled="disabled" @click="set(null)">{{
+      <Button variant="text" size="sm" :disabled="disabled" @click="set(null)">{{
         t("settings.control.horizon.clear")
       }}</Button>
     </div>
@@ -94,7 +94,7 @@ const name = (index: number) => `${direction(degrees(index))}, ${number(degrees(
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr));
   gap: 10px 16px;
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 .directions li {
   display: grid;

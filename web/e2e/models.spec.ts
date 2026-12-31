@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { base, fits, ingress, models } from "./ingress";
+import { base, fits, ingress, models, speak } from "./ingress";
 
 test("models use home time, distinguish missing baselines from zero and localize the controls", async ({
   page,
@@ -24,7 +24,7 @@ test("models use home time, distinguish missing baselines from zero and localize
   );
   await expect(prices.getByRole("button")).toHaveCount(0);
   await expect(page.getByRole("region", { name: "Presence" }).locator("dd")).toHaveText("0 days");
-  await page.getByRole("button", { name: "Switch to German" }).click();
+  await speak(page, "de");
   await page.setViewportSize({ width: 320, height: 760 });
   await expect(page.getByRole("heading", { name: "Modelle" })).toBeVisible();
   await expect(page.getByRole("region", { name: "Anwesenheit" })).toContainText(
@@ -124,7 +124,7 @@ test("adaptive PV separates retained error changes and archive size from recent 
   ]);
   await fits(page);
   await page.setViewportSize({ width: 320, height: 760 });
-  await page.getByRole("button", { name: "Switch to German" }).click();
+  await speak(page, "de");
   await expect(solar).toContainText("Nutzbare Trainingsdaten");
   await expect(solar).toContainText("1.234.567 Datensätze");
   await expect(solar).toContainText("1 Datensatz");
@@ -256,7 +256,7 @@ test("model failures leave the rest of the app usable and stale actions disabled
     return route.fulfill({ status: 409, json: { detail: "Training already in progress" } });
   });
   await page.goto(base + "#/models");
-  await expect(page.getByText(/does not offer model management/)).toBeVisible();
+  await expect(page.getByText(/doesn't offer model management/)).toBeVisible();
   unavailable = false;
   await page.getByRole("button", { name: "Try again" }).click();
   const retrain = page
@@ -316,7 +316,7 @@ test("price windows compare offline errors and presence names each data gap", as
   await expect(table).toContainText("Average error (€/MWh)");
   await expect(table).toContainText("Hourly wholesale prices for Germany and Luxembourg");
   await expect(table).toContainText("48-hour windows covering 2024");
-  await expect(table).toContainText("do not measure live performance at your home");
+  await expect(table).toContainText("don't measure live performance at your home");
   await expect(table.getByRole("rowheader")).toHaveText(["35 days", "56 days", "90 days"]);
   await expect(table.getByRole("cell")).toHaveText(["12.35", "11.12", "0"]);
   const presence = page.getByRole("region", { name: "Presence" });
@@ -326,7 +326,7 @@ test("price windows compare offline errors and presence names each data gap", as
     "Outdated presence readings Bedroom",
   ]);
   await page.setViewportSize({ width: 320, height: 760 });
-  await page.getByRole("button", { name: "Switch to German" }).click();
+  await speak(page, "de");
   const german = page.getByRole("region", { name: "Preisprognose", exact: true });
   await expect(german.getByRole("cell")).toHaveText(["12,35", "11,12", "0"]);
   await expect(german).toContainText("48-Stunden-Fenstern");
@@ -376,7 +376,7 @@ test("a forecast with no active provider or benchmark still shows its settings",
   );
   await page.getByRole("button", { name: "Refresh" }).click();
   await expect(price).toContainText("Fixed price");
-  await expect(price).toContainText("This provider does not use the ETS lookback.");
+  await expect(price).toContainText("This provider doesn't use the ETS lookback.");
   app.check();
 });
 
@@ -409,7 +409,7 @@ test("weather reports the active fallback, local coverage and failure reason eve
     /19:50/,
   ]);
   await page.setViewportSize({ width: 320, height: 760 });
-  await page.getByRole("button", { name: "Switch to German" }).click();
+  await speak(page, "de");
   const german = page.getByRole("region", { name: "Wetterprognose" });
   await expect(german).toContainText("Ersatzanbieter aktiv");
   await expect(german).toContainText("9,5 Stunden");

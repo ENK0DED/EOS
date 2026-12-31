@@ -25,6 +25,7 @@ import {
   type ApiError,
   type Config,
 } from "@/api";
+import { toast } from "@/components/ui/toast";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useHome } from "@/state";
@@ -403,6 +404,7 @@ const save = async () =>
       if (!same(written, config.value)) return changedMeanwhile();
       notice.value = t("settings.notStorable");
     }
+    if (saved.value) toast(t("settings.status.saved"));
     return saved.value !== null;
   }));
 
@@ -508,8 +510,9 @@ const status = computed(() => {
       </Badge>
     </div>
 
-    <div v-if="!config && loading" class="panel muted state" role="status">
-      {{ t("ui.loading") }}
+    <div v-if="!config && loading" role="status">
+      <span class="sr-only">{{ t("ui.loading") }}</span>
+      <div class="page-skeleton" aria-hidden="true"><i /><i /></div>
     </div>
     <div v-else-if="!config" class="panel state" role="alert">
       <p class="problem">{{ loadError ?? t("ui.failed") }}</p>
@@ -665,7 +668,6 @@ const status = computed(() => {
 
 <style scoped>
 .settings:has(.bar) {
-  --save-bar: 110px;
   padding-bottom: 220px;
 }
 .settings {
@@ -679,7 +681,7 @@ const status = computed(() => {
 .layout {
   display: grid;
   grid-template-columns: 236px minmax(0, 1fr);
-  gap: 20px;
+  gap: 24px;
   align-items: start;
 }
 .content {
@@ -692,16 +694,16 @@ const status = computed(() => {
   gap: 4px;
 }
 .section-title {
-  font-size: 24px;
+  font-size: 1.5rem;
 }
-@media (max-width: 860px) {
+@media (width < 840px) {
   .layout {
     grid-template-columns: minmax(0, 1fr);
   }
 }
-@media (max-width: 520px) {
+@media (width < 600px) {
   .content {
-    padding: 18px 16px;
+    padding: 20px 16px;
   }
 }
 </style>

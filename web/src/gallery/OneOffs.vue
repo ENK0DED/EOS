@@ -6,7 +6,6 @@ import {
   AlertCircleIcon,
   Cancel01Icon,
   CloudOffIcon,
-  FloppyDiskIcon,
   LoaderCircleIcon,
   Settings01Icon,
 } from "@hugeicons/core-free-icons";
@@ -19,6 +18,7 @@ import RunDialog from "@/devices/RunDialog.vue";
 import Models from "@/models/Models.vue";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import IconButton from "@/components/IconButton.vue";
 import { useHome } from "@/state";
 import Settings from "@/settings/Settings.vue";
 import Excerpt from "./Excerpt.vue";
@@ -130,8 +130,8 @@ const zones = Object.keys(config.thermal?.zones ?? {});
       <div class="grid min-w-0 gap-2">
         <p class="text-sm text-muted-foreground">
           <b class="text-foreground">Page notices</b>, App.vue, content.css. Running plan, no
-          connection, failed action, setup and expired plan. The badge marks unsaved settings. The
-          last one shows a page while its data is on the way.
+          connection, failed action, setup and expired plan. The dot and the badge mark unsaved
+          settings. The last one shows a page while its data is on the way.
         </p>
         <div class="rounded-lg border border-dashed p-3">
           <div class="notice flex-wrap">
@@ -146,9 +146,9 @@ const zones = Object.keys(config.thermal?.zones ?? {});
           <div class="notice warning">
             <HugeiconsIcon :icon="AlertCircleIcon" :stroke-width="2" aria-hidden="true" />
             <span>The value was refused.</span>
-            <Button variant="ghost" size="icon" aria-label="Close">
+            <IconButton label="Close">
               <HugeiconsIcon :icon="Cancel01Icon" :stroke-width="2" aria-hidden="true" />
-            </Button>
+            </IconButton>
           </div>
           <div class="notice">
             <HugeiconsIcon :icon="Settings01Icon" :stroke-width="2" aria-hidden="true" />
@@ -161,18 +161,14 @@ const zones = Object.keys(config.thermal?.zones ?? {});
           </div>
           <div class="main-nav">
             <a class="active"
-              >Settings<span class="unsaved"
-                ><Badge variant="secondary"
-                  ><HugeiconsIcon
-                    :icon="FloppyDiskIcon"
-                    :stroke-width="2"
-                    aria-hidden="true"
-                  /><span class="word">Not saved</span></Badge
-                ></span
-              ></a
-            ><a>System</a>
+              ><span class="icon"
+                ><HugeiconsIcon :icon="Settings01Icon" :stroke-width="2.75" aria-hidden="true" /><i
+                  class="unsaved" /></span
+              >Settings<span class="word"><Badge variant="secondary">Not saved</Badge></span></a
+            ><a>Devices</a>
           </div>
           <div class="page-skeleton mt-3 max-h-40 overflow-hidden"><i /><i /></div>
+          <div class="list-skeleton mt-3"><i /><i /></div>
         </div>
       </div>
     </div>

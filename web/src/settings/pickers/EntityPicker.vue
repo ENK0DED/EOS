@@ -10,6 +10,8 @@ import { HugeiconsIcon } from "@hugeicons/vue";
 import { Add01Icon, Delete02Icon } from "@hugeicons/core-free-icons";
 import { Input } from "@ui-sdk/vue/input";
 import type { HomeAssistantEntity } from "@/api";
+import SearchInput from "@/components/SearchInput.vue";
+import IconButton from "@/components/IconButton.vue";
 import { Button } from "@/components/ui/button";
 import {
   finds,
@@ -71,6 +73,8 @@ const listed = computed(() => {
   return [...new Set([...first, ...missing, ...found.map((entity) => entity.entity_id)])];
 });
 const others = computed(() => entities.value.length - fits.value.length);
+/** Without the chosen entries, which stay whatever the search says. */
+const hits = computed(() => listed.value.filter((id) => !chosen.includes(id)).length);
 
 function warningOf(entity: HomeAssistantEntity) {
   if (isSilent(entity)) return t("settings.picker.state.unavailable");
@@ -123,14 +127,11 @@ const drop = (index: number) =>
 <template>
   <div class="picker">
     <template v-if="state === 'ready'">
-      <Input
-        class="control"
-        type="search"
-        :value="query"
+      <SearchInput
+        v-model="query"
         :placeholder="t('settings.picker.search')"
         :aria-label="t('settings.picker.searchIn', { name: label })"
         autocomplete="off"
-        @value-change="(next: string) => (query = next)"
       />
       <PickList
         :items="items"
@@ -140,8 +141,14 @@ const drop = (index: number) =>
         :disabled="disabled"
         @choose="choose"
       />
-      <p v-if="listed.length === 0" class="muted">
-        {{ t(query.trim() ? "settings.picker.noMatch" : "settings.picker.noFit") }}
+      <p class="muted empty:hidden" role="status">
+        {{
+          hits === 0 && query.trim()
+            ? t("settings.picker.noMatch")
+            : listed.length === 0
+              ? t("settings.picker.noFit")
+              : ""
+        }}
       </p>
       <p v-if="others > 0" class="hint flex flex-wrap items-baseline gap-x-1">
         <template v-if="!all">{{ t("settings.picker.others", { n: others }) }} </template>
@@ -158,7 +165,7 @@ const drop = (index: number) =>
           @click="emit('choose', [])"
           >{{ t("settings.picker.remove") }}</Button
         >
-        <Button variant="ghost" size="sm" @click="load">{{ t("settings.picker.reload") }}</Button>
+        <Button variant="text" size="sm" @click="load">{{ t("settings.picker.reload") }}</Button>
       </div>
     </template>
     <template v-else>
@@ -175,15 +182,15 @@ const drop = (index: number) =>
           spellcheck="false"
           @value-change="(next: string) => write(index, next)"
         />
-        <Button
+        <IconButton
           v-if="multiple && index < chosen.length"
           variant="ghost"
           size="icon"
           :disabled="disabled"
-          :aria-label="t('settings.picker.removeId', { name: id })"
+          :label="t('settings.picker.removeId', { name: id })"
           @click="drop(index)"
           ><HugeiconsIcon :icon="Delete02Icon" :stroke-width="2" aria-hidden="true"
-        /></Button>
+        /></IconButton>
       </div>
       <p v-if="!fields.every(valid)" class="problem" role="alert">
         {{ t("settings.picker.idForm") }}

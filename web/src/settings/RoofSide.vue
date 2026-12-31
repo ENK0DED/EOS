@@ -108,7 +108,7 @@ watch(
           }}</Button
         >
         <Button
-          variant="ghost"
+          variant="text"
           size="sm"
           :disabled="disabled"
           :aria-label="t('settings.entry.remove', { name })"
@@ -136,7 +136,7 @@ watch(
   padding: 14px 16px;
 }
 h4 {
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 600;
   overflow-wrap: anywhere;
 }

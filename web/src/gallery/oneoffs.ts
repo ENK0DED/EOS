@@ -44,7 +44,7 @@ export const groups: readonly Group[] = [
       },
       { name: "Title with button", file: system, from: "system", select: ".page-title" },
       {
-        name: "Title with large button",
+        name: "Title with button",
         file: "components/ForecastPage.vue",
         from: "forecast page",
         select: ".page-title",
@@ -119,7 +119,7 @@ export const groups: readonly Group[] = [
         file: detail,
         from: "battery",
         select: ".back",
-        note: "Only visible below 790 px.",
+        note: "Only visible below 840 px.",
       },
       { name: "Price now", file: overview, from: "overview", select: ".tariff" },
       {
@@ -133,7 +133,7 @@ export const groups: readonly Group[] = [
         file: "settings/SettingsNavigation.vue",
         from: "navigation",
         select: ".chooser",
-        note: "Only visible below 860 px.",
+        note: "Only visible below 840 px.",
       },
       {
         name: "Device track",
@@ -299,9 +299,9 @@ export const groups: readonly Group[] = [
       },
       {
         name: "Answer",
-        file: "settings/AnswerCards.vue",
+        file: "controls.css",
         from: "part no solar panels",
-        select: ".answer",
+        select: ".choice-card",
       },
       {
         name: "Example bill",

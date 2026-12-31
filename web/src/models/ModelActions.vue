@@ -64,7 +64,7 @@ const { t } = useI18n();
   flex-wrap: wrap;
   gap: 8px;
 }
-@media (max-width: 880px) {
+@media (width < 840px) {
   header {
     flex-wrap: wrap;
   }
@@ -72,14 +72,9 @@ const { t } = useI18n();
     flex-basis: 100%;
   }
 }
-@media (max-width: 570px) {
+@media (width < 600px) {
   .actions :deep([data-slot="alert-dialog-trigger"]) {
     flex: 1;
-  }
-}
-@media (max-width: 350px) {
-  .actions svg {
-    display: none;
   }
 }
 </style>

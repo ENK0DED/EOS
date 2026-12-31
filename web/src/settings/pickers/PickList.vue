@@ -106,10 +106,10 @@ const change = (next: string | string[] | null) =>
   align-items: baseline;
   gap: 1px 10px;
   min-height: 44px;
-  padding: 7px 10px;
+  padding: 8px 10px;
   border: 1px solid transparent;
   border-radius: 8px;
-  font-size: 16px;
+  font-size: 1rem;
   cursor: pointer;
 }
 .pick:hover,
@@ -169,7 +169,7 @@ const change = (next: string | string[] | null) =>
 .id {
   color: var(--quiet);
   font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
-  font-size: 12px;
+  font-size: 0.75rem;
   overflow-wrap: anywhere;
 }
 </style>

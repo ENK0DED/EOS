@@ -140,7 +140,8 @@ function settingsLink(path: string) {
 </template>
 <style scoped>
 .field-link {
-  margin-left: 6px;
+  padding: 6px;
+  margin: -6px -6px -6px 0;
   vertical-align: -2px;
   color: var(--quiet);
 }

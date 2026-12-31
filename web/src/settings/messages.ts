@@ -56,7 +56,7 @@ const sectionHint: Record<SectionId, Pair> = {
     "Geräte, deren Start Wattwerk verschieben darf, etwa Spül- oder Waschmaschine.",
   ],
   inverter: [
-    "The device between panels, battery and house, and the limits of your grid connection.",
+    "The device between panels, battery, and house, and the limits of your grid connection.",
     "Das Gerät zwischen Modulen, Speicher und Haus und die Grenzen deines Netzanschlusses.",
   ],
   heating: [
@@ -96,7 +96,7 @@ const sectionHint: Record<SectionId, Pair> = {
     "Wie dein Zuhause im Energiefluss aussieht. Am Plan ändert das nichts.",
   ],
   system: [
-    "How the program itself runs: history, log and network. Leave it alone unless you know why.",
+    "How the program itself runs: history, log, and network. Leave it alone unless you know why.",
     "Wie das Programm selbst läuft: Verlauf, Protokoll und Netzwerk. Ändere hier nur etwas, wenn du weißt, warum.",
   ],
   advanced: [
@@ -130,6 +130,10 @@ const settings: Copy = {
   section,
   sectionHint,
   appearance: {
+    languageHint: [
+      "Counts for this browser only and applies at once.",
+      "Gilt nur für diesen Browser und wirkt sofort.",
+    ],
     rendering: ["Display on this device", "Anzeige auf diesem Gerät"],
     modes: {
       animated: ["Animated 3D", "3D animiert"],
@@ -235,7 +239,7 @@ const settings: Copy = {
   ],
   refused: ["Not saved: {path}: {message}", "Nicht gespeichert: {path}: {message}"],
   fixFirst: [
-    "{n} value is missing or does not fit. | {n} values are missing or do not fit.",
+    "{n} value is missing or doesn't fit. | {n} values are missing or don't fit.",
     "{n} Angabe fehlt oder passt nicht. | {n} Angaben fehlen oder passen nicht.",
   ],
   autosave: [
@@ -243,11 +247,11 @@ const settings: Copy = {
     "Änderungen werden alle {n} s automatisch gespeichert.",
   ],
   autosaveOverdue: [
-    "Wattwerk has not saved the changes automatically yet. Save writes the file now.",
+    "Wattwerk hasn't saved the changes automatically yet. Save writes the file now.",
     "Wattwerk hat die Änderungen noch nicht automatisch gespeichert. „Speichern“ schreibt die Datei jetzt.",
   ],
   notStorable: [
-    "The file is saved, but it cannot keep one of the values in effect, for example an empty one. After a restart the default or the value from the environment applies again.",
+    "The file is saved, but it can't keep one of the values in effect, for example an empty one. After a restart the default or the value from the environment applies again.",
     "Die Datei ist gespeichert, kann aber einen der geltenden Werte nicht festhalten, zum Beispiel einen leeren. Nach einem Neustart gilt wieder der Standardwert oder der Wert aus der Umgebung.",
   ],
   changedMeanwhile: [
@@ -255,7 +259,7 @@ const settings: Copy = {
     "Die Einstellungen wurden inzwischen auf dem Server geändert. Die Seite zeigt die jetzt geltenden. Prüfe sie, bevor du speicherst.",
   ],
   unconfirmed: [
-    "Wattwerk did not confirm every change, so nothing was saved. The page shows the settings in effect now. Check them and save again.",
+    "Wattwerk didn't confirm every change, so nothing was saved. The page shows the settings in effect now. Check them and save again.",
     "Wattwerk hat nicht jede Änderung bestätigt, deshalb wurde nichts gespeichert. Die Seite zeigt die jetzt geltenden Einstellungen. Prüfe sie und speichere noch einmal.",
   ],
   notSaved: [
@@ -277,7 +281,7 @@ const settings: Copy = {
   ],
   lock: {
     unread: [
-      "The settings could not be read again. Nothing can be changed or saved until then.",
+      "The settings couldn't be read again. Nothing can be changed or saved until then.",
       "Die Einstellungen ließen sich nicht neu lesen. Bis dahin lässt sich nichts ändern oder speichern.",
     ],
     queued: [
@@ -290,30 +294,30 @@ const settings: Copy = {
     "Die Einstellungen wurden neu gelesen und sind die jetzt geltenden. Prüfe sie, bevor du speicherst.",
   ],
   replaced: [
-    "Wattwerk did not answer, so it is not known whether all settings were replaced. Check which ones are in effect before you save.",
+    "Wattwerk didn't answer, so it isn't known whether all settings were replaced. Check which ones are in effect before you save.",
     "Wattwerk hat nicht geantwortet, deshalb ist unklar, ob alle Einstellungen ersetzt wurden. Prüfe vor dem Speichern, welche jetzt gelten.",
   ],
   keepEdit: ["Keep my change", "Meine Änderung behalten"],
   useServer: ["Use the new value", "Neuen Wert verwenden"],
   refusal: {
     unchecked: [
-      "Wattwerk could not check the current value. Your change was not written. Try again later.",
+      "Wattwerk couldn't check the current value. Your change wasn't written. Try again later.",
       "Wattwerk konnte den aktuellen Wert nicht prüfen. Deine Änderung wurde nicht geschrieben. Versuch es später noch einmal.",
     ],
     secret: [
-      "Wattwerk refused the new value. The reason is not shown, because it can contain the secret.",
+      "Wattwerk refused the new value. The reason isn't shown, because it can contain the secret.",
       "Wattwerk hat den neuen Wert abgelehnt. Der Grund wird nicht gezeigt, weil er das Geheimnis enthalten kann.",
     ],
     stale: [
-      "The value changed on the server meanwhile. Your change was not written.",
+      "The value changed on the server meanwhile. Your change wasn't written.",
       "Der Wert wurde inzwischen auf dem Server geändert. Deine Änderung wurde nicht geschrieben.",
     ],
     unsent: [
-      "Wattwerk does not answer. Your change was not written.",
+      "Wattwerk doesn't answer. Your change wasn't written.",
       "Wattwerk antwortet nicht. Deine Änderung wurde nicht geschrieben.",
     ],
     unanswered: [
-      "Wattwerk did not confirm the change. It may be in effect. Check the value before you try again.",
+      "Wattwerk didn't confirm the change. It may be in effect. Check the value before you try again.",
       "Wattwerk hat die Änderung nicht bestätigt. Vielleicht gilt sie schon. Prüfe den Wert, bevor du es noch einmal versuchst.",
     ],
   },
@@ -322,12 +326,12 @@ const settings: Copy = {
   save: ["Save", "Speichern"],
   discardTitle: ["Discard changes?", "Änderungen verwerfen?"],
   discardText: [
-    "The {n} change you have not saved is lost. | The {n} changes you have not saved are lost.",
+    "The {n} change you haven't saved is lost. | The {n} changes you haven't saved are lost.",
     "Die {n} nicht gespeicherte Änderung geht verloren. | Die {n} nicht gespeicherten Änderungen gehen verloren.",
   ],
   leaveTitle: ["Leave the settings?", "Einstellungen verlassen?"],
   leaveText: [
-    "You have {n} change that is not saved. Leaving discards it. | You have {n} changes that are not saved. Leaving discards them.",
+    "You have {n} change that isn't saved. Leaving discards it. | You have {n} changes that aren't saved. Leaving discards them.",
     "Du hast {n} nicht gespeicherte Änderung. Beim Verlassen geht sie verloren. | Du hast {n} nicht gespeicherte Änderungen. Beim Verlassen gehen sie verloren.",
   ],
   leave: ["Discard and leave", "Verwerfen und verlassen"],
@@ -345,7 +349,7 @@ const settings: Copy = {
       "Der gespeicherte Wert bleibt verborgen und unverändert. Gib einen neuen Wert ein, um ihn zu ersetzen.",
     ],
     pending: [
-      "Your change is not saved yet. Until then the stored value counts.",
+      "Your change isn't saved yet. Until then the stored value counts.",
       "Deine Änderung ist noch nicht gespeichert. Bis dahin gilt der gespeicherte Wert.",
     ],
   },
@@ -358,11 +362,11 @@ const settings: Copy = {
     remove: ["Remove {name}", "{name} entfernen"],
     removeShort: ["Remove", "Entfernen"],
     invalid: [
-      "Use letters, digits, dots, slashes, hyphens and underscores only.",
+      "Use letters, digits, dots, slashes, hyphens, and underscores only.",
       "Nur Buchstaben, Ziffern, Punkte, Schräg-, Binde- und Unterstriche.",
     ],
     invalidId: [
-      "Use letters, digits, hyphens and underscores only.",
+      "Use letters, digits, hyphens, and underscores only.",
       "Nur Buchstaben, Ziffern, Binde- und Unterstriche.",
     ],
     taken: ["This id exists already.", "Diese ID gibt es schon."],
@@ -370,15 +374,15 @@ const settings: Copy = {
   place: {
     title: ["Find your location", "Standort finden"],
     label: ["Place or postal code", "Ort oder Postleitzahl"],
-    example: ["e.g. 10115 or Berlin", "z. B. 10115 oder Berlin"],
+    example: ["For example 10115 or Berlin", "Zum Beispiel 10115 oder Berlin"],
     hint: [
-      "When you search, your browser sends this text to Open-Meteo. Wattwerk does not store it.",
+      "When you search, your browser sends this text to Open-Meteo. Wattwerk doesn't store it.",
       "Beim Suchen schickt dein Browser diesen Text an Open-Meteo. Wattwerk speichert ihn nicht.",
     ],
     search: ["Search", "Suchen"],
-    searching: ["Searching …", "Suche läuft …"],
+    searching: ["Searching", "Suche läuft"],
     fromHome: ["Ask Home Assistant", "Home Assistant fragen"],
-    asking: ["Asking …", "Frage läuft …"],
+    asking: ["Asking…", "Frage läuft…"],
     results: ["Places found", "Gefundene Orte"],
     use: ["Use", "Verwenden"],
     useNamed: ["Use {name}", "{name} verwenden"],
@@ -391,7 +395,7 @@ const settings: Copy = {
       "Keine Orte gefunden. Versuch es mit einem anderen Namen. | {n} Ort gefunden. | {n} Orte gefunden.",
     ],
     unavailable: [
-      "The search is not available. Try again or enter the coordinates yourself.",
+      "The search isn't available. Try again or enter the coordinates yourself.",
       "Die Suche ist nicht verfügbar. Versuch es noch einmal oder gib die Koordinaten selbst ein.",
     ],
     homeAccess: [
@@ -455,7 +459,7 @@ const settings: Copy = {
       "Jede Dachseite und die ganze Anlage brauchen einen eigenen Sensor. Mindestens zwei nutzen denselben.",
     ],
     pvnode: [
-      "PVNode needs the ID of your system there, or a side of the roof with power, tilt and direction.",
+      "PVNode needs the ID of your system there, or a side of the roof with power, tilt, and direction.",
       "PVNode braucht die ID deiner Anlage dort oder eine Dachseite mit Leistung, Neigung und Richtung.",
     ],
     noWeather: ["Choose a weather forecast.", "Wähle eine Wetterprognose."],
@@ -481,11 +485,11 @@ const settings: Copy = {
       "Bei {device} fehlt: {label}. Trag den Wert ein oder wähle ein Profil, das ihn enthält.",
     ],
     noInverter: [
-      "Add an inverter. The plan needs one for solar, battery and grid.",
+      "Add an inverter. The plan needs one for solar, battery, and grid.",
       "Füge einen Wechselrichter hinzu. Der Plan braucht ihn für Solar, Speicher und Netz.",
     ],
     unknownBattery: [
-      "{inverter} refers to the battery {battery}, which does not exist.",
+      "{inverter} refers to the battery {battery}, which doesn't exist.",
       "{inverter} verweist auf den Speicher {battery}, den es nicht gibt.",
     ],
     noBatteryInverter: [
@@ -509,7 +513,7 @@ const settings: Copy = {
       "Wähle den Sensor für den Ladestand von {device}.",
     ],
     noInstructions: [
-      "The plan does not reach Home Assistant yet. Choose where it is written, so that your automations can use it.",
+      "The plan doesn't reach Home Assistant yet. Choose where it is written, so that your automations can use it.",
       "Der Plan kommt noch nicht in Home Assistant an. Wähle, wohin er geschrieben wird, damit deine Automatisierungen ihn nutzen können.",
     ],
     notSet: ["Still missing: {label}.", "Es fehlt noch: {label}."],
@@ -527,7 +531,7 @@ const settings: Copy = {
     step: ["Use a multiple of {limit}.", "Ein Vielfaches von {limit} eingeben."],
     minLength: ["At least {limit} characters.", "Mindestens {limit} Zeichen."],
     maxLength: ["At most {limit} characters.", "Höchstens {limit} Zeichen."],
-    pattern: ["The format is not valid.", "Das Format ist ungültig."],
+    pattern: ["The format isn't valid.", "Das Format ist ungültig."],
     negative: ["Every number has to be at least 0.", "Jede Zahl muss mindestens 0 sein."],
     choice: ["Choose one of the options.", "Wähle eine der Möglichkeiten."],
     order: {
@@ -563,7 +567,7 @@ const settings: Copy = {
     import: importProblems,
     points: control.points,
     json: [
-      "The text cannot be read. Check the quotes, commas and brackets. Decimals need a point.",
+      "The text can't be read. Check the quotes, commas, and brackets. Decimals need a point.",
       "Der Text ist nicht lesbar. Prüf Anführungszeichen, Kommas und Klammern. Dezimalzahlen brauchen einen Punkt.",
     ],
   },
@@ -580,7 +584,7 @@ const settings: Copy = {
     action: ["Reset to file", "Auf Datei zurücksetzen"],
     title: ["Reset to the saved file?", "Auf die gespeicherte Datei zurücksetzen?"],
     text: [
-      "All changes that are not saved to the file are discarded.",
+      "All changes that aren't saved to the file are discarded.",
       "Alle nicht in der Datei gespeicherten Änderungen werden verworfen.",
     ],
   },
@@ -594,7 +598,7 @@ const settings: Copy = {
       "Die Einstellungen der Sicherung {id} ersetzen die aktuellen. Speichere danach, um sie zu behalten.",
     ],
     confirmDrops: [
-      "Your change that is not saved yet is lost. | Your {n} changes that are not saved yet are lost.",
+      "Your change that isn't saved yet is lost. | Your {n} changes that aren't saved yet are lost.",
       "Deine noch nicht gespeicherte Änderung geht verloren. | Deine {n} noch nicht gespeicherten Änderungen gehen verloren.",
     ],
   },

@@ -11,6 +11,7 @@ import ForecastReview from "./ForecastReview.vue";
 import PriceOutlook from "./PriceOutlook.vue";
 import { metrics, type Metric } from "./chart";
 import { Button } from "./ui/button";
+import { toast } from "./ui/toast";
 const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
@@ -38,9 +39,8 @@ async function load() {
   if (current === request) overview.value = answer;
 }
 watch([() => plan.value?.id, config], load, { immediate: true });
-const done = shallowRef(false);
 async function update() {
-  done.value = !!(await updateForecast());
+  if (await updateForecast()) toast(t("ui.updated"));
   // Some providers may be updated also after a failure, whose message stays.
   await Promise.all([refresh(), load()]);
 }
@@ -48,11 +48,7 @@ async function update() {
 <template>
   <div class="page-title line flex-wrap">
     <h1>{{ t("ui.forecast") }}</h1>
-    <Button
-      size="lg"
-      variant="outline"
-      :disabled="!!busy || offline || !!pendingRun"
-      @click="update"
+    <Button variant="outline" :disabled="!!busy || offline || !!pendingRun" @click="update"
       ><HugeiconsIcon
         :icon="RefreshCwIcon"
         :stroke-width="2"
@@ -61,7 +57,6 @@ async function update() {
       />{{ t("ui.update") }}</Button
     >
   </div>
-  <p v-if="done" role="status" class="notice">{{ t("ui.updated") }}</p>
   <p v-if="missingForecasts.length" class="notice warning">
     <i18n-t keypath="ui.missingForecasts" tag="span" scope="global">
       <template #areas>

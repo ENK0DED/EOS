@@ -5,10 +5,19 @@ Before using UI SDK, follow the ui-sdk skill shipped in node_modules/@ui-sdk/cor
 `bun run lint` enforces these rules with `@shadcn/lint`. Oxlint checks `.ts` files and all imports. ESLint checks `.vue` files, because Oxlint cannot read Vue templates yet. Both use `uirules.ts`. No linter reads `<style>` blocks and `.css` files, so follow the rules there yourself.
 
 - Place `Button`, `Badge`, `Dialog*` and `ChartContainer` with layout classes only. Use a variant or size for their look. Add one in `src/components/ui` when none fits. Do not restyle them from a parent, for example with `[data-slot="button"]` or a class in `<style scoped>`.
-- Use theme colors from `src/style.css`. Only the artwork for `Brand.vue` (`wattwerk.svg`) and `SolarHome.vue` (including `components/house/`) has its own colors. The `<style>` blocks of `DeviceDetail.vue`, `DeviceNow.vue` and `Flow.vue` still have some, do not add more. Shadows are exempt.
-- Use one of six text sizes, 12, 14, 16, 20, 24 and 32px, also in `<style>` blocks. 12px is for badges, axes and other short labels only. Weights are 400, 500 and 600, only the logo is heavier.
+- Use theme colors from `src/style.css`. Only the artwork for `Brand.vue` (`wattwerk.svg`) and `SolarHome.vue` (including `components/house/`) has its own colors. A green card sets the class `feature`, which holds its colors.
+- Use one of six text sizes, 12, 14, 16, 20, 24 and 32px, also in `<style>` blocks. Write them in `rem` (14px is `0.875rem`), so that text follows the text size of the browser. Give boxes with text a `min-height`, not a `height`. 12px is for badges, axes and other short labels only. Weights are 400, 500 and 600, only the logo is heavier.
 - Use one of four corner sizes: 6px for badges and small marks, 8px for controls, 12px for boxes inside a panel and 20px for panels. Circles are the exception.
-- Buttons, fields and links that stand alone are at least 44px high for fingers (`pointer: coarse`).
+- Change the layout only at a width of 600, 840 or 1200px (`sm:`, `md:`, `lg:`, `@media (width < 600px)`). `Flow.vue` has one more for narrow phones.
+- Gaps, margins and paddings are multiples of 4px.
+- Buttons, fields and links that stand alone are at least 44px high for fingers (`pointer: coarse`). For the mouse a button is 40px, or 32px with `size="sm"` inside a row.
+- A page has at most one filled button, for its main action. Use `outline` for the others, and `text` for an action that stands in a row or beside another button.
+- Use `IconButton` for a button without words. It shows its name on hover and focus. Use `SearchInput` for a search.
+- Report a finished action with `toast()` from `src/components/ui/toast`, as the place it was started from may be out of view. Errors and lasting states stay in the page.
+- Put the part of a long dialog that scrolls in `DialogBody`, so that the title and the buttons stay in view. `data-form` on `DialogContent` fills the screen of a phone.
+- Give a field the ids of its help and its error with `aria-describedby`. In the settings they are `help-<id>` and `error-<id>`.
+- While a page loads, show `.page-skeleton` or `.list-skeleton` with a hidden `role="status"`. They appear only after 0.2 s.
+- `System.vue` belongs to the settings and is linked from their menu. The main navigation has five entries, which fit the bar at the bottom edge of a phone.
 - Every disclosure is a `<details>` or a `Collapsible` with the arrow from `controls.css` or the settings rows. Do not style a `summary` on its own.
 - Name devices, rooms and sources as the settings do: `model.devices`, `useRoomNames()` and `useProviders()`. An id appears only as a technical name. Show a sentence of the server with `PlanNotice`, `ReasonText` or `TechnicalDetail`, because it is English.
 - Join parts of a line with words, commas or separate lines, not with a middle dot.
@@ -16,9 +25,11 @@ Before using UI SDK, follow the ui-sdk skill shipped in node_modules/@ui-sdk/cor
 - Use the shared looks of `src/content.css` instead of local copies. A page may change their layout, for example on phones, but not their look:
   - `.muted` introduces a page or panel. `.hint` explains a control, value or chart. Both are 14px. `.problem` and `.status` show errors and results.
   - `.notice` is a message for the whole page, `.callout` one inside a panel or dialog.
+  - `.choice-card` is an answer with its explanation. `.back` leads to the page above.
   - `.facts` lists names and values, stacked, as `.rows` or as large `.figures`. `.data-table` is for tables, with `.num` on columns of numbers.
 - Color device modes only with `bandClass()` from `devices/modes.ts`. When you change a mode color, keep the hues equal in both themes and on the green device card, and check them for color blindness.
 - Before using a class from another file, check that its selector reaches the element. `devices/form.css` (`.form`, `.fields`, `.legend`) only applies inside `.devices` and `[data-form]`.
+- Do not use `:has()` on `html` or `body` with another selector after it, such as `body:has(.bar) .toast`. It makes large pages slow. Set a custom property there and read it below.
 - Import `reka-ui` only in `src/components/ui`, and import those components from their index.
 - `@ui-sdk/vue` components have no look of their own. Style them with the shared classes such as `.control`. `no-restyle` does not check them.
 - Add an exception to `uirules.ts` with the reason. Do not disable a rule inline.

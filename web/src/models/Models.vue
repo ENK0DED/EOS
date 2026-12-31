@@ -91,7 +91,10 @@ async function confirm(id: Model["id"], action: ModelAction) {
   <div v-if="failure" class="notice warning" role="alert">
     {{ t(failure) }} <b v-if="snapshot">{{ t("ui.cached") }}</b>
   </div>
-  <div v-else-if="!snapshot" class="notice" role="status">{{ t("models.loading") }}</div>
+  <div v-else-if="!snapshot" role="status">
+    <span class="sr-only">{{ t("models.loading") }}</span>
+    <div class="page-skeleton" aria-hidden="true"><i /><i /></div>
+  </div>
   <div v-if="snapshot" class="grid gap-4">
     <PriceForecast :forecast="snapshot.price_forecast" />
     <WeatherForecast :weather="snapshot.weather" />

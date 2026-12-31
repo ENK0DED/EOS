@@ -131,7 +131,7 @@ watch(
   >
     <div class="name">
       <span class="label"
-        ><span :id="'label-' + id">{{ label }}</span
+        ><label :id="'label-' + id" :for="'switch-' + id">{{ label }}</label
         ><HelpTip :path="path" :name="name" :about="about"
       /></span>
       <Badge v-if="node.unused" variant="secondary">{{ t("settings.unused") }}</Badge>
@@ -141,6 +141,7 @@ watch(
     <div class="answer">
       <span v-if="note" class="note" :data-tone="note.tone">{{ note.text }}</span>
       <Switch
+        :id="'switch-' + id"
         :checked="value === true"
         :disabled="disabled"
         :aria-labelledby="place ? `label-${id} place-${id}` : `label-${id}`"
@@ -185,11 +186,11 @@ watch(
       </CollapsibleTrigger>
     </div>
     <CollapsiblePanel class="open">
-      <p v-if="help" class="hint">{{ help }}</p>
+      <p v-if="help" :id="'help-' + id" class="hint">{{ help }}</p>
       <p v-if="replaced" class="callout">{{ t("settings.page.sectionsDecide") }}</p>
       <component :is="control" :path="path" />
       <p v-if="remark" class="callout">{{ remark }}</p>
-      <p v-if="error" class="problem" role="alert">{{ error }}</p>
+      <p v-if="error" :id="'error-' + id" class="problem" role="alert">{{ error }}</p>
       <div v-if="advice === 'other'" class="advised">
         <p>
           <b>{{ t("settings.page.recommendedValue", { value: describe(path, recommended) }) }}</b>
@@ -223,7 +224,7 @@ watch(
   align-items: center;
   flex-wrap: wrap;
   gap: 2px 6px;
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 600;
   overflow-wrap: anywhere;
 }
@@ -243,7 +244,7 @@ watch(
   justify-content: flex-end;
   gap: 12px;
   text-align: end;
-  font-size: 16px;
+  font-size: 1rem;
 }
 /* The whole line opens the setting. The help button lies above it. */
 .toggle::after {
@@ -281,7 +282,7 @@ watch(
 .note {
   display: block;
   color: var(--quiet);
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 .note[data-tone="good"] {
   color: var(--good);
@@ -300,7 +301,7 @@ watch(
 .open {
   display: grid;
   gap: 12px;
-  padding-bottom: 18px;
+  padding-bottom: 20px;
 }
 .open > .hint {
   max-width: 68ch;
@@ -313,7 +314,7 @@ watch(
   padding: 12px 14px;
   border-radius: 8px;
   background: var(--muted);
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 .advised p {
   flex: 1 1 260px;
@@ -321,7 +322,7 @@ watch(
 .problem {
   grid-column: 1 / -1;
 }
-@media (max-width: 520px) {
+@media (width < 600px) {
   .head {
     grid-template-columns: minmax(0, 1fr);
   }

@@ -57,7 +57,7 @@ const wanted = computed(() => {
   border-radius: 8px;
   background: var(--muted);
   font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
-  font-size: 14px;
+  font-size: 0.875rem;
   overflow-wrap: anywhere;
   user-select: all;
 }

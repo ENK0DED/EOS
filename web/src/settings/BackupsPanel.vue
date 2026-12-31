@@ -61,7 +61,10 @@ defineExpose({ load });
         t("ui.refresh")
       }}</Button>
       <p v-if="failed" class="problem" role="alert">{{ failed }}</p>
-      <p v-else-if="loading && !backups" class="muted">{{ t("ui.loading") }}</p>
+      <div v-else-if="loading && !backups" role="status">
+        <span class="sr-only">{{ t("ui.loading") }}</span>
+        <div class="list-skeleton" aria-hidden="true"><i /><i /><i /></div>
+      </div>
       <p v-else-if="list.length === 0" class="muted">{{ t("settings.backups.none") }}</p>
       <ul v-else class="list">
         <li v-for="backup in list" :key="backup.id">
@@ -94,14 +97,13 @@ defineExpose({ load });
       <div class="actions">
         <Button
           v-if="saved === null && props.pending === 0"
-          size="lg"
           :disabled="disabled"
           @click="emit('save')"
           ><HugeiconsIcon :icon="FloppyDiskIcon" :stroke-width="2" aria-hidden="true" />{{
             t("settings.save")
           }}</Button
         >
-        <Button variant="outline" size="lg" :disabled="disabled" @click="resetting = true"
+        <Button variant="outline" :disabled="disabled" @click="resetting = true"
           ><HugeiconsIcon :icon="RotateCcwIcon" :stroke-width="2" aria-hidden="true" />{{
             t("settings.reset.action")
           }}</Button
@@ -146,7 +148,7 @@ defineExpose({ load });
   padding-top: 24px;
 }
 h3 {
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 600;
 }
 .actions {
@@ -159,18 +161,16 @@ h3 {
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 8px;
 }
 .list li {
   display: flex;
   align-items: center;
   gap: 12px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+  padding-block: 12px;
 }
 .list svg {
-  width: 18px;
+  width: 20px;
   color: var(--quiet);
   flex: none;
 }

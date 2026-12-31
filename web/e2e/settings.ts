@@ -32,7 +32,7 @@ export async function enter(field: Locator, value: string) {
 export const saveButton = (page: Page) => page.getByRole("button", { name: "Save", exact: true });
 export const notSaved = (page: Page, count = 1) =>
   page.getByText(`${count} change${count === 1 ? "" : "s"} not saved`, { exact: true });
-export const isSaved = (page: Page) => page.getByText("Saved", { exact: true });
+export const isSaved = (page: Page) => page.getByRole("main").getByText("Saved", { exact: true });
 export const section = (page: Page, name: string) =>
   page
     .getByRole("navigation", { name: "Settings sections" })

@@ -116,13 +116,15 @@ const initial = computed(() =>
   box-shadow: 0 8px 28px #0e1b3426;
   background: var(--card);
   color: var(--foreground);
+  /* The name of the row around it is bold. */
+  font-weight: 400;
 }
 .title {
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 600;
 }
 .text {
-  font-size: 14px;
+  font-size: 0.875rem;
   overflow-wrap: anywhere;
 }
 .advised {
@@ -133,7 +135,7 @@ const initial = computed(() =>
   background: var(--muted);
 }
 .value {
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 600;
 }
 .facts {
@@ -142,7 +144,7 @@ const initial = computed(() =>
 }
 .facts .technical {
   font:
-    12px/1.5 ui-monospace,
+    0.75rem/1.5 ui-monospace,
     "SFMono-Regular",
     Menlo,
     monospace;

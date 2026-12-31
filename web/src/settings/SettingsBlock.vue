@@ -47,7 +47,7 @@ const rows = computed(() => blockRows(props.block));
   min-width: 0;
 }
 h3 {
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 600;
 }
 </style>

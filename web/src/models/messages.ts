@@ -15,7 +15,7 @@ const en = {
     error: "Error",
   },
   loading: "Loading models…",
-  unsupported: "This server does not offer model management.",
+  unsupported: "This server doesn't offer model management.",
   weather: {
     title: "Weather forecast",
     active: "Active provider",
@@ -38,7 +38,7 @@ const en = {
     provider: "Configured electricity price provider",
     none: "No provider selected",
     ets: "Uses this lookback for ETS extrapolation when needed. Only available price history is used.",
-    unused: "This provider does not use the ETS lookback.",
+    unused: "This provider doesn't use the ETS lookback.",
     window: "Lookback",
     fit: "Last extrapolation",
     inputs: "{samples} observations at {minutes} min intervals for {slots} forecast intervals",
@@ -47,7 +47,7 @@ const en = {
     cleanup: "Standard cleanup",
     benchmark: "Offline price forecast comparison",
     sample:
-      "Hourly wholesale prices for Germany and Luxembourg, tested offline in 48-hour windows covering 2024. These results do not measure live performance at your home.",
+      "Hourly wholesale prices for Germany and Luxembourg, tested offline in 48-hour windows covering 2024. These results don't measure live performance at your home.",
   },
   gaps: {
     missing_areas: "No presence readings",

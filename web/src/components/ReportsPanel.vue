@@ -11,6 +11,7 @@ import { useHome } from "@/state";
 import { Button } from "./ui/button";
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -55,7 +56,7 @@ watch(
     <p v-if="!reports" class="muted">{{ t("ui.unavailable") }}</p>
     <p v-else-if="!reports.length" class="muted">{{ t("ui.noReports") }}</p>
     <template v-else>
-      <ul class="max-h-75 divide-y overflow-auto">
+      <ul class="divide-y md:max-h-75 md:overflow-auto">
         <li v-for="{ report_id: id, timestamp } in reports" :key="id">
           <button
             type="button"
@@ -68,7 +69,7 @@ watch(
               :icon="ArrowRight01Icon"
               :stroke-width="2"
               aria-hidden="true"
-              class="size-4 flex-none"
+              class="size-5 flex-none"
             />
           </button>
         </li>
@@ -81,17 +82,19 @@ watch(
           <DialogTitle>{{ title }}</DialogTitle>
           <DialogDescription>{{ t("ui.reportPrivacy") }}</DialogDescription>
         </DialogHeader>
-        <p v-if="text === null" class="muted" role="status">{{ t("ui.loading") }}</p>
-        <p v-else-if="text === undefined" class="problem" role="alert">
-          {{ t("ui.reportUnavailable") }}
-        </p>
-        <pre
-          v-else
-          tabindex="0"
-          class="max-h-96 min-w-0 overflow-auto rounded-lg bg-muted p-3 text-sm"
-          >{{ text }}</pre>
+        <DialogBody>
+          <p v-if="text === null" class="muted" role="status">{{ t("ui.loading") }}</p>
+          <p v-else-if="text === undefined" class="problem" role="alert">
+            {{ t("ui.reportUnavailable") }}
+          </p>
+          <pre
+            v-else
+            tabindex="0"
+            class="min-w-0 overflow-x-auto rounded-lg bg-muted p-3 text-sm"
+            >{{ text }}</pre>
+        </DialogBody>
         <DialogFooter v-if="text">
-          <Button size="lg" @click="downloadJson(selected!, text)">
+          <Button @click="downloadJson(selected!, text)">
             <HugeiconsIcon :icon="Download04Icon" :stroke-width="2" aria-hidden="true" />{{
               t("ui.download")
             }}

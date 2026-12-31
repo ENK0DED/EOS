@@ -13,7 +13,7 @@ export interface Choice {
 <script setup lang="ts">
 /** Search a long list of named choices by name and explanation. */
 import { HugeiconsIcon } from "@hugeicons/vue";
-import { ArrowDown01Icon, Tick02Icon } from "@hugeicons/core-free-icons";
+import { ArrowDown01Icon, Search01Icon, Tick02Icon } from "@hugeicons/core-free-icons";
 import {
   Combobox,
   ComboboxContent,
@@ -42,7 +42,13 @@ const { t } = useI18n();
     :disabled="disabled"
     @value-change="(next: string | null) => emit('choose', next)"
   >
-    <div class="control">
+    <div class="control gap-2">
+      <HugeiconsIcon
+        :icon="Search01Icon"
+        :stroke-width="2"
+        aria-hidden="true"
+        class="size-5 flex-none text-muted-foreground"
+      />
       <ComboboxInput
         class="input"
         :aria-label="label"
@@ -99,7 +105,16 @@ const { t } = useI18n();
   color: var(--quiet);
 }
 .arrow svg {
-  width: 16px;
+  width: 20px;
+}
+@media (pointer: coarse) {
+  .arrow {
+    width: 44px;
+    height: 44px;
+  }
+  .option {
+    min-height: 44px;
+  }
 }
 .popup {
   z-index: 50;
@@ -124,10 +139,12 @@ const { t } = useI18n();
   align-items: center;
   padding: 8px 10px;
   border-radius: 8px;
-  font-size: 14px;
+  font-size: 0.875rem;
   cursor: default;
 }
 .option[data-highlighted] {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
   background: var(--muted);
 }
 .name {

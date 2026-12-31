@@ -151,9 +151,9 @@ const progress = computed(() => {
 }
 h3 {
   color: var(--quiet);
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 600;
-  padding-block: 7px;
+  padding-block: 8px;
 }
 time {
   font-weight: 600;
@@ -162,18 +162,23 @@ progress {
   display: block;
   width: 100%;
   height: 7px;
-  margin-top: 5px;
+  margin-top: 4px;
   appearance: none;
   border: none;
   border-radius: 6px;
   overflow: hidden;
-  background: var(--muted);
+  /* A dot marks the end, as the track itself is pale. */
+  background:
+    radial-gradient(circle at calc(100% - 3.5px) 50%, var(--primary) 2px, transparent 2.5px),
+    color-mix(in srgb, var(--primary) 20%, var(--card));
 }
 progress::-webkit-progress-bar {
-  background: var(--muted);
+  background: none;
 }
 progress::-webkit-progress-value {
+  border-radius: 6px;
   background: var(--primary);
+  box-shadow: 4px 0 var(--card);
 }
 progress::-moz-progress-bar {
   background: var(--primary);
@@ -181,12 +186,12 @@ progress::-moz-progress-bar {
 .archive dd {
   overflow-wrap: normal;
 }
-@media (min-width: 881px) {
+@media (width >= 840px) {
   .details.archive {
     grid-template-columns: 0.8fr 1.4fr 1.3fr;
   }
 }
-@media (max-width: 880px) {
+@media (width < 840px) {
   .details {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 16px;
@@ -195,7 +200,7 @@ progress::-moz-progress-bar {
     grid-column: 1/-1;
   }
 }
-@media (max-width: 570px) {
+@media (width < 600px) {
   .details {
     grid-template-columns: minmax(0, 1fr);
   }

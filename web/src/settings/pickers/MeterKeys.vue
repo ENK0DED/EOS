@@ -4,7 +4,7 @@ import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import { HugeiconsIcon } from "@hugeicons/vue";
 import { Delete02Icon } from "@hugeicons/core-free-icons";
-import { Button } from "@/components/ui/button";
+import IconButton from "@/components/IconButton.vue";
 import { useSetting, useSettings } from "../context";
 import { entityOf, listAt, meterEntities, meterOf } from "../measurements";
 import type { Path } from "../schema";
@@ -48,15 +48,15 @@ const remove = (key: string) => {
         <code v-if="name !== key">{{ key }}</code>
         <p v-if="leftover" class="hint">{{ t("settings.picker.meters.leftover") }}</p>
       </div>
-      <Button
+      <IconButton
         v-if="!own"
         variant="ghost"
         size="icon"
         :disabled="disabled"
-        :aria-label="t('settings.picker.removeId', { name })"
+        :label="t('settings.picker.removeId', { name })"
         @click="remove(key)"
         ><HugeiconsIcon :icon="Delete02Icon" :stroke-width="2" aria-hidden="true"
-      /></Button>
+      /></IconButton>
     </li>
   </ul>
   <SettingsEntryForm
@@ -79,7 +79,7 @@ li {
   min-height: 48px;
   padding-block: 6px;
   border-bottom: 1px solid var(--border);
-  font-size: 16px;
+  font-size: 1rem;
 }
 b {
   font-weight: 600;
@@ -89,7 +89,7 @@ code {
   display: block;
   color: var(--quiet);
   font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
-  font-size: 12px;
+  font-size: 0.75rem;
   overflow-wrap: anywhere;
 }
 </style>

@@ -21,6 +21,8 @@ const props = defineProps<{
   /** Phones may show keys without a minus sign. */
   positive?: boolean;
   invalid?: boolean;
+  /** The ids of the texts that explain the field. */
+  described?: string;
   disabled?: boolean;
 }>();
 const emit = defineEmits<{ change: [value: number | null] }>();
@@ -79,6 +81,7 @@ onMounted(() => {
           class="input"
           :aria-label="name"
           :aria-invalid="invalid || undefined"
+          :aria-describedby="described"
           v-bind="positive ? { inputmode: whole ? 'numeric' : 'decimal' } : {}"
           :placeholder="placeholder"
         />
@@ -106,7 +109,7 @@ onMounted(() => {
 .unit {
   flex: none;
   color: var(--quiet);
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 @media (pointer: coarse) {
   .box {

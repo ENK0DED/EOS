@@ -325,3 +325,13 @@ export async function fits(page: Page) {
     page.url(),
   ).toBeLessThanOrEqual(0);
 }
+
+/** Change the language as another tab would, without leaving the open page. */
+export async function speak(page: Page, language: "de" | "en") {
+  await page.evaluate((newValue) => {
+    const key = "wattwerk-language";
+    localStorage.setItem(key, newValue);
+    window.dispatchEvent(new StorageEvent("storage", { key, newValue, storageArea: localStorage }));
+  }, language);
+  await page.locator(`html[lang="${language}"]`).waitFor({ state: "attached" });
+}

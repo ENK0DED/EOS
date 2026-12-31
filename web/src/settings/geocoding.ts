@@ -48,7 +48,7 @@ export async function findPlaces(text: string, language: string, signal?: AbortS
     cache: "no-store",
     signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
   });
-  if (!response.ok) throw new Error("The location service does not answer.");
+  if (!response.ok) throw new Error("The location service doesn't answer.");
   const { results = [] } = Schema.decodeUnknownSync(Answer)(await response.json());
   return results.slice(0, 10).flatMap((item): Place[] => {
     const place = Option.getOrNull(Schema.decodeUnknownOption(Result)(item));

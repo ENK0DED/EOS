@@ -9,6 +9,7 @@ import {
   ArrowDown01Icon,
   Delete02Icon,
 } from "@hugeicons/core-free-icons";
+import IconButton from "@/components/IconButton.vue";
 import { Button } from "@/components/ui/button";
 import { useCatalog } from "./catalog";
 import { useSetting, useSettings } from "./context";
@@ -49,30 +50,30 @@ function move(name: string, index: number) {
             t("settings.weather.primary")
           }}</span>
         </span>
-        <Button
+        <IconButton
           variant="ghost"
           size="icon"
-          :aria-label="t('settings.weather.up', { name: nameOf(name) })"
+          :label="t('settings.weather.up', { name: nameOf(name) })"
           :disabled="disabled || index === 0"
           @click="move(name, index - 1)"
           ><HugeiconsIcon :icon="ArrowUp01Icon" :stroke-width="2" aria-hidden="true"
-        /></Button>
-        <Button
+        /></IconButton>
+        <IconButton
           variant="ghost"
           size="icon"
-          :aria-label="t('settings.weather.down', { name: nameOf(name) })"
+          :label="t('settings.weather.down', { name: nameOf(name) })"
           :disabled="disabled || index === providers.length - 1"
           @click="move(name, index + 1)"
           ><HugeiconsIcon :icon="ArrowDown01Icon" :stroke-width="2" aria-hidden="true"
-        /></Button>
-        <Button
+        /></IconButton>
+        <IconButton
           variant="ghost"
           size="icon"
-          :aria-label="t('settings.entry.remove', { name: nameOf(name) })"
+          :label="t('settings.entry.remove', { name: nameOf(name) })"
           :disabled="disabled"
           @click="set(providers.toSpliced(index, 1))"
           ><HugeiconsIcon :icon="Delete02Icon" :stroke-width="2" aria-hidden="true"
-        /></Button>
+        /></IconButton>
       </li>
     </ol>
     <p v-else class="muted">{{ t("settings.weather.empty") }}</p>

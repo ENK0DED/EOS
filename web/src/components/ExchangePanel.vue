@@ -9,10 +9,13 @@ import { api } from "@/api";
 import { fileLimit, transfer, pages, ranges, rowLimit, type Row } from "@/api/exchange";
 import { downloadJson } from "@/download";
 import { useProviders } from "@/settings/providernames";
+import { fromLocalInput, toIso } from "@/devices/zoned";
+import { useFormat } from "@/format";
 import { useHome } from "@/state";
 import { Button } from "./ui/button";
-const { read, execute, refresh, busy, offline, runtime } = useHome();
+const { read, execute, refresh, busy, offline, runtime, timezone } = useHome();
 const { t } = useI18n();
+const { stamp } = useFormat();
 const { fullName } = useProviders();
 const column = ref(""),
   target = ref(""),
@@ -36,6 +39,7 @@ const disabled = computed(() => working.value || !!busy.value || offline.value);
 watch(destinations, (available) => {
   if (target.value && !available.includes(target.value)) target.value = "";
 });
+const at = (row?: Row) => (row ? stamp(Date.parse(row[0])) : "");
 let generation = 0;
 watch([column, target], () => {
   generation++;
@@ -43,6 +47,12 @@ watch([column, target], () => {
   status.value = "";
   failed.value = false;
 });
+/** The field gives the time of the home, the server takes an instant. */
+function instantOf(local: string) {
+  const at = fromLocalInput(local, timezone.value);
+  if (at === null) throw new Error(t("devices.reading.problem.time"));
+  return toIso(at);
+}
 function key() {
   const name = column.value.trim();
   if (!/^[a-zA-Z0-9_.-]{1,128}$/.test(name)) throw new Error(t("ui.transferInvalidKey"));
@@ -107,7 +117,7 @@ async function download() {
   failed.value = false;
   try {
     const name = key(),
-      bounds = ranges(start.value, end.value);
+      bounds = ranges(instantOf(start.value), instantOf(end.value));
     const rows: unknown[] = [];
     for (const [i, [from, to]] of bounds.entries()) {
       status.value = i + 1 + " / " + bounds.length;
@@ -136,42 +146,48 @@ async function download() {
 <template>
   <details>
     <summary>{{ t("ui.transferTitle") }}</summary>
-    <fieldset :disabled="disabled">
-      <p class="muted">
-        {{ t("ui.transferInstructions") }}
-      </p>
-      <Field :disabled="disabled"
-        ><FieldLabel>{{ t("ui.transferDestination") }}</FieldLabel
-        ><Select v-model="target"><SelectOptions :options="options" /></Select
-      ></Field>
-      <Field :disabled="disabled"
-        ><FieldLabel>{{ t("ui.transferColumn") }}</FieldLabel
-        ><Input class="control" v-model="column" placeholder="load0_emr"
-      /></Field>
-      <p v-if="runtime?.utc_fallback" class="callout">
-        {{ t("ui.transferUtc") }}
-      </p>
-      <Field :disabled="disabled"
-        ><FieldLabel>{{ t("ui.transferStart") }}</FieldLabel
-        ><Input class="control" v-model="start" placeholder="2026-03-01T00:00:00Z"
-      /></Field>
-      <Field :disabled="disabled"
-        ><FieldLabel>{{ t("ui.transferEnd") }}</FieldLabel
-        ><Input class="control" v-model="end" placeholder="2026-04-01T00:00:00Z"
-      /></Field>
-      <Button variant="outline" @click="download">{{ t("ui.transferDownload") }}</Button>
-      <label
-        ><span class="font-semibold">{{ t("ui.transferFile") }}</span>
-        <span class="hint"
-          >{{ t("ui.transferLimits") }} <code>[["2026-03-01T00:00:00Z", 120]]</code></span
-        >
-        <input :key="column + target" type="file" accept=".json" @change="preview"
-      /></label>
-      <template v-if="ready.length">
-        <p>{{ ready[0]?.[0]?.[0] }} – {{ ready.at(-1)?.at(-1)?.[0] }}</p>
-        <Button @click="upload">{{ t("ui.transferUpload") }} ({{ ready.length }})</Button>
-      </template>
-    </fieldset>
+    <form @submit.prevent="download">
+      <fieldset :disabled="disabled">
+        <p class="muted">
+          {{ t("ui.transferInstructions") }}
+        </p>
+        <Field :disabled="disabled"
+          ><FieldLabel>{{ t("ui.transferDestination") }}</FieldLabel
+          ><Select v-model="target"><SelectOptions :options="options" /></Select
+        ></Field>
+        <Field :disabled="disabled"
+          ><FieldLabel>{{ t("ui.transferColumn") }}</FieldLabel
+          ><Input class="control" v-model="column" placeholder="load0_emr"
+        /></Field>
+        <p v-if="runtime?.utc_fallback" class="callout">
+          {{ t("ui.transferUtc") }}
+        </p>
+        <Field :disabled="disabled"
+          ><FieldLabel>{{ t("ui.transferStart") }}</FieldLabel
+          ><Input class="control" v-model="start" type="datetime-local" required
+        /></Field>
+        <Field :disabled="disabled"
+          ><FieldLabel>{{ t("ui.transferEnd") }}</FieldLabel
+          ><Input class="control" v-model="end" type="datetime-local" required
+        /></Field>
+        <Button type="submit" variant="outline" class="justify-self-start">{{
+          t("ui.transferDownload")
+        }}</Button>
+        <label
+          ><span class="font-semibold">{{ t("ui.transferFile") }}</span>
+          <span class="hint"
+            >{{ t("ui.transferLimits") }} <code>[["2026-03-01T00:00:00Z", 120]]</code></span
+          >
+          <input :key="column + target" type="file" accept=".json" @change="preview"
+        /></label>
+        <template v-if="ready.length">
+          <p>{{ t("ui.fromTo", { low: at(ready[0]?.[0]), high: at(ready.at(-1)?.at(-1)) }) }}</p>
+          <Button class="justify-self-start" @click="upload"
+            >{{ t("ui.transferUpload") }} ({{ ready.length }})</Button
+          >
+        </template>
+      </fieldset>
+    </form>
     <p
       role="status"
       v-if="status"
@@ -187,7 +203,7 @@ fieldset,
 label {
   display: grid;
   min-width: 0;
-  gap: 8px;
+  gap: 20px;
   margin-top: 12px;
 }
 input[type="file"]:enabled {

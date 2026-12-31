@@ -7,7 +7,7 @@ import type { Path } from "../schema";
 
 const props = defineProps<{ path: Path }>();
 const { t } = useI18n();
-const { node, value, label, error, disabled, fallback, set } = useSetting(() => props.path);
+const { id, node, value, label, error, disabled, fallback, set } = useSetting(() => props.path);
 </script>
 <template>
   <Input
@@ -15,6 +15,7 @@ const { node, value, label, error, disabled, fallback, set } = useSetting(() => 
     :value="typeof value === 'string' ? value : ''"
     :aria-label="label"
     :aria-invalid="error ? true : undefined"
+    :aria-describedby="`help-${id} error-${id}`"
     :disabled="disabled"
     :placeholder="
       typeof fallback === 'string' && fallback

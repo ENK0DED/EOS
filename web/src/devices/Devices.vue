@@ -57,7 +57,7 @@ const groups = computed(() =>
     .filter((group) => group.items.length > 0),
 );
 /** Beside the list there is room for a device, so the first one is open until another is chosen. */
-const wide = useMediaQuery("(min-width: 791px)");
+const wide = useMediaQuery("(width >= 840px)");
 /** A narrower window does not close it again, since a form in it can have entries. */
 const beside = shallowRef(wide.value);
 watch([wide, selectedId], ([now, id], [, before]) => {
@@ -105,7 +105,7 @@ function openRun(ids: string[] = []) {
         <h1 class="page-title">{{ t("devices.title") }}</h1>
         <p class="muted">{{ t("devices.intro") }}</p>
       </div>
-      <Button v-if="items.length" size="lg" :disabled="busy !== null" @click="openRun()">
+      <Button v-if="items.length" variant="outline" :disabled="busy !== null" @click="openRun()">
         <HugeiconsIcon
           :icon="PlayIcon"
           :stroke-width="2"
@@ -115,9 +115,10 @@ function openRun(ids: string[] = []) {
       </Button>
     </div>
 
-    <p v-if="loading && !config" class="panel muted state" role="status">
-      {{ t("devices.loading") }}
-    </p>
+    <div v-if="loading && !config" role="status">
+      <span class="sr-only">{{ t("devices.loading") }}</span>
+      <div class="page-skeleton" aria-hidden="true"><i /><i /></div>
+    </div>
     <section v-else-if="items.length === 0" class="panel state">
       <h2>{{ t("devices.none") }}</h2>
       <p class="muted">{{ t("devices.noneHint") }}</p>
@@ -199,15 +200,15 @@ function openRun(ids: string[] = []) {
 }
 .equipment {
   display: grid;
-  grid-template-columns: minmax(270px, 0.87fr) 1.3fr;
-  gap: 32px;
+  grid-template-columns: minmax(270px, 0.87fr) minmax(0, 1.3fr);
+  gap: 24px;
   align-items: start;
 }
 .list section + section {
-  margin-top: 18px;
+  margin-top: 20px;
 }
 .list h2 {
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 600;
   color: var(--quiet);
   margin: 0 0 4px 14px;
@@ -220,6 +221,12 @@ function openRun(ids: string[] = []) {
   color: inherit;
   text-decoration: none;
 }
+.device-row:hover {
+  background: color-mix(in srgb, var(--primary) 6%, transparent);
+}
+.device-row:active {
+  background: color-mix(in srgb, var(--primary) 12%, transparent);
+}
 .device-row[aria-current="page"] {
   background: var(--card);
   border-color: var(--border);
@@ -227,21 +234,21 @@ function openRun(ids: string[] = []) {
 .main {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 18px;
+  gap: 20px;
   min-width: 0;
 }
 .edit {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 600;
   color: var(--primary);
 }
 .edit svg {
   width: 16px;
 }
-@media (max-width: 790px) {
+@media (width < 840px) {
   .equipment {
     grid-template-columns: 1fr;
     gap: 6px;

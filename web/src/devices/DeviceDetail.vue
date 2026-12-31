@@ -113,7 +113,7 @@ const zones = computed(() =>
         }}</template>
         <template v-else>{{ t("devices.noChange") }}</template>
       </p>
-      <Button v-if="kind !== 'inverter'" size="lg" @click="emit('plan', [id])">
+      <Button v-if="kind !== 'inverter'" @click="emit('plan', [id])">
         <HugeiconsIcon
           :icon="RefreshCwIcon"
           :stroke-width="2"
@@ -174,36 +174,23 @@ const zones = computed(() =>
 <style scoped>
 .detail {
   display: grid;
-  gap: 18px;
+  gap: 20px;
   min-width: 0;
 }
 .back {
   display: none;
-  align-items: center;
-  gap: 4px;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--primary);
-}
-.back svg {
-  width: 17px;
 }
 .feature {
   border-radius: 20px;
-  padding: 30px;
+  padding: 32px;
   background: var(--feature);
   color: var(--on-feature);
-  --secondary: #d9ee95;
-  --secondary-foreground: #204425;
-  --primary: #d9ee95;
-  --primary-foreground: #14362f;
-  --quiet: #d0e4db;
   min-width: 0;
 }
 .bands {
   position: relative;
   display: flex;
-  gap: 3px;
+  gap: 4px;
   margin-top: 24px;
 }
 .bands i {
@@ -231,7 +218,7 @@ const zones = computed(() =>
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 600;
 }
 .detail-panel :deep(.edit) {
@@ -242,7 +229,7 @@ const zones = computed(() =>
   width: 15px;
   height: 15px;
 }
-@media (max-width: 790px) {
+@media (width < 840px) {
   .back {
     display: inline-flex;
   }

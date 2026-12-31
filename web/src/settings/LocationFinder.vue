@@ -97,7 +97,7 @@ const position = (place: Place) =>
         <FieldLabel class="text-sm font-semibold">{{ t("settings.place.label") }}</FieldLabel>
         <div class="flex flex-wrap items-center gap-2">
           <Input
-            class="control min-w-0 grow basis-52"
+            class="control min-w-0 grow basis-64"
             :value="text"
             type="search"
             autocomplete="off"
@@ -105,12 +105,7 @@ const position = (place: Place) =>
             :placeholder="t('settings.place.example')"
             @value-change="(next: string) => (text = next)"
           />
-          <Button
-            type="submit"
-            variant="outline"
-            size="lg"
-            :disabled="!canSearch || pending === 'home'"
-          >
+          <Button type="submit" variant="outline" :disabled="!canSearch || pending === 'home'">
             <HugeiconsIcon :icon="Search01Icon" :stroke-width="2" aria-hidden="true" />{{
               t(pending === "search" ? "settings.place.searching" : "settings.place.search")
             }}

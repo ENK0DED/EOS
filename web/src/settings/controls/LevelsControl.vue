@@ -9,6 +9,7 @@ import { deepEqual } from "../draft";
 import { useSetting } from "../context";
 import type { Path } from "../schema";
 import AmountInput from "./AmountInput.vue";
+import ToggleRow from "./ToggleRow.vue";
 import { useWords } from "./words";
 
 const props = defineProps<{ path: Path }>();
@@ -59,16 +60,16 @@ const remove = (level: number) => set(levels.value.filter((item) => item !== lev
     </li>
   </ul>
   <form class="add" @submit.prevent="add">
+    <span class="hint" aria-hidden="true">{{ t("settings.control.levels.new") }}</span>
     <AmountInput
       :value="next"
       :unit="unit"
       :label="t('settings.control.levels.new')"
-      :placeholder="t('settings.control.levels.new')"
       :invalid="wrong"
       :disabled="disabled"
       @change="(level) => (next = level)"
     />
-    <Button type="submit" variant="outline" :disabled="disabled || next === null || wrong"
+    <Button type="submit" variant="secondary" :disabled="disabled || next === null || wrong"
       ><HugeiconsIcon :icon="Add01Icon" :stroke-width="2" aria-hidden="true" />{{
         t("settings.control.levels.add")
       }}</Button
@@ -77,20 +78,18 @@ const remove = (level: number) => set(levels.value.filter((item) => item !== lev
   <p v-if="wrong" class="problem" role="alert">
     {{ t(`settings.control.levels.${zero ? "range" : "rangeAbove"}`) }}
   </p>
-  <div class="quick" role="group" :aria-label="t('settings.control.levels.quick')">
-    <Button
-      v-for="choice in quick"
-      :key="choice.id"
-      variant="ghost"
-      size="sm"
-      :aria-pressed="deepEqual(levels, choice.levels)"
+  <div class="quick">
+    <ToggleRow
+      :label="t('settings.control.levels.quick')"
+      :options="quick.map(({ id }) => ({ value: id, label: t(`settings.control.levels.${id}`) }))"
+      :chosen="quick.filter((item) => deepEqual(levels, item.levels)).map(({ id }) => id)"
+      single
       :disabled="disabled"
-      @click="set(choice.levels)"
-      >{{ t(`settings.control.levels.${choice.id}`) }}</Button
-    >
+      @choose="([id]) => set(quick.find((item) => item.id === id)?.levels ?? levels)"
+    />
     <Button
       v-if="node.nullable && own !== null"
-      variant="ghost"
+      variant="text"
       size="sm"
       :disabled="disabled"
       @click="set(null)"
@@ -105,6 +104,6 @@ const remove = (level: number) => set(levels.value.filter((item) => item !== lev
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
 }
 </style>

@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { base, fits, ingress } from "./ingress";
+import { base, fits, ingress, speak } from "./ingress";
 
 test("the gallery opens from the About dialog and shows every sample without the server", async ({
   page,
@@ -7,7 +7,16 @@ test("the gallery opens from the About dialog and shows every sample without the
   const app = await ingress(page);
   await page.goto(base);
   await expect(page.getByRole("navigation").getByRole("link", { name: /gallery/i })).toHaveCount(0);
-  await page.getByRole("button", { name: "About Wattwerk" }).click();
+  // An icon shows its name on focus. A closed dialog gives the focus back.
+  const about = page.getByRole("button", { name: "About Wattwerk" });
+  await page.getByRole("button", { name: "Use dark theme" }).focus();
+  await page.keyboard.press("Tab");
+  await expect(page.locator(".name-tip", { hasText: "About Wattwerk" })).toBeVisible();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(about).toBeFocused();
+  await about.click();
   app.calls.length = 0;
   await page.getByRole("link", { name: "Component gallery" }).click();
   await expect(page.getByRole("heading", { name: "Component gallery" })).toBeVisible();
@@ -28,7 +37,7 @@ test("the gallery opens from the About dialog and shows every sample without the
     "Enter a number.",
     "These zones are no longer available.",
     "The home time zone changed. Check the times",
-    "Could not read the zone.",
+    "Couldn't read the zone.",
     "Musterstadt, Hessen, Germany",
   ])
     await expect(page.locator("[data-specimen]").getByText(text).first()).toBeVisible();
@@ -42,7 +51,7 @@ test("the gallery opens from the About dialog and shows every sample without the
   expect(app.calls).toEqual([]);
 
   await page.getByRole("link", { name: "Devices", exact: true }).first().click();
-  await expect(page.getByRole("heading", { name: "My devices" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Devices" })).toBeVisible();
   expect(app.calls).toContain("GET config");
   app.check();
 });
@@ -55,7 +64,7 @@ test("the gallery fits phones and wide screens in both languages", async ({ page
     ["EN", "Component gallery"],
     ["DE", "Komponentengalerie"],
   ]) {
-    if (language === "DE") await page.getByRole("button", { name: "Switch to German" }).click();
+    if (language === "DE") await speak(page, "de");
     await expect(heading.filter({ hasText: title })).toBeVisible();
     for (const width of [320, 900, 1240]) {
       await page.setViewportSize({ width, height: 720 });
@@ -88,7 +97,9 @@ test("shared looks stay the same on every page", async ({ page }) => {
   for (const source of ["period", "form"]) {
     const heights = await page
       .locator(`[data-source="${source}"] input`)
-      .evaluateAll((inputs) => inputs.map((input) => input.getBoundingClientRect().height));
+      .evaluateAll((inputs) =>
+        inputs.map((input) => (input.closest(".control") ?? input).getBoundingClientRect().height),
+      );
     expect(new Set(heights.filter((height) => height > 30)), source).toEqual(new Set([40]));
   }
 

@@ -142,7 +142,7 @@ async function revoke(item: Absence) {
         }}</Badge>
         <Button
           v-if="item.end === null || item.end > Date.now()"
-          variant="ghost"
+          variant="text"
           size="sm"
           :disabled="busy !== null"
           :aria-label="t('devices.absences.revokeLabel', { time: stamp(item.start) })"
@@ -154,7 +154,6 @@ async function revoke(item: Absence) {
     <Button
       v-if="active"
       variant="secondary"
-      size="xl"
       class="mb-4.5"
       :disabled="busy !== null"
       @click="backHome"
@@ -181,7 +180,10 @@ async function revoke(item: Absence) {
         <Field>
           <FieldLabel>{{ t("devices.absences.label") }}</FieldLabel>
           <Input v-model="label" name="label" maxlength="80" autocomplete="off" />
-          <FieldDescription>{{ t("devices.absences.labelHint") }}</FieldDescription>
+          <FieldDescription
+            >{{ t("devices.absences.labelHint") }}
+            {{ t("ui.tally", { n: label.length, limit: 80 }) }}</FieldDescription
+          >
         </Field>
       </div>
       <fieldset class="zones">
@@ -199,7 +201,7 @@ async function revoke(item: Absence) {
         <p role="alert" class="problem">
           {{ t("devices.absences.removed", { zones: unavailable.map(nameOf).join(", ") }) }}
         </p>
-        <Button variant="secondary" size="xl" @click="confirmZones">
+        <Button variant="secondary" @click="confirmZones">
           {{
             t(
               chosen.length === unavailable.length
@@ -213,12 +215,12 @@ async function revoke(item: Absence) {
         <p role="alert" class="problem">
           {{ t("devices.absences.zoneChanged", { zone: timeZoneOfDraft }) }}
         </p>
-        <Button variant="secondary" size="xl" @click="timeZoneOfDraft = timezone">
+        <Button variant="secondary" @click="timeZoneOfDraft = timezone">
           {{ t("devices.absences.useTimes", { zone: timezone }) }}
         </Button>
       </div>
       <div class="actions">
-        <Button type="submit" size="xl" :disabled="busy !== null || needsReview">{{
+        <Button type="submit" variant="outline" :disabled="busy !== null || needsReview">{{
           t("devices.absences.add")
         }}</Button>
         <p class="status" role="status">{{ status }}</p>
@@ -230,7 +232,7 @@ async function revoke(item: Absence) {
 .absences {
   list-style: none;
   padding: 0;
-  margin: 0 0 18px;
+  margin: 0 0 20px;
 }
 .absences li {
   display: flex;
@@ -239,10 +241,10 @@ async function revoke(item: Absence) {
   gap: 8px 12px;
   padding: 10px 0;
   border-bottom: 1px solid var(--border);
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 .absences li > svg {
-  width: 18px;
+  width: 20px;
   color: var(--quiet);
 }
 .when {
@@ -255,7 +257,7 @@ async function revoke(item: Absence) {
   margin: 0;
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 18px;
+  gap: 4px 20px;
 }
 .zones legend {
   margin-bottom: 4px;

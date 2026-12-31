@@ -11,6 +11,17 @@
   font-display: swap;
 }
 @theme inline {
+  /* Only text follows the text size of the browser. Space, icons and corners keep theirs. */
+  --spacing: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-2xl: 20px;
+  /* The layout changes at three widths only: phone, tablet, small and large window. */
+  --breakpoint-*: initial;
+  --breakpoint-sm: 600px;
+  --breakpoint-md: 840px;
+  --breakpoint-lg: 1200px;
   --font-sans: "DM Sans", sans-serif;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -18,6 +29,7 @@
   --color-muted-foreground: var(--quiet);
   --color-border: var(--border);
   --color-input: var(--border);
+  --color-control-edge: var(--control-edge);
   --color-popover: var(--card);
   --color-popover-foreground: var(--foreground);
   --color-primary: var(--primary);
@@ -47,10 +59,12 @@
   --secondary-foreground: var(--foreground);
   --ring: var(--primary);
   --sun: #f5ad21;
+  --sun-line: #b87700;
   --usage: #3276f0;
   --charge: #22b287;
   --good: #08795b;
   --tariff: #9461df;
+  --heat: #da7548;
   --feature: #17594b;
   --on-feature: #fff;
   --pulse: #fff;
@@ -59,8 +73,11 @@
   --mode-auto: #4787f4;
   --mode-run: #7a35c8;
   --mode-off: #c5d0de;
+  /* What stands fixed at the bottom of the window. */
+  --nav-bar: 0px;
+  --save-bar: 0px;
   font:
-    16px/1.45 "DM Sans",
+    1rem/1.45 "DM Sans",
     sans-serif;
   font-variant-numeric: tabular-nums;
   color-scheme: light;
@@ -77,6 +94,7 @@
   --primary: #99beff;
   --primary-foreground: #10192a;
   --sun: #ffbd62;
+  --sun-line: #ffbd62;
   --usage: #72adff;
   --good: #5be6bf;
   --charge: #51dec6;
@@ -90,6 +108,13 @@
 }
 /* The green device card needs lighter steps of the same hues. */
 .feature {
+  --primary: #d9ee95;
+  --primary-foreground: #14362f;
+  --secondary: #d9ee95;
+  --secondary-foreground: #204425;
+  --ring: var(--on-feature);
+  --quiet: #d0e4db;
+  --layer: #ffffff1c;
   --mode-charge: #7df0bf;
   --mode-discharge: #ffb54a;
   --mode-auto: #8ec4ff;
@@ -118,7 +143,7 @@ button {
   outline-offset: 3px;
 }
 .wrap {
-  width: min(1160px, 92%);
+  width: min(1160px, 100% - 48px);
   margin: auto;
 }
 .app-header {
@@ -136,50 +161,79 @@ button {
   align-items: center;
 }
 .header-inner {
-  min-height: 74px;
+  min-height: 72px;
   gap: clamp(16px, 3vw, 48px);
 }
 .brand {
-  gap: 9px;
+  gap: 8px;
   font-weight: 800;
   letter-spacing: -0.055em;
-  font-size: 24px;
+  font-size: 1.5rem;
 }
 .brand img {
   width: 38px;
   height: auto;
 }
 .main-nav {
-  gap: 3px;
+  gap: 4px;
 }
 .main-nav a {
   font-weight: 500;
-  font-size: 14px;
+  font-size: 0.875rem;
   color: var(--quiet);
   gap: 8px;
   padding: 10px 12px;
   border-radius: 8px;
 }
 .main-nav svg {
-  width: 17px;
-  height: 17px;
+  width: 20px;
+  height: 20px;
 }
-.main-nav a[aria-current],
+/* Unsaved settings: a dot on the icon, with its words where they fit. */
+.main-nav .icon {
+  position: relative;
+  flex: none;
+}
+.main-nav .unsaved {
+  position: absolute;
+  top: -3px;
+  right: -4px;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--card);
+  border-radius: 50%;
+  background: var(--mode-discharge);
+}
 .main-nav a:hover {
   background: var(--muted);
+  color: var(--foreground);
+}
+.main-nav a.active {
+  background: color-mix(in srgb, var(--primary) 12%, var(--card));
   color: var(--primary);
+  font-weight: 600;
+}
+.main-nav a:active {
+  background: color-mix(in srgb, var(--primary) 16%, var(--card));
 }
 .tools {
   margin-left: auto;
-  gap: 6px;
+  gap: 4px;
 }
 main {
-  padding: 30px 0 56px;
+  padding: 32px 0 56px;
 }
 /* The outline of a page while its data is on the way: a title and two panels. */
 .page-skeleton {
   display: grid;
   gap: 20px;
+  /* A quick answer needs no outline. */
+  animation: appear 0.15s 0.2s backwards;
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
 }
 .page-skeleton i {
   height: 280px;
@@ -206,6 +260,17 @@ main {
 .page-skeleton i:first-child::before {
   display: none;
 }
+/* The same for a list inside a panel. */
+.list-skeleton {
+  display: grid;
+  gap: 12px;
+  animation: appear 0.15s 0.2s backwards;
+}
+.list-skeleton i {
+  height: 40px;
+  border-radius: 8px;
+  background: var(--muted);
+}
 .line {
   justify-content: space-between;
   gap: 8px;
@@ -214,12 +279,12 @@ main {
   margin-bottom: 20px;
 }
 h1 {
-  font-size: 32px;
+  font-size: 2rem;
   line-height: 1.25;
   font-weight: 600;
 }
 h2 {
-  font-size: 20px;
+  font-size: 1.25rem;
   font-weight: 600;
   line-height: 1.3;
 }
@@ -257,17 +322,17 @@ h2 {
   width: 100%;
   text-align: left;
   align-items: center;
-  gap: 13px;
-  font-size: 16px;
+  gap: 12px;
+  font-size: 1rem;
   font-weight: 600;
 }
 .device-row small,
 .edit-row p {
   display: block;
   color: var(--quiet);
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 400;
-  margin-top: 3px;
+  margin-top: 4px;
 }
 .device-row > .row-text {
   flex: 1;
@@ -276,15 +341,15 @@ h2 {
 }
 .device-row > svg {
   flex: none;
-  width: 17px;
+  width: 20px;
   color: var(--quiet);
 }
 .device-row:hover {
   color: var(--primary);
 }
 .edit-row {
-  gap: 10px;
-  font-size: 14px;
+  gap: 12px;
+  font-size: 0.875rem;
 }
 .edit-row [data-slot="button"] {
   margin-left: auto;
@@ -293,14 +358,16 @@ h2 {
   position: relative;
   display: inline-flex;
   isolation: isolate;
-  border-radius: 8px;
-  background: var(--muted);
-  padding: 3px;
+  gap: 2px;
+  border: 1px solid var(--control-edge);
+  border-radius: 12px;
+  background: var(--card);
+  padding: 4px;
   color: var(--quiet);
 }
 [data-slot="segmented-control-item"] {
   padding: 6px 14px;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 600;
   line-height: 1.3;
   border-radius: 8px;
@@ -325,12 +392,12 @@ h2 {
     min-width: 44px;
     min-height: 44px;
     /* No more than the padding of the row, so that it stays off the links above and below. */
-    margin-block: -7px;
+    margin-block: -8px;
     margin-left: -6px;
   }
 }
 [data-slot="segmented-control-item"][data-checked] {
-  color: var(--foreground);
+  color: var(--primary-foreground);
 }
 [data-slot="segmented-control-indicator"] {
   position: absolute;
@@ -339,83 +406,115 @@ h2 {
   left: var(--segmented-control-indicator-left);
   width: var(--segmented-control-indicator-width);
   height: var(--segmented-control-indicator-height);
-  background: var(--card);
+  background: var(--primary);
   border-radius: 8px;
-  box-shadow: 0 1px 5px #00204319;
   transition-property: top, left, width, height;
   transition-duration: 0.16s;
 }
-@media (max-width: 940px) {
-  .wrap {
-    width: 94%;
+[data-slot="segmented-control-item"]:hover:not([data-checked], [data-disabled]) {
+  background: color-mix(in srgb, var(--primary) 8%, transparent);
+  color: var(--foreground);
+}
+[data-slot="segmented-control-item"]:active:not([data-checked], [data-disabled]) {
+  background: color-mix(in srgb, var(--primary) 16%, transparent);
+}
+@media (width < 1200px) {
+  .header-inner {
+    gap: 12px;
+  }
+  .main-nav {
+    gap: 0;
+  }
+  .main-nav a {
+    padding-inline: 8px;
+  }
+  /* Only for screen readers here, everybody else sees the dot. */
+  .main-nav .word {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    overflow: hidden;
   }
 }
-@media (max-width: 1040px) {
+@media (width < 840px) {
   .header-inner {
     flex-wrap: wrap;
     gap: 8px;
-    padding: 12px 0 9px;
+    padding-block: 12px 8px;
   }
+  /* A row of its own below the name and the tools. */
   .main-nav {
     order: 3;
     flex: 0 0 100%;
-    justify-content: space-between;
   }
   .main-nav a {
+    flex: 1 0 auto;
     justify-content: center;
-    flex: 1;
-    gap: 5px;
   }
   main {
     padding-top: 20px;
   }
   h1 {
-    font-size: 24px;
+    font-size: 1.5rem;
   }
   .page-title {
     margin-bottom: 16px;
   }
-  .tools {
-    gap: 1px;
-  }
   .brand {
-    font-size: 20px;
-    gap: 6px;
+    font-size: 1.25rem;
   }
   .brand img {
     width: 32px;
   }
   .panel {
-    padding: 18px;
+    padding: 20px;
   }
 }
-@media (max-width: 520px) {
+@media (width < 600px) {
+  :root {
+    --nav-bar: calc(65px + env(safe-area-inset-bottom));
+  }
+  body {
+    padding-bottom: var(--nav-bar);
+  }
   .wrap {
-    width: calc(100% - 28px);
+    width: calc(100% - 32px);
+  }
+  .header-inner {
+    min-height: 56px;
+    padding-block: 4px;
+  }
+  /* The pages stay at the bottom edge, in reach of the thumb. */
+  .app-header .main-nav {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 19;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(min-content, 1fr));
+    padding: 4px 4px max(4px, env(safe-area-inset-bottom));
+    background: var(--card);
+    border-top: 1px solid var(--border);
+  }
+  .app-header .main-nav a {
+    flex-direction: column;
+    gap: 4px;
+    min-height: 56px;
+    padding: 6px 0;
+    /* Five names share the width, so they grow only as far as they fit. */
+    font-size: clamp(12px, 0.75rem, 3.1vw);
   }
   h2 {
-    font-size: 16px;
+    font-size: 1rem;
   }
   [data-slot="segmented-control-item"] {
-    font-size: 12px;
-    padding: 6px 9px;
+    font-size: 0.75rem;
+    padding: 6px 8px;
   }
   .panel {
     padding: 16px;
   }
   .edit-row .device-icon {
     display: none;
-  }
-}
-@media (max-width: 375px) {
-  .tools {
-    gap: 0;
-  }
-  .brand {
-    font-size: 20px;
-  }
-  .forecast > .line {
-    flex-wrap: wrap;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -431,84 +530,40 @@ h2 {
   overflow-wrap: anywhere;
   overflow-y: auto;
 }
-@media (max-width: 530px) {
+/* Only the middle scrolls. The title, the close button and the actions stay in view. */
+[data-slot="dialog-content"]:has(> [data-slot="dialog-body"]) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+@media (width < 600px) {
   [data-slot="dialog-content"] .flow {
     padding: 0;
     border: none;
   }
-}
-.main-nav .active {
-  background: var(--muted);
-  color: var(--primary);
+  /* A form takes the whole screen of a phone. */
+  [data-slot="dialog-content"][data-form] {
+    inset: 0;
+    translate: none;
+    max-width: none;
+    max-height: none;
+    border-radius: 0;
+  }
+  [data-slot="dialog-content"][data-form] > [data-slot="dialog-body"] {
+    flex: 1;
+    align-content: start;
+  }
+  [data-slot="dialog-content"][data-form] > [data-slot="dialog-footer"] {
+    border-radius: 0;
+    padding-bottom: max(16px, env(safe-area-inset-bottom));
+  }
 }
 [data-slot="button"]:disabled {
   cursor: default;
 }
+:is([data-slot="dialog-title"], [data-slot="alert-dialog-title"]) {
+  font-size: 1.25rem;
+}
 [data-slot="dialog-title"] {
   padding-inline-end: 28px;
-}
-@media (max-width: 1100px) {
-  .main-nav a {
-    padding: 9px 7px;
-    font-size: 14px;
-  }
-}
-/* Only the icon is left of the mark for unsaved settings, where its words do not fit. */
-@media (max-width: 1260px) {
-  .unsaved {
-    position: relative;
-  }
-  .unsaved .word {
-    position: absolute;
-    clip-path: inset(50%);
-    width: 1px;
-    overflow: hidden;
-  }
-}
-
-@media (max-width: 720px) {
-  .main-nav {
-    display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 0;
-  }
-  .main-nav a {
-    font-size: 12px;
-    padding: 8px 0;
-    flex-direction: column;
-    position: relative;
-  }
-  .main-nav a svg {
-    display: block;
-    width: 19px;
-    height: 19px;
-  }
-  /* There is no room beside the word, so the mark stands in place of the icon. */
-  .main-nav a:has(.unsaved) > svg {
-    display: none;
-  }
-  .main-nav .unsaved {
-    order: -1;
-  }
-  :lang(de) .main-nav {
-    grid-template-columns: 1fr 0.95fr 0.8fr 0.9fr 1.35fr 0.84fr;
-  }
-}
-@media (max-width: 439px) {
-  .main-nav,
-  :lang(de) .main-nav {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .main-nav a {
-    flex-direction: row;
-    min-height: 44px;
-  }
-}
-@media (max-width: 370px) {
-  .main-nav a {
-    gap: 3px;
-  }
-  .main-nav a svg {
-    width: 16px;
-  }
 }

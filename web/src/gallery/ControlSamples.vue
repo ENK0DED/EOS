@@ -14,17 +14,21 @@ import Brand from "@/components/Brand.vue";
 import CheckBox from "@/components/CheckBox.vue";
 import Choices from "@/components/Choices.vue";
 import ConfirmDialog from "@/components/ConfirmDialog.vue";
+import IconButton from "@/components/IconButton.vue";
+import SearchInput from "@/components/SearchInput.vue";
 import SelectOptions from "@/components/SelectOptions.vue";
 import { Badge, type BadgeVariants } from "@/components/ui/badge";
 import { Button, type ButtonVariants } from "@/components/ui/button";
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { toast } from "@/components/ui/toast";
 import Specimen from "./Specimen.vue";
 
 const names = <T extends string>(all: Record<T, true>) => Object.keys(all) as T[];
@@ -34,21 +38,17 @@ const buttonVariants = names<NonNullable<ButtonVariants["variant"]>>({
   outline: true,
   secondary: true,
   ghost: true,
+  text: true,
   destructive: true,
   link: true,
 });
 const buttonSizes = names<NonNullable<ButtonVariants["size"]>>({
   default: true,
-  xs: true,
   sm: true,
-  lg: true,
-  xl: true,
   inline: true,
   wrap: true,
-  "icon-xs": true,
   "icon-sm": true,
   icon: true,
-  "icon-lg": true,
 });
 const badgeVariants = names<NonNullable<BadgeVariants["variant"]>>({
   default: true,
@@ -65,11 +65,16 @@ const badgeVariants = names<NonNullable<BadgeVariants["variant"]>>({
 
 /** How often the pages use a look. */
 function count(tag: string, look: Record<string, string>) {
+  // An IconButton is a Button with another preset.
+  const presets: Record<string, Record<string, string>> = {
+    [tag]: { variant: "default", size: "default" },
+    ...(tag === "Button" && { IconButton: { variant: "ghost", size: "icon" } }),
+  };
   const found = uses.filter(
     (use) =>
-      use.tag === tag &&
+      presets[use.tag] &&
       Object.entries(look).every(([name, value]) =>
-        (use.looks[name as "variant" | "size"] ?? ["default"]).includes(value),
+        (use.looks[name as "variant" | "size"] ?? [presets[use.tag]![name]]).includes(value),
       ),
   );
   return found.length ? `${found.length}×` : "unused";
@@ -78,6 +83,7 @@ function count(tag: string, look: Record<string, string>) {
 const dialog = shallowRef(false);
 const wide = shallowRef(false);
 const text = ref("12.5");
+const query = shallowRef("");
 const choice = shallowRef("Power");
 const on = shallowRef(true);
 const off = shallowRef(false);
@@ -209,6 +215,22 @@ const selected = shallowRef("a");
         </ConfirmDialog>
       </div>
     </Specimen>
+    <Specimen component="IconButton" title="its name shows under the mouse and on focus" panel>
+      <div class="flex flex-wrap gap-3">
+        <IconButton label="Refresh"
+          ><HugeiconsIcon :icon="RefreshCwIcon" :stroke-width="2" aria-hidden="true"
+        /></IconButton>
+        <IconButton label="Refresh" variant="outline"
+          ><HugeiconsIcon :icon="RefreshCwIcon" :stroke-width="2" aria-hidden="true"
+        /></IconButton>
+        <IconButton label="Refresh" size="icon-sm"
+          ><HugeiconsIcon :icon="RefreshCwIcon" :stroke-width="2" aria-hidden="true"
+        /></IconButton>
+      </div>
+    </Specimen>
+    <Specimen component="ToastHost" title="opens on click, at the bottom of the window" panel>
+      <Button variant="outline" @click="toast('The plan is ready')">Show a result</Button>
+    </Specimen>
     <Specimen component="Choices" panel>
       <Choices v-model="choice" label="Metric" :options="['Power', 'Prices', 'Charge']" />
     </Specimen>
@@ -280,7 +302,7 @@ const selected = shallowRef("a");
         </Field>
         <Field>
           <FieldLabel>Search</FieldLabel>
-          <Input type="search" class="control" placeholder="Contains" />
+          <SearchInput v-model="query" placeholder="Contains" />
         </Field>
         <Field>
           <FieldLabel>JSON</FieldLabel>
@@ -300,13 +322,17 @@ const selected = shallowRef("a");
     </DialogContent>
   </Dialog>
   <Dialog v-model:open="wide">
-    <DialogContent class="sm:max-w-xl" :show-close-button="false">
+    <DialogContent data-form class="sm:max-w-xl">
       <DialogHeader>
         <DialogTitle>Wide dialog</DialogTitle>
         <DialogDescription>Planning uses this width and footer.</DialogDescription>
       </DialogHeader>
-      <DialogFooter class="sm:items-center">
-        <Button size="lg" @click="wide = false">Close</Button>
+      <DialogBody>
+        <p v-for="n in 20" :key="n">Only this part scrolls, line {{ n }}.</p>
+      </DialogBody>
+      <DialogFooter>
+        <Button variant="outline" @click="wide = false">Cancel</Button>
+        <Button @click="wide = false">Close</Button>
       </DialogFooter>
     </DialogContent>
   </Dialog>

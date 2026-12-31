@@ -92,12 +92,18 @@ const choose = (next: string | null) => {
   place-self: center;
   border: 1px solid var(--control-edge);
   border-radius: 50%;
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 600;
   color: var(--foreground);
   cursor: pointer;
 }
-.dial :deep([role="radio"])[data-checked] {
+.dial :deep([role="radio"]:not([data-disabled]):hover) {
+  background: color-mix(in srgb, var(--primary) 12%, transparent);
+}
+.dial :deep([role="radio"]:not([data-disabled]):active) {
+  background: color-mix(in srgb, var(--primary) 22%, transparent);
+}
+.dial :deep([role="radio"][data-checked]:is(*, :hover, :active)) {
   border-color: var(--primary);
   background: var(--primary);
   color: var(--primary-foreground);

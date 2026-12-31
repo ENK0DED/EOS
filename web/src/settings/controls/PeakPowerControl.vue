@@ -73,7 +73,7 @@ watch(value, (next) => {
 .modules {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 10px 16px;
+  gap: 20px 16px;
   max-width: 540px;
 }
 .wide {

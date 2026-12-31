@@ -9,7 +9,7 @@ export const page: Copy = {
     wattwerk: ["Wattwerk", "Wattwerk"],
   },
   explain: ["What does “{name}” mean?", "Was bedeutet „{name}“?"],
-  missing: ["Please enter", "Bitte angeben"],
+  missing: ["Missing", "Fehlt noch"],
   recommended: ["Recommended", "Empfohlen"],
   recommendedValue: ["Recommended: {value}", "Empfohlen: {value}"],
   useRecommended: ["Use recommendation", "Empfehlung nehmen"],
@@ -23,7 +23,7 @@ export const page: Copy = {
   default: ["Preset", "Voreinstellung"],
   technicalName: ["Technical name", "Technischer Name"],
   unused: [
-    "Wattwerk does not use this setting today.",
+    "Wattwerk doesn't use this setting today.",
     "Wattwerk nutzt diese Einstellung derzeit nicht.",
   ],
   unsetUses: ["Then “{value}” applies.", "Dann gilt „{value}“."],
@@ -57,7 +57,7 @@ export const page: Copy = {
   showAll: ["Show all choices for “{name}”", "Alle Möglichkeiten für „{name}“ zeigen"],
   noMatch: ["Nothing fits. Try another word.", "Nichts passt. Versuch ein anderes Wort."],
   find: ["Search settings", "Einstellungen durchsuchen"],
-  findExample: ["For example reserve, snow or car", "Zum Beispiel Reserve, Schnee oder Auto"],
+  findExample: ["For example reserve, snow, or car", "Zum Beispiel Reserve, Schnee oder Auto"],
   found: [
     "{n} setting found | {n} settings found",
     "{n} Einstellung gefunden | {n} Einstellungen gefunden",

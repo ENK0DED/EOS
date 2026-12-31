@@ -116,11 +116,11 @@ const differs = computed(() => {
   min-width: 0;
 }
 .name .device-icon {
-  --icon: #d9ee95;
-  background: #ffffff1c;
+  --icon: var(--primary);
+  background: var(--layer);
 }
 .name h2 {
-  font-size: 24px;
+  font-size: 1.5rem;
   overflow-wrap: anywhere;
 }
 .window {
@@ -129,16 +129,16 @@ const differs = computed(() => {
   align-items: center;
   gap: 8px;
   margin-top: 28px;
-  font-size: 14px;
+  font-size: 0.875rem;
   color: var(--quiet);
 }
 .window svg {
-  width: 17px;
+  width: 20px;
 }
 .window strong {
   display: block;
   width: 100%;
-  font-size: 32px;
+  font-size: 2rem;
   font-weight: 500;
   line-height: 1.25;
   color: var(--on-feature);
@@ -147,10 +147,10 @@ const differs = computed(() => {
 .now {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px 28px;
-  margin: 14px 0 0;
+  gap: 12px 28px;
+  margin: 16px 0 0;
 }
-@media (max-width: 790px) {
+@media (width < 840px) {
   .window {
     margin-top: 16px;
   }

@@ -4,6 +4,7 @@ import { computed, defineAsyncComponent, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 import { HugeiconsIcon } from "@hugeicons/vue";
 import { Add01Icon, ArrowDown01Icon, Delete02Icon } from "@hugeicons/core-free-icons";
+import IconButton from "@/components/IconButton.vue";
 import { Button } from "@/components/ui/button";
 import { useCatalog } from "../catalog";
 import { useSetting } from "../context";
@@ -129,27 +130,27 @@ const empty = (point: Point, key: string, index: number) => {
         </div>
       </div>
       <div class="actions">
-        <Button
+        <IconButton
           v-if="hasOthers"
           variant="ghost"
           size="icon"
           :aria-expanded="open === index"
-          :aria-label="t('settings.control.points.details', { n: index + 1 })"
+          :label="t('settings.control.points.details', { n: index + 1 })"
           @click="open = open === index ? null : index"
           ><HugeiconsIcon :icon="ArrowDown01Icon" :stroke-width="2" aria-hidden="true"
-        /></Button>
-        <Button
+        /></IconButton>
+        <IconButton
           variant="ghost"
           size="icon"
           :disabled="disabled"
-          :aria-label="
+          :label="
             t('settings.control.remove', {
               name: t('settings.control.points.line', { n: index + 1 }),
             })
           "
           @click="remove(index)"
           ><HugeiconsIcon :icon="Delete02Icon" :stroke-width="2" aria-hidden="true"
-        /></Button>
+        /></IconButton>
       </div>
       <div v-if="open === index" class="others"><SettingRows :rows="others(index)" /></div>
     </li>
@@ -195,7 +196,7 @@ const empty = (point: Point, key: string, index: number) => {
 }
 .name {
   color: var(--quiet);
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 .actions {
   display: flex;
@@ -209,7 +210,7 @@ const empty = (point: Point, key: string, index: number) => {
 .name.later {
   display: none;
 }
-@media (max-width: 640px) {
+@media (width < 600px) {
   .point {
     gap: 4px;
   }

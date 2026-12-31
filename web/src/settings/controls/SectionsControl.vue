@@ -4,6 +4,7 @@ import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import { HugeiconsIcon } from "@hugeicons/vue";
 import { Add01Icon, Delete02Icon } from "@hugeicons/core-free-icons";
+import IconButton from "@/components/IconButton.vue";
 import { Button } from "@/components/ui/button";
 import { defaultOf } from "../catalog";
 import { useSetting, useSettings } from "../context";
@@ -108,18 +109,18 @@ const energyUnit = computed(() =>
           :disabled="disabled"
           @change="(next) => change(index, next)"
         />
-        <Button
+        <IconButton
           variant="ghost"
           size="icon"
           :disabled="disabled"
-          :aria-label="
+          :label="
             t('settings.control.remove', {
               name: t('settings.control.sections.section', { n: index + 1 }),
             })
           "
           @click="remove(index)"
           ><HugeiconsIcon :icon="Delete02Icon" :stroke-width="2" aria-hidden="true"
-        /></Button>
+        /></IconButton>
       </li>
     </ul>
   </template>
@@ -148,6 +149,6 @@ const energyUnit = computed(() =>
 }
 .time {
   color: var(--quiet);
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 </style>

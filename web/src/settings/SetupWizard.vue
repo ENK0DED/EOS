@@ -160,7 +160,7 @@ const outcome = computed(() => {
         :aria-current="number === index ? 'step' : undefined"
         :data-mark="markOf(step)"
       >
-        <Button variant="ghost" size="xl" :disabled="disabled" @click="show(number)">
+        <Button variant="text" :disabled="disabled" @click="show(number)">
           <span class="number">
             <HugeiconsIcon
               v-if="markOf(step)"
@@ -244,7 +244,7 @@ const outcome = computed(() => {
           </dl>
           <Button
             v-if="answers.length > shown.length"
-            variant="ghost"
+            variant="text"
             class="justify-self-start"
             @click="all = true"
             >{{ t("settings.setup.moreChanges", { n: answers.length - shown.length }) }}</Button
@@ -280,12 +280,12 @@ const outcome = computed(() => {
       </template>
 
       <div class="actions">
-        <Button variant="ghost" size="lg" :disabled="disabled" @click="show(index - 1)"
+        <Button variant="text" :disabled="disabled" @click="show(index - 1)"
           ><HugeiconsIcon :icon="ArrowLeftIcon" :stroke-width="2" aria-hidden="true" />{{
             t("settings.setup.back")
           }}</Button
         >
-        <Button v-if="!last" size="lg" :disabled="disabled" @click="show(index + 1)"
+        <Button v-if="!last" :disabled="disabled" @click="show(index + 1)"
           >{{ t("settings.setup.next")
           }}<HugeiconsIcon :icon="ArrowRightIcon" :stroke-width="2" aria-hidden="true"
         /></Button>
@@ -312,7 +312,7 @@ const outcome = computed(() => {
   overflow-x: auto;
   scrollbar-width: none;
 }
-@media (min-width: 640px) {
+@media (width >= 600px) {
   .steps {
     flex-wrap: wrap;
     justify-content: flex-start;
@@ -333,7 +333,7 @@ const outcome = computed(() => {
   height: 24px;
   border-radius: 50%;
   background: var(--muted);
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 .steps [aria-current] .number {
   background: var(--primary);
@@ -344,7 +344,7 @@ const outcome = computed(() => {
   background: color-mix(in srgb, var(--good) 14%, var(--card));
 }
 .steps [data-mark="missing"] .number {
-  color: var(--sun);
+  color: var(--sun-line);
   background: color-mix(in srgb, var(--sun) 16%, var(--card));
 }
 .number svg {
@@ -367,7 +367,7 @@ const outcome = computed(() => {
   align-items: start;
 }
 h3 {
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 600;
 }
 .pages {
@@ -400,7 +400,7 @@ h3 {
   background: color-mix(in srgb, var(--good) 14%, var(--card));
 }
 .done[data-open] > svg {
-  color: var(--sun);
+  color: var(--sun-line);
   background: color-mix(in srgb, var(--sun) 16%, var(--card));
 }
 .link {

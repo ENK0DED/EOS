@@ -2,7 +2,7 @@
 import type { Copy } from "./copy";
 
 export const picker: Copy = {
-  search: ["Search name, room or device", "Name, Raum oder Gerät suchen"],
+  search: ["Search name, room, or device", "Name, Raum oder Gerät suchen"],
   searchIn: ["Search: {name}", "Suchen: {name}"],
   noMatch: ["Nothing found. Try another word.", "Nichts gefunden. Versuch ein anderes Wort."],
   noFit: [
@@ -11,7 +11,7 @@ export const picker: Copy = {
   ],
   more: ["Show {n} more", "{n} weitere zeigen"],
   others: [
-    "{n} other entry does not seem to fit. | {n} other entries do not seem to fit.",
+    "{n} other entry doesn't seem to fit. | {n} other entries don't seem to fit.",
     "{n} anderer Eintrag scheint nicht zu passen. | {n} andere Einträge scheinen nicht zu passen.",
   ],
   showAll: ["Show all anyway", "Trotzdem alle zeigen"],
@@ -38,15 +38,15 @@ export const picker: Copy = {
       "Die Sensoren werden aus Home Assistant gelesen. Das kann ein paar Sekunden dauern.",
     ],
     none: [
-      "Wattwerk is not connected to Home Assistant yet, so there is no list. Set up the connection first, or enter the entity ID. Home Assistant shows it in the settings of the sensor.",
+      "Wattwerk isn't connected to Home Assistant yet, so there is no list. Set up the connection first, or enter the entity ID. Home Assistant shows it in the settings of the sensor.",
       "Wattwerk ist noch nicht mit Home Assistant verbunden, deshalb gibt es keine Liste. Richte zuerst die Verbindung ein oder gib die Entitäts-ID ein. Home Assistant zeigt sie in den Einstellungen des Sensors.",
     ],
     older: [
-      "This version of the server cannot list the sensors. Enter the entity ID. Home Assistant shows it in the settings of the sensor.",
+      "This version of the server can't list the sensors. Enter the entity ID. Home Assistant shows it in the settings of the sensor.",
       "Diese Version des Servers kann die Sensoren nicht auflisten. Gib die Entitäts-ID ein. Home Assistant zeigt sie in den Einstellungen des Sensors.",
     ],
     failed: [
-      "Home Assistant does not answer right now. Try again, or enter the entity ID. Home Assistant shows it in the settings of the sensor.",
+      "Home Assistant doesn't answer right now. Try again, or enter the entity ID. Home Assistant shows it in the settings of the sensor.",
       "Home Assistant antwortet gerade nicht. Versuch es noch einmal oder gib die Entitäts-ID ein. Home Assistant zeigt sie in den Einstellungen des Sensors.",
     ],
     connect: ["Set up the connection", "Verbindung einrichten"],
@@ -62,15 +62,15 @@ export const picker: Copy = {
 
   doubt: {
     words: [
-      "“{name}” shows a word at the moment, but a number is needed here. Wattwerk cannot use it like this.",
+      "“{name}” shows a word at the moment, but a number is needed here. Wattwerk can't use it like this.",
       "„{name}“ zeigt gerade ein Wort, hier ist aber eine Zahl nötig. So kann Wattwerk nichts damit anfangen.",
     ],
     unit: [
-      "“{name}” measures in {unit}. That does not fit here: {wanted} is needed.",
+      "“{name}” measures in {unit}. That doesn't fit here: {wanted} is needed.",
       "„{name}“ misst in {unit}. Das passt hier nicht, nötig ist {wanted}.",
     ],
     unconverted: [
-      "“{name}” measures in {unit}, but the readings kept so far are in {wanted} and are not converted. Every value would be wrong.",
+      "“{name}” measures in {unit}, but the readings kept so far are in {wanted} and aren't converted. Every value would be wrong.",
       "„{name}“ misst in {unit}, die bisherigen Messwerte sind aber in {wanted} gespeichert und werden nicht umgerechnet. Jeder Wert wäre falsch.",
     ],
     silent: [
@@ -78,7 +78,7 @@ export const picker: Copy = {
       "„{name}“ hat gerade keinen Wert. Sieh in Home Assistant nach, ob der Sensor funktioniert.",
     ],
     bare: [
-      "“{name}” does not say its unit. Wattwerk then assumes {wanted}.",
+      "“{name}” doesn't say its unit. Wattwerk then assumes {wanted}.",
       "„{name}“ nennt keine Einheit. Wattwerk geht dann von {wanted} aus.",
     ],
     again: ["Start new readings", "Neue Messreihe beginnen"],
@@ -135,7 +135,7 @@ export const picker: Copy = {
     ],
     unit: ["As {wanted}.", "Als {wanted}."],
     invalid: [
-      "Use letters, digits, dots and hyphens, without spaces, and do not begin with an underscore.",
+      "Use letters, digits, dots, and hyphens, without spaces, and don't begin with an underscore.",
       "Verwende Buchstaben, Ziffern, Punkte und Bindestriche, keine Leerzeichen, und beginne nicht mit einem Unterstrich.",
     ],
     linked: [
@@ -200,19 +200,19 @@ export const picker: Copy = {
       "Macht den Plan genauer, wenn es sehr kalt oder heiß ist. Ohne Messung rechnet der Plan mit einer üblichen Temperatur.",
     ],
     "-power-3-phase-sym-w": [
-      "Is stored but does not change the plan at the moment.",
+      "Is stored but doesn't change the plan at the moment.",
       "Wird gespeichert, ändert den Plan derzeit aber nicht.",
     ],
     "-power-l1-w": [
-      "Is stored but does not change the plan at the moment.",
+      "Is stored but doesn't change the plan at the moment.",
       "Wird gespeichert, ändert den Plan derzeit aber nicht.",
     ],
     "-power-l2-w": [
-      "Is stored but does not change the plan at the moment.",
+      "Is stored but doesn't change the plan at the moment.",
       "Wird gespeichert, ändert den Plan derzeit aber nicht.",
     ],
     "-power-l3-w": [
-      "Is stored but does not change the plan at the moment.",
+      "Is stored but doesn't change the plan at the moment.",
       "Wird gespeichert, ändert den Plan derzeit aber nicht.",
     ],
   },
@@ -236,7 +236,7 @@ export const picker: Copy = {
     "Nur nötig für einen Messwert, nach dem keine Einstellung fragt. Den Namen nennt dir die Anleitung, die ihn verlangt.",
   ],
   noReadings: [
-    "There is nothing to measure yet. The sensors appear here as soon as you add a battery, a car or a room.",
+    "There is nothing to measure yet. The sensors appear here as soon as you add a battery, a car, or a room.",
     "Noch gibt es nichts zu messen. Die Sensoren erscheinen hier, sobald du einen Speicher, ein Auto oder einen Raum anlegst.",
   ],
   meters: {
@@ -273,7 +273,7 @@ export const picker: Copy = {
       "Welche Einstellung soll Home Assistant bestimmen?",
     ],
     unit: [
-      "Home Assistant has to supply the number in {unit}. It is not converted.",
+      "Home Assistant has to supply the number in {unit}. It isn't converted.",
       "Home Assistant muss die Zahl in {unit} liefern. Sie wird nicht umgerechnet.",
     ],
     mismatch: [
@@ -282,7 +282,7 @@ export const picker: Copy = {
     ],
     factor: ["a value from 0 to 1", "einem Wert von 0 bis 1"],
     unknown: [
-      "Wattwerk does not know this setting. The link has no effect.",
+      "Wattwerk doesn't know this setting. The link has no effect.",
       "Diese Einstellung kennt Wattwerk nicht. Die Verknüpfung bewirkt nichts.",
     ],
   },
@@ -300,7 +300,7 @@ export const picker: Copy = {
       "Weitere Ergebnisse erscheinen nach dem nächsten Plan.",
     ],
     notPlanned: [
-      "Is not set up as a device. The sensor only gets a value if a plan has instructions for it.",
+      "Isn't set up as a device. The sensor only gets a value if a plan has instructions for it.",
       "Ist nicht als Gerät eingerichtet. Der Sensor bekommt nur dann einen Wert, wenn ein Plan Anweisungen dafür hat.",
     ],
   },
@@ -315,15 +315,15 @@ export const picker: Copy = {
     areas: ["Presence area", "Anwesenheitsbereich"],
   },
   nothing: {
-    batteries: ["You have not added a battery yet.", "Du hast noch keinen Speicher angelegt."],
-    electric_vehicles: ["You have not added a car yet.", "Du hast noch kein Auto angelegt."],
-    devices: ["You have not added a device yet.", "Du hast noch kein Gerät angelegt."],
+    batteries: ["You haven't added a battery yet.", "Du hast noch keinen Speicher angelegt."],
+    electric_vehicles: ["You haven't added a car yet.", "Du hast noch kein Auto angelegt."],
+    devices: ["You haven't added a device yet.", "Du hast noch kein Gerät angelegt."],
     zones: [
-      "You have not added a room for heating yet.",
+      "You haven't added a room for heating yet.",
       "Du hast noch keinen Raum für die Heizung angelegt.",
     ],
     areas: [
-      "You have not added a presence area yet.",
+      "You haven't added a presence area yet.",
       "Du hast noch keinen Anwesenheitsbereich angelegt.",
     ],
   },
@@ -334,7 +334,7 @@ export const picker: Copy = {
     some: ["Only what I choose", "Nur meine Auswahl"],
     someHelp: ["Fewer sensors in the other program.", "Weniger Sensoren im anderen Programm."],
     nothing: [
-      "Nothing is sent for now. Wattwerk cannot remember an empty choice: after its next restart it sends everything again. If you want to send nothing for good, turn MQTT off.",
+      "Nothing is sent for now. Wattwerk can't remember an empty choice: after its next restart it sends everything again. If you want to send nothing for good, turn MQTT off.",
       "Im Moment wird nichts gesendet. Eine leere Auswahl kann sich Wattwerk aber nicht merken: Nach dem nächsten Neustart sendet es wieder alles. Willst du dauerhaft nichts senden, schalte MQTT aus.",
     ],
     none: ["Nothing", "Nichts"],
@@ -351,7 +351,7 @@ export const picker: Copy = {
     ],
     fills: ["What applies to this device", "Was für dieses Gerät gilt"],
     fillsHint: [
-      "The type supplies every value you have not entered yourself. What you enter wins.",
+      "The type supplies every value you haven't entered yourself. What you enter wins.",
       "Die Art liefert jeden Wert, den du nicht selbst eingetragen hast. Dein Eintrag hat Vorrang.",
     ],
     yours: ["entered by you", "von dir eingetragen"],

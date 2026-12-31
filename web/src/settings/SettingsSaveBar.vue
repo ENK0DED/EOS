@@ -29,7 +29,10 @@ const { t } = useI18n();
           <span v-if="problems > 0" class="problem block"
             >{{ t("settings.fixFirst", { n: problems })
             }}<template v-if="first"
-              >{{ " " }}<RouterLink :to="first.to">{{ first.label }}</RouterLink></template
+              >{{ " "
+              }}<RouterLink class="underline" :to="first.to">{{
+                first.label
+              }}</RouterLink></template
             ></span
           >
           <span v-else-if="refused" class="problem block" role="alert">{{
@@ -44,13 +47,13 @@ const { t } = useI18n();
       </p>
       <div class="bar-actions">
         <template v-if="pending > 0">
-          <Button variant="ghost" size="lg" :disabled="disabled" @click="emit('discard')"
+          <Button variant="text" :disabled="disabled" @click="emit('discard')"
             ><HugeiconsIcon :icon="Undo02Icon" :stroke-width="2" aria-hidden="true" />{{
               t("settings.discard")
             }}</Button
           >
         </template>
-        <Button size="lg" :disabled="disabled || problems > 0" @click="emit('save')"
+        <Button :disabled="disabled || problems > 0" @click="emit('save')"
           ><HugeiconsIcon :icon="FloppyDiskIcon" :stroke-width="2" aria-hidden="true" />{{
             t("settings.save")
           }}</Button
@@ -72,7 +75,7 @@ const { t } = useI18n();
   position: fixed;
   left: 0;
   right: 0;
-  bottom: 0;
+  bottom: var(--nav-bar);
   z-index: 20;
   background: var(--card);
   border-top: 1px solid var(--border);
@@ -87,7 +90,7 @@ const { t } = useI18n();
   flex-wrap: wrap;
 }
 .bar-text {
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 600;
 }
 .bar-actions {
@@ -96,7 +99,7 @@ const { t } = useI18n();
   flex-wrap: wrap;
 }
 
-@media (max-width: 520px) {
+@media (width < 600px) {
   .bar-actions {
     width: 100%;
   }

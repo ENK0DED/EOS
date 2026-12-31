@@ -184,7 +184,7 @@ const common = computed(() =>
   min-width: 0;
 }
 h4 {
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 600;
 }
 .check {
@@ -193,7 +193,7 @@ h4 {
   gap: 12px;
   align-items: start;
   min-height: 44px;
-  padding: 11px 14px;
+  padding: 12px 14px;
   border: 1px solid var(--border);
   border-radius: 12px;
   cursor: pointer;
@@ -206,7 +206,7 @@ h4 {
 .empty {
   display: grid;
   gap: 2px;
-  font-size: 16px;
+  font-size: 1rem;
 }
 .text b,
 .empty b {

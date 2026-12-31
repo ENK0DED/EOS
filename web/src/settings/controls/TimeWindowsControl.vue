@@ -138,7 +138,7 @@ const amountLabel = computed(() =>
             ><b v-if="valueOf(period, list)">{{ valueOf(period, list) }}</b>
           </p>
           <Button
-            variant="ghost"
+            variant="text"
             size="sm"
             :aria-expanded="open === index"
             :aria-label="
@@ -164,7 +164,7 @@ const amountLabel = computed(() =>
           <div class="actions">
             <Button
               v-if="index > 0 && (tariff || kind === 'reserve')"
-              variant="ghost"
+              variant="text"
               size="sm"
               :disabled="disabled"
               @click="earlier(index)"
@@ -172,7 +172,7 @@ const amountLabel = computed(() =>
                 t("settings.control.windows.earlier")
               }}</Button
             >
-            <Button variant="ghost" size="sm" :disabled="disabled" @click="remove(index)"
+            <Button variant="text" size="sm" :disabled="disabled" @click="remove(index)"
               ><HugeiconsIcon :icon="Delete02Icon" :stroke-width="2" aria-hidden="true" />{{
                 t("settings.control.windows.remove")
               }}</Button
@@ -236,7 +236,7 @@ const amountLabel = computed(() =>
   flex-wrap: wrap;
   gap: 0 12px;
   min-width: 0;
-  font-size: 16px;
+  font-size: 1rem;
   overflow-wrap: anywhere;
 }
 .body {
@@ -255,7 +255,7 @@ const amountLabel = computed(() =>
   gap: 6px;
 }
 .name {
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 600;
 }
 </style>

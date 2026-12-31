@@ -12,11 +12,11 @@ export const metrics = {
 export type Metric = keyof typeof metrics;
 export type Channel = (typeof metrics)[Metric][number];
 export const colors: Record<Channel, string> = {
-  solar: "var(--sun)",
+  solar: "var(--sun-line)",
   load: "var(--usage)",
   price: "var(--tariff)",
   tariff: "var(--good)",
-  soc: "var(--charge)",
+  soc: "var(--mode-charge)",
   import: "var(--usage)",
   export: "var(--good)",
   cost: "var(--tariff)",

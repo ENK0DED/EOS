@@ -2,7 +2,7 @@
 import { useI18n } from "vue-i18n";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@ui-sdk/vue/field";
 import { Input } from "@ui-sdk/vue/input";
-import { Switch, SwitchThumb } from "@ui-sdk/vue/switch";
+import CheckBox from "@/components/CheckBox.vue";
 import type { RunProblem } from "./run";
 import type { RunTargets } from "./model";
 defineProps<{ item: RunTargets["batteries"][number]; name: string; problem?: RunProblem }>();
@@ -13,15 +13,13 @@ const { t } = useI18n();
 <template>
   <div class="override">
     <label class="choice">
-      <Switch v-model:checked="enabled">
-        <SwitchThumb />
-      </Switch>
+      <CheckBox v-model:checked="enabled" />
       {{ t("devices.run.socFor", { name }) }}
     </label>
     <Field v-if="enabled" :invalid="problem ? true : undefined">
       <FieldLabel class="sr-only">{{ t("devices.run.socFor", { name }) }}</FieldLabel>
-      <div class="unit">
-        <Input v-model="value" inputmode="decimal" autocomplete="off" />
+      <div class="control unit">
+        <Input v-model="value" class="bare" inputmode="decimal" autocomplete="off" />
         <span aria-hidden="true">%</span>
       </div>
       <FieldDescription>{{
@@ -33,8 +31,6 @@ const { t } = useI18n();
 </template>
 <style scoped>
 .unit {
-  display: flex;
-  align-items: center;
   gap: 8px;
   max-width: 160px;
 }

@@ -148,20 +148,29 @@ async function submit() {
           <Field :invalid="problem === 'value' || problem === 'range' ? true : undefined">
             <FieldLabel
               >{{ t("devices.reading.value")
-              }}{{ reading && unit(reading) ? ` (${unit(reading)})` : "" }}</FieldLabel
+              }}<span v-if="reading && unit(reading)" class="sr-only"
+                >{{ " " }}({{ unit(reading) }})</span
+              ></FieldLabel
             >
-            <Input
-              v-model="value"
-              :disabled="busy === 'reading'"
-              name="value"
-              inputmode="decimal"
-              autocomplete="off"
-              :min="reading?.min"
-              :max="reading?.max ?? undefined"
-              @value-change="problem = null"
-            />
+            <div class="control gap-2">
+              <Input
+                v-model="value"
+                class="bare"
+                :disabled="busy === 'reading'"
+                name="value"
+                inputmode="decimal"
+                autocomplete="off"
+                :min="reading?.min"
+                :max="reading?.max ?? undefined"
+                @value-change="problem = null"
+              />
+              <span v-if="reading && unit(reading)" aria-hidden="true">{{ unit(reading) }}</span>
+            </div>
             <FieldError v-if="problem === 'value' || problem === 'range'">{{
-              t(`devices.reading.problem.${problem}`)
+              t(
+                `devices.reading.problem.${problem === "range" && reading?.max == null ? "least" : problem}`,
+                { min: reading?.min, max: reading?.max },
+              )
             }}</FieldError>
           </Field>
           <Field :invalid="problem === 'time' || problem === 'future' ? true : undefined">
@@ -182,7 +191,7 @@ async function submit() {
           </Field>
         </div>
         <div class="actions">
-          <Button type="submit" size="xl" :disabled="busy !== null">{{
+          <Button type="submit" variant="outline" :disabled="busy !== null">{{
             t("devices.reading.submit")
           }}</Button>
           <p class="status" role="status">{{ saved }}</p>

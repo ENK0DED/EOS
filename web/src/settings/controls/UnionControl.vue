@@ -102,7 +102,7 @@ function choose(id: string | null) {
         ...variants,
       ]"
       :key="item.id"
-      class="card"
+      class="choice-card"
     >
       <Radio :value="item.id"><RadioIndicator /></Radio>
       <span><b>{{ item.label }}</b><span v-if="item.help" class="hint">{{ item.help }}</span></span>
@@ -118,25 +118,7 @@ function choose(id: string | null) {
   display: grid;
   gap: 8px;
 }
-.card {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 12px;
-  align-items: start;
-  padding: 11px 14px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  font-size: 16px;
-  cursor: pointer;
-}
-.card:has([data-checked]) {
-  border-color: var(--primary);
-  background: color-mix(in srgb, var(--primary) 6%, var(--card));
-}
-.card:has(:disabled, [data-disabled]) {
-  cursor: not-allowed;
-}
-.card .hint {
+.choice-card .hint {
   display: block;
 }
 </style>

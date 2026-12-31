@@ -28,7 +28,7 @@ const emit = defineEmits<{ choose: [value: string] }>();
       :disabled="disabled"
       @value-change="(next: string | null) => next !== null && emit('choose', next)"
     >
-      <label v-for="answer in answers" :key="answer.value" class="answer">
+      <label v-for="answer in answers" :key="answer.value" class="choice-card">
         <Radio :value="answer.value"><RadioIndicator /></Radio>
         <span class="text"
           ><b>{{ answer.label }}</b
@@ -45,7 +45,7 @@ const emit = defineEmits<{ choose: [value: string] }>();
   min-width: 0;
 }
 .title {
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 600;
 }
 .answers {
@@ -53,28 +53,10 @@ const emit = defineEmits<{ choose: [value: string] }>();
   gap: 8px;
   min-width: 0;
 }
-.answer {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 12px;
-  align-items: start;
-  min-height: 44px;
-  padding: 11px 14px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  cursor: pointer;
-}
-.answer:has([data-checked]) {
-  border-color: var(--primary);
-  background: color-mix(in srgb, var(--primary) 6%, var(--card));
-}
-.answer:has(:disabled, [data-disabled]) {
-  cursor: not-allowed;
-}
 .text {
   display: grid;
   gap: 2px;
-  font-size: 16px;
+  font-size: 1rem;
 }
 .text b {
   font-weight: 600;

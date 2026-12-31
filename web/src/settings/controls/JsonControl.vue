@@ -10,7 +10,7 @@ import type { Path } from "../schema";
 const props = defineProps<{ path: Path }>();
 const { t } = useI18n();
 const { jsonDrafts } = useSettings();
-const { value, label, disabled, set } = useSetting(() => props.path);
+const { value, label, disabled, set, id } = useSetting(() => props.path);
 const invalid = computed(() => jsonDrafts.text(props.path));
 // Keep the caret stable while typing valid JSON. Only format it on blur.
 const editing = shallowRef<string>();
@@ -41,25 +41,26 @@ function edit(next: string) {
     :value="text"
     :aria-label="label"
     :aria-invalid="invalid !== undefined ? true : undefined"
+    :aria-describedby="`help-${id} json-${id}`"
     :disabled="disabled"
     @value-change="edit"
     @blur="editing = undefined"
   />
-  <p v-if="invalid !== undefined" class="problem" role="alert">
+  <p v-if="invalid !== undefined" :id="'json-' + id" class="problem" role="alert">
     {{ t("settings.problem.json") }}
   </p>
-  <p v-else class="hint">{{ t("settings.json") }}</p>
+  <p v-else :id="'json-' + id" class="hint">{{ t("settings.json") }}</p>
 </template>
 <style scoped>
 .code {
   min-height: 72px;
-  padding: 9px 12px;
+  padding: 8px 12px;
   resize: vertical;
   font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
 }
-@media (min-width: 640px) {
+@media (width >= 600px) {
   .code {
-    font-size: 14px;
+    font-size: 0.875rem;
   }
 }
 </style>

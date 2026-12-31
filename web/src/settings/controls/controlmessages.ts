@@ -4,7 +4,7 @@ import type { Copy } from "../copy";
 /** What is wrong with own data as text. */
 export const importProblems: Copy = {
   syntax: [
-    "The text cannot be read. Check the quotes, commas and brackets, or start from the example. Decimals need a point.",
+    "The text can't be read. Check the quotes, commas, and brackets, or start from the example. Decimals need a point.",
     "Der Text ist nicht lesbar. Prüf Anführungszeichen, Kommas und Klammern oder beginne mit dem Beispiel. Dezimalzahlen brauchen einen Punkt.",
   ],
   form: [
@@ -29,7 +29,7 @@ export const importProblems: Copy = {
     "The distance has to divide one hour evenly, for example 15 minutes.",
     "Der Abstand muss glatt in eine Stunde passen, zum Beispiel 15 minutes.",
   ],
-  start: ["The start is not a date with a time.", "Der Beginn ist kein Datum mit Uhrzeit."],
+  start: ["The start isn't a date with a time.", "Der Beginn ist kein Datum mit Uhrzeit."],
 };
 export const control: Copy = {
   clear: ["Clear", "Leeren"],
@@ -168,7 +168,7 @@ export const control: Copy = {
       "Mehr Richtungen sind genauer. Die Höhen dazwischen werden berechnet.",
     ],
     how: [
-      "Stand at the panels and look around. Enter how high a tree, house or hill rises above the horizon: a fist at arm's length is about 10 degrees.",
+      "Stand at the panels and look around. Enter how high a tree, house, or hill rises above the horizon: a fist at arm's length is about 10 degrees.",
       "Stell dich zu den Modulen und schau dich um. Gib an, wie hoch ein Baum, ein Haus oder ein Berg über den Horizont ragt: Eine Faust am ausgestreckten Arm sind etwa 10 Grad.",
     ],
     chart: ["Shade by direction", "Schatten nach Richtung"],
@@ -195,7 +195,7 @@ export const control: Copy = {
       "The charge has to be above 0 and at most 100 %.",
       "Der Ladestand muss über 0 und höchstens bei 100 % liegen.",
     ],
-    price: ["The value cannot be negative.", "Der Wert darf nicht negativ sein."],
+    price: ["The value can't be negative.", "Der Wert darf nicht negativ sein."],
     rising: [
       "The value may not rise with the charge: every further step is worth the same or less.",
       "Der Wert darf mit dem Ladestand nicht steigen: Jede weitere Stufe ist gleich viel oder weniger wert.",
@@ -229,7 +229,7 @@ export const control: Copy = {
     same: ["As preset", "Wie voreingestellt"],
     changed: ["{n} changed", "{n} geändert"],
     unknown: [
-      "Wattwerk does not know this goal. The entry has no effect.",
+      "Wattwerk doesn't know this goal. The entry has no effect.",
       "Wattwerk kennt dieses Ziel nicht. Der Eintrag hat keine Wirkung.",
     ],
     invalid: ["Enter a number of at least 0.", "Gib eine Zahl ab 0 ein."],
@@ -253,7 +253,7 @@ export const control: Copy = {
     ],
     electric: ["Warming from electricity", "Erwärmung durch Strom"],
     electricHint: [
-      "An older form that the plan cannot use for heat pumps.",
+      "An older form that the plan can't use for heat pumps.",
       "Eine ältere Form, die der Plan für Wärmepumpen nicht nutzen kann.",
     ],
     // Shown before a change of the kind drops what was entered.
@@ -282,7 +282,7 @@ export const control: Copy = {
     exampleFile: ["An example:", "Ein Beispiel:"],
     file: ["Path of the file", "Pfad der Datei"],
     fileHint: [
-      "Wattwerk reads the file on its own computer, so its content cannot be checked here.",
+      "Wattwerk reads the file on its own computer, so its content can't be checked here.",
       "Wattwerk liest die Datei auf seinem eigenen Rechner. Ihr Inhalt lässt sich hier nicht prüfen.",
     ],
     table: [

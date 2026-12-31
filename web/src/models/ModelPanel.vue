@@ -11,6 +11,7 @@ import {
 } from "@hugeicons/core-free-icons";
 import type { Model, ModelAction } from "@/api";
 import { Badge } from "@/components/ui/badge";
+import IconButton from "@/components/IconButton.vue";
 import { Button } from "@/components/ui/button";
 import ModelActions from "./ModelActions.vue";
 import ModelEvidence from "./ModelEvidence.vue";
@@ -58,22 +59,17 @@ const settingsLabel = computed(() =>
           }}</Badge>
         </div>
       </div>
-      <Button
-        as-child
-        :variant="model.state === 'disabled' ? 'outline' : 'ghost'"
-        :size="model.state === 'disabled' ? 'lg' : 'icon-lg'"
-      >
-        <RouterLink
-          :to="'/settings/' + detail.section"
-          :aria-label="settingsLabel"
-          :title="settingsLabel"
-        >
+      <Button v-if="model.state === 'disabled'" as-child variant="outline">
+        <RouterLink :to="'/settings/' + detail.section" :aria-label="settingsLabel">
           <HugeiconsIcon :icon="Settings01Icon" :stroke-width="2" aria-hidden="true" />
-          <span v-if="model.state === 'disabled'" class="hidden sm:inline">{{
-            t("ui.settings")
-          }}</span>
+          {{ t("ui.settings") }}
         </RouterLink>
       </Button>
+      <IconButton v-else as-child :label="settingsLabel">
+        <RouterLink :to="'/settings/' + detail.section">
+          <HugeiconsIcon :icon="Settings01Icon" :stroke-width="2" aria-hidden="true" />
+        </RouterLink>
+      </IconButton>
     </ModelActions>
     <ReasonText v-if="model.reason" :text="model.reason" :class="reasonClass(model.state)" />
     <ModelEvidence :model="model" />
@@ -84,7 +80,7 @@ const settingsLabel = computed(() =>
 .panel {
   display: grid;
   gap: 12px;
-  font-size: 14px;
+  font-size: 0.875rem;
   overflow-wrap: anywhere;
 }
 .identity {

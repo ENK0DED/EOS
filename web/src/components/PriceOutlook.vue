@@ -158,7 +158,7 @@ const legend = [
             aria-hidden="true"
             class="transition-transform in-aria-expanded:rotate-180" /></CollapsibleTrigger
       ></Button>
-      <CollapsiblePanel class="mt-4 max-h-110 overflow-auto" tabindex="0">
+      <CollapsiblePanel class="mt-4 md:max-h-110 md:overflow-auto" tabindex="0">
         <table class="data-table">
           <caption class="sr-only">
             {{ t("ui.outlookByHour") }}

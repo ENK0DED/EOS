@@ -1,5 +1,5 @@
 import { test, expect, type Locator } from "@playwright/test";
-import { base, fits, ingress, recording } from "./ingress";
+import { base, fits, ingress, recording, speak } from "./ingress";
 
 const renderTimeout = { timeout: 15_000 };
 
@@ -329,7 +329,9 @@ test("SVG previews every style and only configured accessories without loading T
   await expect(scene.locator("[data-part=car]")).toHaveCount(0);
   await page.setViewportSize({ width: 320, height: 730 });
   await fits(page);
-  await page.getByRole("button", { name: "Switch to German" }).click();
+  await page.getByRole("combobox", { name: "Language" }).click();
+  await page.getByRole("option", { name: "Deutsch" }).click();
+  await expect(page.locator("html")).toHaveAttribute("lang", "de");
   await fits(page);
   await expect(page.locator("html")).not.toHaveAttribute("data-webgpu", "requested");
   expect(rendered).toEqual([]);
@@ -390,7 +392,7 @@ test("the inspection uses each car's own measurement, including zero and export"
   await expect(rows.nth(-2).locator("dd")).toHaveText("0.00 kW");
   await expect(rows.last().locator("dd")).toHaveText("-3.20 kW");
   await page.keyboard.press("Escape");
-  await page.getByRole("button", { name: "Switch to German" }).click();
+  await speak(page, "de");
   await expect(sample.getByRole("combobox", { name: "Batteriestatus" })).toContainText("Entlädt");
   app.check();
 });

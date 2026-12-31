@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { test, expect, type Page, type Route } from "@playwright/test";
-import { base, fits, gate, ingress, newerServer, problem, recording } from "./ingress";
+import { base, fits, gate, ingress, newerServer, problem, recording, speak } from "./ingress";
 import {
   chooseSource,
   enter,
@@ -29,7 +29,7 @@ test("the built app loads through HA ingress and shares a home-zone cursor with 
   await expect(page.locator(".plans")).toContainText("Dishwasher");
   await expect(page.locator(".totals")).toContainText("€");
   await expect(page.locator(".reading")).toHaveCount(5);
-  await expect(page.locator(".main-nav a > svg[aria-hidden=true]:not(:empty)")).toHaveCount(6);
+  await expect(page.locator(".main-nav a svg[aria-hidden=true]:not(:empty)")).toHaveCount(5);
   await expect(page.locator(".reading svg[aria-hidden=true]:not(:empty)")).toHaveCount(5);
   await page.getByRole("link", { name: "Forecast", exact: true }).click();
   await expect(page.locator("main")).toHaveAttribute("data-page", "/forecast");
@@ -179,12 +179,13 @@ test("scheduled runs report the active stage in both languages", async ({ page }
     });
   });
   await page.goto(base);
-  await expect(page.getByRole("status")).toContainText("Updating forecasts");
-  await page.getByRole("button", { name: "Switch to German" }).click();
-  await expect(page.getByRole("status")).toContainText("Prognosen werden aktualisiert");
+  await expect(page.locator(".notice[role=status]")).toContainText("Updating forecasts");
+  await speak(page, "de");
+  await expect(page.locator(".notice[role=status]")).toContainText("Prognosen werden aktualisiert");
   // A failure of a source shows also while the list of the sources is not available.
   await page.route("**/v1/prediction/providers*", (route) => route.fulfill({ status: 503 }));
-  await page.getByRole("link", { name: "System", exact: true }).click();
+  await page.getByRole("link", { name: "Einstellungen", exact: true }).click();
+  await page.getByRole("link", { name: "Server und Datenquellen" }).click();
   await expect(page.locator("main")).toContainText("Verbindung prüfen");
   await expect(page.locator("main")).not.toContainText("Inaktiv");
   app.check();
@@ -224,13 +225,26 @@ test("Plan now shows the estimated work and allows a heavy run", async ({ page }
     box.clientWidth,
   ]);
   expect(footer).toBe(content);
-  const override = dialog.getByRole("switch").first();
+  const override = dialog.getByRole("checkbox").first();
   await override.click();
   await expect(dialog.getByText("1 value for this run", { exact: true })).toBeVisible();
   await override.click();
+  // The rest of the app stays usable while the server plans, and hears about the result.
+  const hold = gate();
+  hold.close();
+  app.state.run = async (route) => {
+    await hold.pass();
+    return route.fulfill({ contentType: "application/json", body: answers.plan.body });
+  };
   await dialog.getByRole("button", { name: "Start planning" }).click();
+  await expect(dialog).toContainText("Planning…");
+  await page.keyboard.press("Escape");
   await expect(dialog).toHaveCount(0);
-  expect(app.calls).toContain("POST energy-management/run");
+  await page.getByRole("link", { name: "Devices", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Devices", exact: true })).toBeVisible();
+  hold.open();
+  await expect(page.locator(".toast")).toHaveText("The plan is ready");
+  expect(app.calls.filter((call) => call === "POST energy-management/run")).toHaveLength(1);
   app.check();
 });
 
@@ -243,7 +257,7 @@ test("German setting errors prevent submission until a new preview clears them",
     route.fulfill({ json: { ...workload, tail_slots: 0, cycle_slots: null, errors: [error] } });
   await page.setViewportSize({ width: 320, height: 760 });
   await page.goto(base + "#/devices/bat1");
-  await page.getByRole("button", { name: "Switch to German" }).click();
+  await speak(page, "de");
   await page.getByRole("button", { name: "Mit Änderungen neu planen" }).click();
   const dialog = page.getByRole("dialog");
   const start = dialog.getByRole("button", { name: "Planung starten" });
@@ -342,7 +356,7 @@ test("a fresh server, an outage and a recovery have distinct states", async ({ p
   const app = await ingress(page);
   app.state.offline = true;
   await page.goto(base);
-  await expect(page.getByRole("alert")).toContainText("Server unavailable");
+  await expect(page.locator("main").getByRole("alert")).toContainText("Server unavailable");
   app.state.offline = false;
   app.state.fresh = true;
   await page.getByRole("button", { name: "Try again" }).click();
@@ -401,14 +415,14 @@ test("system status, provider refresh and confirmed restart", async ({ page }) =
   await page.getByRole("button", { name: "Restart server" }).click();
   expect(app.calls).not.toContain("POST admin/server/restart");
   await page.getByRole("alertdialog").getByRole("button", { name: "Restart server" }).click();
-  await expect(page.getByRole("status")).toContainText("Waiting for the server");
+  await expect(page.locator(".notice[role=status]")).toContainText("Waiting for the server");
   expect(app.calls).toContain("POST admin/server/restart");
   const original = JSON.parse(answers.health.body);
   await page.route("**/v1/health", (route) =>
     route.fulfill({ json: { ...original, pid: original.pid + 1 } }),
   );
   await page.clock.fastForward(4000);
-  await expect(page.getByRole("status")).toContainText("Done");
+  await expect(page.locator(".toast")).toHaveText("The server is running again");
   expect(app.calls.filter((call) => call === "POST admin/server/restart")).toHaveLength(1);
   app.check();
 });
@@ -426,10 +440,10 @@ for (const [width, language] of [
     await page.goto(base);
     await expect(page.locator(".flow")).toBeVisible();
     if (language === "de") {
-      await page.getByRole("button", { name: "Switch to German" }).click();
+      await speak(page, "de");
       await page.getByRole("button", { name: "Dunkles Design" }).click();
       await page.reload();
-      await expect(page.getByText("Mein Zuhause")).toBeVisible();
+      await expect(page.getByText("Dein Zuhause")).toBeVisible();
       await expect(page.locator("html")).toHaveClass(/dark/);
     }
     for (const path of [
@@ -542,7 +556,7 @@ test("manual state of charge uses a factor, and a run uses percentages", async (
   expect(call.get("datetime")).toBe("2026-09-16T08:20:00.000Z");
   await page.getByRole("button", { name: "Plan again with changes" }).click();
   const dialog = page.getByRole("dialog");
-  await dialog.getByRole("switch").first().click();
+  await dialog.getByRole("checkbox").first().click();
   await dialog.locator('input[inputmode="decimal"]').fill("62.5");
   const request = page.waitForRequest("**/v1/energy-management/run");
   await dialog.getByRole("button", { name: "Start planning" }).click();
@@ -668,7 +682,7 @@ test("a restore without an answer allows no save before the settings are read ag
   await page.goto(base + "#/settings/backups");
   await page.getByRole("button", { name: "Restore", exact: true }).first().click();
   await page.getByRole("alertdialog").getByRole("button", { name: "Restore" }).click();
-  const unread = page.getByText(/could not be read again/);
+  const unread = page.getByText(/couldn't be read again/);
   await expect(unread).toBeVisible();
   const save = saveButton(page);
   await expect(save).toBeDisabled();
@@ -678,8 +692,8 @@ test("a restore without an answer allows no save before the settings are read ag
   const latitude = await open(page, "general/latitude");
   await expect(latitude).toBeDisabled();
   // Leaving the page does not end the lock, and neither does another failed read.
-  const menu = page.getByRole("navigation", { name: "Wattwerk" });
-  await menu.getByRole("link", { name: "System" }).click();
+  const menu = page.getByRole("navigation", { name: "Pages" });
+  await page.getByRole("link", { name: "Server and data sources" }).click();
   await menu.getByRole("link", { name: "Settings" }).click();
   await open(page, "general/latitude");
   const retry = page.locator(".content").getByRole("button", { name: "Try again" });
@@ -690,7 +704,7 @@ test("a restore without an answer allows no save before the settings are read ag
   readable = true;
   await expect(latitude).toHaveValue("47.5");
   await expect(unread).toHaveCount(0);
-  await expect(page.getByText(/not known whether all settings were replaced/)).toBeVisible();
+  await expect(page.getByText(/isn't known whether all settings were replaced/)).toBeVisible();
   await expect(page.getByText("In effect, not saved")).toBeVisible();
   expect(saves).toBe(0);
   await save.click();
@@ -737,7 +751,7 @@ test("a queued restore keeps saving locked until its settings are read", async (
   reads.open();
   await expect(latitude).toHaveValue("47.5");
   await expect(latitude).toBeEnabled();
-  await expect(page.getByText(/not known whether all settings were replaced/)).toBeVisible();
+  await expect(page.getByText(/isn't known whether all settings were replaced/)).toBeVisible();
   await expect(page.getByText("In effect, not saved")).toBeVisible();
   await expect(save).toBeEnabled();
   expect(app.calls.some((call) => call.startsWith("PUT config/"))).toBe(false);
@@ -852,7 +866,7 @@ test("a restore between two writes or before the save is not saved with them", a
   await enter(latitude, "48");
   between.lost = true;
   await save.click();
-  await expect(page.getByText(/^Wattwerk did not confirm every change/)).toBeVisible();
+  await expect(page.getByText(/^Wattwerk didn't confirm every change/)).toBeVisible();
   await expect(latitude).toHaveValue("48");
   between.lost = false;
   // A secret that was replaced since the page read the settings.
@@ -962,11 +976,11 @@ test("a value the file cannot hold and a late automatic save are explained", asy
   const interval = config.general.config_save_interval_sec * 1000;
   await page.clock.setFixedTime(Date.parse("2026-09-16T08:20:30Z") + 2 * interval + 40_000);
   await refreshSettings(page);
-  await expect(page.getByText(/has not saved the changes automatically yet/)).toBeVisible();
+  await expect(page.getByText(/hasn't saved the changes automatically yet/)).toBeVisible();
   await expect(page.getByText("In effect, not saved")).toBeVisible();
   await page.getByRole("button", { name: "Save", exact: true }).click();
-  await expect(page.getByText(/cannot keep one of the values in effect/)).toBeVisible();
-  await expect(page.getByText(/has not saved the changes automatically yet/)).toBeVisible();
+  await expect(page.getByText(/can't keep one of the values in effect/)).toBeVisible();
+  await expect(page.getByText(/hasn't saved the changes automatically yet/)).toBeVisible();
   await expect(page.getByText("Saved", { exact: true })).toHaveCount(0);
   // A server that knows it before promises no automatic save.
   app.state.settings = { saved: false, pending: false, autosave: false };
@@ -1003,7 +1017,7 @@ test("a confirmed reset discards open edits unless the server refused it", async
   await reset();
   await expect(notSaved(page)).toHaveCount(0);
   await expect(isSaved(page).first()).toBeVisible();
-  await expect(page.getByText(/not known whether all settings were replaced/)).toBeVisible();
+  await expect(page.getByText(/isn't known whether all settings were replaced/)).toBeVisible();
   await section(page, "Location").click();
   await expect(await open(page, "general/latitude")).toHaveValue(before);
   app.check();
@@ -1124,7 +1138,7 @@ test("a six-node home can submit heat blocks, plug-in slots and a temporary abse
   await page.getByRole("button", { name: "Plan again with changes" }).click();
   const dialog = page.getByRole("dialog");
   for (const name of ["Plug-in time of Car 1", "Block of Heat pump 1", "Absence for this run"]) {
-    await dialog.getByRole("switch", { name }).click();
+    await dialog.getByRole("checkbox", { name }).click();
   }
   await fits(page);
   const request = page.waitForRequest("**/v1/energy-management/run");
@@ -1258,7 +1272,7 @@ test("price defaults survive edits, explicit resets and omitted response keys", 
     "PUT price_lookback_days 35",
     "PUT keep_price_history false",
   ]);
-  await page.getByRole("button", { name: "Switch to German" }).click();
+  await speak(page, "de");
   await expect(keep).toHaveAccessibleName("Alle Preise dauerhaft aufheben");
   app.check();
 });
@@ -1300,9 +1314,9 @@ test("the overview names skipped heat sources and preserves the planning reason"
     "No presence readings for heating",
     "Outdated presence readings for heating",
     "Too little presence history for heating",
-    "Heat plan could not be computed",
+    "Heat plan couldn't be computed",
   ]);
-  await page.getByRole("button", { name: "Switch to German" }).click();
+  await speak(page, "de");
   await expect(notice).toContainText("Heizung nicht eingeplant");
   await page.goto(base + "#/devices/hp1");
   const notes = page.getByRole("region", { name: "Hinweise der Planung" });
@@ -1358,7 +1372,7 @@ test("the weather preset is only an edit until it is saved", async ({ page }) =>
     'weather/provider "OpenMeteo"',
   ]);
   await page.setViewportSize({ width: 320, height: 760 });
-  await page.getByRole("button", { name: "Switch to German" }).click();
+  await speak(page, "de");
   await expect(page.getByRole("button", { name: "Empfehlung übernehmen" })).toBeVisible();
   await fits(page);
   app.check();
@@ -1422,7 +1436,7 @@ test("weather fallbacks keep their order and reset without changing the primary 
     "PUT weather_fallback_providers []",
     "PUT weather_max_age_hours 0",
   ]);
-  await page.getByRole("button", { name: "Switch to German" }).click();
+  await speak(page, "de");
   await expect(page.getByRole("button", { name: "Bright Sky hinzufügen" })).toBeVisible();
   await fits(page);
   app.check();
@@ -1471,7 +1485,7 @@ test("choices work with the keyboard: one of a few, several, and one of a long l
   // What a list shows follows the language.
   await section(page, "All settings").click();
   await expect(page.getByRole("combobox").first()).toHaveText("All topics");
-  await page.getByRole("button", { name: "Switch to German" }).click();
+  await speak(page, "de");
   await expect(page.getByRole("combobox").first()).toHaveText("Alle Themen");
   app.check();
 });
@@ -1591,7 +1605,7 @@ test("Save retries only the refused coordinate before writing the file", async (
   // so the page shows the settings before it writes the file.
   await enter(latitude, "52.5");
   await save.click();
-  await expect(page.getByText(/^Wattwerk did not confirm every change/)).toBeVisible();
+  await expect(page.getByText(/^Wattwerk didn't confirm every change/)).toBeVisible();
   expect(writes.slice(4)).toEqual(["general/latitude"]);
   await save.click();
   await expect.poll(() => writes.slice(4)).toEqual(["general/latitude", "file"]);
@@ -1600,7 +1614,7 @@ test("Save retries only the refused coordinate before writing the file", async (
   app.state.settings = null;
   await enter(latitude, "53.5");
   await save.click();
-  await expect(page.getByText(/could not be read again/)).toBeVisible();
+  await expect(page.getByText(/couldn't be read again/)).toBeVisible();
   await expect(isSaved(page)).toHaveCount(0);
   await expect(latitude).toBeDisabled();
   readable = true;
@@ -1639,8 +1653,8 @@ test("numeric export preserves zero and negative readings across UTC pages", asy
   await page.getByText("Transfer numeric readings").click();
   const panel = page.locator("details").filter({ hasText: "Transfer numeric readings" });
   await panel.getByLabel("Column key").fill("test_meter");
-  await panel.getByLabel("Start").fill("2026-10-25T00:00:00+02:00");
-  await panel.getByLabel("End (excluded)").fill("2026-10-26T00:00:00+01:00");
+  await panel.getByLabel("Start").fill("2026-10-25T00:00");
+  await panel.getByLabel("End (excluded)").fill("2026-10-26T00:00");
   const downloaded = page.waitForEvent("download");
   await panel.getByText("Export JSON").click();
   const file = await downloaded;
@@ -1778,7 +1792,7 @@ test("provider failures explain the recovery action for each reason", async ({ p
     ["connection", "Check the connection and retry."],
     ["http", "Check service availability and access."],
     ["limit", "Try a shorter range."],
-    ["invalid", "Check values, units and coverage."],
+    ["invalid", "Check values, units, and coverage."],
     ["other", "Check provider settings and logs."],
   ])
     await expect(page.getByText(advice + " " + reason, { exact: true })).toBeVisible();
@@ -1810,6 +1824,14 @@ test.describe("with fingers, in German", () => {
     expect(Math.max(...ends)).toBeLessThanOrEqual(1101);
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto(base + "#/devices/bat1");
+    // The five pages stay at the lower edge, with the dot for unsaved settings.
+    const bar = page.getByRole("navigation", { name: "Seiten" });
+    await page.mouse.wheel(0, 600);
+    const place = (await bar.boundingBox())!;
+    expect(place.y + place.height).toBeCloseTo(812, 0);
+    for (const entry of await bar.getByRole("link").all())
+      expect((await entry.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    await expect(bar.locator(".unsaved")).toBeVisible();
     await expect(page.locator(".field-link").first()).toBeVisible();
     const links = await page.locator(".field-link").evaluateAll((all) =>
       all.map((link) => {
@@ -1884,7 +1906,7 @@ test("an invalid value blocks the save, survives a refresh and guards leaving un
   await enter(field, "0");
   const save = saveButton(page);
   const invalid = row(page, path).getByText("More than 0 seconds.");
-  await expect(page.locator(".bar-text")).toHaveText(/does not fit\. \S/);
+  await expect(page.locator(".bar-text")).toHaveText(/doesn't fit\. \S/);
   await expect(notSaved(page, 2)).toBeVisible();
   await expect(save).toBeDisabled();
   await refreshSettings(page);
@@ -1930,7 +1952,7 @@ for (const fresh of [false, true]) {
       await page.goto(base);
       await page.getByRole("button", { name: "Plan now" }).click();
       const dialog = page.getByRole("dialog");
-      await dialog.getByRole("switch").first().click();
+      await dialog.getByRole("checkbox").first().click();
       const field = dialog.locator('input[inputmode="decimal"]');
       await expect(field).toHaveValue(fresh ? "83" : "");
       if (fresh) await page.clock.setFixedTime(new Date("2026-09-16T08:25:00Z"));
@@ -1955,7 +1977,7 @@ test("a planned charge alone cannot prefill a measured override", async ({ page 
   await page.goto(base);
   await page.getByRole("button", { name: "Plan now" }).click();
   const dialog = page.getByRole("dialog");
-  await dialog.getByRole("switch").first().click();
+  await dialog.getByRole("checkbox").first().click();
   await expect(dialog.locator('input[inputmode="decimal"]')).toHaveValue("");
   app.check();
 });
@@ -1973,7 +1995,7 @@ test("an open planning draft follows device additions and removals", async ({ pa
   await page.getByRole("button", { name: "Plan now" }).click();
   const dialog = page.getByRole("dialog");
   const battery = (name: string) =>
-    dialog.getByRole("switch", { name: "State of charge of " + name });
+    dialog.getByRole("checkbox", { name: "State of charge of " + name });
   await battery("Battery 1").click();
   const input = dialog.locator('input[inputmode="decimal"]');
   await input.fill("67");
@@ -2210,7 +2232,7 @@ test("conflicting removals need a decision and discard restores the server entry
   await refreshSettings(page);
   const keep = page.getByRole("button", { name: "Keep Battery 2" });
   await expect(keep).toBeVisible();
-  await expect(page.getByRole("alert")).toHaveCSS("color", "rgb(180, 35, 24)");
+  await expect(page.locator("main").getByRole("alert")).toHaveCSS("color", "rgb(180, 35, 24)");
   await refreshSettings(page);
   await expect(save).toBeDisabled();
   await keep.click();
@@ -2277,13 +2299,13 @@ test("a value that changes on the server meanwhile is never overwritten without 
     return route.fulfill({ status: 502, json: { title: "Bad gateway", status: 502 } });
   });
   await save.click();
-  await expect(page.getByText(/could not check the current value/).first()).toBeVisible();
+  await expect(page.getByText(/couldn't check the current value/).first()).toBeVisible();
   await expect(latitude).toHaveValue("51.5");
   expect(puts).toBe(0);
   // After a lost answer to a write that took effect the file is not written.
   Object.assign(answer, { status: 200, json: 49 });
   await save.click();
-  await expect(page.getByText(/^Wattwerk did not confirm every change/)).toBeVisible();
+  await expect(page.getByText(/^Wattwerk didn't confirm every change/)).toBeVisible();
   await expect(page.getByText("In effect, saved automatically")).toBeVisible();
   await expect(latitude).toHaveValue("51.5");
   await expect(notSaved(page)).toHaveCount(0);
@@ -2415,7 +2437,7 @@ test("the set-up keeps edits in view and tells a failed check from nothing missi
     await answered;
   };
   // An edit during the check after the save stays in view, and so does another step.
-  const unknown = page.getByText("Wattwerk could not check what is still missing.");
+  const unknown = page.getByText("Wattwerk couldn't check what is still missing.");
   const hours = await open(page, "prediction/hours");
   checks.close();
   await enter(hours, "20");
@@ -2435,7 +2457,7 @@ test("the set-up keeps edits in view and tells a failed check from nothing missi
   await expect(done).toHaveCount(0);
   await show(/Save/);
   await expect(done).toContainText(
-    "could not check whether something needed for the plan is missing",
+    "couldn't check whether something needed for the plan is missing",
   );
   expect(config.prediction.hours).toBe(30);
   // The answer of the server counts, not the rules of this page.
@@ -2564,7 +2586,7 @@ test("the set-up tells what the server needs, finds the place and saves only at 
   const finished = page.getByText("All answers are saved.");
   app.state.unstorable = true;
   await saveButton(page).click();
-  await expect(page.getByText(/cannot keep one of the values in effect/)).toBeVisible();
+  await expect(page.getByText(/can't keep one of the values in effect/)).toBeVisible();
   await expect(page.locator(".done")).toContainText("There can be no plan yet");
   await expect(finished).toHaveCount(0);
   const location = ["general/latitude 51.25", "general/longitude 9.5"];

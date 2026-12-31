@@ -28,8 +28,7 @@ const { t } = useI18n();
   <AlertDialog v-model:open="open" :pending-announcement="t('ui.saving')">
     <AlertDialogTrigger v-if="$slots.trigger" :disabled="disabled"
       ><template #render="{ props: trigger }"
-        ><Button v-bind="trigger" variant="outline" size="lg"
-          ><slot name="trigger" /></Button></template
+        ><Button v-bind="trigger" variant="outline"><slot name="trigger" /></Button></template
     ></AlertDialogTrigger>
     <AlertDialogBackdrop :class="dialogLooks.overlay" />
     <AlertDialogContent :class="dialogLooks.content">
@@ -42,9 +41,7 @@ const { t } = useI18n();
       <div :class="dialogLooks.footer">
         <AlertDialogClose
           ><template #render="{ props: close }"
-            ><Button v-bind="close" variant="outline" size="lg">{{
-              t("ui.cancel")
-            }}</Button></template
+            ><Button v-bind="close" variant="outline">{{ t("ui.cancel") }}</Button></template
           ></AlertDialogClose
         >
         <AlertDialogClose value="confirm" :action="() => !disabled && emit('confirm')"
@@ -53,7 +50,6 @@ const { t } = useI18n();
               v-bind="close"
               :disabled="disabled"
               :variant="danger ? 'destructive' : 'default'"
-              size="lg"
               >{{ confirmLabel }}</Button
             ></template
           ></AlertDialogClose

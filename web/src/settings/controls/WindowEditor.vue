@@ -148,7 +148,9 @@ const more = shallowRef(limited);
           />
         </Field>
       </div>
-      <p v-if="seconds === 0" class="problem">{{ t("settings.control.windows.noEnd") }}</p>
+      <p v-if="seconds === 0" class="problem" role="alert">
+        {{ t("settings.control.windows.noEnd") }}
+      </p>
       <p v-else-if="seconds !== null && seconds > 86_400" class="hint">
         {{ t("settings.control.windows.lasts", { length: length(seconds) }) }}
       </p>
@@ -170,7 +172,7 @@ const more = shallowRef(limited);
             change(withCommon(period, { value: next === null || next < 1 ? null : next - 1 }))
         "
       />
-      <p v-if="typeof value !== 'number'" class="problem">
+      <p v-if="typeof value !== 'number'" class="problem" role="alert">
         {{ t("settings.control.windows.noRun") }}
       </p>
     </div>
@@ -185,7 +187,7 @@ const more = shallowRef(limited);
         :disabled="disabled"
         @change="(next) => change(withCommon(period, { value: next }))"
       />
-      <p v-if="kind === 'value' && typeof value !== 'number'" class="problem">
+      <p v-if="kind === 'value' && typeof value !== 'number'" class="problem" role="alert">
         {{ t("settings.problem.required") }}
       </p>
     </div>
@@ -262,7 +264,7 @@ const more = shallowRef(limited);
 .part legend,
 .name {
   margin-bottom: 6px;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 600;
 }
 .name {

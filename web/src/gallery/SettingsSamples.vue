@@ -154,7 +154,7 @@ const backups: Record<string, Partial<HomeStore>> = {
       <div
         v-for="([path, edit], kind) in controls"
         :key="kind"
-        class="grid grid-cols-1 items-start gap-5 md:grid-cols-2 xl:grid-cols-4"
+        class="grid grid-cols-1 items-start gap-5 md:grid-cols-2 lg:grid-cols-4"
         :data-source="'control ' + kind"
       >
         <SettingsPage :target="path"><SettingRow :path="path.split('/')" /></SettingsPage>

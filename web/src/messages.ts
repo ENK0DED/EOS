@@ -31,7 +31,7 @@ const copy: Record<string, [string, string]> = {
   houseRadiator: ["Radiator", "Heizkörper"],
   transferMeasurement: ["Measurement", "Messwert"],
   transferInvalidKey: [
-    "Key must have 1–128 letters, digits, dots, underscores or hyphens.",
+    "Key must have 1–128 letters, digits, dots, underscores, or hyphens.",
     "Schlüssel mit 1–128 Buchstaben, Ziffern, Punkten, Unter- oder Bindestrichen angeben.",
   ],
   transferTooLarge: [
@@ -74,7 +74,7 @@ const copy: Record<string, [string, string]> = {
   runtimeConnection: ["Check the connection and retry.", "Verbindung prüfen und erneut versuchen."],
   runtimeService: ["Check service availability and access.", "Dienst und Zugang prüfen."],
   runtimeLimit: ["Try a shorter range.", "Kürzeren Zeitraum versuchen."],
-  runtimeInvalid: ["Check values, units and coverage.", "Werte, Einheiten und Abdeckung prüfen."],
+  runtimeInvalid: ["Check values, units, and coverage.", "Werte, Einheiten und Abdeckung prüfen."],
   runtimeSettings: [
     "Check provider settings and logs.",
     "Anbietereinstellungen und Protokoll prüfen.",
@@ -85,7 +85,7 @@ const copy: Record<string, [string, string]> = {
     "Speicherfehler oder kein Zugriff. Rechte und freien Speicher prüfen.",
   ],
   runtimeUnreadable: [
-    "Settings could not be read. Check the original file before saving.",
+    "Settings couldn't be read. Check the original file before saving.",
     "Einstellungen nicht lesbar. Vor dem Speichern die Originaldatei prüfen.",
   ],
   runtimeImported: [
@@ -109,7 +109,7 @@ const copy: Record<string, [string, string]> = {
     "Keine Standortzeitzone. UTC-Tagesgrenzen vor dem Export prüfen.",
   ],
   runtimeProbe: [
-    "Health probe cannot reach the bound address. Check the host setting.",
+    "Health probe can't reach the bound address. Check the host setting.",
     "Prüfadresse nicht erreichbar. Host-Einstellung prüfen.",
   ],
   runtimePackage: [
@@ -152,7 +152,7 @@ const copy: Record<string, [string, string]> = {
   runtimeNotification: ["Last notification", "Letzte Nachricht"],
   runtimeMissed: ["Missed notifications", "Verpasste Nachrichten"],
   runtimeDispatchHint: [
-    "Dispatch does not confirm a physical device change. Check sensor uploads in Home Assistant.",
+    "Dispatch doesn't confirm a physical device change. Check sensor uploads in Home Assistant.",
     "Versand bestätigt keine Geräteaktion. Sensorübertragung in Home Assistant prüfen.",
   ],
   heatingTitle: ["Heating check: {zone}", "Heizungsprüfung: {zone}"],
@@ -160,7 +160,7 @@ const copy: Record<string, [string, string]> = {
   heatingChannels: ["Readings used", "Genutzte Messwerte"],
   heatingPeriod: ["Period", "Zeitraum"],
   heatingDescription: [
-    "Check up to seven days of measured room temperature, outdoor temperature and delivered heat. This report never changes your heating.",
+    "Check up to seven days of measured room temperature, outdoor temperature, and delivered heat. This report never changes your heating.",
     "Bis zu sieben Tage Raumtemperatur, Außentemperatur und abgegebene Wärme prüfen. Der Bericht ändert die Heizung nie.",
   ],
   heatingConfirmation: [
@@ -170,7 +170,7 @@ const copy: Record<string, [string, string]> = {
   heatingChecking: ["Checking…", "Prüfe…"],
   heatingEvaluate: ["Evaluate history", "Verlauf prüfen"],
   heatingFailed: [
-    "Could not read the zone. Check the current configuration.",
+    "Couldn't read the zone. Check the current configuration.",
     "Zone nicht lesbar. Konfiguration prüfen.",
   ],
   heatingUsable: ["Usable five-minute points", "Nutzbare Fünf-Minuten-Werte"],
@@ -178,7 +178,7 @@ const copy: Record<string, [string, string]> = {
   heatingTraining: ["Training windows", "Trainingsfenster"],
   heatingValidation: ["Later test windows", "Spätere Testfenster"],
   heatingMetric: [
-    "Average absolute temperature error after 30 minutes using measured inputs. Lower is better. This does not predict energy savings.",
+    "Average absolute temperature error after 30 minutes using measured inputs. Lower is better. This doesn't predict energy savings.",
     "Mittlerer absoluter Temperaturfehler nach 30 Minuten mit gemessenen Eingaben. Kleiner ist besser. Keine Aussage zu Energieeinsparungen.",
   ],
   heatingCandidate: ["Fitted model", "Angepasstes Modell"],
@@ -196,7 +196,7 @@ const copy: Record<string, [string, string]> = {
   filter: ["Filter", "Filtern"],
   details: ["Details", "Details"],
   restartTimeout: [
-    "Could not confirm the restart. Check the server status.",
+    "Couldn't confirm the restart. Check the server status.",
     "Neustart nicht bestätigt. Prüfe den Serverstatus.",
   ],
   overview: ["Overview", "Übersicht"],
@@ -204,9 +204,12 @@ const copy: Record<string, [string, string]> = {
   devices: ["Devices", "Geräte"],
   models: ["Models", "Modelle"],
   settings: ["Settings", "Einstellungen"],
-  system: ["System", "System"],
-  title: ["Home overview", "Mein Zuhause"],
-  language: ["Switch to German", "Auf Englisch umstellen"],
+  system: ["Server and data sources", "Server und Datenquellen"],
+  title: ["Home overview", "Dein Zuhause"],
+  pages: ["Pages", "Seiten"],
+  planReady: ["The plan is ready", "Die Planung ist fertig"],
+  tally: ["{n} of {limit} characters", "{n} von {limit} Zeichen"],
+  language: ["Language", "Sprache"],
   light: ["Use light theme", "Helles Design"],
   dark: ["Use dark theme", "Dunkles Design"],
   about: ["About Wattwerk", "Über Wattwerk"],
@@ -242,21 +245,21 @@ const copy: Record<string, [string, string]> = {
   ],
   checkedRun: ["I checked the result", "Ergebnis geprüft"],
   runFailed: ["The previous run failed.", "Der letzte Lauf ist fehlgeschlagen."],
-  badBackup: ["Cannot restore this file", "Datei kann nicht wiederhergestellt werden"],
+  badBackup: ["Can't restore this file", "Datei kann nicht wiederhergestellt werden"],
   cached: ["Last available data", "Zuletzt verfügbare Daten"],
   failed: [
-    "Could not load the data. Please try again.",
-    "Daten konnten nicht geladen werden. Bitte erneut versuchen.",
+    "The data couldn't be loaded. Try again.",
+    "Die Daten konnten nicht geladen werden. Versuch es noch einmal.",
   ],
-  partial: ["Some data could not be loaded.", "Einige Daten konnten nicht geladen werden."],
+  partial: ["Some data couldn't be loaded.", "Einige Daten konnten nicht geladen werden."],
   saving: ["Applying changes…", "Änderungen werden übernommen…"],
   running: [
-    "Planning in progress. This may take a few minutes.",
+    "Planning in progress. The calculation can take a few minutes.",
     "Planung läuft. Das kann einige Minuten dauern.",
   ],
   setup: ["Set up your home", "Zuhause einrichten"],
   intro: [
-    "Choose a location, devices and forecast providers to start planning.",
+    "Choose a location, devices, and forecast providers to start planning.",
     "Wähle Standort, Geräte und Prognoseanbieter für die erste Planung.",
   ],
   dirty: ["Not saved", "Nicht gespeichert"],
@@ -416,7 +419,7 @@ const copy: Record<string, [string, string]> = {
     "The report contains settings and readings of your home. Read all of it before you share it.",
     "Der Bericht enthält Einstellungen und Messwerte deines Zuhauses. Lies ihn ganz, bevor du ihn weitergibst.",
   ],
-  reportUnavailable: ["This report cannot be read.", "Dieser Bericht ist nicht lesbar."],
+  reportUnavailable: ["This report can't be read.", "Dieser Bericht ist nicht lesbar."],
   openReport: ["Open the report", "Bericht öffnen"],
   viewReport: ["View the report of {time}", "Bericht von {time} ansehen"],
   download: ["Download", "Herunterladen"],
@@ -433,6 +436,7 @@ const copy: Record<string, [string, string]> = {
   clear: ["Clear expired entries", "Abgelaufene Einträge löschen"],
   saveDb: ["Save database", "Datenbank speichern"],
   saved: ["Done", "Erledigt"],
+  restarted: ["The server is running again", "Der Server läuft wieder"],
   unavailable: ["Unavailable", "Nicht verfügbar"],
   noEntries: ["No entries", "Keine Einträge"],
   all: ["All providers", "Alle Anbieter"],

@@ -49,6 +49,11 @@ const icons = {
   heat: HeaterIcon,
 };
 type Node = keyof typeof icons;
+/** How much larger than usual the browser shows text. The picture grows with it and is measured. */
+const textSize = computed(() =>
+  height.value ? Number.parseFloat(getComputedStyle(document.documentElement).fontSize) / 16 : 1,
+);
+const compact = computed(() => width.value < 445 * textSize.value);
 const nodes = computed(() => {
   const left: Node[] = [...(model.value.solarConfigured ? ["solar" as const] : []), "grid"];
   const right: Node[] = ["load"];
@@ -57,20 +62,20 @@ const nodes = computed(() => {
   if (has("heat")) right.splice(1, 0, "heat");
   const w = width.value,
     h = height.value;
-  const compact = w < 445;
-  const rows = compact ? [...left, ...right] : [];
-  const groups = compact
+  const rows = compact.value ? [...left, ...right] : [];
+  const groups = compact.value
     ? [rows.filter((_, i) => i % 2 === 0), rows.filter((_, i) => i % 2 === 1)]
     : [left, right];
   return groups.flatMap((group, side) =>
     group.map((key, i) => {
       const value = current.value?.[key];
       const fraction = (i + 0.5) / group.length;
-      const x = compact ? w * fraction : side ? w - 60 : 60;
-      const y = compact ? (side ? h - 45 : 45) : h * fraction;
+      const inset = textSize.value * (compact.value ? 45 : 60);
+      const x = compact.value ? w * fraction : side ? w - inset : inset;
+      const y = compact.value ? (side ? h - inset : inset) : h * fraction;
       const destX = w / 2 + (x - w / 2) * 0.22;
       const destY = h / 2 + (y - h / 2) * 0.22;
-      const path = compact
+      const path = compact.value
         ? "M" + x + " " + y + " Q" + x + " " + destY + " " + destX + " " + destY
         : "M" +
           x +
@@ -125,7 +130,7 @@ const source = computed(() => {
         <i v-if="grid != null" />{{ t("ui." + gridState) }}
       </span>
     </div>
-    <div ref="scene" class="scene" :class="{ compact: width < 445, many: nodes.length > 4 }">
+    <div ref="scene" class="scene" :class="{ compact, many: nodes.length > 4 }">
       <svg class="paths" aria-hidden="true">
         <g
           v-for="node in nodes"
@@ -207,7 +212,7 @@ const source = computed(() => {
   gap: 8px;
 }
 .charge-level {
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 600;
 }
 .flow-note i {
@@ -218,8 +223,10 @@ const source = computed(() => {
 }
 .scene {
   position: relative;
+  /* The readings grow with the text size of the browser and need the room above each other. */
+  --more-text: calc(14 * max(0px, 1rem - 16px));
   flex: 1;
-  min-height: 294px;
+  min-height: calc(294px + var(--more-text));
   margin: 0 -4px;
   isolation: isolate;
   overflow: clip;
@@ -235,7 +242,7 @@ const source = computed(() => {
 }
 .scene > .home-art {
   position: absolute;
-  width: min(60%, 100% - 244px);
+  width: min(60%, 100% - 15.25rem);
   height: 100%;
   inset-inline: 0;
   margin-inline: auto;
@@ -258,19 +265,19 @@ const source = computed(() => {
   }
 }
 .scene {
-  max-height: 410px;
+  max-height: calc(410px + var(--more-text));
   margin-block: auto;
 }
 .scene.many {
-  min-height: 348px;
+  min-height: calc(348px + var(--more-text));
 }
 .scene.compact {
-  min-height: 342px;
+  min-height: calc(342px + var(--more-text));
 }
 .compact .home-art {
   width: 76%;
-  height: calc(100% - 168px);
-  top: 84px;
+  height: calc(100% - 10.5rem);
+  top: 5.25rem;
 }
 .solar {
   --tone: var(--sun);
@@ -284,7 +291,7 @@ const source = computed(() => {
   --tone: var(--good);
 }
 .heat {
-  --tone: #da7548;
+  --tone: var(--heat);
 }
 .importing,
 .reading.grid {
@@ -306,11 +313,11 @@ const source = computed(() => {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 3px;
-  font-size: 14px;
+  gap: 4px;
+  font-size: 0.875rem;
   font-weight: 500;
   color: var(--quiet);
-  width: 119px;
+  width: 7.4375rem;
   padding: 10px 12px;
   background: var(--card);
   border: 1px solid var(--border);
@@ -319,40 +326,40 @@ const source = computed(() => {
 .reading span {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
 }
 .reading svg {
   width: 17px;
   height: 17px;
 }
 .reading b {
-  font-size: 20px;
+  font-size: 1.25rem;
   color: var(--foreground);
   line-height: 1.15;
   overflow-wrap: anywhere;
 }
 .reading small {
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 500;
 }
 .compact .reading {
-  width: min(42%, 110px);
+  width: min(42%, 6.875rem);
   padding: 8px 4px;
-  font-size: 12px;
+  font-size: 0.75rem;
   text-align: center;
 }
 .compact.many .reading {
-  width: min(32%, 110px);
+  width: min(32%, 6.875rem);
 }
 .compact .reading span {
   justify-content: center;
-  gap: 3px;
+  gap: 4px;
 }
 .compact .reading b {
-  font-size: 16px;
+  font-size: 1rem;
 }
 .compact .reading small {
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 .compact .reading svg {
   width: 13px;
@@ -363,8 +370,8 @@ const source = computed(() => {
 }
 .charge-level {
   border-top: 1px solid var(--border);
-  padding-top: 14px;
-  gap: 9px;
+  padding-top: 16px;
+  gap: 8px;
   flex-wrap: wrap;
 }
 .charge-level div {
@@ -386,6 +393,7 @@ const source = computed(() => {
   height: 100%;
   border-radius: inherit;
 }
+/* On the narrowest phones the names need the room of the icons. */
 @media (max-width: 375px) {
   .compact .reading svg {
     display: none;

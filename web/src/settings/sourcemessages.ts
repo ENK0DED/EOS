@@ -4,7 +4,7 @@ import type { Copy } from "./copy";
 export const source: Copy = {
   none: ["Nothing chosen yet", "Noch nichts gewählt"],
   noneNeeded: [
-    "Wattwerk cannot plan without this.",
+    "Wattwerk can't plan without this.",
     "Ohne diese Angabe kann Wattwerk nicht planen.",
   ],
   off: ["Not used", "Wird nicht genutzt"],
@@ -17,7 +17,7 @@ export const source: Copy = {
   use: ["Use this source", "Diese Quelle nehmen"],
   useNamed: ["Use “{name}”", "„{name}“ nehmen"],
   useNone: ["Use no source", "Keine Quelle nehmen"],
-  better: ["We recommend “{name}” for your home.", "Für dein Zuhause empfehlen wir „{name}“."],
+  better: ["“{name}” fits your home best.", "„{name}“ passt am besten zu deinem Zuhause."],
   details: ["What it needs and passes on", "Was sie braucht und weitergibt"],
   stays: [
     "What you entered for another source stays stored.",
@@ -68,10 +68,10 @@ export const source: Copy = {
       "You pay the exchange price plus fixed fees. The exchange price comes from the internet for free.",
       "Du zahlst den Börsenpreis plus feste Gebühren. Der Börsenpreis kommt kostenlos aus dem Netz.",
     ],
-    unknown: ["I do not know", "Weiß ich nicht"],
+    unknown: ["I don't know", "Weiß ich nicht"],
     unknownHelp: [
-      "We show you how to find out. Nothing changes.",
-      "Wir zeigen dir, woran du es erkennst. Es ändert sich nichts.",
+      "The next step shows how to find out. Nothing changes.",
+      "Danach steht hier, woran du es erkennst. Es ändert sich nichts.",
     ],
     howToTell: [
       "Look at your last bill. If it shows only one price per kilowatt-hour, or one for day and one for night, you have a fixed price. If it shows a different price every month or hour and mentions the exchange (EPEX Spot), your prices change.",
@@ -85,7 +85,7 @@ export const source: Copy = {
     ],
     other: ["Another country in Europe", "Anderes Land in Europa"],
     otherHelp: [
-      "For example Austria, Switzerland, the Netherlands or Denmark. You choose your price region below.",
+      "For example Austria, Switzerland, the Netherlands, or Denmark. You choose your price region below.",
       "Zum Beispiel Österreich, die Schweiz, die Niederlande oder Dänemark. Deine Preisregion wählst du danach.",
     ],
     checkRegion: [
@@ -112,7 +112,7 @@ export const source: Copy = {
     ],
     remove: ["Stop adding fees", "Gebühren nicht mehr dazurechnen"],
     net: [
-      "Enter the fees without VAT (net): grid fee, electricity tax, levies and the margin of your supplier together. The VAT follows as a percentage and counts on the exchange price and on the fees.",
+      "Enter the fees without VAT (net): grid fee, electricity tax, levies, and the margin of your supplier together. The VAT follows as a percentage and counts on the exchange price and on the fees.",
       "Trage die Gebühren ohne Mehrwertsteuer ein (netto): Netzentgelt, Stromsteuer, Umlagen und den Aufschlag deines Anbieters zusammen. Die Mehrwertsteuer kommt als Prozentwert dazu und zählt auf Börsenpreis und Gebühren.",
     ],
   },
@@ -123,7 +123,7 @@ export const source: Copy = {
     percent: ["Percentage on top, such as VAT", "Prozente obendrauf, etwa Mehrwertsteuer"],
     total: ["You pay per kilowatt-hour", "Du zahlst je Kilowattstunde"],
     compare: [
-      "Compare the result with your bill. If it does not fit, the fees are wrong.",
+      "Compare the result with your bill. If it doesn't fit, the fees are wrong.",
       "Vergleiche das Ergebnis mit deiner Rechnung. Passt es nicht, stimmen die Gebühren nicht.",
     ],
     varies: [
@@ -163,7 +163,7 @@ export const source: Copy = {
     title: ["Do you have solar panels?", "Hast du eine Solaranlage?"],
     yes: ["Yes", "Ja"],
     yesHelp: [
-      "On the roof, the garage or the balcony. Wattwerk forecasts how much electricity they deliver.",
+      "On the roof, the garage, or the balcony. Wattwerk forecasts how much electricity they deliver.",
       "Auf dem Dach, der Garage oder am Balkon. Wattwerk sagt voraus, wie viel Strom sie liefert.",
     ],
     no: ["No, I have no solar panels", "Nein, ich habe keine Solaranlage"],
@@ -182,7 +182,7 @@ export const source: Copy = {
     ],
     extend: ["Extend to {hours} hours", "Auf {hours} Stunden verlängern"],
     sidesStay: [
-      "The roof side you entered stays stored, but does not count. | The {n} roof sides you entered stay stored, but do not count.",
+      "The roof side you entered stays stored, but doesn't count. | The {n} roof sides you entered stay stored, but don't count.",
       "Die eingetragene Dachseite bleibt gespeichert, zählt aber nicht. | Die {n} eingetragenen Dachseiten bleiben gespeichert, zählen aber nicht.",
     ],
     replaces: [
@@ -204,7 +204,7 @@ export const source: Copy = {
       "Module auf zwei Seiten sind zwei Einträge, auch wenn sie an einem Wechselrichter hängen und Home Assistant nur einen gemeinsamen Wert zeigt.",
     ],
     unused: [
-      "“{name}” does not read these entries. They stay stored for the case that you choose another source.",
+      "“{name}” doesn't read these entries. They stay stored for the case that you choose another source.",
       "„{name}“ liest diese Angaben nicht. Sie bleiben gespeichert, falls du eine andere Quelle wählst.",
     ],
     empty: ["No roof side entered yet.", "Noch keine Dachseite eingetragen."],

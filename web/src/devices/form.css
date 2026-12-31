@@ -1,17 +1,17 @@
 :where(.devices, [data-form]) {
   .form {
     display: grid;
-    gap: 14px;
+    gap: 20px;
   }
   .fields {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
     align-items: start;
-    gap: 12px;
+    gap: 20px;
   }
 
   .legend {
-    font-size: 14px;
+    font-size: 0.875rem;
     font-weight: 600;
   }
 }

@@ -2,27 +2,46 @@
 
 /* Intros, notes and empty states. */
 .muted {
+  max-width: 65ch;
   color: var(--quiet);
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 /* Beside or below a control, a value or a chart. */
 .hint,
 [data-slot="field-description"] {
+  max-width: 65ch;
   color: var(--quiet);
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 1.45;
   overflow-wrap: anywhere;
 }
 .problem,
 [data-slot="field-error"] {
   color: var(--danger);
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 600;
 }
 .status {
   color: var(--good);
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 600;
+}
+
+/* Back to the page that this one belongs to. */
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--primary);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.back:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.back svg {
+  width: 20px;
 }
 
 /* A message for the whole page. */
@@ -36,7 +55,7 @@
   background: var(--card);
   padding: 16px;
   margin-bottom: 20px;
-  font-size: 14px;
+  font-size: 0.875rem;
   overflow-wrap: anywhere;
 }
 .notice span {
@@ -59,17 +78,17 @@
 /* A message inside a panel or dialog. */
 .callout {
   padding-inline-start: 10px;
-  font-size: 14px;
+  font-size: 0.875rem;
   overflow-wrap: anywhere;
 }
 
 /* Names and values: stacked, as .rows with the value on the right, or as large .figures. */
 .facts dt {
   color: var(--quiet);
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 .facts dd {
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 600;
   overflow-wrap: anywhere;
 }
@@ -77,25 +96,25 @@
   display: flex;
   justify-content: space-between;
   gap: 12px;
-  padding-block: 7px;
+  padding-block: 8px;
   border-top: 1px solid var(--border);
 }
 .facts.rows dd {
-  font-size: 14px;
+  font-size: 0.875rem;
   text-align: end;
 }
 .facts.figures dd {
-  font-size: 20px;
+  font-size: 1.25rem;
 }
 
 /* Add .num to columns of numbers. */
 .data-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 .data-table :is(th, td) {
-  padding: 7px 8px;
+  padding: 8px 8px;
   text-align: start;
 }
 .data-table thead th {
@@ -117,7 +136,7 @@
 }
 .data-table caption:not(.sr-only) {
   caption-side: bottom;
-  padding: 7px 8px 0;
+  padding: 8px 8px 0;
   color: var(--quiet);
   text-align: start;
 }
@@ -139,7 +158,9 @@
   background: var(--mode-off);
 }
 
-/* The fixed save bar must not cover the field that the keyboard moves to. */
+/* The fixed save bar must not cover the field that the keyboard moves to, nor the results at the
+   bottom of the window. The rule has no part after :has(), which would slow every change down. */
 html:has(.settings .bar) {
-  scroll-padding-bottom: 160px;
+  --save-bar: 104px;
+  scroll-padding-bottom: calc(160px + var(--nav-bar));
 }

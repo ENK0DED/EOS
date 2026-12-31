@@ -11,6 +11,7 @@ import { ArrowRightIcon, Delete02Icon } from "@hugeicons/core-free-icons";
 import type { HomeAssistantEntity, HomeAssistantHome } from "@/api";
 import CheckBox from "@/components/CheckBox.vue";
 import { Badge } from "@/components/ui/badge";
+import IconButton from "@/components/IconButton.vue";
 import { Button } from "@/components/ui/button";
 import NumberBox from "./controls/NumberBox.vue";
 import SearchSelect, { type Choice } from "./controls/SearchSelect.vue";
@@ -271,14 +272,14 @@ const count = computed(
                 :disabled="disabled"
                 @choose="(next) => next && replace(item.kind, index, next)"
               />
-              <Button
+              <IconButton
                 variant="ghost"
                 size="icon"
                 :disabled="disabled"
-                :aria-label="t('settings.setup.found.remove', { name: nameOf(id) })"
+                :label="t('settings.setup.found.remove', { name: nameOf(id) })"
                 @click="replace(item.kind, index, null)"
                 ><HugeiconsIcon :icon="Delete02Icon" :stroke-width="2" aria-hidden="true"
-              /></Button>
+              /></IconButton>
             </div>
             <SearchSelect
               v-if="item.kind !== 'battery' || answerOf(item.kind).entities.length === 0"
@@ -330,11 +331,11 @@ const count = computed(
     </section>
 
     <div v-if="state !== 'loading'" class="actions">
-      <Button size="lg" :disabled="disabled" @click="confirm"
+      <Button :disabled="disabled" @click="confirm"
         >{{ t("settings.setup.found.take", { n: count }, count)
         }}<HugeiconsIcon :icon="ArrowRightIcon" :stroke-width="2" aria-hidden="true"
       /></Button>
-      <Button v-if="count" variant="ghost" size="lg" :disabled="disabled" @click="emit('next')">{{
+      <Button v-if="count" variant="text" :disabled="disabled" @click="emit('next')">{{
         t("settings.setup.found.skip")
       }}</Button>
     </div>
@@ -436,7 +437,7 @@ const count = computed(
   flex-wrap: wrap;
   gap: 8px;
 }
-@media (max-width: 520px) {
+@media (width < 600px) {
   .items li {
     grid-template-columns: minmax(0, 1fr) auto;
   }

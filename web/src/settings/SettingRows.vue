@@ -127,7 +127,7 @@ watch(
   gap: 2px 12px;
 }
 .missing {
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 600;
   color: var(--danger);
 }
@@ -138,12 +138,12 @@ watch(
 }
 h3 {
   margin-bottom: 10px;
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 600;
 }
 h4 {
   margin-bottom: 8px;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 600;
 }
 </style>

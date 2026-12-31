@@ -13,7 +13,7 @@ import { useWords } from "./words";
 const props = defineProps<{ path: Path }>();
 const { t } = useI18n();
 const { describe } = useWords();
-const { entry, value, label, error, disabled, set } = useSetting(() => props.path);
+const { entry, value, label, error, disabled, set, id } = useSetting(() => props.path);
 const isFile = computed(() => entry.value.input === "import:file");
 const text = computed(() => (typeof value.value === "string" ? value.value : ""));
 const series = computed(() => seriesFor(props.path));
@@ -36,6 +36,7 @@ const unitText = (unit: string) =>
     autocomplete="off"
     :aria-label="label"
     :aria-invalid="error ? true : undefined"
+    :aria-describedby="`help-${id} error-${id}`"
     :disabled="disabled"
     @value-change="change"
   />
@@ -47,6 +48,7 @@ const unitText = (unit: string) =>
       :value="text"
       :aria-label="label"
       :aria-invalid="wrong || error ? true : undefined"
+      :aria-describedby="`help-${id} error-${id}`"
       :disabled="disabled"
       @value-change="change"
     />
@@ -84,14 +86,14 @@ const unitText = (unit: string) =>
   </div>
 </template>
 <style scoped>
-@media (min-width: 640px) {
+@media (width >= 600px) {
   .text {
-    font-size: 14px;
+    font-size: 0.875rem;
   }
 }
 .text {
   min-height: 96px;
-  padding: 9px 12px;
+  padding: 8px 12px;
   resize: vertical;
   font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
 }
@@ -99,7 +101,7 @@ const unitText = (unit: string) =>
   display: grid;
   gap: 6px;
   min-width: 0;
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 .explain li {
   display: flex;
@@ -109,7 +111,7 @@ const unitText = (unit: string) =>
 }
 code,
 pre {
-  font-size: 14px;
+  font-size: 0.875rem;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
 }

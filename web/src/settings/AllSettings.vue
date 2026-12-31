@@ -3,7 +3,7 @@
 import { computed, shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useDebounce } from "@vueuse/core";
-import { Input } from "@ui-sdk/vue/input";
+import SearchInput from "@/components/SearchInput.vue";
 import { Select } from "@ui-sdk/vue/select";
 import SelectOptions from "@/components/SelectOptions.vue";
 import { Button } from "@/components/ui/button";
@@ -72,13 +72,10 @@ const placeOf = (path: readonly string[]): string => {
 </script>
 <template>
   <div class="search">
-    <Input
-      class="control"
-      type="search"
-      :value="query"
+    <SearchInput
+      v-model="query"
       :aria-label="t('settings.page.find')"
       :placeholder="t('settings.page.findExample')"
-      @value-change="(next: string) => (query = next)"
     />
     <Select
       :value="part ?? all"
@@ -114,7 +111,7 @@ const placeOf = (path: readonly string[]): string => {
 .lines {
   border-top: 1px solid var(--border);
 }
-@media (max-width: 520px) {
+@media (width < 600px) {
   .search {
     grid-template-columns: minmax(0, 1fr);
   }

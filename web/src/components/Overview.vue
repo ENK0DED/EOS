@@ -68,7 +68,7 @@ const today = computed(() => {
     <section class="panel agenda">
       <div class="line">
         <h2>{{ t("ui.today") }}</h2>
-        <Button size="lg" :disabled="!!busy || offline" @click="open = true"
+        <Button :disabled="!!busy || offline" @click="open = true"
           ><HugeiconsIcon
             :icon="PlayIcon"
             :stroke-width="2"
@@ -141,7 +141,7 @@ const today = computed(() => {
   gap: 8px;
 }
 .page-title svg {
-  width: 17px;
+  width: 20px;
 }
 .overview {
   display: grid;
@@ -163,21 +163,22 @@ const today = computed(() => {
 }
 .tariff {
   background: var(--muted);
-  padding: 15px 13px;
+  padding: 16px 12px;
   border-radius: 12px;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 7px;
-  font-size: 14px;
-  margin-top: 18px;
+  gap: 8px;
+  font-size: 0.875rem;
+  margin-top: 20px;
 }
 .tariff b {
   margin-left: auto;
+  text-align: end;
 }
 .tariff svg {
-  width: 16px;
-  height: 18px;
+  flex: none;
+  width: 20px;
+  height: 20px;
   color: var(--tariff);
 }
 .tariff svg:last-child {
@@ -189,20 +190,20 @@ const today = computed(() => {
 .forecast {
   grid-column: 1/-1;
 }
-@media (max-width: 900px) {
+@media (width < 840px) {
   .overview {
     grid-template-columns: 1fr;
-    gap: 14px;
+    gap: 16px;
   }
   .agenda .device-row {
     min-height: 65px;
   }
 }
-@media (max-width: 580px) {
+@media (width < 600px) {
   .page-title {
     align-items: flex-start;
     flex-direction: column;
-    gap: 3px;
+    gap: 4px;
   }
   .page-title svg {
     display: none;
@@ -221,22 +222,26 @@ const today = computed(() => {
 dl {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 15px;
+  gap: 16px;
   margin-top: 16px;
 }
 dl + h2 {
   border-top: 1px solid var(--border);
-  padding-top: 18px;
-  margin-top: 18px;
+  padding-top: 20px;
+  margin-top: 20px;
 }
-@media (max-width: 620px) {
+@media (width < 600px) {
   dl {
     grid-template-columns: 1fr 1fr;
   }
 }
-@media (max-width: 390px) {
+@media (width < 600px) {
   .agenda .line {
     flex-wrap: wrap;
+  }
+  /* On a phone nothing stands beside the list, and the page scrolls already. */
+  .plans {
+    max-height: none;
   }
 }
 </style>

@@ -50,10 +50,10 @@ const tracks = computed(() =>
 </template>
 <style scoped>
 .schedule {
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 .schedule h3 {
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 600;
   margin-bottom: 12px;
 }
@@ -61,7 +61,7 @@ const tracks = computed(() =>
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 5px;
+  gap: 4px;
   flex-wrap: wrap;
   margin-bottom: 12px;
   overflow-wrap: anywhere;

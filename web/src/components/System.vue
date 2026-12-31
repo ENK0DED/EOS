@@ -4,11 +4,17 @@ import { useI18n } from "vue-i18n";
 import { Effect } from "effect";
 import { useIntervalFn } from "@vueuse/core";
 import { HugeiconsIcon } from "@hugeicons/vue";
-import { PowerIcon, RefreshCwIcon, ServerStack01Icon } from "@hugeicons/core-free-icons";
+import {
+  ArrowLeft01Icon,
+  PowerIcon,
+  RefreshCwIcon,
+  ServerStack01Icon,
+} from "@hugeicons/core-free-icons";
 import { Select } from "@ui-sdk/vue/select";
+import { toast } from "./ui/toast";
 import SelectOptions from "@/components/SelectOptions.vue";
 import { Field, FieldLabel } from "@ui-sdk/vue/field";
-import { Input } from "@ui-sdk/vue/input";
+import SearchInput from "./SearchInput.vue";
 import { useProviders } from "@/settings/providernames";
 import { Badge } from "./ui/badge";
 import DeliveryFacts from "./DeliveryFacts.vue";
@@ -17,9 +23,11 @@ import ReportsPanel from "./ReportsPanel.vue";
 import RuntimeNotes from "./RuntimeNotes.vue";
 import RuntimeTasks from "./RuntimeTasks.vue";
 import { useRoute } from "vue-router";
+import { keepFocus } from "@/focus";
 import { api, isNotFound } from "@/api";
 import { useHome } from "@/state";
 import { useFormat } from "@/format";
+import IconButton from "@/components/IconButton.vue";
 import { Button } from "./ui/button";
 import ConfirmDialog from "./ConfirmDialog.vue";
 
@@ -103,7 +111,8 @@ const reports = () =>
 const data = shallowRef<Effect.Success<ReturnType<typeof reports>>>();
 const loading = shallowRef(false);
 const confirming = shallowRef(false);
-const notice = shallowRef("");
+/** The server did not come back in time. */
+const late = shallowRef(false);
 const { nameOf, areaOf, fullName } = useProviders();
 /** Every source with what the server last knew about it, those that are in use first. */
 const providers = computed(() => {
@@ -161,6 +170,7 @@ const storage = ["cache", "database"] as const;
 const disabled = computed(() => !!busy.value || offline.value || loading.value || restarting.value);
 async function load() {
   if (loading.value) return;
+  const refocus = keepFocus();
   loading.value = true;
   try {
     void checkRuntime();
@@ -168,20 +178,21 @@ async function load() {
     data.value = await read(reports());
   } finally {
     loading.value = false;
+    refocus();
   }
 }
 onMounted(load);
 async function update(id?: string) {
-  notice.value = "";
-  if (await updateForecast(id)) notice.value = "updated";
+  late.value = false;
+  if (await updateForecast(id)) toast(t("ui.updated"));
   // Some providers may be updated also after a failure, whose message stays.
   await refresh();
   await load();
 }
 async function maintain(key: (typeof storage)[number]) {
-  notice.value = "";
+  late.value = false;
   if (await execute(key === "cache" ? api.clearExpired() : api.saveDatabase(), key)) {
-    notice.value = "saved";
+    toast(t("ui.saved"));
     await load();
   }
 }
@@ -199,11 +210,11 @@ const {
       (health.value?.started_at !== previous?.started_at || health.value?.pid !== previous?.pid)
     ) {
       pause();
-      notice.value = "saved";
+      toast(t("ui.restarted"));
       await load();
     } else if (++attempts >= 15) {
       pause();
-      notice.value = "restartTimeout";
+      late.value = true;
     }
   },
   4000,
@@ -213,11 +224,16 @@ async function restart() {
   confirming.value = false;
   previous = health.value;
   attempts = 0;
-  notice.value = "";
+  late.value = false;
   if (await execute(api.restart(), "restart")) resume();
 }
 </script>
 <template>
+  <RouterLink :to="{ name: 'settings' }" class="back mb-3"
+    ><HugeiconsIcon :icon="ArrowLeft01Icon" :stroke-width="2" aria-hidden="true" />{{
+      t("ui.settings")
+    }}</RouterLink
+  >
   <div class="page-title line flex-wrap">
     <h1>{{ t("ui.system") }}</h1>
     <Button
@@ -232,8 +248,9 @@ async function restart() {
       }}</Button
     >
   </div>
-  <div role="status" class="notice" v-if="notice || restarting || loading">
-    {{ t("ui." + (restarting ? "restarting" : loading ? "loading" : notice)) }}
+  <p role="status" class="sr-only">{{ loading ? t("ui.loading") : "" }}</p>
+  <div role="status" class="notice" v-if="restarting || late">
+    {{ t(restarting ? "ui.restarting" : "ui.restartTimeout") }}
   </div>
   <div class="sections" :class="{ few: fewSources }">
     <section class="panel server">
@@ -252,7 +269,6 @@ async function restart() {
       <RuntimeTasks v-if="runtime" :info="runtime" />
       <Button
         variant="outline"
-        size="lg"
         class="justify-self-start"
         :disabled="disabled"
         @click="confirming = true"
@@ -311,15 +327,15 @@ async function restart() {
                 t(!on ? "ui.disabled" : missingProviders.includes(id) ? "ui.noData" : "ui.enabled")
               }}</Badge
             >
-            <Button
+            <IconButton
               v-if="on"
               size="icon"
               variant="outline"
               :disabled="disabled || !!pendingRun"
-              :aria-label="t('ui.refresh') + ' ' + label"
+              :label="t('ui.refresh') + ' ' + label"
               @click="update(id)"
               ><HugeiconsIcon :icon="RefreshCwIcon" :stroke-width="2" aria-hidden="true"
-            /></Button>
+            /></IconButton>
           </li>
         </ul>
         <Button
@@ -341,15 +357,12 @@ async function restart() {
           ><Select v-model="level"><SelectOptions :options="levels" /></Select
         ></Field>
         <Field
-          ><FieldLabel>{{ t("ui.component") }}</FieldLabel
-          ><Input type="search" class="control" v-model="component"
+          ><FieldLabel>{{ t("ui.component") }}</FieldLabel><SearchInput v-model="component"
         /></Field>
         <Field
-          ><FieldLabel>{{ t("ui.contains") }}</FieldLabel
-          ><Input type="search" class="control" v-model="contains"
+          ><FieldLabel>{{ t("ui.contains") }}</FieldLabel><SearchInput v-model="contains"
         /></Field>
         <Button
-          size="xl"
           :disabled="!logResult || busy !== null || offline || restarting"
           type="submit"
           variant="outline"
@@ -388,14 +401,14 @@ async function restart() {
 .sections {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px;
-  font-size: 14px;
+  gap: 20px;
+  font-size: 0.875rem;
   overflow-wrap: anywhere;
 }
 .panel {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 18px;
+  gap: 20px;
 }
 /* The last panel of a column reaches as far as the other column. */
 .sections > .panel {
@@ -406,7 +419,7 @@ async function restart() {
   grid-column: 1/-1;
 }
 /* The tall one of the first three panels has a column of its own. */
-@media (min-width: 721px) {
+@media (width >= 840px) {
   .sections {
     grid-template-rows: auto 1fr;
   }
@@ -477,7 +490,7 @@ pre {
   border-radius: 8px;
   padding: 12px;
 }
-@media (max-width: 720px) {
+@media (width < 840px) {
   .sections,
   form {
     grid-template-columns: minmax(0, 1fr);

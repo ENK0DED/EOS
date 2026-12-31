@@ -65,6 +65,14 @@ const facts = computed(() => {
   border-color: var(--primary);
   background: color-mix(in srgb, var(--primary) 6%, var(--card));
 }
+/* The panel around it is frame enough on a phone. The chosen one keeps its mark. */
+@media (width < 600px) {
+  .source-card:not([data-chosen]) {
+    padding: 16px 0 0;
+    border-width: 1px 0 0;
+    border-radius: 0;
+  }
+}
 .head {
   display: flex;
   flex-wrap: wrap;
@@ -72,16 +80,16 @@ const facts = computed(() => {
   gap: 2px 10px;
 }
 h4 {
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 600;
   overflow-wrap: anywhere;
 }
 .text {
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 code {
   font:
-    12px/1.5 ui-monospace,
+    0.75rem/1.5 ui-monospace,
     "SFMono-Regular",
     Menlo,
     monospace;

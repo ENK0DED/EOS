@@ -20,9 +20,9 @@ const control = computed(() => controlFor(node.value, entry.value));
       <span v-if="missing" class="missing">{{ t("settings.page.missing") }}</span>
       <Badge v-if="changed" variant="secondary">{{ t("settings.changed") }}</Badge>
     </div>
-    <p v-if="help" class="hint">{{ help }}</p>
+    <p v-if="help" :id="'help-' + id" class="hint">{{ help }}</p>
     <component :is="control" :path="path" />
-    <p v-if="error" class="problem" role="alert">{{ error }}</p>
+    <p v-if="error" :id="'error-' + id" class="problem" role="alert">{{ error }}</p>
   </div>
 </template>
 <style scoped>
@@ -40,7 +40,7 @@ const control = computed(() => controlFor(node.value, entry.value));
   flex-wrap: wrap;
   align-items: center;
   gap: 2px 6px;
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 600;
 }
 .label {
@@ -51,6 +51,6 @@ const control = computed(() => controlFor(node.value, entry.value));
 }
 .missing {
   color: var(--danger);
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 </style>
