@@ -341,7 +341,14 @@ watch(
     text-align: start;
   }
   .switch-row {
-    grid-template-columns: minmax(0, 1fr) auto;
+    /* The name keeps its room. A long note goes below the switch. */
+    grid-template-columns: minmax(50%, 1fr) minmax(0, auto);
+  }
+  .answer {
+    flex-wrap: wrap-reverse;
+    justify-content: flex-end;
+    gap: 4px 12px;
+    text-align: end;
   }
 }
 @media (prefers-reduced-motion: reduce) {
