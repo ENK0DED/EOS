@@ -14,6 +14,7 @@ import { useProviders } from "@/settings/providernames";
 import { fromLocalInput, toIso } from "@/devices/zoned";
 import { useFormat } from "@/format";
 import { useHome } from "@/state";
+import { Message } from "@/components/ui/message";
 import { Button } from "./ui/button";
 const { read, execute, refresh, busy, offline, runtime, timezone } = useHome();
 const { t } = useI18n();
@@ -161,9 +162,9 @@ async function download() {
           ><FieldLabel>{{ t("ui.transferColumn") }}</FieldLabel
           ><Input class="control" v-model="column" placeholder="load0_emr"
         /></Field>
-        <p v-if="runtime?.utc_fallback" class="callout">
+        <Message v-if="runtime?.utc_fallback">
           {{ t("ui.transferUtc") }}
-        </p>
+        </Message>
         <Field :disabled="disabled"
           ><FieldLabel>{{ t("ui.transferStart") }}</FieldLabel
           ><Input class="control" v-model="start" type="datetime-local" required
@@ -195,14 +196,9 @@ async function download() {
         </template>
       </fieldset>
     </form>
-    <p
-      role="status"
-      v-if="status"
-      class="mt-3 whitespace-pre-line"
-      :class="failed ? 'problem' : 'status'"
-    >
+    <Message v-if="status" role="status" class="mt-3" :tone="failed ? 'error' : 'success'">
       {{ status }}
-    </p>
+    </Message>
   </details>
 </template>
 <style scoped>

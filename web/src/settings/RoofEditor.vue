@@ -5,6 +5,7 @@ import { useI18n } from "vue-i18n";
 import { HugeiconsIcon } from "@hugeicons/vue";
 import { Add01Icon } from "@hugeicons/core-free-icons";
 import { Button } from "@/components/ui/button";
+import { Message } from "@/components/ui/message";
 import { useCatalog } from "./catalog";
 import { useSetting, useSettings } from "./context";
 import { useDescribe } from "./describe";
@@ -60,13 +61,13 @@ function remove(index: number) {
 </script>
 <template>
   <div :id="'field-' + path.join('/')" class="roof">
-    <p v-if="!planesUsed(draft) && source && sides.length" class="callout">
+    <Message v-if="!planesUsed(draft) && source && sides.length" tone="warning">
       {{
         t("settings.source.roof.unused", {
           name: optionOf([...path.slice(0, 1), "provider"], String(source)).label,
         })
       }}
-    </p>
+    </Message>
     <p class="muted">{{ t("settings.source.roof.hint") }}</p>
     <p class="hint">{{ t("settings.source.roof.strings") }}</p>
     <p v-if="sides.length === 0">{{ t("settings.source.roof.empty") }}</p>
@@ -88,7 +89,7 @@ function remove(index: number) {
         }}</Button
       >
     </div>
-    <p v-if="error" class="problem" role="alert">{{ error }}</p>
+    <Message v-if="error" role="alert" tone="error">{{ error }}</Message>
   </div>
 </template>
 <style scoped>

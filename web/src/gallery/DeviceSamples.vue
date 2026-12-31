@@ -17,6 +17,7 @@ import WorkloadText from "@/devices/WorkloadText.vue";
 import { kindOrder, readingKeys } from "@/devices/model";
 import type { HomeStore } from "@/state";
 import { useHome } from "@/state";
+import { Message } from "@/components/ui/message";
 import HomeState from "./HomeState.vue";
 import Specimen from "./Specimen.vue";
 import { clickAll, fill } from "./act";
@@ -220,9 +221,9 @@ const periods = ref([
       </div>
     </Specimen>
     <Specimen component="WorkloadText" title="known, with a reason, new to this page" panel>
-      <div class="callout grid gap-3">
+      <Message tone="warning">
         <WorkloadText v-for="text in workloads" :key="text" :text="text" :name-of="nameOf" />
-      </div>
+      </Message>
     </Specimen>
     <Specimen component="RunDialog" title="opens on click" panel>
       <div class="flex flex-wrap gap-3">

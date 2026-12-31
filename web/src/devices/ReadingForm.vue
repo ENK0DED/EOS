@@ -11,6 +11,7 @@ import { api } from "@/api";
 import { useFormat } from "@/format";
 import { useHome } from "@/state";
 import { Button } from "@/components/ui/button";
+import { Message } from "@/components/ui/message";
 import { lastPoint, readingValue, type ReadingKey, type ReadingProblem } from "./model";
 import { fromLocalInput, toIso, toLocalInput } from "./zoned";
 
@@ -135,7 +136,9 @@ async function submit() {
         </div>
       </dl>
       <form class="form" novalidate @submit.prevent="submit">
-        <p v-if="cleared" role="alert" class="problem">{{ t(`devices.reading.${cleared}`) }}</p>
+        <Message v-if="cleared" role="alert" tone="error">{{
+          t(`devices.reading.${cleared}`)
+        }}</Message>
         <Field>
           <FieldLabel>{{ t("devices.reading.key") }}</FieldLabel>
           <Select
@@ -199,7 +202,7 @@ async function submit() {
               t("devices.reading.submit")
             }}</Button
           >
-          <p class="status" role="status">{{ saved }}</p>
+          <div role="status"><Message v-if="saved" tone="success">{{ saved }}</Message></div>
         </div>
       </form>
     </template>

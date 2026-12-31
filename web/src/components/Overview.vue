@@ -20,6 +20,7 @@ import { useHome } from "@/state";
 import { useFormat } from "@/format";
 import { segments } from "@/domain";
 import type { DeviceKind, Entry } from "@/domain/types";
+import { Message } from "@/components/ui/message";
 const { t, te } = useI18n();
 const { model, now, busy, plan, offline } = useHome();
 const { price, money, num, time, date, day, endTime } = useFormat();
@@ -61,9 +62,9 @@ const today = computed(() => {
       }}</span
     >
   </div>
-  <div v-for="notice in model.warnings" :key="JSON.stringify(notice)" class="notice warning">
+  <Message v-for="notice in model.warnings" :key="JSON.stringify(notice)" tone="warning" page>
     <PlanNotice :notice="notice" named />
-  </div>
+  </Message>
   <div class="overview">
     <Flow />
     <section class="panel agenda">

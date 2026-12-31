@@ -24,6 +24,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Message } from "@/components/ui/message";
 import {
   buildRunBody,
   initialRunForm,
@@ -214,7 +215,7 @@ async function submit() {
                     </dd>
                   </div>
                 </dl>
-                <div v-if="workload.warnings.length" class="callout grid gap-1">
+                <Message v-if="workload.warnings.length" tone="warning">
                   <strong>{{ t("devices.run.warning") }}</strong>
                   <WorkloadText
                     v-for="warning in workload.warnings"
@@ -222,12 +223,8 @@ async function submit() {
                     :text="warning"
                     :name-of="nameOf"
                   />
-                </div>
-                <div
-                  v-if="workload.errors.length"
-                  id="run-settings-errors"
-                  class="problem grid gap-1"
-                >
+                </Message>
+                <Message v-if="workload.errors.length" id="run-settings-errors" tone="error">
                   <strong>{{ t("devices.run.settingsErrors") }}</strong>
                   <WorkloadText
                     v-for="message in workload.errors"
@@ -235,16 +232,16 @@ async function submit() {
                     :text="message"
                     :name-of="nameOf"
                   />
-                </div>
+                </Message>
               </template>
             </div>
 
-            <div v-if="removed.length || absenceChanged" class="callout" role="alert">
+            <Message v-if="removed.length || absenceChanged" role="alert" tone="warning">
               <p v-if="removed.length">
                 {{ t("devices.run.removed", { names: removed.join(", ") }) }}
               </p>
               <p v-if="absenceChanged">{{ t("devices.run.absenceChanged") }}</p>
-            </div>
+            </Message>
             <section v-if="targets.batteries.length" aria-labelledby="run-soc">
               <h3 id="run-soc">{{ t("devices.run.socTitle") }}</h3>
               <p class="hint">{{ t("devices.run.socHint") }}</p>
@@ -354,7 +351,7 @@ async function submit() {
         </form>
       </DialogBody>
       <!-- Beside the buttons, so that it is in view wherever the form is scrolled to. -->
-      <p v-if="failure" class="problem" role="alert">{{ failure }}</p>
+      <Message v-if="failure" role="alert" tone="error">{{ failure }}</Message>
       <Button
         v-if="errorReport && tracking && !running"
         as-child

@@ -8,6 +8,7 @@ import { useSetting, useSettings } from "../context";
 import { getAt, isObject } from "../draft";
 import { kindOfGroup, namePath, nameValue, newEntry } from "../entries";
 import { Button } from "@/components/ui/button";
+import { Message } from "@/components/ui/message";
 import NewEntry from "../NewEntry.vue";
 import type { Path } from "../schema";
 import JsonControl from "./JsonControl.vue";
@@ -62,14 +63,16 @@ async function focusWhen(find: () => HTMLElement | null | undefined) {
     <div v-else class="cards">
       <EntryCard v-for="name in names" :key="name" :path="at(name)" @removed="focusAdd(name)" />
     </div>
-    <div v-if="overLimit" class="callout grid justify-items-start gap-2" role="status">
+    <Message v-if="overLimit" role="status" tone="warning">
       <p>{{ t("settings.source.entry.overLimit", { n: limit }) }}</p>
-      <Button variant="secondary" size="sm" :disabled="disabled" @click="update(limitPath, null)"
-        ><HugeiconsIcon :icon="Delete02Icon" :stroke-width="2" aria-hidden="true" />{{
-          t("settings.source.entry.dropLimit")
-        }}</Button
-      >
-    </div>
+      <template #actions>
+        <Button variant="secondary" size="sm" :disabled="disabled" @click="update(limitPath, null)"
+          ><HugeiconsIcon :icon="Delete02Icon" :stroke-width="2" aria-hidden="true" />{{
+            t("settings.source.entry.dropLimit")
+          }}</Button
+        >
+      </template></Message
+    >
     <NewEntry :kind="kind" :disabled="disabled" @create="create" />
   </div>
   <!-- Every other map has a control of its own. -->

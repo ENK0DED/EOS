@@ -223,6 +223,10 @@ const copy: Record<string, [string, string]> = {
   cancel: ["Cancel", "Abbrechen"],
   confirm: ["Confirm", "Bestätigen"],
   retry: ["Try again", "Erneut versuchen"],
+  tone_info: ["Note", "Hinweis"],
+  tone_success: ["Done", "Erledigt"],
+  tone_warning: ["Warning", "Warnung"],
+  tone_error: ["Error", "Fehler"],
   loading: ["Loading home energy data…", "Energiedaten werden geladen…"],
   offline: [
     "Server unavailable. Check your connection or wait for the server to restart.",

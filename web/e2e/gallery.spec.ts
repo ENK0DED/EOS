@@ -27,7 +27,7 @@ test("the gallery opens from the About dialog and shows every sample without the
   expect(await copies.count()).toBeGreaterThan(65);
   await expect(page.getByText("The page changed, update the gallery.")).toHaveCount(0);
   await expect(page.locator("[data-excerpt]:empty")).toHaveCount(0);
-  await expect(page.locator("main > .notice")).toHaveCount(0);
+  await expect(page.locator("main > .message")).toHaveCount(0);
   await expect(page.locator('[data-specimen="DeviceDetail"]')).toHaveCount(7);
   await expect(page.locator('[data-source="heating"]')).toContainText("K/kWh");
 
@@ -115,6 +115,20 @@ test("shared looks stay the same on every page", async ({ page }) => {
       return [[...new Set(of(false))], [...new Set(of(true))]];
     });
     expect(colors, mode).toEqual([[expect.any(String)], [expect.any(String)]]);
+  }
+
+  // Each kind of message has a color and an icon of its own, for the page and inside a panel.
+  for (const place of [".page", ":not(.page)"]) {
+    const kinds = await page
+      .locator(`[data-specimen="Message"] .message${place}:not(:has(.animate-spin))`)
+      .evaluateAll((all) =>
+        all.map((one) => [
+          getComputedStyle(one).backgroundColor,
+          one.querySelector("svg")!.innerHTML,
+        ]),
+      );
+    expect(kinds).toHaveLength(4);
+    for (const part of [0, 1]) expect(new Set(kinds.map((kind) => kind[part])).size).toBe(4);
   }
 
   // An icon in a button has the color of its text, also inside a message or a list. The numbers of

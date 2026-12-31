@@ -2,6 +2,8 @@
 /** Every color role of the theme, and the colors of the charts and the device modes. */
 /** Each accent has the color itself, a container for larger areas, and a text color for both. */
 const accents = ["primary", "secondary", "tertiary", "success", "warning", "error"];
+/** Messages use them, the same in both themes. */
+const vivid = ["info", "success", "warning", "error"];
 const surfaces = [
   ["surface", "Page, cards and fields"],
   ["surface-container-lowest", "Paper of pictures"],
@@ -40,6 +42,23 @@ const modes = ["mode-charge", "mode-discharge", "mode-auto", "mode-run", "mode-o
             {{ name }}-container
           </p>
         </div>
+      </div>
+    </div>
+  </div>
+  <div class="grid min-w-0 content-start gap-2">
+    <p class="text-sm text-on-surface-variant">
+      <b class="text-on-surface">Messages</b>, the same in both themes
+    </p>
+    <div class="panel">
+      <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <p
+          v-for="name in vivid"
+          :key="name"
+          class="tone rounded-xl text-sm"
+          :style="{ '--tone': `var(--${name}-vivid)`, '--text': `var(--on-${name}-vivid)` }"
+        >
+          {{ name }}-vivid
+        </p>
       </div>
     </div>
   </div>

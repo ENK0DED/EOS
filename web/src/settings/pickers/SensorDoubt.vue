@@ -6,6 +6,7 @@ import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import type { HomeAssistantEntity } from "@/api";
 import { Button } from "@/components/ui/button";
+import { Message } from "@/components/ui/message";
 import { useSettings } from "../context";
 import { templateOf } from "../home";
 import { arrivalOf, doubtOf, type Slot } from "../measurements";
@@ -28,13 +29,13 @@ const wanted = computed(() => {
 });
 </script>
 <template>
-  <div v-if="doubt === 'words' && yesNo" class="callout grid gap-2" role="status">
+  <Message v-if="doubt === 'words' && yesNo" role="status">
     <b>{{ t("settings.picker.helper.title", { name: entity.name }) }}</b>
     <p>{{ t("settings.picker.helper.text") }}</p>
     <code class="template">{{ templateOf(entity) }}</code>
     <p>{{ t("settings.picker.helper.after") }}</p>
-  </div>
-  <div v-else-if="doubt" class="callout grid gap-2" role="status">
+  </Message>
+  <Message v-else-if="doubt" role="status" tone="warning">
     <p>
       {{
         t(`settings.picker.doubt.${doubt}`, { name: entity.name, unit: entity.unit ?? "", wanted })
@@ -53,7 +54,7 @@ const wanted = computed(() => {
       >
       <p class="hint">{{ t("settings.picker.doubt.againHint") }}</p>
     </template>
-  </div>
+  </Message>
 </template>
 <style scoped>
 .template {

@@ -42,6 +42,7 @@ import {
   type RenderMode,
 } from "@/domain/appearance";
 import { useHome } from "@/state";
+import { Message } from "@/components/ui/message";
 import { useCatalog } from "./catalog";
 import HelpTip from "./HelpTip.vue";
 import type { Path } from "./schema";
@@ -320,7 +321,7 @@ function editCar(index: number, change: Partial<Car>) {
         </ColorPicker>
       </div>
     </section>
-    <p v-for="error in errors" :key="error" role="alert" class="problem">{{ error }}</p>
+    <Message v-for="error in errors" :key="error" role="alert" tone="error">{{ error }}</Message>
   </div>
 </template>
 <style scoped>

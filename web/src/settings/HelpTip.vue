@@ -13,6 +13,7 @@ import {
   PopoverTrigger,
 } from "@ui-sdk/vue/popover";
 import { Button } from "@/components/ui/button";
+import { Message } from "@/components/ui/message";
 import { useCatalog } from "./catalog";
 import { useSetting } from "./context";
 import { useDescribe } from "./describe";
@@ -91,7 +92,7 @@ const initial = computed(() =>
           ></PopoverClose
         >
       </div>
-      <p v-if="entry.pitfall" class="callout">{{ text(entry.pitfall) }}</p>
+      <Message v-if="entry.pitfall" tone="warning">{{ text(entry.pitfall) }}</Message>
       <dl class="facts">
         <div v-if="initial && initial !== recommended?.shown">
           <dt>{{ t("settings.page.default") }}</dt>

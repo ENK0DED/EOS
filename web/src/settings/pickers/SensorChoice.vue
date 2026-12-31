@@ -11,6 +11,7 @@ import { Field, FieldDescription, FieldError, FieldLabel } from "@ui-sdk/vue/fie
 import { Input } from "@ui-sdk/vue/input";
 import type { HomeAssistantEntity } from "@/api";
 import { Button } from "@/components/ui/button";
+import { Message } from "@/components/ui/message";
 import { useCatalog } from "../catalog";
 import { useSetting, useSettings } from "../context";
 import ChoiceCards from "../controls/ChoiceCards.vue";
@@ -157,19 +158,21 @@ const sends = computed(() => {
         @again="again"
       />
     </template>
-    <div v-else-if="entity && linked" class="callout grid gap-2">
+    <Message v-else-if="entity && linked">
       <p>{{ t("settings.picker.program.linked", { name: nameOf(entity) }) }}</p>
-      <Button
-        variant="secondary"
-        size="sm"
-        class="justify-self-start"
-        :disabled="disabled"
-        @click="apply(disconnect(draft, slot.key!))"
-        ><HugeiconsIcon :icon="Unlink04Icon" :stroke-width="2" aria-hidden="true" />{{
-          t("settings.picker.program.unlink")
-        }}</Button
-      >
-    </div>
+      <template #actions>
+        <Button
+          variant="secondary"
+          size="sm"
+          class="justify-self-start"
+          :disabled="disabled"
+          @click="apply(disconnect(draft, slot.key!))"
+          ><HugeiconsIcon :icon="Unlink04Icon" :stroke-width="2" aria-hidden="true" />{{
+            t("settings.picker.program.unlink")
+          }}</Button
+        >
+      </template></Message
+    >
     <Field v-else-if="slot.path" :invalid="problem ? true : undefined">
       <FieldLabel>{{ t("settings.picker.program.name") }}</FieldLabel>
       <Input

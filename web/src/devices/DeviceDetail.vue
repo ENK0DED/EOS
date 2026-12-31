@@ -23,6 +23,7 @@ import DeviceFacts from "./DeviceFacts.vue";
 import ReadingForm from "./ReadingForm.vue";
 import { readingKeys, segments, zonesOf, type DeviceKind, type Segment } from "./model";
 import type { Notice } from "@/domain/types";
+import { Message } from "@/components/ui/message";
 import { bandClass, modeLabel } from "./modes";
 
 const props = defineProps<{
@@ -133,12 +134,8 @@ const zones = computed(() =>
         />{{ t("devices.warnings") }}
       </h2>
       <ul class="mt-3 grid gap-3">
-        <li
-          v-for="warning in warnings"
-          :key="`${warning.code}\n${warning.message}`"
-          class="callout"
-        >
-          <PlanNotice :notice="warning" />
+        <li v-for="warning in warnings" :key="`${warning.code}\n${warning.message}`">
+          <Message tone="warning"><PlanNotice :notice="warning" /></Message>
         </li>
       </ul>
     </section>

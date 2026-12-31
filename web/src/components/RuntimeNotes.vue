@@ -3,6 +3,7 @@
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import type { Runtime } from "@/api/runtime";
+import { Message } from "@/components/ui/message";
 
 const { info } = defineProps<{ info: Runtime }>();
 const { t } = useI18n();
@@ -21,6 +22,8 @@ const notes = computed(() =>
 );
 </script>
 <template>
-  <p v-for="key in notes" :key="key" class="callout">{{ t("ui." + key) }}</p>
+  <div v-if="notes.length" class="mb-3 grid gap-2">
+    <Message v-for="key in notes" :key="key" tone="warning">{{ t("ui." + key) }}</Message>
+  </div>
   <p v-if="info.storage_imported" class="muted">{{ t("ui.runtimeImported") }}</p>
 </template>

@@ -6,6 +6,7 @@ import { RouterLink, useRoute, useRouter } from "vue-router";
 import { computed, shallowRef, watch } from "vue";
 import { api, type Overview } from "@/api";
 import { useHome } from "@/state";
+import { Message } from "@/components/ui/message";
 import Forecast from "./Forecast.vue";
 import ForecastReview from "./ForecastReview.vue";
 import PriceOutlook from "./PriceOutlook.vue";
@@ -57,7 +58,7 @@ async function update() {
       />{{ t("ui.update") }}</Button
     >
   </div>
-  <p v-if="missingForecasts.length" class="notice warning">
+  <Message v-if="missingForecasts.length" tone="warning" page>
     <i18n-t keypath="ui.missingForecasts" tag="span" scope="global">
       <template #areas>
         <template v-for="({ area }, index) in missingForecasts" :key="area"
@@ -70,7 +71,7 @@ async function update() {
         >
       </template>
     </i18n-t>
-  </p>
+  </Message>
   <Forecast v-model:metric="metric" class="panel" large />
   <div
     v-if="overview?.price?.daily.length || overview?.days.length"

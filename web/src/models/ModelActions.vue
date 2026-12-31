@@ -4,6 +4,7 @@ import { HugeiconsIcon } from "@hugeicons/vue";
 import { RefreshCwIcon, RotateCcwIcon } from "@hugeicons/core-free-icons";
 import type { Model, ModelAction } from "@/api";
 import ConfirmDialog from "@/components/ConfirmDialog.vue";
+import { Message } from "@/components/ui/message";
 
 defineProps<{
   model: Model;
@@ -48,7 +49,7 @@ const { t } = useI18n();
       </ConfirmDialog>
     </div>
   </header>
-  <p v-if="pending || completed" role="status" class="status">
+  <Message v-if="pending || completed" role="status" :tone="pending ? 'info' : 'success'">
     {{
       pending
         ? t("models." + pending + ".pending")
@@ -56,7 +57,7 @@ const { t } = useI18n();
           ? t("models.retrain.started")
           : t("models." + completed + ".done")
     }}
-  </p>
+  </Message>
 </template>
 <style scoped>
 .actions {

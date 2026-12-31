@@ -11,6 +11,7 @@ import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "@ui-sdk/vue/c
 import { Switch, SwitchThumb } from "@ui-sdk/vue/switch";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Message } from "@/components/ui/message";
 import { useCatalog } from "./catalog";
 import { leadsToRow, provideDescription, useSetting, useSettings } from "./context";
 import { controlFor } from "./controls";
@@ -191,9 +192,9 @@ watch(
     </div>
     <CollapsiblePanel class="open">
       <p v-if="help" :id="'help-' + id" class="hint">{{ help }}</p>
-      <p v-if="replaced" class="callout">{{ t("settings.page.sectionsDecide") }}</p>
+      <Message v-if="replaced">{{ t("settings.page.sectionsDecide") }}</Message>
       <component :is="control" :path="path" />
-      <p v-if="remark" class="callout">{{ remark }}</p>
+      <Message v-if="remark" tone="warning">{{ remark }}</Message>
       <p v-if="error" :id="'error-' + id" class="problem" role="alert">{{ error }}</p>
       <div v-if="advice === 'other'" class="advised">
         <p>
@@ -206,7 +207,9 @@ watch(
           }}</Button
         >
       </div>
-      <p v-if="entry.pitfall && !replaced && !settled" class="callout">{{ text(entry.pitfall) }}</p>
+      <Message v-if="entry.pitfall && !replaced && !settled" tone="warning">{{
+        text(entry.pitfall)
+      }}</Message>
     </CollapsiblePanel>
   </Collapsible>
 </template>

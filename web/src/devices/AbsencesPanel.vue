@@ -18,6 +18,7 @@ import { useFormat } from "@/format";
 import { useHome } from "@/state";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Message } from "@/components/ui/message";
 import { absencesOf, type Absence } from "./model";
 import { useRoomNames } from "./rooms";
 import { fromLocalInput, toIso, toLocalInput } from "./zoned";
@@ -122,7 +123,7 @@ async function revoke(item: Absence) {
   <section class="panel" aria-labelledby="absences-title">
     <h2 id="absences-title">{{ t("devices.absences.title") }}</h2>
     <p class="muted mt-1 mb-4">{{ t("devices.absences.hint") }}</p>
-    <p v-if="failed" class="problem mb-4">{{ t("devices.absences.failed") }}</p>
+    <Message v-if="failed" class="mb-4" tone="error">{{ t("devices.absences.failed") }}</Message>
     <p v-else-if="shown.length === 0" class="muted mb-4">{{ t("devices.absences.empty") }}</p>
     <ul v-else class="absences">
       <li v-for="item in shown" :key="item.id">
@@ -208,37 +209,39 @@ async function revoke(item: Absence) {
         </label>
         <p class="hint">{{ t("devices.absences.zonesHint") }}</p>
       </fieldset>
-      <div v-if="unavailable.length" class="actions">
-        <p role="alert" class="problem">
-          {{ t("devices.absences.removed", { zones: unavailable.map(nameOf).join(", ") }) }}
-        </p>
-        <Button variant="secondary" @click="confirmZones"
-          ><HugeiconsIcon :icon="Tick02Icon" :stroke-width="2" aria-hidden="true" />
-          {{
-            t(
-              chosen.length === unavailable.length
-                ? "devices.absences.useAll"
-                : "devices.absences.keep",
-            )
-          }}
-        </Button>
-      </div>
-      <div v-if="timeZoneOfDraft !== timezone" class="actions">
-        <p role="alert" class="problem">
-          {{ t("devices.absences.zoneChanged", { zone: timeZoneOfDraft }) }}
-        </p>
-        <Button variant="secondary" @click="timeZoneOfDraft = timezone"
-          ><HugeiconsIcon :icon="Clock01Icon" :stroke-width="2" aria-hidden="true" />
-          {{ t("devices.absences.useTimes", { zone: timezone }) }}
-        </Button>
-      </div>
+      <Message v-if="unavailable.length" role="alert" tone="warning">
+        {{ t("devices.absences.removed", { zones: unavailable.map(nameOf).join(", ") }) }}
+
+        <template #actions
+          ><Button variant="secondary" @click="confirmZones"
+            ><HugeiconsIcon :icon="Tick02Icon" :stroke-width="2" aria-hidden="true" />
+            {{
+              t(
+                chosen.length === unavailable.length
+                  ? "devices.absences.useAll"
+                  : "devices.absences.keep",
+              )
+            }}
+          </Button>
+        </template></Message
+      >
+      <Message v-if="timeZoneOfDraft !== timezone" role="alert" tone="warning">
+        {{ t("devices.absences.zoneChanged", { zone: timeZoneOfDraft }) }}
+
+        <template #actions
+          ><Button variant="secondary" @click="timeZoneOfDraft = timezone"
+            ><HugeiconsIcon :icon="Clock01Icon" :stroke-width="2" aria-hidden="true" />
+            {{ t("devices.absences.useTimes", { zone: timezone }) }}
+          </Button>
+        </template></Message
+      >
       <div class="actions">
         <Button type="submit" variant="secondary" :disabled="busy !== null || needsReview"
           ><HugeiconsIcon :icon="Add01Icon" :stroke-width="2" aria-hidden="true" />{{
             t("devices.absences.add")
           }}</Button
         >
-        <p class="status" role="status">{{ status }}</p>
+        <div role="status"><Message v-if="status" tone="success">{{ status }}</Message></div>
       </div>
     </form>
   </section>

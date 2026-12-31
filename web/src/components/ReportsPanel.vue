@@ -8,6 +8,7 @@ import { api, type FailureReports } from "@/api";
 import { useFormat } from "@/format";
 import { downloadJson } from "@/download";
 import { useHome } from "@/state";
+import { Message } from "@/components/ui/message";
 import { Button } from "./ui/button";
 import {
   Dialog,
@@ -83,9 +84,9 @@ watch(
         </DialogHeader>
         <DialogBody>
           <p v-if="text === null" class="muted" role="status">{{ t("ui.loading") }}</p>
-          <p v-else-if="text === undefined" class="problem" role="alert">
+          <Message v-else-if="text === undefined" role="alert" tone="error">
             {{ t("ui.reportUnavailable") }}
-          </p>
+          </Message>
           <pre
             v-else
             tabindex="0"

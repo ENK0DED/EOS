@@ -5,7 +5,6 @@ import { useRoute } from "vue-router";
 import { usePreferredDark, useStorage } from "@vueuse/core";
 import { HugeiconsIcon } from "@hugeicons/vue";
 import {
-  AlertCircleIcon,
   BrainCircuitIcon,
   Cancel01Icon,
   ChartSplineIcon,
@@ -25,6 +24,7 @@ import {
 import Brand from "./components/Brand.vue";
 import { Badge } from "./components/ui/badge";
 import IconButton from "@/components/IconButton.vue";
+import { Message } from "@/components/ui/message";
 import { Button } from "./components/ui/button";
 import {
   Dialog,
@@ -82,6 +82,16 @@ const page = computed(() => {
   return name === "device" ? "devices" : name === "system" ? "settings" : name;
 });
 const setup = computed(() => !plan.value && config.value && needsSetup(config.value));
+/** What came out of the last run, once it does not run any more. */
+const runTone = computed(() =>
+  runtime.value?.running
+    ? "info"
+    : recovery.value === "completed"
+      ? "success"
+      : recovery.value === "unknown"
+        ? "warning"
+        : "info",
+);
 watchEffect(() => {
   locale.value = language.value === "de" ? "de" : "en";
   document.documentElement.lang = locale.value;
@@ -137,10 +147,13 @@ watchEffect(() => {
       <span class="sr-only">{{ t("ui.loading") }}</span>
       <div v-if="!config" class="page-skeleton" aria-hidden="true"><i /><i /><i /></div>
     </div>
-    <div
+    <Message
       v-if="pendingRun || runtime?.running || recovery === 'completed'"
       role="status"
-      class="notice flex-wrap"
+      page
+      :tone="runTone"
+      :busy="!!runtime?.running"
+      :icon="runtime?.running ? LoaderCircleIcon : undefined"
     >
       <span
         >{{
@@ -153,86 +166,87 @@ watchEffect(() => {
         }}
         <code v-if="pendingRun">{{ pendingRun }}</code></span
       >
-      <Button
-        v-if="recovery === 'unknown' && !busy && !runtime?.running"
-        variant="secondary"
-        @click="forgetRun"
-        ><HugeiconsIcon :icon="Tick02Icon" :stroke-width="2" aria-hidden="true" />{{
-          t("ui.checkedRun")
-        }}</Button
-      >
-      <Button
-        v-if="recovery === 'completed' && !busy && !runtime?.running"
-        variant="text"
-        @click="forgetRun"
-        ><HugeiconsIcon :icon="Cancel01Icon" :stroke-width="2" aria-hidden="true" />{{
-          t("ui.close")
-        }}</Button
-      >
-    </div>
-    <div v-if="loadError || incomplete" role="alert" class="notice warning">
-      <HugeiconsIcon
-        :icon="offline ? CloudOffIcon : AlertCircleIcon"
-        :stroke-width="2"
-        aria-hidden="true"
-      />
+      <template #actions>
+        <Button
+          v-if="recovery === 'unknown' && !busy && !runtime?.running"
+          variant="secondary"
+          @click="forgetRun"
+          ><HugeiconsIcon :icon="Tick02Icon" :stroke-width="2" aria-hidden="true" />{{
+            t("ui.checkedRun")
+          }}</Button
+        >
+        <Button
+          v-if="recovery === 'completed' && !busy && !runtime?.running"
+          variant="text"
+          @click="forgetRun"
+          ><HugeiconsIcon :icon="Cancel01Icon" :stroke-width="2" aria-hidden="true" />{{
+            t("ui.close")
+          }}</Button
+        >
+      </template></Message
+    >
+    <Message
+      v-if="loadError || incomplete"
+      role="alert"
+      :tone="loadError && !offline ? 'error' : 'warning'"
+      page
+      :icon="offline ? CloudOffIcon : undefined"
+    >
       <span
         >{{ loadError || t("ui.partial") }}
         <b v-if="lastCharts">{{ t("ui.cached") }} ({{ format.fullStamp(lastCharts) }})</b>
         <b v-else-if="loadError && config">{{ t("ui.cached") }}</b></span
       >
-      <Button variant="secondary" :disabled="!!busy" @click="refresh()"
-        ><HugeiconsIcon :icon="RefreshCwIcon" :stroke-width="2" aria-hidden="true" />{{
-          t("ui.retry")
-        }}</Button
-      >
-    </div>
-    <div v-if="error" role="alert" class="notice warning sticky top-2 z-10">
-      <HugeiconsIcon :icon="AlertCircleIcon" :stroke-width="2" aria-hidden="true" /><span>{{
-        error
-      }}</span
-      ><Button v-if="errorReport" as-child variant="secondary"
-        ><RouterLink :to="{ name: 'system', query: { report: errorReport } }"
-          ><HugeiconsIcon :icon="File01Icon" :stroke-width="2" aria-hidden="true" />{{
-            t("ui.openReport")
-          }}</RouterLink
-        ></Button
-      ><IconButton :label="t('ui.close')" @click="error = null"
-        ><HugeiconsIcon :icon="Cancel01Icon" :stroke-width="2" aria-hidden="true"
-      /></IconButton>
-    </div>
-    <div v-if="busy && !(busy === 'run' && pendingRun)" class="notice" role="status">
-      <HugeiconsIcon
-        :icon="LoaderCircleIcon"
-        :stroke-width="2"
-        aria-hidden="true"
-        class="animate-spin"
-      />{{ t(busy === "run" ? "ui.running" : "ui.saving") }}
-    </div>
-    <template v-if="config">
-      <div v-if="setup && route.name !== 'settings'" class="notice">
-        <HugeiconsIcon :icon="Settings01Icon" :stroke-width="2" aria-hidden="true" /><span>{{
-          t("ui.intro")
-        }}</span
-        ><Button as-child
-          ><RouterLink to="/settings/setup"
-            ><HugeiconsIcon :icon="Settings01Icon" :stroke-width="2" aria-hidden="true" />{{
-              t("ui.setup")
+      <template #actions>
+        <Button variant="secondary" :disabled="!!busy" @click="refresh()"
+          ><HugeiconsIcon :icon="RefreshCwIcon" :stroke-width="2" aria-hidden="true" />{{
+            t("ui.retry")
+          }}</Button
+        >
+      </template></Message
+    >
+    <Message v-if="error" role="alert" class="sticky top-2 z-10" tone="error" page
+      ><span>{{ error }}</span>
+      <template #actions
+        ><Button v-if="errorReport" as-child variant="secondary"
+          ><RouterLink :to="{ name: 'system', query: { report: errorReport } }"
+            ><HugeiconsIcon :icon="File01Icon" :stroke-width="2" aria-hidden="true" />{{
+              t("ui.openReport")
             }}</RouterLink
           ></Button
-        >
-      </div>
-      <div v-if="expired" class="notice warning">
-        <HugeiconsIcon :icon="AlertCircleIcon" :stroke-width="2" aria-hidden="true" />{{
-          t("ui.expired")
-        }}
-      </div>
-      <div
+        ><IconButton :label="t('ui.close')" @click="error = null"
+          ><HugeiconsIcon :icon="Cancel01Icon" :stroke-width="2" aria-hidden="true"
+        /></IconButton> </template
+    ></Message>
+    <Message
+      v-if="busy && !(busy === 'run' && pendingRun)"
+      role="status"
+      page
+      busy
+      :icon="LoaderCircleIcon"
+      >{{ t(busy === "run" ? "ui.running" : "ui.saving") }}
+    </Message>
+    <template v-if="config">
+      <Message v-if="setup && route.name !== 'settings'" page :icon="Settings01Icon"
+        ><span>{{ t("ui.intro") }}</span>
+        <template #actions
+          ><Button as-child
+            ><RouterLink to="/settings/setup"
+              ><HugeiconsIcon :icon="Settings01Icon" :stroke-width="2" aria-hidden="true" />{{
+                t("ui.setup")
+              }}</RouterLink
+            ></Button
+          >
+        </template></Message
+      >
+      <Message v-if="expired" tone="warning" page>{{ t("ui.expired") }} </Message>
+      <Message
         v-if="!currency && (route.name === 'overview' || route.name === 'forecast')"
-        class="notice warning"
+        tone="warning"
+        page
       >
         {{ t("ui.unknownCurrency") }}
-      </div>
+      </Message>
       <RouterView />
     </template>
   </main>

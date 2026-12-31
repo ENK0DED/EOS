@@ -23,6 +23,7 @@ import { Button } from "@/components/ui/button";
 import IconButton from "@/components/IconButton.vue";
 import { useHome } from "@/state";
 import Settings from "@/settings/Settings.vue";
+import { Message } from "@/components/ui/message";
 import Excerpt from "./Excerpt.vue";
 import HomeState from "./HomeState.vue";
 import { groups } from "./oneoffs";
@@ -109,7 +110,7 @@ const zones = Object.keys(config.thermal?.zones ?? {});
                 <dd>48</dd>
               </div>
             </dl>
-            <div class="callout">The plan leaves out Heat pump.</div>
+            <Message tone="warning">The plan leaves out Heat pump.</Message>
           </div>
           <fieldset :[run]="''" class="checks">
             <legend :[run]="''" class="legend">Rooms</legend>
@@ -117,7 +118,7 @@ const zones = Object.keys(config.thermal?.zones ?? {});
               <CheckBox :checked="zone === 'living'" />{{ zone }}
             </label>
           </fieldset>
-          <p class="problem">The optimizer found no plan.</p>
+          <Message tone="error">The optimizer found no plan.</Message>
           <p :[run]="''" class="hint summary">
             <HugeiconsIcon
               :[run]="''"
@@ -136,40 +137,41 @@ const zones = Object.keys(config.thermal?.zones ?? {});
           settings. The last one shows a page while its data is on the way.
         </p>
         <div class="rounded-lg border border-dashed p-3">
-          <div class="notice flex-wrap">
+          <Message tone="warning" page>
             <span>Planning or updating forecasts… <code>7c1f0a52</code></span>
-            <Button variant="secondary"
-              ><HugeiconsIcon :icon="Tick02Icon" :stroke-width="2" aria-hidden="true" />I checked
-              the result</Button
-            >
-          </div>
-          <div class="notice warning">
-            <HugeiconsIcon :icon="CloudOffIcon" :stroke-width="2" aria-hidden="true" />
+            <template #actions>
+              <Button variant="secondary"
+                ><HugeiconsIcon :icon="Tick02Icon" :stroke-width="2" aria-hidden="true" />I checked
+                the result</Button
+              >
+            </template></Message
+          >
+          <Message tone="warning" page :icon="CloudOffIcon">
             <span>No connection. <b>Last available data (12:05)</b></span>
-            <Button variant="secondary"
-              ><HugeiconsIcon :icon="RefreshCwIcon" :stroke-width="2" aria-hidden="true" />Try
-              again</Button
-            >
-          </div>
-          <div class="notice warning">
-            <HugeiconsIcon :icon="AlertCircleIcon" :stroke-width="2" aria-hidden="true" />
+            <template #actions>
+              <Button variant="secondary"
+                ><HugeiconsIcon :icon="RefreshCwIcon" :stroke-width="2" aria-hidden="true" />Try
+                again</Button
+              >
+            </template></Message
+          >
+          <Message tone="error" page>
             <span>The value was refused.</span>
-            <IconButton label="Close">
-              <HugeiconsIcon :icon="Cancel01Icon" :stroke-width="2" aria-hidden="true" />
-            </IconButton>
-          </div>
-          <div class="notice">
-            <HugeiconsIcon :icon="Settings01Icon" :stroke-width="2" aria-hidden="true" />
+            <template #actions>
+              <IconButton label="Close">
+                <HugeiconsIcon :icon="Cancel01Icon" :stroke-width="2" aria-hidden="true" />
+              </IconButton> </template
+          ></Message>
+          <Message page :icon="Settings01Icon">
             <span>Choose your data sources to get a first plan.</span>
-            <Button
-              ><HugeiconsIcon :icon="Settings01Icon" :stroke-width="2" aria-hidden="true" />Set
-              up</Button
-            >
-          </div>
-          <div class="notice warning">
-            <HugeiconsIcon :icon="AlertCircleIcon" :stroke-width="2" aria-hidden="true" />The plan
-            has expired.
-          </div>
+            <template #actions>
+              <Button
+                ><HugeiconsIcon :icon="Settings01Icon" :stroke-width="2" aria-hidden="true" />Set
+                up</Button
+              >
+            </template></Message
+          >
+          <Message tone="warning" page>The plan has expired. </Message>
           <div class="main-nav">
             <a class="active"
               ><span class="icon"

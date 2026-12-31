@@ -3,6 +3,7 @@
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import type { Readiness } from "@/api";
+import { Message } from "@/components/ui/message";
 import { useCatalog } from "./catalog";
 import { useSettings } from "./context";
 import { pathText } from "./draft";
@@ -50,15 +51,17 @@ const entries = computed(() =>
       class="justify-self-start text-sm font-semibold underline pointer-coarse:inline-flex pointer-coarse:min-h-11 pointer-coarse:items-center"
       >{{ t(`settings.section.${section}`) }}</RouterLink
     >
-    <ul v-if="todo.length" class="callout grid gap-1">
-      <li v-for="{ text, to } in todo" :key="text">
-        <RouterLink
-          v-if="linked && to"
-          :to="to"
-          class="underline pointer-coarse:inline-flex pointer-coarse:min-h-11 pointer-coarse:items-center"
-          >{{ text }}</RouterLink><template v-else>{{ text }}</template>
-      </li>
-    </ul>
+    <Message v-if="todo.length" tone="warning"
+      ><ul class="grid gap-1">
+        <li v-for="{ text, to } in todo" :key="text">
+          <RouterLink
+            v-if="linked && to"
+            :to="to"
+            class="underline pointer-coarse:inline-flex pointer-coarse:min-h-11 pointer-coarse:items-center"
+            >{{ text }}</RouterLink><template v-else>{{ text }}</template>
+        </li>
+      </ul></Message
+    >
     <p v-for="{ text } in hints" :key="text" class="muted">{{ text }}</p>
   </div>
 </template>

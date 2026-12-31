@@ -2,6 +2,7 @@
 /** Which contract the home has. The answer sets the source of the price and of the fees. */
 import { computed, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
+import { Message } from "@/components/ui/message";
 import AnswerCards from "./AnswerCards.vue";
 import { useSettings } from "./context";
 import { getAt } from "./draft";
@@ -55,9 +56,9 @@ function live(where: string) {
     :disabled="disabled"
     @choose="choose"
   />
-  <p v-if="asking === 'unknown'" class="callout" role="status">
+  <Message v-if="asking === 'unknown'" role="status">
     {{ t("settings.source.contract.howToTell") }}
-  </p>
+  </Message>
   <AnswerCards
     v-else-if="asking === 'dynamic' || contract === 'dynamic'"
     :question="t('settings.source.contract.where')"
@@ -66,7 +67,9 @@ function live(where: string) {
     :disabled="disabled"
     @choose="live"
   />
-  <p v-if="regionOpen" class="callout">{{ t("settings.source.contract.checkRegion") }}</p>
+  <Message v-if="regionOpen" tone="warning">{{
+    t("settings.source.contract.checkRegion")
+  }}</Message>
   <p v-if="contract === 'own'" class="hint">{{ t("settings.source.contract.own") }}</p>
   <p v-if="contract === 'fixed'" class="muted">{{ t("settings.source.contract.gross") }}</p>
 </template>

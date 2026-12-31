@@ -5,6 +5,7 @@ import { Add01Icon } from "@hugeicons/core-free-icons";
 import { computed, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 import { Button } from "@/components/ui/button";
+import { Message } from "@/components/ui/message";
 import AnswerCards from "./AnswerCards.vue";
 import { useSettings } from "./context";
 import { getAt } from "./draft";
@@ -57,14 +58,16 @@ const answers = computed(() =>
     @choose="choose"
   />
   <template v-if="none">
-    <div v-if="covered < hours" class="callout short" role="alert">
+    <Message v-if="covered < hours" role="alert" tone="warning">
       <p>{{ t("settings.source.panels.short", { n: covered, hours }) }}</p>
-      <Button variant="secondary" size="sm" :disabled="disabled" @click="zeros"
-        ><HugeiconsIcon :icon="Add01Icon" :stroke-width="2" aria-hidden="true" />{{
-          t("settings.source.panels.extend", { hours })
-        }}</Button
-      >
-    </div>
+      <template #actions>
+        <Button variant="secondary" size="sm" :disabled="disabled" @click="zeros"
+          ><HugeiconsIcon :icon="Add01Icon" :stroke-width="2" aria-hidden="true" />{{
+            t("settings.source.panels.extend", { hours })
+          }}</Button
+        >
+      </template></Message
+    >
     <p v-else class="muted">{{ t("settings.source.panels.done", { n: covered }) }}</p>
     <p v-if="sides" class="hint">
       {{ t("settings.source.panels.sidesStay", { n: sides }, sides) }}
@@ -80,10 +83,3 @@ const answers = computed(() =>
   </template>
   <p v-else-if="hasOwnForecast(draft)" class="hint">{{ t("settings.source.panels.replaces") }}</p>
 </template>
-<style scoped>
-.short {
-  display: grid;
-  justify-items: start;
-  gap: 8px;
-}
-</style>

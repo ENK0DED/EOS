@@ -2,6 +2,7 @@
 /** The entity of Home Assistant that decides a setting. The server takes its value as it is. */
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
+import { Message } from "@/components/ui/message";
 import { entryAt } from "../catalog";
 import { useSetting, useSettings } from "../context";
 import { getAt } from "../draft";
@@ -73,5 +74,5 @@ function choose([id]: readonly string[]) {
     :disabled="disabled"
     @choose="choose"
   />
-  <p v-if="problem" class="callout" role="status">{{ problem }}</p>
+  <Message v-if="problem" role="status" tone="warning">{{ problem }}</Message>
 </template>

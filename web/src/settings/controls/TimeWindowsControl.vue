@@ -16,6 +16,7 @@ import {
   Tick02Icon,
 } from "@hugeicons/core-free-icons";
 import { Button } from "@/components/ui/button";
+import { Message } from "@/components/ui/message";
 import { useCatalog } from "../catalog";
 import { useSetting, useSettings } from "../context";
 import { deepEqual } from "../draft";
@@ -201,9 +202,9 @@ const amountLabel = computed(() =>
         @change="setRest"
       />
     </div>
-    <p v-if="gap" class="callout">
+    <Message v-if="gap" tone="warning">
       {{ t("settings.control.windows.gap", { when: gapText(gap) }) }}
-    </p>
+    </Message>
     <Button
       variant="secondary"
       size="sm"

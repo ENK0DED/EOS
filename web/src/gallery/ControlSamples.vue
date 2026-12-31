@@ -5,6 +5,7 @@ import { HugeiconsIcon } from "@hugeicons/vue";
 import {
   Alert02Icon,
   Cancel01Icon,
+  LoaderCircleIcon,
   RefreshCwIcon,
   RotateCcwIcon,
   Settings01Icon,
@@ -35,6 +36,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Message, type MessageTone } from "@/components/ui/message";
 import { toast } from "@/components/ui/toast";
 import Specimen from "./Specimen.vue";
 
@@ -53,6 +55,12 @@ const buttonSizes = names<NonNullable<ButtonVariants["size"]>>({
   "icon-sm": true,
   icon: true,
 });
+const messages: { tone: MessageTone; text: string; action?: string }[] = [
+  { tone: "info", text: "Choose your data sources to get a first plan." },
+  { tone: "success", text: "Your home is set up." },
+  { tone: "warning", text: "The prices are from yesterday.", action: "Try again" },
+  { tone: "error", text: "The optimizer found no plan.", action: "Try again" },
+];
 const badgeVariants = names<NonNullable<BadgeVariants["variant"]>>({
   neutral: true,
   secondary: true,
@@ -187,6 +195,33 @@ const selected = shallowRef("a");
     </div>
   </Specimen>
 
+  <Specimen component="Message" title="for the whole page">
+    <Message v-for="{ tone, text, action } in messages" :key="tone" :tone="tone" page
+      >{{ text
+      }}<template v-if="action" #actions
+        ><Button variant="secondary"
+          ><HugeiconsIcon :icon="RefreshCwIcon" :stroke-width="2" aria-hidden="true" />{{
+            action
+          }}</Button
+        ></template
+      ></Message
+    >
+  </Specimen>
+  <Specimen component="Message" title="inside a panel or dialog" panel>
+    <div class="grid gap-3">
+      <Message v-for="{ tone, text, action } in messages" :key="tone" :tone="tone"
+        >{{ text
+        }}<template v-if="action" #actions
+          ><Button variant="secondary" size="sm"
+            ><HugeiconsIcon :icon="RefreshCwIcon" :stroke-width="2" aria-hidden="true" />{{
+              action
+            }}</Button
+          ></template
+        ></Message
+      >
+      <Message busy :icon="LoaderCircleIcon">Planning… This can take a few minutes.</Message>
+    </div>
+  </Specimen>
   <Specimen component="Badge" title="every variant, with the number of uses" panel>
     <div class="flex flex-wrap gap-x-5 gap-y-3">
       <div v-for="variant in badgeVariants" :key="variant" class="grid justify-items-start gap-1">

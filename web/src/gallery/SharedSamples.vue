@@ -18,7 +18,6 @@ const lists = [
       <p class="hint"><code>.hint</code> explains a control, a value or a chart.</p>
       <p class="problem"><code>.problem</code> says what to correct.</p>
       <p class="status"><code>.status</code> confirms a result.</p>
-      <p class="callout"><code>.callout</code> warns inside a panel or dialog.</p>
     </div>
     <div class="panel" data-shared="modes">
       <p class="muted mb-3">

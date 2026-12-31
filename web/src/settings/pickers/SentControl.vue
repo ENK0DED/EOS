@@ -2,6 +2,7 @@
 /** What is sent to other programs: everything, also what is added later, or a choice of it. */
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
+import { Message } from "@/components/ui/message";
 import { entryAt } from "../catalog";
 import { useSetting, useSettings } from "../context";
 import ChoiceCards from "../controls/ChoiceCards.vue";
@@ -64,7 +65,9 @@ function choose(ids: readonly string[]) {
     @choose="change"
   />
   <template v-if="chosen">
-    <p v-if="chosen.length === 0" class="callout">{{ t("settings.picker.sent.nothing") }}</p>
+    <Message v-if="chosen.length === 0" tone="warning">{{
+      t("settings.picker.sent.nothing")
+    }}</Message>
     <PickList
       :items="items"
       :chosen="chosen"

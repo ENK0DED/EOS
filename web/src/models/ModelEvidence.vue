@@ -5,6 +5,7 @@ import { useI18n } from "vue-i18n";
 import type { Model } from "@/api";
 import { useAreaNames } from "@/devices/rooms";
 import { useFormat } from "@/format";
+import { Message } from "@/components/ui/message";
 import { diagnosticLabel, modelLabel, modelUnit } from "./messages";
 import PvAccuracy from "./PvAccuracy.vue";
 
@@ -62,15 +63,17 @@ const progress = computed(() => {
 });
 </script>
 <template>
-  <ul v-if="gaps.length" class="callout">
-    <li v-for="[key, areas] in gaps" :key="key">
-      <strong class="me-2">{{ t("models.gaps." + key) }}</strong>
-      {{ areas.map(areaName).join(", ") }}
-    </li>
-  </ul>
-  <p v-if="model.fallback" class="callout">
+  <Message v-if="gaps.length" tone="warning"
+    ><ul>
+      <li v-for="[key, areas] in gaps" :key="key">
+        <strong class="me-2">{{ t("models.gaps." + key) }}</strong>
+        {{ areas.map(areaName).join(", ") }}
+      </li>
+    </ul></Message
+  >
+  <Message v-if="model.fallback">
     <strong class="me-2">{{ t("models.fallback") }}</strong> {{ label(model.fallback) }}
-  </p>
+  </Message>
   <p v-if="!hasEvidence" class="muted">{{ t("models.noEvidence") }}</p>
   <div v-else class="details" :class="{ archive: hasAllocation }">
     <div>

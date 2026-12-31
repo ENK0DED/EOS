@@ -179,9 +179,11 @@ test("scheduled runs report the active stage in both languages", async ({ page }
     });
   });
   await page.goto(base);
-  await expect(page.locator(".notice[role=status]")).toContainText("Updating forecasts");
+  await expect(page.locator(".message[role=status]")).toContainText("Updating forecasts");
   await speak(page, "de");
-  await expect(page.locator(".notice[role=status]")).toContainText("Prognosen werden aktualisiert");
+  await expect(page.locator(".message[role=status]")).toContainText(
+    "Prognosen werden aktualisiert",
+  );
   // A failure of a source shows also while the list of the sources is not available.
   await page.route("**/v1/prediction/providers*", (route) => route.fulfill({ status: 503 }));
   await page.getByRole("link", { name: "Einstellungen", exact: true }).click();
@@ -452,7 +454,7 @@ test("system status, provider refresh and confirmed restart", async ({ page }) =
   await page.getByRole("button", { name: "Restart server" }).click();
   expect(app.calls).not.toContain("POST admin/server/restart");
   await page.getByRole("alertdialog").getByRole("button", { name: "Restart server" }).click();
-  await expect(page.locator(".notice[role=status]")).toContainText("Waiting for the server");
+  await expect(page.locator(".message[role=status]")).toContainText("Waiting for the server");
   expect(app.calls).toContain("POST admin/server/restart");
   const original = JSON.parse(answers.health.body);
   await page.route("**/v1/health", (route) =>
@@ -1342,11 +1344,13 @@ test("the overview names skipped heat sources and preserves the planning reason"
   );
   await page.goto(base);
   const notice = page
-    .locator(".notice")
+    .locator(".message")
     .filter({ hasText: "No recent room temperature for the hall." });
   await expect(notice).toContainText("Heating not planned");
   await expect(notice).toContainText("Heat pump 1, hp2");
-  await expect(page.locator(".notice.warning").filter({ hasText: "Heat pump 1" })).toContainText([
+  await expect(
+    page.locator(".message[data-tone=warning]").filter({ hasText: "Heat pump 1" }),
+  ).toContainText([
     "Heating not planned",
     "No presence readings for heating",
     "Outdated presence readings for heating",
@@ -2288,7 +2292,7 @@ test("conflicting removals need a decision and discard restores the server entry
   await refreshSettings(page);
   const keep = page.getByRole("button", { name: "Keep Battery 2" });
   await expect(keep).toBeVisible();
-  await expect(page.locator("main").getByRole("alert")).toHaveCSS("color", "oklch(0.505 0.183 29)");
+  await expect(page.locator("main").getByRole("alert")).toHaveAttribute("data-tone", "error");
   await refreshSettings(page);
   await expect(save).toBeDisabled();
   await keep.click();

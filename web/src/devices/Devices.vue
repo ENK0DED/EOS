@@ -15,6 +15,7 @@ import type { Notice } from "@/domain/types";
 import { useFormat } from "@/format";
 import { useHome } from "@/state";
 import { Badge } from "@/components/ui/badge";
+import { Message } from "@/components/ui/message";
 import AbsencesPanel from "./AbsencesPanel.vue";
 import DeviceDetail from "./DeviceDetail.vue";
 import DeviceGlyph from "./DeviceGlyph.vue";
@@ -134,8 +135,10 @@ function openRun(ids: string[] = []) {
       </RouterLink>
     </section>
     <template v-else>
-      <p v-if="!plan" class="notice" role="status">{{ t("devices.noPlan") }}</p>
-      <p v-else-if="expired" class="notice" role="status">{{ t("devices.expired") }}</p>
+      <Message v-if="!plan" role="status" page>{{ t("devices.noPlan") }}</Message>
+      <Message v-else-if="expired" role="status" tone="warning" page>{{
+        t("devices.expired")
+      }}</Message>
       <div class="equipment">
         <nav class="list" :aria-label="t('devices.title')">
           <section
@@ -260,7 +263,7 @@ function openRun(ids: string[] = []) {
   }
   .chosen .list,
   .chosen .top,
-  .chosen .notice {
+  .chosen .message {
     display: none;
   }
   .device-row {

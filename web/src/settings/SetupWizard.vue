@@ -16,6 +16,7 @@ import {
 } from "@hugeicons/core-free-icons";
 import type { Config, HomeAssistantHome } from "@/api";
 import { Button } from "@/components/ui/button";
+import { Message } from "@/components/ui/message";
 import { useSettings } from "./context";
 import { useDescribe } from "./describe";
 import { pathText, touches, type Change } from "./draft";
@@ -193,7 +194,11 @@ const outcome = computed(() => {
         <h2 ref="heading" tabindex="-1">{{ t(`settings.setup.step.${current.id}`) }}</h2>
         <p class="muted">{{ t(`settings.setup.hint.${current.id}`) }}</p>
         <SetupTodo v-if="answerHere" :readiness="answerHere" :areas="current.areas" />
-        <div v-else-if="gaps.some((gap) => gap.step === current.id)" class="callout mt-1">
+        <Message
+          v-else-if="gaps.some((gap) => gap.step === current.id)"
+          class="mt-1"
+          tone="warning"
+        >
           <p class="font-semibold">{{ t("settings.setup.gaps") }}</p>
           <ul>
             <template v-for="gap in gaps" :key="gap.reason"
@@ -202,7 +207,7 @@ const outcome = computed(() => {
               </li></template
             >
           </ul>
-        </div>
+        </Message>
       </div>
 
       <LocationFinder
@@ -228,7 +233,7 @@ const outcome = computed(() => {
         <div v-if="showsHorizon">
           <SettingRow v-for="path in horizon" :key="path[0]" :path="path" />
         </div>
-        <p class="notice">{{ t("settings.setup.plansOnly") }}</p>
+        <Message>{{ t("settings.setup.plansOnly") }}</Message>
 
         <section v-if="edited" class="grid gap-2">
           <h3>{{ t("settings.setup.changes") }}</h3>

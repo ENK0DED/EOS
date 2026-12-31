@@ -7,6 +7,7 @@ import { RefreshCwIcon } from "@hugeicons/core-free-icons";
 import { api, isApiError, isNotFound, type Model, type ModelAction, type Models } from "@/api";
 import { Button } from "@/components/ui/button";
 import { useHome } from "@/state";
+import { Message } from "@/components/ui/message";
 import HeatingReport from "./HeatingReport.vue";
 import ModelPanel from "./ModelPanel.vue";
 import PriceForecast from "./PriceForecast.vue";
@@ -88,9 +89,9 @@ async function confirm(id: Model["id"], action: ModelAction) {
       {{ t(failure ? "ui.retry" : "ui.refresh") }}
     </Button>
   </div>
-  <div v-if="failure" class="notice warning" role="alert">
+  <Message v-if="failure" role="alert" tone="error" page>
     {{ t(failure) }} <b v-if="snapshot">{{ t("ui.cached") }}</b>
-  </div>
+  </Message>
   <div v-else-if="!snapshot" role="status">
     <span class="sr-only">{{ t("models.loading") }}</span>
     <div class="page-skeleton" aria-hidden="true"><i /><i /></div>

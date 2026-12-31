@@ -41,6 +41,7 @@ import { Badge } from "@/components/ui/badge";
 import { useHome } from "@/state";
 import BackupsPanel from "./BackupsPanel.vue";
 import ConfirmDialog from "@/components/ConfirmDialog.vue";
+import { Message } from "@/components/ui/message";
 import SettingsNavigation from "./SettingsNavigation.vue";
 import SettingsSaveBar from "./SettingsSaveBar.vue";
 import SettingsBlock from "./SettingsBlock.vue";
@@ -525,7 +526,7 @@ const status = computed(() => {
       <div class="page-skeleton" aria-hidden="true"><i /><i /></div>
     </div>
     <div v-else-if="!config" class="panel state" role="alert">
-      <p class="problem">{{ loadError ?? t("ui.failed") }}</p>
+      <Message tone="error" class="w-full">{{ loadError ?? t("ui.failed") }}</Message>
       <Button variant="secondary" @click="refresh()"
         ><HugeiconsIcon :icon="RefreshCwIcon" :stroke-width="2" aria-hidden="true" />{{
           t("ui.retry")
@@ -537,55 +538,59 @@ const status = computed(() => {
       <SettingsNavigation :section="section" :missing="missing" :counts="counts" />
 
       <div class="content panel">
-        <div
+        <Message
           v-if="settingsLock === 'queued' || (settingsLock && !busy)"
-          class="line flex-wrap gap-3"
+          role="alert"
+          tone="error"
         >
-          <p role="alert" class="problem min-w-0 flex-1 basis-64">
-            {{ t(`settings.lock.${settingsLock}`) }}
-          </p>
-          <Button v-if="settingsLock === 'unread'" variant="secondary" @click="readSettings()"
-            ><HugeiconsIcon :icon="RefreshCwIcon" :stroke-width="2" aria-hidden="true" />{{
-              t("ui.retry")
-            }}</Button
-          >
-        </div>
+          {{ t(`settings.lock.${settingsLock}`) }}
+
+          <template #actions
+            ><Button v-if="settingsLock === 'unread'" variant="secondary" @click="readSettings()"
+              ><HugeiconsIcon :icon="RefreshCwIcon" :stroke-width="2" aria-hidden="true" />{{
+                t("ui.retry")
+              }}</Button
+            >
+          </template></Message
+        >
         <div v-if="conflicts.length" ref="conflictList" class="grid gap-4">
-          <div
+          <Message
             v-for="item in conflicts"
             :key="JSON.stringify(item.path)"
-            class="line flex-wrap gap-3"
+            role="alert"
+            tone="error"
           >
-            <p role="alert" class="problem">
-              {{
-                t(item.removal ? "settings.removalConflict" : "settings.editConflict", {
-                  path: item.removal ? savedName(item.path).name : pathLabel(item.path),
-                })
-              }}
-            </p>
-            <Button variant="secondary" :disabled="disabled" @click="settle(item, true)"
-              ><HugeiconsIcon
-                :icon="item.removal ? Undo02Icon : ServerStack01Icon"
-                :stroke-width="2"
-                aria-hidden="true"
-              />{{
-                item.removal
-                  ? t("settings.keepEntry", { name: savedName(item.path).name })
-                  : t("settings.useServer")
-              }}</Button
-            >
-            <Button variant="secondary" :disabled="disabled" @click="settle(item, false)"
-              ><HugeiconsIcon
-                :icon="item.removal ? Delete02Icon : PencilEdit02Icon"
-                :stroke-width="2"
-                aria-hidden="true"
-              />{{
-                item.removal
-                  ? t("settings.confirmRemoval", { name: savedName(item.path).name })
-                  : t("settings.keepEdit")
-              }}</Button
-            >
-          </div>
+            {{
+              t(item.removal ? "settings.removalConflict" : "settings.editConflict", {
+                path: item.removal ? savedName(item.path).name : pathLabel(item.path),
+              })
+            }}
+
+            <template #actions
+              ><Button variant="secondary" :disabled="disabled" @click="settle(item, true)"
+                ><HugeiconsIcon
+                  :icon="item.removal ? Undo02Icon : ServerStack01Icon"
+                  :stroke-width="2"
+                  aria-hidden="true"
+                />{{
+                  item.removal
+                    ? t("settings.keepEntry", { name: savedName(item.path).name })
+                    : t("settings.useServer")
+                }}</Button
+              >
+              <Button variant="secondary" :disabled="disabled" @click="settle(item, false)"
+                ><HugeiconsIcon
+                  :icon="item.removal ? Delete02Icon : PencilEdit02Icon"
+                  :stroke-width="2"
+                  aria-hidden="true"
+                />{{
+                  item.removal
+                    ? t("settings.confirmRemoval", { name: savedName(item.path).name })
+                    : t("settings.keepEdit")
+                }}</Button
+              >
+            </template></Message
+          >
         </div>
         <div class="content-head">
           <h2 ref="heading" tabindex="-1" class="section-title">
@@ -608,7 +613,7 @@ const status = computed(() => {
           </Button>
         </div>
 
-        <p v-if="section === 'planning'" class="notice">{{ t("settings.setup.plansOnly") }}</p>
+        <Message v-if="section === 'planning'">{{ t("settings.setup.plansOnly") }}</Message>
 
         <LocationFinder
           v-if="section === 'location'"

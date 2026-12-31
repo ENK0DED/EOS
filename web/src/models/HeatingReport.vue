@@ -10,6 +10,7 @@ import { useFormat } from "@/format";
 import CheckBox from "@/components/CheckBox.vue";
 import { Button } from "@/components/ui/button";
 import { useRoomNames } from "@/devices/rooms";
+import { Message } from "@/components/ui/message";
 import ReasonText from "./ReasonText.vue";
 const { zone } = defineProps<{ zone: string }>();
 const { read, offline, busy, config, model } = useHome();
@@ -89,9 +90,9 @@ async function evaluate() {
         working ? t("ui.heatingChecking") : t("ui.heatingEvaluate")
       }}</Button
     >
-    <p v-if="failed" role="status" class="problem">
+    <Message v-if="failed" role="status" tone="error">
       {{ t("ui.heatingFailed") }}
-    </p>
+    </Message>
     <div v-if="result" role="status" class="grid gap-2">
       <ReasonText v-if="result.reason" :text="result.reason" class="font-semibold" />
       <dl v-if="facts.length" class="facts rows">

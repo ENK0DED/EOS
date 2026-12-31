@@ -6,6 +6,7 @@ import { computed, nextTick, useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
 import { Button } from "@/components/ui/button";
 import CheckBox from "@/components/CheckBox.vue";
+import { Message } from "@/components/ui/message";
 import BillExample from "./BillExample.vue";
 import { useCatalog } from "./catalog";
 import ContractQuestion from "./ContractQuestion.vue";
@@ -105,18 +106,20 @@ const common = computed(() =>
     <div :id="'field-' + path.join('/')" class="source">
       <ContractQuestion v-if="section === 'elecprice'" />
       <FeedInQuestion v-else-if="section === 'feedintariff'" />
-      <div v-if="twice" class="callout twice" role="alert">
+      <Message v-if="twice" role="alert" tone="warning">
         <p>{{ t("settings.source.fees.twice", { name: labelOf(["elecfee"]) }) }}</p>
-        <Button
-          variant="secondary"
-          size="sm"
-          :disabled="disabled"
-          @click="apply(withoutDoubleFees(draft))"
-          ><HugeiconsIcon :icon="Delete02Icon" :stroke-width="2" aria-hidden="true" />{{
-            t("settings.source.fees.remove")
-          }}</Button
-        >
-      </div>
+        <template #actions>
+          <Button
+            variant="secondary"
+            size="sm"
+            :disabled="disabled"
+            @click="apply(withoutDoubleFees(draft))"
+            ><HugeiconsIcon :icon="Delete02Icon" :stroke-width="2" aria-hidden="true" />{{
+              t("settings.source.fees.remove")
+            }}</Button
+          >
+        </template></Message
+      >
 
       <div v-if="several" class="cards" role="group" :aria-label="labelOf(path)">
         <label v-for="{ id } in sources" :key="id" class="check">
@@ -218,14 +221,5 @@ h4 {
 }
 .empty b[data-missing] {
   color: var(--error);
-}
-.twice {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 16px;
-}
-.twice p {
-  flex: 1 1 260px;
 }
 </style>

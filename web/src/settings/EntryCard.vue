@@ -9,6 +9,7 @@ import { Input } from "@ui-sdk/vue/input";
 import ConfirmDialog from "@/components/ConfirmDialog.vue";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Message } from "@/components/ui/message";
 import { useSetting, useSettings } from "./context";
 import { getAt } from "./draft";
 import {
@@ -186,8 +187,8 @@ function remove() {
         }}
       </p>
     </Field>
-    <p v-if="error" class="problem" role="alert">{{ error }}</p>
-    <div v-if="loose" class="callout loose">
+    <Message v-if="error" role="alert" tone="error">{{ error }}</Message>
+    <Message v-if="loose" tone="warning">
       <p>{{ t("settings.source.entry.noInverter") }}</p>
       <div class="actions">
         <Button
@@ -210,7 +211,7 @@ function remove() {
       <p class="hint">
         {{ t("settings.source.entry.newInverterHint", { page: t("settings.section.inverter") }) }}
       </p>
-    </div>
+    </Message>
     <section v-if="first.length" class="first">
       <h5>{{ t("settings.source.entry.first") }}</h5>
       <SettingField
@@ -288,10 +289,6 @@ h5 {
   display: grid;
   gap: 6px;
   max-width: 420px;
-}
-.loose {
-  display: grid;
-  gap: 8px;
 }
 .first {
   display: grid;

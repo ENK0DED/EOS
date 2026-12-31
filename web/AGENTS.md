@@ -16,6 +16,7 @@ Before using UI SDK, follow the ui-sdk skill shipped in node_modules/@ui-sdk/cor
 - A `FieldLabel` directly before its control in a `Field` lies inside the control. A field narrower than 11.5rem keeps it above. While a field without a unit is empty, the label is as large as its text, so give a text field a `placeholder`, at least `" "`. In the settings the name of the row is the label.
 - The header is as high as the bar of Home Assistant beside it, 56px with its line, on wide windows.
 - A page has at most one filled button, for its main action. Use `secondary` for the others, and `text` for an action that stands in a row or beside another button, such as Cancel in a dialog. There are no outlined buttons.
+- Say what the user must notice with `Message` from `src/components/ui/message`: `tone` is `info`, `success`, `warning` or `error` and brings the color and the icon. `page` puts it above the content of a page in full color. Without it, it is softer and stands in a panel or dialog. Its buttons go in the slot `actions`. An error of a single field stays a `FieldError` or `.problem`.
 - Open the dialog for a new plan with `PlanButton`, which waits for a running plan.
 - Use `IconButton` for a button without words. It shows its name on hover and focus. Use `SearchInput` for a search.
 - Report a finished action with `toast()` from `src/components/ui/toast`, as the place it was started from may be out of view. Errors and lasting states stay in the page.
@@ -28,8 +29,7 @@ Before using UI SDK, follow the ui-sdk skill shipped in node_modules/@ui-sdk/cor
 - Join parts of a line with words, commas or separate lines, not with a middle dot.
 - Use inline styles only for positions and sizes that come from data. Pass other dynamic values as a custom property such as `--tone`.
 - Use the shared looks of `src/content.css` instead of local copies. A page may change their layout, for example on phones, but not their look:
-  - `.muted` introduces a page or panel. `.hint` explains a control, value or chart. Both are 14px. `.problem` and `.status` show errors and results.
-  - `.notice` is a message for the whole page, `.callout` one inside a panel or dialog.
+  - `.muted` introduces a page or panel. `.hint` explains a control, value or chart. Both are 14px. `.problem` and `.status` mark an error or a result of one field or row.
   - `.choice-card` is an answer with its explanation. `.back` leads to the page above.
   - `.facts` lists names and values, stacked, as `.rows` or as large `.figures`. `.data-table` is for tables, with `.num` on columns of numbers.
 - Color device modes only with `bandClass()` from `devices/modes.ts`. When you change a mode color, keep the hues equal in both themes and on the green device card, and check them for color blindness.

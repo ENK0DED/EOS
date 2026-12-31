@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { useFormat } from "@/format";
 import { useHome } from "@/state";
 import ConfirmDialog from "@/components/ConfirmDialog.vue";
+import { Message } from "@/components/ui/message";
 
 const props = defineProps<{ pending: number; disabled?: boolean }>();
 const emit = defineEmits<{ save: []; reset: []; revert: [id: string] }>();
@@ -67,7 +68,7 @@ defineExpose({ load });
           t("ui.refresh")
         }}</Button
       >
-      <p v-if="failed" class="problem" role="alert">{{ failed }}</p>
+      <Message v-if="failed" role="alert" tone="error">{{ failed }}</Message>
       <div v-else-if="loading && !backups" role="status">
         <span class="sr-only">{{ t("ui.loading") }}</span>
         <div class="list-skeleton" aria-hidden="true"><i /><i /><i /></div>

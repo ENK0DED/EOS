@@ -10,6 +10,7 @@ import {
 import { computed, shallowRef, useId } from "vue";
 import { useI18n } from "vue-i18n";
 import { Button } from "@/components/ui/button";
+import { Message } from "@/components/ui/message";
 import { useCatalog } from "./catalog";
 import { useSettings } from "./context";
 import { getAt } from "./draft";
@@ -52,9 +53,9 @@ function pick(id: string | null) {
     <p v-if="better && !choosing" class="hint">
       {{ t("settings.source.better", { name: optionOf(path, better.id).label }) }}
     </p>
-    <p v-if="errors[path.join('/')]" class="problem" role="alert">
+    <Message v-if="errors[path.join('/')]" role="alert" tone="error">
       {{ errors[path.join("/")] }}
-    </p>
+    </Message>
     <div>
       <Button
         :variant="quiet ? 'ghost' : 'secondary'"

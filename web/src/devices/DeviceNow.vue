@@ -5,6 +5,7 @@ import { useFormat } from "@/format";
 import { useHome } from "@/state";
 import { HugeiconsIcon } from "@hugeicons/vue";
 import type { Device } from "@/domain";
+import { Message } from "@/components/ui/message";
 import type { DeviceKind } from "./model";
 
 import { CalendarClockIcon } from "@hugeicons/core-free-icons";
@@ -64,7 +65,9 @@ const differs = computed(() => {
       <dd>{{ stamp(reported.at) }}</dd>
     </div>
   </dl>
-  <p v-if="differs" role="status" class="callout mt-3">{{ t("devices.now.differs") }}</p>
+  <Message v-if="differs" role="status" class="mt-3" tone="warning">{{
+    t("devices.now.differs")
+  }}</Message>
   <p v-else-if="reported && !reported.modeFresh" class="hint mt-3">
     {{ t("devices.now.unconfirmed") }}
   </p>

@@ -15,6 +15,7 @@ import {
   CleaningBucketIcon,
   FilterHorizontalIcon,
   FloppyDiskIcon,
+  LoaderCircleIcon,
   PowerIcon,
   RefreshCwIcon,
   ServerStack01Icon,
@@ -39,6 +40,7 @@ import { api, isNotFound } from "@/api";
 import { useHome } from "@/state";
 import { useFormat } from "@/format";
 import IconButton from "@/components/IconButton.vue";
+import { Message } from "@/components/ui/message";
 import { Button } from "./ui/button";
 import ConfirmDialog from "./ConfirmDialog.vue";
 
@@ -252,9 +254,16 @@ async function restart() {
     >
   </div>
   <p role="status" class="sr-only">{{ loading ? t("ui.loading") : "" }}</p>
-  <div role="status" class="notice" v-if="restarting || late">
+  <Message
+    role="status"
+    v-if="restarting || late"
+    :tone="restarting ? 'info' : 'warning'"
+    page
+    :busy="restarting"
+    :icon="restarting ? LoaderCircleIcon : undefined"
+  >
     {{ t(restarting ? "ui.restarting" : "ui.restartTimeout") }}
-  </div>
+  </Message>
   <div class="sections">
     <section class="panel">
       <h2>
