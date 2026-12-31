@@ -55,7 +55,7 @@ const props = defineProps<{
 const emit = defineEmits<{ update: [path: Path, value: unknown] }>();
 const { t, locale } = useI18n();
 /** The same value as in App.vue, which puts it into effect. */
-const language = useStorage("wattwerk-language", locale.value);
+const language = props.sample ? ref(locale.value) : useStorage("wattwerk-language", locale.value);
 const languages = [
   { value: "de", label: "Deutsch" },
   { value: "en", label: "English" },

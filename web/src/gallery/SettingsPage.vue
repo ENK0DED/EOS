@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /** The surroundings a settings row or control needs, on settings of its own. */
-import { computed, ref, shallowRef } from "vue";
+import { computed, ref, shallowRef, useId } from "vue";
 import { createJsonDrafts } from "@/settings/editor";
 import { provideSettings } from "@/settings/context";
 import { removal } from "@/settings/entries";
@@ -43,6 +43,7 @@ provideSettings({
   errors: computed(() => props.errors),
   disabled: computed(() => props.disabled),
   target: computed(() => props.target),
+  scope: useId() + "-",
   jsonDrafts: createJsonDrafts(),
   update,
   remove(entry: Path) {

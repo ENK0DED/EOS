@@ -44,11 +44,13 @@ test("the gallery opens from the About dialog and shows every sample without the
 
   // What a field names as its explanation is there.
   const missing = await page
-    .locator("[aria-describedby]")
+    .locator("[aria-describedby], label[for]")
     .evaluateAll((fields) =>
       fields
-        .flatMap((field) => field.getAttribute("aria-describedby")!.split(/\s+/))
-        .filter((id) => !document.getElementById(id)),
+        .flatMap((field) =>
+          (field.getAttribute("aria-describedby") ?? field.getAttribute("for")!).split(/\s+/),
+        )
+        .filter((id) => document.querySelectorAll(`[id="${CSS.escape(id)}"]`).length !== 1),
     );
   expect(missing).toEqual([]);
 

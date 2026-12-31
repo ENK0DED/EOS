@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/button";
 import { useCatalog } from "./catalog";
 import { useSetting } from "./context";
 import { useDescribe } from "./describe";
+import { pathText } from "./draft";
 import type { Path } from "./schema";
 
 const props = defineProps<{
@@ -28,7 +29,7 @@ const { t } = useI18n();
 const { text } = useCatalog();
 const describe = useDescribe();
 const setting = useSetting(() => props.path);
-const { id, entry, node, advice, disabled, fallback, set } = setting;
+const { entry, node, advice, disabled, fallback, set } = setting;
 const label = computed(() => props.name ?? setting.label.value);
 const help = computed(() => props.about ?? setting.help.value);
 const recommended = computed(() => {
@@ -96,7 +97,7 @@ const initial = computed(() =>
         </div>
         <div>
           <dt>{{ t("settings.page.technicalName") }}</dt>
-          <dd class="technical">{{ id }}</dd>
+          <dd class="technical">{{ pathText(path) }}</dd>
         </div>
       </dl>
     </PopoverContent>

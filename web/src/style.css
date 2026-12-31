@@ -536,13 +536,17 @@ h2 {
   overflow-wrap: anywhere;
   overflow-y: auto;
 }
-/* Only the middle scrolls. The title, the close button and the actions stay in view. A window as low
-   as a phone on its side has no room for that, so there the whole dialog scrolls. */
+/* Only the middle scrolls. The title, the close button and the actions stay in view. Where that would
+   leave less than a few lines of the middle, the whole dialog scrolls as well. A window as low as a
+   phone on its side has no room for two of them. */
 @media (height >= 30em) {
   [data-slot="dialog-content"]:has(> [data-slot="dialog-body"]) {
     display: flex;
     flex-direction: column;
-    overflow: hidden;
+  }
+  [data-slot="dialog-body"] {
+    min-height: 10rem;
+    overflow-y: auto;
   }
 }
 @media (width < 600px) {

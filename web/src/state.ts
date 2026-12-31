@@ -281,16 +281,23 @@ export function createHome(t: (key: string) => string) {
       api.update(provider, { forceUpdate: true, operationId }).pipe(Effect.as(true)),
     );
   }
+  /** From the request for a plan until the page shows its result. */
+  const planning = shallowRef(false);
   async function run(body: Record<string, unknown>) {
-    const next = await operations.submit("run", (key) => api.run(body, key));
-    if (!next) return false;
-    plan.value = next;
-    solution.value = null;
-    thermal.value = null;
-    report.value = null;
-    await refresh();
-    toast(t("ui.planReady"));
-    return true;
+    planning.value = true;
+    try {
+      const next = await operations.submit("run", (key) => api.run(body, key));
+      if (!next) return false;
+      plan.value = next;
+      solution.value = null;
+      thermal.value = null;
+      report.value = null;
+      await refresh();
+      toast(t("ui.planReady"));
+      return true;
+    } finally {
+      planning.value = false;
+    }
   }
 
   // A refresh publishes one snapshot. A write invalidates any older read in flight.
@@ -408,6 +415,7 @@ export function createHome(t: (key: string) => string) {
     incomplete,
     lastCharts,
     freshness,
+    planning,
     runtime: operations.runtime,
     pendingRun: operations.pending,
     recovery: operations.recovery,

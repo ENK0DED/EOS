@@ -204,6 +204,9 @@ progress::-moz-progress-bar {
   .details {
     grid-template-columns: minmax(0, 1fr);
   }
+  .details .data-table :is(th, td, caption) {
+    padding-inline: 4px;
+  }
 }
 .details .num {
   white-space: nowrap;

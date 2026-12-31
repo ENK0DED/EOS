@@ -245,8 +245,24 @@ test("Plan now shows the estimated work and allows a heavy run", async ({ page }
   await expect(dialog).toHaveCount(0);
   await page.getByRole("link", { name: "Devices", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Devices", exact: true })).toBeVisible();
+  // Until the new values are there as well, the finished request must not open the old dialog again.
+  const refresh = gate();
+  refresh.close();
+  await page.route(/\/v1\/config$/, async (route) => {
+    await refresh.pass();
+    return route.fallback();
+  });
+  const refreshing = page.waitForRequest(/\/v1\/config$/);
   hold.open();
+  await refreshing;
+  const again = page.getByRole("button", { name: "Plan now" });
+  await expect(again).toHaveAttribute("aria-disabled", "true");
+  await again.focus();
+  await page.keyboard.press("Enter");
+  await expect(dialog).toHaveCount(0);
+  refresh.open();
   await expect(page.locator(".toast")).toHaveText("The plan is ready");
+  await expect(again).not.toHaveAttribute("aria-disabled");
   expect(app.calls.filter((call) => call === "POST energy-management/run")).toHaveLength(1);
   app.check();
 });
@@ -343,6 +359,12 @@ test("a failed run retains the plan, blocks duplicates and can be retried", asyn
   await expect(page.getByRole("dialog")).toContainText("Planning…");
   hold.resolve();
   await expect(page.getByRole("dialog").getByText(/Missing or invalid PV/)).toBeInViewport();
+  // Large text leaves room for the form, and the whole dialog scrolls to the buttons.
+  await page.addStyleTag({ content: "html { font-size: 24px }" });
+  const form = page.locator('[data-slot="dialog-body"]');
+  expect(await form.evaluate((box) => box.clientHeight)).toBeGreaterThanOrEqual(200);
+  await start.scrollIntoViewIfNeeded();
+  await expect(start).toBeInViewport();
   const report = new RegExp(`#/system\\?report=${failedRun}$`);
   await expect(
     page.getByRole("dialog").getByRole("link", { name: "Open the report" }),

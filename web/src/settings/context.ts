@@ -32,6 +32,8 @@ export interface SettingsContext {
   /** Refusals of the server by path text. */
   errors: Readonly<Ref<Readonly<Record<string, string>>>>;
   disabled: Readonly<Ref<boolean>>;
+  /** Goes before the ids of the rows where one page shows a setting several times. */
+  scope?: string;
   /** The path text of a link to a setting. The way to it opens by itself. */
   target: Readonly<Ref<string>>;
   jsonDrafts: ReturnType<typeof createJsonDrafts>;
@@ -114,6 +116,7 @@ export function useSetting(path: () => Path) {
   const currency = useCurrency();
   const { t, locale } = useI18n();
   const { text, labelOf } = useCatalog();
+  const id = computed(() => (context.scope ?? "") + pathText(path()));
   const node = computed(() => resolve(nodeAt(path()) ?? {}));
   const entry = computed(() => entryAt(path()));
   const kind = computed(() => kindOf(node.value));
@@ -208,11 +211,11 @@ export function useSetting(path: () => Path) {
     changed,
     error,
     errorBelow,
-    id: computed(() => pathText(path())),
+    id,
     label: computed(() => labelOf(path())),
     help: computed(() => text(entry.value.help)),
     /** The ids of the texts that explain the field. A field inside a larger setting has none. */
-    described: computed(() => (row?.value.id === pathText(path()) ? row.value.by : undefined)),
+    described: computed(() => (row?.value.id === id.value ? row.value.by : undefined)),
     disabled: computed(
       () => context.disabled.value || entry.value.fixed === true || replaced.value,
     ),
