@@ -23,6 +23,11 @@ describe("localization", () => {
     const times = [-1, 0, 1, 2].map((hours) => f.exactTime(ms + hours * 3600000));
     expect(times).toEqual(["01:15", "02:15 GMT+2", "02:15 GMT+1", "03:15"]);
     expect(f.exactTime(NaN)).toBe("–");
+    // Within a day the end has a date only where its time alone would mean the wrong day.
+    const noon = Date.parse("2026-03-28T11:00:00Z");
+    expect(f.endTime(noon, noon + 14 * 3600000)).toBe("03:00");
+    expect(f.endTime(noon, noon + 23 * 3600000)).toMatch(/^29\. März, 12:00/);
+    expect(f.endTime(noon, noon + 26 * 3600000)).toMatch(/^29\. März, 15:00/);
     const station = formats("en", "Antarctica/Troll");
     expect(station.stamp(ms)).not.toBe(station.stamp(ms + 7200000));
     const island = formats("en", "Australia/Lord_Howe");

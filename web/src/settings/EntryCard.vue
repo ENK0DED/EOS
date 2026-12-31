@@ -186,14 +186,15 @@ function remove() {
           v-for="inverter in freeInverters(draft)"
           :key="inverter"
           variant="outline"
-          size="sm"
+          class="max-w-full"
+          size="wrap"
           :disabled="disabled"
           @click="connect(inverter)"
           >{{
             t("settings.source.entry.connect", { name: nameOf([...inverters, inverter]) })
           }}</Button
         >
-        <Button variant="outline" size="sm" :disabled="disabled" @click="createInverter">{{
+        <Button variant="outline" size="wrap" :disabled="disabled" @click="createInverter">{{
           t("settings.source.entry.newInverter")
         }}</Button>
       </div>

@@ -32,7 +32,7 @@ const facts = computed(() => {
       "heatingPeriod",
       start && end ? `${stamp(Date.parse(start))} – ${stamp(Date.parse(end))}` : null,
     ],
-    ["heatingUsable", examined ? `${usable} / ${examined}` : null],
+    ["heatingUsable", examined ? `${show(usable)} / ${show(examined)}` : null],
     ["heatingExcluded", examined ? negative : null],
     ["heatingTraining", validation ? training : null],
     ["heatingValidation", validation || null],

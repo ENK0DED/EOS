@@ -1796,6 +1796,46 @@ test("fields have at least 16 px on phones, so that iOS does not zoom in", async
   app.check();
 });
 
+test.describe("with fingers, in German", () => {
+  test.use({ hasTouch: true, locale: "de-DE" });
+  test("neighbours stay apart and the header fits beside unsaved settings", async ({ page }) => {
+    const app = await ingress(page);
+    app.state.settings = { saved: false, pending: false };
+    await page.setViewportSize({ width: 1101, height: 820 });
+    await page.goto(base + "#/settings/location");
+    await expect(page.locator(".main-nav .unsaved")).toBeVisible();
+    const ends = await page
+      .locator("header button")
+      .evaluateAll((all) => all.map((button) => button.getBoundingClientRect().right));
+    expect(Math.max(...ends)).toBeLessThanOrEqual(1101);
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto(base + "#/devices/bat1");
+    await expect(page.locator(".field-link").first()).toBeVisible();
+    const links = await page.locator(".field-link").evaluateAll((all) =>
+      all.map((link) => {
+        const { top, bottom } = link.getBoundingClientRect();
+        return { top, bottom };
+      }),
+    );
+    for (const [index, { top }] of links.slice(1).entries())
+      expect(top).toBeGreaterThanOrEqual(links[index]!.bottom);
+    app.check();
+  });
+});
+
+test("a refresh in another order keeps the open device and its entry", async ({ page }) => {
+  const app = await ingress(page);
+  const { config } = await keepSettings(page, () => undefined);
+  await page.setViewportSize({ width: 1240, height: 900 });
+  await page.goto(base + "#/devices");
+  await page.locator('input[name="value"]').fill("67");
+  config.devices.batteries = Object.fromEntries(Object.entries(config.devices.batteries).reverse());
+  await refreshSettings(page);
+  await expect(page.locator(".list a").first()).toHaveAttribute("href", /bat2$/);
+  await expect(page.locator('input[name="value"]')).toHaveValue("67");
+  app.check();
+});
+
 test("the number of panels gives the power of a roof side until somebody replaces the roof", async ({
   page,
 }) => {

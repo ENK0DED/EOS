@@ -82,6 +82,14 @@ describe("a name", () => {
     const named = distinctNames(["bat1", "battery_1", "spare"], (id) => nameFromId(id, "Speicher"));
     expect(named.get("battery_1")).toBe("Speicher 1 (battery_1)");
     expect(named.get("spare")).toBe("Spare");
+    // The name with an id can be the own name of another entry.
+    const own: Record<string, string> = { east: "Office", west: "Office", spare: "Office (east)" };
+    const rooms = distinctNames(Object.keys(own), (id) => own[id]!);
+    expect([...rooms.values()]).toEqual([
+      "Office (east)",
+      "Office (west)",
+      "Office (east) (spare)",
+    ]);
     expect(namePath({}, ["devices", "batteries", "bat1"])).toBe(null);
     const same = setAt(home, ["thermal", "zones", "bat1"], {});
     expect(namePath(same, ["thermal", "zones", "bat1"])).toBe(null);

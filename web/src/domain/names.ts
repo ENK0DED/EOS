@@ -18,11 +18,16 @@ export function distinctNames(
 ): ReadonlyMap<string, string> {
   // The page shows several spaces as one.
   const names = ids.map((id) => nameOf(id).trim().replace(/\s+/g, " "));
-  return new Map(
-    ids.map((id, index) => {
+  // A name with an id can be the own name of another entry, which then needs its id too.
+  for (let open = true; open;) {
+    const shared = new Set(names.filter((name, index) => names.indexOf(name) !== index));
+    open = false;
+    for (const [index, id] of ids.entries()) {
       const name = names[index]!;
-      const shared = names.indexOf(name) !== names.lastIndexOf(name);
-      return [id, shared && name !== id ? `${name} (${id})` : name];
-    }),
-  );
+      if (!shared.has(name) || name === id || name.endsWith(` (${id})`)) continue;
+      names[index] = `${name} (${id})`;
+      open = true;
+    }
+  }
+  return new Map(ids.map((id, index) => [id, names[index]!]));
 }

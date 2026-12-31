@@ -149,8 +149,10 @@ label > [data-slot="radio"] > [data-slot="radio-indicator"] {
   display: flex;
   align-items: center;
   gap: 9px;
+  min-width: 0;
   font-size: 14px;
   min-height: 32px;
+  overflow-wrap: anywhere;
 }
 /* Values stay readable while a request runs. */
 :is(.control, [data-slot="input"]):is(:disabled, [data-disabled], :has(input:disabled)) {

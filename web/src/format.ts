@@ -90,6 +90,14 @@ export function formats(locale: string, timeZone: string, minor = false, ownZone
       today !== undefined && day(ms) === today ? clearTime(ms) : clearDate(ms),
     fullStamp: clear({ day: "numeric", month: "short", year: "numeric" }),
     day,
+    /**
+     * The end of a period after its start. It has a date only where the time alone would mean the
+     * wrong day: 23 hours can also end at the same time of the next day, when the clocks change.
+     */
+    endTime: (start: number, end: number) =>
+      end - start >= 86_400_000 || (day(end) !== day(start) && time(end) >= time(start))
+        ? clearDate(end)
+        : time(end),
   };
 }
 /** Keep formatters in sync with language and home configuration changes. */
@@ -115,8 +123,7 @@ export function useFormat() {
     time: (ms: number) => f.value.time(ms),
     exactTime: (ms: number) => f.value.exactTime(ms),
     stamp: (ms: number) => f.value.stamp(ms, today.value),
-    /** The time with its date also for today, where a time alone could mean another day. */
-    datedStamp: (ms: number) => f.value.stamp(ms),
+    endTime: (start: number, end: number) => f.value.endTime(start, end),
     fullStamp: (ms: number) => f.value.fullStamp(ms),
     day: (ms: number) => f.value.day(ms),
   };

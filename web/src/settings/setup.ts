@@ -1,8 +1,8 @@
 /** Find out what a first plan needs, and lead through it in steps. */
 import type { Config } from "@/api";
-import { getAt, type Change } from "./draft";
+import { getAt, touches, type Change } from "./draft";
 import { idsAt, looseBatteries } from "./entries";
-import type { ReadinessState } from "./readiness";
+import { settingOf, type ReadinessState } from "./readiness";
 import { usesPlanes } from "./schema";
 import { hasGap, panels, sections, type Block, type SectionId } from "./sections";
 
@@ -16,37 +16,37 @@ const provider = (path: string): Block => ({ kind: "provider", path: [path] });
 export const steps: readonly {
   id: SetupStep;
   areas: readonly string[];
-  /** The page whose missing answers count for the step. */
-  page?: SectionId;
+  /** The pages whose missing answers count for the step. */
+  pages?: readonly SectionId[];
   blocks: readonly Block[];
 }[] = [
   { id: "found", areas: [], blocks: [] },
   {
     id: "location",
     areas: ["location", "weather"],
-    page: "location",
+    pages: ["location"],
     blocks: [settings("general"), provider("weather")],
   },
   {
     id: "solar",
     areas: ["pv"],
-    page: "solar",
+    pages: ["solar"],
     blocks: [panels, { kind: "planes", path: ["pvforecast", "planes"] }, provider("pvforecast")],
   },
   {
     id: "devices",
     areas: ["devices"],
-    page: "battery",
+    pages: ["battery", "inverter", "car"],
     // The plan needs an inverter for each battery.
     blocks: [entries("batteries"), entries("inverters")],
   },
   {
     id: "prices",
     areas: ["prices"],
-    page: "prices",
+    pages: ["prices"],
     blocks: [provider("elecprice"), provider("elecfee"), provider("feedintariff")],
   },
-  { id: "load", areas: ["load"], page: "consumption", blocks: [provider("load")] },
+  { id: "load", areas: ["load"], pages: ["consumption"], blocks: [provider("load")] },
   { id: "finish", areas: ["horizon"], blocks: [] },
 ];
 
@@ -57,8 +57,8 @@ const areaRoots: Readonly<Record<string, readonly string[]>> = {
   pv: ["pvforecast"],
   devices: ["devices"],
   prices: ["elecprice", "elecfee", "feedintariff"],
-  load: ["load"],
-  horizon: ["prediction", "optimization"],
+  load: ["load", "measurement"],
+  horizon: ["prediction", "optimization", "ems"],
 };
 /** Whether the server's answer still holds for these areas. An edit elsewhere does not matter. */
 export const holdsFor = (
@@ -83,11 +83,33 @@ export interface SetupGap {
     | "weather"
     | "pvforecast"
     | "planes"
+    | "devices"
     | "inverter"
     | "load"
+    | "meters"
     | "elecprice"
+    | "fees"
     | "horizon";
 }
+
+const isEmpty = (value: unknown): boolean =>
+  value == null || value === "" || (Array.isArray(value) && value.length === 0);
+
+/** Whether an inverter exists and each battery has exactly one. */
+const invertersFit = (config: unknown): boolean => {
+  const inverters = idsAt(config, ["devices", "inverters"]);
+  const batteries = idsAt(config, ["devices", "batteries"]);
+  const connected = inverters
+    .map((id) => getAt(config, ["devices", "inverters", id, "battery_id"]))
+    .filter((id) => id != null)
+    .map(String);
+  return (
+    inverters.length > 0 &&
+    looseBatteries(config).length === 0 &&
+    new Set(connected).size === connected.length &&
+    connected.every((id) => batteries.includes(id))
+  );
+};
 
 /** What keeps Wattwerk from planning, in the order of the set-up. */
 export function setupGaps(config: unknown): SetupGap[] {
@@ -111,18 +133,36 @@ export function setupGaps(config: unknown): SetupGap[] {
     !(Array.isArray(planes) && planes.length > 0)
   )
     gaps.push({ step: "solar", reason: "planes" });
-  if (!idsAt(config, ["devices", "inverters"]).length || looseBatteries(config).length)
-    gaps.push({ step: "devices", reason: "inverter" });
+  const plannable = ["batteries", "electric_vehicles", "home_appliances"];
+  if (plannable.every((group) => !idsAt(config, ["devices", group]).length))
+    gaps.push({ step: "devices", reason: "devices" });
+  if (!invertersFit(config)) gaps.push({ step: "devices", reason: "inverter" });
   if (!source("elecprice")) gaps.push({ step: "prices", reason: "elecprice" });
+  const fees = [
+    "consumption_amt_kwh",
+    "consumption_percent_amt",
+    "feedin_amt_kwh",
+    "feedin_percent_amt",
+  ];
+  if (
+    source("elecfee") === "ElecFeeFixed" &&
+    fees.every((fee) => isEmpty(getAt(config, ["elecfee", "elecfeefixed", fee, "windows"])))
+  )
+    gaps.push({ step: "prices", reason: "fees" });
   if (!source("load")) gaps.push({ step: "load", reason: "load" });
+  else if (
+    source("load") === "LoadAkkudoktorAdjusted" &&
+    isEmpty(getAt(config, ["measurement", "load_emr_keys"]))
+  )
+    gaps.push({ step: "load", reason: "meters" });
   if (horizonTooLong(config)) gaps.push({ step: "finish", reason: "horizon" });
   return gaps;
 }
 
 /** Whether the first-run set-up has to be shown: a forecast every run needs has no source. */
 export const needsSetup = (config: Config): boolean =>
-  setupGaps(config).some(
-    ({ reason }) => !["horizon", "weather", "location", "inverter"].includes(reason),
+  setupGaps(config).some(({ reason }) =>
+    ["pvforecast", "planes", "elecprice", "load"].includes(reason),
   );
 
 /**
@@ -140,13 +180,44 @@ export function openSteps(
   const gaps = setupGaps(draft);
   const server = typeof readiness === "object" ? readiness.areas : null;
   return steps
-    .filter(({ id, areas, page }) =>
+    .filter(({ id, areas, pages }) =>
       server && holdsFor(areas, pending)
         ? areas.some((area) => server[area]?.length)
         : gaps.some(({ step }) => step === id) ||
-          sections.some((section) => section.id === page && hasGap(section, draft)),
+          sections.some((section) => pages?.includes(section.id) && hasGap(section, draft)),
     )
     .map(({ id }) => id);
+}
+
+/** Solar forecasts with requirements that only the server checks. */
+const checkedByServer = [
+  "PVForecastAdaptiveAkkudoktor",
+  "PVForecastHomeAssistant",
+  "PVForecastPVNode",
+];
+
+/**
+ * Whether a step without a gap is known to be complete, so that it can have a tick. The rules of
+ * this page are fewer than those of the server. What the server missed before still counts until
+ * an edit reaches its setting.
+ */
+export function isConfirmed(
+  { id, areas, pages }: (typeof steps)[number],
+  draft: unknown,
+  readiness: ReadinessState,
+  pending: readonly Pick<Change, "path">[] = [],
+): boolean {
+  const server = typeof readiness === "object" ? readiness.areas : null;
+  if (server && holdsFor(areas, pending)) return true;
+  if (!pages) return false;
+  if (id === "solar" && checkedByServer.includes(String(getAt(draft, ["pvforecast", "provider"]))))
+    return false;
+  return !areas
+    .flatMap((area) => server?.[area] ?? [])
+    .some((sentence) => {
+      const path = settingOf(sentence, draft);
+      return path && !pending.some((change) => touches(change, path));
+    });
 }
 
 /** Whether Wattwerk plans by itself; `PREDICTION` only updates forecasts, `DISABLED` does nothing. */

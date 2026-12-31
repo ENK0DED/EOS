@@ -162,7 +162,7 @@ const report: Ohmrakel42Solution = {
   warnings: [
     {
       code: "battery_soc_missing",
-      message: "No usable fresh state of charge for bat1. It is planned as 35 %.",
+      message: "No usable fresh state of charge for bat1. It is planned as 0 %.",
       devices: ["bat1"],
     },
     {

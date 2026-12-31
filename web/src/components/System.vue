@@ -108,11 +108,12 @@ const { nameOf, areaOf, fullName } = useProviders();
 /** Every source with what the server last knew about it, those that are in use first. */
 const providers = computed(() => {
   const r = data.value?.providers;
-  if (!r) return [];
   // The server reports on every source in use, which helps if it cannot list them all.
   const seen = new Map(runtime.value?.providers?.map((source) => [source.id, source]));
   const used = [...seen.keys()];
-  const [all, enabled] = r._tag === "Success" ? r.success : [used, used];
+  // Until the list is here, only the failures are certain.
+  const known = r ? used : used.filter((id) => seen.get(id)?.failure);
+  const [all, enabled] = r?._tag === "Success" ? r.success : [known, known];
   // A failure stays visible, also of a source that is not in the list.
   const failed = [...seen.values()].flatMap(({ id, failure }) =>
     failure && !all.includes(id) ? [id] : [],
@@ -291,8 +292,8 @@ async function restart() {
     <section class="panel sources">
       <h2>{{ t("ui.providers") }}</h2>
       <p v-if="data?.providers._tag === 'Failure'" class="muted">{{ t("ui.unavailable") }}</p>
-      <template v-if="data">
-        <p v-if="data.providers._tag === 'Success' && !shown.length" class="muted">
+      <template v-if="data || shown.length">
+        <p v-if="data?.providers._tag === 'Success' && !shown.length" class="muted">
           {{ t("ui.noProviders") }}
         </p>
         <ul v-if="shown.length">

@@ -43,6 +43,10 @@ const text = computed(() => {
       }}<template v-if="named && names">: {{ names }}</template></strong
     >
     <p v-if="known">{{ text }}</p>
-    <TechnicalDetail v-if="notice.message" :text="notice.message" :open="!known" />
+    <TechnicalDetail
+      v-if="notice.message || !known"
+      :text="notice.message || notice.code"
+      :open="!known"
+    />
   </div>
 </template>

@@ -63,11 +63,20 @@ const beside = shallowRef(wide.value);
 watch([wide, selectedId], ([now, id], [, before]) => {
   beside.value = now || (id === before && beside.value);
 });
-const selected = computed(() =>
-  selectedId.value === null && beside.value
-    ? (groups.value[0]?.items[0] ?? null)
-    : (items.value.find((item) => item.id === selectedId.value) ?? null),
+/** It stays open when a refresh brings the devices in another order. */
+const opened = shallowRef<string>();
+watch(
+  items,
+  (list) => {
+    if (!list.some((item) => item.id === opened.value))
+      opened.value = groups.value[0]?.items[0]?.id;
+  },
+  { immediate: true },
 );
+const selected = computed(() => {
+  const id = selectedId.value ?? (beside.value ? opened.value : null);
+  return items.value.find((item) => item.id === id) ?? null;
+});
 const zones = computed(() => thermalZones(config.value));
 const hasHeat = computed(() => items.value.some((item) => item.kind === "heat"));
 

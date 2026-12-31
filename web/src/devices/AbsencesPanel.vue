@@ -249,6 +249,7 @@ async function revoke(item: Absence) {
   flex: 1 1 180px;
 }
 .zones {
+  min-width: 0;
   border: 0;
   padding: 0;
   margin: 0;

@@ -20,6 +20,7 @@ it("knows each sentence about the size of a run and fills its text", () => {
   for (const [key, sentence] of Object.entries(sentences)) {
     const note = workloadNote(sentence);
     expect(note?.key).toBe(key);
+    expect(note?.detail).toBe(key === "omitted" ? "Set its maximum power." : undefined);
     // Every place in the text has its value, in both languages.
     const given = ["name", ...Object.keys(note!.numbers)];
     for (const { run } of Object.values(devicesMessages))
@@ -37,4 +38,7 @@ it("knows each sentence about the size of a run and fills its text", () => {
     numbers: { count: 0 },
   });
   expect(workloadNote("Something new.")).toBeNull();
+  // Advice that this page does not know stays with its sentence.
+  const more = "Each live forecast needs 1500 slots. Only offline forecasts are available.";
+  expect(workloadNote(more)).toMatchObject({ key: "forecast", detail: more });
 });

@@ -21,7 +21,7 @@ import { segments } from "@/domain";
 import type { DeviceKind, Entry } from "@/domain/types";
 const { t, te } = useI18n();
 const { model, now, busy, plan, offline } = useHome();
-const { price, money, num, time, date, day, datedStamp } = useFormat();
+const { price, money, num, time, date, day, endTime } = useFormat();
 const open = shallowRef(false);
 const rows = computed(() =>
   model.value.devices
@@ -34,12 +34,12 @@ const rows = computed(() =>
       return { device, entry };
     }),
 );
-/** What the plan does and when. Within a day, the end needs no date. */
+/** What the plan does and when. */
 const planOf = (kind: DeviceKind, { mode, start, end }: Pick<Entry, "mode" | "start" | "end">) =>
   t("ui.modeSpan", {
     mode: modeLabel(kind, mode, t, te),
     start: time(start),
-    end: end - start < 86_400_000 ? time(end) : datedStamp(end),
+    end: endTime(start, end),
   });
 const today = computed(() => {
   const slots = model.value.slots.filter(

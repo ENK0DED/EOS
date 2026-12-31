@@ -27,7 +27,15 @@ import SettingsBlock from "./SettingsBlock.vue";
 import { ownerOf } from "./measurements";
 import SetupFound from "./SetupFound.vue";
 import SetupTodo from "./SetupTodo.vue";
-import { holdsFor, openSteps, plansAutomatically, setupGaps, steps, type SetupStep } from "./setup";
+import {
+  holdsFor,
+  isConfirmed,
+  openSteps,
+  plansAutomatically,
+  setupGaps,
+  steps,
+  type SetupStep,
+} from "./setup";
 
 const props = withDefaults(
   defineProps<{
@@ -81,10 +89,12 @@ const seen = shallowRef(new Set<SetupStep>());
  * A complete step has a tick. What is missing counts only once the step was left: on a new home,
  * open steps are normal.
  */
-const markOf = ({ id, page }: (typeof steps)[number]) => {
-  if (id === current.value.id) return null;
-  if (missing.value.has(id)) return seen.value.has(id) ? "missing" : null;
-  return page || seen.value.has(id) ? "done" : null;
+const markOf = (step: (typeof steps)[number]) => {
+  const left = seen.value.has(step.id);
+  if (step.id === current.value.id) return null;
+  if (missing.value.has(step.id)) return left ? "missing" : null;
+  const known = isConfirmed(step, draft.value, props.readiness, props.pending);
+  return known && (step.pages || left) ? "done" : null;
 };
 async function show(next: number) {
   seen.value = new Set([...seen.value, current.value.id]);

@@ -64,9 +64,15 @@ export const setupCopy: Copy = {
     location: ["The location of your home", "Der Standort deines Zuhauses"],
     planes: ["At least one side of the roof with panels", "Mindestens eine Dachseite mit Modulen"],
     inverter: [
-      "An inverter, connected to each battery",
-      "Ein Wechselrichter, der mit jedem Speicher verbunden ist",
+      "An inverter, and for each battery exactly one that is connected to it",
+      "Ein Wechselrichter, und für jeden Speicher genau einer, der mit ihm verbunden ist",
     ],
+    devices: [
+      "A battery, an electric car or a household appliance that Wattwerk can plan",
+      "Ein Speicher, ein E-Auto oder ein Haushaltsgerät, das Wattwerk planen kann",
+    ],
+    meters: ["The meters of your consumption", "Die Zähler für deinen Verbrauch"],
+    fees: ["At least one of the fixed fees", "Mindestens eine der festen Gebühren"],
     horizon: [
       "The forecasts end before the plan does. Look further ahead or plan a shorter time.",
       "Die Prognosen enden vor dem Plan. Schau weiter voraus oder plane einen kürzeren Zeitraum.",
