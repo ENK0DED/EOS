@@ -65,60 +65,62 @@
   --color-tariff: var(--tariff);
 }
 :root {
-  /* Color roles of Material, from the tones 40, 90 and so on of six hues. See AGENTS.md. */
-  --primary: #2061e6;
-  --on-primary: #ffffff;
-  --primary-container: #dbe1ff;
-  --on-primary-container: #003ea7;
-  --secondary: #535f77;
-  --on-secondary: #ffffff;
-  --secondary-container: #d7e2ff;
-  --on-secondary-container: #3b475e;
-  --tertiary: #6e4da1;
-  --on-tertiary: #ffffff;
-  --tertiary-container: #ecdcff;
-  --on-tertiary-container: #563587;
-  --error: #b62419;
-  --on-error: #ffffff;
-  --error-container: #ffdad5;
-  --on-error-container: #930302;
-  --success: #256a50;
-  --on-success: #ffffff;
-  --success-container: #acf1d1;
-  --on-success-container: #00513a;
-  --warning: #825500;
-  --on-warning: #ffffff;
-  --warning-container: #ffddb4;
-  --on-warning-container: #633f00;
-  --surface: #f9f9ff;
-  --surface-container-lowest: #ffffff;
-  --surface-container-low: #f2f7ff;
-  --surface-container: #edf1f9;
-  --surface-container-high: #eaeef6;
-  --surface-container-highest: #dee3eb;
-  --on-surface: #141c29;
-  --on-surface-variant: #3a485b;
-  --outline: #6a788d;
-  --outline-variant: #bac7df;
-  --inverse-surface: #28313f;
-  --inverse-on-surface: #ebf1ff;
-  --inverse-primary: #b4c5ff;
+  /* Color roles of Material. Each family has one hue: 262 for the primary blue, 260 for secondary
+     and the surfaces, 300 for tertiary, 165 for success, 73 for warning, 29 for error. The roles
+     are steps of lightness. See AGENTS.md. */
+  --primary: oklch(0.537 0.212 262);
+  --on-primary: oklch(1 0 0);
+  --primary-container: oklch(0.914 0.041 262);
+  --on-primary-container: oklch(0.406 0.178 262);
+  --secondary: oklch(0.485 0.042 260);
+  --on-secondary: oklch(1 0 0);
+  --secondary-container: oklch(0.913 0.041 260);
+  --on-secondary-container: oklch(0.397 0.042 260);
+  --tertiary: oklch(0.495 0.132 300);
+  --on-tertiary: oklch(1 0 0);
+  --tertiary-container: oklch(0.918 0.046 300);
+  --on-tertiary-container: oklch(0.411 0.132 300);
+  --error: oklch(0.505 0.183 29);
+  --on-error: oklch(1 0 0);
+  --error-container: oklch(0.918 0.042 29);
+  --on-error-container: oklch(0.418 0.17 29);
+  --success: oklch(0.473 0.081 165);
+  --on-success: oklch(1 0 0);
+  --success-container: oklch(0.904 0.082 165);
+  --on-success-container: oklch(0.386 0.08 165);
+  --warning: oklch(0.487 0.103 73);
+  --on-warning: oklch(1 0 0);
+  --warning-container: oklch(0.916 0.065 73);
+  --on-warning-container: oklch(0.4 0.085 73);
+  --surface: oklch(0.984 0.007 260);
+  --surface-container-lowest: oklch(1 0 0);
+  --surface-container-low: oklch(0.975 0.011 260);
+  --surface-container: oklch(0.957 0.012 260);
+  --surface-container-high: oklch(0.948 0.012 260);
+  --surface-container-highest: oklch(0.914 0.012 260);
+  --on-surface: oklch(0.225 0.028 260);
+  --on-surface-variant: oklch(0.397 0.037 260);
+  --outline: oklch(0.569 0.037 260);
+  --outline-variant: oklch(0.827 0.037 260);
+  --inverse-surface: oklch(0.311 0.028 260);
+  --inverse-on-surface: oklch(0.958 0.02 260);
+  --inverse-primary: oklch(0.831 0.084 262);
   --ring: var(--secondary);
   /* Colors of the energy flow and the charts. */
-  --sun: #f5ad21;
-  --sun-line: #b87700;
-  --usage: #3276f0;
-  --charge: #22b287;
-  --tariff: #9461df;
-  --heat: #da7548;
-  --feature: #17594b;
-  --on-feature: #fff;
-  --pulse: #fff;
-  --mode-charge: #12966f;
-  --mode-discharge: #c77700;
-  --mode-auto: #4787f4;
-  --mode-run: #7a35c8;
-  --mode-off: #c5d0de;
+  --sun: oklch(0.796 0.159 77);
+  --sun-line: oklch(0.623 0.133 72);
+  --usage: oklch(0.591 0.196 261);
+  --charge: oklch(0.681 0.132 167);
+  --tariff: oklch(0.606 0.186 300);
+  --heat: oklch(0.668 0.14 44);
+  --feature: oklch(0.419 0.069 176);
+  --on-feature: oklch(1 0 0);
+  --pulse: oklch(1 0 0);
+  --mode-charge: oklch(0.599 0.121 166);
+  --mode-discharge: oklch(0.642 0.144 65);
+  --mode-auto: oklch(0.636 0.176 260);
+  --mode-run: oklch(0.503 0.213 300);
+  --mode-off: oklch(0.853 0.023 254);
   /* The heights of what stands fixed at the bottom of the window. The save bar sets its own. */
   --nav-bar: 0px;
   --save-bar: 0px;
@@ -130,69 +132,69 @@
 }
 :root.dark {
   color-scheme: dark;
-  --primary: #b4c5ff;
-  --on-primary: #002a77;
-  --primary-container: #003ea7;
-  --on-primary-container: #dbe1ff;
-  --secondary: #bbc7e3;
-  --on-secondary: #253047;
-  --secondary-container: #3b475e;
-  --on-secondary-container: #d7e2ff;
-  --tertiary: #d6baff;
-  --on-tertiary: #3e1c6f;
-  --tertiary-container: #563587;
-  --on-tertiary-container: #ecdcff;
-  --error: #ffb4a8;
-  --on-error: #690001;
-  --error-container: #930302;
-  --on-error-container: #ffdad5;
-  --success: #90d5b5;
-  --on-success: #003827;
-  --success-container: #00513a;
-  --on-success-container: #acf1d1;
-  --warning: #ffb952;
-  --on-warning: #452b00;
-  --warning-container: #633f00;
-  --on-warning-container: #ffddb4;
-  --surface: #0b1420;
-  --surface-container-lowest: #060e1b;
-  --surface-container-low: #141c29;
-  --surface-container: #18202d;
-  --surface-container-high: #222a38;
-  --surface-container-highest: #2d3543;
-  --on-surface: #dae3f5;
-  --on-surface-variant: #bac7df;
-  --outline: #8492a7;
-  --outline-variant: #3a485b;
-  --inverse-surface: #dae3f5;
-  --inverse-on-surface: #28313f;
-  --inverse-primary: #0053da;
-  --sun: #ffbd62;
-  --sun-line: #ffbd62;
-  --usage: #72adff;
-  --charge: #51dec6;
-  --tariff: #bf9cf8;
-  --mode-charge: #1fa582;
-  --mode-discharge: #cf8a1c;
-  --mode-auto: #5f9cf7;
-  --mode-run: #9a5ce0;
-  --mode-off: #435673;
+  --primary: oklch(0.831 0.084 262);
+  --on-primary: oklch(0.318 0.139 262);
+  --primary-container: oklch(0.406 0.178 262);
+  --on-primary-container: oklch(0.914 0.041 262);
+  --secondary: oklch(0.829 0.041 260);
+  --on-secondary: oklch(0.31 0.044 260);
+  --secondary-container: oklch(0.397 0.042 260);
+  --on-secondary-container: oklch(0.913 0.041 260);
+  --tertiary: oklch(0.836 0.096 300);
+  --on-tertiary: oklch(0.326 0.134 300);
+  --tertiary-container: oklch(0.411 0.132 300);
+  --on-tertiary-container: oklch(0.918 0.046 300);
+  --error: oklch(0.838 0.089 29);
+  --on-error: oklch(0.327 0.134 29);
+  --error-container: oklch(0.418 0.17 29);
+  --on-error-container: oklch(0.918 0.042 29);
+  --success: oklch(0.818 0.083 165);
+  --on-success: oklch(0.302 0.063 165);
+  --success-container: oklch(0.386 0.08 165);
+  --on-success-container: oklch(0.904 0.082 165);
+  --warning: oklch(0.833 0.139 73);
+  --on-warning: oklch(0.313 0.067 73);
+  --warning-container: oklch(0.4 0.085 73);
+  --on-warning-container: oklch(0.916 0.065 73);
+  --surface: oklch(0.189 0.028 260);
+  --surface-container-lowest: oklch(0.163 0.031 260);
+  --surface-container-low: oklch(0.225 0.028 260);
+  --surface-container: oklch(0.242 0.028 260);
+  --surface-container-high: oklch(0.284 0.028 260);
+  --surface-container-highest: oklch(0.328 0.027 260);
+  --on-surface: oklch(0.914 0.026 260);
+  --on-surface-variant: oklch(0.827 0.037 260);
+  --outline: oklch(0.656 0.035 260);
+  --outline-variant: oklch(0.397 0.037 260);
+  --inverse-surface: oklch(0.914 0.026 260);
+  --inverse-on-surface: oklch(0.311 0.028 260);
+  --inverse-primary: oklch(0.495 0.217 262);
+  --sun: oklch(0.842 0.131 73);
+  --sun-line: oklch(0.842 0.131 73);
+  --usage: oklch(0.742 0.134 257);
+  --charge: oklch(0.819 0.125 180);
+  --tariff: oklch(0.759 0.133 301);
+  --mode-charge: oklch(0.645 0.121 170);
+  --mode-discharge: oklch(0.687 0.14 72);
+  --mode-auto: oklch(0.693 0.149 258);
+  --mode-run: oklch(0.606 0.195 303);
+  --mode-off: oklch(0.45 0.053 259);
 }
 /* The green device card needs lighter steps of the same hues. */
 .feature {
-  --primary: #d9ee95;
-  --on-primary: #14362f;
-  --secondary-container: #d9ee95;
-  --on-secondary-container: #204425;
+  --primary: oklch(0.914 0.047 false);
+  --on-primary: oklch(0.305 0.042 false);
+  --secondary-container: oklch(0.914 0.047 false);
+  --on-secondary-container: oklch(0.35 0.068 false);
   --ring: var(--on-feature);
   --on-surface: var(--on-feature);
-  --on-surface-variant: #d0e4db;
-  --layer: #ffffff1c;
-  --mode-charge: #7df0bf;
-  --mode-discharge: #ffb54a;
-  --mode-auto: #8ec4ff;
-  --mode-run: #bf87fb;
-  --mode-off: #ffffff31;
+  --on-surface-variant: oklch(0.901 0.024 false);
+  --layer: oklch(1 0 0 / 0.11);
+  --mode-charge: oklch(0.874 0.072 false);
+  --mode-discharge: oklch(0.825 0.106 false);
+  --mode-auto: oklch(0.805 0.101 false);
+  --mode-run: oklch(0.725 0.171 false);
+  --mode-off: oklch(1 0 0 / 0.19);
 }
 @layer base {
   * {
@@ -294,7 +296,7 @@ button {
   font-weight: 600;
 }
 .main-nav a:active {
-  background: color-mix(in srgb, var(--on-secondary-container) 16%, var(--secondary-container));
+  background: color-mix(in oklab, var(--on-secondary-container) 16%, var(--secondary-container));
 }
 .tools {
   margin-left: auto;
@@ -384,7 +386,7 @@ h2 {
   border-radius: 12px;
   --icon: var(--primary);
   color: var(--icon);
-  background: color-mix(in srgb, var(--icon) 11%, var(--surface));
+  background: color-mix(in oklab, var(--icon) 11%, var(--surface));
 }
 .device-icon svg {
   width: 22px;
@@ -492,11 +494,11 @@ h2 {
   transition-duration: 0.16s;
 }
 [data-slot="segmented-control-item"]:hover:not([data-checked], [data-disabled]) {
-  background: color-mix(in srgb, var(--primary) 8%, transparent);
+  background: color-mix(in oklab, var(--primary) 8%, transparent);
   color: var(--on-surface);
 }
 [data-slot="segmented-control-item"]:active:not([data-checked], [data-disabled]) {
-  background: color-mix(in srgb, var(--primary) 16%, transparent);
+  background: color-mix(in oklab, var(--primary) 16%, transparent);
 }
 @media (width < 1200px) {
   .header-inner {

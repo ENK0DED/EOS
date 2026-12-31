@@ -31,7 +31,7 @@ import { Toast, ToastRegion, ToastTitle } from "@ui-sdk/vue/toast";
   background: var(--inverse-surface);
   color: var(--inverse-on-surface);
   font-size: 0.875rem;
-  box-shadow: 0 8px 28px #0e1b3426;
+  box-shadow: 0 8px 28px oklch(0.225 0.052 262 / 0.15);
   translate: 0 var(--toast-swipe-y, 0px);
   transition:
     opacity 0.15s,

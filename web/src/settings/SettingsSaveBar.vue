@@ -95,7 +95,7 @@ onUnmounted(() => document.documentElement.style.removeProperty(room));
   z-index: 20;
   background: var(--surface);
   border-top: 1px solid var(--outline-variant);
-  box-shadow: 0 -6px 24px #0e1b3414;
+  box-shadow: 0 -6px 24px oklch(0.225 0.052 262 / 0.08);
   padding: 12px 0 max(12px, env(safe-area-inset-bottom));
 }
 .bar-inner {

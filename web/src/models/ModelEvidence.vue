@@ -170,7 +170,7 @@ progress {
   /* A dot marks the end, as the track itself is pale. */
   background:
     radial-gradient(circle at calc(100% - 3.5px) 50%, var(--primary) 2px, transparent 2.5px),
-    color-mix(in srgb, var(--primary) 20%, var(--surface));
+    color-mix(in oklab, var(--primary) 20%, var(--surface));
 }
 progress::-webkit-progress-bar {
   background: none;

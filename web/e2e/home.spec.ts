@@ -2284,7 +2284,7 @@ test("conflicting removals need a decision and discard restores the server entry
   await refreshSettings(page);
   const keep = page.getByRole("button", { name: "Keep Battery 2" });
   await expect(keep).toBeVisible();
-  await expect(page.locator("main").getByRole("alert")).toHaveCSS("color", "rgb(182, 36, 25)");
+  await expect(page.locator("main").getByRole("alert")).toHaveCSS("color", "oklch(0.505 0.183 29)");
   await refreshSettings(page);
   await expect(save).toBeDisabled();
   await keep.click();

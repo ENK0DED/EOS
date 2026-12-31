@@ -379,7 +379,7 @@ h3 {
   }
 }
 .modes :deep([role="radio"]:hover:not([data-checked])) {
-  background: color-mix(in srgb, var(--primary) 10%, transparent);
+  background: color-mix(in oklab, var(--primary) 10%, transparent);
 }
 .modes :deep([data-checked]) {
   background: var(--primary);

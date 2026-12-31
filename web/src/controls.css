@@ -199,10 +199,10 @@ details[open] > summary::before {
   rotate: 225deg;
 }
 summary:hover {
-  background: color-mix(in srgb, var(--primary) 8%, transparent);
+  background: color-mix(in oklab, var(--primary) 8%, transparent);
 }
 summary:active {
-  background: color-mix(in srgb, var(--primary) 16%, transparent);
+  background: color-mix(in oklab, var(--primary) 16%, transparent);
 }
 ::placeholder {
   color: var(--on-surface-variant);
@@ -231,7 +231,7 @@ summary:active {
   border-radius: 50%;
   background: var(--outline);
   scale: 0.8;
-  box-shadow: 0 1px 3px #0003;
+  box-shadow: 0 1px 3px oklch(0 0 0 / 0.2);
   transition: transform 0.15s;
 }
 [data-slot="switch-thumb"][data-checked] {
@@ -281,11 +281,11 @@ label > [data-slot="radio"] > [data-slot="radio-indicator"] {
 /* A light layer of the main color, 40px around the mark, for the mouse. */
 label:hover > :is([data-slot="checkbox"], [data-slot="radio"]):not(:disabled, [data-disabled]),
 [data-slot="switch"]:hover:not(:disabled, [data-disabled]) [data-slot="switch-thumb"] {
-  box-shadow: 0 0 0 10px color-mix(in srgb, var(--primary) 12%, transparent);
+  box-shadow: 0 0 0 10px color-mix(in oklab, var(--primary) 12%, transparent);
 }
 label:active > :is([data-slot="checkbox"], [data-slot="radio"]):not(:disabled, [data-disabled]),
 [data-slot="switch"]:active:not(:disabled, [data-disabled]) [data-slot="switch-thumb"] {
-  box-shadow: 0 0 0 10px color-mix(in srgb, var(--primary) 22%, transparent);
+  box-shadow: 0 0 0 10px color-mix(in oklab, var(--primary) 22%, transparent);
 }
 /* An answer with its explanation, the whole of which can be pressed. */
 .choice-card {
@@ -302,13 +302,13 @@ label:active > :is([data-slot="checkbox"], [data-slot="radio"]):not(:disabled, [
 }
 .choice-card:has([data-checked]) {
   border-color: var(--primary);
-  background: color-mix(in srgb, var(--primary) 6%, var(--surface));
+  background: color-mix(in oklab, var(--primary) 6%, var(--surface));
 }
 .choice-card:hover:not(:has(:disabled, [data-disabled])) {
-  background: color-mix(in srgb, var(--primary) 10%, var(--surface));
+  background: color-mix(in oklab, var(--primary) 10%, var(--surface));
 }
 .choice-card:active:not(:has(:disabled, [data-disabled])) {
-  background: color-mix(in srgb, var(--primary) 18%, var(--surface));
+  background: color-mix(in oklab, var(--primary) 18%, var(--surface));
 }
 .choice-card:has(:disabled, [data-disabled]) {
   cursor: not-allowed;

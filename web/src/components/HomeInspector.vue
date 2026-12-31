@@ -268,7 +268,7 @@ function restore(event: Event) {
 }
 .home-dusk {
   background: radial-gradient(
-    color-mix(in srgb, var(--on-surface) 70%, var(--primary)),
+    color-mix(in oklab, var(--on-surface) 70%, var(--primary)),
     var(--on-surface)
   );
 }

@@ -98,10 +98,10 @@ const choose = (next: string | null) => {
   cursor: pointer;
 }
 .dial :deep([role="radio"]:not([data-disabled]):hover) {
-  background: color-mix(in srgb, var(--on-secondary-container) 8%, var(--secondary-container));
+  background: color-mix(in oklab, var(--on-secondary-container) 8%, var(--secondary-container));
 }
 .dial :deep([role="radio"]:not([data-disabled]):active) {
-  background: color-mix(in srgb, var(--on-secondary-container) 16%, var(--secondary-container));
+  background: color-mix(in oklab, var(--on-secondary-container) 16%, var(--secondary-container));
 }
 .dial :deep([role="radio"][data-checked]:is(*, :hover, :active)) {
   background: var(--primary);

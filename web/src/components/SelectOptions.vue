@@ -64,7 +64,7 @@ defineProps<{
   overflow-y: auto;
   background: var(--surface-container);
   border-radius: 12px;
-  box-shadow: 0 8px 28px #0e1b3426;
+  box-shadow: 0 8px 28px oklch(0.225 0.052 262 / 0.15);
   padding: 4px;
   color: var(--on-surface);
 }
@@ -84,7 +84,7 @@ defineProps<{
   }
 }
 .option[data-highlighted] {
-  background: color-mix(in srgb, var(--on-surface) 10%, var(--surface-container));
+  background: color-mix(in oklab, var(--on-surface) 10%, var(--surface-container));
 }
 .check {
   margin-left: auto;

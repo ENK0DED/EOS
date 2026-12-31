@@ -115,7 +115,7 @@ const initial = computed(() =>
   overflow-y: auto;
   padding: 16px;
   border-radius: 12px;
-  box-shadow: 0 8px 28px #0e1b3426;
+  box-shadow: 0 8px 28px oklch(0.225 0.052 262 / 0.15);
   background: var(--surface-container);
   color: var(--on-surface);
   /* The name of the row around it is bold. */

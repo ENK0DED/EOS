@@ -227,10 +227,10 @@ function openRun(ids: string[] = []) {
   text-decoration: none;
 }
 .device-row:hover {
-  background: color-mix(in srgb, var(--primary) 6%, transparent);
+  background: color-mix(in oklab, var(--primary) 6%, transparent);
 }
 .device-row:active {
-  background: color-mix(in srgb, var(--primary) 12%, transparent);
+  background: color-mix(in oklab, var(--primary) 12%, transparent);
 }
 .device-row[aria-current="page"] {
   background: var(--surface);

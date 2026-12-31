@@ -63,7 +63,7 @@ const facts = computed(() => {
 }
 .source-card[data-chosen] {
   border-color: var(--primary);
-  background: color-mix(in srgb, var(--primary) 6%, var(--surface));
+  background: color-mix(in oklab, var(--primary) 6%, var(--surface));
 }
 /* The panel around it is frame enough on a phone. The chosen one keeps its mark. */
 @media (width < 600px) {

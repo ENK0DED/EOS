@@ -238,7 +238,7 @@ const source = computed(() => {
   position: absolute;
   inset: 0;
   background: radial-gradient(var(--outline-variant) 0.9px, transparent 1px) center/16px 16px;
-  mask-image: radial-gradient(ellipse, #000 30%, transparent 79%);
+  mask-image: radial-gradient(ellipse, oklch(0 0 0) 30%, transparent 79%);
   z-index: -1;
 }
 .scene > .home-art {
@@ -247,7 +247,7 @@ const source = computed(() => {
   height: 100%;
   inset-inline: 0;
   margin-inline: auto;
-  filter: drop-shadow(0 10px 10px #192e5517);
+  filter: drop-shadow(0 10px 10px oklch(0.306 0.076 262 / 0.09));
 }
 .paths {
   position: absolute;

@@ -118,7 +118,7 @@ const change = (next: string | string[] | null) =>
 }
 .pick[aria-selected="true"] {
   border-color: var(--primary);
-  background: color-mix(in srgb, var(--primary) 6%, var(--surface));
+  background: color-mix(in oklab, var(--primary) 6%, var(--surface));
 }
 .pick[data-disabled] {
   cursor: not-allowed;

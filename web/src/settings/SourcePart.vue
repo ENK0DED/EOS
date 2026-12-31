@@ -204,7 +204,7 @@ h4 {
 }
 .check:has([data-checked]) {
   border-color: var(--primary);
-  background: color-mix(in srgb, var(--primary) 6%, var(--surface));
+  background: color-mix(in oklab, var(--primary) 6%, var(--surface));
 }
 .text,
 .empty {

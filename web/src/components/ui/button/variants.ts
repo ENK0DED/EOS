@@ -9,11 +9,11 @@ export const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          "bg-primary text-on-primary hover:bg-[color-mix(in_srgb,var(--on-primary)_8%,var(--primary))] active:bg-[color-mix(in_srgb,var(--on-primary)_16%,var(--primary))] disabled:bg-on-surface/10 aria-disabled:bg-on-surface/10",
+          "bg-primary text-on-primary hover:bg-[color-mix(in_oklab,var(--on-primary)_8%,var(--primary))] active:bg-[color-mix(in_oklab,var(--on-primary)_16%,var(--primary))] disabled:bg-on-surface/10 aria-disabled:bg-on-surface/10",
         secondary:
-          "bg-secondary-container text-on-secondary-container hover:bg-[color-mix(in_srgb,var(--on-secondary-container)_8%,var(--secondary-container))] active:bg-[color-mix(in_srgb,var(--on-secondary-container)_16%,var(--secondary-container))] aria-expanded:bg-[color-mix(in_srgb,var(--on-secondary-container)_8%,var(--secondary-container))] disabled:bg-on-surface/10 aria-disabled:bg-on-surface/10",
+          "bg-secondary-container text-on-secondary-container hover:bg-[color-mix(in_oklab,var(--on-secondary-container)_8%,var(--secondary-container))] active:bg-[color-mix(in_oklab,var(--on-secondary-container)_16%,var(--secondary-container))] aria-expanded:bg-[color-mix(in_oklab,var(--on-secondary-container)_8%,var(--secondary-container))] disabled:bg-on-surface/10 aria-disabled:bg-on-surface/10",
         destructive:
-          "bg-error text-on-error hover:bg-[color-mix(in_srgb,var(--on-error)_8%,var(--error))] active:bg-[color-mix(in_srgb,var(--on-error)_16%,var(--error))] disabled:bg-on-surface/10 aria-disabled:bg-on-surface/10",
+          "bg-error text-on-error hover:bg-[color-mix(in_oklab,var(--on-error)_8%,var(--error))] active:bg-[color-mix(in_oklab,var(--on-error)_16%,var(--error))] disabled:bg-on-surface/10 aria-disabled:bg-on-surface/10",
         ghost:
           "text-on-surface-variant hover:bg-on-surface-variant/8 active:bg-on-surface-variant/16 aria-expanded:bg-on-surface-variant/8",
         text: "text-primary hover:bg-primary/8 active:bg-primary/16 aria-expanded:bg-primary/8",

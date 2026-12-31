@@ -49,10 +49,10 @@ const emit = defineEmits<{ choose: [values: readonly string[]] }>();
   font-weight: 500;
 }
 .toggle:hover:enabled {
-  background: color-mix(in srgb, var(--on-secondary-container) 8%, var(--secondary-container));
+  background: color-mix(in oklab, var(--on-secondary-container) 8%, var(--secondary-container));
 }
 .toggle:active:enabled {
-  background: color-mix(in srgb, var(--on-secondary-container) 16%, var(--secondary-container));
+  background: color-mix(in oklab, var(--on-secondary-container) 16%, var(--secondary-container));
 }
 .toggle[aria-pressed="true"],
 .toggle[aria-pressed="true"]:is(:hover, :active) {
