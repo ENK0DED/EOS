@@ -78,14 +78,13 @@ onMounted(() => {
       <NumberInputGroup class="control box">
         <NumberInputControl
           :id="field"
-          class="input"
           :aria-label="name"
           :aria-invalid="invalid || undefined"
           :aria-describedby="described"
           v-bind="positive ? { inputmode: whole ? 'numeric' : 'decimal' } : {}"
-          :placeholder="placeholder"
+          :placeholder="placeholder ?? ' '"
         />
-        <span v-if="unit" class="unit" aria-hidden="true">{{ unit }}</span>
+        <span v-if="unit" aria-hidden="true">{{ unit }}</span>
       </NumberInputGroup>
     </NumberInput>
   </div>
@@ -93,27 +92,5 @@ onMounted(() => {
 <style scoped>
 .box {
   max-width: 260px;
-  gap: 8px;
-}
-.input {
-  flex: 1;
-  width: 100%;
-  min-width: 0;
-  height: 38px;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  outline: none;
-}
-.unit {
-  flex: none;
-  color: var(--quiet);
-  font-size: 0.875rem;
-}
-@media (pointer: coarse) {
-  .box {
-    min-height: 44px;
-  }
 }
 </style>

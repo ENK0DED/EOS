@@ -69,7 +69,7 @@ const remove = (key: string) => {
 </template>
 <style scoped>
 .keys {
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--outline-variant);
 }
 li {
   display: grid;
@@ -78,7 +78,7 @@ li {
   gap: 8px;
   min-height: 48px;
   padding-block: 6px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--outline-variant);
   font-size: 1rem;
 }
 b {
@@ -87,7 +87,7 @@ b {
 }
 code {
   display: block;
-  color: var(--quiet);
+  color: var(--on-surface-variant);
   font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
   font-size: 0.75rem;
   overflow-wrap: anywhere;

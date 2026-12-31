@@ -18,7 +18,7 @@ const emit = defineEmits<{ change: [value: number | null] }>();
 </script>
 <template>
   <Field class="amount" :disabled="disabled" :invalid="problem ? true : undefined">
-    <FieldLabel class="hint">{{ label }}</FieldLabel>
+    <FieldLabel>{{ label }}</FieldLabel>
     <NumberBox
       :value="value"
       :unit="unit"

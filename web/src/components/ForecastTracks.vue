@@ -78,18 +78,18 @@ const tracks = computed(() =>
   position: relative;
   width: 100%;
   height: 17px;
-  background: var(--muted);
+  background: var(--surface-container);
   overflow: hidden;
   border-radius: 6px;
 }
 .track b {
   position: absolute;
   inset-block: 0;
-  border-right: 1px solid var(--card);
+  border-right: 1px solid var(--surface);
 }
 .track .cursor {
-  border-color: var(--foreground);
-  background: var(--card);
+  border-color: var(--on-surface);
+  background: var(--surface);
   width: 2px;
 }
 </style>

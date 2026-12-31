@@ -19,7 +19,13 @@ const { t } = useI18n();
     <Field v-if="enabled" :invalid="problem ? true : undefined">
       <FieldLabel class="sr-only">{{ t("devices.run.socFor", { name }) }}</FieldLabel>
       <div class="control unit">
-        <Input v-model="value" class="bare" inputmode="decimal" autocomplete="off" />
+        <Input
+          v-model="value"
+          class="bare"
+          inputmode="decimal"
+          autocomplete="off"
+          placeholder=" "
+        />
         <span aria-hidden="true">%</span>
       </div>
       <FieldDescription>{{
@@ -31,7 +37,6 @@ const { t } = useI18n();
 </template>
 <style scoped>
 .unit {
-  gap: 8px;
   max-width: 160px;
 }
 </style>

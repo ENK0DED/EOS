@@ -1,5 +1,7 @@
 <script setup lang="ts">
 /** Device pages and the planning form. */
+import { HugeiconsIcon } from "@hugeicons/vue";
+import { PlayIcon } from "@hugeicons/core-free-icons";
 import { computed, nextTick, onMounted, reactive, ref, shallowRef, useTemplateRef } from "vue";
 import { Button } from "@/components/ui/button";
 import AbsencesPanel from "@/devices/AbsencesPanel.vue";
@@ -200,8 +202,16 @@ const periods = ref([
     </Specimen>
     <Specimen component="PlanButton" title="ready, while the server plans" panel>
       <div class="flex gap-3">
-        <PlanButton>Plan now</PlanButton>
-        <HomeState :changes="planning"><PlanButton>Plan now</PlanButton></HomeState>
+        <PlanButton
+          ><HugeiconsIcon :icon="PlayIcon" :stroke-width="2" aria-hidden="true" />Plan
+          now</PlanButton
+        >
+        <HomeState :changes="planning"
+          ><PlanButton
+            ><HugeiconsIcon :icon="PlayIcon" :stroke-width="2" aria-hidden="true" />Plan
+            now</PlanButton
+          ></HomeState
+        >
       </div>
     </Specimen>
     <Specimen component="PlanNotice" title="known, new to this page" panel>
@@ -216,9 +226,17 @@ const periods = ref([
     </Specimen>
     <Specimen component="RunDialog" title="opens on click" panel>
       <div class="flex flex-wrap gap-3">
-        <Button variant="outline" @click="open = true">Plan now</Button>
-        <Button variant="outline" @click="slow = true">A run of 5 seconds</Button>
-        <Button variant="outline" @click="failing = true">A run that fails</Button>
+        <Button variant="secondary" @click="open = true"
+          ><HugeiconsIcon :icon="PlayIcon" :stroke-width="2" aria-hidden="true" />Plan now</Button
+        >
+        <Button variant="secondary" @click="slow = true"
+          ><HugeiconsIcon :icon="PlayIcon" :stroke-width="2" aria-hidden="true" />A run of 5
+          seconds</Button
+        >
+        <Button variant="secondary" @click="failing = true"
+          ><HugeiconsIcon :icon="PlayIcon" :stroke-width="2" aria-hidden="true" />A run that
+          fails</Button
+        >
       </div>
       <RunDialog v-model:open="open" :changed="['bat1']" />
       <HomeState :changes="slowRun"><RunDialog v-model:open="slow" /></HomeState>

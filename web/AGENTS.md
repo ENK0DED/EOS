@@ -5,13 +5,17 @@ Before using UI SDK, follow the ui-sdk skill shipped in node_modules/@ui-sdk/cor
 `bun run lint` enforces these rules with `@shadcn/lint`. Oxlint checks `.ts` files and all imports. ESLint checks `.vue` files, because Oxlint cannot read Vue templates yet. Both use `uirules.ts`. No linter reads `<style>` blocks and `.css` files, so follow the rules there yourself.
 
 - Place `Button`, `Badge`, `Dialog*` and `ChartContainer` with layout classes only. Use a variant or size for their look. Add one in `src/components/ui` when none fits. Do not restyle them from a parent, for example with `[data-slot="button"]` or a class in `<style scoped>`.
-- Use theme colors from `src/style.css`. Only the artwork for `Brand.vue` (`wattwerk.svg`) and `SolarHome.vue` (including `components/house/`) has its own colors. A green card sets the class `feature`, which holds its colors.
+- Use the color roles of `src/style.css`, which are those of Material. `#/gallery` shows them all. Text on an accent or container takes the role with `on-` before its name. Pages, cards and fields are `surface`, menus and pop-ups `surface-container`, dialogs `surface-container-high`. A role is for its meaning: `error`, `warning`, `success`, and `primary-container` for information. The charts and device modes have colors of their own. Only the artwork for `Brand.vue` (`wattwerk.svg`) and `SolarHome.vue` (including `components/house/`) has its own colors. A green card sets the class `feature`, which holds its colors.
 - Use one of six text sizes, 12, 14, 16, 20, 24 and 32px, also in `<style>` blocks. Write them in `rem` (14px is `0.875rem`), so that text follows the text size of the browser. Give boxes with text a `min-height`, not a `height`. 12px is for badges, axes and other short labels only. Weights are 400, 500 and 600, and 800 for the title of a page and the logo.
-- Use one of four corner sizes: 6px for badges and small marks, 8px for controls, 12px for boxes inside a panel and 20px for panels. Circles are the exception.
+- Use one of these corner sizes: 6px for small marks, 8px for rows and boxes inside a card, 12px for cards, fields and menus, 28px for dialogs. Buttons, badges, tabs and menu entries are pills, buttons with only an icon are circles.
+- A card is `.panel`: a line of `outline-variant` around it, 16px of padding and no shadow. Only what lies above the page has a shadow.
 - Change the layout only at a width of 600, 840 or 1200px (`sm:`, `md:`, `lg:`, `@media (width < 600px)`). `Flow.vue` has one more for narrow phones.
 - Gaps, margins and paddings are multiples of 4px.
-- Buttons, fields and links that stand alone are at least 44px high for fingers (`pointer: coarse`). For the mouse a button is 40px, or 32px with `size="sm"` inside a row.
-- A page has at most one filled button, for its main action. Use `outline` for the others, and `text` for an action that stands in a row or beside another button.
+- Buttons and links that stand alone are at least 44px high for fingers (`pointer: coarse`). For the mouse a button is 40px, or 32px with `size="sm"` inside a row, or with `size="wrap"` where its text can need two lines. A field is 56px high.
+- Every button has an icon before its text. A unit test checks it.
+- A `FieldLabel` directly before its control in a `Field` lies inside the control. While the field is empty it fills the line, so give a text field a `placeholder`, at least `" "`. In the settings the name of the row is the label.
+- The header is as high as the bar of Home Assistant beside it, 56px with its line, on wide windows.
+- A page has at most one filled button, for its main action. Use `secondary` for the others, and `text` for an action that stands in a row or beside another button, such as Cancel in a dialog. There are no outlined buttons.
 - Open the dialog for a new plan with `PlanButton`, which waits for a running plan.
 - Use `IconButton` for a button without words. It shows its name on hover and focus. Use `SearchInput` for a search.
 - Report a finished action with `toast()` from `src/components/ui/toast`, as the place it was started from may be out of view. Errors and lasting states stay in the page.
@@ -19,7 +23,7 @@ Before using UI SDK, follow the ui-sdk skill shipped in node_modules/@ui-sdk/cor
 - Give a field the ids of its help and its error with `aria-describedby`, but only while they are shown. In the settings `useSetting()` gives them as `described`.
 - While a page loads, show `.page-skeleton` or `.list-skeleton` with a hidden `role="status"`. They appear only after 0.2 s.
 - `System.vue` belongs to the settings and is linked from their menu. The main navigation has five entries, which fit the bar at the bottom edge of a phone.
-- Every disclosure is a `<details>` or a `Collapsible` with the arrow from `controls.css` or the settings rows. Do not style a `summary` on its own.
+- Every disclosure is a `<details>` or a `Collapsible` with the arrow from `controls.css` or the settings rows. Both look like a `text` button. Do not style a `summary` on its own.
 - Name devices, rooms and sources as the settings do: `model.devices`, `useRoomNames()` and `useProviders()`. An id appears only as a technical name. Show a sentence of the server with `PlanNotice`, `ReasonText` or `TechnicalDetail`, because it is English.
 - Join parts of a line with words, commas or separate lines, not with a middle dot.
 - Use inline styles only for positions and sizes that come from data. Pass other dynamic values as a custom property such as `--tone`.

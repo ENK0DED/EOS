@@ -42,23 +42,23 @@ const emit = defineEmits<{ choose: [values: readonly string[]] }>();
   min-width: 42px;
   min-height: 40px;
   padding-inline: 10px;
-  border: 1px solid var(--control-edge);
+  border: 1px solid var(--outline);
   border-radius: 8px;
-  background: var(--card);
-  color: var(--foreground);
+  background: var(--surface);
+  color: var(--on-surface);
   font-size: 0.875rem;
 }
 .toggle:hover:enabled {
-  background: color-mix(in srgb, var(--primary) 10%, var(--card));
+  background: color-mix(in srgb, var(--primary) 10%, var(--surface));
 }
 .toggle:active:enabled {
-  background: color-mix(in srgb, var(--primary) 18%, var(--card));
+  background: color-mix(in srgb, var(--primary) 18%, var(--surface));
 }
 .toggle[aria-pressed="true"],
 .toggle[aria-pressed="true"]:is(:hover, :active) {
   border-color: var(--primary);
   background: var(--primary);
-  color: var(--primary-foreground);
+  color: var(--on-primary);
 }
 .toggle:disabled {
   opacity: 0.6;

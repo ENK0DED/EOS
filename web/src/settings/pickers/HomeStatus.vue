@@ -1,5 +1,7 @@
 <script setup lang="ts">
 /** Why there is no list of entities, and what to do about it. */
+import { HugeiconsIcon } from "@hugeicons/vue";
+import { RefreshCwIcon } from "@hugeicons/core-free-icons";
 import { useI18n } from "vue-i18n";
 import { Button } from "@/components/ui/button";
 import { useHomeAssistant } from "../home";
@@ -21,11 +23,13 @@ const { state, load } = useHomeAssistant();
     >
     <Button
       v-else-if="state === 'failed'"
-      variant="outline"
+      variant="secondary"
       size="sm"
       class="justify-self-start"
       @click="load"
-      >{{ t("settings.picker.source.retry") }}</Button
+      ><HugeiconsIcon :icon="RefreshCwIcon" :stroke-width="2" aria-hidden="true" />{{
+        t("settings.picker.source.retry")
+      }}</Button
     >
   </div>
 </template>

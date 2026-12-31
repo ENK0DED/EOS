@@ -1,5 +1,7 @@
 <script setup lang="ts">
 /** Why an entity does not supply the value as it is, and what helps. */
+import { HugeiconsIcon } from "@hugeicons/vue";
+import { RefreshCwIcon } from "@hugeicons/core-free-icons";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import type { HomeAssistantEntity } from "@/api";
@@ -40,12 +42,14 @@ const wanted = computed(() => {
     </p>
     <template v-if="doubt === 'unconverted' && renewable">
       <Button
-        variant="outline"
+        variant="secondary"
         size="sm"
         class="justify-self-start"
         :disabled="disabled"
         @click="emit('again')"
-        >{{ t("settings.picker.doubt.again") }}</Button
+        ><HugeiconsIcon :icon="RefreshCwIcon" :stroke-width="2" aria-hidden="true" />{{
+          t("settings.picker.doubt.again")
+        }}</Button
       >
       <p class="hint">{{ t("settings.picker.doubt.againHint") }}</p>
     </template>
@@ -55,7 +59,7 @@ const wanted = computed(() => {
 .template {
   padding: 8px 10px;
   border-radius: 8px;
-  background: var(--muted);
+  background: var(--surface-container);
   font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
   font-size: 0.875rem;
   overflow-wrap: anywhere;

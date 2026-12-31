@@ -105,7 +105,12 @@ function openRun(ids: string[] = []) {
         <h1 class="page-title">{{ t("devices.title") }}</h1>
         <p class="muted">{{ t("devices.intro") }}</p>
       </div>
-      <PlanButton v-if="items.length" variant="outline" :disabled="busy !== null" @plan="openRun()">
+      <PlanButton
+        v-if="items.length"
+        variant="secondary"
+        :disabled="busy !== null"
+        @plan="openRun()"
+      >
         <HugeiconsIcon
           :icon="PlayIcon"
           :stroke-width="2"
@@ -210,7 +215,7 @@ function openRun(ids: string[] = []) {
 .list h2 {
   font-size: 0.875rem;
   font-weight: 600;
-  color: var(--quiet);
+  color: var(--on-surface-variant);
   margin: 0 0 4px 14px;
 }
 .device-row {
@@ -228,8 +233,8 @@ function openRun(ids: string[] = []) {
   background: color-mix(in srgb, var(--primary) 12%, transparent);
 }
 .device-row[aria-current="page"] {
-  background: var(--card);
-  border-color: var(--border);
+  background: var(--surface);
+  border-color: var(--outline-variant);
 }
 .main {
   display: grid;

@@ -59,7 +59,7 @@ const settingsLabel = computed(() =>
           }}</Badge>
         </div>
       </div>
-      <Button v-if="model.state === 'disabled'" as-child variant="outline">
+      <Button v-if="model.state === 'disabled'" as-child variant="secondary">
         <RouterLink :to="'/settings/' + detail.section" :aria-label="settingsLabel">
           <HugeiconsIcon :icon="Settings01Icon" :stroke-width="2" aria-hidden="true" />
           {{ t("ui.settings") }}
@@ -90,12 +90,12 @@ const settingsLabel = computed(() =>
   flex: 1;
 }
 .adaptive-pv {
-  --icon: var(--good);
+  --icon: var(--success);
 }
 .residual-load {
   --icon: var(--tariff);
 }
 .thermal {
-  --icon: var(--danger);
+  --icon: var(--error);
 }
 </style>

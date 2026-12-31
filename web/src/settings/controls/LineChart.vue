@@ -85,7 +85,7 @@ const paths = computed(() =>
   gap: 4px 8px;
   max-width: 480px;
   margin: 0;
-  color: var(--quiet);
+  color: var(--on-surface-variant);
   font-size: 0.875rem;
 }
 .scale {
@@ -97,7 +97,7 @@ const paths = computed(() =>
 .grid-line,
 .line {
   fill: none;
-  stroke: var(--border);
+  stroke: var(--outline-variant);
 }
 .line {
   stroke: var(--primary);
@@ -111,7 +111,7 @@ const paths = computed(() =>
 }
 .dot {
   fill: var(--primary);
-  stroke: var(--card);
+  stroke: var(--surface);
   stroke-width: 2;
 }
 .ticks {

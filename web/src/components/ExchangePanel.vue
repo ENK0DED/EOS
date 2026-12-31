@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { HugeiconsIcon } from "@hugeicons/vue";
+import { Download04Icon, Upload04Icon } from "@hugeicons/core-free-icons";
 import { computed, ref, shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { Select } from "@ui-sdk/vue/select";
@@ -170,9 +172,11 @@ async function download() {
           ><FieldLabel>{{ t("ui.transferEnd") }}</FieldLabel
           ><Input class="control" v-model="end" type="datetime-local" required
         /></Field>
-        <Button type="submit" variant="outline" class="justify-self-start">{{
-          t("ui.transferDownload")
-        }}</Button>
+        <Button type="submit" variant="secondary" class="justify-self-start"
+          ><HugeiconsIcon :icon="Download04Icon" :stroke-width="2" aria-hidden="true" />{{
+            t("ui.transferDownload")
+          }}</Button
+        >
         <label
           ><span class="font-semibold">{{ t("ui.transferFile") }}</span>
           <span class="hint"
@@ -183,7 +187,10 @@ async function download() {
         <template v-if="ready.length">
           <p>{{ t("ui.fromTo", { low: at(ready[0]?.[0]), high: at(ready.at(-1)?.at(-1)) }) }}</p>
           <Button class="justify-self-start" @click="upload"
-            >{{ t("ui.transferUpload") }} ({{ ready.length }})</Button
+            ><HugeiconsIcon :icon="Upload04Icon" :stroke-width="2" aria-hidden="true" />{{
+              t("ui.transferUpload")
+            }}
+            ({{ ready.length }})</Button
           >
         </template>
       </fieldset>
@@ -215,9 +222,9 @@ input[type="file"] {
 }
 input[type="file"]::file-selector-button {
   cursor: inherit;
-  background: var(--muted);
-  color: var(--foreground);
-  border: 1px solid var(--control-edge);
+  background: var(--surface-container);
+  color: var(--on-surface);
+  border: 1px solid var(--outline);
   border-radius: 8px;
   padding: 6px 12px;
   margin-inline-end: 8px;

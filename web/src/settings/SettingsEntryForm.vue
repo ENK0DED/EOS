@@ -36,9 +36,10 @@ function addEntry() {
 <template>
   <form class="add" @submit.prevent="addEntry">
     <Field class="field grow" :disabled="disabled" :invalid="keyProblem ? true : undefined">
-      <FieldLabel class="label">{{ label ?? t("settings.entry.id") }}</FieldLabel>
+      <FieldLabel>{{ label ?? t("settings.entry.id") }}</FieldLabel>
       <Input
         class="control"
+        placeholder=" "
         :value="newKey"
         autocomplete="off"
         spellcheck="false"
@@ -49,8 +50,8 @@ function addEntry() {
     <!-- At the height of the input, also when an error appears below it. -->
     <Button
       type="submit"
-      variant="outline"
-      class="mt-7.5"
+      variant="secondary"
+      class="mt-2"
       :disabled="disabled || !newKey.trim() || !!keyProblem"
       ><HugeiconsIcon :icon="Add01Icon" :stroke-width="2" aria-hidden="true" />{{
         t("settings.entry.add")
@@ -66,6 +67,6 @@ function addEntry() {
   flex-wrap: wrap;
 }
 .add .grow {
-  flex: 1 1 120px;
+  flex: 1 1 200px;
 }
 </style>

@@ -77,7 +77,7 @@ const nameOf = (index: number) => {
   </div>
   <Button
     v-if="!full"
-    variant="outline"
+    variant="secondary"
     size="sm"
     class="justify-self-start"
     :disabled="disabled"
@@ -93,7 +93,7 @@ const nameOf = (index: number) => {
   gap: 10px;
   min-width: 0;
   padding: 14px 16px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--outline-variant);
   border-radius: 12px;
 }
 .entry-head {

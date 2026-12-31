@@ -3,7 +3,7 @@
 import { computed, nextTick, onScopeDispose, shallowRef, useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
 import { HugeiconsIcon } from "@hugeicons/vue";
-import { Home01Icon, Search01Icon } from "@hugeicons/core-free-icons";
+import { Home01Icon, Search01Icon, Tick02Icon } from "@hugeicons/core-free-icons";
 import { Field, FieldDescription, FieldLabel } from "@ui-sdk/vue/field";
 import { Input } from "@ui-sdk/vue/input";
 import { api, isApiError, isNotFound } from "@/api";
@@ -93,11 +93,11 @@ const position = (place: Place) =>
 <template>
   <section class="grid min-w-0 gap-3" :aria-label="t('settings.place.title')">
     <form @submit.prevent="canSearch && search()">
-      <Field class="grid min-w-0 gap-1.5" :disabled="disabled">
-        <FieldLabel class="text-sm font-semibold">{{ t("settings.place.label") }}</FieldLabel>
-        <div class="flex flex-wrap items-center gap-2">
+      <div class="flex flex-wrap items-start gap-2">
+        <Field class="grow basis-64" :disabled="disabled">
+          <FieldLabel>{{ t("settings.place.label") }}</FieldLabel>
           <Input
-            class="control min-w-0 grow basis-64"
+            class="control"
             :value="text"
             type="search"
             autocomplete="off"
@@ -105,19 +105,23 @@ const position = (place: Place) =>
             :placeholder="t('settings.place.example')"
             @value-change="(next: string) => (text = next)"
           />
-          <Button type="submit" variant="outline" :disabled="!canSearch || pending === 'home'">
-            <HugeiconsIcon :icon="Search01Icon" :stroke-width="2" aria-hidden="true" />{{
-              t(pending === "search" ? "settings.place.searching" : "settings.place.search")
-            }}
-          </Button>
-        </div>
-        <FieldDescription>{{ t("settings.place.hint") }}</FieldDescription>
-      </Field>
+          <FieldDescription>{{ t("settings.place.hint") }}</FieldDescription></Field
+        ><Button
+          type="submit"
+          class="mt-2"
+          variant="secondary"
+          :disabled="!canSearch || pending === 'home'"
+        >
+          <HugeiconsIcon :icon="Search01Icon" :stroke-width="2" aria-hidden="true" />{{
+            t(pending === "search" ? "settings.place.searching" : "settings.place.search")
+          }}
+        </Button>
+      </div>
     </form>
     <Button
       v-if="homeAssistant && supported"
       class="justify-self-start"
-      variant="outline"
+      variant="secondary"
       :disabled="disabled || pending === 'search'"
       @click="askHome"
     >
@@ -144,12 +148,14 @@ const position = (place: Place) =>
           }}<span class="hint block font-normal tabular-nums">{{ position(place) }}</span></span
         >
         <Button
-          variant="outline"
+          variant="secondary"
           size="sm"
           :disabled="disabled"
           :aria-label="t('settings.place.useNamed', { name: place.name })"
           @click="use(place)"
-          >{{ t("settings.place.use") }}</Button
+          ><HugeiconsIcon :icon="Tick02Icon" :stroke-width="2" aria-hidden="true" />{{
+            t("settings.place.use")
+          }}</Button
         >
       </li>
     </ul>

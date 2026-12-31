@@ -2,7 +2,14 @@
 import { computed, onMounted, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 import { HugeiconsIcon } from "@hugeicons/vue";
-import { Airplane01Icon } from "@hugeicons/core-free-icons";
+import {
+  Add01Icon,
+  Airplane01Icon,
+  Clock01Icon,
+  Delete02Icon,
+  Home01Icon,
+  Tick02Icon,
+} from "@hugeicons/core-free-icons";
 import CheckBox from "@/components/CheckBox.vue";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@ui-sdk/vue/field";
 import { Input } from "@ui-sdk/vue/input";
@@ -137,7 +144,7 @@ async function revoke(item: Absence) {
         <Badge v-if="item.id === active" variant="secondary">{{
           t("devices.absences.active")
         }}</Badge>
-        <Badge v-else-if="item.id === next" variant="outline">{{
+        <Badge v-else-if="item.id === next" variant="neutral">{{
           t("devices.absences.next")
         }}</Badge>
         <Button
@@ -147,7 +154,9 @@ async function revoke(item: Absence) {
           :disabled="busy !== null"
           :aria-label="t('devices.absences.revokeLabel', { time: stamp(item.start) })"
           @click="revoke(item)"
-          >{{ t("devices.absences.revoke") }}</Button
+          ><HugeiconsIcon :icon="Delete02Icon" :stroke-width="2" aria-hidden="true" />{{
+            t("devices.absences.revoke")
+          }}</Button
         >
       </li>
     </ul>
@@ -157,7 +166,9 @@ async function revoke(item: Absence) {
       class="mb-4.5"
       :disabled="busy !== null"
       @click="backHome"
-      >{{ t("devices.absences.back") }}</Button
+      ><HugeiconsIcon :icon="Home01Icon" :stroke-width="2" aria-hidden="true" />{{
+        t("devices.absences.back")
+      }}</Button
     >
     <form class="form" novalidate @submit.prevent="add">
       <div class="fields">
@@ -179,7 +190,7 @@ async function revoke(item: Absence) {
         </Field>
         <Field>
           <FieldLabel>{{ t("devices.absences.label") }}</FieldLabel>
-          <Input v-model="label" name="label" maxlength="80" autocomplete="off" />
+          <Input v-model="label" name="label" maxlength="80" autocomplete="off" placeholder=" " />
           <FieldDescription
             >{{ t("devices.absences.labelHint") }}
             {{ t("ui.tally", { n: label.length, limit: 80 }) }}</FieldDescription
@@ -201,7 +212,8 @@ async function revoke(item: Absence) {
         <p role="alert" class="problem">
           {{ t("devices.absences.removed", { zones: unavailable.map(nameOf).join(", ") }) }}
         </p>
-        <Button variant="secondary" @click="confirmZones">
+        <Button variant="secondary" @click="confirmZones"
+          ><HugeiconsIcon :icon="Tick02Icon" :stroke-width="2" aria-hidden="true" />
           {{
             t(
               chosen.length === unavailable.length
@@ -215,14 +227,17 @@ async function revoke(item: Absence) {
         <p role="alert" class="problem">
           {{ t("devices.absences.zoneChanged", { zone: timeZoneOfDraft }) }}
         </p>
-        <Button variant="secondary" @click="timeZoneOfDraft = timezone">
+        <Button variant="secondary" @click="timeZoneOfDraft = timezone"
+          ><HugeiconsIcon :icon="Clock01Icon" :stroke-width="2" aria-hidden="true" />
           {{ t("devices.absences.useTimes", { zone: timezone }) }}
         </Button>
       </div>
       <div class="actions">
-        <Button type="submit" variant="outline" :disabled="busy !== null || needsReview">{{
-          t("devices.absences.add")
-        }}</Button>
+        <Button type="submit" variant="secondary" :disabled="busy !== null || needsReview"
+          ><HugeiconsIcon :icon="Add01Icon" :stroke-width="2" aria-hidden="true" />{{
+            t("devices.absences.add")
+          }}</Button
+        >
         <p class="status" role="status">{{ status }}</p>
       </div>
     </form>
@@ -240,12 +255,12 @@ async function revoke(item: Absence) {
   flex-wrap: wrap;
   gap: 8px 12px;
   padding: 10px 0;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--outline-variant);
   font-size: 0.875rem;
 }
 .absences li > svg {
   width: 20px;
-  color: var(--quiet);
+  color: var(--on-surface-variant);
 }
 .when {
   flex: 1 1 180px;

@@ -74,14 +74,14 @@ function change({ raw_mae_w: raw, adaptive_mae_w: model }: History[number]) {
 
 <style scoped>
 .lower {
-  color: var(--good);
+  color: var(--success);
 }
 .higher {
-  color: var(--danger);
+  color: var(--error);
 }
 @media (width < 600px) {
   tbody tr {
-    border-top: 1px solid var(--border);
+    border-top: 1px solid var(--outline-variant);
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     column-gap: 8px;
@@ -94,7 +94,7 @@ function change({ raw_mae_w: raw, adaptive_mae_w: model }: History[number]) {
   }
   td span {
     display: block;
-    color: var(--quiet);
+    color: var(--on-surface-variant);
   }
   td:last-child {
     grid-area: 1 / 2;

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useI18n } from "vue-i18n";
 import { HugeiconsIcon } from "@hugeicons/vue";
-import { RefreshCwIcon, RotateLeft01Icon } from "@hugeicons/core-free-icons";
+import { RefreshCwIcon, RotateCcwIcon } from "@hugeicons/core-free-icons";
 import type { Model, ModelAction } from "@/api";
 import ConfirmDialog from "@/components/ConfirmDialog.vue";
 
@@ -34,11 +34,12 @@ const { t } = useI18n();
           )
         "
         :confirm-label="t('models.' + action + '.label')"
+        :icon="action === 'reset' ? RotateCcwIcon : RefreshCwIcon"
         @confirm="$emit('confirm', action)"
       >
         <template #trigger>
           <HugeiconsIcon
-            :icon="action === 'reset' ? RotateLeft01Icon : RefreshCwIcon"
+            :icon="action === 'reset' ? RotateCcwIcon : RefreshCwIcon"
             :stroke-width="2"
             aria-hidden="true"
           />

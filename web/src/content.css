@@ -3,26 +3,26 @@
 /* Intros, notes and empty states. */
 .muted {
   max-width: 65ch;
-  color: var(--quiet);
+  color: var(--on-surface-variant);
   font-size: 0.875rem;
 }
 /* Beside or below a control, a value or a chart. */
 .hint,
 [data-slot="field-description"] {
   max-width: 65ch;
-  color: var(--quiet);
+  color: var(--on-surface-variant);
   font-size: 0.875rem;
   line-height: 1.45;
   overflow-wrap: anywhere;
 }
 .problem,
 [data-slot="field-error"] {
-  color: var(--danger);
+  color: var(--error);
   font-size: 0.875rem;
   font-weight: 600;
 }
 .status {
-  color: var(--good);
+  color: var(--success);
   font-size: 0.875rem;
   font-weight: 600;
 }
@@ -50,9 +50,9 @@
   align-items: center;
   gap: 14px;
   flex-wrap: wrap;
-  border: 1px solid var(--border);
+  border: 1px solid var(--outline-variant);
   border-radius: 12px;
-  background: var(--card);
+  background: var(--surface);
   padding: 16px;
   margin-bottom: 20px;
   font-size: 0.875rem;
@@ -78,7 +78,7 @@
   border-inline-start: 3px solid var(--sun);
 }
 .notice.warning > svg {
-  color: var(--foreground);
+  color: var(--on-surface);
 }
 /* A message inside a panel or dialog. */
 .callout {
@@ -89,7 +89,7 @@
 
 /* Names and values: stacked, as .rows with the value on the right, or as large .figures. */
 .facts dt {
-  color: var(--quiet);
+  color: var(--on-surface-variant);
   font-size: 0.875rem;
 }
 .facts dd {
@@ -102,7 +102,7 @@
   justify-content: space-between;
   gap: 12px;
   padding-block: 8px;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--outline-variant);
 }
 .facts.rows dd {
   font-size: 0.875rem;
@@ -123,17 +123,17 @@
   text-align: start;
 }
 .data-table thead th {
-  color: var(--quiet);
+  color: var(--on-surface-variant);
   font-weight: 600;
 }
 .data-table tbody th {
   font-weight: 400;
 }
 .data-table tbody :is(th, td) {
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--outline-variant);
 }
 .data-table [aria-current] > * {
-  background: var(--muted);
+  background: var(--surface-container);
   font-weight: 600;
 }
 .data-table .num {
@@ -142,7 +142,7 @@
 .data-table caption:not(.sr-only) {
   caption-side: bottom;
   padding: 8px 8px 0;
-  color: var(--quiet);
+  color: var(--on-surface-variant);
   text-align: start;
 }
 

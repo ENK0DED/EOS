@@ -1,5 +1,12 @@
 <script setup lang="ts">
 /** The button that opens the other sources, the one that fits best first. */
+import { HugeiconsIcon } from "@hugeicons/vue";
+import {
+  Cancel01Icon,
+  CloudServerIcon,
+  Tick02Icon,
+  UnfoldMoreIcon,
+} from "@hugeicons/core-free-icons";
 import { computed, shallowRef, useId } from "vue";
 import { useI18n } from "vue-i18n";
 import { Button } from "@/components/ui/button";
@@ -50,12 +57,16 @@ function pick(id: string | null) {
     </p>
     <div>
       <Button
-        :variant="quiet ? 'ghost' : 'outline'"
+        :variant="quiet ? 'ghost' : 'secondary'"
         :disabled="disabled"
         :aria-expanded="choosing"
         :aria-controls="cardsId"
         @click="choosing = !choosing"
-        >{{
+        ><HugeiconsIcon
+          :icon="choosing ? Cancel01Icon : CloudServerIcon"
+          :stroke-width="2"
+          aria-hidden="true"
+        />{{
           t(`settings.source.${choosing ? "close" : quiet ? "all" : stored ? "change" : "choose"}`)
         }}</Button
       >
@@ -70,24 +81,26 @@ function pick(id: string | null) {
           ><template #default="{ title }"
             ><Button
               class="justify-self-start"
-              :variant="source.recommended ? 'default' : 'outline'"
+              :variant="source.recommended ? 'default' : 'secondary'"
               :disabled="disabled"
               :aria-label="t('settings.source.useNamed', { name: title })"
               @click="pick(source.id)"
-              >{{ t("settings.source.use") }}</Button
+              ><HugeiconsIcon :icon="Tick02Icon" :stroke-width="2" aria-hidden="true" />{{
+                t("settings.source.use")
+              }}</Button
             ></template
           ></SourceCard
         >
         <div class="after">
-          <Button v-if="further.length && !more" variant="text" @click="more = true">{{
-            t("settings.source.more", { n: further.length })
-          }}</Button>
-          <Button
-            v-if="optional && stored"
-            variant="text"
-            :disabled="disabled"
-            @click="pick(null)"
-            >{{ t("settings.source.useNone") }}</Button
+          <Button v-if="further.length && !more" variant="text" @click="more = true"
+            ><HugeiconsIcon :icon="UnfoldMoreIcon" :stroke-width="2" aria-hidden="true" />{{
+              t("settings.source.more", { n: further.length })
+            }}</Button
+          >
+          <Button v-if="optional && stored" variant="text" :disabled="disabled" @click="pick(null)"
+            ><HugeiconsIcon :icon="Cancel01Icon" :stroke-width="2" aria-hidden="true" />{{
+              t("settings.source.useNone")
+            }}</Button
           >
         </div>
       </template>

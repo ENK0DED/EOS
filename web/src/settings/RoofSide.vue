@@ -98,7 +98,7 @@ watch(
       <SettingRows :rows="rows" />
       <div class="actions">
         <Button
-          variant="outline"
+          variant="secondary"
           size="sm"
           :disabled="disabled"
           :aria-label="t('settings.source.roof.copyNamed', { name })"
@@ -124,7 +124,7 @@ watch(
 <style scoped>
 .side {
   min-width: 0;
-  border: 1px solid var(--border);
+  border: 1px solid var(--outline-variant);
   border-radius: 12px;
 }
 .head {
@@ -162,7 +162,7 @@ h4 {
 .chevron {
   width: 18px;
   height: 18px;
-  color: var(--quiet);
+  color: var(--on-surface-variant);
 }
 .toggle[aria-expanded="true"] .chevron {
   rotate: 180deg;

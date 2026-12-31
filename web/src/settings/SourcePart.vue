@@ -1,5 +1,7 @@
 <script setup lang="ts">
 /** The choice of a source, for example of a forecast, with the settings the chosen one reads. */
+import { HugeiconsIcon } from "@hugeicons/vue";
+import { Delete02Icon } from "@hugeicons/core-free-icons";
 import { computed, nextTick, useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
 import { Button } from "@/components/ui/button";
@@ -106,11 +108,14 @@ const common = computed(() =>
       <div v-if="twice" class="callout twice" role="alert">
         <p>{{ t("settings.source.fees.twice", { name: labelOf(["elecfee"]) }) }}</p>
         <Button
-          variant="outline"
-          size="sm"
+          variant="secondary"
+          size="wrap"
+          class="max-w-full"
           :disabled="disabled"
           @click="apply(withoutDoubleFees(draft))"
-          >{{ t("settings.source.fees.remove") }}</Button
+          ><HugeiconsIcon :icon="Delete02Icon" :stroke-width="2" aria-hidden="true" />{{
+            t("settings.source.fees.remove")
+          }}</Button
         >
       </div>
 
@@ -194,13 +199,13 @@ h4 {
   align-items: start;
   min-height: 44px;
   padding: 12px 14px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--outline-variant);
   border-radius: 12px;
   cursor: pointer;
 }
 .check:has([data-checked]) {
   border-color: var(--primary);
-  background: color-mix(in srgb, var(--primary) 6%, var(--card));
+  background: color-mix(in srgb, var(--primary) 6%, var(--surface));
 }
 .text,
 .empty {
@@ -213,7 +218,7 @@ h4 {
   font-weight: 600;
 }
 .empty b[data-missing] {
-  color: var(--danger);
+  color: var(--error);
 }
 .twice {
   display: flex;

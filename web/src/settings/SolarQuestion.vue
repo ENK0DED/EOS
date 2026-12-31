@@ -1,5 +1,7 @@
 <script setup lang="ts">
 /** Whether the home has solar panels. Without them, Wattwerk plans with a forecast of zeros. */
+import { HugeiconsIcon } from "@hugeicons/vue";
+import { Add01Icon } from "@hugeicons/core-free-icons";
 import { computed, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 import { Button } from "@/components/ui/button";
@@ -57,9 +59,11 @@ const answers = computed(() =>
   <template v-if="none">
     <div v-if="covered < hours" class="callout short" role="alert">
       <p>{{ t("settings.source.panels.short", { n: covered, hours }) }}</p>
-      <Button variant="outline" size="sm" :disabled="disabled" @click="zeros">{{
-        t("settings.source.panels.extend", { hours })
-      }}</Button>
+      <Button variant="secondary" size="sm" :disabled="disabled" @click="zeros"
+        ><HugeiconsIcon :icon="Add01Icon" :stroke-width="2" aria-hidden="true" />{{
+          t("settings.source.panels.extend", { hours })
+        }}</Button
+      >
     </div>
     <p v-else class="muted">{{ t("settings.source.panels.done", { n: covered }) }}</p>
     <p v-if="sides" class="hint">

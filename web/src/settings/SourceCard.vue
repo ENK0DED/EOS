@@ -58,12 +58,12 @@ const facts = computed(() => {
   gap: 8px;
   min-width: 0;
   padding: 14px 16px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--outline-variant);
   border-radius: 12px;
 }
 .source-card[data-chosen] {
   border-color: var(--primary);
-  background: color-mix(in srgb, var(--primary) 6%, var(--card));
+  background: color-mix(in srgb, var(--primary) 6%, var(--surface));
 }
 /* The panel around it is frame enough on a phone. The chosen one keeps its mark. */
 @media (width < 600px) {

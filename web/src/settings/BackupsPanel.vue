@@ -2,7 +2,12 @@
 import { computed, onMounted, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 import { HugeiconsIcon } from "@hugeicons/vue";
-import { HistoryIcon, RotateCcwIcon, FloppyDiskIcon } from "@hugeicons/core-free-icons";
+import {
+  FloppyDiskIcon,
+  HistoryIcon,
+  RefreshCwIcon,
+  RotateCcwIcon,
+} from "@hugeicons/core-free-icons";
 import { api, type ConfigBackups } from "@/api";
 import { Button } from "@/components/ui/button";
 import { useFormat } from "@/format";
@@ -57,9 +62,11 @@ defineExpose({ load });
 <template>
   <div class="backups">
     <section class="block">
-      <Button variant="outline" class="justify-self-start" :disabled="loading" @click="load">{{
-        t("ui.refresh")
-      }}</Button>
+      <Button variant="secondary" class="justify-self-start" :disabled="loading" @click="load"
+        ><HugeiconsIcon :icon="RefreshCwIcon" :stroke-width="2" aria-hidden="true" />{{
+          t("ui.refresh")
+        }}</Button
+      >
       <p v-if="failed" class="problem" role="alert">{{ failed }}</p>
       <div v-else-if="loading && !backups" role="status">
         <span class="sr-only">{{ t("ui.loading") }}</span>
@@ -78,11 +85,13 @@ defineExpose({ load });
           <span v-if="backup.invalid" class="problem">{{ t("ui.badBackup") }}</span>
           <Button
             v-else
-            variant="outline"
+            variant="secondary"
             size="sm"
             :disabled="disabled"
             @click="reverting = backup.id"
-            >{{ t("settings.backups.revert") }}</Button
+            ><HugeiconsIcon :icon="HistoryIcon" :stroke-width="2" aria-hidden="true" />{{
+              t("settings.backups.revert")
+            }}</Button
           >
         </li>
       </ul>
@@ -92,7 +101,7 @@ defineExpose({ load });
       <h3>{{ t("settings.file.title") }}</h3>
       <p class="muted">{{ t("settings.file.hint") }}</p>
       <p v-if="file" class="muted">
-        {{ t("settings.file.path") }} <span class="wrap-anywhere text-foreground">{{ file }}</span>
+        {{ t("settings.file.path") }} <span class="wrap-anywhere text-on-surface">{{ file }}</span>
       </p>
       <div class="actions">
         <Button
@@ -103,7 +112,7 @@ defineExpose({ load });
             t("settings.save")
           }}</Button
         >
-        <Button variant="outline" :disabled="disabled" @click="resetting = true"
+        <Button variant="secondary" :disabled="disabled" @click="resetting = true"
           ><HugeiconsIcon :icon="RotateCcwIcon" :stroke-width="2" aria-hidden="true" />{{
             t("settings.reset.action")
           }}</Button
@@ -119,6 +128,7 @@ defineExpose({ load });
       :title="t('settings.reset.title')"
       :description="t('settings.reset.text')"
       :confirm-label="t('settings.reset.action')"
+      :icon="RotateCcwIcon"
       danger
       @confirm="emit('reset')"
     />
@@ -127,6 +137,7 @@ defineExpose({ load });
       :title="t('settings.backups.confirmTitle')"
       :description="revertText"
       :confirm-label="t('settings.backups.revert')"
+      :icon="HistoryIcon"
       danger
       @update:open="(open) => !open && (reverting = null)"
       @confirm="reverting && emit('revert', reverting)"
@@ -144,7 +155,7 @@ defineExpose({ load });
   gap: 12px;
 }
 .block + .block {
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--outline-variant);
   padding-top: 24px;
 }
 h3 {
@@ -166,12 +177,12 @@ h3 {
   display: flex;
   align-items: center;
   gap: 12px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--outline-variant);
   padding-block: 12px;
 }
 .list svg {
   width: 20px;
-  color: var(--quiet);
+  color: var(--on-surface-variant);
   flex: none;
 }
 .grow {

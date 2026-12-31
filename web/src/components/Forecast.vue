@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { HugeiconsIcon } from "@hugeicons/vue";
+import { Clock01Icon } from "@hugeicons/core-free-icons";
 import { computed, shallowRef, watch, useTemplateRef } from "vue";
 import { useElementSize } from "@vueuse/core";
 import { useI18n } from "vue-i18n";
@@ -86,7 +88,11 @@ const { width } = useElementSize(section);
       <ForecastTable v-if="large" :slots="slots" :selected="selected">
         <template v-if="!plot.empty">
           <p class="sr-only">{{ t("ui.explanation") }}</p>
-          <Button variant="outline" @click="instant = null">{{ t("ui.current") }}</Button>
+          <Button variant="secondary" @click="instant = null"
+            ><HugeiconsIcon :icon="Clock01Icon" :stroke-width="2" aria-hidden="true" />{{
+              t("ui.current")
+            }}</Button
+          >
         </template>
       </ForecastTable>
     </template>
@@ -105,7 +111,7 @@ const { width } = useElementSize(section);
   gap: 12px 24px;
   flex-wrap: wrap;
   font-size: 0.875rem;
-  color: var(--quiet);
+  color: var(--on-surface-variant);
   margin: 20px 0 40px;
 }
 .legend span {
@@ -121,7 +127,7 @@ const { width } = useElementSize(section);
   background: var(--tone);
 }
 .legend strong {
-  color: var(--foreground);
+  color: var(--on-surface);
   font-weight: 600;
 }
 .legend b {
@@ -135,10 +141,10 @@ const { width } = useElementSize(section);
   left: var(--cursor);
   position: absolute;
   inset-block: 0;
-  border-left: 1.5px dashed var(--quiet);
+  border-left: 1.5px dashed var(--on-surface-variant);
 }
 .table-wrap {
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--outline-variant);
   padding-top: 16px;
   margin-top: 20px;
 }

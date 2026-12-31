@@ -40,21 +40,16 @@ const known = computed(() => /^#[0-9a-f]{6}$/i.test(text.value));
 <style scoped>
 .color {
   display: grid;
-  grid-template-columns: 52px minmax(0, 140px);
+  grid-template-columns: 56px minmax(0, 140px);
   gap: 8px;
 }
 .swatch {
-  width: 52px;
-  height: 40px;
+  width: 56px;
+  height: 56px;
   padding: 4px;
-  border: 1px solid var(--control-edge);
-  border-radius: 8px;
-  background: var(--card);
+  border: 1px solid var(--outline);
+  border-radius: 12px;
+  background: var(--surface);
   cursor: pointer;
-}
-@media (pointer: coarse) {
-  .swatch {
-    height: 44px;
-  }
 }
 </style>

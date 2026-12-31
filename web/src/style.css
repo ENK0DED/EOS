@@ -16,53 +16,99 @@
   --radius-md: 6px;
   --radius-lg: 8px;
   --radius-xl: 12px;
-  --radius-2xl: 20px;
+  --radius-2xl: 16px;
+  --radius-3xl: 28px;
   /* The layout changes at three widths only: phone, tablet, small and large window. */
   --breakpoint-*: initial;
   --breakpoint-sm: 600px;
   --breakpoint-md: 840px;
   --breakpoint-lg: 1200px;
   --font-sans: "DM Sans", sans-serif;
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--quiet);
-  --color-border: var(--border);
-  --color-input: var(--border);
-  --color-control-edge: var(--control-edge);
-  --color-popover: var(--card);
-  --color-popover-foreground: var(--foreground);
   --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
+  --color-on-primary: var(--on-primary);
+  --color-primary-container: var(--primary-container);
+  --color-on-primary-container: var(--on-primary-container);
   --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-destructive: var(--danger);
+  --color-on-secondary: var(--on-secondary);
+  --color-secondary-container: var(--secondary-container);
+  --color-on-secondary-container: var(--on-secondary-container);
+  --color-tertiary: var(--tertiary);
+  --color-on-tertiary: var(--on-tertiary);
+  --color-tertiary-container: var(--tertiary-container);
+  --color-on-tertiary-container: var(--on-tertiary-container);
+  --color-error: var(--error);
+  --color-on-error: var(--on-error);
+  --color-error-container: var(--error-container);
+  --color-on-error-container: var(--on-error-container);
+  --color-success: var(--success);
+  --color-on-success: var(--on-success);
+  --color-success-container: var(--success-container);
+  --color-on-success-container: var(--on-success-container);
+  --color-warning: var(--warning);
+  --color-on-warning: var(--on-warning);
+  --color-warning-container: var(--warning-container);
+  --color-on-warning-container: var(--on-warning-container);
+  --color-surface: var(--surface);
+  --color-surface-container-lowest: var(--surface-container-lowest);
+  --color-surface-container-low: var(--surface-container-low);
+  --color-surface-container: var(--surface-container);
+  --color-surface-container-high: var(--surface-container-high);
+  --color-surface-container-highest: var(--surface-container-highest);
+  --color-on-surface: var(--on-surface);
+  --color-on-surface-variant: var(--on-surface-variant);
+  --color-outline: var(--outline);
+  --color-outline-variant: var(--outline-variant);
+  --color-inverse-surface: var(--inverse-surface);
+  --color-inverse-on-surface: var(--inverse-on-surface);
+  --color-inverse-primary: var(--inverse-primary);
   --color-ring: var(--ring);
-  --color-success: var(--good);
   --color-tariff: var(--tariff);
-  --color-warning: var(--sun);
-  --color-warning-foreground: var(--on-sun);
 }
 :root {
-  --background: #eff5fc;
-  --danger: #b42318;
-  --card: #fff;
-  --foreground: #152539;
-  --quiet: #53657c;
-  --border: #dfe6ef;
-  --control-edge: #78899f;
-  --on-sun: #2a1a00;
-  --muted: #edf3fb;
+  /* Color roles of Material, from the tones 40, 90 and so on of six hues. See AGENTS.md. */
   --primary: #2061e6;
-  --primary-foreground: #fff;
-  --secondary: var(--muted);
-  --secondary-foreground: var(--foreground);
-  --ring: var(--primary);
+  --on-primary: #ffffff;
+  --primary-container: #dbe1ff;
+  --on-primary-container: #003ea7;
+  --secondary: #535f77;
+  --on-secondary: #ffffff;
+  --secondary-container: #d7e2ff;
+  --on-secondary-container: #3b475e;
+  --tertiary: #6e4da1;
+  --on-tertiary: #ffffff;
+  --tertiary-container: #ecdcff;
+  --on-tertiary-container: #563587;
+  --error: #b62419;
+  --on-error: #ffffff;
+  --error-container: #ffdad5;
+  --on-error-container: #930302;
+  --success: #256a50;
+  --on-success: #ffffff;
+  --success-container: #acf1d1;
+  --on-success-container: #00513a;
+  --warning: #825500;
+  --on-warning: #ffffff;
+  --warning-container: #ffddb4;
+  --on-warning-container: #633f00;
+  --surface: #f9f9ff;
+  --surface-container-lowest: #ffffff;
+  --surface-container-low: #f2f7ff;
+  --surface-container: #edf1f9;
+  --surface-container-high: #eaeef6;
+  --surface-container-highest: #dee3eb;
+  --on-surface: #141c29;
+  --on-surface-variant: #3a485b;
+  --outline: #6a788d;
+  --outline-variant: #bac7df;
+  --inverse-surface: #28313f;
+  --inverse-on-surface: #ebf1ff;
+  --inverse-primary: #b4c5ff;
+  --ring: var(--secondary);
+  /* Colors of the energy flow and the charts. */
   --sun: #f5ad21;
   --sun-line: #b87700;
   --usage: #3276f0;
   --charge: #22b287;
-  --good: #08795b;
   --tariff: #9461df;
   --heat: #da7548;
   --feature: #17594b;
@@ -84,22 +130,48 @@
 }
 :root.dark {
   color-scheme: dark;
-  --background: #10192a;
-  --card: #192539;
-  --foreground: #f2f6ff;
-  --quiet: #aabbd1;
-  --border: #30405a;
-  --control-edge: #8499b4;
-  --muted: #23324a;
-  --primary: #99beff;
-  --primary-foreground: #10192a;
+  --primary: #b4c5ff;
+  --on-primary: #002a77;
+  --primary-container: #003ea7;
+  --on-primary-container: #dbe1ff;
+  --secondary: #bbc7e3;
+  --on-secondary: #253047;
+  --secondary-container: #3b475e;
+  --on-secondary-container: #d7e2ff;
+  --tertiary: #d6baff;
+  --on-tertiary: #3e1c6f;
+  --tertiary-container: #563587;
+  --on-tertiary-container: #ecdcff;
+  --error: #ffb4a8;
+  --on-error: #690001;
+  --error-container: #930302;
+  --on-error-container: #ffdad5;
+  --success: #90d5b5;
+  --on-success: #003827;
+  --success-container: #00513a;
+  --on-success-container: #acf1d1;
+  --warning: #ffb952;
+  --on-warning: #452b00;
+  --warning-container: #633f00;
+  --on-warning-container: #ffddb4;
+  --surface: #0b1420;
+  --surface-container-lowest: #060e1b;
+  --surface-container-low: #141c29;
+  --surface-container: #18202d;
+  --surface-container-high: #222a38;
+  --surface-container-highest: #2d3543;
+  --on-surface: #dae3f5;
+  --on-surface-variant: #bac7df;
+  --outline: #8492a7;
+  --outline-variant: #3a485b;
+  --inverse-surface: #dae3f5;
+  --inverse-on-surface: #28313f;
+  --inverse-primary: #0053da;
   --sun: #ffbd62;
   --sun-line: #ffbd62;
   --usage: #72adff;
-  --good: #5be6bf;
   --charge: #51dec6;
   --tariff: #bf9cf8;
-  --danger: #ff9a8d;
   --mode-charge: #1fa582;
   --mode-discharge: #cf8a1c;
   --mode-auto: #5f9cf7;
@@ -109,11 +181,12 @@
 /* The green device card needs lighter steps of the same hues. */
 .feature {
   --primary: #d9ee95;
-  --primary-foreground: #14362f;
-  --secondary: #d9ee95;
-  --secondary-foreground: #204425;
+  --on-primary: #14362f;
+  --secondary-container: #d9ee95;
+  --on-secondary-container: #204425;
   --ring: var(--on-feature);
-  --quiet: #d0e4db;
+  --on-surface: var(--on-feature);
+  --on-surface-variant: #d0e4db;
   --layer: #ffffff1c;
   --mode-charge: #7df0bf;
   --mode-discharge: #ffb54a;
@@ -123,7 +196,7 @@
 }
 @layer base {
   * {
-    border-color: var(--border);
+    border-color: var(--outline-variant);
   }
   b,
   strong {
@@ -132,8 +205,8 @@
 }
 body {
   margin: 0;
-  color: var(--foreground);
-  background: var(--background);
+  color: var(--on-surface);
+  background: var(--surface);
 }
 /* What the keyboard moves to must not end up behind the bars at the bottom of the window. */
 html {
@@ -151,8 +224,8 @@ button {
   margin: auto;
 }
 .app-header {
-  background: var(--card);
-  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  border-bottom: 1px solid var(--outline-variant);
 }
 .header-inner,
 .main-nav,
@@ -165,9 +238,10 @@ button {
   align-items: center;
 }
 .header-inner {
-  /* Large text can need a second row. */
+  /* With its line as high as the bar of Home Assistant beside it, 56px. Large text can need a
+     second row. */
   flex-wrap: wrap;
-  min-height: 72px;
+  min-height: 55px;
   gap: clamp(16px, 3vw, 48px);
 }
 .brand {
@@ -186,10 +260,11 @@ button {
 .main-nav a {
   font-weight: 500;
   font-size: 0.875rem;
-  color: var(--quiet);
+  color: var(--on-surface-variant);
   gap: 8px;
-  padding: 10px 12px;
-  border-radius: 8px;
+  min-height: 40px;
+  padding: 4px 16px;
+  border-radius: 20px;
 }
 .main-nav svg {
   width: 20px;
@@ -202,25 +277,24 @@ button {
 }
 .main-nav .unsaved {
   position: absolute;
-  top: -3px;
-  right: -4px;
-  width: 10px;
-  height: 10px;
-  border: 2px solid var(--card);
+  top: -1px;
+  right: -1px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
-  background: var(--mode-discharge);
+  background: var(--error);
 }
 .main-nav a:hover {
-  background: var(--muted);
-  color: var(--foreground);
+  background: var(--surface-container);
+  color: var(--on-surface);
 }
 .main-nav a.active {
-  background: color-mix(in srgb, var(--primary) 12%, var(--card));
-  color: var(--primary);
+  background: var(--secondary-container);
+  color: var(--on-secondary-container);
   font-weight: 600;
 }
 .main-nav a:active {
-  background: color-mix(in srgb, var(--primary) 16%, var(--card));
+  background: color-mix(in srgb, var(--on-secondary-container) 16%, var(--secondary-container));
 }
 .tools {
   margin-left: auto;
@@ -243,9 +317,9 @@ main {
 }
 .page-skeleton i {
   height: 280px;
-  border-radius: 20px;
-  border: 1px solid var(--border);
-  background: var(--card);
+  border-radius: 12px;
+  border: 1px solid var(--outline-variant);
+  background: var(--surface);
 }
 .page-skeleton i::before,
 .page-skeleton i:first-child {
@@ -255,13 +329,13 @@ main {
   height: 40px;
   border: none;
   border-radius: 8px;
-  background: var(--border);
+  background: var(--outline-variant);
 }
 .page-skeleton i::before {
   margin: 24px;
   width: 140px;
   height: 20px;
-  background: var(--muted);
+  background: var(--surface-container);
 }
 .page-skeleton i:first-child::before {
   display: none;
@@ -275,7 +349,7 @@ main {
 .list-skeleton i {
   height: 40px;
   border-radius: 8px;
-  background: var(--muted);
+  background: var(--surface-container);
 }
 .line {
   justify-content: space-between;
@@ -296,10 +370,10 @@ h2 {
 }
 .panel {
   min-width: 0;
-  background: var(--card);
-  border-radius: 20px;
-  border: 1px solid var(--border);
-  padding: 24px;
+  background: var(--surface);
+  border-radius: 12px;
+  border: 1px solid var(--outline-variant);
+  padding: 16px;
 }
 .device-icon {
   display: grid;
@@ -310,14 +384,14 @@ h2 {
   border-radius: 12px;
   --icon: var(--primary);
   color: var(--icon);
-  background: color-mix(in srgb, var(--icon) 11%, var(--card));
+  background: color-mix(in srgb, var(--icon) 11%, var(--surface));
 }
 .device-icon svg {
   width: 22px;
   height: 22px;
 }
 .device-icon.vehicle {
-  --icon: var(--good);
+  --icon: var(--success);
 }
 .device-icon.appliance {
   --icon: var(--tariff);
@@ -335,7 +409,7 @@ h2 {
 .device-row small,
 .edit-row p {
   display: block;
-  color: var(--quiet);
+  color: var(--on-surface-variant);
   font-size: 0.875rem;
   font-weight: 400;
   margin-top: 4px;
@@ -348,7 +422,7 @@ h2 {
 .device-row > svg {
   flex: none;
   width: 20px;
-  color: var(--quiet);
+  color: var(--on-surface-variant);
 }
 .device-row:hover {
   color: var(--primary);
@@ -365,18 +439,18 @@ h2 {
   display: inline-flex;
   isolation: isolate;
   gap: 2px;
-  border: 1px solid var(--control-edge);
-  border-radius: 12px;
-  background: var(--card);
+  border: 1px solid var(--outline-variant);
+  border-radius: 24px;
+  background: var(--surface);
   padding: 4px;
-  color: var(--quiet);
+  color: var(--on-surface-variant);
 }
 [data-slot="segmented-control-item"] {
   padding: 6px 14px;
   font-size: 0.875rem;
   font-weight: 600;
   line-height: 1.3;
-  border-radius: 8px;
+  border-radius: 20px;
 }
 /* Fingers need more room than a mouse. */
 @media (pointer: coarse) {
@@ -403,7 +477,7 @@ h2 {
   }
 }
 [data-slot="segmented-control-item"][data-checked] {
-  color: var(--primary-foreground);
+  color: var(--on-primary);
 }
 [data-slot="segmented-control-indicator"] {
   position: absolute;
@@ -413,13 +487,13 @@ h2 {
   width: var(--segmented-control-indicator-width);
   height: var(--segmented-control-indicator-height);
   background: var(--primary);
-  border-radius: 8px;
+  border-radius: 20px;
   transition-property: top, left, width, height;
   transition-duration: 0.16s;
 }
 [data-slot="segmented-control-item"]:hover:not([data-checked], [data-disabled]) {
   background: color-mix(in srgb, var(--primary) 8%, transparent);
-  color: var(--foreground);
+  color: var(--on-surface);
 }
 [data-slot="segmented-control-item"]:active:not([data-checked], [data-disabled]) {
   background: color-mix(in srgb, var(--primary) 16%, transparent);
@@ -472,13 +546,10 @@ h2 {
   .brand img {
     width: 32px;
   }
-  .panel {
-    padding: 20px;
-  }
 }
 @media (width < 600px) {
   :root {
-    --nav-bar: calc(65px + env(safe-area-inset-bottom));
+    --nav-bar: calc(64px + env(safe-area-inset-bottom));
   }
   body {
     padding-bottom: var(--nav-bar);
@@ -498,16 +569,37 @@ h2 {
     display: grid;
     grid-template-columns: repeat(5, minmax(min-content, 1fr));
     padding: 4px 4px max(4px, env(safe-area-inset-bottom));
-    background: var(--card);
-    border-top: 1px solid var(--border);
+    background: var(--surface-container);
   }
   .app-header .main-nav a {
     flex-direction: column;
     gap: 4px;
     min-height: 56px;
-    padding: 6px 0;
+    padding: 0;
+    border-radius: 12px;
     /* Five names share the width, so they grow only as far as they fit. */
     font-size: clamp(12px, 0.75rem, 3.1vw);
+  }
+  /* Here only the icon lies on the pill. */
+  .app-header .main-nav a:is(.active, :hover, :active) {
+    background: none;
+  }
+  .app-header .main-nav .icon {
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 32px;
+    border-radius: 16px;
+  }
+  .app-header .main-nav a:hover .icon {
+    background: var(--surface-container-highest);
+  }
+  .app-header .main-nav a.active .icon {
+    background: var(--secondary-container);
+  }
+  .main-nav .unsaved {
+    top: 5px;
+    right: 17px;
   }
   h2 {
     font-size: 1rem;
@@ -515,9 +607,6 @@ h2 {
   [data-slot="segmented-control-item"] {
     font-size: 0.75rem;
     padding: 6px 8px;
-  }
-  .panel {
-    padding: 16px;
   }
   .edit-row .device-icon {
     display: none;

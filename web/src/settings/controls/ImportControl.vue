@@ -1,5 +1,7 @@
 <script setup lang="ts">
 /** Own forecasts or prices as text, or the path of a file with them: explained, checked, previewed. */
+import { HugeiconsIcon } from "@hugeicons/vue";
+import { BracesIcon } from "@hugeicons/core-free-icons";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import { Input } from "@ui-sdk/vue/input";
@@ -58,12 +60,14 @@ const unitText = (unit: string) =>
     </p>
     <Button
       v-if="text.trim() === ''"
-      variant="outline"
+      variant="secondary"
       size="sm"
       class="justify-self-start"
       :disabled="disabled"
       @click="set(example)"
-      >{{ t("settings.control.import.example") }}</Button
+      ><HugeiconsIcon :icon="BracesIcon" :stroke-width="2" aria-hidden="true" />{{
+        t("settings.control.import.example")
+      }}</Button
     >
   </template>
   <div class="explain">
@@ -119,6 +123,6 @@ pre {
   margin: 0;
   padding: 10px 12px;
   border-radius: 8px;
-  background: var(--muted);
+  background: var(--surface-container);
 }
 </style>

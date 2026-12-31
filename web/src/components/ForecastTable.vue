@@ -17,7 +17,7 @@ const tableKeys = Object.values(metrics).flat();
   <Collapsible class="table-wrap">
     <div class="flex flex-wrap gap-2">
       <slot />
-      <Button as-child variant="outline"
+      <Button as-child variant="secondary"
         ><CollapsibleTrigger
           >{{ t("ui.table")
           }}<HugeiconsIcon
@@ -32,7 +32,7 @@ const tableKeys = Object.values(metrics).flat();
         <caption class="sr-only">
           {{ t("ui.table") }}
         </caption>
-        <thead class="sticky top-0 bg-muted">
+        <thead class="sticky top-0 bg-surface-container">
           <tr>
             <th scope="col">{{ t("ui.interval") }}</th>
             <th v-for="k in tableKeys" :key="k" scope="col" class="num">{{ channelLabel(k) }}</th>

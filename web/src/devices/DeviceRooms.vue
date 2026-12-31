@@ -6,7 +6,7 @@ import { useHome } from "@/state";
 import { HugeiconsIcon } from "@hugeicons/vue";
 import { RouterLink } from "vue-router";
 import { Button } from "@/components/ui/button";
-import { SlidersHorizontalIcon } from "@hugeicons/core-free-icons";
+import { SlidersHorizontalIcon, UnfoldLessIcon, UnfoldMoreIcon } from "@hugeicons/core-free-icons";
 
 import { roomBands } from "./model";
 import { useRoomNames } from "./rooms";
@@ -89,7 +89,11 @@ const bandLimit = 8;
         size="sm"
         :aria-expanded="expanded[room.zone] ? 'true' : 'false'"
         @click="expanded = { ...expanded, [room.zone]: !expanded[room.zone] }"
-        >{{
+        ><HugeiconsIcon
+          :icon="expanded[room.zone] ? UnfoldLessIcon : UnfoldMoreIcon"
+          :stroke-width="2"
+          aria-hidden="true"
+        />{{
           expanded[room.zone]
             ? t("devices.thermal.showLess")
             : t("devices.thermal.showAll", { count: room.bands.length })
@@ -114,7 +118,7 @@ const bandLimit = 8;
 .room + .room {
   margin-top: 20px;
   padding-top: 14px;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--outline-variant);
 }
 .room h3 {
   font-size: 1rem;

@@ -125,7 +125,7 @@ const energyUnit = computed(() =>
     </ul>
   </template>
   <Button
-    variant="outline"
+    variant="secondary"
     size="sm"
     class="justify-self-start"
     :disabled="disabled"
@@ -148,7 +148,7 @@ const energyUnit = computed(() =>
   gap: 10px;
 }
 .time {
-  color: var(--quiet);
+  color: var(--on-surface-variant);
   font-size: 0.875rem;
 }
 </style>

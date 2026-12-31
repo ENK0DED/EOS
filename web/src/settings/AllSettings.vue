@@ -1,5 +1,7 @@
 <script setup lang="ts">
 /** Every setting of the configuration in one searchable list. */
+import { HugeiconsIcon } from "@hugeicons/vue";
+import { UnfoldMoreIcon } from "@hugeicons/core-free-icons";
 import { computed, shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useDebounce } from "@vueuse/core";
@@ -96,10 +98,12 @@ const placeOf = (path: readonly string[]): string => {
   <p v-else class="muted">{{ t("settings.page.noMatch") }}</p>
   <Button
     v-if="found.length > shown"
-    variant="outline"
+    variant="secondary"
     class="justify-self-start"
     @click="shown += step"
-    >{{ t("settings.page.showMore", { n: Math.min(step, found.length - shown) }) }}</Button
+    ><HugeiconsIcon :icon="UnfoldMoreIcon" :stroke-width="2" aria-hidden="true" />{{
+      t("settings.page.showMore", { n: Math.min(step, found.length - shown) })
+    }}</Button
   >
 </template>
 <style scoped>
@@ -109,7 +113,7 @@ const placeOf = (path: readonly string[]): string => {
   gap: 10px;
 }
 .lines {
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--outline-variant);
 }
 @media (width < 600px) {
   .search {

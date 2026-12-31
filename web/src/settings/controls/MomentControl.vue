@@ -1,5 +1,7 @@
 <script setup lang="ts">
 /** A time of day, a date, or both in the time zone of the home. */
+import { HugeiconsIcon } from "@hugeicons/vue";
+import { Cancel01Icon } from "@hugeicons/core-free-icons";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import { Input } from "@ui-sdk/vue/input";
@@ -56,9 +58,11 @@ function change(next: string) {
       :disabled="disabled"
       @value-change="change"
     />
-    <Button v-if="node.nullable && value" variant="text" :disabled="disabled" @click="set(null)">{{
-      t("settings.control.clear")
-    }}</Button>
+    <Button v-if="node.nullable && value" variant="text" :disabled="disabled" @click="set(null)"
+      ><HugeiconsIcon :icon="Cancel01Icon" :stroke-width="2" aria-hidden="true" />{{
+        t("settings.control.clear")
+      }}</Button
+    >
   </div>
   <p v-if="type === 'datetime-local'" class="hint">{{ t("settings.control.zone", { zone }) }}</p>
 </template>

@@ -138,7 +138,7 @@ function inspect(e: PointerEvent) {
   height: 155px;
   width: 100%;
   margin: 24px 0 40px;
-  color: var(--quiet);
+  color: var(--on-surface-variant);
 }
 .plot.large {
   height: 255px;
@@ -172,7 +172,7 @@ function inspect(e: PointerEvent) {
 .rule {
   position: absolute;
   width: 100%;
-  border-top: 1px dashed var(--border);
+  border-top: 1px dashed var(--outline-variant);
 }
 .rule span {
   position: absolute;
@@ -184,7 +184,7 @@ function inspect(e: PointerEvent) {
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  border: 2px solid var(--card);
+  border: 2px solid var(--surface);
   background: var(--tone);
   transform: translate(-55%, -50%);
 }
@@ -198,7 +198,7 @@ function inspect(e: PointerEvent) {
 .hour small {
   display: block;
   font-size: 0.75rem;
-  color: var(--quiet);
+  color: var(--on-surface-variant);
 }
 
 @media (width < 600px) {

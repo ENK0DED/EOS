@@ -14,7 +14,17 @@ import { onBeforeRouteLeave, useRoute, useRouter, type RouteLocationRaw } from "
 import { useEventListener } from "@vueuse/core";
 import type { Effect } from "effect";
 import { HugeiconsIcon } from "@hugeicons/vue";
-import { Tick02Icon, AlertCircleIcon } from "@hugeicons/core-free-icons";
+import {
+  AlertCircleIcon,
+  ArrowRight01Icon,
+  Delete02Icon,
+  PencilEdit02Icon,
+  RefreshCwIcon,
+  ServerStack01Icon,
+  SunCloud01Icon,
+  Tick02Icon,
+  Undo02Icon,
+} from "@hugeicons/core-free-icons";
 import {
   api,
   isApiError,
@@ -500,7 +510,7 @@ const status = computed(() => {
   <div class="settings">
     <div class="page-title line flex-wrap">
       <h1>{{ t("settings.title") }}</h1>
-      <Badge v-if="config" :variant="status === 'saved' ? 'outline' : 'default'" role="status">
+      <Badge v-if="config" :variant="status === 'saved' ? 'neutral' : 'info'" role="status">
         <HugeiconsIcon
           :icon="status !== 'saved' ? AlertCircleIcon : Tick02Icon"
           :stroke-width="2"
@@ -516,7 +526,11 @@ const status = computed(() => {
     </div>
     <div v-else-if="!config" class="panel state" role="alert">
       <p class="problem">{{ loadError ?? t("ui.failed") }}</p>
-      <Button variant="outline" @click="refresh()">{{ t("ui.retry") }}</Button>
+      <Button variant="secondary" @click="refresh()"
+        ><HugeiconsIcon :icon="RefreshCwIcon" :stroke-width="2" aria-hidden="true" />{{
+          t("ui.retry")
+        }}</Button
+      >
     </div>
 
     <div v-else-if="draft && base" class="layout">
@@ -530,9 +544,11 @@ const status = computed(() => {
           <p role="alert" class="problem min-w-0 flex-1 basis-64">
             {{ t(`settings.lock.${settingsLock}`) }}
           </p>
-          <Button v-if="settingsLock === 'unread'" variant="outline" @click="readSettings()">{{
-            t("ui.retry")
-          }}</Button>
+          <Button v-if="settingsLock === 'unread'" variant="secondary" @click="readSettings()"
+            ><HugeiconsIcon :icon="RefreshCwIcon" :stroke-width="2" aria-hidden="true" />{{
+              t("ui.retry")
+            }}</Button
+          >
         </div>
         <div v-if="conflicts.length" ref="conflictList" class="grid gap-4">
           <div
@@ -547,16 +563,28 @@ const status = computed(() => {
                 })
               }}
             </p>
-            <Button variant="outline" :disabled="disabled" @click="settle(item, true)">{{
-              item.removal
-                ? t("settings.keepEntry", { name: savedName(item.path).name })
-                : t("settings.useServer")
-            }}</Button>
-            <Button variant="outline" :disabled="disabled" @click="settle(item, false)">{{
-              item.removal
-                ? t("settings.confirmRemoval", { name: savedName(item.path).name })
-                : t("settings.keepEdit")
-            }}</Button>
+            <Button variant="secondary" :disabled="disabled" @click="settle(item, true)"
+              ><HugeiconsIcon
+                :icon="item.removal ? Undo02Icon : ServerStack01Icon"
+                :stroke-width="2"
+                aria-hidden="true"
+              />{{
+                item.removal
+                  ? t("settings.keepEntry", { name: savedName(item.path).name })
+                  : t("settings.useServer")
+              }}</Button
+            >
+            <Button variant="secondary" :disabled="disabled" @click="settle(item, false)"
+              ><HugeiconsIcon
+                :icon="item.removal ? Delete02Icon : PencilEdit02Icon"
+                :stroke-width="2"
+                aria-hidden="true"
+              />{{
+                item.removal
+                  ? t("settings.confirmRemoval", { name: savedName(item.path).name })
+                  : t("settings.keepEdit")
+              }}</Button
+            >
           </div>
         </div>
         <div class="content-head">
@@ -571,11 +599,11 @@ const status = computed(() => {
             {{ t("settings.weather.presetHint") }}
           </p>
           <Button
-            variant="outline"
+            variant="secondary"
             :disabled="disabled"
             aria-describedby="weather-preset"
             @click="stageWeatherPreset"
-          >
+            ><HugeiconsIcon :icon="SunCloud01Icon" :stroke-width="2" aria-hidden="true" />
             {{ t("settings.weather.preset") }}
           </Button>
         </div>
@@ -649,6 +677,7 @@ const status = computed(() => {
       :title="t('settings.discardTitle')"
       :description="t('settings.discardText', { n: pending.length })"
       :confirm-label="t('settings.discard')"
+      :icon="Undo02Icon"
       :disabled="disabled"
       danger
       @confirm="discard"
@@ -658,6 +687,7 @@ const status = computed(() => {
       :title="t('settings.leaveTitle')"
       :description="t('settings.leaveText', { n: pending.length })"
       :confirm-label="t('settings.leave')"
+      :icon="ArrowRight01Icon"
       :disabled="busy !== null"
       danger
       @update:open="(value) => !value && (leaving = null)"

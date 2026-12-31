@@ -11,11 +11,11 @@ export const stateVariants: Record<
   training: "info",
   fallback: "warning",
   stale: "warning",
-  error: "destructive",
-  disabled: "secondary",
-  unavailable: "secondary",
-  import: "secondary",
-  waiting: "secondary",
+  error: "error",
+  disabled: "neutral",
+  unavailable: "neutral",
+  import: "neutral",
+  waiting: "neutral",
 };
 
 /** The look of the reason a model or the weather forecast gives for its state. */

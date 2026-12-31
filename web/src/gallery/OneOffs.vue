@@ -7,7 +7,9 @@ import {
   Cancel01Icon,
   CloudOffIcon,
   LoaderCircleIcon,
+  RefreshCwIcon,
   Settings01Icon,
+  Tick02Icon,
 } from "@hugeicons/core-free-icons";
 import ForecastPage from "@/components/ForecastPage.vue";
 import Overview from "@/components/Overview.vue";
@@ -66,8 +68,8 @@ const zones = Object.keys(config.thermal?.zones ?? {});
         class="grid min-w-0 gap-2"
         :data-oneoff="item.name"
       >
-        <p class="text-sm text-muted-foreground wrap-anywhere">
-          <b class="text-foreground">{{ item.name }}</b>, {{ item.file }}
+        <p class="text-sm text-on-surface-variant wrap-anywhere">
+          <b class="text-on-surface">{{ item.name }}</b>, {{ item.file }}
           <template v-if="item.note">. {{ item.note }}</template>
         </p>
         <div
@@ -90,8 +92,8 @@ const zones = Object.keys(config.thermal?.zones ?? {});
     </div>
     <div class="grid items-start gap-5 md:grid-cols-2">
       <div class="grid min-w-0 gap-2">
-        <p class="text-sm text-muted-foreground">
-          <b class="text-foreground">Planning dialog</b>, devices/RunDialog.vue. Heading, choices
+        <p class="text-sm text-on-surface-variant">
+          <b class="text-on-surface">Planning dialog</b>, devices/RunDialog.vue. Heading, choices
           and progress.
         </p>
         <div data-form class="grid gap-4 rounded-lg border border-dashed p-3">
@@ -128,20 +130,26 @@ const zones = Object.keys(config.thermal?.zones ?? {});
         </div>
       </div>
       <div class="grid min-w-0 gap-2">
-        <p class="text-sm text-muted-foreground">
-          <b class="text-foreground">Page notices</b>, App.vue, content.css. Running plan, no
+        <p class="text-sm text-on-surface-variant">
+          <b class="text-on-surface">Page notices</b>, App.vue, content.css. Running plan, no
           connection, failed action, setup and expired plan. The dot and the badge mark unsaved
           settings. The last one shows a page while its data is on the way.
         </p>
         <div class="rounded-lg border border-dashed p-3">
           <div class="notice flex-wrap">
             <span>Planning or updating forecasts… <code>7c1f0a52</code></span>
-            <Button variant="outline">I checked the result</Button>
+            <Button variant="secondary"
+              ><HugeiconsIcon :icon="Tick02Icon" :stroke-width="2" aria-hidden="true" />I checked
+              the result</Button
+            >
           </div>
           <div class="notice warning">
             <HugeiconsIcon :icon="CloudOffIcon" :stroke-width="2" aria-hidden="true" />
             <span>No connection. <b>Last available data (12:05)</b></span>
-            <Button variant="outline">Try again</Button>
+            <Button variant="secondary"
+              ><HugeiconsIcon :icon="RefreshCwIcon" :stroke-width="2" aria-hidden="true" />Try
+              again</Button
+            >
           </div>
           <div class="notice warning">
             <HugeiconsIcon :icon="AlertCircleIcon" :stroke-width="2" aria-hidden="true" />
@@ -153,7 +161,10 @@ const zones = Object.keys(config.thermal?.zones ?? {});
           <div class="notice">
             <HugeiconsIcon :icon="Settings01Icon" :stroke-width="2" aria-hidden="true" />
             <span>Choose your data sources to get a first plan.</span>
-            <Button>Set up</Button>
+            <Button
+              ><HugeiconsIcon :icon="Settings01Icon" :stroke-width="2" aria-hidden="true" />Set
+              up</Button
+            >
           </div>
           <div class="notice warning">
             <HugeiconsIcon :icon="AlertCircleIcon" :stroke-width="2" aria-hidden="true" />The plan

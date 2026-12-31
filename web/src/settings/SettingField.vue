@@ -54,7 +54,7 @@ provideDescription(
   min-width: 0;
 }
 .missing {
-  color: var(--danger);
+  color: var(--error);
   font-size: 0.875rem;
 }
 </style>

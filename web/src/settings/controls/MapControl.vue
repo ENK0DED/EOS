@@ -1,5 +1,7 @@
 <script setup lang="ts">
 /** Devices, rooms and areas as cards with their names. */
+import { HugeiconsIcon } from "@hugeicons/vue";
+import { Delete02Icon } from "@hugeicons/core-free-icons";
 import { computed, defineAsyncComponent, useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
 import { useSetting, useSettings } from "../context";
@@ -62,9 +64,11 @@ async function focusWhen(find: () => HTMLElement | null | undefined) {
     </div>
     <div v-if="overLimit" class="callout grid justify-items-start gap-2" role="status">
       <p>{{ t("settings.source.entry.overLimit", { n: limit }) }}</p>
-      <Button variant="outline" size="sm" :disabled="disabled" @click="update(limitPath, null)">{{
-        t("settings.source.entry.dropLimit")
-      }}</Button>
+      <Button variant="secondary" size="sm" :disabled="disabled" @click="update(limitPath, null)"
+        ><HugeiconsIcon :icon="Delete02Icon" :stroke-width="2" aria-hidden="true" />{{
+          t("settings.source.entry.dropLimit")
+        }}</Button
+      >
     </div>
     <NewEntry :kind="kind" :disabled="disabled" @create="create" />
   </div>

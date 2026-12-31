@@ -78,7 +78,7 @@ async function confirm(id: Model["id"], action: ModelAction) {
 <template>
   <div class="page-title line flex-wrap">
     <h1>{{ t("ui.models") }}</h1>
-    <Button variant="outline" :disabled="loading || !!busy" @click="load">
+    <Button variant="secondary" :disabled="loading || !!busy" @click="load">
       <HugeiconsIcon
         :icon="RefreshCwIcon"
         :stroke-width="2"

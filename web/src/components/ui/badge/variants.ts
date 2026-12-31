@@ -1,26 +1,26 @@
 import type { VariantProps } from "class-variance-authority";
 import { cva } from "class-variance-authority";
 
+// A label is a pill in a container color and the text color that belongs to it. `count` is the
+// badge of Material, a number on an entry of a menu.
 export const badgeVariants = cva(
-  "min-h-5 gap-1 rounded-md border border-transparent px-2 py-0.5 text-xs font-medium transition-colors has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&>svg]:size-3! group/badge inline-flex w-fit shrink-0 items-center justify-center overflow-hidden whitespace-nowrap focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none",
+  "inline-flex w-fit shrink-0 items-center justify-center gap-1 rounded-full text-xs font-medium whitespace-nowrap [&>svg]:pointer-events-none [&>svg]:size-4! [&>svg]:shrink-0",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground [a]:hover:bg-primary/80",
-        secondary: "bg-secondary text-secondary-foreground [a]:hover:bg-secondary/80",
-        destructive:
-          "bg-destructive/10 [a]:hover:bg-destructive/20 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40 text-destructive dark:bg-destructive/20",
-        success: "bg-success/10 text-success",
-        info: "bg-primary/10 text-primary",
-        warning: "border-warning/60 text-foreground [&>svg]:text-warning",
-        count: "bg-warning text-warning-foreground min-w-5",
-        outline: "border-border text-foreground [a]:hover:bg-muted [a]:hover:text-muted-foreground",
-        ghost: "hover:bg-muted hover:text-muted-foreground dark:hover:bg-muted/50",
-        link: "text-primary underline-offset-4 hover:underline",
+        neutral:
+          "min-h-6 bg-surface-container-highest px-2 text-on-surface-variant has-[>svg]:pl-1.5",
+        secondary:
+          "min-h-6 bg-secondary-container px-2 text-on-secondary-container has-[>svg]:pl-1.5",
+        info: "min-h-6 bg-primary-container px-2 text-on-primary-container has-[>svg]:pl-1.5",
+        success: "min-h-6 bg-success-container px-2 text-on-success-container has-[>svg]:pl-1.5",
+        warning: "min-h-6 bg-warning-container px-2 text-on-warning-container has-[>svg]:pl-1.5",
+        error: "min-h-6 bg-error-container px-2 text-on-error-container has-[>svg]:pl-1.5",
+        count: "min-h-4 min-w-4 bg-error px-1 text-on-error",
       },
     },
     defaultVariants: {
-      variant: "default",
+      variant: "neutral",
     },
   },
 );

@@ -42,18 +42,9 @@ const { t } = useI18n();
     :disabled="disabled"
     @value-change="(next: string | null) => emit('choose', next)"
   >
-    <div class="control gap-2">
-      <HugeiconsIcon
-        :icon="Search01Icon"
-        :stroke-width="2"
-        aria-hidden="true"
-        class="size-5 flex-none text-muted-foreground"
-      />
-      <ComboboxInput
-        class="input"
-        :aria-label="label"
-        :placeholder="placeholder ?? t('settings.page.search')"
-      />
+    <div class="control">
+      <HugeiconsIcon :icon="Search01Icon" :stroke-width="2" aria-hidden="true" />
+      <ComboboxInput :aria-label="label" :placeholder="placeholder ?? t('settings.page.search')" />
       <ComboboxTrigger class="arrow" :aria-label="t('settings.page.showAll', { name: label })"
         ><HugeiconsIcon :icon="ArrowDown01Icon" :stroke-width="2" aria-hidden="true"
       /></ComboboxTrigger>
@@ -86,32 +77,17 @@ const { t } = useI18n();
 .control {
   padding-inline-end: 4px;
 }
-.input {
-  flex: 1;
-  min-width: 0;
-  height: 38px;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  outline: none;
-  text-overflow: ellipsis;
-}
 .arrow {
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
-  color: var(--quiet);
+  width: 48px;
+  height: 48px;
+  color: var(--on-surface-variant);
 }
 .arrow svg {
-  width: 20px;
+  width: 24px;
 }
 @media (pointer: coarse) {
-  .arrow {
-    width: 44px;
-    height: 44px;
-  }
   .option {
     min-height: 44px;
   }
@@ -123,11 +99,10 @@ const { t } = useI18n();
   max-height: min(400px, var(--available-height, 400px));
   overflow-y: auto;
   padding: 4px;
-  border: 1px solid var(--control-edge);
   border-radius: 12px;
   box-shadow: 0 8px 28px #0e1b3426;
-  background: var(--card);
-  color: var(--foreground);
+  background: var(--surface-container);
+  color: var(--on-surface);
 }
 .none {
   padding: 10px;
@@ -145,7 +120,7 @@ const { t } = useI18n();
 .option[data-highlighted] {
   outline: 2px solid var(--ring);
   outline-offset: -2px;
-  background: var(--muted);
+  background: color-mix(in srgb, var(--on-surface) 10%, var(--surface-container));
 }
 .name {
   font-weight: 600;

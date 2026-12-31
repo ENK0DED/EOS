@@ -79,7 +79,7 @@ const end = computed(() => {
 .ground,
 .panel {
   fill: none;
-  stroke: var(--control-edge);
+  stroke: var(--outline);
   stroke-width: 2;
   stroke-linecap: round;
 }

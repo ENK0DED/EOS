@@ -283,7 +283,7 @@ export const groups: readonly Group[] = [
         file: detail,
         from: "battery",
         select: ".feature",
-        note: "Recolors the Badge and Button inside by replacing --primary and --secondary.",
+        note: "Recolors the Badge and Button inside by replacing the color roles.",
       },
       {
         name: "Flow scene with readings",

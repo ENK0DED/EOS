@@ -154,7 +154,7 @@ const zones = computed(() =>
     <section v-if="kind === 'vehicle'" class="panel" aria-labelledby="plugged-title">
       <h2 id="plugged-title">{{ t("devices.plugged.title") }}</h2>
       <p class="muted mt-1 mb-4">{{ t("devices.plugged.hint") }}</p>
-      <PlanButton variant="outline" @plan="emit('plan', [id])">
+      <PlanButton variant="secondary" @plan="emit('plan', [id])">
         <HugeiconsIcon
           :icon="CalendarClockIcon"
           :stroke-width="2"
@@ -181,7 +181,7 @@ const zones = computed(() =>
   display: none;
 }
 .feature {
-  border-radius: 20px;
+  border-radius: 12px;
   padding: 32px;
   background: var(--feature);
   color: var(--on-feature);

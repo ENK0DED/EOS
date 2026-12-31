@@ -3,7 +3,7 @@
 import { computed, nextTick, shallowRef, useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
 import { HugeiconsIcon } from "@hugeicons/vue";
-import { Delete02Icon, PencilEdit02Icon } from "@hugeicons/core-free-icons";
+import { Add01Icon, Delete02Icon, Link04Icon, PencilEdit02Icon } from "@hugeicons/core-free-icons";
 import { Field, FieldLabel } from "@ui-sdk/vue/field";
 import { Input } from "@ui-sdk/vue/input";
 import ConfirmDialog from "@/components/ConfirmDialog.vue";
@@ -166,7 +166,7 @@ function remove() {
       </div>
     </div>
     <Field v-if="renaming && naming" class="naming" :disabled="disabled">
-      <FieldLabel class="label">{{ t("settings.source.entry.name") }}</FieldLabel>
+      <FieldLabel>{{ t("settings.source.entry.name") }}</FieldLabel>
       <Input
         class="control"
         :value="typeof typed === 'string' ? typed : (storedName(draft, path) ?? '')"
@@ -193,18 +193,20 @@ function remove() {
         <Button
           v-for="inverter in freeInverters(draft)"
           :key="inverter"
-          variant="outline"
+          variant="secondary"
           class="max-w-full"
           size="wrap"
           :disabled="disabled"
           @click="connect(inverter)"
-          >{{
+          ><HugeiconsIcon :icon="Link04Icon" :stroke-width="2" aria-hidden="true" />{{
             t("settings.source.entry.connect", { name: nameOf([...inverters, inverter]) })
           }}</Button
         >
-        <Button variant="outline" size="wrap" :disabled="disabled" @click="createInverter">{{
-          t("settings.source.entry.newInverter")
-        }}</Button>
+        <Button variant="secondary" size="wrap" :disabled="disabled" @click="createInverter"
+          ><HugeiconsIcon :icon="Add01Icon" :stroke-width="2" aria-hidden="true" />{{
+            t("settings.source.entry.newInverter")
+          }}</Button
+        >
       </div>
       <p class="hint">
         {{ t("settings.source.entry.newInverterHint", { page: t("settings.section.inverter") }) }}
@@ -225,6 +227,7 @@ function remove() {
       :title="t('settings.source.entry.removeTitle', { name })"
       :description="consequences"
       :confirm-label="t('settings.source.entry.remove')"
+      :icon="Delete02Icon"
       danger
       :disabled="disabled"
       @confirm="remove"
@@ -237,7 +240,7 @@ function remove() {
   gap: 12px;
   min-width: 0;
   padding: 14px 16px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--outline-variant);
   border-radius: 12px;
 }
 /* The panel around it is frame enough on a phone. */
@@ -286,10 +289,6 @@ h5 {
   display: grid;
   gap: 6px;
   max-width: 420px;
-}
-.label {
-  font-size: 0.875rem;
-  font-weight: 600;
 }
 .loose {
   display: grid;

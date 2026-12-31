@@ -137,7 +137,7 @@ const source = computed(() => {
           :key="node.key"
           :class="[node.label, { still: !node.value || node.partial }]"
         >
-          <path :d="node.path" stroke="var(--card)" stroke-width="5" />
+          <path :d="node.path" stroke="var(--surface)" stroke-width="5" />
           <path :d="node.path" stroke="currentColor" stroke-width="2.5" />
           <path
             v-if="node.value && !node.partial && !offline"
@@ -203,7 +203,8 @@ const source = computed(() => {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background: radial-gradient(ellipse at 50% 56%, var(--muted), transparent 74%), var(--card);
+  background:
+    radial-gradient(ellipse at 50% 56%, var(--surface-container), transparent 74%), var(--surface);
 }
 .flow-note,
 .charge-level {
@@ -236,7 +237,7 @@ const source = computed(() => {
   content: "";
   position: absolute;
   inset: 0;
-  background: radial-gradient(var(--border) 0.9px, transparent 1px) center/16px 16px;
+  background: radial-gradient(var(--outline-variant) 0.9px, transparent 1px) center/16px 16px;
   mask-image: radial-gradient(ellipse, #000 30%, transparent 79%);
   z-index: -1;
 }
@@ -288,7 +289,7 @@ const source = computed(() => {
 .battery,
 .vehicle,
 .exporting {
-  --tone: var(--good);
+  --tone: var(--success);
 }
 .heat {
   --tone: var(--heat);
@@ -302,7 +303,7 @@ const source = computed(() => {
   color: var(--tone);
 }
 .paths .still {
-  color: var(--border);
+  color: var(--outline-variant);
 }
 .pulse.reverse {
   animation-direction: reverse;
@@ -316,11 +317,11 @@ const source = computed(() => {
   gap: 4px;
   font-size: 0.875rem;
   font-weight: 500;
-  color: var(--quiet);
+  color: var(--on-surface-variant);
   width: 7.4375rem;
   padding: 10px 12px;
-  background: var(--card);
-  border: 1px solid var(--border);
+  background: var(--surface);
+  border: 1px solid var(--outline-variant);
   border-radius: 12px;
 }
 .reading span {
@@ -334,7 +335,7 @@ const source = computed(() => {
 }
 .reading b {
   font-size: 1.25rem;
-  color: var(--foreground);
+  color: var(--on-surface);
   line-height: 1.15;
   overflow-wrap: anywhere;
 }
@@ -369,7 +370,7 @@ const source = computed(() => {
   margin-top: 8px;
 }
 .charge-level {
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--outline-variant);
   padding-top: 16px;
   gap: 8px;
   flex-wrap: wrap;
@@ -378,12 +379,12 @@ const source = computed(() => {
   min-width: 50px;
 }
 .charge-level svg {
-  color: var(--good);
+  color: var(--success);
   width: 21px;
 }
 .charge-level div {
   flex: 1;
-  background: var(--muted);
+  background: var(--surface-container);
   height: 7px;
   border-radius: 6px;
 }

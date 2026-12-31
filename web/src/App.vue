@@ -5,18 +5,22 @@ import { useRoute } from "vue-router";
 import { usePreferredDark, useStorage } from "@vueuse/core";
 import { HugeiconsIcon } from "@hugeicons/vue";
 import {
-  Sun03Icon,
-  Moon02Icon,
-  InformationCircleIcon,
+  AlertCircleIcon,
+  BrainCircuitIcon,
+  Cancel01Icon,
   ChartSplineIcon,
+  CloudOffIcon,
   DashboardSquare02Icon,
   ElectricPlugsIcon,
-  BrainCircuitIcon,
-  Settings01Icon,
+  File01Icon,
+  InformationCircleIcon,
   LoaderCircleIcon,
-  CloudOffIcon,
-  AlertCircleIcon,
-  Cancel01Icon,
+  Moon02Icon,
+  PaintBoardIcon,
+  RefreshCwIcon,
+  Settings01Icon,
+  Sun03Icon,
+  Tick02Icon,
 } from "@hugeicons/core-free-icons";
 import Brand from "./components/Brand.vue";
 import { Badge } from "./components/ui/badge";
@@ -151,15 +155,19 @@ watchEffect(() => {
       >
       <Button
         v-if="recovery === 'unknown' && !busy && !runtime?.running"
-        variant="outline"
+        variant="secondary"
         @click="forgetRun"
-        >{{ t("ui.checkedRun") }}</Button
+        ><HugeiconsIcon :icon="Tick02Icon" :stroke-width="2" aria-hidden="true" />{{
+          t("ui.checkedRun")
+        }}</Button
       >
       <Button
         v-if="recovery === 'completed' && !busy && !runtime?.running"
         variant="text"
         @click="forgetRun"
-        >{{ t("ui.close") }}</Button
+        ><HugeiconsIcon :icon="Cancel01Icon" :stroke-width="2" aria-hidden="true" />{{
+          t("ui.close")
+        }}</Button
       >
     </div>
     <div v-if="loadError || incomplete" role="alert" class="notice warning">
@@ -173,16 +181,22 @@ watchEffect(() => {
         <b v-if="lastCharts">{{ t("ui.cached") }} ({{ format.fullStamp(lastCharts) }})</b>
         <b v-else-if="loadError && config">{{ t("ui.cached") }}</b></span
       >
-      <Button variant="outline" :disabled="!!busy" @click="refresh()">{{ t("ui.retry") }}</Button>
+      <Button variant="secondary" :disabled="!!busy" @click="refresh()"
+        ><HugeiconsIcon :icon="RefreshCwIcon" :stroke-width="2" aria-hidden="true" />{{
+          t("ui.retry")
+        }}</Button
+      >
     </div>
     <div v-if="error" role="alert" class="notice warning sticky top-2 z-10">
       <HugeiconsIcon :icon="AlertCircleIcon" :stroke-width="2" aria-hidden="true" /><span>{{
         error
       }}</span
-      ><Button v-if="errorReport" as-child variant="outline"
-        ><RouterLink :to="{ name: 'system', query: { report: errorReport } }">{{
-          t("ui.openReport")
-        }}</RouterLink></Button
+      ><Button v-if="errorReport" as-child variant="secondary"
+        ><RouterLink :to="{ name: 'system', query: { report: errorReport } }"
+          ><HugeiconsIcon :icon="File01Icon" :stroke-width="2" aria-hidden="true" />{{
+            t("ui.openReport")
+          }}</RouterLink
+        ></Button
       ><IconButton :label="t('ui.close')" @click="error = null"
         ><HugeiconsIcon :icon="Cancel01Icon" :stroke-width="2" aria-hidden="true"
       /></IconButton>
@@ -200,7 +214,13 @@ watchEffect(() => {
         <HugeiconsIcon :icon="Settings01Icon" :stroke-width="2" aria-hidden="true" /><span>{{
           t("ui.intro")
         }}</span
-        ><Button as-child><RouterLink to="/settings/setup">{{ t("ui.setup") }}</RouterLink></Button>
+        ><Button as-child
+          ><RouterLink to="/settings/setup"
+            ><HugeiconsIcon :icon="Settings01Icon" :stroke-width="2" aria-hidden="true" />{{
+              t("ui.setup")
+            }}</RouterLink
+          ></Button
+        >
       </div>
       <div v-if="expired" class="notice warning">
         <HugeiconsIcon :icon="AlertCircleIcon" :stroke-width="2" aria-hidden="true" />{{
@@ -224,8 +244,12 @@ watchEffect(() => {
         ><DialogDescription>{{ t("ui.credit") }}</DialogDescription></DialogHeader
       >
       <p v-if="health?.version" class="muted">{{ t("ui.version") }} {{ health.version }}</p>
-      <Button as-child variant="link" size="inline" class="justify-self-start"
-        ><RouterLink to="/gallery">{{ t("ui.gallery") }}</RouterLink></Button
+      <Button as-child variant="text" size="wrap" class="justify-self-start"
+        ><RouterLink to="/gallery"
+          ><HugeiconsIcon :icon="PaintBoardIcon" :stroke-width="2" aria-hidden="true" />{{
+            t("ui.gallery")
+          }}</RouterLink
+        ></Button
       ></DialogContent
     >
   </Dialog>

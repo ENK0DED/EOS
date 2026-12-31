@@ -75,7 +75,7 @@ function remove(key: string) {
   gap: 8px;
   min-width: 0;
   padding: 14px 16px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--outline-variant);
   border-radius: 12px;
 }
 h4 {
@@ -84,7 +84,7 @@ h4 {
   overflow-wrap: anywhere;
 }
 code {
-  color: var(--quiet);
+  color: var(--on-surface-variant);
   font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
   font-size: 0.75rem;
   overflow-wrap: anywhere;

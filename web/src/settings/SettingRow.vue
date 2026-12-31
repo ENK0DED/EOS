@@ -6,7 +6,7 @@
 import { computed, shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { HugeiconsIcon } from "@hugeicons/vue";
-import { ArrowDown01Icon } from "@hugeicons/core-free-icons";
+import { ArrowDown01Icon, Tick02Icon } from "@hugeicons/core-free-icons";
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "@ui-sdk/vue/collapsible";
 import { Switch, SwitchThumb } from "@ui-sdk/vue/switch";
 import { Badge } from "@/components/ui/badge";
@@ -200,9 +200,11 @@ watch(
           <b>{{ t("settings.page.recommendedValue", { value: describe(path, recommended) }) }}</b>
           {{ text(entry.recommended?.why) }}
         </p>
-        <Button variant="outline" size="sm" :disabled="disabled" @click="set(recommended)">{{
-          t("settings.page.useRecommended")
-        }}</Button>
+        <Button variant="secondary" size="sm" :disabled="disabled" @click="set(recommended)"
+          ><HugeiconsIcon :icon="Tick02Icon" :stroke-width="2" aria-hidden="true" />{{
+            t("settings.page.useRecommended")
+          }}</Button
+        >
       </div>
       <p v-if="entry.pitfall && !replaced && !settled" class="callout">{{ text(entry.pitfall) }}</p>
     </CollapsiblePanel>
@@ -211,7 +213,7 @@ watch(
 <style scoped>
 .setting {
   min-width: 0;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--outline-variant);
 }
 .head,
 .switch-row {
@@ -286,22 +288,22 @@ watch(
   overflow-wrap: anywhere;
 }
 .value[data-missing] .words {
-  color: var(--danger);
+  color: var(--error);
   font-weight: 600;
 }
 .note {
   display: block;
-  color: var(--quiet);
+  color: var(--on-surface-variant);
   font-size: 0.875rem;
 }
 .note[data-tone="good"] {
-  color: var(--good);
+  color: var(--success);
 }
 .chevron {
   flex: none;
   width: 18px;
   height: 18px;
-  color: var(--quiet);
+  color: var(--on-surface-variant);
   transition: rotate 0.15s;
 }
 .toggle[data-open] .chevron,
@@ -323,7 +325,7 @@ watch(
   gap: 8px 16px;
   padding: 12px 14px;
   border-radius: 8px;
-  background: var(--muted);
+  background: var(--surface-container);
   font-size: 0.875rem;
 }
 .advised p {

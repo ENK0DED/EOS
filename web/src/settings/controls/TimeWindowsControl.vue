@@ -8,7 +8,13 @@
 import { computed, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 import { HugeiconsIcon } from "@hugeicons/vue";
-import { Add01Icon, ArrowUp01Icon, Delete02Icon } from "@hugeicons/core-free-icons";
+import {
+  Add01Icon,
+  ArrowUp01Icon,
+  Delete02Icon,
+  PencilEdit02Icon,
+  Tick02Icon,
+} from "@hugeicons/core-free-icons";
 import { Button } from "@/components/ui/button";
 import { useCatalog } from "../catalog";
 import { useSetting, useSettings } from "../context";
@@ -147,7 +153,11 @@ const amountLabel = computed(() =>
               sentence(period)
             "
             @click="open = open === index ? null : index"
-            >{{ t(`settings.control.windows.${open === index ? "done" : "edit"}`) }}</Button
+            ><HugeiconsIcon
+              :icon="open === index ? Tick02Icon : PencilEdit02Icon"
+              :stroke-width="2"
+              aria-hidden="true"
+            />{{ t(`settings.control.windows.${open === index ? "done" : "edit"}`) }}</Button
           >
         </div>
         <p v-if="losing.includes(index)" class="hint">
@@ -194,7 +204,12 @@ const amountLabel = computed(() =>
     <p v-if="gap" class="callout">
       {{ t("settings.control.windows.gap", { when: gapText(gap) }) }}
     </p>
-    <Button variant="outline" size="sm" class="justify-self-start" :disabled="disabled" @click="add"
+    <Button
+      variant="secondary"
+      size="sm"
+      class="justify-self-start"
+      :disabled="disabled"
+      @click="add"
       ><HugeiconsIcon :icon="Add01Icon" :stroke-width="2" aria-hidden="true" />{{
         t(`settings.control.windows.${tariff && special.length === 0 ? "split" : "add"}`)
       }}</Button
@@ -222,7 +237,7 @@ const amountLabel = computed(() =>
   gap: 6px;
   min-width: 0;
   padding: 8px 8px 8px 14px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--outline-variant);
   border-radius: 12px;
 }
 .line {
@@ -243,7 +258,7 @@ const amountLabel = computed(() =>
   display: grid;
   gap: 14px;
   padding: 10px 6px 6px 0;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--outline-variant);
 }
 .actions {
   display: flex;

@@ -132,28 +132,28 @@ const elsewhere = computed(() => ({
   align-items: center;
   gap: 10px;
   padding: 8px 12px;
-  border-radius: 8px;
+  border-radius: 20px;
   font-size: 0.875rem;
   font-weight: 500;
-  color: var(--foreground);
+  color: var(--on-surface);
   text-decoration: none;
 }
 .section-link svg {
   width: 20px;
   height: 20px;
   flex: none;
-  color: var(--quiet);
+  color: var(--on-surface-variant);
 }
 .section-link:hover {
-  background: var(--muted);
+  background: var(--surface-container);
 }
 .section-link[aria-current] {
-  background: color-mix(in srgb, var(--primary) 12%, var(--card));
+  background: var(--secondary-container);
   font-weight: 600;
 }
 .section-link[aria-current],
 .section-link[aria-current] svg:not(.missing) {
-  color: var(--primary);
+  color: var(--on-secondary-container);
 }
 .name {
   flex: 1;

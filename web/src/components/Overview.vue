@@ -157,13 +157,13 @@ const today = computed(() => {
   flex: 1 0 auto;
   min-height: 77px;
   padding-block: 8px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--outline-variant);
 }
 .agenda .device-row:last-of-type {
   border: none;
 }
 .tariff {
-  background: var(--muted);
+  background: var(--surface-container);
   padding: 16px 12px;
   border-radius: 12px;
   display: flex;
@@ -183,7 +183,7 @@ const today = computed(() => {
   color: var(--tariff);
 }
 .tariff svg:last-child {
-  color: var(--quiet);
+  color: var(--on-surface-variant);
 }
 .tariff:hover {
   color: var(--primary);
@@ -227,7 +227,7 @@ dl {
   margin-top: 16px;
 }
 dl + h2 {
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--outline-variant);
   padding-top: 20px;
   margin-top: 20px;
 }

@@ -3,6 +3,8 @@
  * Which sensor measures this? One answer writes everything that belongs to it, see
  * `measurements.ts`. Without a sensor in Home Assistant, another program can send the value.
  */
+import { HugeiconsIcon } from "@hugeicons/vue";
+import { Unlink04Icon } from "@hugeicons/core-free-icons";
 import { computed, shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@ui-sdk/vue/field";
@@ -158,12 +160,14 @@ const sends = computed(() => {
     <div v-else-if="entity && linked" class="callout grid gap-2">
       <p>{{ t("settings.picker.program.linked", { name: nameOf(entity) }) }}</p>
       <Button
-        variant="outline"
+        variant="secondary"
         size="sm"
         class="justify-self-start"
         :disabled="disabled"
         @click="apply(disconnect(draft, slot.key!))"
-        >{{ t("settings.picker.program.unlink") }}</Button
+        ><HugeiconsIcon :icon="Unlink04Icon" :stroke-width="2" aria-hidden="true" />{{
+          t("settings.picker.program.unlink")
+        }}</Button
       >
     </div>
     <Field v-else-if="slot.path" :invalid="problem ? true : undefined">

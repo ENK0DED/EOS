@@ -82,7 +82,7 @@ function remove(index: number) {
       />
     </div>
     <div>
-      <Button variant="outline" :disabled="disabled" @click="add(newSide(), sides.length)"
+      <Button variant="secondary" :disabled="disabled" @click="add(newSide(), sides.length)"
         ><HugeiconsIcon :icon="Add01Icon" :stroke-width="2" aria-hidden="true" />{{
           t("settings.source.roof.add")
         }}</Button

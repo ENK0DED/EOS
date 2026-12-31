@@ -4,7 +4,7 @@ import { Effect, Exit } from "effect";
 import { computed, ref, shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { HugeiconsIcon } from "@hugeicons/vue";
-import { LoaderCircleIcon } from "@hugeicons/core-free-icons";
+import { Cancel01Icon, File01Icon, LoaderCircleIcon, PlayIcon } from "@hugeicons/core-free-icons";
 import CheckBox from "@/components/CheckBox.vue";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@ui-sdk/vue/field";
 import { Input } from "@ui-sdk/vue/input";
@@ -357,13 +357,13 @@ async function submit() {
       <Button
         v-if="errorReport && tracking && !running"
         as-child
-        variant="link"
-        size="inline"
+        variant="text"
+        size="wrap"
         class="justify-self-start"
-        ><RouterLink
-          :to="{ name: 'system', query: { report: errorReport } }"
-          @click="open = false"
-          >{{ t("ui.openReport") }}</RouterLink
+        ><RouterLink :to="{ name: 'system', query: { report: errorReport } }" @click="open = false"
+          ><HugeiconsIcon :icon="File01Icon" :stroke-width="2" aria-hidden="true" />{{
+            t("ui.openReport")
+          }}</RouterLink
         ></Button
       >
       <DialogFooter class="items-center">
@@ -380,15 +380,19 @@ async function submit() {
           <template v-else-if="overrides === 0">{{ t("devices.run.stored") }}</template>
           <template v-else>{{ t("devices.run.overrides", { count: overrides }) }}</template>
         </p>
-        <Button variant="outline" @click="open = false">{{
-          t(running ? "ui.close" : "ui.cancel")
-        }}</Button>
+        <Button variant="text" @click="open = false"
+          ><HugeiconsIcon :icon="Cancel01Icon" :stroke-width="2" aria-hidden="true" />{{
+            t(running ? "ui.close" : "ui.cancel")
+          }}</Button
+        >
         <Button
           type="submit"
           form="run-form"
           :disabled="!canStart"
           :aria-describedby="workload?.errors.length ? 'run-settings-errors' : undefined"
-          >{{ t("devices.run.submit") }}</Button
+          ><HugeiconsIcon :icon="PlayIcon" :stroke-width="2" aria-hidden="true" />{{
+            t("devices.run.submit")
+          }}</Button
         >
       </DialogFooter>
     </DialogContent>
@@ -412,7 +416,7 @@ section {
   display: grid;
   gap: 8px;
   padding-top: 16px;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--outline-variant);
 }
 h3 {
   font-size: 1rem;

@@ -365,13 +365,13 @@ test("a failed run retains the plan, blocks duplicates and can be retried", asyn
   expect(await form.evaluate((box) => box.clientHeight)).toBeGreaterThanOrEqual(200);
   await start.scrollIntoViewIfNeeded();
   await expect(start).toBeInViewport();
-  // The dialog ends with its buttons.
+  // The dialog ends with its buttons and its padding of 24px.
   const below = await page.getByRole("dialog").evaluate((box) => {
     const footer = box.querySelector('[data-slot="dialog-footer"]')!;
     box.scrollTop = box.scrollHeight;
     return box.getBoundingClientRect().bottom - footer.getBoundingClientRect().bottom;
   });
-  expect(Math.abs(below)).toBeLessThanOrEqual(2);
+  expect(Math.abs(below - 24)).toBeLessThanOrEqual(2);
   const report = new RegExp(`#/system\\?report=${failedRun}$`);
   await expect(
     page.getByRole("dialog").getByRole("link", { name: "Open the report" }),
@@ -2275,7 +2275,7 @@ test("conflicting removals need a decision and discard restores the server entry
   await refreshSettings(page);
   const keep = page.getByRole("button", { name: "Keep Battery 2" });
   await expect(keep).toBeVisible();
-  await expect(page.locator("main").getByRole("alert")).toHaveCSS("color", "rgb(180, 35, 24)");
+  await expect(page.locator("main").getByRole("alert")).toHaveCSS("color", "rgb(182, 36, 25)");
   await refreshSettings(page);
   await expect(save).toBeDisabled();
   await keep.click();

@@ -89,7 +89,7 @@ watch(
           <pre
             v-else
             tabindex="0"
-            class="min-w-0 overflow-x-auto rounded-lg bg-muted p-3 text-sm"
+            class="min-w-0 overflow-x-auto rounded-lg bg-surface-container p-3 text-sm"
             >{{ text }}</pre>
         </DialogBody>
         <DialogFooter v-if="text">

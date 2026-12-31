@@ -7,7 +7,14 @@ import { computed, reactive, shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { Radio, RadioGroup, RadioIndicator } from "@ui-sdk/vue/radio";
 import { HugeiconsIcon } from "@hugeicons/vue";
-import { ArrowRightIcon, Delete02Icon } from "@hugeicons/core-free-icons";
+import {
+  ArrowRight01Icon,
+  ArrowRightIcon,
+  ArrowUp01Icon,
+  Delete02Icon,
+  PencilEdit02Icon,
+  RefreshCwIcon,
+} from "@hugeicons/core-free-icons";
 import type { HomeAssistantEntity, HomeAssistantHome } from "@/api";
 import CheckBox from "@/components/CheckBox.vue";
 import { Badge } from "@/components/ui/badge";
@@ -197,7 +204,11 @@ const count = computed(
       <p class="muted min-w-0 flex-1 basis-64" role="status">
         {{ t("settings.setup.found.failed") }}
       </p>
-      <Button variant="outline" @click="emit('retry')">{{ t("ui.retry") }}</Button>
+      <Button variant="secondary" @click="emit('retry')"
+        ><HugeiconsIcon :icon="RefreshCwIcon" :stroke-width="2" aria-hidden="true" />{{
+          t("ui.retry")
+        }}</Button
+      >
     </div>
 
     <ul v-if="items.length" class="items">
@@ -215,12 +226,12 @@ const count = computed(
             <span v-if="valueOf(item)">{{ valueOf(item) }}</span>
           </span>
         </label>
-        <Badge :variant="certaintyOf(item) === 'ask' ? 'outline' : 'secondary'">{{
+        <Badge :variant="certaintyOf(item) === 'ask' ? 'neutral' : 'secondary'">{{
           t(`settings.setup.found.certainty.${certaintyOf(item)}`)
         }}</Badge>
         <Button
           v-if="canChange(item)"
-          variant="outline"
+          variant="secondary"
           size="sm"
           :disabled="disabled"
           :aria-expanded="editing === item.kind"
@@ -232,7 +243,11 @@ const count = computed(
                 })
           "
           @click="editing = editing === item.kind ? null : item.kind"
-          >{{ t(`settings.setup.found.${editing === item.kind ? "close" : "change"}`) }}</Button
+          ><HugeiconsIcon
+            :icon="editing === item.kind ? ArrowUp01Icon : PencilEdit02Icon"
+            :stroke-width="2"
+            aria-hidden="true"
+          />{{ t(`settings.setup.found.${editing === item.kind ? "close" : "change"}`) }}</Button
         >
         <p class="muted why">{{ whyOf(item) }}</p>
         <div v-if="editing === item.kind" class="edit">
@@ -335,9 +350,11 @@ const count = computed(
         >{{ t("settings.setup.found.take", { n: count }, count)
         }}<HugeiconsIcon :icon="ArrowRightIcon" :stroke-width="2" aria-hidden="true"
       /></Button>
-      <Button v-if="count" variant="text" :disabled="disabled" @click="emit('next')">{{
-        t("settings.setup.found.skip")
-      }}</Button>
+      <Button v-if="count" variant="text" :disabled="disabled" @click="emit('next')"
+        ><HugeiconsIcon :icon="ArrowRight01Icon" :stroke-width="2" aria-hidden="true" />{{
+          t("settings.setup.found.skip")
+        }}</Button
+      >
     </div>
   </div>
 </template>
@@ -362,10 +379,10 @@ const count = computed(
   align-items: center;
   gap: 4px 12px;
   padding: 14px 0;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--outline-variant);
 }
 .items li:last-child {
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--outline-variant);
 }
 .tick {
   display: flex;
@@ -384,7 +401,7 @@ const count = computed(
   font-weight: 600;
 }
 [data-off] .what {
-  color: var(--quiet);
+  color: var(--on-surface-variant);
 }
 .why {
   grid-column: 1 / -1;
@@ -425,7 +442,7 @@ const count = computed(
   gap: 8px;
   min-height: 44px;
   padding: 0 16px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--outline-variant);
   border-radius: 12px;
   cursor: pointer;
 }

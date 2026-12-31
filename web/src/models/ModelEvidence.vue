@@ -124,7 +124,7 @@ const progress = computed(() => {
         >
           <th scope="row">{{ diagnosticLabel(metric, locale) }}</th>
           <td class="num">{{ amount(metric.value, metric.unit) }}</td>
-          <td class="num" :class="{ 'text-muted-foreground': metric.baseline === null }">
+          <td class="num" :class="{ 'text-on-surface-variant': metric.baseline === null }">
             {{
               metric.baseline === null ? t("ui.unavailable") : amount(metric.baseline, metric.unit)
             }}
@@ -144,13 +144,13 @@ const progress = computed(() => {
   display: grid;
   grid-template-columns: 1fr 1fr 1.45fr;
   gap: 32px;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--outline-variant);
   padding-top: 14px;
   margin-top: 4px;
   align-items: start;
 }
 h3 {
-  color: var(--quiet);
+  color: var(--on-surface-variant);
   font-size: 0.875rem;
   font-weight: 600;
   padding-block: 8px;
@@ -170,7 +170,7 @@ progress {
   /* A dot marks the end, as the track itself is pale. */
   background:
     radial-gradient(circle at calc(100% - 3.5px) 50%, var(--primary) 2px, transparent 2.5px),
-    color-mix(in srgb, var(--primary) 20%, var(--card));
+    color-mix(in srgb, var(--primary) 20%, var(--surface));
 }
 progress::-webkit-progress-bar {
   background: none;
@@ -178,7 +178,7 @@ progress::-webkit-progress-bar {
 progress::-webkit-progress-value {
   border-radius: 6px;
   background: var(--primary);
-  box-shadow: 4px 0 var(--card);
+  box-shadow: 4px 0 var(--surface);
 }
 progress::-moz-progress-bar {
   background: var(--primary);

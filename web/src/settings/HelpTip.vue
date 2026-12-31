@@ -3,7 +3,7 @@
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import { HugeiconsIcon } from "@hugeicons/vue";
-import { InformationCircleIcon } from "@hugeicons/core-free-icons";
+import { InformationCircleIcon, Tick02Icon } from "@hugeicons/core-free-icons";
 import {
   Popover,
   PopoverClose,
@@ -79,12 +79,14 @@ const initial = computed(() =>
           ><template #render="{ props: close }"
             ><Button
               v-bind="close"
-              variant="outline"
+              variant="secondary"
               size="sm"
               class="justify-self-start"
               :disabled="disabled"
               @click="set(recommended.value)"
-              >{{ t("settings.page.useRecommended") }}</Button
+              ><HugeiconsIcon :icon="Tick02Icon" :stroke-width="2" aria-hidden="true" />{{
+                t("settings.page.useRecommended")
+              }}</Button
             ></template
           ></PopoverClose
         >
@@ -112,11 +114,10 @@ const initial = computed(() =>
   max-height: min(480px, var(--available-height, 480px));
   overflow-y: auto;
   padding: 16px;
-  border: 1px solid var(--control-edge);
   border-radius: 12px;
   box-shadow: 0 8px 28px #0e1b3426;
-  background: var(--card);
-  color: var(--foreground);
+  background: var(--surface-container);
+  color: var(--on-surface);
   /* The name of the row around it is bold. */
   font-weight: 400;
 }
@@ -133,7 +134,7 @@ const initial = computed(() =>
   gap: 6px;
   padding: 12px;
   border-radius: 8px;
-  background: var(--muted);
+  background: var(--surface);
 }
 .value {
   font-size: 0.875rem;

@@ -3,7 +3,7 @@
 import { computed, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 import { HugeiconsIcon } from "@hugeicons/vue";
-import { ArrowDown01Icon } from "@hugeicons/core-free-icons";
+import { ArrowDown01Icon, CalendarDaysIcon } from "@hugeicons/core-free-icons";
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "@ui-sdk/vue/collapsible";
 import { Field, FieldLabel } from "@ui-sdk/vue/field";
 import { Input } from "@ui-sdk/vue/input";
@@ -105,11 +105,13 @@ const more = shallowRef(limited);
         <Button
           v-for="preset in presets"
           :key="preset.id"
-          variant="outline"
+          variant="secondary"
           size="sm"
           :disabled="disabled"
           @click="setDays(preset.days)"
-          >{{ t(`settings.control.windows.${preset.id}`) }}</Button
+          ><HugeiconsIcon :icon="CalendarDaysIcon" :stroke-width="2" aria-hidden="true" />{{
+            t(`settings.control.windows.${preset.id}`)
+          }}</Button
         >
       </div>
       <ToggleRow
@@ -198,7 +200,7 @@ const more = shallowRef(limited);
     >
       <CollapsibleTrigger
         ><template #render="{ props: trigger }"
-          ><Button variant="link" size="inline" v-bind="trigger"
+          ><Button variant="text" size="wrap" v-bind="trigger"
             ><HugeiconsIcon
               :icon="ArrowDown01Icon"
               :stroke-width="2"
@@ -213,11 +215,13 @@ const more = shallowRef(limited);
           <legend>{{ t("settings.control.windows.months") }}</legend>
           <div class="presets">
             <Button
-              variant="outline"
+              variant="secondary"
               size="sm"
               :disabled="disabled || period.months.length === 0"
               @click="chooseMonths([])"
-              >{{ t("settings.control.windows.allYear") }}</Button
+              ><HugeiconsIcon :icon="CalendarDaysIcon" :stroke-width="2" aria-hidden="true" />{{
+                t("settings.control.windows.allYear")
+              }}</Button
             >
           </div>
           <ToggleRow

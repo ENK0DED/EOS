@@ -83,7 +83,7 @@ watch(
       <div class="fold">
         <CollapsibleTrigger
           ><template #render="{ props: trigger }"
-            ><Button variant="link" size="inline" v-bind="trigger"
+            ><Button variant="text" size="wrap" v-bind="trigger"
               ><HugeiconsIcon
                 :icon="ArrowDown01Icon"
                 :stroke-width="2"
@@ -118,7 +118,7 @@ watch(
   min-width: 0;
 }
 .lines {
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--outline-variant);
 }
 .fold {
   display: flex;
@@ -129,7 +129,7 @@ watch(
 .missing {
   font-size: 0.875rem;
   font-weight: 600;
-  color: var(--danger);
+  color: var(--error);
 }
 .folded {
   display: grid;

@@ -1,5 +1,7 @@
 <script setup lang="ts">
 /** A group of settings that can be missing as a whole, such as the data of a heat pump. */
+import { HugeiconsIcon } from "@hugeicons/vue";
+import { Add01Icon, Delete02Icon } from "@hugeicons/core-free-icons";
 import { computed, defineAsyncComponent } from "vue";
 import { useI18n } from "vue-i18n";
 import { Button } from "@/components/ui/button";
@@ -23,12 +25,14 @@ const start = () => {
 <template>
   <Button
     v-if="!present"
-    variant="outline"
+    variant="secondary"
     size="wrap"
     class="justify-self-start"
     :disabled="disabled"
     @click="start"
-    >{{ t("settings.page.create", { name: label }) }}</Button
+    ><HugeiconsIcon :icon="Add01Icon" :stroke-width="2" aria-hidden="true" />{{
+      t("settings.page.create", { name: label })
+    }}</Button
   >
   <div v-else class="nested">
     <SettingRows :rows="rows" />
@@ -39,7 +43,9 @@ const start = () => {
       class="justify-self-start"
       :disabled="disabled"
       @click="set(null)"
-      >{{ t("settings.page.removeGroup", { name: label }) }}</Button
+      ><HugeiconsIcon :icon="Delete02Icon" :stroke-width="2" aria-hidden="true" />{{
+        t("settings.page.removeGroup", { name: label })
+      }}</Button
     >
   </div>
 </template>
@@ -49,6 +55,6 @@ const start = () => {
   gap: 12px;
   min-width: 0;
   padding-inline-start: 16px;
-  border-inline-start: 2px solid var(--border);
+  border-inline-start: 2px solid var(--outline-variant);
 }
 </style>

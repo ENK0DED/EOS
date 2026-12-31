@@ -1,8 +1,10 @@
+/* The outlined field of Material: 56px high, with its label inside. The text of the field keeps
+   clear of the label by --field-top and --field-bottom, which a field without a label leaves out. */
 [data-slot="field"] {
   display: grid;
   align-content: start;
   min-width: 0;
-  gap: 6px;
+  gap: 4px;
 }
 [data-slot="field-label"] {
   font-size: 0.875rem;
@@ -12,62 +14,151 @@
 [data-slot="input"] {
   display: flex;
   align-items: center;
+  gap: 12px;
   width: 100%;
   min-width: 0;
-  min-height: 40px;
-  padding: 0 12px;
-  border-radius: 8px;
-  border: 1px solid var(--control-edge);
-  background: var(--card);
-  color: var(--foreground);
+  min-height: 56px;
+  padding: var(--field-top, 15px) 15px var(--field-bottom, 15px);
+  border-radius: 12px;
+  border: 1px solid var(--outline);
+  background: var(--surface);
+  color: var(--on-surface);
   font: inherit;
   font-size: 1rem;
+  line-height: 1.5rem;
 }
 .control:has(input:focus-visible),
 .control:focus-visible,
 [data-slot="input"]:focus-visible:not(.bare) {
-  outline: 3px solid var(--ring);
-  outline-offset: 2px;
+  outline: 3px solid var(--primary);
+  outline-offset: -3px;
 }
-/* The field inside a box that also holds a unit or an icon. The box has the look. */
-.control > .bare {
+/* A box that also holds a unit, an icon or a button. The box has the look, and the field in it
+   fills its height, so that a click beside the text counts. */
+.control:has(> input) {
+  padding-block: 0;
+}
+.control > input {
   flex: 1;
+  align-self: stretch;
+  width: 100%;
   min-width: 0;
-  min-height: 38px;
-  padding: 0;
+  min-height: 54px;
+  padding: var(--field-top, 15px) 0 var(--field-bottom, 15px);
   border: 0;
   background: none;
+  color: inherit;
+  font: inherit;
   outline: none;
+  text-overflow: ellipsis;
 }
-.control > .bare + span {
+.control > input + span {
   flex: none;
-  color: var(--quiet);
-  font-size: 0.875rem;
+  align-self: stretch;
+  padding: var(--field-top, 15px) 0 var(--field-bottom, 15px);
+  color: var(--on-surface-variant);
 }
-:is(.control, [data-slot="input"])[aria-invalid="true"],
+/* An icon before the text or an arrow after it. */
+.control > svg {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  color: var(--on-surface-variant);
+}
+/* The label lies in the field, above its text. */
+[data-slot="field"]:has(> [data-slot="field-label"]:not(.sr-only)):has(
+    > .control,
+    > [data-slot="input"],
+    > .contents > .control
+  ) {
+  --field-top: calc(7px + 1rem);
+  --field-bottom: 7px;
+  --field-start: 16px;
+  grid-template-columns: minmax(0, 1fr);
+}
+[data-slot="field"]:has(> [data-slot="field-label"]:not(.sr-only)):has(
+    > .control > svg:first-child
+  ) {
+  --field-start: 52px;
+}
+[data-slot="field"]:has(> .control, > [data-slot="input"], > .contents > .control)
+  > [data-slot="field-label"]:not(.sr-only) {
+  z-index: 1;
+  grid-area: 1 / 1;
+  align-self: start;
+  justify-self: start;
+  max-width: calc(100% - var(--field-start) - 16px);
+  margin: 8px 16px 0 var(--field-start);
+  overflow: hidden;
+  color: var(--on-surface-variant);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+  transition:
+    margin 0.15s,
+    font-size 0.15s;
+}
+[data-slot="field"]:has(> [data-slot="field-label"]:not(.sr-only)) > .control,
+[data-slot="field"]:has(> [data-slot="field-label"]:not(.sr-only)) > [data-slot="input"],
+[data-slot="field"]:has(> [data-slot="field-label"]:not(.sr-only)) > .contents > .control {
+  grid-area: 1 / 1;
+}
+/* An empty field shows its label as large as its text would be. An example waits for the focus. */
+[data-slot="field"]:has(
+    > :placeholder-shown:not(:focus),
+    > .control > :placeholder-shown:not(:focus),
+    > .contents > .control > :placeholder-shown:not(:focus)
+  )
+  > [data-slot="field-label"]:not(.sr-only) {
+  margin-top: 16px;
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.5rem;
+}
+[data-slot="field"]:has(> [data-slot="field-label"]:not(.sr-only))
+  > .control
+  > input:placeholder-shown:not(:focus)
+  + span {
+  padding-block: 15px;
+}
+[data-slot="field"]:has(> [data-slot="field-label"]:not(.sr-only)) :not(:focus)::placeholder {
+  color: transparent;
+}
+[data-slot="field"]:has(> .control, > [data-slot="input"], > .contents > .control)
+  > :is([data-slot="field-description"], [data-slot="field-error"], .hint, .problem) {
+  max-width: 80ch;
+  padding-inline: 16px;
+  font-size: 0.75rem;
+}
+.control[aria-invalid="true"],
+[data-slot="input"][aria-invalid="true"]:not(.bare),
 .control:has([aria-invalid="true"]),
-[data-slot="field"][data-invalid] .control {
-  border-color: var(--danger);
+[data-slot="field"][data-invalid] > .control {
+  border-color: var(--error);
+  background: var(--error-container);
 }
-@media (width < 600px) {
-  .control,
-  [data-slot="input"],
-  .control input {
-    font-size: 1rem;
-  }
+[data-slot="field"]:is([data-invalid], :has([aria-invalid="true"]))
+  > [data-slot="field-label"]:not(.sr-only) {
+  color: var(--error);
 }
-/* Every disclosure looks the same, like the folded settings: an arrow that turns, then the text. */
+/* Every disclosure looks like a text button, as the folded settings do: an arrow that turns, then
+   the text. */
 summary {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   width: fit-content;
+  min-height: 32px;
   cursor: pointer;
   list-style: none;
   color: var(--primary);
   font-size: 0.875rem;
   font-weight: 500;
-  padding-block: 6px;
+  padding: 4px 12px;
+  border-radius: 16px;
   overflow-wrap: anywhere;
 }
 summary::-webkit-details-marker {
@@ -89,11 +180,13 @@ details[open] > summary::before {
   rotate: 225deg;
 }
 summary:hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
+  background: color-mix(in srgb, var(--primary) 8%, transparent);
+}
+summary:active {
+  background: color-mix(in srgb, var(--primary) 16%, transparent);
 }
 ::placeholder {
-  color: var(--quiet);
+  color: var(--on-surface-variant);
   opacity: 1;
 }
 [data-slot="switch"] {
@@ -102,8 +195,8 @@ summary:hover {
   width: 44px;
   height: 26px;
   border-radius: 12px;
-  border: 2px solid var(--control-edge);
-  background: var(--muted);
+  border: 2px solid var(--outline);
+  background: var(--surface-container);
   transition: background 0.15s;
 }
 [data-slot="switch"][data-checked] {
@@ -117,14 +210,14 @@ summary:hover {
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  background: var(--control-edge);
+  background: var(--outline);
   scale: 0.8;
   box-shadow: 0 1px 3px #0003;
   transition: transform 0.15s;
 }
 [data-slot="switch-thumb"][data-checked] {
   transform: translateX(18px);
-  background: var(--card);
+  background: var(--surface);
   scale: 1;
 }
 [data-slot="checkbox"] {
@@ -134,9 +227,9 @@ summary:hover {
   width: 20px;
   height: 20px;
   border-radius: 6px;
-  border: 1.5px solid var(--quiet);
-  background: var(--card);
-  color: var(--primary-foreground);
+  border: 1.5px solid var(--on-surface-variant);
+  background: var(--surface);
+  color: var(--on-primary);
 }
 [data-slot="checkbox"][data-checked] {
   background: var(--primary);
@@ -154,8 +247,8 @@ label > [data-slot="radio"] {
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  border: 1.5px solid var(--quiet);
-  background: var(--card);
+  border: 1.5px solid var(--on-surface-variant);
+  background: var(--surface);
 }
 label > [data-slot="radio"][data-checked] {
   border-color: var(--primary);
@@ -183,20 +276,20 @@ label:active > :is([data-slot="checkbox"], [data-slot="radio"]):not(:disabled, [
   align-items: start;
   min-height: 44px;
   padding: 12px 14px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--outline-variant);
   border-radius: 12px;
   font-size: 1rem;
   cursor: pointer;
 }
 .choice-card:has([data-checked]) {
   border-color: var(--primary);
-  background: color-mix(in srgb, var(--primary) 6%, var(--card));
+  background: color-mix(in srgb, var(--primary) 6%, var(--surface));
 }
 .choice-card:hover:not(:has(:disabled, [data-disabled])) {
-  background: color-mix(in srgb, var(--primary) 10%, var(--card));
+  background: color-mix(in srgb, var(--primary) 10%, var(--surface));
 }
 .choice-card:active:not(:has(:disabled, [data-disabled])) {
-  background: color-mix(in srgb, var(--primary) 18%, var(--card));
+  background: color-mix(in srgb, var(--primary) 18%, var(--surface));
 }
 .choice-card:has(:disabled, [data-disabled]) {
   cursor: not-allowed;
@@ -212,9 +305,9 @@ label:active > :is([data-slot="checkbox"], [data-slot="radio"]):not(:disabled, [
 }
 /* Values stay readable while a request runs. */
 :is(.control, [data-slot="input"]):is(:disabled, [data-disabled], :has(input:disabled)) {
-  background: var(--muted);
-  border-color: var(--border);
-  color: var(--quiet);
+  background: var(--surface-container);
+  border-color: var(--outline-variant);
+  color: var(--on-surface-variant);
   cursor: not-allowed;
 }
 :is([data-slot="switch"], [data-slot="checkbox"]):is(:disabled, [data-disabled]),
@@ -225,8 +318,8 @@ input[type="file"]:disabled {
 .choice:has(:disabled),
 label:has(> input[type="file"]:disabled),
 [data-slot="field"]:has(:is(input, textarea, .control, [data-slot="switch"]):disabled)
-  [data-slot="field-label"] {
-  color: var(--quiet);
+  [data-slot="field-label"]:not(.sr-only) {
+  color: var(--on-surface-variant);
   cursor: not-allowed;
 }
 /* Fingers need more room than a mouse. */
@@ -239,7 +332,7 @@ label:has(> input[type="file"]:disabled),
     position: absolute;
     inset: -11px -4px;
   }
-  :is(.control, [data-slot="input"], .choice, summary) {
+  :is(.choice, summary) {
     min-height: 44px;
   }
 }

@@ -5,10 +5,21 @@ import { Effect } from "effect";
 import { useIntervalFn } from "@vueuse/core";
 import { HugeiconsIcon } from "@hugeicons/vue";
 import {
+  Alert02Icon,
+  ArrowDataTransferHorizontalIcon,
   ArrowLeft01Icon,
+  CalendarClockIcon,
+  CloudServerIcon,
+  Database02Icon,
+  File01Icon,
+  CleaningBucketIcon,
+  FilterHorizontalIcon,
+  FloppyDiskIcon,
   PowerIcon,
   RefreshCwIcon,
   ServerStack01Icon,
+  UnfoldLessIcon,
+  UnfoldMoreIcon,
 } from "@hugeicons/core-free-icons";
 import { Select } from "@ui-sdk/vue/select";
 import { toast } from "./ui/toast";
@@ -229,7 +240,7 @@ async function restart() {
   <div class="page-title line flex-wrap">
     <h1>{{ t("ui.system") }}</h1>
     <Button
-      variant="outline"
+      variant="secondary"
       :disabled="disabled"
       @click="
         refresh();
@@ -259,7 +270,7 @@ async function restart() {
         </div>
       </dl>
       <Button
-        variant="outline"
+        variant="secondary"
         class="justify-self-start"
         :disabled="disabled"
         @click="confirming = true"
@@ -269,11 +280,21 @@ async function restart() {
       >
     </section>
     <section v-if="runtime" class="panel">
-      <h2>{{ t("ui.runtimeDelivery") }}</h2>
+      <h2>
+        <HugeiconsIcon
+          :icon="ArrowDataTransferHorizontalIcon"
+          :stroke-width="2"
+          aria-hidden="true"
+        />{{ t("ui.runtimeDelivery") }}
+      </h2>
       <DeliveryFacts :info="runtime" />
     </section>
     <section class="panel wide">
-      <h2>{{ t("ui.providers") }}</h2>
+      <h2>
+        <HugeiconsIcon :icon="CloudServerIcon" :stroke-width="2" aria-hidden="true" />{{
+          t("ui.providers")
+        }}
+      </h2>
       <p v-if="data?.providers._tag === 'Failure'" class="muted">{{ t("ui.unavailable") }}</p>
       <template v-if="data || shown.length">
         <p v-if="data?.providers._tag === 'Success' && !shown.length" class="muted">
@@ -290,7 +311,7 @@ async function restart() {
               </p>
             </div>
             <Badge
-              :variant="!on ? 'outline' : missingProviders.includes(id) ? 'warning' : 'success'"
+              :variant="!on ? 'neutral' : missingProviders.includes(id) ? 'warning' : 'success'"
               >{{
                 t(!on ? "ui.disabled" : missingProviders.includes(id) ? "ui.noData" : "ui.enabled")
               }}</Badge
@@ -298,7 +319,7 @@ async function restart() {
             <IconButton
               v-if="on"
               size="icon"
-              variant="outline"
+              variant="secondary"
               :disabled="disabled || !!pendingRun"
               :label="t('ui.refresh') + ' ' + label"
               @click="update(id)"
@@ -308,18 +329,26 @@ async function restart() {
         </ul>
         <Button
           v-if="providers.some(({ on, failure }) => !on && !failure)"
-          variant="outline"
+          variant="secondary"
           class="justify-self-start"
           :aria-expanded="everySource"
           @click="everySource = !everySource"
-          >{{
+          ><HugeiconsIcon
+            :icon="everySource ? UnfoldLessIcon : UnfoldMoreIcon"
+            :stroke-width="2"
+            aria-hidden="true"
+          />{{
             t(everySource ? "ui.fewerProviders" : "ui.allProviders", { n: providers.length })
           }}</Button
         >
       </template>
     </section>
     <section class="panel wide">
-      <h2>{{ t("ui.storage") }}</h2>
+      <h2>
+        <HugeiconsIcon :icon="Database02Icon" :stroke-width="2" aria-hidden="true" />{{
+          t("ui.storage")
+        }}
+      </h2>
       <div class="columns">
         <dl v-if="storageFacts" class="facts rows">
           <div v-for="(value, key) in storageFacts" :key="key">
@@ -331,9 +360,13 @@ async function restart() {
           <div v-for="key in storage" :key="key" class="grid grid-cols-1 gap-1">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <h3 class="text-sm font-semibold">{{ t("ui." + key) }}</h3>
-              <Button variant="outline" :disabled="disabled" @click="maintain(key)">{{
-                t(key === "cache" ? "ui.clear" : "ui.saveDb")
-              }}</Button>
+              <Button variant="secondary" :disabled="disabled" @click="maintain(key)"
+                ><HugeiconsIcon
+                  :icon="key === 'cache' ? CleaningBucketIcon : FloppyDiskIcon"
+                  :stroke-width="2"
+                  aria-hidden="true"
+                />{{ t(key === "cache" ? "ui.clear" : "ui.saveDb") }}</Button
+              >
             </div>
             <template v-if="data">
               <p v-if="data[key]._tag === 'Failure'" class="muted">{{ t("ui.unavailable") }}</p>
@@ -351,18 +384,28 @@ async function restart() {
       <ExchangePanel />
     </section>
     <section v-if="failures !== undefined" class="panel wide">
-      <h2>{{ t("ui.reports") }}</h2>
+      <h2>
+        <HugeiconsIcon :icon="Alert02Icon" :stroke-width="2" aria-hidden="true" />{{
+          t("ui.reports")
+        }}
+      </h2>
       <ReportsPanel
         :reports="failures"
         :initial="typeof route.query.report === 'string' ? route.query.report : undefined"
       />
     </section>
     <section v-if="runtime?.jobs.length || runtime?.operations.length" class="panel wide">
-      <h2>{{ t("ui.runtimeJobs") }}</h2>
+      <h2>
+        <HugeiconsIcon :icon="CalendarClockIcon" :stroke-width="2" aria-hidden="true" />{{
+          t("ui.runtimeJobs")
+        }}
+      </h2>
       <RuntimeTasks :info="runtime" />
     </section>
     <section class="panel logs" :aria-busy="!logResult">
-      <h2>{{ t("ui.log") }}</h2>
+      <h2>
+        <HugeiconsIcon :icon="File01Icon" :stroke-width="2" aria-hidden="true" />{{ t("ui.log") }}
+      </h2>
       <form @submit.prevent="loadLog">
         <Field
           ><FieldLabel>{{ t("ui.logLevel") }}</FieldLabel
@@ -377,8 +420,10 @@ async function restart() {
         <Button
           :disabled="!logResult || busy !== null || offline || restarting"
           type="submit"
-          variant="outline"
-          >{{ t("ui.filter") }}</Button
+          variant="secondary"
+          ><HugeiconsIcon :icon="FilterHorizontalIcon" :stroke-width="2" aria-hidden="true" />{{
+            t("ui.filter")
+          }}</Button
         >
       </form>
       <p v-if="!logResult" class="muted" aria-live="polite">{{ t("ui.loadingLog") }}</p>
@@ -400,6 +445,7 @@ async function restart() {
     :title="t('ui.restart')"
     :description="t('ui.restartHint')"
     :confirm-label="t('ui.restart')"
+    :icon="RefreshCwIcon"
     :disabled="disabled"
     @confirm="restart"
   />
@@ -440,16 +486,20 @@ li {
   gap: 12px;
 }
 h2 svg {
-  color: var(--good);
+  flex: none;
+  color: var(--primary);
 }
 form {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
-  align-items: end;
+  align-items: center;
   gap: 12px;
 }
+form > :last-child {
+  justify-self: start;
+}
 time {
-  color: var(--quiet);
+  color: var(--on-surface-variant);
 }
 ol,
 pre {
@@ -458,7 +508,7 @@ pre {
 }
 li {
   padding-block: 10px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--outline-variant);
 }
 ol li:first-child {
   padding-top: 0;
@@ -484,9 +534,14 @@ ol span {
 }
 pre {
   margin-top: 8px;
-  background: var(--muted);
+  background: var(--surface-container);
   border-radius: 8px;
   padding: 12px;
+}
+@media (width < 1200px) {
+  form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 @media (width < 840px) {
   .sections > .panel {

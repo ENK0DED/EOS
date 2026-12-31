@@ -1,5 +1,7 @@
 <script setup lang="ts">
 /** How high the surroundings rise in every direction, from north clockwise. */
+import { HugeiconsIcon } from "@hugeicons/vue";
+import { Delete02Icon, PencilEdit02Icon } from "@hugeicons/core-free-icons";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import { Button } from "@/components/ui/button";
@@ -37,11 +39,13 @@ const name = (index: number) => `${direction(degrees(index))}, ${number(degrees(
   <p class="hint">{{ t("settings.control.horizon.how") }}</p>
   <Button
     v-if="count === 0"
-    variant="outline"
+    variant="secondary"
     class="justify-self-start"
     :disabled="disabled"
     @click="set(resample([], 8))"
-    >{{ t("settings.control.horizon.enter") }}</Button
+    ><HugeiconsIcon :icon="PencilEdit02Icon" :stroke-width="2" aria-hidden="true" />{{
+      t("settings.control.horizon.enter")
+    }}</Button
   >
   <template v-else>
     <LineChart
@@ -82,9 +86,11 @@ const name = (index: number) => `${direction(degrees(index))}, ${number(degrees(
           ><SelectOptions :options="counts" :label="t('settings.control.horizon.count')"
         /></Select>
       </div>
-      <Button variant="text" size="sm" :disabled="disabled" @click="set(null)">{{
-        t("settings.control.horizon.clear")
-      }}</Button>
+      <Button variant="text" size="sm" :disabled="disabled" @click="set(null)"
+        ><HugeiconsIcon :icon="Delete02Icon" :stroke-width="2" aria-hidden="true" />{{
+          t("settings.control.horizon.clear")
+        }}</Button
+      >
     </div>
     <p class="hint">{{ t("settings.control.horizon.countHint") }}</p>
   </template>

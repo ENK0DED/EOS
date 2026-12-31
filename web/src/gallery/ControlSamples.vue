@@ -2,7 +2,14 @@
 /** Buttons, badges, dialogs and form controls. */
 import { ref, shallowRef } from "vue";
 import { HugeiconsIcon } from "@hugeicons/vue";
-import { Alert02Icon, RefreshCwIcon } from "@hugeicons/core-free-icons";
+import {
+  Alert02Icon,
+  Cancel01Icon,
+  RefreshCwIcon,
+  RotateCcwIcon,
+  Settings01Icon,
+  Tick02Icon,
+} from "@hugeicons/core-free-icons";
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "@ui-sdk/vue/collapsible";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@ui-sdk/vue/field";
 import { Input } from "@ui-sdk/vue/input";
@@ -35,32 +42,26 @@ const names = <T extends string>(all: Record<T, true>) => Object.keys(all) as T[
 // Typed as complete, so a new variant cannot be missing here.
 const buttonVariants = names<NonNullable<ButtonVariants["variant"]>>({
   default: true,
-  outline: true,
   secondary: true,
   ghost: true,
   text: true,
   destructive: true,
-  link: true,
 });
 const buttonSizes = names<NonNullable<ButtonVariants["size"]>>({
   default: true,
   sm: true,
-  inline: true,
   wrap: true,
   "icon-sm": true,
   icon: true,
 });
 const badgeVariants = names<NonNullable<BadgeVariants["variant"]>>({
-  default: true,
+  neutral: true,
   secondary: true,
-  outline: true,
-  success: true,
   info: true,
+  success: true,
   warning: true,
-  destructive: true,
+  error: true,
   count: true,
-  ghost: true,
-  link: true,
 });
 
 /** How often the pages use a look. */
@@ -100,7 +101,7 @@ const selected = shallowRef("a");
     <!-- Positioned, so that the hidden text of the buttons scrolls along. -->
     <div class="relative overflow-x-auto">
       <table class="text-left text-sm">
-        <thead class="text-muted-foreground">
+        <thead class="text-on-surface-variant">
           <tr>
             <th scope="col" />
             <th v-for="size in buttonSizes" :key="size" scope="col" class="px-2 font-medium">
@@ -110,7 +111,7 @@ const selected = shallowRef("a");
         </thead>
         <tbody>
           <tr v-for="variant in buttonVariants" :key="variant">
-            <th scope="row" class="pr-3 font-medium text-muted-foreground">{{ variant }}</th>
+            <th scope="row" class="pr-3 font-medium text-on-surface-variant">{{ variant }}</th>
             <td v-for="size in buttonSizes" :key="size" class="p-2 align-bottom">
               <Button
                 :variant="variant"
@@ -118,14 +119,12 @@ const selected = shallowRef("a");
                 :aria-label="size.startsWith('icon') ? variant + ' ' + size : undefined"
               >
                 <HugeiconsIcon
-                  v-if="size.startsWith('icon')"
                   :icon="RefreshCwIcon"
                   :stroke-width="2"
                   aria-hidden="true"
-                />
-                <template v-else>Refresh</template>
+                /><template v-if="!size.startsWith('icon')">Refresh</template>
               </Button>
-              <span class="block text-muted-foreground">{{
+              <span class="block text-on-surface-variant">{{
                 count("Button", { variant, size })
               }}</span>
             </td>
@@ -146,9 +145,15 @@ const selected = shallowRef("a");
             data-icon="inline-start"
           />Icon first
         </Button>
-        <Button :variant="variant" disabled>Disabled</Button>
+        <Button :variant="variant" disabled
+          ><HugeiconsIcon
+            :icon="Settings01Icon"
+            :stroke-width="2"
+            aria-hidden="true"
+          />Disabled</Button
+        >
       </template>
-      <Button variant="outline">
+      <Button variant="secondary">
         Icon last<HugeiconsIcon
           :icon="RefreshCwIcon"
           :stroke-width="2"
@@ -156,7 +161,7 @@ const selected = shallowRef("a");
           data-icon="inline-end"
         />
       </Button>
-      <Button variant="outline">
+      <Button variant="secondary">
         <HugeiconsIcon
           :icon="RefreshCwIcon"
           :stroke-width="2"
@@ -164,9 +169,22 @@ const selected = shallowRef("a");
           class="animate-spin"
         />Busy
       </Button>
-      <Button variant="outline" aria-expanded="true">Expanded</Button>
-      <Button variant="outline" aria-invalid="true">Invalid</Button>
-      <Button as-child variant="outline"><RouterLink to="/system">Link</RouterLink></Button>
+      <Button variant="secondary" aria-expanded="true"
+        ><HugeiconsIcon
+          :icon="Settings01Icon"
+          :stroke-width="2"
+          aria-hidden="true"
+        />Expanded</Button
+      >
+      <Button as-child variant="secondary"
+        ><RouterLink to="/system"
+          ><HugeiconsIcon
+            :icon="Settings01Icon"
+            :stroke-width="2"
+            aria-hidden="true"
+          />Link</RouterLink
+        ></Button
+      >
     </div>
   </Specimen>
 
@@ -177,10 +195,10 @@ const selected = shallowRef("a");
         <Badge v-if="variant !== 'count'" :variant="variant">
           <HugeiconsIcon :icon="Alert02Icon" :stroke-width="2" aria-hidden="true" />{{ variant }}
         </Badge>
-        <span class="text-sm text-muted-foreground">{{ count("Badge", { variant }) }}</span>
+        <span class="text-sm text-on-surface-variant">{{ count("Badge", { variant }) }}</span>
       </div>
     </div>
-    <p class="mt-3 text-sm text-muted-foreground">
+    <p class="mt-3 text-sm text-on-surface-variant">
       ModelPanel and WeatherForecast also pick a variant from the model state. These uses are not in
       the numbers.
     </p>
@@ -189,8 +207,17 @@ const selected = shallowRef("a");
   <div class="grid gap-6 md:grid-cols-2">
     <Specimen component="Dialog" title="opens on click" panel>
       <div class="flex flex-wrap gap-3">
-        <Button variant="outline" @click="dialog = true">Plain</Button>
-        <Button variant="outline" @click="wide = true">Wide, with footer</Button>
+        <Button variant="secondary" @click="dialog = true"
+          ><HugeiconsIcon
+            :icon="Settings01Icon"
+            :stroke-width="2"
+            aria-hidden="true"
+          />Plain</Button
+        >
+        <Button variant="secondary" @click="wide = true"
+          ><HugeiconsIcon :icon="Settings01Icon" :stroke-width="2" aria-hidden="true" />Wide, with
+          footer</Button
+        >
       </div>
     </Specimen>
     <Specimen component="ConfirmDialog" title="opens on click" panel>
@@ -199,19 +226,39 @@ const selected = shallowRef("a");
           title="Retrain Adaptive PV?"
           description="Fit this model again using the measurements on this server."
           confirm-label="Retrain"
+          :icon="RefreshCwIcon"
         >
-          <template #trigger>Default</template>
+          <template #trigger
+            ><HugeiconsIcon
+              :icon="RefreshCwIcon"
+              :stroke-width="2"
+              aria-hidden="true"
+            />Default</template
+          >
         </ConfirmDialog>
         <ConfirmDialog
           title="Reset Adaptive PV?"
           description="Clear the saved fit and keep the measurements."
           confirm-label="Reset"
+          :icon="RotateCcwIcon"
           danger
         >
-          <template #trigger>Danger</template>
+          <template #trigger
+            ><HugeiconsIcon
+              :icon="RotateCcwIcon"
+              :stroke-width="2"
+              aria-hidden="true"
+            />Danger</template
+          >
         </ConfirmDialog>
-        <ConfirmDialog title="" description="" confirm-label="Reset" disabled>
-          <template #trigger>Disabled</template>
+        <ConfirmDialog title="" description="" confirm-label="Reset" :icon="RotateCcwIcon" disabled>
+          <template #trigger
+            ><HugeiconsIcon
+              :icon="RotateCcwIcon"
+              :stroke-width="2"
+              aria-hidden="true"
+            />Disabled</template
+          >
         </ConfirmDialog>
       </div>
     </Specimen>
@@ -220,7 +267,7 @@ const selected = shallowRef("a");
         <IconButton label="Refresh"
           ><HugeiconsIcon :icon="RefreshCwIcon" :stroke-width="2" aria-hidden="true"
         /></IconButton>
-        <IconButton label="Refresh" variant="outline"
+        <IconButton label="Refresh" variant="secondary"
           ><HugeiconsIcon :icon="RefreshCwIcon" :stroke-width="2" aria-hidden="true"
         /></IconButton>
         <IconButton label="Refresh" size="icon-sm"
@@ -229,7 +276,10 @@ const selected = shallowRef("a");
       </div>
     </Specimen>
     <Specimen component="ToastHost" title="opens on click, at the bottom of the window" panel>
-      <Button variant="outline" @click="toast('The plan is ready')">Show a result</Button>
+      <Button variant="secondary" @click="toast('The plan is ready')"
+        ><HugeiconsIcon :icon="Tick02Icon" :stroke-width="2" aria-hidden="true" />Show a
+        result</Button
+      >
     </Specimen>
     <Specimen component="Choices" panel>
       <Choices v-model="choice" label="Metric" :options="['Power', 'Prices', 'Charge']" />
@@ -267,7 +317,10 @@ const selected = shallowRef("a");
       <Collapsible>
         <CollapsibleTrigger
           ><template #render="{ props: trigger }"
-            ><Button variant="link" size="inline" v-bind="trigger">More settings</Button></template
+            ><Button variant="text" size="wrap" v-bind="trigger"
+              ><HugeiconsIcon :icon="Settings01Icon" :stroke-width="2" aria-hidden="true" />More
+              settings</Button
+            ></template
           ></CollapsibleTrigger
         >
         <CollapsiblePanel>Settings</CollapsiblePanel>
@@ -331,8 +384,12 @@ const selected = shallowRef("a");
         <p v-for="n in 20" :key="n">Only this part scrolls, line {{ n }}.</p>
       </DialogBody>
       <DialogFooter>
-        <Button variant="outline" @click="wide = false">Cancel</Button>
-        <Button @click="wide = false">Close</Button>
+        <Button variant="text" @click="wide = false"
+          ><HugeiconsIcon :icon="Cancel01Icon" :stroke-width="2" aria-hidden="true" />Cancel</Button
+        >
+        <Button @click="wide = false"
+          ><HugeiconsIcon :icon="Tick02Icon" :stroke-width="2" aria-hidden="true" />Close</Button
+        >
       </DialogFooter>
     </DialogContent>
   </Dialog>

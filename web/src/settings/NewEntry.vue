@@ -3,7 +3,7 @@
 import { computed, nextTick, shallowRef, useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
 import { HugeiconsIcon } from "@hugeicons/vue";
-import { Add01Icon } from "@hugeicons/core-free-icons";
+import { Add01Icon, Cancel01Icon, Tick02Icon } from "@hugeicons/core-free-icons";
 import { Field, FieldLabel } from "@ui-sdk/vue/field";
 import { Input } from "@ui-sdk/vue/input";
 import { Button } from "@/components/ui/button";
@@ -33,14 +33,14 @@ function create() {
 </script>
 <template>
   <div ref="part">
-    <Button v-if="!naming" variant="outline" :disabled="disabled" @click="show(true)"
+    <Button v-if="!naming" variant="secondary" :disabled="disabled" @click="show(true)"
       ><HugeiconsIcon :icon="Add01Icon" :stroke-width="2" aria-hidden="true" />{{
         t(`settings.source.kinds.${kind}.add`)
       }}</Button
     >
     <form v-else class="new" @submit.prevent="create" @keydown.esc="show(false)">
       <Field class="naming" :disabled="disabled">
-        <FieldLabel class="title">{{ t("settings.source.entry.nameNew") }}</FieldLabel>
+        <FieldLabel>{{ t("settings.source.entry.nameNew") }}</FieldLabel>
         <Input
           class="control"
           :value="name"
@@ -58,10 +58,16 @@ function create() {
         </p>
       </Field>
       <div class="actions">
-        <Button type="submit" :disabled="disabled || !name.trim()">{{
-          t("settings.source.entry.create")
-        }}</Button>
-        <Button variant="text" @click="show(false)">{{ t("settings.source.entry.cancel") }}</Button>
+        <Button type="submit" :disabled="disabled || !name.trim()"
+          ><HugeiconsIcon :icon="Tick02Icon" :stroke-width="2" aria-hidden="true" />{{
+            t("settings.source.entry.create")
+          }}</Button
+        >
+        <Button variant="text" @click="show(false)"
+          ><HugeiconsIcon :icon="Cancel01Icon" :stroke-width="2" aria-hidden="true" />{{
+            t("settings.source.entry.cancel")
+          }}</Button
+        >
       </div>
     </form>
   </div>
@@ -72,7 +78,7 @@ function create() {
   gap: 12px;
   min-width: 0;
   padding: 14px 16px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--outline-variant);
   border-radius: 12px;
 }
 /* The panel around it is frame enough on a phone. */
@@ -87,10 +93,6 @@ function create() {
   display: grid;
   gap: 6px;
   max-width: 420px;
-}
-.title {
-  font-size: 1rem;
-  font-weight: 600;
 }
 .actions {
   display: flex;

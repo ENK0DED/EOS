@@ -15,12 +15,12 @@ export const colors: Record<Channel, string> = {
   solar: "var(--sun-line)",
   load: "var(--usage)",
   price: "var(--tariff)",
-  tariff: "var(--good)",
+  tariff: "var(--success)",
   soc: "var(--mode-charge)",
   import: "var(--usage)",
-  export: "var(--good)",
+  export: "var(--success)",
   cost: "var(--tariff)",
-  revenue: "var(--good)",
+  revenue: "var(--success)",
 };
 /** Select a channel, displaying import and export as separate positive powers. */
 export function value(s: Slot, k: Channel) {

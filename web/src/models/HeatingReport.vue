@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { HugeiconsIcon } from "@hugeicons/vue";
+import { CheckListIcon } from "@hugeicons/core-free-icons";
 import { computed, shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { api } from "@/api";
@@ -80,10 +82,12 @@ async function evaluate() {
     >
     <Button
       class="justify-self-start"
-      variant="outline"
+      variant="secondary"
       :disabled="!confirmed || !!busy || offline || working"
       @click="evaluate"
-      >{{ working ? t("ui.heatingChecking") : t("ui.heatingEvaluate") }}</Button
+      ><HugeiconsIcon :icon="CheckListIcon" :stroke-width="2" aria-hidden="true" />{{
+        working ? t("ui.heatingChecking") : t("ui.heatingEvaluate")
+      }}</Button
     >
     <p v-if="failed" role="status" class="problem">
       {{ t("ui.heatingFailed") }}

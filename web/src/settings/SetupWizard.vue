@@ -10,7 +10,9 @@ import {
   AlertCircleIcon,
   ArrowLeftIcon,
   ArrowRightIcon,
+  RefreshCwIcon,
   Tick02Icon,
+  UnfoldMoreIcon,
 } from "@hugeicons/core-free-icons";
 import type { Config, HomeAssistantHome } from "@/api";
 import { Button } from "@/components/ui/button";
@@ -247,7 +249,9 @@ const outcome = computed(() => {
             variant="text"
             class="justify-self-start"
             @click="all = true"
-            >{{ t("settings.setup.moreChanges", { n: answers.length - shown.length }) }}</Button
+            ><HugeiconsIcon :icon="UnfoldMoreIcon" :stroke-width="2" aria-hidden="true" />{{
+              t("settings.setup.moreChanges", { n: answers.length - shown.length })
+            }}</Button
           >
           <p class="muted">{{ t("settings.setup.saveBelow") }}</p>
         </section>
@@ -269,9 +273,11 @@ const outcome = computed(() => {
           <p class="muted min-w-0 flex-1 basis-64" role="status">
             {{ t("settings.setup.unknown") }}
           </p>
-          <Button variant="outline" :disabled="disabled" @click="emit('recheck')">{{
-            t("ui.retry")
-          }}</Button>
+          <Button variant="secondary" :disabled="disabled" @click="emit('recheck')"
+            ><HugeiconsIcon :icon="RefreshCwIcon" :stroke-width="2" aria-hidden="true" />{{
+              t("ui.retry")
+            }}</Button
+          >
         </div>
         <section v-if="answer && elsewhere.length" class="grid gap-3">
           <h3>{{ t("settings.setup.elsewhere") }}</h3>
@@ -320,10 +326,10 @@ const outcome = computed(() => {
 }
 .steps li {
   border-radius: 8px;
-  color: var(--quiet);
+  color: var(--on-surface-variant);
 }
 .steps [aria-current] {
-  background: var(--muted);
+  background: var(--surface-container);
   color: var(--primary);
 }
 .number {
@@ -332,20 +338,20 @@ const outcome = computed(() => {
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  background: var(--muted);
+  background: var(--surface-container);
   font-size: 0.75rem;
 }
 .steps [aria-current] .number {
   background: var(--primary);
-  color: var(--primary-foreground);
+  color: var(--on-primary);
 }
 .steps [data-mark="done"] .number {
-  color: var(--good);
-  background: color-mix(in srgb, var(--good) 14%, var(--card));
+  color: var(--success);
+  background: color-mix(in srgb, var(--success) 14%, var(--surface));
 }
 .steps [data-mark="missing"] .number {
   color: var(--sun-line);
-  background: color-mix(in srgb, var(--sun) 16%, var(--card));
+  background: color-mix(in srgb, var(--sun) 16%, var(--surface));
 }
 .number svg {
   width: 15px;
@@ -384,7 +390,7 @@ h3 {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 4px 16px;
   padding: 10px 0;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--outline-variant);
   overflow-wrap: anywhere;
 }
 .answers dd {
@@ -396,12 +402,12 @@ h3 {
   height: 32px;
   padding: 6px;
   border-radius: 50%;
-  color: var(--good);
-  background: color-mix(in srgb, var(--good) 14%, var(--card));
+  color: var(--success);
+  background: color-mix(in srgb, var(--success) 14%, var(--surface));
 }
 .done[data-open] > svg {
   color: var(--sun-line);
-  background: color-mix(in srgb, var(--sun) 16%, var(--card));
+  background: color-mix(in srgb, var(--sun) 16%, var(--surface));
 }
 .link {
   display: inline-flex;

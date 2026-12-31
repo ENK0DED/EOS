@@ -3,7 +3,7 @@
 import { computed, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 import { HugeiconsIcon } from "@hugeicons/vue";
-import { Add01Icon, Cancel01Icon } from "@hugeicons/core-free-icons";
+import { Add01Icon, Cancel01Icon, Undo02Icon } from "@hugeicons/core-free-icons";
 import { Button } from "@/components/ui/button";
 import { deepEqual } from "../draft";
 import { useSetting } from "../context";
@@ -48,7 +48,7 @@ const remove = (level: number) => set(levels.value.filter((item) => item !== lev
   <ul v-else class="chips">
     <li v-for="level in levels" :key="level">
       <Button
-        variant="outline"
+        variant="secondary"
         size="sm"
         :disabled="disabled || (zero && levels.length === 1)"
         :aria-label="t('settings.control.remove', { name: amount(level, unit) })"
@@ -93,7 +93,9 @@ const remove = (level: number) => set(levels.value.filter((item) => item !== lev
       size="sm"
       :disabled="disabled"
       @click="set(null)"
-      >{{ t("settings.page.default") }}</Button
+      ><HugeiconsIcon :icon="Undo02Icon" :stroke-width="2" aria-hidden="true" />{{
+        t("settings.page.default")
+      }}</Button
     >
   </div>
 </template>

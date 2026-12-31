@@ -48,13 +48,11 @@ defineProps<{
   overflow-wrap: anywhere;
   white-space: normal;
   justify-content: space-between;
-  gap: 8px;
   text-align: left;
 }
+/* In the middle of the field, also when a label moves the text down. */
 .select svg {
-  width: 16px;
-  color: var(--quiet);
-  flex: none;
+  margin-block: calc(-1 * var(--field-top, 15px)) calc(-1 * var(--field-bottom, 15px));
 }
 .popup {
   z-index: 50;
@@ -64,12 +62,11 @@ defineProps<{
   overflow-wrap: anywhere;
   max-height: min(320px, var(--available-height, 320px));
   overflow-y: auto;
-  background: var(--card);
-  border: 1px solid var(--control-edge);
+  background: var(--surface-container);
   border-radius: 12px;
   box-shadow: 0 8px 28px #0e1b3426;
   padding: 4px;
-  color: var(--foreground);
+  color: var(--on-surface);
 }
 .option {
   display: flex;
@@ -87,7 +84,7 @@ defineProps<{
   }
 }
 .option[data-highlighted] {
-  background: var(--muted);
+  background: color-mix(in srgb, var(--on-surface) 10%, var(--surface-container));
 }
 .check {
   margin-left: auto;

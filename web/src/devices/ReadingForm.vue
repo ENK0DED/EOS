@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { HugeiconsIcon } from "@hugeicons/vue";
+import { FloppyDiskIcon } from "@hugeicons/core-free-icons";
 import { computed, shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@ui-sdk/vue/field";
@@ -152,7 +154,7 @@ async function submit() {
                 >{{ " " }}({{ unit(reading) }})</span
               ></FieldLabel
             >
-            <div class="control gap-2">
+            <div class="control">
               <Input
                 v-model="value"
                 class="bare"
@@ -160,6 +162,7 @@ async function submit() {
                 name="value"
                 inputmode="decimal"
                 autocomplete="off"
+                placeholder=" "
                 :min="reading?.min"
                 :max="reading?.max ?? undefined"
                 @value-change="problem = null"
@@ -191,9 +194,11 @@ async function submit() {
           </Field>
         </div>
         <div class="actions">
-          <Button type="submit" variant="outline" :disabled="busy !== null">{{
-            t("devices.reading.submit")
-          }}</Button>
+          <Button type="submit" variant="secondary" :disabled="busy !== null"
+            ><HugeiconsIcon :icon="FloppyDiskIcon" :stroke-width="2" aria-hidden="true" />{{
+              t("devices.reading.submit")
+            }}</Button
+          >
           <p class="status" role="status">{{ saved }}</p>
         </div>
       </form>

@@ -7,7 +7,13 @@ import { computed, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 import { useIntervalFn, useNow } from "@vueuse/core";
 import { HugeiconsIcon } from "@hugeicons/vue";
-import { Add01Icon, Delete02Icon } from "@hugeicons/core-free-icons";
+import {
+  Add01Icon,
+  Delete02Icon,
+  FilterHorizontalIcon,
+  RefreshCwIcon,
+  Unlink04Icon,
+} from "@hugeicons/core-free-icons";
 import { Input } from "@ui-sdk/vue/input";
 import type { HomeAssistantEntity } from "@/api";
 import SearchInput from "@/components/SearchInput.vue";
@@ -161,20 +167,28 @@ const drop = (index: number) =>
       </p>
       <p v-if="others > 0" class="hint flex flex-wrap items-baseline gap-x-1">
         <template v-if="!all">{{ t("settings.picker.others", { n: others }) }} </template>
-        <Button variant="link" size="inline" @click="all = !all">{{
-          t(all ? "settings.picker.onlyFitting" : "settings.picker.showAll")
-        }}</Button>
+        <Button variant="text" size="wrap" @click="all = !all"
+          ><HugeiconsIcon :icon="FilterHorizontalIcon" :stroke-width="2" aria-hidden="true" />{{
+            t(all ? "settings.picker.onlyFitting" : "settings.picker.showAll")
+          }}</Button
+        >
       </p>
       <div class="actions">
         <Button
           v-if="!multiple && chosen.length && !fixed"
-          variant="outline"
+          variant="secondary"
           size="sm"
           :disabled="disabled"
           @click="emit('choose', [])"
-          >{{ t("settings.picker.remove") }}</Button
+          ><HugeiconsIcon :icon="Unlink04Icon" :stroke-width="2" aria-hidden="true" />{{
+            t("settings.picker.remove")
+          }}</Button
         >
-        <Button variant="text" size="sm" @click="load">{{ t("settings.picker.reload") }}</Button>
+        <Button variant="text" size="sm" @click="load"
+          ><HugeiconsIcon :icon="RefreshCwIcon" :stroke-width="2" aria-hidden="true" />{{
+            t("settings.picker.reload")
+          }}</Button
+        >
       </div>
     </template>
     <template v-else>
@@ -206,7 +220,7 @@ const drop = (index: number) =>
       </p>
       <Button
         v-if="multiple && chosen.length"
-        variant="outline"
+        variant="secondary"
         size="sm"
         class="justify-self-start"
         :disabled="disabled || extra"

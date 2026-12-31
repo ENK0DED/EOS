@@ -48,7 +48,7 @@ async function update() {
 <template>
   <div class="page-title line flex-wrap">
     <h1>{{ t("ui.forecast") }}</h1>
-    <Button variant="outline" :disabled="!!busy || offline || !!pendingRun" @click="update"
+    <Button variant="secondary" :disabled="!!busy || offline || !!pendingRun" @click="update"
       ><HugeiconsIcon
         :icon="RefreshCwIcon"
         :stroke-width="2"

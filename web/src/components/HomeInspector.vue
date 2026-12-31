@@ -149,7 +149,7 @@ function restore(event: Event) {
       <IconButton
         ref="trigger"
         class="mt-2 mr-2"
-        variant="outline"
+        variant="secondary"
         size="icon-sm"
         aria-haspopup="dialog"
         :label="t('ui.inspectHome')"
@@ -200,25 +200,25 @@ function restore(event: Event) {
         <div class="flex flex-wrap justify-center gap-2">
           <IconButton
             v-if="orbiting"
-            variant="outline"
+            variant="secondary"
             size="icon"
             :label="t('ui.houseLeft')"
             @click="change(-0.09, 0)"
             ><HugeiconsIcon :icon="RotateLeft01Icon" :stroke-width="2" aria-hidden="true"
           /></IconButton>
           <IconButton
-            variant="outline"
+            variant="secondary"
             size="icon"
             :label="t('ui.houseZoomOut')"
             :disabled="pose.zoom <= 1"
             @click="zoom(0.8)"
             ><HugeiconsIcon :icon="ZoomOutIcon" :stroke-width="2" aria-hidden="true"
           /></IconButton>
-          <IconButton variant="outline" size="icon" :label="t('ui.houseReset')" @click="reset"
+          <IconButton variant="secondary" size="icon" :label="t('ui.houseReset')" @click="reset"
             ><HugeiconsIcon :icon="ArrowReloadHorizontalIcon" :stroke-width="2" aria-hidden="true"
           /></IconButton>
           <IconButton
-            variant="outline"
+            variant="secondary"
             size="icon"
             :label="t('ui.houseZoomIn')"
             :disabled="pose.zoom >= 4"
@@ -227,7 +227,7 @@ function restore(event: Event) {
           /></IconButton>
           <IconButton
             v-if="orbiting"
-            variant="outline"
+            variant="secondary"
             size="icon"
             :label="t('ui.houseRight')"
             @click="change(0.09, 0)"
@@ -236,7 +236,7 @@ function restore(event: Event) {
           <Button
             v-if="gear.length"
             :aria-pressed="labels"
-            :variant="labels ? 'default' : 'outline'"
+            :variant="labels ? 'default' : 'secondary'"
             @click="labels = !labels"
             ><HugeiconsIcon :icon="Location01Icon" :stroke-width="2" aria-hidden="true" />{{
               t("ui.houseLabels")
@@ -264,16 +264,16 @@ function restore(event: Event) {
   min-width: 0;
 }
 .stage {
-  background: radial-gradient(var(--muted), var(--card));
+  background: radial-gradient(var(--surface-container), var(--surface));
 }
 .home-dusk {
   background: radial-gradient(
-    color-mix(in srgb, var(--foreground) 70%, var(--primary)),
-    var(--foreground)
+    color-mix(in srgb, var(--on-surface) 70%, var(--primary)),
+    var(--on-surface)
   );
 }
 :global(.dark .home-dusk) {
-  background: radial-gradient(var(--muted), var(--background));
+  background: radial-gradient(var(--surface-container), var(--surface));
 }
 .inspection {
   position: relative;
@@ -299,9 +299,9 @@ function restore(event: Event) {
   height: 100%;
   stroke: var(--primary);
   stroke-width: 2;
-  fill: var(--card);
+  fill: var(--surface);
   pointer-events: none;
-  filter: drop-shadow(0 0 1px var(--card));
+  filter: drop-shadow(0 0 1px var(--surface));
 }
 .marker {
   position: absolute;

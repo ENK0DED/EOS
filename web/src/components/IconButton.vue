@@ -40,8 +40,8 @@ defineExpose({
   max-width: 320px;
   padding: 4px 8px;
   border-radius: 6px;
-  background: var(--foreground);
-  color: var(--background);
+  background: var(--inverse-surface);
+  color: var(--inverse-on-surface);
   font-size: 0.75rem;
   font-weight: 500;
   overflow-wrap: anywhere;

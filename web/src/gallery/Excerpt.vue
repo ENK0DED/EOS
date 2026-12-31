@@ -76,9 +76,9 @@ onBeforeUnmount(() => observer.disconnect());
 </script>
 
 <template>
-  <p v-if="missing" role="alert" class="text-destructive">
+  <p v-if="missing" role="alert" class="text-error">
     No element {{ select }} in {{ from }}. The page changed, update the gallery.
   </p>
   <div ref="box" data-excerpt class="relative min-w-0 overflow-x-auto" />
-  <p class="text-sm text-muted-foreground wrap-anywhere">{{ measured }}</p>
+  <p class="text-sm text-on-surface-variant wrap-anywhere">{{ measured }}</p>
 </template>

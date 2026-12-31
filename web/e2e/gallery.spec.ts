@@ -112,7 +112,7 @@ test("shared looks stay the same on every page", async ({ page }) => {
       .evaluateAll((inputs) =>
         inputs.map((input) => (input.closest(".control") ?? input).getBoundingClientRect().height),
       );
-    expect(new Set(heights.filter((height) => height > 30)), source).toEqual(new Set([40]));
+    expect(new Set(heights.filter((height) => height > 30)), source).toEqual(new Set([56]));
   }
 
   const look = (name: string) =>

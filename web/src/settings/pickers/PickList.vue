@@ -19,7 +19,7 @@ export interface Pick {
 import { computed, shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { HugeiconsIcon } from "@hugeicons/vue";
-import { Tick02Icon } from "@hugeicons/core-free-icons";
+import { Tick02Icon, UnfoldMoreIcon } from "@hugeicons/core-free-icons";
 import { Listbox, ListboxItem } from "@ui-sdk/vue/listbox";
 import { Button } from "@/components/ui/button";
 
@@ -86,11 +86,13 @@ const change = (next: string | string[] | null) =>
   </Listbox>
   <Button
     v-if="left > 0"
-    variant="link"
-    size="inline"
+    variant="text"
+    size="wrap"
     class="justify-self-start"
     @click="limit += more"
-    >{{ t("settings.picker.more", { n: Math.min(left, more) }) }}</Button
+    ><HugeiconsIcon :icon="UnfoldMoreIcon" :stroke-width="2" aria-hidden="true" />{{
+      t("settings.picker.more", { n: Math.min(left, more) })
+    }}</Button
   >
 </template>
 <style scoped>
@@ -114,14 +116,14 @@ const change = (next: string | string[] | null) =>
 }
 .pick:hover,
 .pick[data-highlighted] {
-  background: var(--muted);
+  background: var(--surface-container);
 }
 .pick:focus-visible {
   outline: 3px solid var(--ring);
 }
 .pick[aria-selected="true"] {
   border-color: var(--primary);
-  background: color-mix(in srgb, var(--primary) 6%, var(--card));
+  background: color-mix(in srgb, var(--primary) 6%, var(--surface));
 }
 .pick[data-disabled] {
   cursor: not-allowed;
@@ -133,10 +135,10 @@ const change = (next: string | string[] | null) =>
   width: 18px;
   height: 18px;
   margin-top: 2px;
-  border: 1.5px solid var(--quiet);
+  border: 1.5px solid var(--on-surface-variant);
   border-radius: 6px;
-  background: var(--card);
-  color: var(--primary-foreground);
+  background: var(--surface);
+  color: var(--on-primary);
 }
 .mark[data-round] {
   border-radius: 50%;
@@ -167,7 +169,7 @@ const change = (next: string | string[] | null) =>
   gap: 0 6px;
 }
 .id {
-  color: var(--quiet);
+  color: var(--on-surface-variant);
   font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
   font-size: 0.75rem;
   overflow-wrap: anywhere;

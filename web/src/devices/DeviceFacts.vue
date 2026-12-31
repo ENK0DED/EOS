@@ -143,7 +143,7 @@ function settingsLink(path: string) {
   padding: 6px;
   margin: -6px -6px -6px 0;
   vertical-align: -2px;
-  color: var(--quiet);
+  color: var(--on-surface-variant);
 }
 .field-link:hover {
   color: var(--primary);

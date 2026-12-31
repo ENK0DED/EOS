@@ -29,7 +29,7 @@ const rows = computed(() =>
 const span = (key: "fromTo" | "outlookEnds", low: number, high: number) =>
   t(`ui.${key}`, { low: num(low, 1), high: num(high, 1) });
 const legend = [
-  { key: "price", look: "h-0.5 bg-foreground" },
+  { key: "price", look: "h-0.5 bg-on-surface" },
   { key: "narrow", look: "h-3 border border-tariff bg-tariff/35" },
   { key: "wide", look: "h-3 border border-tariff bg-tariff/10" },
 ] as const;
@@ -80,7 +80,7 @@ const legend = [
               :key="part"
               :d="chart[part]"
               fill="none"
-              class="stroke-foreground"
+              class="stroke-on-surface"
               stroke-width="2.2"
               :stroke-dasharray="part === 'estimated' ? '5 3' : undefined"
               vector-effect="non-scaling-stroke"
@@ -149,7 +149,7 @@ const legend = [
       </table>
     </div>
     <Collapsible v-if="price.band?.length">
-      <Button as-child variant="outline"
+      <Button as-child variant="secondary"
         ><CollapsibleTrigger
           >{{ t("ui.outlookByHour")
           }}<HugeiconsIcon
@@ -163,7 +163,7 @@ const legend = [
           <caption class="sr-only">
             {{ t("ui.outlookByHour") }}
           </caption>
-          <thead class="sticky top-0 bg-muted">
+          <thead class="sticky top-0 bg-surface-container">
             <tr>
               <th scope="col">{{ t("ui.outlookHour") }}</th>
               <th scope="col" class="num">{{ t("ui.outlook_narrow") }}</th>

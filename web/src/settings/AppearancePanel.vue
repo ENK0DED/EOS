@@ -344,7 +344,7 @@ function editCar(index: number, change: Partial<Car>) {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
   padding: 16px;
   border-radius: 12px;
-  background: var(--muted);
+  background: var(--surface-container);
 }
 .preview :deep(.villa) {
   width: 100%;
@@ -359,9 +359,9 @@ h3 {
   display: flex;
   gap: 4px;
   padding: 4px;
-  border: 1px solid var(--control-edge);
+  border: 1px solid var(--outline);
   border-radius: 12px;
-  background: var(--card);
+  background: var(--surface);
 }
 .modes :deep([role="radio"]) {
   flex: 1;
@@ -383,7 +383,7 @@ h3 {
 }
 .modes :deep([data-checked]) {
   background: var(--primary);
-  color: var(--primary-foreground);
+  color: var(--on-primary);
 }
 .styles {
   display: grid;
@@ -398,7 +398,7 @@ h3 {
   align-items: center;
   position: relative;
   padding: 6px 6px 12px;
-  border: 1px solid var(--control-edge);
+  border: 1px solid var(--outline);
   border-radius: 12px;
   line-height: 1.28;
   font-size: 0.875rem;
@@ -410,12 +410,12 @@ h3 {
   aspect-ratio: 1;
 }
 .styles :deep(.style-tile:hover) {
-  background: var(--muted);
+  background: var(--surface-container);
 }
 .styles :deep(.style-tile[data-checked]) {
   border-color: var(--primary);
   box-shadow: inset 0 0 0 2px var(--primary);
-  background: var(--muted);
+  background: var(--surface-container);
 }
 .styles :deep(.tick) {
   display: grid;
@@ -426,7 +426,7 @@ h3 {
   width: 21px;
   height: 21px;
   background: var(--primary);
-  color: var(--primary-foreground);
+  color: var(--on-primary);
   border-radius: 50%;
 }
 .styles :deep(.tick svg) {
@@ -450,7 +450,7 @@ p.named {
 }
 section {
   padding-top: 20px;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--outline-variant);
 }
 .switches,
 .paints,
@@ -466,7 +466,7 @@ section {
 .swatch,
 .thumb {
   border-radius: 50%;
-  border: 1px solid var(--control-edge);
+  border: 1px solid var(--outline);
   background: var(--color-picker-color);
   height: 32px;
   width: 32px;
@@ -514,7 +514,7 @@ details {
   position: absolute;
   width: 18px;
   height: 18px;
-  box-shadow: 0 0 0 2px var(--card);
+  box-shadow: 0 0 0 2px var(--surface);
   transform: translate(-50%, -50%);
 }
 .colors .thumb {

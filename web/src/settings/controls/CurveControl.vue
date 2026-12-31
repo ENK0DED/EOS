@@ -161,7 +161,7 @@ const empty = (point: Point, key: string, index: number) => {
   </p>
   <Button
     v-if="node.maxItems === undefined || points.length < node.maxItems"
-    variant="outline"
+    variant="secondary"
     size="sm"
     class="justify-self-start"
     :disabled="disabled"
@@ -195,7 +195,7 @@ const empty = (point: Point, key: string, index: number) => {
   gap: 4px;
 }
 .name {
-  color: var(--quiet);
+  color: var(--on-surface-variant);
   font-size: 0.875rem;
 }
 .actions {

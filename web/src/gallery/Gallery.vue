@@ -8,6 +8,7 @@ import DeviceSamples from "./DeviceSamples.vue";
 import EnergySamples from "./EnergySamples.vue";
 import ModelSamples from "./ModelSamples.vue";
 import OneOffs from "./OneOffs.vue";
+import PaletteSamples from "./PaletteSamples.vue";
 import PickerSamples from "./PickerSamples.vue";
 import SettingsSamples from "./SettingsSamples.vue";
 import SharedSamples from "./SharedSamples.vue";
@@ -18,6 +19,7 @@ import "@/devices/form.css";
 
 const { t } = useI18n();
 const parts = [
+  { id: "palette", title: "Colors", samples: PaletteSamples },
   { id: "shared", title: "Shared looks", samples: SharedSamples },
   { id: "controls", title: "Controls", samples: ControlSamples },
   { id: "energy", title: "Energy", samples: EnergySamples },
@@ -99,7 +101,7 @@ onMounted(async () => {
       <dl class="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2 lg:grid-cols-3">
         <div v-for="{ tag, files } in nested" :key="tag" class="min-w-0 wrap-anywhere">
           <dt class="font-semibold">{{ tag }}</dt>
-          <dd class="text-muted-foreground">{{ files }}</dd>
+          <dd class="text-on-surface-variant">{{ files }}</dd>
         </div>
       </dl>
     </section>

@@ -96,7 +96,7 @@ function remove(name: string) {
   overflow-wrap: anywhere;
 }
 .name code {
-  color: var(--quiet);
+  color: var(--on-surface-variant);
   font-size: 0.875rem;
 }
 @media (width < 600px) {

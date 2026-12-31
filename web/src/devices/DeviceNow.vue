@@ -130,7 +130,7 @@ const differs = computed(() => {
   gap: 8px;
   margin-top: 28px;
   font-size: 0.875rem;
-  color: var(--quiet);
+  color: var(--on-surface-variant);
 }
 .window svg {
   width: 20px;

@@ -81,7 +81,7 @@ function move(name: string, index: number) {
       <Button
         v-for="name in available"
         :key="name"
-        variant="outline"
+        variant="secondary"
         :disabled="disabled"
         @click="set([...providers, name])"
       >
