@@ -127,7 +127,6 @@ const empty = (point: Point, key: string, index: number) => {
           <AmountInput
             :value="cell(point, column.key)"
             :unit="column.unit"
-            short
             :label="caption(index, column)"
             :invalid="empty(point, column.key, place)"
             :disabled="disabled"
