@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /** A stored number in the unit of daily life, for controls that edit several values at once. */
-import { toShown, toStored, type Unit } from "../units";
+import { shortened, toShown, toStored, type Unit } from "../units";
 import NumberBox from "./NumberBox.vue";
 
 const props = defineProps<{
@@ -9,11 +9,17 @@ const props = defineProps<{
   label: string;
   placeholder?: string;
   whole?: boolean;
+  /** Show a computed number with few decimals. The stored one stays exact. */
+  short?: boolean;
   invalid?: boolean;
   disabled?: boolean;
 }>();
 const emit = defineEmits<{ change: [value: number | null] }>();
-const shown = () => (typeof props.value === "number" ? toShown(props.value, props.unit) : null);
+const shown = () => {
+  if (typeof props.value !== "number") return null;
+  const amount = toShown(props.value, props.unit);
+  return props.short ? shortened(amount) : amount;
+};
 function change(next: number | null) {
   // The way through the shown unit must not turn an untouched value into an edit.
   if (next !== shown()) emit("change", next === null ? null : toStored(next, props.unit));

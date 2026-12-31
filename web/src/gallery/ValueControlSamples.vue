@@ -36,7 +36,7 @@ const heatPoints = [35, 45, 55].flatMap((flow, row) =>
   })),
 );
 const operatingPoints = [
-  [-25, 55, 4120, 2447],
+  [-25, 55, 4120, 2446.666667],
   [-7, 35, 5400, 1885],
   [7, 35, 5000, 1031],
 ].map(([outdoor, flow, heat, electricity], index) => ({
@@ -192,6 +192,13 @@ const samples: readonly Sample[] = [
     title: "preset levels",
     path: "devices/batteries/bat1/charge_rates",
     value: null,
+  },
+  {
+    component: "LevelsControl",
+    title: "preset levels, disabled",
+    path: "devices/batteries/bat1/charge_rates",
+    value: null,
+    disabled: true,
   },
   {
     component: "WeightsControl",

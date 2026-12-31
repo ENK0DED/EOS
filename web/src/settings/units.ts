@@ -71,6 +71,9 @@ export function withOwnSeparator(text: string, locale: string): string {
 const clean = (value: number): number => Number(value.toPrecision(12));
 
 export const toShown = (value: number, { factor }: Unit): number => clean(value * factor);
+/** Three decimals, or three digits of a smaller number, for tables with little room. */
+export const shortened = (value: number): number =>
+  Math.abs(value) < 0.1 ? Number(value.toPrecision(3)) : Math.round(value * 1000) / 1000;
 export const toStored = (value: number, { factor }: Unit): number => clean(value / factor);
 
 export type DurationUnit = "s" | "min" | "h" | "days";

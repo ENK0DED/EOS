@@ -69,6 +69,7 @@ function change(next: string) {
 <style scoped>
 .moment {
   display: flex;
+  container: moment / inline-size;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
@@ -82,5 +83,12 @@ function change(next: string) {
 .control[type="datetime-local"] {
   flex-basis: 16.25rem;
   max-width: 16.25rem;
+}
+/* Smaller text keeps the button in a narrower field. */
+@container moment (width < 15.75rem) {
+  .control[type="datetime-local"] {
+    --field-side: 11px;
+    font-size: 0.875rem;
+  }
 }
 </style>

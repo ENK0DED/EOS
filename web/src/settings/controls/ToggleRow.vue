@@ -48,10 +48,10 @@ const emit = defineEmits<{ choose: [values: readonly string[]] }>();
   font-size: 0.875rem;
   font-weight: 500;
 }
-.toggle:hover:enabled {
+.toggle:hover {
   background: color-mix(in oklab, var(--on-secondary-container) 8%, var(--secondary-container));
 }
-.toggle:active:enabled {
+.toggle:active {
   background: color-mix(in oklab, var(--on-secondary-container) 16%, var(--secondary-container));
 }
 .toggle[aria-pressed="true"],
@@ -59,9 +59,17 @@ const emit = defineEmits<{ choose: [values: readonly string[]] }>();
   background: var(--primary);
   color: var(--on-primary);
 }
-.toggle:disabled {
-  opacity: 0.6;
+/* The keyboard can still reach a disabled one, so it is not `:disabled`. */
+.toggle[data-disabled],
+.toggle[data-disabled]:is(:hover, :active) {
+  background: color-mix(in oklab, var(--on-surface) 10%, transparent);
+  color: color-mix(in oklab, var(--on-surface) 38%, transparent);
   cursor: not-allowed;
+}
+.toggle[data-disabled][aria-pressed="true"],
+.toggle[data-disabled][aria-pressed="true"]:is(:hover, :active) {
+  background: color-mix(in oklab, var(--on-surface) 24%, transparent);
+  color: var(--on-surface-variant);
 }
 @media (pointer: coarse) {
   .toggle {

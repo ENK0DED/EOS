@@ -169,6 +169,7 @@ h4 {
 }
 .body {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 20px;
   padding: 2px 16px 16px;
 }

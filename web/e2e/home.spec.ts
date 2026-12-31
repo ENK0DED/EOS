@@ -1915,6 +1915,10 @@ test("the number of panels gives the power of a roof side until somebody replace
   const roof = row(page, "pvforecast/planes");
   await roof.getByRole("button", { name: "Edit Roof side facing south" }).click();
   await roof.getByRole("radio", { name: "Number of panels" }).click();
+  // The fields fit a phone.
+  await page.setViewportSize({ width: 360, height: 800 });
+  await fits(page);
+  await page.setViewportSize({ width: 1240, height: 900 });
   await enter(roof.getByLabel("How many panels?"), "12");
   const watts = roof.getByLabel(/^Power of one panel/);
   // The label lies in the field.

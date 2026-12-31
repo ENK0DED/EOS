@@ -127,6 +127,7 @@ const empty = (point: Point, key: string, index: number) => {
           <AmountInput
             :value="cell(point, column.key)"
             :unit="column.unit"
+            short
             :label="caption(index, column)"
             :invalid="empty(point, column.key, place)"
             :disabled="disabled"
@@ -246,6 +247,9 @@ const empty = (point: Point, key: string, index: number) => {
   }
   .cells[data-columns="3"] :deep(.box) {
     --field-side: 7px;
+  }
+  .pairs :deep(.box) {
+    --field-side: 11px;
   }
 }
 /* With little room for the numbers, the buttons go below them. */

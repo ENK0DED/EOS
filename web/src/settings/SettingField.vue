@@ -32,6 +32,7 @@ provideDescription(
 <style scoped>
 .setting-field {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: 8px;
   min-width: 0;
