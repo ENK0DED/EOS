@@ -1,6 +1,6 @@
 name: Wattwerk
 slug: wattwerk
-version: "0.3.0"
+version: "0.4.0"
 description: Local energy forecasts, optimization and device schedules
 url: https://github.com/ENK0DED/EOS
 arch:
