@@ -218,7 +218,7 @@ export const source: Copy = {
     total: ["{sides}, together {power}", "{sides}, zusammen {power}"],
     sides: ["{n} roof side | {n} roof sides", "{n} Dachseite | {n} Dachseiten"],
     limit: ["inverter {power}", "Wechselrichter {power}"],
-    incomplete: ["Please complete", "Bitte ergänzen"],
+    incomplete: ["Incomplete", "Unvollständig"],
     needsAngles: [
       "Direction and tilt are needed before you can save.",
       "Himmelsrichtung und Neigung brauchst du, bevor du speichern kannst.",

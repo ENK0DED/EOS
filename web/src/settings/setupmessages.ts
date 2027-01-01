@@ -140,7 +140,7 @@ export const setupCopy: Copy = {
     needed: ["You enter this in a later step.", "Das trägst du in einem späteren Schritt ein."],
     certainty: {
       sure: ["Certain", "Sicher"],
-      likely: ["Please check", "Bitte prüfen"],
+      likely: ["To check", "Zu prüfen"],
       ask: ["Only a guess", "Nur eine Vermutung"],
       advice: ["Recommended", "Empfohlen"],
     },

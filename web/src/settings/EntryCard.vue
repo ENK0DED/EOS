@@ -278,7 +278,7 @@ h5 {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 2px 8px;
+  gap: 4px 8px;
 }
 .actions {
   display: flex;

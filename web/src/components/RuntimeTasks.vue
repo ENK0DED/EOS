@@ -12,6 +12,8 @@ function duration(seconds: number | null) {
   if (seconds === null) return "–";
   if (seconds >= 5400) return `${num(seconds / 3600, seconds % 3600 ? 1 : 0)} h`;
   if (seconds >= 90) return `${num(seconds / 60, 0)} min`;
+  const ms = Math.round(seconds * 1000);
+  if (seconds > 0 && ms < 1000) return `${num(Math.max(1, ms), 0)} ms`;
   return `${num(seconds, seconds < 10 ? 1 : 0)} s`;
 }
 /** Newer servers may know tasks and requests that have no name here yet. */

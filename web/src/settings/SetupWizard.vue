@@ -355,8 +355,8 @@ const outcome = computed(() => {
   background: color-mix(in oklab, var(--success) 14%, var(--surface));
 }
 .steps [data-mark="missing"] .number {
-  color: var(--sun-line);
-  background: color-mix(in oklab, var(--sun) 16%, var(--surface));
+  color: var(--on-warning-container);
+  background: var(--warning-container);
 }
 .number svg {
   width: 15px;
@@ -411,8 +411,8 @@ h3 {
   background: color-mix(in oklab, var(--success) 14%, var(--surface));
 }
 .done[data-open] > svg {
-  color: var(--sun-line);
-  background: color-mix(in oklab, var(--sun) 16%, var(--surface));
+  color: var(--on-warning-container);
+  background: var(--warning-container);
 }
 .link {
   display: inline-flex;

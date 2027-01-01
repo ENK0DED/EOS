@@ -8,14 +8,12 @@ export const badgeVariants = cva(
   {
     variants: {
       variant: {
-        neutral:
-          "min-h-6 bg-surface-container-highest px-2 text-on-surface-variant has-[>svg]:pl-1.5",
-        secondary:
-          "min-h-6 bg-secondary-container px-2 text-on-secondary-container has-[>svg]:pl-1.5",
-        info: "min-h-6 bg-primary-container px-2 text-on-primary-container has-[>svg]:pl-1.5",
-        success: "min-h-6 bg-success-container px-2 text-on-success-container has-[>svg]:pl-1.5",
-        warning: "min-h-6 bg-warning-container px-2 text-on-warning-container has-[>svg]:pl-1.5",
-        error: "min-h-6 bg-error-container px-2 text-on-error-container has-[>svg]:pl-1.5",
+        neutral: "min-h-6 bg-surface-container-highest px-2 text-on-surface-variant",
+        secondary: "min-h-6 bg-secondary-container px-2 text-on-secondary-container",
+        info: "min-h-6 bg-primary-container px-2 text-on-primary-container",
+        success: "min-h-6 bg-success-container px-2 text-on-success-container",
+        warning: "min-h-6 bg-warning-container px-2 text-on-warning-container",
+        error: "min-h-6 bg-error-container px-2 text-on-error-container",
         count: "min-h-4 min-w-4 bg-error px-1 text-on-error",
       },
     },

@@ -150,11 +150,12 @@ watch(
         :checked="value === true"
         :disabled="disabled"
         :aria-labelledby="place ? `label-${id} place-${id}` : `label-${id}`"
+        :aria-describedby="error ? `error-${id}` : undefined"
         @checked-change="(next: boolean) => set(next)"
         ><SwitchThumb
       /></Switch>
     </div>
-    <p v-if="error" class="problem" role="alert">{{ error }}</p>
+    <p v-if="error" :id="'error-' + id" class="problem" role="alert">{{ error }}</p>
   </div>
   <Collapsible
     v-else
@@ -246,7 +247,7 @@ watch(
 .label {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   min-width: 0;
 }
 .place {

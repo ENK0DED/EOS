@@ -22,7 +22,7 @@ export const buttonVariants = cva(
       // least: larger or longer text takes two lines before it runs out of its box.
       size: {
         default: "min-h-10 max-w-full gap-2 px-4 py-1 text-start",
-        sm: "min-h-8 max-w-full gap-1 px-3 py-0.5 text-start",
+        sm: "min-h-8 max-w-full gap-1 px-3 py-1 text-start",
         icon: "size-10",
         "icon-sm": "size-8",
       },

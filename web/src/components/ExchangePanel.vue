@@ -225,12 +225,18 @@ input[type="file"] {
 }
 input[type="file"]::file-selector-button {
   cursor: inherit;
-  background: var(--surface-container);
-  color: var(--on-surface);
-  border: 1px solid var(--outline);
-  border-radius: 8px;
-  padding: 6px 12px;
+  background: var(--secondary-container);
+  color: var(--on-secondary-container);
+  border: 0;
+  border-radius: 24px;
+  min-height: 40px;
+  padding: 4px 16px;
   margin-inline-end: 8px;
   font-weight: 500;
+}
+@media (pointer: coarse) {
+  input[type="file"]::file-selector-button {
+    min-height: 44px;
+  }
 }
 </style>

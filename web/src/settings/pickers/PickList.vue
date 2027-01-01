@@ -103,7 +103,7 @@ const change = (next: string | string[] | null) =>
   align-items: baseline;
   gap: 1px 10px;
   min-height: 44px;
-  padding: 8px 10px;
+  padding: 8px 12px;
   border: 1px solid transparent;
   border-radius: 8px;
   font-size: 1rem;

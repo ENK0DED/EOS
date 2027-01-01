@@ -230,7 +230,7 @@ watchEffect(() => {
       <Message v-if="setup && route.name !== 'settings'" page :icon="Settings01Icon"
         ><span>{{ t("ui.intro") }}</span>
         <template #actions
-          ><Button as-child
+          ><Button as-child variant="secondary"
             ><RouterLink to="/settings/setup"
               ><HugeiconsIcon :icon="Settings01Icon" :stroke-width="2" aria-hidden="true" />{{
                 t("ui.setup")

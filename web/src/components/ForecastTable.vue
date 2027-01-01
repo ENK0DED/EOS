@@ -17,15 +17,16 @@ const tableKeys = Object.values(metrics).flat();
   <Collapsible class="table-wrap">
     <div class="flex flex-wrap gap-2">
       <slot />
-      <Button as-child variant="secondary"
+      <Button as-child variant="text"
         ><CollapsibleTrigger
-          >{{ t("ui.table")
-          }}<HugeiconsIcon
+          ><HugeiconsIcon
             :icon="ArrowDown01Icon"
             :stroke-width="2"
             aria-hidden="true"
-            class="transition-transform in-aria-expanded:rotate-180" /></CollapsibleTrigger
-      ></Button>
+            class="transition-transform in-aria-expanded:rotate-180"
+          />{{ t("ui.table") }}</CollapsibleTrigger
+        ></Button
+      >
     </div>
     <CollapsiblePanel class="mt-4 max-h-110 overflow-auto" tabindex="0">
       <table class="data-table whitespace-nowrap">

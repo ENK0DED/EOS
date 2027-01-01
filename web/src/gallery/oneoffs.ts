@@ -103,7 +103,7 @@ export const groups: readonly Group[] = [
   },
   {
     title: "Links that act as buttons",
-    look: "Text links with an icon. None of them uses the link variant of Button.",
+    look: "Text links with an icon.",
     items: [
       { name: "Edit settings", file: detail, from: "battery", select: ".edit" },
       { name: "Edit room", file: "devices/DeviceRooms.vue", from: "heat", select: ".room .edit" },

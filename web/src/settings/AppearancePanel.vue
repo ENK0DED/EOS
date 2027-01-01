@@ -473,9 +473,6 @@ section {
   width: 32px;
 }
 @media (pointer: coarse) {
-  .swatches {
-    gap: 6px;
-  }
   .swatch {
     width: 44px;
     height: 44px;

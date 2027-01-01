@@ -200,7 +200,7 @@ h4 {
   gap: 12px;
   align-items: start;
   min-height: 44px;
-  padding: 12px 14px;
+  padding: 12px 16px;
   border: 1px solid var(--outline-variant);
   border-radius: 12px;
   cursor: pointer;

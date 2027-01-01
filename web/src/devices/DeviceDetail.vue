@@ -106,7 +106,7 @@ const zones = computed(() =>
           <span>{{ stamp(span.start) }}</span><span>{{ stamp(span.end) }}</span>
         </div>
       </template>
-      <p v-if="!plan || expired || device?.entries.length" class="muted mt-5 mb-3.5">
+      <p v-if="!plan || expired || device?.entries.length" class="muted mt-5 mb-4">
         <template v-if="!plan">{{ t("devices.noPlan") }}</template>
         <template v-else-if="expired">{{ t("devices.expired") }}</template>
         <template v-else-if="next">{{

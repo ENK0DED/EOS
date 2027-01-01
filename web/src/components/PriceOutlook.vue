@@ -149,15 +149,16 @@ const legend = [
       </table>
     </div>
     <Collapsible v-if="price.band?.length">
-      <Button as-child variant="secondary"
+      <Button as-child variant="text"
         ><CollapsibleTrigger
-          >{{ t("ui.outlookByHour")
-          }}<HugeiconsIcon
+          ><HugeiconsIcon
             :icon="ArrowDown01Icon"
             :stroke-width="2"
             aria-hidden="true"
-            class="transition-transform in-aria-expanded:rotate-180" /></CollapsibleTrigger
-      ></Button>
+            class="transition-transform in-aria-expanded:rotate-180"
+          />{{ t("ui.outlookByHour") }}</CollapsibleTrigger
+        ></Button
+      >
       <CollapsiblePanel class="mt-4 md:max-h-110 md:overflow-auto" tabindex="0">
         <table class="data-table">
           <caption class="sr-only">

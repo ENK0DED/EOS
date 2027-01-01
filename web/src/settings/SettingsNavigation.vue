@@ -117,7 +117,7 @@ const elsewhere = computed(() => ({
 }
 .groups {
   display: grid;
-  gap: 14px;
+  gap: 16px;
 }
 .group {
   display: grid;
@@ -160,7 +160,7 @@ const elsewhere = computed(() => ({
   min-width: 0;
 }
 .section-link .missing {
-  color: var(--mode-discharge);
+  color: var(--warning);
 }
 .chooser {
   display: none;
@@ -193,7 +193,7 @@ const elsewhere = computed(() => ({
     rotate: 180deg;
   }
   .groups {
-    padding-top: 14px;
+    padding-top: 16px;
   }
 }
 </style>

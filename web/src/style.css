@@ -450,7 +450,6 @@ h2 {
   position: relative;
   display: inline-flex;
   isolation: isolate;
-  gap: 2px;
   border: 1px solid var(--outline-variant);
   border-radius: 24px;
   background: var(--surface);
@@ -485,7 +484,7 @@ h2 {
     min-height: 44px;
     /* No more than the padding of the row, so that it stays off the links above and below. */
     margin-block: -8px;
-    margin-left: -6px;
+    margin-left: -8px;
   }
 }
 [data-slot="segmented-control-item"][data-checked] {
@@ -618,7 +617,7 @@ h2 {
   }
   [data-slot="segmented-control-item"] {
     font-size: 0.75rem;
-    padding: 6px 8px;
+    padding: 4px 8px;
   }
   .edit-row .device-icon {
     display: none;
